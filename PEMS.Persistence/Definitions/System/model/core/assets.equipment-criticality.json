@@ -306,19 +306,19 @@
                   "by": [],
                   "measures": {
                     "classA": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.criticalityClass == 'A'"
                     },
                     "classB": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.criticalityClass == 'B'"
                     },
                     "classC": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.criticalityClass == 'C'"
                     },
                     "assessed": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "counted"
                     }
                   }

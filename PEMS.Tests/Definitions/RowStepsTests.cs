@@ -109,7 +109,7 @@ public sealed class RowStepsTests
     [Fact]
     public void A_join_with_many_gives_a_row_for_each_match_and_drops_a_row_without_one()
     {
-        var rows = Run("""[ { "join": { "source": "parts", "many": true, "on": { "id": "of" }, "columns": { "part": "name" } } } ]""",
+        var rows = Run("""[ { "join": { "source": "parts", "many": true, "match": { "id": "of" }, "columns": { "part": "name" } } } ]""",
             [Row(("id", 1)), Row(("id", 2))], (0, [Row(("of", 1), ("name", "a")), Row(("of", 1), ("name", "b"))]));
 
         Assert.Equal(["a", "b"], rows.Select(r => r["part"]));

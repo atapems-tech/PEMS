@@ -2370,7 +2370,7 @@
                   ],
                   "columns": {
                     "place": {
-                      "fn": "rank"
+                      "calc": "rank"
                     }
                   }
                 }
@@ -2382,7 +2382,7 @@
                   ],
                   "columns": {
                     "first": {
-                      "fn": "min",
+                      "calc": "min",
                       "of": "place"
                     }
                   }
@@ -2727,7 +2727,7 @@
               {
                 "join": {
                   "source": "relationship-order-rows",
-                  "on": {
+                  "match": {
                     "orderId": "id"
                   },
                   "columns": {
@@ -2778,7 +2778,7 @@
               {
                 "join": {
                   "source": "relationship-requisition-keys",
-                  "on": {
+                  "match": {
                     "numberKey": "numberKey"
                   },
                   "columns": {
@@ -2847,7 +2847,7 @@
               {
                 "join": {
                   "source": "relationship-free-document-keys",
-                  "on": {
+                  "match": {
                     "numberKey": "numberKey"
                   },
                   "columns": {

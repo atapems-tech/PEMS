@@ -317,7 +317,7 @@
               {
                 "join": {
                   "source": "relationship-document-counts",
-                  "on": {
+                  "match": {
                     "id": "equipmentId"
                   },
                   "columns": {
@@ -329,7 +329,7 @@
               {
                 "join": {
                   "source": "relationship-vendor-document-counts",
-                  "on": {
+                  "match": {
                     "id": "equipment"
                   },
                   "columns": {
@@ -341,7 +341,7 @@
               {
                 "join": {
                   "source": "relationship-requisition-counts",
-                  "on": {
+                  "match": {
                     "tagNumber": "equipmentTagNumber"
                   },
                   "columns": {
@@ -353,7 +353,7 @@
               {
                 "join": {
                   "source": "relationship-work-order-counts",
-                  "on": {
+                  "match": {
                     "id": "equipmentId"
                   },
                   "columns": {
@@ -402,18 +402,18 @@
                   "by": [],
                   "measures": {
                     "totalEquipmentCount": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "fullyLinkedCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.linked == 4"
                     },
                     "partiallyLinkedCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.linked > 0 and row.linked < 4"
                     },
                     "unlinkedCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.linked == 0"
                     }
                   }

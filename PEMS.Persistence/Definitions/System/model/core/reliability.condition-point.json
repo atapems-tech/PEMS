@@ -1088,7 +1088,7 @@
               {
                 "join": {
                   "source": "cbm-strategy-points",
-                  "on": {
+                  "match": {
                     "strategyId": "id"
                   },
                   "columns": {
@@ -1126,11 +1126,11 @@
                   "by": [],
                   "measures": {
                     "overdueCbmPlanCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.nextDueDate < now()"
                     },
                     "dueSoonCbmPlanCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.nextDueDate >= now() and row.nextDueDate <= addHours(now(), 168)"
                     }
                   }
@@ -1163,34 +1163,34 @@
                   "by": [],
                   "measures": {
                     "totalActivePoints": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "pointsWithEvaluationProfile": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "not isEmpty(row.evaluationProfileId)"
                     },
                     "pointsWithoutEvaluationProfile": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "isEmpty(row.evaluationProfileId)"
                     },
                     "pointsWithCbmStrategy": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.cbmStrategyCount > 0"
                     },
                     "criticalCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.lastStatus == 'Critical'"
                     },
                     "alarmCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.lastStatus == 'Alarm'"
                     },
                     "warningCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.lastStatus == 'Warning'"
                     },
                     "requiresEngineeringReviewCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.lastStatus == 'RequiresEngineeringReview'"
                     }
                   }
@@ -1292,7 +1292,7 @@
               {
                 "join": {
                   "source": "condition-point-rows",
-                  "on": {
+                  "match": {
                     "pointId": "id"
                   },
                   "columns": {
@@ -1308,7 +1308,7 @@
                 "compute": {
                   "now": "now()",
                   "late": {
-                    "fn": "days",
+                    "calc": "days",
                     "from": "nextDueDate",
                     "to": "now"
                   },
@@ -1428,7 +1428,7 @@
                   "by": [],
                   "measures": {
                     "totalInRange": {
-                      "fn": "count"
+                      "calc": "count"
                     }
                   }
                 }

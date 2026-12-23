@@ -437,14 +437,14 @@
                   ],
                   "measures": {
                     "modes": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "effects": {
-                      "fn": "countDistinct",
+                      "calc": "countDistinct",
                       "of": "effectId"
                     },
                     "consequences": {
-                      "fn": "countDistinct",
+                      "calc": "countDistinct",
                       "of": "consequenceId"
                     }
                   }
@@ -483,7 +483,7 @@
                   ],
                   "measures": {
                     "causes": {
-                      "fn": "countDistinct",
+                      "calc": "countDistinct",
                       "of": "causeId"
                     }
                   }
@@ -566,7 +566,7 @@
                   ],
                   "measures": {
                     "activities": {
-                      "fn": "count"
+                      "calc": "count"
                     }
                   }
                 }
@@ -623,7 +623,7 @@
                   "by": [],
                   "measures": {
                     "total": {
-                      "fn": "count"
+                      "calc": "count"
                     }
                   }
                 }
@@ -658,7 +658,7 @@
               {
                 "join": {
                   "source": "rcm-class-equipment",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "equipmentClassId"
                   },
                   "columns": {
@@ -670,7 +670,7 @@
               {
                 "join": {
                   "source": "rcm-class-functions",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "equipmentClassId"
                   },
                   "columns": {
@@ -682,7 +682,7 @@
               {
                 "join": {
                   "source": "rcm-class-modes",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "classId"
                   },
                   "columns": {
@@ -696,7 +696,7 @@
               {
                 "join": {
                   "source": "rcm-class-causes",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "classId"
                   },
                   "columns": {
@@ -708,7 +708,7 @@
               {
                 "join": {
                   "source": "rcm-class-activities",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "classId"
                   },
                   "columns": {
@@ -729,7 +729,7 @@
               {
                 "join": {
                   "source": "rcm-class-fmea-counts",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "equipment-class"
                   },
                   "columns": {
@@ -742,7 +742,7 @@
               {
                 "join": {
                   "source": "rcm-class-rcm-counts",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "equipment-class"
                   },
                   "columns": {
@@ -819,31 +819,31 @@
                   "by": [],
                   "measures": {
                     "classesWithEquipment": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.equipmentCount > 0"
                     },
                     "classesFmeaReady": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.fmeaReadiness == 'READY'"
                     },
                     "classesFmeaPartiallyReady": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.fmeaReadiness == 'PARTIALLY_READY'"
                     },
                     "classesRcmReady": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.rcmReadiness == 'READY'"
                     },
                     "classesRcmPartiallyReady": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.rcmReadiness == 'PARTIALLY_READY'"
                     },
                     "totalApprovedFMEAs": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "approvedFMEACount"
                     },
                     "totalApprovedRCMs": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "approvedRCMCount"
                     }
                   }

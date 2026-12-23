@@ -399,7 +399,7 @@
                   ],
                   "columns": {
                     "previousDate": {
-                      "fn": "previous",
+                      "calc": "previous",
                       "of": "failureDate"
                     }
                   }
@@ -408,12 +408,12 @@
               {
                 "compute": {
                   "gapHours": {
-                    "fn": "hours",
+                    "calc": "hours",
                     "from": "previousDate",
                     "to": "failureDate"
                   },
                   "repairHours": {
-                    "fn": "hours",
+                    "calc": "hours",
                     "from": "workStart",
                     "to": "workEnd"
                   }
@@ -453,22 +453,22 @@
                   ],
                   "measures": {
                     "failureCount": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "firstFailureDate": {
-                      "fn": "min",
+                      "calc": "min",
                       "of": "failureDate"
                     },
                     "lastFailureDate": {
-                      "fn": "max",
+                      "calc": "max",
                       "of": "failureDate"
                     },
                     "totalDowntimeHours": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "downtimeHours"
                     },
                     "mttrHours": {
-                      "fn": "avg",
+                      "calc": "avg",
                       "of": "repairHours"
                     }
                   }
@@ -477,7 +477,7 @@
               {
                 "compute": {
                   "spanHours": {
-                    "fn": "hours",
+                    "calc": "hours",
                     "from": "firstFailureDate",
                     "to": "lastFailureDate"
                   },
@@ -552,7 +552,7 @@
               {
                 "join": {
                   "source": "equipment-failure-totals",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -636,34 +636,34 @@
                   ],
                   "measures": {
                     "equipmentWithFailureHistory": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "failureCount": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "failureCount"
                     },
                     "totalDowntimeHours": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "totalDowntimeHours"
                     },
                     "averageMTBFHours": {
-                      "fn": "avg",
+                      "calc": "avg",
                       "of": "mtbfHours"
                     },
                     "averageMTTRHours": {
-                      "fn": "avg",
+                      "calc": "avg",
                       "of": "mttrHours"
                     },
                     "averageAvailabilityPercent": {
-                      "fn": "avg",
+                      "calc": "avg",
                       "of": "availabilityPercent"
                     },
                     "mtbfSampleSize": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "not isEmpty(row.mtbfHours)"
                     },
                     "mttrSampleSize": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "not isEmpty(row.mttrHours)"
                     }
                   }
@@ -694,7 +694,7 @@
               {
                 "join": {
                   "source": "class-rows",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "id"
                   },
                   "columns": {
@@ -709,7 +709,7 @@
               {
                 "join": {
                   "source": "rcm-class-equipment",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "equipmentClassId"
                   },
                   "columns": {
@@ -756,7 +756,7 @@
               {
                 "join": {
                   "source": "rcm-class-equipment",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "equipmentClassId"
                   },
                   "columns": {
@@ -768,7 +768,7 @@
               {
                 "join": {
                   "source": "class-failure-totals",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "equipmentClassId"
                   },
                   "columns": {
@@ -824,10 +824,10 @@
                   ],
                   "measures": {
                     "count": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "downtimeHours": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "downtimeHours"
                     }
                   }
@@ -846,7 +846,7 @@
                   ],
                   "columns": {
                     "place": {
-                      "fn": "rank"
+                      "calc": "rank"
                     }
                   }
                 }
@@ -861,11 +861,11 @@
                   ],
                   "columns": {
                     "soFar": {
-                      "fn": "runningSum",
+                      "calc": "runningSum",
                       "of": "count"
                     },
                     "all": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "count"
                     }
                   }
@@ -913,10 +913,10 @@
                   ],
                   "measures": {
                     "count": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "downtimeHours": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "downtimeHours"
                     }
                   }
@@ -935,7 +935,7 @@
                   ],
                   "columns": {
                     "place": {
-                      "fn": "rank"
+                      "calc": "rank"
                     }
                   }
                 }
@@ -950,11 +950,11 @@
                   ],
                   "columns": {
                     "soFar": {
-                      "fn": "runningSum",
+                      "calc": "runningSum",
                       "of": "count"
                     },
                     "all": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "count"
                     }
                   }
@@ -1001,10 +1001,10 @@
                   ],
                   "measures": {
                     "inDates": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "downtimeInDates": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "downtimeHours"
                     }
                   }
@@ -1042,10 +1042,10 @@
                   ],
                   "measures": {
                     "times": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "first": {
-                      "fn": "min",
+                      "calc": "min",
                       "of": "failureDate"
                     }
                   }
@@ -1062,7 +1062,7 @@
                   ],
                   "columns": {
                     "place": {
-                      "fn": "rank"
+                      "calc": "rank"
                     }
                   }
                 }
@@ -1102,10 +1102,10 @@
                   ],
                   "measures": {
                     "times": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "first": {
-                      "fn": "min",
+                      "calc": "min",
                       "of": "failureDate"
                     }
                   }
@@ -1122,7 +1122,7 @@
                   ],
                   "columns": {
                     "place": {
-                      "fn": "rank"
+                      "calc": "rank"
                     }
                   }
                 }
@@ -1162,7 +1162,7 @@
                   ],
                   "columns": {
                     "previousDate": {
-                      "fn": "previous",
+                      "calc": "previous",
                       "of": "failureDate"
                     }
                   }
@@ -1171,7 +1171,7 @@
               {
                 "compute": {
                   "gapDays": {
-                    "fn": "days",
+                    "calc": "days",
                     "from": "previousDate",
                     "to": "failureDate"
                   }
@@ -1185,7 +1185,7 @@
                   ],
                   "measures": {
                     "close": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "not isEmpty(row.gapDays) and row.gapDays <= 90"
                     }
                   }
@@ -1201,7 +1201,7 @@
                   ],
                   "measures": {
                     "repeatFailureCount": {
-                      "fn": "count"
+                      "calc": "count"
                     }
                   }
                 }
@@ -1305,7 +1305,7 @@
               {
                 "join": {
                   "source": "failures-in-dates",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -1329,7 +1329,7 @@
                   ],
                   "columns": {
                     "place": {
-                      "fn": "rank"
+                      "calc": "rank"
                     }
                   }
                 }
@@ -1340,7 +1340,7 @@
               {
                 "join": {
                   "source": "class-all-rows",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "id"
                   },
                   "columns": {
@@ -1351,7 +1351,7 @@
               {
                 "join": {
                   "source": "equipment-published-criticality",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -1362,7 +1362,7 @@
               {
                 "join": {
                   "source": "equipment-maintenance-totals",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipment"
                   },
                   "columns": {
@@ -1374,7 +1374,7 @@
               {
                 "join": {
                   "source": "equipment-repeat-modes",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -1386,7 +1386,7 @@
               {
                 "join": {
                   "source": "equipment-main-mode",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -1397,7 +1397,7 @@
               {
                 "join": {
                   "source": "equipment-main-cause",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -1457,7 +1457,7 @@
                   ],
                   "columns": {
                     "previousDate": {
-                      "fn": "previous",
+                      "calc": "previous",
                       "of": "failureDate"
                     }
                   }
@@ -1466,7 +1466,7 @@
               {
                 "compute": {
                   "gapDays": {
-                    "fn": "days",
+                    "calc": "days",
                     "from": "previousDate",
                     "to": "failureDate"
                   }
@@ -1482,18 +1482,18 @@
                   ],
                   "measures": {
                     "occurrenceCount": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "firstOccurrence": {
-                      "fn": "min",
+                      "calc": "min",
                       "of": "failureDate"
                     },
                     "lastOccurrence": {
-                      "fn": "max",
+                      "calc": "max",
                       "of": "failureDate"
                     },
                     "close": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "not isEmpty(row.gapDays) and row.gapDays <= 90"
                     }
                   }
@@ -1582,10 +1582,10 @@
                   ],
                   "measures": {
                     "failureCount": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "totalDowntimeHours": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "downtimeHours"
                     }
                   }
@@ -1717,7 +1717,7 @@
                   "by": [],
                   "measures": {
                     "equipmentWithCriticality": {
-                      "fn": "countDistinct",
+                      "calc": "countDistinct",
                       "of": "equipmentId"
                     }
                   }
@@ -1786,7 +1786,7 @@
                   "by": [],
                   "measures": {
                     "equipmentWithMaintenanceStrategy": {
-                      "fn": "countDistinct",
+                      "calc": "countDistinct",
                       "of": "equipmentId"
                     }
                   }
@@ -1855,7 +1855,7 @@
                   "by": [],
                   "measures": {
                     "equipmentWithMaintenancePlan": {
-                      "fn": "countDistinct",
+                      "calc": "countDistinct",
                       "of": "equipmentId"
                     }
                   }
@@ -1888,34 +1888,34 @@
                   "by": [],
                   "measures": {
                     "totalFailureRecords": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "equipmentWithFailureHistory": {
-                      "fn": "countDistinct",
+                      "calc": "countDistinct",
                       "of": "equipmentId"
                     },
                     "failureRecordsWithoutFailureMode": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "isEmpty(row.failureModeId)"
                     },
                     "failureRecordsWithoutFailureCause": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "isEmpty(row.failureCauseId)"
                     },
                     "failureRecordsWithoutDowntimeHours": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "isEmpty(row.downtimeHours)"
                     },
                     "failureRecordsWithInvalidDate": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.failureDate > now()"
                     },
                     "failureRecordsLinkedToWorkOrderMissingDuration": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "not isEmpty(row.workOrderId) and (isEmpty(row.workStart) or isEmpty(row.workEnd))"
                     },
                     "failureRecordsWithNegativeDuration": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "not isEmpty(row.workStart) and not isEmpty(row.workEnd) and row.workEnd < row.workStart"
                     }
                   }
@@ -2078,30 +2078,30 @@
                   "by": [],
                   "measures": {
                     "totalQualifyingWorkOrders": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "insufficientDataCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.state == 'none'"
                     },
                     "cancelledCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.state == 'cancelled'"
                     },
                     "notYetDueCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.state == 'notDue'"
                     },
                     "compliantCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.state == 'compliant'"
                     },
                     "completedLateCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.state == 'late'"
                     },
                     "overdueCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.state == 'overdue'"
                     }
                   }
@@ -2204,11 +2204,11 @@
                   ],
                   "measures": {
                     "hours": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "hours"
                     },
                     "cost": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "laborCost"
                     }
                   }
@@ -2272,7 +2272,7 @@
               {
                 "join": {
                   "source": "work-labour-totals",
-                  "on": {
+                  "match": {
                     "id": "workOrderId"
                   },
                   "columns": {
@@ -2288,26 +2288,26 @@
                   ],
                   "measures": {
                     "count": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "downtimes": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "not isEmpty(row.downtimeHours)"
                     },
                     "downtime": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "downtimeHours"
                     },
                     "labours": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "not isEmpty(row.labourHours)"
                     },
                     "hours": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "labourHours"
                     },
                     "cost": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "labourCost"
                     }
                   }
@@ -2317,7 +2317,7 @@
                 "window": {
                   "columns": {
                     "all": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "count"
                     }
                   }
@@ -2367,10 +2367,10 @@
                   "by": [],
                   "measures": {
                     "totalWorkOrdersInPeriod": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "emergencyWorkOrderCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.typeName == 'Emergency'"
                     }
                   }
@@ -2419,7 +2419,7 @@
                   ],
                   "measures": {
                     "times": {
-                      "fn": "count"
+                      "calc": "count"
                     }
                   }
                 }
@@ -2429,7 +2429,7 @@
                   "by": [],
                   "measures": {
                     "repeatFailureGroupCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.times >= 2"
                     }
                   }
@@ -2464,15 +2464,15 @@
                   "by": [],
                   "measures": {
                     "compliantCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.state == 'compliant'"
                     },
                     "completedLateCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.state == 'late'"
                     },
                     "overdueCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.state == 'overdue'"
                     }
                   }
@@ -2513,14 +2513,14 @@
                   "by": [],
                   "measures": {
                     "all": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "corrective": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.typeName == 'Corrective'"
                     },
                     "emergency": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.typeName == 'Emergency'"
                     }
                   }
@@ -2559,30 +2559,30 @@
                   "by": [],
                   "measures": {
                     "currentPeriodFailureCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()"
                     },
                     "priorPeriodFailureCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.failureDate >= addHours(now(), -4320) and row.failureDate < addHours(now(), -2160)"
                     },
                     "currentPeriodDowntimeHours": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "downtimeHours",
                       "when": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()"
                     },
                     "priorPeriodDowntimeHours": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "downtimeHours",
                       "when": "row.failureDate >= addHours(now(), -4320) and row.failureDate < addHours(now(), -2160)"
                     },
                     "currentPeriodAverageMTTRHours": {
-                      "fn": "avg",
+                      "calc": "avg",
                       "of": "repairHours",
                       "when": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()"
                     },
                     "priorPeriodAverageMTTRHours": {
-                      "fn": "avg",
+                      "calc": "avg",
                       "of": "repairHours",
                       "when": "row.failureDate >= addHours(now(), -4320) and row.failureDate < addHours(now(), -2160)"
                     }
@@ -2651,15 +2651,15 @@
                   ],
                   "measures": {
                     "compliantCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.state == 'compliant'"
                     },
                     "completedLateCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.state == 'late'"
                     },
                     "overdueCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.state == 'overdue'"
                     }
                   }
@@ -2693,7 +2693,7 @@
                   ],
                   "measures": {
                     "repeats": {
-                      "fn": "count"
+                      "calc": "count"
                     }
                   }
                 }
@@ -2726,7 +2726,7 @@
                   ],
                   "measures": {
                     "strategies": {
-                      "fn": "count"
+                      "calc": "count"
                     }
                   }
                 }
@@ -2760,7 +2760,7 @@
               {
                 "join": {
                   "source": "equipment-published-criticality",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -2772,7 +2772,7 @@
               {
                 "join": {
                   "source": "equipment-failure-totals",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -2785,7 +2785,7 @@
               {
                 "join": {
                   "source": "equipment-repeat-flags",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -2797,7 +2797,7 @@
               {
                 "join": {
                   "source": "equipment-pm-totals",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -2811,7 +2811,7 @@
               {
                 "join": {
                   "source": "equipment-strategy-counts",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -2823,7 +2823,7 @@
               {
                 "join": {
                   "source": "rcm-class-rcm-counts",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "equipment-class"
                   },
                   "columns": {
@@ -2861,34 +2861,34 @@
                   ],
                   "measures": {
                     "equipmentWithFailureHistoryCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.failures > 0"
                     },
                     "totalDowntimeHours": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "downtime"
                     },
                     "equipmentCount": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "failureCount": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "failures"
                     },
                     "repeatFailureGroupCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.repeats > 0"
                     },
                     "compliantCount": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "compliantCount"
                     },
                     "completedLateCount": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "completedLateCount"
                     },
                     "overdueCount": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "overdueCount"
                     }
                   }
@@ -2934,39 +2934,39 @@
                   ],
                   "measures": {
                     "strategyCoveredEquipmentCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.strategies > 0"
                     },
                     "distinctEquipmentClassCount": {
-                      "fn": "countDistinct",
+                      "calc": "countDistinct",
                       "of": "equipmentClassId"
                     },
                     "equipmentClassesWithApprovedRcmCount": {
-                      "fn": "countDistinct",
+                      "calc": "countDistinct",
                       "of": "equipmentClassId",
                       "when": "row.approvedRcm > 0"
                     },
                     "equipmentCount": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "failureCount": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "failures"
                     },
                     "repeatFailureGroupCount": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.repeats > 0"
                     },
                     "compliantCount": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "compliantCount"
                     },
                     "completedLateCount": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "completedLateCount"
                     },
                     "overdueCount": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "overdueCount"
                     }
                   }
@@ -3018,7 +3018,7 @@
               {
                 "join": {
                   "source": "equipment-failure-totals",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -3040,7 +3040,7 @@
                   "failureSampleSize": "coalesce(row.failureCount, 0)",
                   "now": "now()",
                   "sinceFirst": {
-                    "fn": "hours",
+                    "calc": "hours",
                     "from": "firstFailureDate",
                     "to": "now"
                   },
@@ -3096,10 +3096,10 @@
                   ],
                   "columns": {
                     "place": {
-                      "fn": "rank"
+                      "calc": "rank"
                     },
                     "of": {
-                      "fn": "count"
+                      "calc": "count"
                     }
                   }
                 }
@@ -3107,17 +3107,17 @@
               {
                 "compute": {
                   "x": {
-                    "fn": "ln",
+                    "calc": "ln",
                     "of": "gapHours"
                   },
                   "survival": "1 - (row.place - 0.3) / (row.of + 0.4)",
                   "logSurvival": {
-                    "fn": "ln",
+                    "calc": "ln",
                     "of": "survival"
                   },
                   "hazard": "0 - row.logSurvival",
                   "y": {
-                    "fn": "ln",
+                    "calc": "ln",
                     "of": "hazard"
                   }
                 }
@@ -3127,26 +3127,26 @@
                   "by": [],
                   "measures": {
                     "failures": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "intervals": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.valid"
                     },
                     "beta": {
-                      "fn": "slope",
+                      "calc": "slope",
                       "of": "y",
                       "over": "x",
                       "when": "row.valid"
                     },
                     "intercept": {
-                      "fn": "intercept",
+                      "calc": "intercept",
                       "of": "y",
                       "over": "x",
                       "when": "row.valid"
                     },
                     "back": {
-                      "fn": "slope",
+                      "calc": "slope",
                       "of": "x",
                       "over": "y",
                       "when": "row.valid"
@@ -3158,7 +3158,7 @@
                 "compute": {
                   "scaleLog": "if(isEmpty(row.beta), null, if(row.beta == 0, null, (0 - row.intercept) / row.beta))",
                   "eta": {
-                    "fn": "exp",
+                    "calc": "exp",
                     "of": "scaleLog"
                   },
                   "rSquared": "if(isEmpty(row.beta) or isEmpty(row.back), null, row.beta * row.back)"
@@ -3252,7 +3252,7 @@
               {
                 "join": {
                   "source": "rel-ram",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -3326,7 +3326,7 @@
               {
                 "join": {
                   "source": "equipment-figures-base",
-                  "on": {
+                  "match": {
                     "equipmentId": "id"
                   },
                   "columns": {
@@ -3344,7 +3344,7 @@
                   ],
                   "measures": {
                     "repeats": {
-                      "fn": "count"
+                      "calc": "count"
                     }
                   }
                 }
@@ -3373,7 +3373,7 @@
               {
                 "join": {
                   "source": "equipment-figures-base",
-                  "on": {
+                  "match": {
                     "equipmentId": "id"
                   },
                   "columns": {
@@ -3391,7 +3391,7 @@
                   ],
                   "measures": {
                     "bad": {
-                      "fn": "count"
+                      "calc": "count"
                     }
                   }
                 }
@@ -3430,7 +3430,7 @@
               {
                 "join": {
                   "source": "class-coverage",
-                  "on": {
+                  "match": {
                     "id": "id"
                   },
                   "columns": {
@@ -3445,7 +3445,7 @@
               {
                 "join": {
                   "source": "class-failure-totals",
-                  "on": {
+                  "match": {
                     "id": "equipmentClassId"
                   },
                   "columns": {
@@ -3463,7 +3463,7 @@
               {
                 "join": {
                   "source": "rcm-fmea-readiness",
-                  "on": {
+                  "match": {
                     "id": "equipmentClassId"
                   },
                   "columns": {
@@ -3476,7 +3476,7 @@
               {
                 "join": {
                   "source": "rcm-fmea-readiness",
-                  "on": {
+                  "match": {
                     "id": "equipmentClassId"
                   },
                   "columns": {
@@ -3489,7 +3489,7 @@
               {
                 "join": {
                   "source": "class-repeat-totals",
-                  "on": {
+                  "match": {
                     "id": "equipmentClassId"
                   },
                   "columns": {
@@ -3501,7 +3501,7 @@
               {
                 "join": {
                   "source": "class-bad-totals",
-                  "on": {
+                  "match": {
                     "id": "equipmentClassId"
                   },
                   "columns": {
@@ -3658,14 +3658,14 @@
                   ],
                   "measures": {
                     "plans": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "permits": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.permitRequired == true"
                     },
                     "lotos": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.lotoRequired == true"
                     }
                   }
@@ -3740,7 +3740,7 @@
               {
                 "join": {
                   "source": "class-all-rows",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "id"
                   },
                   "columns": {
@@ -3751,7 +3751,7 @@
               {
                 "join": {
                   "source": "discipline-names",
-                  "on": {
+                  "match": {
                     "disciplineId": "id"
                   },
                   "columns": {
@@ -3762,7 +3762,7 @@
               {
                 "join": {
                   "source": "equipment-tags",
-                  "on": {
+                  "match": {
                     "parentEquipmentId": "id"
                   },
                   "columns": {
@@ -3773,7 +3773,7 @@
               {
                 "join": {
                   "source": "equipment-published-criticality",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -3788,7 +3788,7 @@
               {
                 "join": {
                   "source": "equipment-latest-assessment",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -3804,7 +3804,7 @@
               {
                 "join": {
                   "source": "equipment-strategy-counts",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -3816,7 +3816,7 @@
               {
                 "join": {
                   "source": "equipment-plan-figures",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -3833,7 +3833,7 @@
               {
                 "join": {
                   "source": "equipment-work-totals",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -3848,7 +3848,7 @@
               {
                 "join": {
                   "source": "rcm-fmea-readiness",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "equipmentClassId"
                   },
                   "columns": {
@@ -3881,7 +3881,7 @@
               {
                 "join": {
                   "source": "condition-equipment-readings",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -3977,7 +3977,7 @@
                   ],
                   "measures": {
                     "readings": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "readingCount"
                     }
                   }

@@ -913,7 +913,7 @@
               {
                 "join": {
                   "source": "criticality-assessment-classes",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "id"
                   },
                   "columns": {
@@ -960,7 +960,7 @@
               {
                 "join": {
                   "source": "criticality-assessment-classes",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "id"
                   },
                   "columns": {
@@ -1020,7 +1020,7 @@
               {
                 "join": {
                   "source": "criticality-assessment-classes",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "id"
                   },
                   "columns": {

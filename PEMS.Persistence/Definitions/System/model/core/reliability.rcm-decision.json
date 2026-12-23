@@ -629,7 +629,7 @@
                   "args": {
                     "id": "param:id"
                   },
-                  "on": {
+                  "match": {
                     "fmeaItemId": "id"
                   },
                   "columns": {

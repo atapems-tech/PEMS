@@ -275,10 +275,10 @@
                   ],
                   "measures": {
                     "failures": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "downtime": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "downtimeHours"
                     }
                   }
@@ -329,10 +329,10 @@
                   ],
                   "measures": {
                     "failures": {
-                      "fn": "count"
+                      "calc": "count"
                     },
                     "downtime": {
-                      "fn": "sum",
+                      "calc": "sum",
                       "of": "downtimeHours"
                     }
                   }
@@ -440,7 +440,7 @@
               {
                 "join": {
                   "source": "rcm-strategies-own",
-                  "on": {
+                  "match": {
                     "strategyId": "id"
                   },
                   "columns": {
@@ -480,7 +480,7 @@
                   ],
                   "measures": {
                     "code": {
-                      "fn": "first",
+                      "calc": "first",
                       "of": "code"
                     }
                   }
@@ -543,7 +543,7 @@
               {
                 "join": {
                   "source": "rcm-window-by-equipment",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId"
                   },
                   "columns": {
@@ -556,7 +556,7 @@
               {
                 "join": {
                   "source": "rcm-window-by-mode",
-                  "on": {
+                  "match": {
                     "equipmentId": "equipmentId",
                     "code": "code"
                   },
@@ -586,7 +586,7 @@
               {
                 "join": {
                   "source": "rcm-pending-reasons",
-                  "on": {
+                  "match": {
                     "strategyId": "strategyId",
                     "reason": "reason"
                   },

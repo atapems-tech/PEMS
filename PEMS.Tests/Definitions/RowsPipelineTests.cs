@@ -24,8 +24,8 @@ public sealed class RowsPipelineTests
         List<Dictionary<string, object?>> rows = [Row(("mode", "leak")), Row(("mode", "wear")), Row(("mode", "leak")), Row(("mode", "leak")), Row(("mode", null))];
         var result = Run("""
             [ { "where": "not isEmpty(row.mode)" },
-              { "group": { "by": ["mode"], "measures": { "n": { "fn": "count" } } } },
-              { "window": { "by": [], "order": ["-n"], "columns": { "place": { "fn": "rank" }, "running": { "fn": "runningSum", "of": "n" }, "all": { "fn": "sum", "of": "n" } } } },
+              { "group": { "by": ["mode"], "measures": { "n": { "calc": "count" } } } },
+              { "window": { "by": [], "order": ["-n"], "columns": { "place": { "calc": "rank" }, "running": { "calc": "runningSum", "of": "n" }, "all": { "calc": "sum", "of": "n" } } } },
               { "compute": { "share": "row.running * 100 / row.all" } }, { "sort": ["-n"] } ]
             """, rows);
 
@@ -42,8 +42,8 @@ public sealed class RowsPipelineTests
             Row(("tag", "B"), ("at", new DateTime(2026, 1, 5))), Row(("tag", "A"), ("at", new DateTime(2026, 1, 3, 12, 0, 0))), Row(("tag", "A"), ("at", new DateTime(2026, 1, 1)))
         ];
         var result = Run("""
-            [ { "window": { "by": ["tag"], "order": ["at"], "columns": { "before": { "fn": "previous", "of": "at" }, "after": { "fn": "next", "of": "at" }, "events": { "fn": "count" } } } },
-              { "compute": { "gap": { "fn": "hours", "from": "before", "to": "at" }, "days": { "fn": "days", "from": "before", "to": "at" } } }, { "sort": ["tag", "at"] } ]
+            [ { "window": { "by": ["tag"], "order": ["at"], "columns": { "before": { "calc": "previous", "of": "at" }, "after": { "calc": "next", "of": "at" }, "events": { "calc": "count" } } } },
+              { "compute": { "gap": { "calc": "hours", "from": "before", "to": "at" }, "days": { "calc": "days", "from": "before", "to": "at" } } }, { "sort": ["tag", "at"] } ]
             """, rows);
 
         Assert.Null(result[0]["gap"]);   // the first event of A has no interval
@@ -61,8 +61,8 @@ public sealed class RowsPipelineTests
         List<Dictionary<string, object?>> names = [Row(("id", 7L), ("name", "Dirt")), Row(("id", 8L), ("name", "Age"))];
         var result = Run("""
             [ { "split": { "column": "causes", "as": "cause" } },
-              { "join": { "source": "cause-names", "on": { "cause": "id" }, "columns": { "causeName": "name" } } },
-              { "group": { "by": ["class"], "measures": { "causes": { "fn": "countDistinct", "of": "cause" }, "first": { "fn": "min", "of": "causeName" } } } } ]
+              { "join": { "source": "cause-names", "match": { "cause": "id" }, "columns": { "causeName": "name" } } },
+              { "group": { "by": ["class"], "measures": { "causes": { "calc": "countDistinct", "of": "cause" }, "first": { "calc": "min", "of": "causeName" } } } } ]
             """, rows, null, (1, names));
 
         var row = Assert.Single(result);   // a row without a value gives no part, as an inner join
@@ -73,7 +73,7 @@ public sealed class RowsPipelineTests
     [Fact]
     public void A_join_without_a_match_gives_the_default_and_one_without_on_gives_the_first_row_to_every_row()
     {
-        var result = Run("""[ { "join": { "source": "a", "on": { "id": "classId" }, "columns": { "n": "count" }, "default": 0 } }, { "join": { "source": "b", "columns": { "all": "total" }, "default": 0 } } ]""",
+        var result = Run("""[ { "join": { "source": "a", "match": { "id": "classId" }, "columns": { "n": "count" }, "default": 0 } }, { "join": { "source": "b", "columns": { "all": "total" }, "default": 0 } } ]""",
             [Row(("id", 1)), Row(("id", 2))], null, (0, [Row(("classId", 2), ("count", 5))]), (1, [Row(("total", 9))]));
 
         Assert.Equal([0L, 5L], result.Select(r => Convert.ToInt64(r["n"])));
@@ -85,7 +85,7 @@ public sealed class RowsPipelineTests
     {
         var points = new[] { (1d, 3d), (2d, 5d), (3d, 7d) }.Select(p => Row(("x", p.Item1), ("y", p.Item2))).ToList();
         const string stages = """
-            [ { "group": { "by": [], "measures": { "a": { "fn": "slope", "of": "y", "over": "x" }, "b": { "fn": "intercept", "of": "y", "over": "x" }, "n": { "fn": "count", "when": "row.x > 1" }, "mean": { "fn": "avg", "of": "y" } } } } ]
+            [ { "group": { "by": [], "measures": { "a": { "calc": "slope", "of": "y", "over": "x" }, "b": { "calc": "intercept", "of": "y", "over": "x" }, "n": { "calc": "count", "when": "row.x > 1" }, "mean": { "calc": "avg", "of": "y" } } } } ]
             """;
 
         var fitted = Assert.Single(Run(stages, points));
@@ -103,7 +103,7 @@ public sealed class RowsPipelineTests
     public void The_functions_give_nothing_where_mathematics_gives_nothing_and_a_parameter_is_read()
     {
         var row = Assert.Single(Run("""
-            [ { "compute": { "l": { "fn": "ln", "of": "zero" }, "e": { "fn": "exp", "of": "zero" }, "p": { "fn": "pow", "of": "two", "by": "three" }, "none": "row.two / row.zero", "wide": "row.two * param.factor" } } ]
+            [ { "compute": { "l": { "calc": "ln", "of": "zero" }, "e": { "calc": "exp", "of": "zero" }, "p": { "calc": "pow", "of": "two", "by": "three" }, "none": "row.two / row.zero", "wide": "row.two * param.factor" } } ]
             """, [Row(("zero", 0), ("two", 2), ("three", 3))], new() { ["factor"] = 4 }));
 
         Assert.Null(row["l"]);
@@ -139,8 +139,8 @@ public sealed class RowsPipelineTests
     [InlineData("""{ "source": "a", "stages": [ { "shuffle": 1 } ] }""", "/stages/0")]
     [InlineData("""{ "source": "a", "stages": [ { "where": "row.x >" } ] }""", "/stages/0/where")]
     [InlineData("""{ "source": "a", "stages": [ { "where": "other.x > 1" } ] }""", "/stages/0/where")]
-    [InlineData("""{ "source": "a", "stages": [ { "group": { "by": [], "measures": { "n": { "fn": "median", "of": "x" } } } } ] }""", "/stages/0/group/measures/n")]
-    [InlineData("""{ "source": "a", "stages": [ { "group": { "by": [], "measures": { "n": { "fn": "slope", "of": "x" } } } } ] }""", "/stages/0/group/measures/n/over")]
+    [InlineData("""{ "source": "a", "stages": [ { "group": { "by": [], "measures": { "n": { "calc": "median", "of": "x" } } } } ] }""", "/stages/0/group/measures/n")]
+    [InlineData("""{ "source": "a", "stages": [ { "group": { "by": [], "measures": { "n": { "calc": "slope", "of": "x" } } } } ] }""", "/stages/0/group/measures/n/over")]
     [InlineData("""{ "source": "a", "stages": [ { "join": { "source": "b", "columns": { "x": "y" }, "outer": true } } ] }""", "/stages/0/join/outer")]
     [InlineData("""{ "source": "a", "args": { "id": "classId" }, "stages": [ { "limit": 5 } ] }""", "/args")]
     [InlineData("""{ "source": "a", "maxRows": 60000, "stages": [ { "limit": 5 } ] }""", "/maxRows")]

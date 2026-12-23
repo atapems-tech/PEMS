@@ -565,7 +565,7 @@
                 "join": {
                   "source": "class-line",
                   "many": true,
-                  "on": {
+                  "match": {
                     "classId": "overId"
                   },
                   "columns": {
@@ -580,32 +580,32 @@
                   ],
                   "measures": {
                     "activities": {
-                      "fn": "countDistinct",
+                      "calc": "countDistinct",
                       "of": "itemId",
                       "when": "row.kind == 'activity'"
                     },
                     "pmTemplates": {
-                      "fn": "countDistinct",
+                      "calc": "countDistinct",
                       "of": "itemId",
                       "when": "row.kind == 'pmTemplate'"
                     },
                     "jobPlans": {
-                      "fn": "countDistinct",
+                      "calc": "countDistinct",
                       "of": "itemId",
                       "when": "row.kind == 'jobPlan'"
                     },
                     "failureModes": {
-                      "fn": "countDistinct",
+                      "calc": "countDistinct",
                       "of": "itemId",
                       "when": "row.kind == 'failureMode'"
                     },
                     "standardReferences": {
-                      "fn": "countDistinct",
+                      "calc": "countDistinct",
                       "of": "itemId",
                       "when": "row.kind == 'standard'"
                     },
                     "strategyTypes": {
-                      "fn": "countDistinct",
+                      "calc": "countDistinct",
                       "of": "itemId",
                       "when": "row.kind == 'strategyType'"
                     }
@@ -636,7 +636,7 @@
               {
                 "join": {
                   "source": "class-all-rows",
-                  "on": {
+                  "match": {
                     "id": "id"
                   },
                   "columns": {
@@ -647,7 +647,7 @@
               {
                 "join": {
                   "source": "class-rows",
-                  "on": {
+                  "match": {
                     "parentId": "id"
                   },
                   "columns": {
@@ -659,7 +659,7 @@
               {
                 "join": {
                   "source": "rcm-class-equipment",
-                  "on": {
+                  "match": {
                     "id": "equipmentClassId"
                   },
                   "columns": {
@@ -671,7 +671,7 @@
               {
                 "join": {
                   "source": "class-item-totals",
-                  "on": {
+                  "match": {
                     "id": "forClass"
                   },
                   "columns": {
@@ -752,43 +752,43 @@
                   "by": [],
                   "measures": {
                     "classesWithEquipment": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.equipmentCount > 0"
                     },
                     "classesWithActivities": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.activities > 0"
                     },
                     "classesWithPmTemplates": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.pmTemplates > 0"
                     },
                     "classesWithFailureModes": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.failureModes > 0"
                     },
                     "classesWithStandards": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.standardReferences > 0"
                     },
                     "classesWithJobPlans": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.jobPlans > 0"
                     },
                     "cactivities": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.equipmentCount > 0 and row.activities > 0"
                     },
                     "cpmTemplates": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.equipmentCount > 0 and row.pmTemplates > 0"
                     },
                     "cfailureModes": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.equipmentCount > 0 and row.failureModes > 0"
                     },
                     "cstandardReferences": {
-                      "fn": "count",
+                      "calc": "count",
                       "when": "row.equipmentCount > 0 and row.standardReferences > 0"
                     }
                   }
@@ -830,7 +830,7 @@
                 "join": {
                   "source": "class-line",
                   "many": true,
-                  "on": {
+                  "match": {
                     "equipmentClassId": "id"
                   },
                   "columns": {
@@ -842,7 +842,7 @@
               {
                 "join": {
                   "source": "class-all-rows",
-                  "on": {
+                  "match": {
                     "overId": "id"
                   },
                   "columns": {
@@ -982,7 +982,7 @@
               {
                 "join": {
                   "source": "class-all-rows",
-                  "on": {
+                  "match": {
                     "equipmentClassId": "id"
                   },
                   "columns": {
@@ -1020,7 +1020,7 @@
                 "join": {
                   "source": "class-activity-items",
                   "many": true,
-                  "on": {
+                  "match": {
                     "overId": "classId"
                   },
                   "columns": {
@@ -1038,7 +1038,7 @@
                   ],
                   "columns": {
                     "place": {
-                      "fn": "rank"
+                      "calc": "rank"
                     }
                   }
                 }
@@ -1049,7 +1049,7 @@
               {
                 "join": {
                   "source": "activity-names",
-                  "on": {
+                  "match": {
                     "itemId": "id"
                   },
                   "columns": {
@@ -1108,7 +1108,7 @@
                 "join": {
                   "source": "class-pm-template-items",
                   "many": true,
-                  "on": {
+                  "match": {
                     "overId": "classId"
                   },
                   "columns": {
@@ -1126,7 +1126,7 @@
                   ],
                   "columns": {
                     "place": {
-                      "fn": "rank"
+                      "calc": "rank"
                     }
                   }
                 }
@@ -1137,7 +1137,7 @@
               {
                 "join": {
                   "source": "class-pm-template-rows",
-                  "on": {
+                  "match": {
                     "itemId": "id"
                   },
                   "columns": {
@@ -1198,7 +1198,7 @@
                 "join": {
                   "source": "class-failure-mode-items",
                   "many": true,
-                  "on": {
+                  "match": {
                     "overId": "classId"
                   },
                   "columns": {
@@ -1216,7 +1216,7 @@
                   ],
                   "columns": {
                     "place": {
-                      "fn": "rank"
+                      "calc": "rank"
                     }
                   }
                 }
@@ -1227,7 +1227,7 @@
               {
                 "join": {
                   "source": "failure-mode-names",
-                  "on": {
+                  "match": {
                     "itemId": "id"
                   },
                   "columns": {
@@ -1284,7 +1284,7 @@
                 "join": {
                   "source": "class-standard-items",
                   "many": true,
-                  "on": {
+                  "match": {
                     "overId": "classId"
                   },
                   "columns": {
@@ -1302,7 +1302,7 @@
                   ],
                   "columns": {
                     "place": {
-                      "fn": "rank"
+                      "calc": "rank"
                     }
                   }
                 }
@@ -1313,7 +1313,7 @@
               {
                 "join": {
                   "source": "standard-names",
-                  "on": {
+                  "match": {
                     "itemId": "id"
                   },
                   "columns": {
