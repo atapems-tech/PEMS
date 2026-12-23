@@ -55,14 +55,15 @@ public static class DatabaseInitializer
     /// Installs (first run) or updates (pending migrations) the schema before the seeders run.
     /// Throws when an install/update was attempted and failed, or when the database is mixed (<see cref="DatabaseUpdateStatusDto.IsMixed"/>); logs and continues when
     /// the database is in another state the migrator deliberately does not touch (unmanaged schema, database newer than the app).
+    /// SCRUM-1359: returns what it did, in the words of the update service, for the start report.
     /// </summary>
-    public static async Task MigrateAsync(
+    public static async Task<string?> MigrateAsync(
         IServiceProvider services, DatabaseInitializationOptions options, ILogger logger, CancellationToken ct = default)
     {
         if (!options.MigrateOnStartup)
         {
             logger.LogInformation("Database:MigrateOnStartup is off; use the Admin > Database Update page or an external process.");
-            return;
+            return "migrations not run at start (Database:MigrateOnStartup is off)";
         }
 
         using var scope = services.CreateScope();
@@ -73,7 +74,7 @@ public static class DatabaseInitializer
         if (result.Succeeded)
         {
             logger.LogInformation("Database: {Message}", result.Message);
-            return;
+            return result.Message;
         }
 
         if (result.StateBefore is DatabaseSetupState.FirstRun or DatabaseSetupState.UpdateAvailable)
@@ -83,5 +84,6 @@ public static class DatabaseInitializer
             throw new InvalidOperationException(mixed.Summary);
 
         logger.LogWarning("Database was not changed ({State}): {Message}", result.StateBefore, result.Message);
+        return $"not changed ({result.StateBefore})";
     }
 }
