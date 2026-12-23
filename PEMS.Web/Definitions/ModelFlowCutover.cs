@@ -349,6 +349,8 @@ public sealed class ModelFlowCutoverStep(IServiceScopeFactory scopes, ILogger<Mo
         var services = scope.ServiceProvider;
         var store = services.GetRequiredService<IDefinitionStore>();
         var db = services.GetRequiredService<PEMSDbContext>();
+        // SCRUM-1359: under the start lock, so two instances that start together never both carry a model over
+        await using var startLock = await PEMS.Persistence.Initialization.StartLock.AcquireAsync(db, services.GetService<PEMS.Persistence.Initialization.StartLockOptions>(), logger, cancellationToken);
         foreach (var published in await store.ListPublishedAsync(SlugKinds.Workflow, "core", cancellationToken))
         {
             if (!RecordSql.IsModelKey(published.Key, out _, out _) || CutoverLegacy.Of(JsonNode.Parse(published.PayloadJson)) is not { } legacy) continue;

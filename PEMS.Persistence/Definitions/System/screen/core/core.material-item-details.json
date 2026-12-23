@@ -74,28 +74,28 @@
                       "wide": true
                     },
                     {
-                      "key": "category",
+                      "key": "categoryName",
                       "label": {
                         "en": "Category",
                         "fa": "دسته‌بندی"
                       }
                     },
                     {
-                      "key": "discipline",
+                      "key": "disciplineName",
                       "label": {
                         "en": "Discipline",
                         "fa": "دیسیپلین"
                       }
                     },
                     {
-                      "key": "uom",
+                      "key": "uomCode",
                       "label": {
                         "en": "Unit",
                         "fa": "واحد"
                       }
                     },
                     {
-                      "key": "vendor",
+                      "key": "vendorName",
                       "label": {
                         "en": "Vendor",
                         "fa": "فروشنده"
@@ -240,7 +240,7 @@
                   "idField": "materialStockId",
                   "columns": [
                     {
-                      "key": "warehouse",
+                      "key": "warehouseCode",
                       "header": {
                         "en": "Warehouse",
                         "fa": "انبار"
@@ -248,7 +248,7 @@
                       "width": 120
                     },
                     {
-                      "key": "location",
+                      "key": "locationCode",
                       "header": {
                         "en": "Location",
                         "fa": "محل"
@@ -349,7 +349,7 @@
                       "width": 120
                     },
                     {
-                      "key": "warehouse",
+                      "key": "warehouseCode",
                       "header": {
                         "en": "Warehouse",
                         "fa": "انبار"
@@ -382,7 +382,7 @@
                       "width": 150
                     },
                     {
-                      "key": "reason",
+                      "key": "reasonText",
                       "width": 240
                     }
                   ],
@@ -416,7 +416,7 @@
                         "fa": "فایل"
                       },
                       "width": 240,
-                      "href": "/p/mrs-import-review?batchId={id}"
+                      "href": "/p/mrs-import"
                     },
                     {
                       "key": "importDate",
@@ -600,426 +600,6 @@
             ]
           },
           "permission": "MaterialItem.View"
-        }
-      }
-    },
-    "forms": {
-      "material-stock-adjust": {
-        "version": 1,
-        "title": {
-          "en": "Adjust stock",
-          "fa": "اصلاح موجودی"
-        },
-        "description": {
-          "en": "Adjust stock",
-          "fa": "اصلاح موجودی"
-        },
-        "payload": {
-          "openIn": "dialog",
-          "id": "material-stock-adjust",
-          "title": {
-            "en": "Adjust stock",
-            "fa": "اصلاح موجودی"
-          },
-          "submitLabel": {
-            "en": "Adjust",
-            "fa": "ثبت اصلاح"
-          },
-          "actionKey": "material-stock-adjust",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "materialItemId",
-              "label": {
-                "en": "Material id",
-                "fa": "شناسه‌ی ماده"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "warehouseId",
-              "label": {
-                "en": "Warehouse",
-                "fa": "انبار"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "material-item-warehouses"
-            },
-            {
-              "name": "newOnHandQuantity",
-              "label": {
-                "en": "New on-hand quantity",
-                "fa": "موجودی جدید"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "reason",
-              "label": {
-                "en": "Reason",
-                "fa": "دلیل"
-              },
-              "kind": "text",
-              "maxLength": 500
-            }
-          ]
-        }
-      },
-      "material-stock-receive": {
-        "version": 1,
-        "title": {
-          "en": "Receive stock",
-          "fa": "دریافت کالا"
-        },
-        "description": {
-          "en": "Receive stock",
-          "fa": "دریافت کالا"
-        },
-        "payload": {
-          "openIn": "dialog",
-          "id": "material-stock-receive",
-          "title": {
-            "en": "Receive stock",
-            "fa": "دریافت کالا"
-          },
-          "submitLabel": {
-            "en": "Receive",
-            "fa": "ثبت دریافت"
-          },
-          "actionKey": "material-stock-receive",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "materialItemId",
-              "label": {
-                "en": "Material id",
-                "fa": "شناسه‌ی ماده"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "warehouseId",
-              "label": {
-                "en": "Warehouse",
-                "fa": "انبار"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "material-item-warehouses"
-            },
-            {
-              "name": "quantity",
-              "label": {
-                "en": "Quantity",
-                "fa": "مقدار"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "reason",
-              "label": {
-                "en": "Reason",
-                "fa": "دلیل"
-              },
-              "kind": "text",
-              "maxLength": 500
-            }
-          ]
-        }
-      },
-      "material-stock-transfer": {
-        "version": 1,
-        "title": {
-          "en": "Transfer stock",
-          "fa": "انتقال بین انبارها"
-        },
-        "description": {
-          "en": "Transfer stock",
-          "fa": "انتقال بین انبارها"
-        },
-        "payload": {
-          "openIn": "dialog",
-          "id": "material-stock-transfer",
-          "title": {
-            "en": "Transfer stock",
-            "fa": "انتقال بین انبارها"
-          },
-          "submitLabel": {
-            "en": "Transfer",
-            "fa": "ثبت انتقال"
-          },
-          "actionKey": "material-stock-transfer",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "materialItemId",
-              "label": {
-                "en": "Material id",
-                "fa": "شناسه‌ی ماده"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "fromWarehouseId",
-              "label": {
-                "en": "From warehouse",
-                "fa": "از انبار"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "material-item-warehouses"
-            },
-            {
-              "name": "toWarehouseId",
-              "label": {
-                "en": "To warehouse",
-                "fa": "به انبار"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "material-item-warehouses"
-            },
-            {
-              "name": "quantity",
-              "label": {
-                "en": "Quantity",
-                "fa": "مقدار"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "reason",
-              "label": {
-                "en": "Reason",
-                "fa": "دلیل"
-              },
-              "kind": "text",
-              "maxLength": 500
-            }
-          ]
-        }
-      }
-    },
-    "sources": {
-      "material-item-detail": {
-        "version": 1,
-        "title": {
-          "en": "Material",
-          "fa": "ماده"
-        },
-        "description": {
-          "en": "Material",
-          "fa": "ماده"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "computed",
-          "parameters": {
-            "query": "warehouse.material-item",
-            "args": {
-              "materialItemId": "param:materialItemId"
-            },
-            "filterable": [
-              "*"
-            ]
-          }
-        }
-      },
-      "material-item-imports": {
-        "version": 1,
-        "title": {
-          "en": "Import sources of a material",
-          "fa": "منبع ورود یک ماده"
-        },
-        "description": {
-          "en": "Import sources of a material",
-          "fa": "منبع ورود یک ماده"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "computed",
-          "parameters": {
-            "query": "warehouse.material-item-imports",
-            "args": {
-              "materialItemId": "param:materialItemId"
-            },
-            "filterable": [
-              "*"
-            ]
-          }
-        }
-      },
-      "material-item-stocks": {
-        "version": 1,
-        "title": {
-          "en": "Stock of a material",
-          "fa": "موجودی یک ماده"
-        },
-        "description": {
-          "en": "Stock of a material",
-          "fa": "موجودی یک ماده"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "computed",
-          "parameters": {
-            "query": "warehouse.material-item-stocks",
-            "args": {
-              "materialItemId": "param:materialItemId"
-            },
-            "filterable": [
-              "*"
-            ]
-          }
-        }
-      },
-      "material-item-transactions": {
-        "version": 1,
-        "title": {
-          "en": "Recent transactions of a material",
-          "fa": "تراکنش‌های اخیر یک ماده"
-        },
-        "description": {
-          "en": "Recent transactions of a material",
-          "fa": "تراکنش‌های اخیر یک ماده"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "computed",
-          "parameters": {
-            "query": "warehouse.material-item-transactions",
-            "args": {
-              "materialItemId": "param:materialItemId"
-            },
-            "filterable": [
-              "*"
-            ]
-          }
-        }
-      },
-      "material-item-warehouses": {
-        "version": 1,
-        "title": {
-          "en": "Warehouses",
-          "fa": "انبارها"
-        },
-        "description": {
-          "en": "Warehouses",
-          "fa": "انبارها"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "Warehouse",
-            "value": "WarehouseId",
-            "label": "Code",
-            "active": "IsActive"
-          },
-          "permission": "MaterialItem.View"
-        }
-      }
-    },
-    "actions": {
-      "material-stock-adjust": {
-        "version": 1,
-        "title": {
-          "en": "Adjust stock",
-          "fa": "اصلاح موجودی"
-        },
-        "description": {
-          "en": "Adjust stock",
-          "fa": "اصلاح موجودی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "function.call",
-          "parameters": {
-            "function": "warehouse.post-inventory",
-            "args": {
-              "movement": "literal:adjust",
-              "materialItemId": "field:materialItemId",
-              "warehouseId": "field:warehouseId",
-              "newOnHandQuantity": "field:newOnHandQuantity",
-              "reason": "field:reason",
-              "employeeId": "context:employeeId"
-            }
-          },
-          "success": {
-            "en": "The stock adjustment was recorded.",
-            "fa": "اصلاح موجودی ثبت شد."
-          },
-          "redirect": "/p/material-item-details?id={materialItemId}"
-        }
-      },
-      "material-stock-receive": {
-        "version": 1,
-        "title": {
-          "en": "Receive stock",
-          "fa": "دریافت کالا"
-        },
-        "description": {
-          "en": "Receive stock",
-          "fa": "دریافت کالا"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "function.call",
-          "parameters": {
-            "function": "warehouse.post-inventory",
-            "args": {
-              "movement": "literal:receive",
-              "materialItemId": "field:materialItemId",
-              "warehouseId": "field:warehouseId",
-              "quantity": "field:quantity",
-              "reason": "field:reason",
-              "employeeId": "context:employeeId"
-            }
-          },
-          "success": {
-            "en": "Stock was received.",
-            "fa": "دریافت کالا ثبت شد."
-          },
-          "redirect": "/p/material-item-details?id={materialItemId}"
-        }
-      },
-      "material-stock-transfer": {
-        "version": 1,
-        "title": {
-          "en": "Transfer stock",
-          "fa": "انتقال بین انبارها"
-        },
-        "description": {
-          "en": "Transfer stock",
-          "fa": "انتقال بین انبارها"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "function.call",
-          "parameters": {
-            "function": "warehouse.post-inventory",
-            "args": {
-              "movement": "literal:transfer",
-              "materialItemId": "field:materialItemId",
-              "fromWarehouseId": "field:fromWarehouseId",
-              "toWarehouseId": "field:toWarehouseId",
-              "quantity": "field:quantity",
-              "reason": "field:reason",
-              "employeeId": "context:employeeId"
-            }
-          },
-          "success": {
-            "en": "The transfer was recorded.",
-            "fa": "انتقال ثبت شد."
-          },
-          "redirect": "/p/material-item-details?id={materialItemId}"
         }
       }
     }

@@ -12,7 +12,7 @@ namespace PEMS.Web.Functions.Warehouse;
 /// <summary>
 /// SCRUM-472: warehouse intake of work-order materials (SAP stock / non-stock component, IFS supply code).
 /// The warehouse is picked by a person on every requisition; nothing here infers one. The store requisition it raises is a
-/// normal Draft requisition, so submit / approve / reserve / issue stay in StoreRequisitionLifecycleService (not rebuilt).
+/// normal Draft requisition, so submit / approve / reserve / issue stay with the flow of model warehouse.store-requisition.
 /// </summary>
 public class WarehouseIntakeService : IWarehouseIntakeService
 {
@@ -132,7 +132,7 @@ public class WarehouseIntakeService : IWarehouseIntakeService
     public async Task<WarehouseIntakeResult> SourceAsync(int workOrderId, int warehouseId, IReadOnlyDictionary<int, decimal> quantityByWorkOrderMaterialId, WarehouseIntakeActor actor)
     {
         if (actor.EmployeeId == null) return WarehouseIntakeResult.Fail("Whi_Err_NoEmployee");
-        if (!await _permissions.HasPermissionAsync(actor.Roles, StoreRequisitionActions.Module, "Create")) return WarehouseIntakeResult.Fail("Whi_Err_Forbidden");
+        if (!await _permissions.HasPermissionAsync(actor.Roles, "StoreRequisition", "Create")) return WarehouseIntakeResult.Fail("Whi_Err_Forbidden");
 
         var warehouse = await _context.Warehouses.AsNoTracking().FirstOrDefaultAsync(w => w.WarehouseId == warehouseId);
         if (warehouse == null || !warehouse.IsActive) return WarehouseIntakeResult.Fail("Whi_Err_Warehouse");

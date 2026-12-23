@@ -1,19 +1,19 @@
 {
   "addresses": {
     "/a/irn-add-line": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "irn-add-line",
       "kind": "action",
       "parameters": {
-        "action": "AddLine",
-        "args": {
-          "irnReceiptId": "field:irnReceiptId",
-          "materialItemId": "field:materialItemId",
-          "receivedQuantity": "field:receivedQuantity"
+        "map": {
+          "irnReceiptId": "irn",
+          "materialItemId": "material-item",
+          "receivedQuantity": "received-quantity"
         },
-        "model": "Irn"
+        "recordType": "warehouse.irn-line"
       },
+      "permission": "IRN.Create",
       "redirect": "/p/irn-details?id={irnReceiptId}",
       "success": {
         "en": "The line was added.",
@@ -65,22 +65,21 @@
       }
     },
     "/a/irn-create": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "irn-create",
       "kind": "action",
       "parameters": {
-        "action": "Create",
-        "args": {
-          "employeeId": "context:employeeId",
-          "notes": "field:notes",
-          "purchaseOrderId": "field:purchaseOrderId",
-          "receivingDate": "field:receivingDate",
-          "vendorId": "field:vendorId",
-          "warehouseId": "field:warehouseId"
+        "map": {
+          "notes": "notes",
+          "purchaseOrderId": "purchase-order",
+          "receivingDate": "receiving-date",
+          "vendorId": "vendor",
+          "warehouseId": "warehouse"
         },
-        "model": "Irn"
+        "recordType": "warehouse.irn"
       },
+      "permission": "IRN.Create",
       "redirect": "/p/irn-receipts",
       "success": {
         "en": "The receipt was created as a Draft.",
@@ -213,13 +212,63 @@
       "key": "irn-detail",
       "kind": "data-source",
       "parameters": {
-        "action": "Detail",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "irnNumber": "irn-number",
+          "irnReceiptId": "id",
+          "receivingDate": "receiving-date"
         },
-        "model": "Irn"
+        "fields": [
+          "id",
+          "irn-number",
+          "status",
+          "receiving-date",
+          "notes",
+          {
+            "hidden": true,
+            "name": "vendor"
+          },
+          {
+            "hidden": true,
+            "name": "warehouse"
+          },
+          {
+            "hidden": true,
+            "name": "purchase-order"
+          },
+          {
+            "hidden": true,
+            "name": "received-by"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "vendor",
+            "label": "Name",
+            "name": "vendorName"
+          },
+          {
+            "field": "warehouse",
+            "label": "Code",
+            "name": "warehouseCode"
+          },
+          {
+            "field": "purchase-order",
+            "label": "PoNumber",
+            "name": "poNumber"
+          },
+          {
+            "field": "received-by",
+            "label": "{FirstName} {LastName}",
+            "name": "receivedBy"
+          }
+        ],
+        "recordType": "warehouse.irn",
+        "where": {
+          "id": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "IRN.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -227,13 +276,39 @@
       "key": "irn-dispositions",
       "kind": "data-source",
       "parameters": {
-        "action": "Dispositions",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "date": "dispositioned-date",
+          "result": "overall-result",
+          "workflowOutcome": "workflow-outcome"
         },
-        "model": "Irn"
+        "fields": [
+          "id",
+          "dispositioned-date",
+          "overall-result",
+          "notes",
+          "workflow-outcome",
+          {
+            "hidden": true,
+            "name": "dispositioned-by"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "dispositioned-by",
+            "label": "{FirstName} {LastName}",
+            "name": "by"
+          }
+        ],
+        "recordType": "warehouse.irn-disposition",
+        "sort": [
+          "-dispositioned-date"
+        ],
+        "where": {
+          "irn": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "IRN.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -241,13 +316,66 @@
       "key": "irn-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "List",
-        "args": {
-          "status": "param:status"
+        "as": {
+          "irnNumber": "irn-number",
+          "irnReceiptId": "id",
+          "receivingDate": "receiving-date"
         },
-        "model": "Irn"
+        "counts": [
+          {
+            "name": "lineCount",
+            "parent": "irn",
+            "recordType": "warehouse.irn-line"
+          }
+        ],
+        "fields": [
+          "id",
+          "irn-number",
+          "status",
+          "receiving-date",
+          {
+            "hidden": true,
+            "name": "vendor"
+          },
+          {
+            "hidden": true,
+            "name": "warehouse"
+          },
+          {
+            "hidden": true,
+            "name": "received-by"
+          }
+        ],
+        "limit": 2000,
+        "lookups": [
+          {
+            "field": "vendor",
+            "label": "Name",
+            "name": "vendorName"
+          },
+          {
+            "field": "warehouse",
+            "label": "Code",
+            "name": "warehouseCode"
+          },
+          {
+            "field": "received-by",
+            "label": "{FirstName} {LastName}",
+            "name": "receivedBy"
+          }
+        ],
+        "recordType": "warehouse.irn",
+        "sort": [
+          "-receiving-date",
+          "-id"
+        ],
+        "where": {
+          "is-active": true,
+          "status": "param:status?"
+        }
       },
-      "provider": "operation",
+      "permission": "IRN.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -255,13 +383,39 @@
       "key": "irn-history",
       "kind": "data-source",
       "parameters": {
-        "action": "History",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "date": "changed-date",
+          "from": "from-status",
+          "to": "to-status"
         },
-        "model": "Irn"
+        "fields": [
+          "id",
+          "changed-date",
+          "from-status",
+          "to-status",
+          "reason",
+          {
+            "hidden": true,
+            "name": "changed-by"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "changed-by",
+            "label": "{FirstName} {LastName}",
+            "name": "by"
+          }
+        ],
+        "recordType": "warehouse.irn-history",
+        "sort": [
+          "-changed-date"
+        ],
+        "where": {
+          "irn": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "IRN.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -269,13 +423,72 @@
       "key": "irn-lines",
       "kind": "data-source",
       "parameters": {
-        "action": "Lines",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "accepted": "accepted-quantity",
+          "hold": "hold-quantity",
+          "irnReceiptLineId": "id",
+          "received": "received-quantity",
+          "rejected": "rejected-quantity",
+          "rejectionAction": "rejection-action"
         },
-        "model": "Irn"
+        "computed": [
+          {
+            "expression": "row['hold-resolved-at'] == null ? '' : text(round(coalesce(row['hold-accepted-quantity'], 0), 3)) + ' / ' + text(round(coalesce(row['hold-rejected-quantity'], 0), 3))",
+            "name": "holdResolution"
+          }
+        ],
+        "fields": [
+          "id",
+          "received-quantity",
+          "accepted-quantity",
+          "rejected-quantity",
+          "hold-quantity",
+          "rejection-action",
+          "notes",
+          {
+            "hidden": true,
+            "name": "material-item"
+          },
+          {
+            "hidden": true,
+            "name": "uom"
+          },
+          {
+            "hidden": true,
+            "name": "hold-accepted-quantity"
+          },
+          {
+            "hidden": true,
+            "name": "hold-rejected-quantity"
+          },
+          {
+            "hidden": true,
+            "name": "hold-resolved-at"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "material-item",
+            "label": "{MaterialCode} - {Description}",
+            "name": "material"
+          },
+          {
+            "field": "uom",
+            "label": "Code",
+            "name": "unit"
+          }
+        ],
+        "recordType": "warehouse.irn-line",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "irn": "param:id",
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "IRN.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -311,12 +524,18 @@
       "key": "irn-purchase-orders",
       "kind": "data-source",
       "parameters": {
-        "action": "PurchaseOrders",
-        "label": "label",
-        "model": "Irn",
-        "value": "value"
+        "active": "IsActive",
+        "entity": "PurchaseOrder",
+        "label": "{PoNumber} - {Vendor.Name}",
+        "limit": 500,
+        "orderBy": "-PoId",
+        "value": "PoId",
+        "where": {
+          "Status": "Issued"
+        }
       },
-      "provider": "operation-options",
+      "permission": "IRN.Create",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -324,12 +543,18 @@
       "key": "irn-stock-materials",
       "kind": "data-source",
       "parameters": {
-        "action": "StockMaterials",
-        "label": "label",
-        "model": "Irn",
-        "value": "value"
+        "active": "IsActive",
+        "entity": "MaterialItem",
+        "label": "{MaterialCode} - {Description}",
+        "limit": 5000,
+        "orderBy": "MaterialCode",
+        "value": "MaterialItemId",
+        "where": {
+          "IsStockItem": true
+        }
       },
-      "provider": "operation-options",
+      "permission": "IRN.Create",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -3737,9 +3962,9 @@
           "fieldOrder": [
             "irnNumber",
             "status",
-            "vendor",
-            "warehouse",
-            "purchaseOrder",
+            "vendorName",
+            "warehouseCode",
+            "poNumber",
             "receivedBy",
             "receivingDate",
             "notes"
@@ -3761,8 +3986,8 @@
               },
               "wide": true
             },
-            "purchaseOrder": {
-              "key": "purchaseOrder",
+            "poNumber": {
+              "key": "poNumber",
               "label": {
                 "en": "Purchase order",
                 "fa": "سفارش خرید"
@@ -3790,15 +4015,15 @@
                 "fa": "وضعیت"
               }
             },
-            "vendor": {
-              "key": "vendor",
+            "vendorName": {
+              "key": "vendorName",
               "label": {
                 "en": "Vendor",
                 "fa": "فروشنده"
               }
             },
-            "warehouse": {
-              "key": "warehouse",
+            "warehouseCode": {
+              "key": "warehouseCode",
               "label": {
                 "en": "Warehouse",
                 "fa": "انبار"
@@ -4064,9 +4289,9 @@
           "fieldOrder": [
             "irnNumber",
             "status",
-            "vendor",
-            "warehouse",
-            "purchaseOrder",
+            "vendorName",
+            "warehouseCode",
+            "poNumber",
             "receivedBy",
             "receivingDate",
             "notes"
@@ -4088,8 +4313,8 @@
               },
               "wide": true
             },
-            "purchaseOrder": {
-              "key": "purchaseOrder",
+            "poNumber": {
+              "key": "poNumber",
               "label": {
                 "en": "Purchase order",
                 "fa": "سفارش خرید"
@@ -4117,15 +4342,15 @@
                 "fa": "وضعیت"
               }
             },
-            "vendor": {
-              "key": "vendor",
+            "vendorName": {
+              "key": "vendorName",
               "label": {
                 "en": "Vendor",
                 "fa": "فروشنده"
               }
             },
-            "warehouse": {
-              "key": "warehouse",
+            "warehouseCode": {
+              "key": "warehouseCode",
               "label": {
                 "en": "Warehouse",
                 "fa": "انبار"
@@ -4226,8 +4451,8 @@
           "columnOrder": [
             "irnNumber",
             "status",
-            "vendor",
-            "warehouse",
+            "vendorName",
+            "warehouseCode",
             "receivedBy",
             "receivingDate",
             "lineCount",
@@ -4355,24 +4580,23 @@
               "type": "badge",
               "width": 150
             },
-            "vendor": {
+            "vendorName": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Vendor",
-                "fa": "فروشنده"
+                "*": "vendorName"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor",
+              "key": "vendorName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
               "width": 220
             },
-            "warehouse": {
+            "warehouseCode": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -4382,7 +4606,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "warehouse",
+              "key": "warehouseCode",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

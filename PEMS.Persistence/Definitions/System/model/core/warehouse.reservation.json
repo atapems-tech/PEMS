@@ -1,0 +1,189 @@
+{
+  "kind": "model",
+  "key": "warehouse.reservation",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "رزرو متریال",
+    "en": "Material reservation"
+  },
+  "description": {
+    "fa": "مقداری از یک متریال که در انبار برای یک ردیف درخواست کالا (یا دستور کار) نگه داشته شده، روی جدول MaterialReservations؛ اثرهای allocate، consume و release آن را می‌نویسند.",
+    "en": "A quantity of a material held in a warehouse for a store requisition line (or a work order) on the table MaterialReservations; written by the allocate, consume and release effects."
+  },
+  "payload": {
+    "model": {
+      "module": "warehouse",
+      "slug": "reservation",
+      "titleField": "status"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "MaterialReservation",
+        "table": {
+          "name": "MaterialReservations",
+          "key": "MaterialReservationId"
+        },
+        "write": true,
+        "columns": {
+          "material-item": "MaterialItemId",
+          "warehouse": "WarehouseId",
+          "quantity": "Quantity",
+          "issued-quantity": "IssuedQuantity",
+          "status": "Status",
+          "work-order": "WorkOrderId",
+          "maintenance-plan": "MaintenancePlanId",
+          "store-requisition": "StoreRequisitionId",
+          "store-requisition-line": "StoreRequisitionLineId",
+          "reserved-by": "ReservedById",
+          "reserved-date": "ReservedDate"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "material-item",
+        "type": "lookup",
+        "title": {
+          "fa": "متریال",
+          "en": "Material"
+        },
+        "required": true,
+        "target": "entity:MaterialItem",
+        "targetLabel": "{MaterialCode} - {Description}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "warehouse",
+        "type": "lookup",
+        "title": {
+          "fa": "انبار",
+          "en": "Warehouse"
+        },
+        "target": "entity:Warehouse",
+        "targetLabel": "Code",
+        "labelWith": "model"
+      },
+      {
+        "slug": "quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "مقدار رزرو",
+          "en": "Reserved quantity"
+        },
+        "precision": 18,
+        "scale": 3,
+        "required": true
+      },
+      {
+        "slug": "issued-quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "مقدار تحویل‌شده",
+          "en": "Issued quantity"
+        },
+        "precision": 18,
+        "scale": 3,
+        "default": 0
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 30,
+        "default": "Active"
+      },
+      {
+        "slug": "work-order",
+        "type": "lookup",
+        "title": {
+          "fa": "دستور کار",
+          "en": "Work order"
+        },
+        "target": "entity:WorkOrder",
+        "targetLabel": "WorkOrderNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "maintenance-plan",
+        "type": "number",
+        "title": {
+          "fa": "برنامه‌ی نگهداری",
+          "en": "Maintenance plan"
+        }
+      },
+      {
+        "slug": "store-requisition",
+        "type": "lookup",
+        "title": {
+          "fa": "درخواست کالا",
+          "en": "Store requisition"
+        },
+        "target": "warehouse.store-requisition"
+      },
+      {
+        "slug": "store-requisition-line",
+        "type": "lookup",
+        "title": {
+          "fa": "ردیف درخواست کالا",
+          "en": "Store requisition line"
+        },
+        "target": "warehouse.store-requisition-line"
+      },
+      {
+        "slug": "reserved-by",
+        "type": "lookup",
+        "title": {
+          "fa": "رزروکننده",
+          "en": "Reserved by"
+        },
+        "required": true,
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "reserved-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ رزرو",
+          "en": "Reserved"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "StoreRequisition.View"
+          }
+        ]
+      }
+    }
+  }
+}

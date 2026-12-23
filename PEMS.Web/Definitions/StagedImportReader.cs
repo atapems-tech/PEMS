@@ -137,7 +137,8 @@ public static class StagedImportReader
         IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? Groups = null);
 
     /// <summary>A sheet that was read: its header row (0 when none) and its header texts that no column of the profile names.</summary>
-    public sealed record Sheet(string Name, int HeaderRow, IReadOnlyList<string> UnrecognisedColumns);
+    /// <param name="Headers">SCRUM-1250 (ERP round 1): the header text of each column as written (index 0 is column 1), for the cells a profile keeps (<see cref="StagedImportUse.Cells"/>).</param>
+    public sealed record Sheet(string Name, int HeaderRow, IReadOnlyList<string> UnrecognisedColumns, IReadOnlyList<string>? Headers = null);
 
     /// <summary>The rows and sheets read, the sheets skipped, or a refusal of the whole file (fa and en).</summary>
     public sealed record Result(IReadOnlyList<Row> Rows, IReadOnlyList<Sheet> Sheets, IReadOnlyList<string> SkippedSheets, string? RefusalCode, TranslatableText? Refusal)
@@ -254,7 +255,7 @@ public static class StagedImportReader
             if (headerRow > 0)
                 for (var c = 1; c <= lastCol; c++)
                     if (headerTexts[c].Length > 0 && !used.Contains(c)) unrecognised.Add(headerTexts[c]);
-            sheets.Add(new Sheet(grid.Name, headerRow, unrecognised));
+            sheets.Add(new Sheet(grid.Name, headerRow, unrecognised, headerRow > 0 ? headerTexts.Skip(1).Select(h => h ?? "").ToList() : null));
 
             dataRows += lastRow - headerRow;
             if (dataRows > o.MaxRows)

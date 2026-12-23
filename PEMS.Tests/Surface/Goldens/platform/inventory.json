@@ -139,14 +139,127 @@
       "providerGate": true,
       "serves": "grid"
     },
-    "/d/inventory-summary": {
-      "key": "inventory-summary",
+    "/d/inventory-summary-materials": {
+      "key": "inventory-summary-materials",
       "kind": "data-source",
       "parameters": {
-        "action": "Summary",
-        "model": "Inventory"
+        "measures": [
+          {
+            "fn": "count",
+            "name": "materials"
+          },
+          {
+            "fn": "count",
+            "name": "stockItems",
+            "where": {
+              "is-stock-item": true
+            }
+          },
+          {
+            "fn": "count",
+            "name": "critical",
+            "where": {
+              "is-critical": true
+            }
+          }
+        ],
+        "recordType": "warehouse.material-item",
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "MaterialItem.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/inventory-summary-requisitions": {
+      "key": "inventory-summary-requisitions",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "pendingRequisitions"
+          }
+        ],
+        "recordType": "warehouse.store-requisition",
+        "where": {
+          "is-active": true,
+          "state": {
+            "notIn": [
+              "closed",
+              "rejected",
+              "cancelled"
+            ]
+          }
+        }
+      },
+      "permission": "MaterialItem.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/inventory-summary-reservations": {
+      "key": "inventory-summary-reservations",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "reservations"
+          }
+        ],
+        "recordType": "warehouse.reservation",
+        "where": {
+          "status": "Active"
+        }
+      },
+      "permission": "MaterialItem.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/inventory-summary-stock": {
+      "key": "inventory-summary-stock",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "outOfStock"
+          }
+        ],
+        "recordType": "warehouse.stock",
+        "where": {
+          "is-active": true,
+          "on-hand-quantity": {
+            "lte": 0
+          }
+        }
+      },
+      "permission": "MaterialItem.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/inventory-summary-warehouses": {
+      "key": "inventory-summary-warehouses",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Warehouse",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "warehouses"
+          }
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "permission": "MaterialItem.View",
+      "provider": "entity-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1213,13 +1326,6 @@
       "kind": "redirect",
       "sample": "/Warehouse/InventoryTransaction"
     },
-    "redirect /inventory": {
-      "declared": "/p/inventory",
-      "definition": "inventory",
-      "goesTo": "/p/inventory",
-      "kind": "redirect",
-      "sample": "/inventory"
-    },
     "redirect /inventory-ledger": {
       "declared": "/p/inventory-ledger",
       "definition": "inventory-ledger",
@@ -1241,7 +1347,11 @@
       "inventory-ledger",
       "inventory-low-stock",
       "inventory-recent-transactions",
-      "inventory-summary",
+      "inventory-summary-materials",
+      "inventory-summary-requisitions",
+      "inventory-summary-reservations",
+      "inventory-summary-stock",
+      "inventory-summary-warehouses",
       "inventory-warehouses-filter"
     ],
     "page": [
@@ -1392,7 +1502,11 @@
         "/d/inventory-ledger": true,
         "/d/inventory-low-stock": true,
         "/d/inventory-recent-transactions": true,
-        "/d/inventory-summary": true,
+        "/d/inventory-summary-materials": true,
+        "/d/inventory-summary-requisitions": true,
+        "/d/inventory-summary-reservations": true,
+        "/d/inventory-summary-stock": true,
+        "/d/inventory-summary-warehouses": true,
         "/d/inventory-warehouses-filter": true,
         "/p/inventory": true,
         "/p/inventory-ledger": true,
@@ -1446,7 +1560,11 @@
         "/d/inventory-ledger": true,
         "/d/inventory-low-stock": true,
         "/d/inventory-recent-transactions": true,
-        "/d/inventory-summary": true,
+        "/d/inventory-summary-materials": true,
+        "/d/inventory-summary-requisitions": true,
+        "/d/inventory-summary-reservations": true,
+        "/d/inventory-summary-stock": true,
+        "/d/inventory-summary-warehouses": true,
         "/d/inventory-warehouses-filter": true,
         "/p/inventory": true,
         "/p/inventory-ledger": true,
@@ -1675,7 +1793,11 @@
         "/d/inventory-ledger": true,
         "/d/inventory-low-stock": true,
         "/d/inventory-recent-transactions": true,
-        "/d/inventory-summary": true,
+        "/d/inventory-summary-materials": true,
+        "/d/inventory-summary-requisitions": true,
+        "/d/inventory-summary-reservations": true,
+        "/d/inventory-summary-stock": true,
+        "/d/inventory-summary-warehouses": true,
         "/d/inventory-warehouses-filter": true,
         "/p/inventory": true,
         "/p/inventory-ledger": true,
@@ -1981,7 +2103,11 @@
         "/d/inventory-ledger": true,
         "/d/inventory-low-stock": true,
         "/d/inventory-recent-transactions": true,
-        "/d/inventory-summary": true,
+        "/d/inventory-summary-materials": true,
+        "/d/inventory-summary-requisitions": true,
+        "/d/inventory-summary-reservations": true,
+        "/d/inventory-summary-stock": true,
+        "/d/inventory-summary-warehouses": true,
         "/d/inventory-warehouses-filter": true,
         "/p/inventory": true,
         "/p/inventory-ledger": true,
@@ -2035,7 +2161,11 @@
         "/d/inventory-ledger": true,
         "/d/inventory-low-stock": true,
         "/d/inventory-recent-transactions": true,
-        "/d/inventory-summary": true,
+        "/d/inventory-summary-materials": true,
+        "/d/inventory-summary-requisitions": true,
+        "/d/inventory-summary-reservations": true,
+        "/d/inventory-summary-stock": true,
+        "/d/inventory-summary-warehouses": true,
         "/d/inventory-warehouses-filter": true,
         "/p/inventory": true,
         "/p/inventory-ledger": true,
@@ -2085,7 +2215,11 @@
         "/d/inventory-ledger": true,
         "/d/inventory-low-stock": true,
         "/d/inventory-recent-transactions": true,
-        "/d/inventory-summary": true,
+        "/d/inventory-summary-materials": true,
+        "/d/inventory-summary-requisitions": true,
+        "/d/inventory-summary-reservations": true,
+        "/d/inventory-summary-stock": true,
+        "/d/inventory-summary-warehouses": true,
         "/d/inventory-warehouses-filter": true,
         "/p/inventory": true,
         "/p/inventory-ledger": true,
@@ -2139,7 +2273,11 @@
         "/d/inventory-ledger": true,
         "/d/inventory-low-stock": true,
         "/d/inventory-recent-transactions": true,
-        "/d/inventory-summary": true,
+        "/d/inventory-summary-materials": true,
+        "/d/inventory-summary-requisitions": true,
+        "/d/inventory-summary-reservations": true,
+        "/d/inventory-summary-stock": true,
+        "/d/inventory-summary-warehouses": true,
         "/d/inventory-warehouses-filter": true,
         "/p/inventory": true,
         "/p/inventory-ledger": true,

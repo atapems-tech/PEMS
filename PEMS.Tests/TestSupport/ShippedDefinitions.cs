@@ -41,6 +41,19 @@ public static class ShippedDefinitions
     public static string Text(string kind, string key, string? folder = null)
         => Find(kind, key, folder) is { } found ? ShippedDefinitionFiles.Text(found) : throw new FileNotFoundException($"The {kind} '{key}' is not shipped.", Path.Combine(folder ?? Folder, kind, "core", key + ".json"));
 
+    /// <summary>The text of a sectioned container file (model, flow, screen, module) as it is shipped: what a test reads when it asks about the whole container, not one definition it holds.</summary>
+    public static string ContainerText(string kind, string key, string? folder = null)
+    {
+        var path = Path.Combine(folder ?? Folder, kind, "core", key + ".json");
+        return File.Exists(path) ? File.ReadAllText(path, System.Text.Encoding.UTF8) : throw new FileNotFoundException($"The {kind} container '{key}' is not shipped.", path);
+    }
+
+    /// <summary>The payload (the sections) of a sectioned container file.</summary>
+    public static JsonObject ContainerPayload(string kind, string key, string? folder = null) => (JsonObject)JsonNode.Parse(ContainerText(kind, key, folder))!["payload"]!;
+
+    /// <summary>True when the package ships the container file.</summary>
+    public static bool ContainerExists(string kind, string key, string? folder = null) => File.Exists(Path.Combine(folder ?? Folder, kind, "core", key + ".json"));
+
     /// <summary>Every shipped definition of the kind, in key order.</summary>
     public static IReadOnlyList<ShippedFileDefinition> All(string kind, string? folder = null)
         => ShippedDefinitionFiles.OfKind(folder ?? Folder, kind).OrderBy(d => d.Key, StringComparer.Ordinal).ToList();

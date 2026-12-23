@@ -156,11 +156,11 @@
                       }
                     },
                     {
-                      "key": "vendor",
+                      "key": "vendorName",
                       "width": 220
                     },
                     {
-                      "key": "warehouse",
+                      "key": "warehouseCode",
                       "header": {
                         "en": "Warehouse",
                         "fa": "انبار"
@@ -299,28 +299,6 @@
       }
     },
     "sources": {
-      "irn-grid": {
-        "version": 1,
-        "title": {
-          "en": "Incoming receipts (IRN)",
-          "fa": "رسیدهای ورودی (IRN)"
-        },
-        "description": {
-          "en": "Incoming receipts (IRN)",
-          "fa": "رسیدهای ورودی (IRN)"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Irn",
-            "action": "List",
-            "args": {
-              "status": "param:status"
-            }
-          }
-        }
-      },
       "irn-warehouses": {
         "version": 2,
         "title": {
@@ -341,40 +319,6 @@
             "label": "Code",
             "active": "IsActive"
           }
-        }
-      }
-    },
-    "actions": {
-      "irn-create": {
-        "version": 1,
-        "title": {
-          "en": "New incoming receipt",
-          "fa": "رسید ورودی جدید"
-        },
-        "description": {
-          "en": "New incoming receipt",
-          "fa": "رسید ورودی جدید"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Irn",
-            "action": "Create",
-            "args": {
-              "vendorId": "field:vendorId",
-              "warehouseId": "field:warehouseId",
-              "receivingDate": "field:receivingDate",
-              "purchaseOrderId": "field:purchaseOrderId",
-              "notes": "field:notes",
-              "employeeId": "context:employeeId"
-            }
-          },
-          "success": {
-            "en": "The receipt was created as a Draft.",
-            "fa": "رسید به‌صورت پیش‌نویس ساخته شد."
-          },
-          "redirect": "/p/irn-receipts"
         }
       }
     }

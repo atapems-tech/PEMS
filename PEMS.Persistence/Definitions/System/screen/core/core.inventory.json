@@ -48,7 +48,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/inventory-summary",
+                    "source": "/d/inventory-summary-materials",
                     "first": true,
                     "map": {
                       "value": "materials"
@@ -68,7 +68,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/inventory-summary",
+                    "source": "/d/inventory-summary-materials",
                     "first": true,
                     "map": {
                       "value": "stockItems"
@@ -91,7 +91,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/inventory-summary",
+                    "source": "/d/inventory-summary-materials",
                     "first": true,
                     "map": {
                       "value": "critical"
@@ -114,7 +114,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/inventory-summary",
+                    "source": "/d/inventory-summary-stock",
                     "first": true,
                     "map": {
                       "value": "outOfStock"
@@ -134,7 +134,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/inventory-summary",
+                    "source": "/d/inventory-summary-warehouses",
                     "first": true,
                     "map": {
                       "value": "warehouses"
@@ -154,7 +154,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/inventory-summary",
+                    "source": "/d/inventory-summary-reservations",
                     "first": true,
                     "map": {
                       "value": "reservations"
@@ -174,7 +174,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/inventory-summary",
+                    "source": "/d/inventory-summary-requisitions",
                     "first": true,
                     "map": {
                       "value": "pendingRequisitions"
@@ -481,23 +481,166 @@
           }
         }
       },
-      "inventory-summary": {
+      "inventory-summary-materials": {
         "version": 1,
         "title": {
-          "en": "Inventory dashboard totals",
-          "fa": "جمع‌های داشبورد موجودی"
+          "fa": "جمع مواد",
+          "en": "Material totals"
         },
         "description": {
-          "en": "Inventory dashboard totals",
-          "fa": "جمع‌های داشبورد موجودی"
+          "fa": "جمع مواد",
+          "en": "Material totals"
         },
         "payload": {
           "kind": "grid",
-          "provider": "computed",
+          "provider": "record-aggregate",
+          "permission": "MaterialItem.View",
           "parameters": {
-            "query": "warehouse.inventory-summary",
-            "filterable": [
-              "*"
+            "recordType": "warehouse.material-item",
+            "where": {
+              "is-active": true
+            },
+            "measures": [
+              {
+                "name": "materials",
+                "fn": "count"
+              },
+              {
+                "name": "stockItems",
+                "fn": "count",
+                "where": {
+                  "is-stock-item": true
+                }
+              },
+              {
+                "name": "critical",
+                "fn": "count",
+                "where": {
+                  "is-critical": true
+                }
+              }
+            ]
+          }
+        }
+      },
+      "inventory-summary-stock": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های بدون موجودی",
+          "en": "Stock rows out of stock"
+        },
+        "description": {
+          "fa": "ردیف‌های بدون موجودی",
+          "en": "Stock rows out of stock"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "MaterialItem.View",
+          "parameters": {
+            "recordType": "warehouse.stock",
+            "where": {
+              "is-active": true,
+              "on-hand-quantity": {
+                "lte": 0
+              }
+            },
+            "measures": [
+              {
+                "name": "outOfStock",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "inventory-summary-reservations": {
+        "version": 1,
+        "title": {
+          "fa": "رزروهای فعال",
+          "en": "Active reservations"
+        },
+        "description": {
+          "fa": "رزروهای فعال",
+          "en": "Active reservations"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "MaterialItem.View",
+          "parameters": {
+            "recordType": "warehouse.reservation",
+            "where": {
+              "status": "Active"
+            },
+            "measures": [
+              {
+                "name": "reservations",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "inventory-summary-requisitions": {
+        "version": 1,
+        "title": {
+          "fa": "درخواست‌های باز انبار",
+          "en": "Open store requisitions"
+        },
+        "description": {
+          "fa": "درخواست‌های باز انبار",
+          "en": "Open store requisitions"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "MaterialItem.View",
+          "parameters": {
+            "recordType": "warehouse.store-requisition",
+            "where": {
+              "is-active": true,
+              "state": {
+                "notIn": [
+                  "closed",
+                  "rejected",
+                  "cancelled"
+                ]
+              }
+            },
+            "measures": [
+              {
+                "name": "pendingRequisitions",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "inventory-summary-warehouses": {
+        "version": 1,
+        "title": {
+          "fa": "انبارهای فعال",
+          "en": "Active warehouses"
+        },
+        "description": {
+          "fa": "انبارهای فعال",
+          "en": "Active warehouses"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "permission": "MaterialItem.View",
+          "parameters": {
+            "entity": "Warehouse",
+            "where": {
+              "IsActive": true
+            },
+            "measures": [
+              {
+                "name": "warehouses",
+                "fn": "count"
+              }
             ]
           }
         }
