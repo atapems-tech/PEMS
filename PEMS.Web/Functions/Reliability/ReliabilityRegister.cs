@@ -1,7 +1,4 @@
-using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
-using PEMS.Domain.Entities;
-using PEMS.Persistence.Context;
 using PEMS.Web.Security;
 using PEMS.Web.Services;
 
@@ -12,34 +9,8 @@ namespace PEMS.Web.Functions.Reliability;
 /// Was: SCRUM-692, 693, 745: see <see cref="IReliabilityRegisterOperations"/>; the logic is the one of the controllers, moved without change.
 /// Contract: Write commands of the equipment criticality, equipment and relationship controllers as operations (SCRUM-692, 693, 745): the criticality assessment (one active analysis per equipment, the previous one is replaced), the placement of an equipment (functional location, parent, installation date) and the confirmation of a suggested equipment link. The permissions are the ones the controllers checked.
 /// </summary>
-public sealed class ReliabilityRegisterFunctions(PEMSDbContext context, IEquipmentService equipment, IRelationshipService relationships, ICurrentUserService currentUser)
+public sealed class ReliabilityRegisterFunctions(IEquipmentService equipment, IRelationshipService relationships, ICurrentUserService currentUser)
 {
-    [PEMS.Application.Common.PemsOperation("EquipmentCriticality", "Assess", "EquipmentCriticality.Create")]
-    public async Task<(bool Success, string? Error)> AssessCriticalityAsync(int equipmentId, string criticalityClass, string? riskLevel = null, string? safetyImpact = null, string? productionImpact = null,
-        string? environmentImpact = null, string? description = null)
-    {
-        if (!await context.Equipments.AnyAsync(x => x.EquipmentId == equipmentId && x.IsActive))
-            return (false, "تجهیز انتخاب‌شده نامعتبر یا غیرفعال است.");
-
-        // one active analysis per equipment: the previous one is replaced, not repeated
-        var existing = await context.EquipmentCriticalities.FirstOrDefaultAsync(x => x.EquipmentId == equipmentId && x.IsActive);
-        if (existing != null) existing.IsActive = false;
-
-        await context.EquipmentCriticalities.AddAsync(new EquipmentCriticality
-        {
-            EquipmentId = equipmentId, CriticalityClass = criticalityClass, RiskLevel = riskLevel, SafetyImpact = safetyImpact, ProductionImpact = productionImpact,
-            EnvironmentImpact = environmentImpact, Description = description, IsActive = true, CreatedDate = DateTime.Now
-        });
-
-        // the filtered unique index (one active record per equipment) refuses a concurrent second analysis
-        try { await context.SaveChangesAsync(); }
-        catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
-        {
-            return (false, "هم‌زمان یک تحلیل بحرانی‌بودن فعال دیگر برای این تجهیز ثبت شد. لطفاً دوباره تلاش کنید.");
-        }
-        return (true, null);
-    }
-
     [PEMS.Application.Common.PemsOperation("Equipment", "AssignFoundation", "Equipment.Edit")]
     public Task<(bool Success, string? Error)> AssignFoundationAsync(int equipmentId, int? functionalLocationId = null, int? parentEquipmentId = null, DateTime? installationDate = null)
         => equipment.AssignFoundationAsync(equipmentId, functionalLocationId, parentEquipmentId, installationDate, currentUser.UserName);

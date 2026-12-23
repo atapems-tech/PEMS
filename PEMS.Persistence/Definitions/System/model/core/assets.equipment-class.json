@@ -84,6 +84,9 @@
           },
           {
             "permission": "RCMFMEA.View"
+          },
+          {
+            "permission": "CriticalityAssessment.View"
           }
         ]
       }

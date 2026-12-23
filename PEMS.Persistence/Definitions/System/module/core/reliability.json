@@ -18,6 +18,8 @@
     "contents": {
       "models": [
         "reliability.condition-reading",
+        "reliability.criticality-assessment",
+        "reliability.criticality-evidence",
         "reliability.fmea-analysis",
         "reliability.fmea-item",
         "reliability.rcm-analysis",
@@ -25,51 +27,6 @@
       ]
     },
     "forms": {
-      "criticality-assessment-create": {
-        "version": 1,
-        "title": {
-          "en": "New criticality assessment",
-          "fa": "ارزیابی بحرانی‌بودن جدید"
-        },
-        "description": {
-          "en": "New criticality assessment",
-          "fa": "ارزیابی بحرانی‌بودن جدید"
-        },
-        "payload": {
-          "id": "criticality-assessment-create",
-          "title": {
-            "en": "New criticality assessment",
-            "fa": "ارزیابی بحرانی‌بودن جدید"
-          },
-          "submitLabel": {
-            "en": "Create draft",
-            "fa": "ایجاد پیش‌نویس"
-          },
-          "actionKey": "criticality-assessment-create",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "equipmentId",
-              "label": {
-                "en": "Equipment",
-                "fa": "تجهیز"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "equipment-options"
-            },
-            {
-              "name": "rationale",
-              "label": {
-                "en": "Rationale (optional)",
-                "fa": "توجیه (اختیاری)"
-              },
-              "kind": "textArea",
-              "maxLength": 2000
-            }
-          ]
-        }
-      },
       "finding-create-from-inspection": {
         "version": 1,
         "title": {
@@ -472,34 +429,6 @@
       }
     },
     "actions": {
-      "criticality-assessment-create": {
-        "version": 1,
-        "title": {
-          "en": "Create criticality assessment draft",
-          "fa": "ایجاد پیش‌نویس ارزیابی"
-        },
-        "description": {
-          "en": "Create criticality assessment draft",
-          "fa": "ایجاد پیش‌نویس ارزیابی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "CriticalityAssessment",
-            "action": "CreateDraft",
-            "args": {
-              "equipmentId": "field:equipmentId",
-              "rationale": "field:rationale"
-            }
-          },
-          "success": {
-            "en": "The draft was created; open it from the queue.",
-            "fa": "پیش‌نویس ساخته شد؛ آن را از صف باز کنید."
-          },
-          "redirect": "/p/criticality-assessment-details?id={result}"
-        }
-      },
       "finding-create-from-inspection": {
         "version": 1,
         "title": {

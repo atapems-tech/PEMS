@@ -91,6 +91,8 @@ internal static class EntityCatalogDefaults
             // B5 PPL (SCRUM-1105, coordinator OK for B6): the equipment list of a discipline (read with the discipline view right)
             .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "TagNumber", "Name", "IsActive")
             .ReadFields("MaintenancePlan.View", "TagNumber", "Name")   // SCRUM-1250 (ERP round 1): the equipment tag and name of the maintenance plan list, read with MaintenancePlan.View as MaintenancePlanPage.List did
+            // SCRUM-1090: the equipment tag, its class and the number of active equipment in the criticality assessments and the published criticality, read with their own view rights
+            .ReadFields("CriticalityAssessment.View", "TagNumber", "IsActive", "EquipmentClassId").ReadFields("EquipmentCriticality.View", "TagNumber", "IsActive")
             .ReadFields("TableExtraction.View", "TagNumber")   // SCRUM-1132 (Robust DEC B11): the matched equipment tag of a table extraction row (TablePage.BatchRows checked TableExtraction.View)
             .ReadFields("CMFinding.View", "TagNumber")   // SCRUM-1083 (B8, coordinator approval, B6 closed): the equipment tag of the findings list, read with CMFinding.View as Finding.List did
             // SCRUM-1089 (B8, coordinator approval, B6 closed): the "Tag - Name" equipment choices of the RCM decision apply form, the class's equipment, read with RCMFMEA.View as RcmFmeaPage.EquipmentOptions checked
@@ -266,10 +268,6 @@ internal static class EntityCatalogDefaults
         // Barcodes and criticality: read only, with the view permission of their operations
         .Add<BarcodeIdentity>("BarcodeIdentityId", e => e.Read("Barcode.View").Readable("Code", "Symbology", "TargetType", "TargetId", "Status", "CreatedById", "CreatedDate", "PrintCount", "LastPrintedDate",
             "DisabledDate", "DisabledById", "DisableReason", "RevokedDate", "RevokedById", "RevokeReason", "ReplacedByBarcodeIdentityId", "ReplacesBarcodeIdentityId"))
-        .Add<CriticalityAssessment>("CriticalityAssessmentId", e => e.Read("CriticalityAssessment.View").Readable("EquipmentId", "FrameworkVersion", "Status", "AssessmentDate", "PreparedBy", "ReviewedBy",
-            "ApprovedBy", "ApprovedAt", "SupersededByAssessmentId", "SafetyScore", "ProductionScore", "EnvironmentScore", "Rationale", "ReasonForChange", "IsActive", "CreatedDate"))
-        .Add<CriticalityAssessmentEvidence>("CriticalityAssessmentEvidenceId", e => e.Read("CriticalityAssessment.View").Readable("CriticalityAssessmentId", "SourceType", "SourceIdentifier", "Reference",
-            "Description", "CreatedBy", "CreatedDate"))
         .Add<EquipmentCriticality>("EquipmentCriticalityId", e => e.Read("EquipmentCriticality.View").Readable("EquipmentId", "CriticalityClass", "RiskLevel", "SafetyImpact", "ProductionImpact",
             "EnvironmentImpact", "Description", "CreatedDate", "IsActive"))
         // SCRUM-1250 (E1 of the MOC pilot): the management-of-change table, so the model moc.change can adopt it with write (ModelAdoption: one writer per table, so the catalog writes nothing
