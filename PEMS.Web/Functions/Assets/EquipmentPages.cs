@@ -10,11 +10,6 @@ namespace PEMS.Web.Functions.Assets;
 /// </summary>
 public sealed class EquipmentPagesFunctions(IEquipmentService equipment, IMaintenanceIntelligenceService intelligence)
 {
-    private const int RowLimit = 5000;
-
-    [PEMS.Application.Common.PemsOperation("EquipmentPage", "List")]
-    public async Task<List<EquipmentDto>> ListAsync() => (await equipment.GetPagedAsync(1, RowLimit)).Items.ToList();
-
     [PEMS.Application.Common.PemsOperation("EquipmentPage", "Passport")]
     public Task<EquipmentPassportDto?> PassportAsync(int id) => equipment.GetPassportAsync(id);
 

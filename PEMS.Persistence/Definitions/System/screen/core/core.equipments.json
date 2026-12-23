@@ -196,7 +196,9 @@
                         "en": "Criticality",
                         "fa": "بحرانی‌بودن"
                       },
-                      "width": 100
+                      "width": 100,
+                      "sortable": false,
+                      "filterable": false
                     },
                     {
                       "key": "documentsCount",
@@ -205,7 +207,9 @@
                         "fa": "مدارک"
                       },
                       "width": 90,
-                      "type": "number"
+                      "type": "number",
+                      "sortable": false,
+                      "filterable": false
                     },
                     {
                       "key": "vdrItemsCount",
@@ -214,7 +218,9 @@
                         "fa": "اقلام VDR"
                       },
                       "width": 100,
-                      "type": "number"
+                      "type": "number",
+                      "sortable": false,
+                      "filterable": false
                     },
                     {
                       "key": "workOrdersCount",
@@ -223,7 +229,9 @@
                         "fa": "دستور کار"
                       },
                       "width": 100,
-                      "type": "number"
+                      "type": "number",
+                      "sortable": false,
+                      "filterable": false
                     },
                     {
                       "key": "functionalLocationBreadcrumb",
@@ -231,7 +239,9 @@
                         "en": "Functional location",
                         "fa": "محل عملکردی"
                       },
-                      "width": 240
+                      "width": 240,
+                      "sortable": false,
+                      "filterable": false
                     },
                     {
                       "key": "_actions",
@@ -354,25 +364,6 @@
             "where": {
               "IsActive": true
             }
-          }
-        }
-      },
-      "equipment-grid": {
-        "version": 1,
-        "title": {
-          "en": "equipment grid",
-          "fa": "equipment grid"
-        },
-        "description": {
-          "en": "equipment grid",
-          "fa": "equipment grid"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EquipmentPage",
-            "action": "List"
           }
         }
       }

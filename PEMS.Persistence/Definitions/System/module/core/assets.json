@@ -25,6 +25,7 @@
         "assets.control-loop",
         "assets.equipment",
         "assets.equipment-class",
+        "assets.equipment-criticality",
         "assets.functional-location",
         "assets.inspection",
         "assets.instrument",

@@ -90,7 +90,9 @@
                   "en": "Criticality",
                   "fa": "بحرانی‌بودن"
                 },
-                "width": 100
+                "width": 100,
+                "sortable": false,
+                "filterable": false
               },
               {
                 "key": "openWorkOrderCount",
@@ -99,7 +101,9 @@
                   "fa": "دستور کار باز"
                 },
                 "width": 120,
-                "type": "number"
+                "type": "number",
+                "sortable": false,
+                "filterable": false
               },
               {
                 "key": "functionalLocation",
@@ -107,7 +111,9 @@
                   "en": "Functional location",
                   "fa": "محل عملکردی"
                 },
-                "width": 260
+                "width": 260,
+                "sortable": false,
+                "filterable": false
               },
               {
                 "key": "_actions",
@@ -146,27 +152,6 @@
             "variant": "minimal",
             "fit": "viewport",
             "density": "compact"
-          }
-        }
-      }
-    },
-    "sources": {
-      "asset-grid": {
-        "version": 1,
-        "title": {
-          "en": "asset grid",
-          "fa": "asset grid"
-        },
-        "description": {
-          "en": "asset grid",
-          "fa": "asset grid"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Asset",
-            "action": "List"
           }
         }
       }

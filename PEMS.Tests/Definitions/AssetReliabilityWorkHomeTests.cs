@@ -11,11 +11,6 @@ public class AssetReliabilityWorkHomeTests
 {
     public static TheoryData<string, string, string?> Operations => new()
     {
-        { "Asset", "List", null },
-        { "Asset", "Head", null },
-        { "Asset", "WorkOrders", null },
-        { "Asset", "Inspections", null },
-        { "Asset", "Failures", null },
         { "Instrument", "GenerateCalibrationWorkOrder", null },
         { "CriticalityAssessment", "Queue", "CriticalityAssessment.View" },
         { "CriticalityAssessment", "Head", "CriticalityAssessment.View" },

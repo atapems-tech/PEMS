@@ -93,4 +93,69 @@ public sealed class AssetsEquipmentShippedTests
 
         Assert.Equal(new[] { "Electrical", "Civil", "Piping" }, result.Select(r => (string)r["disciplineName"]!));
     }
+
+    [Fact]
+    public void The_lists_and_the_asset_page_read_models_and_their_totals()
+    {
+        var types = new[] { "assets.asset", "assets.equipment", "assets.equipment-criticality", "assets.inspection", "documents.item", "vdr.item", "work.work-order", "work.work-order-labor", "work.spare-usage",
+            "work.maintenance-history", "maintenance.failure-record" }.ToDictionary(k => k, k => ModelRecords.Parse(k.Split('.')[0], k.Split('.')[1], Payload("model", k).ToJsonString()));
+        var provider = new RecordGridProvider(null!);
+        foreach (var key in new[] { "asset-grid", "asset-head", "asset-work-orders", "asset-inspections", "asset-failures", "equipment-grid", "equipment-hierarchy", "equipment-for-edit" })
+        {
+            var p = Payload("data-source", key)["parameters"]!.AsObject();
+            Assert.Empty(provider.ValidateParameters(p));
+            Assert.Empty(RecordReadColumns.Problems(key, p, types[(string)p["recordType"]!], types));
+        }
+    }
+
+    [Fact]
+    public void The_cost_of_an_asset_is_the_labour_and_the_spare_parts_of_the_work_orders_of_its_equipment()
+    {
+        var counts = Payload("data-source", "asset-head")["parameters"]!["counts"]!.AsArray();
+        Assert.Equal(new[] { "work.work-order-labor", "work.spare-usage" }, counts.Where(c => (string?)c!["parent"] == "work-order.equipment").Select(c => (string)c!["recordType"]!));
+        Assert.All(counts.Where(c => (string?)c!["measure"] == "sum"), c => Assert.True((bool)c!["where"]!["is-active"]!));
+        Assert.Null(counts.Single(c => (string?)c!["name"] == "openWorkOrders")!["where"]!["is-active"]);          // the asset page counts every work order,
+        Assert.NotNull(Payload("data-source", "asset-grid")["parameters"]!["counts"]!.AsArray().Single(c => (string?)c!["name"] == "openWorkOrderCount")!["where"]!["is-active"]);   // the list the active ones
+    }
+
+    private static RecordType Small(string key, params string[] lookups) => ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], new JsonObject
+    {
+        ["model"] = new JsonObject { ["module"] = key.Split('.')[0], ["slug"] = key.Split('.')[1], ["titleField"] = "title" },
+        ["fields"] = new JsonArray(lookups.Select(l => (JsonNode)new JsonObject { ["slug"] = l.Split('>')[0], ["type"] = "lookup", ["title"] = "x", ["target"] = l.Split('>')[1] })
+            .Append(new JsonObject { ["slug"] = "title", ["type"] = "text", ["title"] = "x" }).Append(new JsonObject { ["slug"] = "amount", ["type"] = "decimal", ["title"] = "x" }).ToArray()),
+    }.ToJsonString());
+
+    [Fact]
+    public void A_total_may_reach_its_row_through_one_more_lookup()
+    {
+        var payment = Small("shop.payment", "order>shop.order");
+        var order = Small("shop.order", "customer>shop.customer");
+        var p = new List<object?>();
+        var sql = RecordReadColumns.CountSql(payment, JsonNode.Parse("""{ "name": "n", "recordType": "shop.payment", "parent": "order.customer", "measure": "sum", "field": "amount" }""")!.AsObject(), [3, 5], [], null, p, between: order);
+
+        Assert.Contains("COALESCE(SUM(c.[v]), 0)", sql);
+        Assert.Contains("m ON m.[i] = c.[l] GROUP BY m.[k];", sql);
+        Assert.Equal(new object?[] { 3, 5 }, p);
+        Assert.True(RecordCountThrough.Fits("order.customer", "sum"));
+        Assert.False(RecordCountThrough.Fits("order.customer", "latest"));
+        Assert.False(RecordCountThrough.Fits("a.b.c", "sum"));
+        Assert.False(RecordCountThrough.Fits("customer", "sum"));
+    }
+
+    [Fact]
+    public void A_filter_may_name_the_column_of_one_plain_label()
+    {
+        var lookups = JsonNode.Parse("""[ { "name": "groupName", "field": "group", "label": "title" }, { "name": "path", "field": "place", "label": "code", "path": true }, { "name": "both", "field": "group", "label": "{code} {title}" } ]""")!.AsArray();
+        Assert.Equal(("group", "title"), RecordLabelColumns.Of(lookups, "GroupName", "en"));
+        Assert.Null(RecordLabelColumns.Of(lookups, "path", "en"));
+        Assert.Null(RecordLabelColumns.Of(lookups, "both", "en"));
+        Assert.Null(RecordLabelColumns.Of(lookups, "other", "en"));
+
+        var p = new List<object?>();
+        string Param(object? v) { p.Add(v); return "@p" + (p.Count - 1); }
+        Assert.Equal("LOWER(L) = LOWER(@p0)", RecordLabelColumns.Condition("L", new("groupName", "eq", " Civil "), Param));
+        Assert.Equal("L IN (@p1, @p2)", RecordLabelColumns.Condition("L", new("groupName", "in", "a, b"), Param));
+        Assert.Equal(new object?[] { "Civil", "a", "b" }, p);
+        Assert.Throws<PEMS.Application.Grids.GridQueryException>(() => RecordLabelColumns.Condition("L", new("groupName", "gt", "a"), Param));
+    }
 }

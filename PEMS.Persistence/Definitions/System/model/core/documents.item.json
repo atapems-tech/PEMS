@@ -69,7 +69,8 @@
           "on-hold": "IsOnHold",
           "document-kind": "DocumentKind",
           "ai-stage": "AIWorkflowStage",
-          "related-mr": "RelatedMRId"
+          "related-mr": "RelatedMRId",
+          "equipment": "EquipmentId"
         },
         "system": {
           "is-active": "IsActive",
@@ -246,6 +247,17 @@
         },
         "target": "entity:MaterialRequisition",
         "targetLabel": "MRNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "en": "Equipment",
+          "fa": "تجهیز"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
         "labelWith": "model"
       }
     ],

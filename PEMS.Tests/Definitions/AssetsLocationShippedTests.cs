@@ -35,9 +35,8 @@ public sealed class AssetsLocationShippedTests
     public void The_location_reads_and_the_equipment_of_a_location_are_gone_from_the_code()
     {
         var web = typeof(EngineRegistrations).Assembly;
-        var pages = web.GetType("PEMS.Web.Functions.Assets.AssetPagesFunctions")!;
 
-        foreach (var gone in new[] { "LocationOptionsAsync", "TreeNodesAsync", "LocationListAsync", "ValidateLocationAsync" }) Assert.Null(pages.GetMethod(gone));
+        Assert.Null(web.GetType("PEMS.Web.Functions.Assets.AssetPagesFunctions"));
         Assert.Null(web.GetType("PEMS.Web.Functions.Assets.EquipmentPagesFunctions")!.GetMethod("ByFunctionalLocationAsync"));
         Assert.Null(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly.GetType("PEMS.Application.DTOs.FunctionalLocationListDto"));
         Assert.Null(typeof(PEMS.Application.Interfaces.IFunctionalLocationService).GetMethod("GetTreeNodesAsync"));

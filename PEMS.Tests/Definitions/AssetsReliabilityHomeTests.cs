@@ -13,16 +13,8 @@ public class AssetsReliabilityHomeTests
 {
     public static TheoryData<string, string, string?, string?> Operations => new()
     {
-        { "EquipmentPage", "List", null, null },
         { "EquipmentPage", "Passport", null, null },
-        { "EquipmentPage", "ClassificationSuggestion", null, null },
-        { "EquipmentPage", "ClassificationExplanation", null, null },
         { "EquipmentPage", "MaintenanceIntelligence", null, null },
-        { "EquipmentPage", "ProjectOptions", null, null },
-        { "EquipmentPage", "DisciplineOptions", null, null },
-        { "EquipmentPage", "DisciplineCounts", null, null },
-        { "EquipmentPage", "Hierarchy", null, null },
-        { "EquipmentPage", "GetForEdit", null, null },
         { "RelationshipPage", "Explore", "Relationship.View", null },
         { "RelationshipPage", "GapReport", "Relationship.View", null },
         { "RelationshipPage", "Suggested", "Relationship.View", null },

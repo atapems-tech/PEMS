@@ -28,68 +28,6 @@ public class EquipmentService : IEquipmentService
         _functionalLocationService = functionalLocationService;
     }
 
-    // the active vendor documents of each equipment (the rows of the model vdr.item, one count for the page)
-    private async Task FillVdrCountsAsync(List<EquipmentDto> items)
-    {
-        if (_rows is null || items.Count == 0) return;
-        var counts = await _rows.CountByAsync(await _rows.RecordTypeOfAsync("vendor-document"), "equipment", items.Select(x => x.EquipmentId).ToList(), new System.Text.Json.Nodes.JsonObject { ["is-active"] = true });
-        foreach (var item in items) item.VDRItemsCount = counts.GetValueOrDefault(item.EquipmentId);
-    }
-
-
-    // طبق سند «PEMS — Global Data Grid Standard» (فاز ۵C - Equipment Reconciliation): همون
-    // فیلترهای GetAllAsync، اما فیلتر/شمارش/صفحه‌بندی/Projection همه در SQL - نه ToListAsync
-    // بدون Skip/Take. GetAllAsync دست‌نخورده می‌ماند (فراخوان‌کننده‌ی دیگری ندارد).
-    public async Task<PagedResult<EquipmentDto>> GetPagedAsync(
-        int page = 1, int pageSize = 50, int? projectId = null, int? disciplineId = null,
-        string? equipmentType = null, string? status = null, string? q = null)
-    {
-        var query = _context.Equipments.Where(x => x.IsActive).AsQueryable();
-
-        if (projectId.HasValue) query = query.Where(x => x.ProjectId == projectId.Value);
-        if (disciplineId.HasValue) query = query.Where(x => x.DisciplineId == disciplineId.Value);
-        if (!string.IsNullOrWhiteSpace(equipmentType)) query = query.Where(x => x.EquipmentType == equipmentType);
-        if (!string.IsNullOrWhiteSpace(status)) query = query.Where(x => x.Status == status);
-
-        if (!string.IsNullOrWhiteSpace(q))
-        {
-            var term = q.Trim().ToLower();
-            query = query.Where(x => x.TagNumber.ToLower().Contains(term) || x.Name.ToLower().Contains(term)
-                || (x.Manufacturer != null && x.Manufacturer.ToLower().Contains(term))
-                || (x.SerialNumber != null && x.SerialNumber.ToLower().Contains(term)));
-        }
-
-        var totalCount = await query.CountAsync();
-
-        page = page < 1 ? 1 : page;
-        pageSize = DataGridPageSize.Normalize(pageSize);
-
-        var items = await query
-            .OrderBy(x => x.TagNumber)
-            .ThenBy(x => x.EquipmentId)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .Select(x => new EquipmentDto
-            {
-                EquipmentId = x.EquipmentId,
-                TagNumber = x.TagNumber,
-                Name = x.Name,
-                EquipmentType = x.EquipmentType,
-                ProjectId = x.ProjectId,
-                ProjectName = x.Project!.ProjectName,
-                DisciplineId = x.DisciplineId,
-                DisciplineName = x.Discipline!.Name,
-                Manufacturer = x.Manufacturer,
-                Model = x.Model,
-                Status = x.Status,
-                DocumentsCount = x.EngineeringDocuments.Count(d => d.IsActive),
-                WorkOrdersCount = _context.WorkOrders.Count(w => w.EquipmentId == x.EquipmentId && w.IsActive)
-            })
-            .ToListAsync();
-        await FillVdrCountsAsync(items);
-
-        return new PagedResult<EquipmentDto> { Items = items, Page = page, PageSize = pageSize, TotalCount = totalCount };
-    }
 
 
     public async Task<EquipmentPassportDto?> GetPassportAsync(int equipmentId)

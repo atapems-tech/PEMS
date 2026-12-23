@@ -1230,6 +1230,118 @@
             ]
           }
         }
+      },
+      "equipment-grid": {
+        "version": 1,
+        "title": {
+          "en": "Equipment",
+          "fa": "تجهیزات"
+        },
+        "description": {
+          "en": "Equipment",
+          "fa": "تجهیزات"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "fields": [
+              "id",
+              "tag-number",
+              "name",
+              "equipment-type",
+              "project",
+              "discipline",
+              "status",
+              "manufacturer",
+              "model",
+              "area",
+              "functional-location"
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "tag-number",
+              "id"
+            ],
+            "search": [
+              "tag-number",
+              "name",
+              "equipment-type",
+              "manufacturer",
+              "serial-number"
+            ],
+            "lookups": [
+              {
+                "name": "projectName",
+                "field": "project",
+                "label": "ProjectName"
+              },
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "Name"
+              },
+              {
+                "name": "functionalLocationBreadcrumb",
+                "field": "functional-location",
+                "label": "code",
+                "path": true
+              }
+            ],
+            "counts": [
+              {
+                "name": "criticalityClass",
+                "recordType": "assets.equipment-criticality",
+                "parent": "equipment",
+                "on": "id",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true,
+                "measure": "latest",
+                "field": "criticality-class"
+              },
+              {
+                "name": "documentsCount",
+                "recordType": "documents.item",
+                "parent": "equipment",
+                "on": "id",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              },
+              {
+                "name": "vdrItemsCount",
+                "recordType": "vdr.item",
+                "parent": "equipment",
+                "on": "id",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              },
+              {
+                "name": "workOrdersCount",
+                "recordType": "work.work-order",
+                "parent": "equipment",
+                "on": "id",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              }
+            ],
+            "as": {
+              "equipmentId": "id",
+              "tagNumber": "tag-number",
+              "equipmentType": "equipment-type"
+            }
+          }
+        }
       }
     },
     "import": {
