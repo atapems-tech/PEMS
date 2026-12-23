@@ -1497,7 +1497,8 @@
     "action:workflow.execute": { "type": "object", "description": { "en": "The parameters of the action handler workflow.execute.", "fa": "پارامترهای هندلر کنش workflow.execute." }, "properties": {
       "objectTypes": { "type": "array", "description": { "en": "The object types the workflow action accepts.", "fa": "نوع شیءهایی که کنش گردش‌کار می‌پذیرد." } },
       "objectType": { "type": "string", "description": { "en": "The object type the runtime keeps the record of the value recordId under (one of objectTypes); it takes the place of instanceId.", "fa": "نوع شیئی که موتور، رکورد مقدار recordId را با آن نگه می‌دارد (یکی از objectTypes)؛ جای instanceId را می‌گیرد." } },
-      "idle": { "type": "string", "description": { "en": "skip: a record without a running instance is left as it is.", "fa": "مقدار skip: رکوردی که نمونه در حال اجرا ندارد همان‌گونه می‌ماند." } }
+      "idle": { "type": "string", "description": { "en": "skip: a record without a running instance is left as it is.", "fa": "مقدار skip: رکوردی که نمونه در حال اجرا ندارد همان‌گونه می‌ماند." } },
+      "unavailable": { "type": "string", "description": { "en": "skip: when the workflow does not offer the action to the user, nothing runs and the steps before it stand.", "fa": "مقدار skip: وقتی گردش‌کار این اقدام را به کاربر نمی‌دهد چیزی اجرا نمی‌شود و گام‌های پیش از آن می‌مانند." } }
     } },
     "action:workflow.start": { "type": "object", "description": { "en": "The parameters of the action handler workflow.start.", "fa": "پارامترهای هندلر کنش workflow.start." }, "properties": {
       "workflow": { "type": "string", "description": { "en": "The flow or workflow this part belongs to or starts.", "fa": "گردش‌کاری که این بخش به آن تعلق دارد یا آن را آغاز می‌کند." } },

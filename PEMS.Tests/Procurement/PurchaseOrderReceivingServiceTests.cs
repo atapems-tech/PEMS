@@ -22,7 +22,6 @@ public class PurchaseOrderReceivingServiceTests
     {
         public required PEMSDbContext Db { get; init; }
         public required PurchaseOrderReceivingService Service { get; init; }
-        public required FakeWorkflowRuntime Runtime { get; init; }
         public required FakePermissionService Perms { get; init; }
         public int Po, Line1, Line2, FreeLine, Item1, Item2;
     }
@@ -64,11 +63,10 @@ public class PurchaseOrderReceivingServiceTests
         db.ChangeTracker.Clear();
 
         var perms = new FakePermissionService();
-        var runtime = new FakeWorkflowRuntime();
         var lines = po.Lines.OrderBy(l => l.LineNo).ToList();
         return new Env
         {
-            Db = db, Service = new PurchaseOrderReceivingService(db, perms, runtime), Runtime = runtime, Perms = perms,
+            Db = db, Service = new PurchaseOrderReceivingService(db, perms), Perms = perms,
             Po = po.PoId, Line1 = lines[0].PurchaseOrderLineId, Line2 = lines[1].PurchaseOrderLineId, FreeLine = lines[2].PurchaseOrderLineId,
             Item1 = item1.MaterialItemId, Item2 = item2.MaterialItemId
         };
@@ -308,19 +306,11 @@ public class PurchaseOrderReceivingServiceTests
     // ================================================================== D7 Hold resolution
 
     [Fact]
-    public async Task Hold_BecomesATask_AndTheTaskClosesWhenTheLastHoldIsResolved()
+    public async Task The_rejected_part_of_a_resolved_hold_is_incoming_again()
     {
         var e = await NewAsync();
         var irnId = await ReceiveAndSubmitAsync(e, 12);
         var lineId = await DispositionAsync(e, irnId, accepted: 9, rejected: 1, hold: 2);
-
-        Assert.True((await e.Service.SyncHoldTaskAsync(irnId, Clerk)).Success);
-        var task = await e.Runtime.GetInstanceAsync(IrnHoldResolutionFlow.BusinessObjectType, irnId);
-        Assert.Equal("Running", task?.Status);
-
-        // a Hold is still open: the task stays
-        Assert.True((await e.Service.SyncHoldTaskAsync(irnId, WhManager)).Success);
-        Assert.Equal("Running", task!.Status);
 
         // the state the step resolve-hold of the flow warehouse.irn leaves on the line
         var line = await e.Db.IrnReceiptLines.SingleAsync(l => l.IrnReceiptLineId == lineId);
@@ -330,23 +320,8 @@ public class PurchaseOrderReceivingServiceTests
         await e.Db.SaveChangesAsync();
         e.Db.ChangeTracker.Clear();
 
-        var r = await e.Service.SyncHoldTaskAsync(irnId, WhManager);
-
-        Assert.True(r.Success, r.Error);
-        Assert.Equal("Completed", task.Status);
         // incoming: 8 open + 1 rejected + 0.5 rejected from Hold, both reopened (replace by default)
         Assert.Equal(9.5m, (await e.Service.GetIncomingSupplyAsync(null)).QuantityFor(new StockKey(e.Item1, Wh)));
-    }
-
-    [Fact]
-    public async Task NoHold_StartsNoTask()
-    {
-        var e = await NewAsync();
-        var irnId = await ReceiveAndSubmitAsync(e, 12);
-        await DispositionAsync(e, irnId, accepted: 12, rejected: 0, hold: 0);
-
-        Assert.True((await e.Service.SyncHoldTaskAsync(irnId, Clerk)).Success);
-        Assert.Null(await e.Runtime.GetInstanceAsync(IrnHoldResolutionFlow.BusinessObjectType, irnId));
     }
 
     // ================================================================== OS&D and PO view

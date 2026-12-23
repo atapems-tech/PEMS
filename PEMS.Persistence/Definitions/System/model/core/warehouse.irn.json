@@ -477,16 +477,40 @@
                 }
               },
               {
-                "handler": "operation.invoke",
+                "as": "holds",
+                "handler": "record.measure",
                 "parameters": {
-                  "model": "Irn",
-                  "action": "HoldTask",
-                  "args": {
-                    "irnReceiptId": "field:id"
-                  }
+                  "measures": [
+                    {
+                      "name": "open",
+                      "recordType": "warehouse.irn-line",
+                      "where": {
+                        "irn": "param:id",
+                        "is-active": true,
+                        "hold-quantity": {
+                          "gt": 0
+                        },
+                        "hold-resolved-at": {
+                          "null": true
+                        }
+                      }
+                    }
+                  ]
                 },
                 "values": {
                   "id": "field:id"
+                }
+              },
+              {
+                "when": "number(steps.holds.open) > 0",
+                "handler": "workflow.start",
+                "parameters": {
+                  "workflow": "warehouse-irn-hold-resolution",
+                  "recordType": "warehouse.irn",
+                  "objectType": "IrnHold"
+                },
+                "values": {
+                  "recordId": "field:id"
                 }
               }
             ]
@@ -531,16 +555,45 @@
                 }
               },
               {
-                "handler": "operation.invoke",
+                "as": "holds",
+                "handler": "record.measure",
                 "parameters": {
-                  "model": "Irn",
-                  "action": "HoldTask",
-                  "args": {
-                    "irnReceiptId": "field:id"
-                  }
+                  "measures": [
+                    {
+                      "name": "open",
+                      "recordType": "warehouse.irn-line",
+                      "where": {
+                        "irn": "param:id",
+                        "is-active": true,
+                        "hold-quantity": {
+                          "gt": 0
+                        },
+                        "hold-resolved-at": {
+                          "null": true
+                        }
+                      }
+                    }
+                  ]
                 },
                 "values": {
                   "id": "field:id"
+                }
+              },
+              {
+                "when": "number(steps.holds.open) == 0",
+                "handler": "workflow.execute",
+                "parameters": {
+                  "objectTypes": [
+                    "IrnHold"
+                  ],
+                  "objectType": "IrnHold",
+                  "idle": "skip",
+                  "unavailable": "skip"
+                },
+                "values": {
+                  "recordId": "field:id",
+                  "actionType": "literal:Complete",
+                  "comment": "literal:Hold resolved"
                 }
               }
             ]

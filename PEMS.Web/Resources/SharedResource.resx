@@ -2905,7 +2905,6 @@ Regards,
   <data name="Rcv_Err_NotDispositioned" xml:space="preserve"><value>The decision is possible after the disposition is approved.</value></data>
   <data name="Rcv_Err_NotDraft" xml:space="preserve"><value>Lines can only be added while the receipt is in Draft.</value></data>
   <data name="Rcv_Err_NotFound" xml:space="preserve"><value>Not found.</value></data>
-  <data name="Rcv_Err_NotWarehouseManager" xml:space="preserve"><value>Only the Warehouse Manager resolves Hold.</value></data>
   <data name="Rcv_Err_NothingRejected" xml:space="preserve"><value>Nothing was rejected on this line.</value></data>
   <data name="Rcv_Err_PoNotIssued" xml:space="preserve"><value>The purchase order is not issued.</value></data>
   <data name="Rcv_Err_VendorMismatch" xml:space="preserve"><value>The receipt vendor differs from the PO vendor.</value></data>
@@ -2948,7 +2947,6 @@ Regards,
   <data name="Rcv_Warn_InspectionNotReleased" xml:space="preserve"><value>Warning: inspection is required and the line is not released.</value></data>
   <data name="Rcv_Warn_OtherWarehouse" xml:space="preserve"><value>Warning: received into another warehouse than the PO line's delivery warehouse.</value></data>
   <data name="Rcv_Warn_OverReceipt" xml:space="preserve"><value>Warning: more than the open quantity was received; it shows on the OS&amp;D report.</value></data>
-  <data name="Rcv_Warn_TaskNotClosed" xml:space="preserve"><value>Warning: Hold is resolved but the My Work task could not be closed.</value></data>
   <data name="MyWork_Stage_HoldResolution" xml:space="preserve"><value>Resolve Hold</value></data>
   <data name="IRN" xml:space="preserve"><value>IRN</value></data>
   <data name="GlobalSearch_Placeholder" xml:space="preserve"><value>Search records, menus and actions...</value></data>

@@ -4,8 +4,6 @@ using PEMS.Application.Inventory;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Workflow;
-using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Web.Functions.Supply;
 
@@ -15,25 +13,21 @@ namespace PEMS.Web.Functions.Supply;
 /// <item>An IRN of an issued PO is built from its lines; an over-receipt, an unreleased inspection or another warehouse is a warning
 /// (owner 2026-10-30), never a silent change.</item>
 /// <item>Quantities per PO line come from <see cref="PoLineSupply"/> (one rule set for the PO view, the OS&amp;D report and net demand).</item>
-/// <item>D6b: the buyer decides replace / close short for a rejected quantity; D7: the Warehouse Manager resolves Hold from My Work
-/// (the posting is the step resolve-hold of the flow warehouse.irn).</item>
+/// <item>D6b: the buyer decides replace / close short for a rejected quantity; D7 (the Hold and its task in My Work) is the step resolve-hold of the
+/// flow warehouse.irn and the actions irn-approve and irn-resolve-hold.</item>
 /// <item>As <see cref="IIncomingSupplyProvider"/>: open quantity of stock lines of <b>issued</b> POs, at the line's delivery warehouse,
 /// plus quantity in QC at the IRN warehouse. Imported POs without lines carry no quantities and are left out (D8).</item>
 /// </list>
 /// </summary>
 public class PurchaseOrderReceivingService : IPurchaseOrderReceivingService, IIncomingSupplyProvider
 {
-    private const string Running = "Running";
-
     private readonly PEMSDbContext _context;
     private readonly IPermissionService _permissions;
-    private readonly IWorkflowRuntime _runtime;
 
-    public PurchaseOrderReceivingService(PEMSDbContext context, IPermissionService permissions, IWorkflowRuntime runtime)
+    public PurchaseOrderReceivingService(PEMSDbContext context, IPermissionService permissions)
     {
         _context = context;
         _permissions = permissions;
-        _runtime = runtime;
     }
 
     // ================================================================== PO lines with their buckets
@@ -141,27 +135,6 @@ public class PurchaseOrderReceivingService : IPurchaseOrderReceivingService, IIn
         line.RejectionDecidedAt = DateTime.Now;
         line.RejectionDecidedByUserName = actor.UserName;
         await _context.SaveChangesAsync();
-        return PoReceivingResult.Ok();
-    }
-
-    // ================================================================== D7 Hold resolution
-
-    public async Task<PoReceivingResult> SyncHoldTaskAsync(int irnReceiptId, PoReceivingActor actor)
-    {
-        var anyOpen = await _context.IrnReceiptLines.AnyAsync(l => l.IrnReceiptId == irnReceiptId && l.IsActive
-            && l.HoldQuantity > 0m && l.HoldResolvedAt == null && l.IrnReceipt!.Status == "Closed");
-        var instance = await _runtime.GetInstanceAsync(IrnHoldResolutionFlow.BusinessObjectType, irnReceiptId);
-        if (anyOpen)
-        {
-            if (instance?.Status != Running)
-                await _runtime.StartInstanceAsync(IrnHoldResolutionFlow.Module, IrnHoldResolutionFlow.BusinessObjectType, irnReceiptId, IrnHoldResolutionFlow.Category, null, actor.EmployeeId);
-            return PoReceivingResult.Ok();
-        }
-        if (instance?.Status != Running) return PoReceivingResult.Ok();
-
-        // the last Hold of the IRN is resolved: the task in My Work is done (stock is already posted, so a failure here is only a warning)
-        try { await _runtime.ExecuteActionAsync(instance.WorkflowInstanceId, "Complete", actor.EmployeeId, actor.Roles, "Hold resolved", null, null); }
-        catch (Exception) { return PoReceivingResult.Ok(new[] { "Rcv_Warn_TaskNotClosed" }); }
         return PoReceivingResult.Ok();
     }
 

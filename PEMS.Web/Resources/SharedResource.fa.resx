@@ -3690,7 +3690,6 @@
   <data name="Rcv_Err_NotDispositioned" xml:space="preserve"><value>تصمیم پس از تأیید نتیجه‌ی بازرسی ممکن است.</value></data>
   <data name="Rcv_Err_NotDraft" xml:space="preserve"><value>ردیف فقط در وضعیت پیش‌نویس رسید اضافه می‌شود.</value></data>
   <data name="Rcv_Err_NotFound" xml:space="preserve"><value>پیدا نشد.</value></data>
-  <data name="Rcv_Err_NotWarehouseManager" xml:space="preserve"><value>فقط مدیر انبار Hold را تعیین تکلیف می‌کند.</value></data>
   <data name="Rcv_Err_NothingRejected" xml:space="preserve"><value>در این ردیف مقداری رد نشده است.</value></data>
   <data name="Rcv_Err_PoNotIssued" xml:space="preserve"><value>سفارش خرید صادر نشده است.</value></data>
   <data name="Rcv_Err_VendorMismatch" xml:space="preserve"><value>فروشنده‌ی رسید با فروشنده‌ی PO یکی نیست.</value></data>
@@ -3733,7 +3732,6 @@
   <data name="Rcv_Warn_InspectionNotReleased" xml:space="preserve"><value>هشدار: بازرسی لازم است و ردیف آزاد نشده است.</value></data>
   <data name="Rcv_Warn_OtherWarehouse" xml:space="preserve"><value>هشدار: کالا در انباری غیر از انبار تحویل ردیف PO دریافت شد.</value></data>
   <data name="Rcv_Warn_OverReceipt" xml:space="preserve"><value>هشدار: بیشتر از مقدار باز دریافت شد؛ در گزارش OS&amp;D می‌آید.</value></data>
-  <data name="Rcv_Warn_TaskNotClosed" xml:space="preserve"><value>هشدار: Hold تعیین تکلیف شد ولی کار My Work بسته نشد.</value></data>
   <data name="MyWork_Stage_HoldResolution" xml:space="preserve"><value>تعیین تکلیف کالای نگه‌داشته</value></data>
   <data name="IRN" xml:space="preserve"><value>رسید کالا (IRN)</value></data>
   <data name="GlobalSearch_Placeholder" xml:space="preserve"><value>جستجوی رکوردها، منوها و عملیات...</value></data>

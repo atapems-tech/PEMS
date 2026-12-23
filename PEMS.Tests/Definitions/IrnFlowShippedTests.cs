@@ -1,4 +1,6 @@
 using System.Text.Json.Nodes;
+using PEMS.Persistence.Identity;
+using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
@@ -71,7 +73,7 @@ public sealed class IrnFlowShippedTests
         string[] Roles(string slug) => Transitions[slug]["roles"]!.AsArray().Select(r => r!.GetValue<string>()).ToArray();
         Assert.Equal(new[] { "SystemAdmin", "QAManager" }, Roles("approve"));
         Assert.Equal(new[] { "SystemAdmin", "QAManager" }, Roles("reject"));
-        Assert.Equal(new[] { "WarehouseManager", "SystemAdmin" }, Roles("resolve-hold"));
+        Assert.Equal(new[] { RoleCatalog.WarehouseManager, SystemRoles.SystemAdmin }, Roles("resolve-hold"));
     }
 
     [Fact]
@@ -142,6 +144,29 @@ public sealed class IrnFlowShippedTests
     }
 
     [Fact]
+    public void An_open_hold_starts_the_task_of_the_warehouse_manager_and_the_last_resolved_hold_completes_it()
+    {
+        static JsonObject[] Steps(string action) => ShippedDefinitions.Load("action", action)["payload"]!["parameters"]!["steps"]!.AsArray().Select(s => s!.AsObject()).ToArray();
+        static bool Runs(JsonObject step, string open) => StepsAction.Runs(step["when"]!.GetValue<string>(), new Dictionary<string, string?>(), new Dictionary<string, string?> { ["holds.open"] = open });
+        var handlers = ShippedKinds.ActionHandlers().ToDictionary(h => h.Key, StringComparer.Ordinal);
+        foreach (var (action, last) in new[] { ("irn-approve", "workflow.start"), ("irn-resolve-hold", "workflow.execute") })
+        {
+            var steps = Steps(action);
+            Assert.Equal(new[] { "workflow.transition", "record.measure", last }, steps.Select(s => s["handler"]!.GetValue<string>()));
+            Assert.All(steps, s => Assert.Empty(handlers[s["handler"]!.GetValue<string>()].ValidateParameters(s["parameters"]!.AsObject())));
+            var where = steps[1]["parameters"]!["measures"]![0]!["where"]!;
+            Assert.Equal((0, true, true), (where["hold-quantity"]!["gt"]!.GetValue<int>(), where["hold-resolved-at"]!["null"]!.GetValue<bool>(), where["is-active"]!.GetValue<bool>()));
+            Assert.Equal(IrnHoldResolutionFlow.BusinessObjectType, steps[2]["parameters"]!["objectType"]!.GetValue<string>());
+        }
+        var (start, done) = (Steps("irn-approve")[2], Steps("irn-resolve-hold")[2]);
+        Assert.Equal((true, false), (Runs(start, "2"), Runs(start, "0")));
+        Assert.Equal((false, true), (Runs(done, "1"), Runs(done, "0")));
+        Assert.Equal(("skip", "skip", "literal:Complete"), (done["parameters"]!["idle"]!.GetValue<string>(), done["parameters"]!["unavailable"]!.GetValue<string>(), done["values"]!["actionType"]!.GetValue<string>()));
+        var workflow = ShippedDefinitions.Load("workflow", start["parameters"]!["workflow"]!.GetValue<string>())["payload"]!;
+        Assert.Equal((IrnHoldResolutionFlow.Module, IrnHoldResolutionFlow.Category), (workflow["module"]!.GetValue<string>(), workflow["context"]!.GetValue<string>()));
+    }
+
+    [Fact]
     public void Every_step_that_moves_or_resolves_writes_its_history_row()
     {
         foreach (var (slug, step) in Transitions.Where(t => t.Key != "disposition-line"))
@@ -169,7 +194,7 @@ public sealed class IrnFlowShippedTests
         Assert.Null(web.GetType("PEMS.Web.Functions.Warehouse.IrnReceiptService"));
         Assert.Null(typeof(PEMS.Application.Interfaces.INamedQuery).Assembly.GetType("PEMS.Application.Interfaces.IIrnReceiptService"));
         var catalog = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly, web);
-        foreach (var gone in new[] { "Submit", "Cancel", "Disposition", "DispositionLines", "Approve", "ResolveHold" }) Assert.Null(catalog.Get("Irn", gone));
+        foreach (var gone in new[] { "Submit", "Cancel", "Disposition", "DispositionLines", "Approve", "ResolveHold", "HoldTask" }) Assert.Null(catalog.Get("Irn", gone));
 
         var transitions = new Dictionary<string, string>
         {
