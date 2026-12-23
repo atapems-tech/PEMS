@@ -134,6 +134,20 @@ public sealed class ReplenishmentShippedTests
     }
 
     [Theory]
+    [InlineData("Closed", true, true)]
+    [InlineData("Issued", false, true)]
+    [InlineData("Issued", true, false)]
+    public async Task Only_a_stock_line_of_an_active_issued_order_is_incoming(string status, bool active, bool stockLine)
+    {
+        var world = World();
+        Order(world, 4);
+        (world["orders"][0]["status"], world["orders"][0]["active"], world["orderLines"][0]["stockLine"]) = (status, active, stockLine);
+
+        Assert.Equal("5", Text(Assert.Single(await ResultAsync(world)), "shortage"));
+        Assert.Equal("""{"in":["Issued","Closed"]}""", Run()["sets"]!["orders"]!["where"]!["Status"]!.ToJsonString());   // a draft or approved order is not even read
+    }
+
+    [Theory]
     [InlineData(null, "3")]            // rejected: ordered again, so it still arrives
     [InlineData("CloseShort", "4")]
     public async Task A_rejected_quantity_arrives_again_unless_the_buyer_closed_it_short(string? action, string shortage)
