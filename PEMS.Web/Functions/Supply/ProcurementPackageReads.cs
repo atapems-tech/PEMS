@@ -6,6 +6,12 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Functions.Supply;
 
+/// <summary>One requisition of a package (the row shape of this file's read, moved here when the requisition pages left C#).</summary>
+public sealed record MaterialRequisitionRow(int MRId, string MRNumber, string Project, string Discipline, string Description, DateTime? RequiredDate, string Status, DateTime CreatedDate, int Quotations);
+
+/// <summary>One quotation of a package's requisitions.</summary>
+public sealed record MaterialRequisitionQuotationRow(int MRQId, string MRQNumber, int MRId, string MRNumber, string Vendor, DateTime? InquiryDate, decimal? QuotedAmount, string Currency, string Status, string Technical, string Commercial, string Approval, string Notes);
+
 /// <summary>
 /// SCRUM-736: what ProcurementPackageController showed and did on create. SCRUM-1321 (W1-S): moved unchanged from ProcurementPackageOperations into the home of the supply functions
 /// (the package lifecycle is ProcurementPackageLifecycle, the old ProcurementPackageService); the named queries and functions of SupplyFunctions.cs call it.

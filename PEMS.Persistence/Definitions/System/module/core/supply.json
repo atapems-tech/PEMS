@@ -29,11 +29,17 @@
         "supply.audit-finding",
         "supply.award",
         "supply.blocked-supplier",
+        "supply.catalogue-part",
         "supply.code",
         "supply.deal-level",
+        "supply.demand",
         "supply.demand-line",
         "supply.expediting-report",
         "supply.guarantee",
+        "supply.material-part",
+        "supply.material-requisition",
+        "supply.mr-item",
+        "supply.mr-quotation",
         "supply.opening-envelope",
         "supply.opening-minutes",
         "supply.plan-package",
@@ -48,6 +54,7 @@
         "supply.award-approval",
         "supply.blocking",
         "supply.evaluation-approval",
+        "supply.material-requisition",
         "supply.opening-signoff",
         "supply.plan-approval",
         "supply.route-approval"
@@ -2957,6 +2964,11 @@
           },
           "redirect": "/p/vendors"
         }
+      }
+    },
+    "settings": {
+      "roles": {
+        "material-requisition": "supply.material-requisition"
       }
     }
   }

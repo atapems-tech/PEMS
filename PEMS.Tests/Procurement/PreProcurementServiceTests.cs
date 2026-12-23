@@ -54,7 +54,7 @@ public class PreProcurementServiceTests
 
         var perms = new FakePermissionService();
         var runtime = new FakeWorkflowRuntime();
-        var service = new PreProcurementService(db, runtime, perms, new MaterialRequisitionService(db));
+        var service = new PreProcurementService(db, runtime, perms, new FakeRecordRows { Roles = { ["material-requisition"] = RequisitionRows.Model } }, new RequisitionRows(db));
         var replenishment = new ReplenishmentRecommendationService(db,
             new NetDemandService(new NetDemandCollector(db), new UsableStockService(db), perms), perms, service);
         return new Env
@@ -86,6 +86,28 @@ public class PreProcurementServiceTests
         Assert.True(r.Success, r.Error);
         e.Db.ChangeTracker.Clear();
         return r.Id!.Value;
+    }
+
+    /// <summary>The requisition model for these tests: the service names it by its role and hands it the values; the row is written to the test database with the model's checks of a new
+    /// requisition (a number, an active project and discipline, the first status). The model itself is checked in MaterialRequisitionDefinitionTests.</summary>
+    private sealed class RequisitionRows(PEMSDbContext db) : IRecordCreator
+    {
+        public const string Model = "supply.material-requisition";
+
+        public async Task<RecordCreateResult> CreateAsync(string recordType, IReadOnlyDictionary<string, object?> values, string? userName = null, IReadOnlyCollection<string>? roles = null, CancellationToken ct = default)
+        {
+            Assert.Equal(Model, recordType);
+            var number = values["mr-number"] as string;
+            if (string.IsNullOrWhiteSpace(number)) return new(null, "MR number is required.");
+            var project = (int)values["project-id"]!;
+            var discipline = (int)values["discipline-id"]!;
+            if (!await db.Projects.AnyAsync(p => p.ProjectId == project && p.IsActive, ct)) return new(null, "The selected project is invalid or inactive.");
+            if (!await db.Disciplines.AnyAsync(d => d.DisciplineId == discipline && d.IsActive, ct)) return new(null, "The selected discipline is invalid or inactive.");
+            var mr = new MaterialRequisition { MRNumber = number, ProjectId = project, DisciplineId = discipline, Description = (string)values["description"]!, RequiredDate = (DateTime?)values["required-date"], Status = "Draft" };
+            db.MaterialRequisitions.Add(mr);
+            await db.SaveChangesAsync(ct);
+            return new(mr.MRId, null);
+        }
     }
 
     private static NewRequisitionInput NewMr(Env e, string number = "MR-100") => new(number, e.Project, e.Discipline, null, null);
@@ -326,10 +348,17 @@ public class PreProcurementServiceTests
         e.Db.MaterialRequisitions.Add(mr);
         await e.Db.SaveChangesAsync();
         e.Db.ChangeTracker.Clear();
-        var r = await e.Service.RaiseMaterialRequisitionAsync(mr.MRId, Buyer);
-        Assert.True(r.Success, r.Error);
+        // what the flow of the requisition does on "issue" (its create-record effect and the workflow.start step of the status action): an open demand of the requisition, in the buyer's queue
+        var demand = new ProcurementDemand
+        {
+            SourceType = ProcurementDemandSources.MaterialRequisition, SourceId = mr.MRId, MaterialRequisitionId = mr.MRId, Description = $"{mr.MRNumber} - {mr.Description}", Quantity = 0,
+            ProjectId = mr.ProjectId, Status = ProcurementDemandStatuses.Open, RaisedAt = DateTime.Now, RaisedByEmployeeId = Buyer.EmployeeId, RaisedByUserName = Buyer.UserName,
+        };
+        e.Db.ProcurementDemands.Add(demand);
+        await e.Db.SaveChangesAsync();
+        await e.Runtime.StartInstanceAsync(PreProcurementFlow.Module, PreProcurementFlow.BusinessObjectType, demand.ProcurementDemandId, PreProcurementFlow.Category, demand.ProjectId, Buyer.EmployeeId);
         e.Db.ChangeTracker.Clear();
-        return r.Id!.Value;
+        return demand.ProcurementDemandId;
     }
 
     [Fact]
@@ -358,22 +387,5 @@ public class PreProcurementServiceTests
         Assert.Equal("Approved", (await e.Db.MaterialRequisitions.SingleAsync()).Status);
         var d = await e.Db.ProcurementDemands.SingleAsync();
         Assert.Equal((ProcurementDemandStatuses.Dismissed, "datasheet missing"), (d.Status, d.DecisionReason));
-    }
-
-    [Fact]
-    public async Task Only_an_MR_issued_to_procurement_is_raised_and_only_once()
-    {
-        var e = await NewAsync();
-        var draft = new MaterialRequisition { MRNumber = "MR-D", ProjectId = e.Project, DisciplineId = e.Discipline, Description = "x", Status = "Draft" };
-        e.Db.MaterialRequisitions.Add(draft);
-        await e.Db.SaveChangesAsync();
-
-        Assert.Equal("Ppr_Err_MrNotIssued", (await e.Service.RaiseMaterialRequisitionAsync(draft.MRId, Buyer)).Error);
-        var demandId = await IssuedMrDemandAsync(e);
-        var mrId = (await e.Db.ProcurementDemands.SingleAsync(d => d.ProcurementDemandId == demandId)).SourceId;
-        var again = await e.Service.RaiseMaterialRequisitionAsync(mrId, Buyer);
-        Assert.Equal(0, again.Count);
-        Assert.Single(e.Db.ProcurementDemands);
-        Assert.Equal("Ppr_Err_NotMrDemand", (await e.Service.AcceptAsync(await SentDemandAsync(e), Buyer)).Error);
     }
 }

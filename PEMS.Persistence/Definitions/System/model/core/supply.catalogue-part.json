@@ -1,0 +1,150 @@
+{
+  "kind": "model",
+  "key": "supply.catalogue-part",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Catalogue part",
+    "fa": "قطعه‌ی کاتالوگ"
+  },
+  "description": {
+    "en": "Read side of the part catalogue requests (table PartCatalogueRequests) for the purchase forms: the assigned part number, the manufacturer and supplier numbers, the unit and the free text of an approved part. Nothing is written through it.",
+    "fa": "سمت خواندن درخواست‌های کاتالوگ قطعه (جدول PartCatalogueRequests) برای فرم‌های خرید: شماره‌ی قطعه، شماره‌های سازنده و تأمین‌کننده، واحد و متن آزاد قطعه‌ی تأییدشده. چیزی از این مدل نوشته نمی‌شود."
+  },
+  "payload": {
+    "model": {
+      "module": "supply",
+      "slug": "catalogue-part",
+      "titleField": "part-number"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueRequest",
+        "table": {
+          "name": "PartCatalogueRequests",
+          "key": "PartCatalogueRequestId"
+        },
+        "columns": {
+          "part-number": "AssignedPartNumber",
+          "status": "Status",
+          "manufacturer-part-number": "ManufacturerPartNumber",
+          "supplier-part-number": "SupplierPartNumber",
+          "old-manufacturer-part-number": "OldManufacturerPartNumber",
+          "completed-date": "CompletedDate",
+          "uom": "UnitOfMeasureId",
+          "description": {
+            "child": "PartCatalogueRequestAttribute",
+            "key": "PartCatalogueRequestId",
+            "where": {
+              "Name": "FREE FORMAT TEXT"
+            },
+            "column": "Value"
+          }
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "part-number",
+        "type": "text",
+        "title": {
+          "en": "Part number",
+          "fa": "شماره قطعه"
+        }
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        }
+      },
+      {
+        "slug": "manufacturer-part-number",
+        "type": "text",
+        "title": {
+          "en": "Manufacturer part number",
+          "fa": "شماره‌ی سازنده"
+        }
+      },
+      {
+        "slug": "supplier-part-number",
+        "type": "text",
+        "title": {
+          "en": "Supplier part number",
+          "fa": "شماره‌ی تأمین‌کننده"
+        }
+      },
+      {
+        "slug": "old-manufacturer-part-number",
+        "type": "text",
+        "title": {
+          "en": "Old manufacturer part number",
+          "fa": "شماره‌ی قدیمی سازنده"
+        }
+      },
+      {
+        "slug": "completed-date",
+        "type": "datetime",
+        "title": {
+          "en": "Completed",
+          "fa": "تکمیل"
+        }
+      },
+      {
+        "slug": "uom",
+        "type": "lookup",
+        "title": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "target": "entity:MaterialUOM",
+        "targetLabel": "Code",
+        "labelWith": "model"
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "MaterialRequisition.Create"
+          },
+          {
+            "permission": "PurchaseOrder.View"
+          },
+          {
+            "permission": "MaterialRequisition.View"
+          }
+        ]
+      }
+    }
+  }
+}

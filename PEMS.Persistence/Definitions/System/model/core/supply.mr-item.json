@@ -1,0 +1,164 @@
+{
+  "kind": "model",
+  "key": "supply.mr-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "MR item",
+    "fa": "قلم MR"
+  },
+  "description": {
+    "en": "One item line of a material requisition on the MaterialRequisitionItems table, with the registered part it names (a stock item or an approved catalogue part) and the procurement demand it came from.",
+    "fa": "یک ردیف قلم درخواست خرید روی جدول MaterialRequisitionItems، با قطعه‌ی ثبت‌شده‌ی آن (قلم انبار یا قطعه‌ی تأییدشده‌ی کاتالوگ) و تقاضای خریدی که از آن آمده است."
+  },
+  "payload": {
+    "model": {
+      "module": "supply",
+      "slug": "mr-item",
+      "titleField": "description"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "MaterialRequisitionItem",
+        "table": {
+          "name": "MaterialRequisitionItems",
+          "key": "MRItemId"
+        },
+        "write": true,
+        "columns": {
+          "requisition": "MRId",
+          "description": "ItemDescription",
+          "part-number": "PartNumber",
+          "material-item": "MaterialItemId",
+          "catalogue-request": "PartCatalogueRequestId",
+          "demand": "ProcurementDemandId",
+          "quantity": "Quantity",
+          "unit": "Unit",
+          "remarks": "Remarks"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "requisition",
+        "type": "lookup",
+        "title": {
+          "en": "MR",
+          "fa": "MR"
+        },
+        "target": "supply.material-requisition",
+        "required": true
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "required": true,
+        "normalize": [
+          "trim"
+        ]
+      },
+      {
+        "slug": "part-number",
+        "type": "text",
+        "title": {
+          "en": "Part number",
+          "fa": "شماره قطعه"
+        },
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "material-item",
+        "type": "number",
+        "title": {
+          "en": "Stock item",
+          "fa": "قلم انبار"
+        }
+      },
+      {
+        "slug": "catalogue-request",
+        "type": "number",
+        "title": {
+          "en": "Catalogue part",
+          "fa": "قطعه‌ی کاتالوگ"
+        }
+      },
+      {
+        "slug": "demand",
+        "type": "number",
+        "title": {
+          "en": "Procurement demand",
+          "fa": "تقاضای خرید"
+        }
+      },
+      {
+        "slug": "quantity",
+        "type": "decimal",
+        "title": {
+          "en": "Quantity",
+          "fa": "تعداد"
+        },
+        "precision": 18,
+        "scale": 4,
+        "default": 1
+      },
+      {
+        "slug": "unit",
+        "type": "text",
+        "title": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "remarks",
+        "type": "text",
+        "title": {
+          "en": "Remarks",
+          "fa": "توضیحات"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "MaterialRequisition.View"
+          }
+        ]
+      }
+    }
+  }
+}

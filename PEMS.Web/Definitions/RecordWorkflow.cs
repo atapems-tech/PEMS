@@ -72,6 +72,8 @@ public sealed class WorkflowDefinitionKind : IDefinitionKind
 /// <summary>
 /// <c>workflow.start</c>: starts the workflow of a record. Parameters: <c>workflow</c> (the key of a workflow definition), <c>recordType</c>. Values: <c>recordId</c> (or <c>id</c>), usually
 /// <c>step:{as}.id</c> of the record.create step before it. The user needs the create (or else edit) permission of the record type; the runtime applies its own rules. Returns <c>instanceId</c>.
+/// SCRUM-1250 (ERP round 1): <c>objectType</c>, the name the runtime keeps the record under (a model on a table that already has running instances under its old name; the record type key when
+/// left out), and <c>project</c>, a field of the record whose number is the project of the instance (none when left out).
 /// </summary>
 public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
@@ -95,6 +97,13 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHa
     }
 
     public string Key => "workflow.start";
+    public const string ObjectType = "objectType", Project = "project";
+
+    /// <summary>A name the runtime may keep a record under: letters, digits, . and -, a letter first, at most 100.</summary>
+    public static bool IsObjectType(string? name) => name is { Length: > 0 and <= 100 } && char.IsAsciiLetter(name[0]) && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-');
+
+    /// <summary>The name the runtime keeps the records of <paramref name="typeKey"/> under: <c>objectType</c> of the parameters, else the record type key.</summary>
+    public static string ObjectTypeOf(JsonObject? parameters, string typeKey) => EntityJson.Str(parameters?[ObjectType]) is { } named && IsObjectType(named) ? named : typeKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
@@ -104,6 +113,9 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHa
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (EntityJson.Str(parameters?["workflow"]) is not { } key || !RecordSql.TypeKey.IsMatch(key)) errors.Add(new("/workflow", "required", "Def_Err_Required", "parameters.workflow is the key of a workflow definition."));
+        if (parameters?[ObjectType] is { } objectType && !IsObjectType(EntityJson.Str(objectType)))
+            errors.Add(new("/" + ObjectType, "wrong-type", "Def_Err_Type", "objectType is the name the runtime keeps the record under: letters, digits, . and -, a letter first, at most 100."));
+        if (parameters?[Project] is { } project && !RecordSql.IsName(EntityJson.Str(project))) errors.Add(new("/" + Project, "invalid-name", "Def_Err_Key", "project is a field of the record: the project of the instance."));
         return errors;
     }
 
@@ -116,14 +128,17 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHa
         if (gate.Refusal is { } refused) return refused;
         var (type, module, context) = (gatedType!, gatedModule!, gatedContext!);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        if (await RecordFields.RowAsync(db, type, recordId, ct) is null || !await RecordRowAccess.CanSeeAsync(db, type, recordId, invocation.Roles, invocation.UserName, ct))   // SCRUM-1005
+        var row = await RecordFields.RowAsync(db, type, recordId, ct);
+        if (row is null || !await RecordRowAccess.CanSeeAsync(db, type, recordId, invocation.Roles, invocation.UserName, ct))   // SCRUM-1005
             return ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
         var runtime = scope.ServiceProvider.GetRequiredService<IWorkflowRuntime>();
-        if (await runtime.GetInstanceAsync(type.Key, recordId) is { Status: "Running" }) return ActionOutcome.Refused(Msg("The workflow of this record is already running.", "گردش‌کار این رکورد در جریان است."));
+        var objectType = ObjectTypeOf(invocation.Parameters, type.Key);
+        var projectId = EntityJson.Str(invocation.Parameters?[Project]) is { } projectField && type.Field(projectField) is not null ? RecordLookups.Id(row.GetValueOrDefault(projectField)) : null;
+        if (await runtime.GetInstanceAsync(objectType, recordId) is { Status: "Running" }) return ActionOutcome.Refused(Msg("The workflow of this record is already running.", "گردش‌کار این رکورد در جریان است."));
         var employeeId = invocation.UserName is null ? null : await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
         try
         {
-            var instanceId = await runtime.StartInstanceAsync(module, type.Key, recordId, context, null, employeeId);
+            var instanceId = await runtime.StartInstanceAsync(module, objectType, recordId, context, projectId, employeeId);
             return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["instanceId"] = instanceId.ToString(CultureInfo.InvariantCulture) });
         }
         catch (InvalidOperationException ex) { return ActionOutcome.Refused(TranslatableText.Literal(ex.Message)); }

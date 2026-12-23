@@ -4,24 +4,13 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1331 (W3-S): the operations of the material requisition, store requisition, IRN, MRS import, notification, shell and my-profile areas run from the named-function home with the
+/// SCRUM-1331 (W3-S): the operations of the store requisition, IRN, MRS import, notification, shell and my-profile areas run from the named-function home with the
 /// model, action and permission each had on its deleted *Operations interface (an operation that had no permission keeps none: it checks the signed-in user in its own code, like before).
 /// </summary>
 public class SupplyWarehouseWorkspaceHomeTests
 {
     public static TheoryData<string, string, string?> Operations => new()
     {
-        { "MaterialRequisition", "List", "MaterialRequisition.View" },
-        { "MaterialRequisition", "Detail", "MaterialRequisition.View" },
-        { "MaterialRequisition", "Items", "MaterialRequisition.View" },
-        { "MaterialRequisition", "Quotations", "MaterialRequisition.View" },
-        { "MaterialRequisition", "Letters", "MaterialRequisition.View" },
-        { "MaterialRequisition", "AllQuotations", "MaterialRequisition.View" },
-        { "MaterialRequisition", "PartLookup", "MaterialRequisition.Create" },
-        { "MaterialRequisition", "Create", "MaterialRequisition.Create" },
-        { "MaterialRequisition", "ChangeStatus", "MaterialRequisition.Edit" },
-        { "MaterialRequisition", "AddQuotation", "MaterialRequisition.Edit" },
-        { "MaterialRequisition", "UpdateQuotationEvaluation", "MaterialRequisition.Edit" },
         { "StoreRequisition", "List", "StoreRequisition.View" },
         { "StoreRequisition", "Detail", "StoreRequisition.View" },
         { "StoreRequisition", "Lines", "StoreRequisition.View" },

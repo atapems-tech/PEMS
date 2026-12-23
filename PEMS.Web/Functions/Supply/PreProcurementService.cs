@@ -29,14 +29,16 @@ public class PreProcurementService : IPreProcurementService, IProcurementPipelin
     private readonly PEMSDbContext _context;
     private readonly IWorkflowRuntime _runtime;
     private readonly IPermissionService _permissions;
-    private readonly IMaterialRequisitionService _requisitions;
+    private readonly IRecordRows _rows;
+    private readonly IRecordCreator _records;
 
-    public PreProcurementService(PEMSDbContext context, IWorkflowRuntime runtime, IPermissionService permissions, IMaterialRequisitionService requisitions)
+    public PreProcurementService(PEMSDbContext context, IWorkflowRuntime runtime, IPermissionService permissions, IRecordRows rows, IRecordCreator records)
     {
         _context = context;
         _runtime = runtime;
         _permissions = permissions;
-        _requisitions = requisitions;
+        _rows = rows;
+        _records = records;
     }
 
     // ================================================================== raise
@@ -100,25 +102,6 @@ public class PreProcurementService : IPreProcurementService, IProcurementPipelin
         if (demands.Count == 0) return new PreProcurementResult(true, null, null, 0);
 
         return await RaiseAsync(demands, actor, $"WorkOrder {wo.WorkOrderNumber}");
-    }
-
-    public async Task<PreProcurementResult> RaiseMaterialRequisitionAsync(int materialRequisitionId, PreProcurementActor actor)
-    {
-        var mr = await _context.MaterialRequisitions.AsNoTracking().FirstOrDefaultAsync(m => m.MRId == materialRequisitionId);
-        if (mr == null) return PreProcurementResult.Fail("Ppr_Err_NotFound");
-        if (mr.Status != MrIssuedToProcurement) return PreProcurementResult.Fail("Ppr_Err_MrNotIssued");
-        if (await IsLiveAsync(ProcurementDemandSources.MaterialRequisition, materialRequisitionId)) return new PreProcurementResult(true, null, null, 0);
-
-        var demand = new ProcurementDemand
-        {
-            SourceType = ProcurementDemandSources.MaterialRequisition,
-            SourceId = materialRequisitionId,
-            Description = Truncate($"{mr.MRNumber} - {mr.Description}", 500),
-            Quantity = 0,
-            ProjectId = mr.ProjectId,
-            MaterialRequisitionId = materialRequisitionId,
-        };
-        return await RaiseAsync(new[] { demand }, actor, $"MR {mr.MRNumber}");
     }
 
     private async Task<PreProcurementResult> RaiseAsync(IReadOnlyList<ProcurementDemand> demands, PreProcurementActor actor, string what)
@@ -225,9 +208,13 @@ public class PreProcurementService : IPreProcurementService, IProcurementPipelin
             if (mrId == null)
             {
                 var description = string.IsNullOrWhiteSpace(newMr!.Description) ? demand.Description : newMr.Description.Trim();
-                var created = await _requisitions.CreateAsync(newMr.MrNumber?.Trim() ?? string.Empty, newMr.ProjectId, newMr.DisciplineId, null,
-                    description, newMr.RequiredDate, null, null, new List<(string desc, string? part, double qty, string? unit)>());
-                if (!created.Success) throw new DecisionRefused(created.Error ?? "Ppr_Err_MrNotFound");   // MR service messages are user text
+                // the requisition is written by its model (number, project and discipline checks, first status), in this transaction
+                var created = await _records.CreateAsync(await _rows.RecordTypeOfAsync("material-requisition"), new Dictionary<string, object?>
+                {
+                    ["mr-number"] = newMr.MrNumber?.Trim() ?? string.Empty, ["project-id"] = newMr.ProjectId, ["discipline-id"] = newMr.DisciplineId,
+                    ["description"] = description, ["required-date"] = newMr.RequiredDate,
+                }, actor.UserName, actor.Roles);
+                if (!created.Ok) throw new DecisionRefused(created.Refusal ?? "Ppr_Err_MrNotFound");   // the model's messages are user text
                 mrId = created.Id!.Value;
             }
             demand.MaterialRequisitionId = mrId;

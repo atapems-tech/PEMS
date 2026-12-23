@@ -54,9 +54,6 @@ public interface IPreProcurementService
     /// <summary>Raises the direct-purchase lines of a released work order that are not raised yet (<c>Count</c> = new items).</summary>
     Task<PreProcurementResult> RaiseDirectPurchaseLinesAsync(int workOrderId, PreProcurementActor actor);
 
-    /// <summary>Raises an engineering MR that was just issued to procurement (called by the MR status change).</summary>
-    Task<PreProcurementResult> RaiseMaterialRequisitionAsync(int materialRequisitionId, PreProcurementActor actor);
-
     Task<IReadOnlyList<ProcurementDemandRow>> GetQueueAsync(string? status, string? sourceType);
 
     Task<ProcurementDemandDetails?> GetAsync(int procurementDemandId);

@@ -1,0 +1,116 @@
+{
+  "kind": "model",
+  "key": "supply.material-part",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Stock item (part)",
+    "fa": "قلم انبار (قطعه)"
+  },
+  "description": {
+    "en": "Read side of the stock items (table MaterialItems) for the purchase forms: code, description, manufacturer part number and unit. Nothing is written through it.",
+    "fa": "سمت خواندن اقلام انبار (جدول MaterialItems) برای فرم‌های خرید: کد، شرح، شماره‌ی سازنده و واحد. چیزی از این مدل نوشته نمی‌شود."
+  },
+  "payload": {
+    "model": {
+      "module": "supply",
+      "slug": "material-part",
+      "titleField": "material-code"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "MaterialItem",
+        "table": {
+          "name": "MaterialItems",
+          "key": "MaterialItemId"
+        },
+        "columns": {
+          "material-code": "MaterialCode",
+          "description": "Description",
+          "long-description": "LongDescription",
+          "manufacturer-part-number": "ManufacturerPartNumber",
+          "uom": "UomId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "material-code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        }
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        }
+      },
+      {
+        "slug": "long-description",
+        "type": "text",
+        "title": {
+          "en": "Long description",
+          "fa": "شرح کامل"
+        }
+      },
+      {
+        "slug": "manufacturer-part-number",
+        "type": "text",
+        "title": {
+          "en": "Manufacturer part number",
+          "fa": "شماره‌ی سازنده"
+        }
+      },
+      {
+        "slug": "uom",
+        "type": "lookup",
+        "title": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "target": "entity:MaterialUOM",
+        "targetLabel": "Code",
+        "labelWith": "model"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "MaterialRequisition.Create"
+          },
+          {
+            "permission": "PurchaseOrder.View"
+          },
+          {
+            "permission": "MaterialRequisition.View"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -12,13 +12,14 @@ namespace PEMS.Web.Definitions;
 // Each source is asked as the signed-in user, with its own permission, gate, row access and filters; a source the user may not read, or one that refuses the request, gives no rows.
 // pass: the request parameters handed on to every source (as they came: "q", or the filter "f.q"). The rows come in the order of the sources. distinct: a column; a later row whose
 // value of it (case and outer spaces left out) was already given is left out. limit: the most rows of the answer and of each source (50 when left out).
+// require: request parameters that must hold a text of at least min characters (1 when left out), else the answer has no row (a search box that reads nothing until something is typed).
 public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
     public const int MaxSources = 6, MaxPass = 10, DefaultLimit = 50, MaxLimit = 500;
     public const string ProviderKey = "rows-union";
     public string Key => ProviderKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
-    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "sources", "pass", "distinct", "limit" };
+    private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "sources", "pass", "require", "min", "distinct", "limit" };
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
@@ -29,6 +30,10 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : IGridDataPr
             errors.Add(new("/sources", "wrong-type", "Def_Err_Type", $"sources is a list of 1 to {MaxSources} grid data source keys."));
         if (parameters["pass"] is { } pass && (pass is not JsonArray names || names.Count is < 1 or > MaxPass || names.Any(n => !RecordSql.IsName(EntityJson.Str(n)))))
             errors.Add(new("/pass", "wrong-type", "Def_Err_Type", $"pass is a list of 1 to {MaxPass} request parameter names handed on to every source."));
+        if (parameters["require"] is { } require && (require is not JsonArray needed || needed.Count is < 1 or > MaxPass || needed.Any(n => !RecordSql.IsName(EntityJson.Str(n)))))
+            errors.Add(new("/require", "wrong-type", "Def_Err_Type", $"require is a list of 1 to {MaxPass} request parameter names that must hold a text."));
+        if (parameters["min"] is { } min && !(min is JsonValue mv && mv.TryGetValue<int>(out var least) && least is >= 1 and <= 20))
+            errors.Add(new("/min", "wrong-type", "Def_Err_Type", "min is the least number of characters of a required parameter, 1 to 20."));
         if (parameters["distinct"] is { } distinct && !RecordSql.IsName(EntityJson.Str(distinct))) errors.Add(new("/distinct", "invalid-name", "Def_Err_Key", "distinct is a column of the rows."));
         if (parameters["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxLimit))
             errors.Add(new("/limit", "wrong-type", "Def_Err_Type", $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out)."));
@@ -52,6 +57,10 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : IGridDataPr
         return passed;
     }
 
+    /// <summary>Whether every required parameter (plain or as the filter <c>f.name</c>) holds a text of at least <paramref name="min"/> characters.</summary>
+    public static bool Given(IReadOnlyList<string> require, int min, IReadOnlyDictionary<string, string?>? query)
+        => require.All(name => new[] { name, "f." + name }.Any(key => query is not null && query.TryGetValue(key, out var value) && value?.Trim().Length >= min));
+
     /// <summary>The rows of the sources in their order, without a later row whose <paramref name="distinct"/> value was already given, at most <paramref name="limit"/>.</summary>
     public static List<object> Merge(IEnumerable<IReadOnlyList<object>> parts, string? distinct, int limit)
     {
@@ -71,6 +80,8 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : IGridDataPr
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         var limit = int.TryParse(request.Parameters.GetValueOrDefault("limit"), NumberStyles.None, CultureInfo.InvariantCulture, out var cap) && cap is >= 1 and <= MaxLimit ? cap : DefaultLimit;
+        var min = int.TryParse(request.Parameters.GetValueOrDefault("min"), NumberStyles.None, CultureInfo.InvariantCulture, out var least) && least >= 1 ? least : 1;
+        if (!Given(Names(request.Parameters.GetValueOrDefault("require")), min, request.Query)) return ([], 0);
         var query = Passed(Names(request.Parameters.GetValueOrDefault("pass")), request.Query);
         query.Add(new("pageSize", limit.ToString(CultureInfo.InvariantCulture)));
         using var scope = ActionScope.Open(scopes);
