@@ -28,9 +28,21 @@
       "models": [
         "core.avl-entry",
         "core.avl-version",
+        "core.bid",
+        "core.bid-evaluation",
+        "core.bid-negotiation",
         "core.po-authority-rule",
+        "core.procurement-approval",
+        "core.procurement-communication",
+        "core.procurement-communication-response",
+        "core.procurement-package",
         "core.staged-import-batch",
-        "core.staged-import-row"
+        "core.staged-import-row",
+        "core.tender",
+        "core.tender-invitation-dispatch",
+        "core.tender-invited-vendor",
+        "core.vendor",
+        "core.vendor-qualification"
       ],
       "screens": [
         "core.ai-extraction",
@@ -435,6 +447,40 @@
         },
         "payload": {
           "module": "Contracts",
+          "matrix": [
+            {
+              "role": "ContractManager",
+              "module": "Contracts",
+              "create": true,
+              "edit": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "Contracts",
+              "approve": true
+            },
+            {
+              "role": "QAManager",
+              "module": "Contracts",
+              "edit": true
+            },
+            {
+              "role": "Legal",
+              "module": "Contracts",
+              "edit": true
+            },
+            {
+              "role": "Finance",
+              "module": "Contracts",
+              "edit": true
+            },
+            {
+              "role": "HSE",
+              "module": "Contracts",
+              "edit": true
+            }
+          ],
           "permissions": [
             {
               "name": "Contracts.Create",

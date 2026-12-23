@@ -27,7 +27,7 @@ public static class PemsWorkflowContracts
             new[] { S("Check"), S("IDC", Parallel), S("Approval"), S("Issue") },
             new[] { T(null, "Start", "Check"), T("Check", "Approve", "IDC") }),
 
-        // ContractWorkflowService: reviewing disciplines are passed at start.
+        // the contract flow definition: reviewing disciplines are passed at start.
         new WorkflowModuleContract(ContractFlow.Module, ContractFlow.Category, ContractFlow.BusinessObjectType,
             new[] { "Approve", "Reject" },
             new[] { S("DisciplineReview", Parallel) },

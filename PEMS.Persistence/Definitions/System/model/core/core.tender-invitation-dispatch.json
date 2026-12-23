@@ -1,0 +1,223 @@
+{
+  "kind": "model",
+  "key": "core.tender-invitation-dispatch",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ایمیل دعوت مناقصه",
+    "en": "Tender invitation email"
+  },
+  "description": {
+    "fa": "سابقه‌ی ایمیل‌های دعوت یک مناقصه روی جدول TenderInvitationDispatches (فقط خواندن): نشانی، نتیجه، تعداد تلاش و آخرین خطا.",
+    "en": "The log of the invitation emails of a tender, on the table TenderInvitationDispatches (read only): address, result, attempts and the last error."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "tender-invitation-dispatch",
+      "titleField": "to-address"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "TenderInvitationDispatch",
+        "table": {
+          "name": "TenderInvitationDispatches",
+          "key": "TenderInvitationDispatchId"
+        },
+        "write": false,
+        "columns": {
+          "tender": "TenderId",
+          "vendor": "VendorId",
+          "to-address": "ToAddress",
+          "dispatch-status": "Status",
+          "attempts": "Attempts",
+          "last-error": "LastError",
+          "queued-by": "QueuedByUserName",
+          "queued-at": "QueuedAt",
+          "sent-at": "SentAt"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "tender",
+        "type": "lookup",
+        "title": {
+          "fa": "مناقصه",
+          "en": "Tender"
+        },
+        "target": "core.tender",
+        "required": true
+      },
+      {
+        "slug": "vendor",
+        "type": "lookup",
+        "title": {
+          "fa": "فروشنده",
+          "en": "Vendor"
+        },
+        "required": true,
+        "target": "entity:Vendor",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "to-address",
+        "type": "text",
+        "title": {
+          "fa": "به",
+          "en": "To"
+        }
+      },
+      {
+        "slug": "dispatch-status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      },
+      {
+        "slug": "attempts",
+        "type": "number",
+        "title": {
+          "fa": "تلاش‌ها",
+          "en": "Attempts"
+        }
+      },
+      {
+        "slug": "last-error",
+        "type": "text",
+        "title": {
+          "fa": "آخرین خطا",
+          "en": "Last error"
+        }
+      },
+      {
+        "slug": "queued-by",
+        "type": "text",
+        "title": {
+          "fa": "ثبت‌کننده",
+          "en": "Queued by"
+        }
+      },
+      {
+        "slug": "queued-at",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان ثبت",
+          "en": "Queued"
+        }
+      },
+      {
+        "slug": "sent-at",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان ارسال",
+          "en": "Sent"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Tender.View"
+          },
+          {
+            "permission": "Tender.Edit"
+          },
+          {
+            "permission": "Tender.Approve"
+          }
+        ]
+      }
+    },
+    "sources": {
+      "tender-invitation-log": {
+        "version": 1,
+        "title": {
+          "fa": "ایمیل‌های دعوت",
+          "en": "Invitation emails"
+        },
+        "description": {
+          "fa": "ایمیل‌های دعوت",
+          "en": "Invitation emails"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Tender.View",
+          "parameters": {
+            "recordType": "core.tender-invitation-dispatch",
+            "fields": [
+              "id",
+              "to-address",
+              "dispatch-status",
+              "attempts",
+              "queued-by",
+              "queued-at",
+              "sent-at",
+              "last-error",
+              "vendor",
+              {
+                "name": "tender",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "tender": "param:id"
+            },
+            "sort": [
+              "-queued-at",
+              "-id"
+            ],
+            "lookups": [
+              {
+                "name": "vendorName",
+                "field": "vendor",
+                "label": "Name"
+              },
+              {
+                "name": "tenderStatus",
+                "field": "tender",
+                "label": "tender-status"
+              }
+            ],
+            "computed": [
+              {
+                "name": "canResend",
+                "expression": "(row.tenderStatus == 'Draft' or row.tenderStatus == 'Open') and (row['dispatch-status'] == 'Failed' or row['dispatch-status'] == 'Skipped')"
+              }
+            ],
+            "as": {
+              "toAddress": "to-address",
+              "status": "dispatch-status",
+              "queuedBy": "queued-by",
+              "queuedAt": "queued-at",
+              "sentAt": "sent-at",
+              "lastError": "last-error",
+              "vendorId": "vendor"
+            }
+          }
+        }
+      }
+    }
+  }
+}
