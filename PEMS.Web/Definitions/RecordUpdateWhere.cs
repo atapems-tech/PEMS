@@ -48,6 +48,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         if (parameters["first"] is { } first && (first is not JsonObject f || !RecordSql.IsName(EntityJson.Str(f["order"])) || f.Any(x => !CatalogInputs.Of("action:record.update-where.first").Contains(x.Key)) || (f["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _)))))
             errors.Add(new("/first", "wrong-type", "Def_Err_Type", "first is { order: field, desc: true or false }: only the first matched row in that order changes."));
         RecordRowFind.Check(parameters, errors);
+        RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
         return errors;
     }
 
@@ -105,7 +106,10 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         if (ModelAdoptions.LacksActive(type) && set.ContainsKey(RecordSql.SystemName(type, "isActive"))) return (null, GateResult.Stop(NotSetUp()));
         if (!await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct))
             return (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
-        return (type, GateResult.Pass);
+        // SCRUM-1364: the rows bound to the reader, or every row the where keeps for a holder of the permission the step names (the edit right still decides)
+        return await RecordAccess.RowsForAsync(services, type, EntityJson.Str(p[RecordAccess.Permission]), invocation.Roles, ct) is { } rows
+            ? (rows, GateResult.Pass)
+            : (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -122,7 +126,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         var (gated, gate) = await GateAsync(services, invocation, ct);
         if (gate.Refusal is { } refusal) return refusal;
         var (set, where) = ((JsonObject)p!["set"]!, (JsonObject)p["where"]!);
-        var type = await RecordRowAccess.BindAsync(services, gated!, invocation.Roles, ct);
+        var type = gated!;
         var db = services.GetRequiredService<PEMSDbContext>();
 
         var parameters = new List<object?>();

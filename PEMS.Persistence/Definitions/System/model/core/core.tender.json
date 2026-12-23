@@ -250,12 +250,6 @@
           },
           {
             "permission": "Tender.Approve"
-          },
-          {
-            "permission": "PurchaseOrder.Create"
-          },
-          {
-            "permission": "PurchaseOrder.Edit"
           }
         ]
       },
@@ -1534,7 +1528,8 @@
                   "missing": {
                     "fa": "Package یافت نشد.",
                     "en": "The package was not found."
-                  }
+                  },
+                  "permission": "Tender.Approve"
                 },
                 "values": {
                   "packageId": "step:tender.package"
@@ -1647,7 +1642,8 @@
                   "missing": {
                     "fa": "Package یافت نشد.",
                     "en": "The package was not found."
-                  }
+                  },
+                  "permission": "Tender.Edit"
                 },
                 "values": {
                   "packageId": "step:tender.package"
@@ -1681,7 +1677,8 @@
                   "map": {
                     "stage": "stage",
                     "status": "package-status"
-                  }
+                  },
+                  "permission": "Tender.Edit"
                 },
                 "values": {
                   "id": "step:tender.package",
@@ -1698,7 +1695,8 @@
                   "map": {
                     "stage": "stage",
                     "status": "package-status"
-                  }
+                  },
+                  "permission": "Tender.Edit"
                 },
                 "values": {
                   "id": "step:tender.package",
@@ -1715,7 +1713,8 @@
                   "map": {
                     "stage": "stage",
                     "status": "package-status"
-                  }
+                  },
+                  "permission": "Tender.Edit"
                 },
                 "values": {
                   "id": "step:tender.package",
@@ -1777,7 +1776,8 @@
                   "missing": {
                     "fa": "شفاف‌سازی در این بسته یافت نشد.",
                     "en": "The clarification was not found in this package."
-                  }
+                  },
+                  "permission": "Tender.Edit"
                 },
                 "values": {
                   "communicationId": "field:communicationId",
@@ -1810,7 +1810,8 @@
                     "respondedBy": "responded-by-name",
                     "responseDate": "response-date",
                     "actionStatus": "action-status"
-                  }
+                  },
+                  "permission": "Tender.Edit"
                 },
                 "values": {
                   "id": "field:communicationId",
@@ -1867,7 +1868,8 @@
               {
                 "name": "packageNumber",
                 "field": "package",
-                "label": "package-number"
+                "label": "package-number",
+                "permission": "Tender.View"
               }
             ],
             "counts": [
@@ -1921,7 +1923,8 @@
               {
                 "name": "packageNumber",
                 "field": "package",
-                "label": "package-number"
+                "label": "package-number",
+                "permission": "Tender.View"
               },
               {
                 "name": "awardedTo",

@@ -575,7 +575,8 @@
                   "missing": {
                     "en": "Not found.",
                     "fa": "پیدا نشد."
-                  }
+                  },
+                  "permission": "PurchaseOrder.Edit"
                 },
                 "values": {
                   "lineKey": "field:lineId"
@@ -592,7 +593,8 @@
                   "missing": {
                     "en": "Not found.",
                     "fa": "پیدا نشد."
-                  }
+                  },
+                  "permission": "PurchaseOrder.Edit"
                 },
                 "values": {
                   "irnKey": "step:line.irn"
@@ -655,7 +657,8 @@
                     "rejection-action": "values.decision",
                     "rejection-decided-at": "now()",
                     "rejection-decided-by": "values.by"
-                  }
+                  },
+                  "permission": "PurchaseOrder.Edit"
                 },
                 "values": {
                   "lineKey": "step:line.id",

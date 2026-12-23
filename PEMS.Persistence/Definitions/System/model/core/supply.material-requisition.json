@@ -216,18 +216,6 @@
         "rules": [
           {
             "permission": "MaterialRequisition.View"
-          },
-          {
-            "permission": "PreProcurement.Edit"
-          },
-          {
-            "permission": "PurchaseOrder.Create"
-          },
-          {
-            "permission": "PurchaseOrder.Edit"
-          },
-          {
-            "permission": "PurchaseOrder.View"
           }
         ]
       },
@@ -736,7 +724,8 @@
             "as": {
               "partNumber": "part-number",
               "sourceId": "id"
-            }
+            },
+            "permission": "MaterialRequisition.Create"
           }
         }
       },
@@ -795,7 +784,8 @@
             "as": {
               "partNumber": "material-code",
               "sourceId": "id"
-            }
+            },
+            "permission": "MaterialRequisition.Create"
           }
         }
       },
@@ -925,7 +915,8 @@
             "as": {
               "partNumber": "part-number",
               "sourceId": "id"
-            }
+            },
+            "permission": "MaterialRequisition.Create"
           }
         }
       },
@@ -997,7 +988,8 @@
             "as": {
               "partNumber": "material-code",
               "sourceId": "id"
-            }
+            },
+            "permission": "MaterialRequisition.Create"
           }
         }
       },
@@ -1062,7 +1054,8 @@
             "search": [
               "description",
               "long-description"
-            ]
+            ],
+            "permission": "MaterialRequisition.Create"
           }
         }
       },
@@ -1246,7 +1239,8 @@
                     "status": "Open"
                   },
                   "order": "id",
-                  "desc": true
+                  "desc": true,
+                  "permission": "MaterialRequisition.Edit"
                 },
                 "values": {
                   "mrId": "field:mrId"
@@ -1260,7 +1254,8 @@
                   "workflow": "supply-pre-procurement",
                   "recordType": "supply.demand",
                   "objectType": "ProcurementDemand",
-                  "project": "project"
+                  "project": "project",
+                  "permission": "MaterialRequisition.Edit"
                 },
                 "values": {
                   "recordId": "step:demand.id"

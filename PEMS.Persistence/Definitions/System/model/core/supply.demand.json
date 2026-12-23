@@ -233,16 +233,7 @@
         "default": "none",
         "rules": [
           {
-            "permission": "MaterialRequisition.View"
-          },
-          {
             "permission": "PreProcurement.View"
-          },
-          {
-            "permission": "PurchaseOrder.Create"
-          },
-          {
-            "permission": "PurchaseOrder.Edit"
           }
         ]
       },
@@ -313,27 +304,32 @@
               {
                 "name": "materialCode",
                 "field": "material-item",
-                "label": "MaterialCode"
+                "label": "MaterialCode",
+                "permission": "PreProcurement.View"
               },
               {
                 "name": "unit",
                 "field": "uom-id",
-                "label": "Name"
+                "label": "Name",
+                "permission": "PreProcurement.View"
               },
               {
                 "name": "warehouse",
                 "field": "warehouse-id",
-                "label": "Code"
+                "label": "Code",
+                "permission": "PreProcurement.View"
               },
               {
                 "name": "workOrderNumber",
                 "field": "work-order",
-                "label": "WorkOrderNumber"
+                "label": "WorkOrderNumber",
+                "permission": "PreProcurement.View"
               },
               {
                 "name": "requisitionNumber",
                 "field": "requisition",
-                "label": "mr-number"
+                "label": "mr-number",
+                "permission": "PreProcurement.View"
               }
             ],
             "computed": [
@@ -412,27 +408,32 @@
               {
                 "name": "materialCode",
                 "field": "material-item",
-                "label": "MaterialCode"
+                "label": "MaterialCode",
+                "permission": "PreProcurement.View"
               },
               {
                 "name": "unit",
                 "field": "uom-id",
-                "label": "Name"
+                "label": "Name",
+                "permission": "PreProcurement.View"
               },
               {
                 "name": "warehouse",
                 "field": "warehouse-id",
-                "label": "Code"
+                "label": "Code",
+                "permission": "PreProcurement.View"
               },
               {
                 "name": "workOrderNumber",
                 "field": "work-order",
-                "label": "WorkOrderNumber"
+                "label": "WorkOrderNumber",
+                "permission": "PreProcurement.View"
               },
               {
                 "name": "requisitionNumber",
                 "field": "requisition",
-                "label": "mr-number"
+                "label": "mr-number",
+                "permission": "PreProcurement.View"
               }
             ],
             "computed": [
@@ -678,7 +679,8 @@
                 "when": "!isEmpty(steps.c.returned)",
                 "handler": "record.read",
                 "parameters": {
-                  "recordType": "supply.material-requisition"
+                  "recordType": "supply.material-requisition",
+                  "permission": "PreProcurement.Edit"
                 },
                 "values": {
                   "id": "step:c.returned"
@@ -689,7 +691,8 @@
                 "when": "!isEmpty(steps.c.returned) && steps.mr.state == 'issued'",
                 "handler": "workflow.transition",
                 "parameters": {
-                  "recordType": "supply.material-requisition"
+                  "recordType": "supply.material-requisition",
+                  "permission": "PreProcurement.Edit"
                 },
                 "values": {
                   "id": "step:c.returned",
@@ -799,7 +802,8 @@
                   "missing": {
                     "en": "MR not found.",
                     "fa": "MR پیدا نشد."
-                  }
+                  },
+                  "permission": "PreProcurement.Edit"
                 }
               },
               {

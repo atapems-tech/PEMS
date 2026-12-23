@@ -157,15 +157,6 @@
         "rules": [
           {
             "permission": "MaterialRequisition.View"
-          },
-          {
-            "permission": "PreProcurement.Edit"
-          },
-          {
-            "permission": "PurchaseOrder.Create"
-          },
-          {
-            "permission": "PurchaseOrder.Edit"
           }
         ]
       },

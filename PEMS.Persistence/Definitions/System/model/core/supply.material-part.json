@@ -110,16 +110,7 @@
         "default": "none",
         "rules": [
           {
-            "permission": "MaterialRequisition.Create"
-          },
-          {
-            "permission": "PurchaseOrder.View"
-          },
-          {
-            "permission": "MaterialRequisition.View"
-          },
-          {
-            "permission": "PurchaseOrder.Edit"
+            "permission": "MaterialItem.View"
           }
         ]
       }

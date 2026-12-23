@@ -514,7 +514,8 @@
               {
                 "name": "requisition",
                 "field": "requisition-id",
-                "label": "mr-number"
+                "label": "mr-number",
+                "permission": "PurchaseOrder.View"
               },
               {
                 "name": "ruleRole",
@@ -523,7 +524,8 @@
                 "columns": {
                   "authorityLevel": "level",
                   "ruleActive": "is-active"
-                }
+                },
+                "permission": "PurchaseOrder.View"
               }
             ],
             "computed": [
@@ -746,7 +748,8 @@
                   }
                 }
               ]
-            }
+            },
+            "permission": "PurchaseOrder.View"
           }
         }
       },
@@ -851,7 +854,8 @@
                   "status": "Open"
                 }
               }
-            }
+            },
+            "permission": "PurchaseOrder.View"
           }
         }
       }
@@ -975,7 +979,8 @@
                       }
                     }
                   },
-                  "optional": true
+                  "optional": true,
+                  "permission": "PurchaseOrder.Create"
                 },
                 "values": {
                   "mrId": "field:mrId"
@@ -1068,7 +1073,8 @@
                   },
                   "order": "id",
                   "desc": true,
-                  "optional": true
+                  "optional": true,
+                  "permission": "PurchaseOrder.Create"
                 },
                 "values": {
                   "packageId": "step:mr.package"
@@ -1099,9 +1105,11 @@
                       {
                         "name": "demandWarehouse",
                         "field": "demand",
-                        "label": "warehouse-id"
+                        "label": "warehouse-id",
+                        "permission": "PurchaseOrder.Create"
                       }
-                    ]
+                    ],
+                    "permission": "PurchaseOrder.Create"
                   },
                   "map": {
                     "unit": "unit",
@@ -1235,7 +1243,8 @@
                       }
                     }
                   },
-                  "optional": true
+                  "optional": true,
+                  "permission": "PurchaseOrder.Edit"
                 },
                 "values": {
                   "mrId": "field:mrId"
@@ -1297,7 +1306,8 @@
                   },
                   "order": "id",
                   "desc": true,
-                  "optional": true
+                  "optional": true,
+                  "permission": "PurchaseOrder.Edit"
                 },
                 "values": {
                   "packageId": "step:mr.package"
@@ -1328,9 +1338,11 @@
                       {
                         "name": "demandWarehouse",
                         "field": "demand",
-                        "label": "warehouse-id"
+                        "label": "warehouse-id",
+                        "permission": "PurchaseOrder.Edit"
                       }
-                    ]
+                    ],
+                    "permission": "PurchaseOrder.Edit"
                   },
                   "map": {
                     "unit": "unit",
@@ -1786,7 +1798,8 @@
                         }
                       }
                     ]
-                  }
+                  },
+                  "permission": "PurchaseOrder.Edit"
                 },
                 "values": {
                   "currency": "step:c.currency",
@@ -1873,7 +1886,8 @@
                   "match": {
                     "id": "ruleId"
                   },
-                  "optional": true
+                  "optional": true,
+                  "permission": "PurchaseOrder.Edit"
                 },
                 "values": {
                   "ruleId": "step:po.authority-rule"
@@ -1955,7 +1969,8 @@
                         }
                       }
                     ]
-                  }
+                  },
+                  "permission": "PurchaseOrder.Edit"
                 },
                 "values": {
                   "currency": "step:c.currency",
@@ -2176,7 +2191,8 @@
                   "match": {
                     "id": "ruleId"
                   },
-                  "optional": true
+                  "optional": true,
+                  "permission": "PurchaseOrder.View"
                 },
                 "values": {
                   "ruleId": "step:po.authority-rule"

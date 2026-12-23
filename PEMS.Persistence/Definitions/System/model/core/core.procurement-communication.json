@@ -191,9 +191,6 @@
         "rules": [
           {
             "permission": "ProcurementPackage.View"
-          },
-          {
-            "permission": "Tender.View"
           }
         ]
       },
@@ -324,7 +321,8 @@
                 "parent": "communication",
                 "measure": "list",
                 "field": "response-text",
-                "order": "response-date"
+                "order": "response-date",
+                "permission": "Tender.View"
               }
             ],
             "computed": [
@@ -335,7 +333,8 @@
             ],
             "as": {
               "status": "action-status"
-            }
+            },
+            "permission": "Tender.View"
           }
         }
       }

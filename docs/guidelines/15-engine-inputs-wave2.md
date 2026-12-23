@@ -942,3 +942,18 @@ Two words of `counts` of a record grid (`RecordReadColumns.cs`):
   `{ "name": "inspected", "recordType": "m.tender", "parent": "id", "on": "tender", "where": { "package.requires-inspection": true } }`
 
 Pattern: a second, read-only model on the same table shows another module only the columns it may see (the order line without its price for the warehouse).
+
+## Reading another module's rows under a named permission (SCRUM-1364)
+
+`"permission": "Module.Action"` on the part that reads the rows. Who holds it reads, through this part only, every row the part's own conditions keep; the model's read right and row access are not asked. Field roles, gates and guards still decide. It is the twin of `permission` of `entity.read` (`RecordAccess.RowsForAsync` / `ReaderAsync` in `RecordData.cs`). It is taken by:
+
+- the steps `record.read`, `record.update`, `record.update-where`, `workflow.start` and `workflow.transition` (in `parameters`), and `record.createFrom` (in `source`);
+- the data sources `record` and `record-options` (in `parameters`, beside the permission of the source itself);
+- one entry of `counts` of a record grid;
+- one entry of `lookups` (a grid's or a createFrom source's): the label and columns of its target, a model or a platform entity.
+
+`{ "handler": "record.read", "parameters": { "recordType": "m.request", "permission": "Buying.Edit" }, "values": { "id": "step:d.request" } }`
+
+Rule: never add another module's permission to the `rowAccess` of a model so that a step or a list of that module can read it. Such a rule also opens the model's derived lists, options, search and every lookup to it. Name the permission on the part. The value is the permission the action or source itself asks.
+
+Fixed with it: `workflow.start` and the source of `record.createFrom` asked row access on a type that was not bound to the reader, so a model with a `permission` rule let nobody through.

@@ -249,7 +249,8 @@
                 "as": "package",
                 "handler": "record.read",
                 "parameters": {
-                  "recordType": "core.procurement-package"
+                  "recordType": "core.procurement-package",
+                  "permission": "Tender.Edit"
                 },
                 "values": {
                   "id": "step:tender.package"
@@ -393,7 +394,8 @@
                           }
                         }
                       ]
-                    }
+                    },
+                    "permission": "Tender.Edit"
                   },
                   "map": {
                     "name": "to-name"

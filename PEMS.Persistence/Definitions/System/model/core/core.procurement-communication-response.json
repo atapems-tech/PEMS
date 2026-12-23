@@ -99,9 +99,6 @@
         "rules": [
           {
             "permission": "ProcurementPackage.View"
-          },
-          {
-            "permission": "Tender.View"
           }
         ]
       },

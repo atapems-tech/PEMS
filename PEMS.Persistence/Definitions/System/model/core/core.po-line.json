@@ -297,7 +297,8 @@
                   "missing": {
                     "en": "Not found.",
                     "fa": "پیدا نشد."
-                  }
+                  },
+                  "permission": "IRN.Approve"
                 },
                 "values": {
                   "lineKey": "field:lineId"
@@ -379,7 +380,8 @@
                     "inspection-plan": "isEmpty(values.plan) ? null : number(values.plan)",
                     "inspection-released-at": "now()",
                     "inspection-released-by": "values.by"
-                  }
+                  },
+                  "permission": "IRN.Approve"
                 },
                 "values": {
                   "lineKey": "step:line.id",
