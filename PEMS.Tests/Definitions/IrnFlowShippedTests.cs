@@ -31,7 +31,7 @@ public sealed class IrnFlowShippedTests
     public void The_statuses_are_stored_under_the_names_the_table_already_holds()
     {
         var type = ModelRecords.Parse("warehouse", "irn", ShippedDefinitions.Payload("model", "warehouse.irn").ToJsonString());
-        Assert.Equal("status", RecordFields.Of(type, "state")!.Type);
+        Assert.Equal("status", type.Field("state")!.Type);
         var values = ShippedDefinitions.Payload("model", "warehouse.irn")["adopt"]!["columns"]!["state"]!;
         Assert.Equal("Status", values["column"]!.GetValue<string>());
         Assert.Equal(new[] { "Draft", "Submitted", "PendingApproval", "Closed", "Cancelled" }, values["values"]!.AsObject().Select(v => v.Value!.GetValue<string>()).ToArray());

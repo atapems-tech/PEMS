@@ -91,13 +91,10 @@ public interface IPurchaseOrderReceivingService
     [PEMS.Application.Common.PemsOperation("Irn", "DecideRejection", "PurchaseOrder.Edit")]
     Task<PoReceivingResult> DecideRejectionAsync(int irnReceiptLineId, string action, PoReceivingActor actor);
 
-    /// <summary>D7: after the disposition is approved (step approve of the flow warehouse.irn), an IRN with Hold quantity becomes a task for the Warehouse Manager.</summary>
-    [PEMS.Application.Common.PemsOperation("Irn", "StartHoldResolution", "IRN.Approve")]
-    Task<PoReceivingResult> StartHoldResolutionAsync(int irnReceiptId, int? employeeId);
-
-    /// <summary>D7: after a Hold is resolved (step resolve-hold of the flow warehouse.irn posts it), the task in My Work is done when no Hold of the IRN is open.</summary>
-    [PEMS.Application.Common.PemsOperation("Irn", "CloseHoldTask", "IRN.Edit")]
-    Task<PoReceivingResult> CloseHoldTaskAsync(int irnReceiptId, PoReceivingActor actor);
+    /// <summary>D7: the task of the Warehouse Manager in My Work follows the Hold of an IRN: started while a closed IRN has an open Hold, done when none is left. Called after the steps
+    /// approve and resolve-hold of the flow warehouse.irn (which post the quantities); it changes no quantity.</summary>
+    [PEMS.Application.Common.PemsOperation("Irn", "HoldTask", "IRN.View")]
+    Task<PoReceivingResult> SyncHoldTaskAsync(int irnReceiptId, PoReceivingActor actor);
 
     /// <summary>Inspection release before shipment (optionally against an ITP), where the package requires inspection.</summary>
     [PEMS.Application.Common.PemsOperation("PurchaseOrder", "ReleaseInspection", "PurchaseOrder.View")]

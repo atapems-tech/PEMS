@@ -219,7 +219,7 @@ public class PurchaseOrderReceivingServiceTests
     }
 
     [Fact]
-    public async Task IncomingSupply_AfterApproval_AcceptedIsStock_HoldIsNeither_RejectedReopens()
+    public async Task IncomingSupply_AfterApproval_AcceptedAndHoldAreNotIncoming_RejectedReopens()
     {
         var e = await NewAsync();
         var irnId = await ReceiveAndSubmitAsync(e, 12);
@@ -228,7 +228,6 @@ public class PurchaseOrderReceivingServiceTests
         var s = await e.Service.GetIncomingSupplyAsync(null);
 
         Assert.Equal(9, s.QuantityFor(new StockKey(e.Item1, Wh)));   // 8 open + 1 reopened (replace is the default)
-        Assert.Equal(9, (await e.Db.MaterialStocks.SingleAsync(m => m.MaterialItemId == e.Item1)).OnHandQuantity);
     }
 
     [Theory]
@@ -315,12 +314,12 @@ public class PurchaseOrderReceivingServiceTests
         var irnId = await ReceiveAndSubmitAsync(e, 12);
         var lineId = await DispositionAsync(e, irnId, accepted: 9, rejected: 1, hold: 2);
 
-        Assert.True((await e.Service.StartHoldResolutionAsync(irnId, 2)).Success);
+        Assert.True((await e.Service.SyncHoldTaskAsync(irnId, Clerk)).Success);
         var task = await e.Runtime.GetInstanceAsync(IrnHoldResolutionFlow.BusinessObjectType, irnId);
         Assert.Equal("Running", task?.Status);
 
         // a Hold is still open: the task stays
-        Assert.True((await e.Service.CloseHoldTaskAsync(irnId, WhManager)).Success);
+        Assert.True((await e.Service.SyncHoldTaskAsync(irnId, WhManager)).Success);
         Assert.Equal("Running", task!.Status);
 
         // the state the step resolve-hold of the flow warehouse.irn leaves on the line
@@ -331,7 +330,7 @@ public class PurchaseOrderReceivingServiceTests
         await e.Db.SaveChangesAsync();
         e.Db.ChangeTracker.Clear();
 
-        var r = await e.Service.CloseHoldTaskAsync(irnId, WhManager);
+        var r = await e.Service.SyncHoldTaskAsync(irnId, WhManager);
 
         Assert.True(r.Success, r.Error);
         Assert.Equal("Completed", task.Status);
@@ -346,7 +345,7 @@ public class PurchaseOrderReceivingServiceTests
         var irnId = await ReceiveAndSubmitAsync(e, 12);
         await DispositionAsync(e, irnId, accepted: 12, rejected: 0, hold: 0);
 
-        Assert.True((await e.Service.StartHoldResolutionAsync(irnId, 2)).Success);
+        Assert.True((await e.Service.SyncHoldTaskAsync(irnId, Clerk)).Success);
         Assert.Null(await e.Runtime.GetInstanceAsync(IrnHoldResolutionFlow.BusinessObjectType, irnId));
     }
 

@@ -13,7 +13,10 @@ public sealed class StockReadsShippedTests
 {
     private static JsonObject J(string json) => JsonNode.Parse(json)!.AsObject();
 
-    private static JsonObject Parameters(string source) => (JsonObject)ShippedDefinitions.Payload("source", source)["parameters"]!;
+    /// <summary>The text of a shipped screen file as it is written (a screen is a container: its pages, forms, sources and actions in one file).</summary>
+    private static string ScreenFile(string key) => File.ReadAllText(Directory.GetFiles(ShippedDefinitions.Folder, key + ".json", SearchOption.AllDirectories).Single());
+
+    private static JsonObject Parameters(string source) => (JsonObject)ShippedDefinitions.Payload("data-source", source)["parameters"]!;
 
     private static Func<string, string?> Asked(params (string Name, string Value)[] values) => name => values.FirstOrDefault(v => v.Name == name).Value;
 
@@ -60,7 +63,7 @@ public sealed class StockReadsShippedTests
     [InlineData("material-item-imports")]
     public void The_shipped_material_reads_are_valid_record_grids_under_the_view_permission(string source)
     {
-        var payload = ShippedDefinitions.Payload("source", source);
+        var payload = ShippedDefinitions.Payload("data-source", source);
         Assert.Equal("record", (string?)payload["provider"]);
         Assert.Equal("MaterialItem.View", (string?)payload["permission"]);
         Assert.Empty(new RecordGridProvider(null!).ValidateParameters((JsonObject)payload["parameters"]!));
@@ -71,8 +74,8 @@ public sealed class StockReadsShippedTests
     {
         var p = Parameters("material-items-grid");
         Assert.Equal("q", (string?)p["searchParam"]);
-        Assert.Equal(["material-code", "description"], EntityJson.Names(p["search"]));
-        Assert.Equal(["material-code"], EntityJson.Names(p["sort"]));
+        Assert.Equal(["material-code", "description"], p["search"]!.AsArray().Select(n => n!.GetValue<string>()).ToArray());
+        Assert.Equal(["material-code"], p["sort"]!.AsArray().Select(n => n!.GetValue<string>()).ToArray());
         Assert.Equal(2000, (int?)p["limit"]);
         var where = (JsonObject)p["where"]!;
         Assert.True((bool?)where["is-active"]);
@@ -97,7 +100,7 @@ public sealed class StockReadsShippedTests
     [InlineData("inventory-summary-requisitions", "pendingRequisitions")]
     public void The_counts_of_the_inventory_home_are_record_aggregates(string source, params string[] measures)
     {
-        var payload = ShippedDefinitions.Payload("source", source);
+        var payload = ShippedDefinitions.Payload("data-source", source);
         Assert.Equal("record-aggregate", (string?)payload["provider"]);
         Assert.Equal("MaterialItem.View", (string?)payload["permission"]);
         var parameters = (JsonObject)payload["parameters"]!;
@@ -109,7 +112,7 @@ public sealed class StockReadsShippedTests
     public void The_named_queries_of_the_material_pages_are_gone()
     {
         foreach (var screen in new[] { "core.inventory", "core.material-items", "core.material-item-details" })
-            Assert.DoesNotContain("\"provider\": \"computed\"", ShippedDefinitions.Text("screen", screen));
+            Assert.DoesNotContain("\"provider\": \"computed\"", ScreenFile(screen));
     }
 
     // ------------------------------------------------------------------ IRN: list, head, lines, history, disposition records, options, create and add line
@@ -130,7 +133,7 @@ public sealed class StockReadsShippedTests
     [InlineData("irn-dispositions")]
     public void The_shipped_receipt_reads_are_valid_record_grids_under_the_view_permission(string source)
     {
-        var payload = ShippedDefinitions.Payload("source", source);
+        var payload = ShippedDefinitions.Payload("data-source", source);
         Assert.Equal("record", (string?)payload["provider"]);
         Assert.Equal("IRN.View", (string?)payload["permission"]);
         Assert.Empty(new RecordGridProvider(null!).ValidateParameters((JsonObject)payload["parameters"]!));
@@ -140,10 +143,10 @@ public sealed class StockReadsShippedTests
     public void The_receipt_list_keeps_its_filter_its_order_and_its_cap()
     {
         var p = Parameters("irn-grid");
-        Assert.Equal(["-receiving-date", "-id"], EntityJson.Names(p["sort"]));
+        Assert.Equal(["-receiving-date", "-id"], p["sort"]!.AsArray().Select(n => n!.GetValue<string>()).ToArray());
         Assert.Equal(2000, (int?)p["limit"]);
         Assert.True((bool?)p["where"]!["is-active"]);
-        Assert.Equal("param:status?", (string?)p["where"]!["status"]);
+        Assert.Equal("param:status?", (string?)p["where"]!["state"]);   // the page still asks by the stored name; the field is the status of the flow
         Assert.Equal("lineCount", (string?)p["counts"]![0]!["name"]);
     }
 
@@ -152,7 +155,7 @@ public sealed class StockReadsShippedTests
     [InlineData("irn-stock-materials", "MaterialItem", 5000)]
     public void The_choices_of_a_receipt_are_entity_options_read_with_the_create_permission(string source, string entity, int limit)
     {
-        var payload = ShippedDefinitions.Payload("source", source);
+        var payload = ShippedDefinitions.Payload("data-source", source);
         Assert.Equal("entity-options", (string?)payload["provider"]);
         Assert.Equal("IRN.Create", (string?)payload["permission"]);
         Assert.Equal(entity, (string?)payload["parameters"]!["entity"]);
@@ -174,9 +177,9 @@ public sealed class StockReadsShippedTests
     public void A_new_receipt_is_a_draft_of_the_users_employee_and_its_order_is_the_vendors()
     {
         var type = ModelRecords.Parse("warehouse", "irn", ShippedDefinitions.Payload("model", "warehouse.irn").ToJsonString());
-        Assert.Equal("status", RecordFields.Of(type, "state")!.Type);   // a new receipt starts in the first status of the flow warehouse.irn (draft, stored as Draft)
-        Assert.Equal("$employee", (string?)RecordFields.Of(type, "received-by")!.Default);
-        Assert.Equal("$now", (string?)RecordFields.Of(type, "receiving-date")!.Default);
+        Assert.Equal("status", type.Field("state")!.Type);   // a new receipt starts in the first status of the flow warehouse.irn (draft, stored as Draft)
+        Assert.Equal("$employee", (string?)type.Field("received-by")!.Default);
+        Assert.Equal("$now", (string?)type.Field("receiving-date")!.Default);
         var rule = Assert.Single(type.Rules!);
         Assert.Equal("purchase-order", rule.Field);
         var count = Assert.Single(rule.Counts);
@@ -201,9 +204,9 @@ public sealed class StockReadsShippedTests
     [Fact]
     public void The_receipt_pages_read_the_models_and_keep_only_the_operations_of_the_lifecycle()
     {
-        Assert.DoesNotContain("\"provider\": \"operation\"", ShippedDefinitions.Text("screen", "core.irn-receipts"));
-        Assert.DoesNotContain("operation.invoke", ShippedDefinitions.Text("screen", "core.irn-receipts"));
-        var details = ShippedDefinitions.Text("screen", "core.irn-details");
+        Assert.DoesNotContain("\"provider\": \"operation\"", ScreenFile("core.irn-receipts"));
+        Assert.DoesNotContain("operation.invoke", ScreenFile("core.irn-receipts"));
+        var details = ScreenFile("core.irn-details");
         foreach (var gone in new[] { "\"Lines\"", "\"History\"", "\"Dispositions\"", "\"StockMaterials\"", "\"AddLine\"" }) Assert.DoesNotContain("\"action\": " + gone, details);
     }
 }

@@ -146,38 +146,22 @@ public class PurchaseOrderReceivingService : IPurchaseOrderReceivingService, IIn
 
     // ================================================================== D7 Hold resolution
 
-    public async Task<PoReceivingResult> StartHoldResolutionAsync(int irnReceiptId, int? employeeId)
+    public async Task<PoReceivingResult> SyncHoldTaskAsync(int irnReceiptId, PoReceivingActor actor)
     {
-        var hasOpenHold = await _context.IrnReceiptLines.AnyAsync(l => l.IrnReceiptId == irnReceiptId && l.IsActive
+        var anyOpen = await _context.IrnReceiptLines.AnyAsync(l => l.IrnReceiptId == irnReceiptId && l.IsActive
             && l.HoldQuantity > 0m && l.HoldResolvedAt == null && l.IrnReceipt!.Status == "Closed");
-        if (!hasOpenHold) return PoReceivingResult.Ok();
-
         var instance = await _runtime.GetInstanceAsync(IrnHoldResolutionFlow.BusinessObjectType, irnReceiptId);
-        if (instance?.Status == Running) return PoReceivingResult.Ok();
-
-        await _runtime.StartInstanceAsync(IrnHoldResolutionFlow.Module, IrnHoldResolutionFlow.BusinessObjectType, irnReceiptId,
-            IrnHoldResolutionFlow.Category, null, employeeId);
-        return PoReceivingResult.Ok();
-    }
-
-    public async Task<PoReceivingResult> CloseHoldTaskAsync(int irnReceiptId, PoReceivingActor actor)
-    {
-        if (!await _permissions.HasPermissionAsync(actor.Roles, "IRN", "Edit")) return PoReceivingResult.Fail("Rcv_Err_Forbidden");
-
-        var anyOpen = await _context.IrnReceiptLines.AnyAsync(l => l.IrnReceiptId == irnReceiptId && l.IsActive && l.HoldQuantity > 0m && l.HoldResolvedAt == null);
-        if (anyOpen) return PoReceivingResult.Ok();
+        if (anyOpen)
+        {
+            if (instance?.Status != Running)
+                await _runtime.StartInstanceAsync(IrnHoldResolutionFlow.Module, IrnHoldResolutionFlow.BusinessObjectType, irnReceiptId, IrnHoldResolutionFlow.Category, null, actor.EmployeeId);
+            return PoReceivingResult.Ok();
+        }
+        if (instance?.Status != Running) return PoReceivingResult.Ok();
 
         // the last Hold of the IRN is resolved: the task in My Work is done (stock is already posted, so a failure here is only a warning)
-        try
-        {
-            var instance = await _runtime.GetInstanceAsync(IrnHoldResolutionFlow.BusinessObjectType, irnReceiptId);
-            if (instance?.Status == Running)
-                await _runtime.ExecuteActionAsync(instance.WorkflowInstanceId, "Complete", actor.EmployeeId, actor.Roles, "Hold resolved", null, null);
-        }
-        catch (Exception)
-        {
-            return PoReceivingResult.Ok(new[] { "Rcv_Warn_TaskNotClosed" });
-        }
+        try { await _runtime.ExecuteActionAsync(instance.WorkflowInstanceId, "Complete", actor.EmployeeId, actor.Roles, "Hold resolved", null, null); }
+        catch (Exception) { return PoReceivingResult.Ok(new[] { "Rcv_Warn_TaskNotClosed" }); }
         return PoReceivingResult.Ok();
     }
 

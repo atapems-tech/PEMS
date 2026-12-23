@@ -480,10 +480,9 @@
                 "handler": "operation.invoke",
                 "parameters": {
                   "model": "Irn",
-                  "action": "StartHoldResolution",
+                  "action": "HoldTask",
                   "args": {
-                    "irnReceiptId": "field:id",
-                    "employeeId": "context:employeeId"
+                    "irnReceiptId": "field:id"
                   }
                 },
                 "values": {
@@ -535,7 +534,7 @@
                 "handler": "operation.invoke",
                 "parameters": {
                   "model": "Irn",
-                  "action": "CloseHoldTask",
+                  "action": "HoldTask",
                   "args": {
                     "irnReceiptId": "field:id"
                   }
