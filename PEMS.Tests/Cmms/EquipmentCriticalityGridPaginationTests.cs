@@ -38,7 +38,7 @@ public class EquipmentCriticalityGridPaginationTests
 
         var currentUser = new FakeCurrentUserService { Roles = role != null ? new List<string> { role } : new List<string>() };
 
-        var controller = new PEMS.Web.Functions.Reliability.RegisterPagesFunctions(ctx, null!, null!);
+        var controller = new PEMS.Web.Functions.Reliability.RegisterPagesFunctions(ctx, null!);
         return (controller, ctx);
     }
 
