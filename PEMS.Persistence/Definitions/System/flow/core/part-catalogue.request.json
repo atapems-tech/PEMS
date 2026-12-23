@@ -748,6 +748,13 @@
             }
           },
           {
+            "when": "values['minimum-stock'] == null and values['planning-method'] == null",
+            "message": {
+              "fa": "حداقل موجودی: این فیلد الزامی است.",
+              "en": "Minimum stock: This field is required."
+            }
+          },
+          {
             "when": "values['minimum-stock'] == null and not (upper(trim(coalesce(lookups.planning.code, ''))) == 'A')",
             "message": {
               "fa": "حداقل موجودی: این فیلد الزامی است.",
@@ -755,6 +762,13 @@
             },
             "lookups": {
               "planning": "planning-method"
+            }
+          },
+          {
+            "when": "values['max-consumption-rate'] == null and values['planning-method'] == null",
+            "message": {
+              "fa": "حداکثر نرخ مصرف: این فیلد الزامی است.",
+              "en": "Maximum consumption rate: This field is required."
             }
           },
           {
@@ -790,8 +804,28 @@
             "counts": {
               "lines": {
                 "recordType": "part-catalogue.request-equipment",
-                "match": {
-                  "request": "id"
+                "parent": "request"
+              }
+            }
+          },
+          {
+            "when": "isEmpty(values['manufacturer-part-number']) and values.manufacturer == null and counts.drawings == 0 and matches(upper(coalesce(values['free-format-text'], '')), '(.*\\\\W)?(POS|ITEM)[\\\\s.:#\\\\-]*(NO|NR|NUMBER)?[\\\\s.:#\\\\-]*\\\\d.*')",
+            "message": {
+              "fa": "ارجاع Pos/Item نیازمند پیوست نقشه یا سند است.",
+              "en": "A Pos/Item reference needs a drawing or document attachment."
+            },
+            "counts": {
+              "drawings": {
+                "recordType": "part-catalogue.request-attachment",
+                "parent": "request",
+                "where": {
+                  "is-active": true,
+                  "kind": {
+                    "in": [
+                      "Drawing",
+                      "Document"
+                    ]
+                  }
                 }
               }
             }
@@ -808,9 +842,7 @@
             "counts": {
               "drawings": {
                 "recordType": "part-catalogue.request-attachment",
-                "match": {
-                  "request": "id"
-                },
+                "parent": "request",
                 "where": {
                   "is-active": true,
                   "kind": {
@@ -835,6 +867,13 @@
             "message": {
               "fa": "تغییرات با موجودی مطابقت دارد: این فیلد الزامی است.",
               "en": "The changes match the inventory: This field is required."
+            }
+          },
+          {
+            "when": "values['request-type'] == 'Change' and isEmpty(values['manufacturer-part-number']) and values.manufacturer == null",
+            "message": {
+              "fa": "شماره قطعه سازنده: این فیلد الزامی است.",
+              "en": "Manufacturer part number: This field is required."
             }
           },
           {
@@ -908,7 +947,9 @@
                 "where": {
                   "is-active": true,
                   "status": "Completed",
-                  "unit-of-measure": null
+                  "unit-of-measure": {
+                    "null": true
+                  }
                 }
               },
               "materials": {
@@ -940,9 +981,7 @@
             "counts": {
               "support": {
                 "recordType": "part-catalogue.request-attachment",
-                "match": {
-                  "request": "id"
-                },
+                "parent": "request",
                 "where": {
                   "is-active": true,
                   "kind": {
@@ -1217,6 +1256,13 @@
             }
           },
           {
+            "when": "values['minimum-stock'] == null and values['planning-method'] == null",
+            "message": {
+              "fa": "حداقل موجودی: این فیلد الزامی است.",
+              "en": "Minimum stock: This field is required."
+            }
+          },
+          {
             "when": "values['minimum-stock'] == null and not (upper(trim(coalesce(lookups.planning.code, ''))) == 'A')",
             "message": {
               "fa": "حداقل موجودی: این فیلد الزامی است.",
@@ -1224,6 +1270,13 @@
             },
             "lookups": {
               "planning": "planning-method"
+            }
+          },
+          {
+            "when": "values['max-consumption-rate'] == null and values['planning-method'] == null",
+            "message": {
+              "fa": "حداکثر نرخ مصرف: این فیلد الزامی است.",
+              "en": "Maximum consumption rate: This field is required."
             }
           },
           {
@@ -1259,8 +1312,28 @@
             "counts": {
               "lines": {
                 "recordType": "part-catalogue.request-equipment",
-                "match": {
-                  "request": "id"
+                "parent": "request"
+              }
+            }
+          },
+          {
+            "when": "isEmpty(values['manufacturer-part-number']) and values.manufacturer == null and counts.drawings == 0 and matches(upper(coalesce(values['free-format-text'], '')), '(.*\\\\W)?(POS|ITEM)[\\\\s.:#\\\\-]*(NO|NR|NUMBER)?[\\\\s.:#\\\\-]*\\\\d.*')",
+            "message": {
+              "fa": "ارجاع Pos/Item نیازمند پیوست نقشه یا سند است.",
+              "en": "A Pos/Item reference needs a drawing or document attachment."
+            },
+            "counts": {
+              "drawings": {
+                "recordType": "part-catalogue.request-attachment",
+                "parent": "request",
+                "where": {
+                  "is-active": true,
+                  "kind": {
+                    "in": [
+                      "Drawing",
+                      "Document"
+                    ]
+                  }
                 }
               }
             }
@@ -1277,9 +1350,7 @@
             "counts": {
               "drawings": {
                 "recordType": "part-catalogue.request-attachment",
-                "match": {
-                  "request": "id"
-                },
+                "parent": "request",
                 "where": {
                   "is-active": true,
                   "kind": {
@@ -1304,6 +1375,13 @@
             "message": {
               "fa": "تغییرات با موجودی مطابقت دارد: این فیلد الزامی است.",
               "en": "The changes match the inventory: This field is required."
+            }
+          },
+          {
+            "when": "values['request-type'] == 'Change' and isEmpty(values['manufacturer-part-number']) and values.manufacturer == null",
+            "message": {
+              "fa": "شماره قطعه سازنده: این فیلد الزامی است.",
+              "en": "Manufacturer part number: This field is required."
             }
           },
           {
@@ -1377,7 +1455,9 @@
                 "where": {
                   "is-active": true,
                   "status": "Completed",
-                  "unit-of-measure": null
+                  "unit-of-measure": {
+                    "null": true
+                  }
                 }
               },
               "materials": {
@@ -1409,9 +1489,7 @@
             "counts": {
               "support": {
                 "recordType": "part-catalogue.request-attachment",
-                "match": {
-                  "request": "id"
-                },
+                "parent": "request",
                 "where": {
                   "is-active": true,
                   "kind": {

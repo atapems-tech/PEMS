@@ -57,6 +57,9 @@ public class PartCatalogueRequest : BaseEntity
     /// <summary>دلیل توقف مسیریابی (کد تشخیصی سازمانی) وقتی Status = OrgResolution؛ در غیر این‌صورت null.</summary>
     public string? RoutingBlockReason { get; set; }
 
+    /// <summary>وضعیت گردش‌کار part-catalogue.request (slug)؛ فقط گردش‌کار آن را می‌نویسد.</summary>
+    public string? RouteStatus { get; set; }
+
     /// <summary>۲ - Urgent (فوری ⇒ برجسته و مرتب‌شده در ابتدای صف‌ها).</summary>
     public bool Urgent { get; set; }
 

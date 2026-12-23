@@ -11925,6 +11925,10 @@ namespace PEMS.Persistence.Migrations
                     b.Property<int>("RequesterEmployeeId")
                         .HasColumnType("int");
 
+                    b.Property<string>("RouteStatus")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<string>("RoutingBlockReason")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");

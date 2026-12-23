@@ -208,6 +208,7 @@ public class PartCatalogueRequestConfiguration : IEntityTypeConfiguration<PartCa
         b.Property(x => x.CurrentStepKey).HasMaxLength(50);
         b.HasIndex(x => x.WorkflowInstanceId);
         b.Property(x => x.RoutingBlockReason).HasMaxLength(100);
+        b.Property(x => x.RouteStatus).HasMaxLength(40);
         b.Property(x => x.AssetType).HasMaxLength(20).IsRequired();
         b.Property(x => x.NewManufacturerName).HasMaxLength(200);
         b.Property(x => x.ManufacturerPartNumber).HasMaxLength(100);
