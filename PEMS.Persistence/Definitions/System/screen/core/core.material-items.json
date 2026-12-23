@@ -315,16 +315,16 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
+          "handler": "record.toggle",
           "parameters": {
-            "entity": "MaterialItem",
-            "property": "IsActive"
+            "recordType": "warehouse.material-item"
           },
           "success": {
             "en": "The material status was updated.",
             "fa": "وضعیت ماده به‌روزرسانی شد."
           },
-          "redirect": "/p/material-items"
+          "redirect": "/p/material-items",
+          "permission": "MaterialItem.Edit"
         }
       }
     }

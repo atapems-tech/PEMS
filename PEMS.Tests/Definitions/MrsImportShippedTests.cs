@@ -47,8 +47,8 @@ public sealed class MrsImportShippedTests
             Assert.True(ShippedDefinitions.Exists("action", "mrs-import-" + verb));
         foreach (var gone in new[] { "mrs-import-upload", "mrs-import-commit-status", "mrs-import-reject-status" })
             Assert.False(ShippedDefinitions.Exists("action", gone));
-        Assert.False(ShippedDefinitions.Exists("screen", "core.mrs-import-review"));
-        var screen = ShippedDefinitions.Payload("screen", "core.mrs-import");
+        Assert.False(ShippedDefinitions.ContainerExists("screen", "core.mrs-import-review"));
+        var screen = ShippedDefinitions.ContainerPayload("screen", "core.mrs-import");
         Assert.Contains("mrs-import-review", ((JsonArray)screen["screen"]!["replaces"]!).Select(n => (string)n!));
         var forms = (JsonObject)screen["forms"]!;
         Assert.Equal("mrs-import-stage", (string)forms["mrs-import-upload"]!["payload"]!["actionKey"]!);

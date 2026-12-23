@@ -151,10 +151,9 @@ internal static class EntityCatalogDefaults
             .Readable("Name", "DisciplineId", "Description", "IsActive", "CreatedDate").Writable("Name", "DisciplineId", "Description", "IsActive", "CreatedDate")
             // SCRUM-1181: the employee form choices of B5 (roles)
             .ReadFieldsForRoles(OrganizationRoles, "Name", "IsActive"))
-        // Material Master (SCRUM-656): create, edit and activate / deactivate are the generic entity actions; the permissions are the ones of the old controller
-        .Add<MaterialItem>("MaterialItemId", e => e.Read("MaterialItem.View").Create("MaterialItem.Create").Edit("MaterialItem.Edit")
+        // Material Master: read only here; the model that adopts the table writes it (one writer per table), with the permissions of the old controller on its actions
+        .Add<MaterialItem>("MaterialItemId", e => e.Read("MaterialItem.View")
             .Readable("MaterialCode", "MaterialType", "Description", "LongDescription", "CategoryId", "DisciplineId", "UomId", "VendorId", "Manufacturer", "ManufacturerPartNumber", "Model", "Size", "MaterialGrade", "Specification", "IsStockItem", "IsCritical", "IsActive", "CreatedDate")
-            .Writable("MaterialCode", "MaterialType", "Description", "LongDescription", "CategoryId", "DisciplineId", "UomId", "VendorId", "Manufacturer", "ManufacturerPartNumber", "Model", "Size", "MaterialGrade", "Specification", "IsStockItem", "IsCritical", "IsActive", "CreatedDate")
             // SCRUM-1180 (B7, agreed with B9): the required materials of a job plan and their choices, read with JobPlan.View
             .ReadFields("IRN.Create", "MaterialCode", "Description", "IsStockItem", "IsActive").ReadFields("JobPlan.View", "MaterialCode", "Description", "IsStockItem", "IsActive")   // SCRUM-1171: the material choices of a new IRN (B10)
             .ReadFields("Production.View", "MaterialCode", "Description", "IsActive")   // SCRUM-1078 (Robust DEC B2, B9 OK): the material choices of the production forms, read with Production.View as the Production operations did
