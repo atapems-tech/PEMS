@@ -19,6 +19,8 @@ public sealed class RecordSetsTests
         return run;
     }
 
+    internal static string Column(IEnumerable<Dictionary<string, object?>> rows, string name) => string.Join("|", rows.Select(r => RecordSets.TextOf(r[name])));
+
     private static JsonObject Json(string text) => (JsonObject)JsonNode.Parse(text)!;
 
     private const string Shop = """
@@ -43,10 +45,10 @@ public sealed class RecordSetsTests
     {
         var lines = (await RunAsync(Json(Shop), Tables))["lines"];
 
-        Assert.Equal([5m, 2m, 1m], lines.Select(l => l["quantity"]));
-        Assert.Equal([-1m, 2m, -1m], lines.Select(l => l["left"]));
-        Assert.Equal(["Short", "", "NoStock,Short"], lines.Select(l => RecordSets.TextOf(l["issues"])));
-        Assert.Equal(["1", "2", "3"], lines.Select(l => RecordSets.TextOf(l["index"])));
+        Assert.Equal("5|2|1", Column(lines, "quantity"));
+        Assert.Equal("-1|2|-1", Column(lines, "left"));
+        Assert.Equal("Short||NoStock,Short", Column(lines, "issues"));
+        Assert.Equal("1|2|3", Column(lines, "index"));
         Assert.Equal(3, lines.Select(l => l["print"]).Distinct().Count());
     }
 
@@ -55,10 +57,10 @@ public sealed class RecordSetsTests
     {
         var run = await RunAsync(Json(Shop), Tables);
 
-        Assert.Equal([(10m, 7m), (11m, 1m)], run["totals"].Select(t => ((decimal)t["item"]!, (decimal)t["quantity"]!)));
-        Assert.Equal(["Short,Many", "NoStock,Short"], run["copied"].Select(c => RecordSets.TextOf(c["all"])));
-        Assert.Equal([5m, 2m, 1m], run["same"].Select(s => s["asked"]));
-        Assert.Equal(["a", "b", "c"], run["parts"].Select(p => (string)p["note"]!));
+        Assert.Equal(("10|11", "7|1"), (Column(run["totals"], "item"), Column(run["totals"], "quantity")));
+        Assert.Equal("Short,Many|NoStock,Short", Column(run["copied"], "all"));
+        Assert.Equal("5|2|1", Column(run["same"], "asked"));
+        Assert.Equal("a|b|c", Column(run["parts"], "note"));
     }
 
     [Theory]
@@ -82,6 +84,6 @@ public sealed class RecordSetsTests
         Assert.Empty(errors);
         Assert.False(RecordSets.Bind(Json("""{ "id": "param:id" }"""), new Dictionary<string, object?>(), out _));
         Assert.True(RecordSets.Bind(Json("""{ "id": "param:id?", "active": true }"""), new Dictionary<string, object?>(), out var bound));
-        Assert.Equal(["active"], bound.Select(b => b.Key));
+        Assert.Equal("active", Assert.Single(bound).Key);
     }
 }

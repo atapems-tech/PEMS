@@ -119,8 +119,8 @@ internal sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IR
                     for (var i = 0; i < entries.Count; i++)
                     {
                         if (entries[i] is not JsonObject entry || CatalogInputs.Of("sets.code").Unknown(entry).Any() || EntityJson.Str(entry["code"]) is not { Length: > 0 } == (entry["list"] is null))
-                        { errors.Add(new($"{s}/codes/{column}/{i}", "wrong-type", "Def_Err_Type", "A code is { code, when } or { of, when }: one code, or the codes of a list.")); continue; }
-                        if (entry["list"] is { } list) CheckExpression(list, $"{s}/codes/{column}/{i}/list", roots, errors);
+                        { errors.Add(new($"{s}/codes/{column}/{i}", "wrong-type", "Def_Err_Type", "A code is { code, when } or { list, when }: one code, or the codes of a list.")); continue; }
+                        if (entry["list"] is { } listed) CheckExpression(listed, $"{s}/codes/{column}/{i}/list", roots, errors);
                         if (entry["when"] is not null || entry["list"] is null) CheckExpression(entry["when"], $"{s}/codes/{column}/{i}/when", roots, errors);
                     }
                 }
@@ -298,7 +298,7 @@ internal sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IR
         string Column(string property) => table.Columns.TryGetValue(property, out var c) ? c : throw new InvalidOperationException($"'{property}' is not a stored property of {entity}.");
         var parameters = new List<object?>();
         string Mark(object? value) { parameters.Add(value); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
-        static object? Scalar(JsonNode? n) => EntityJson.Str(n) ?? n switch { JsonValue v when v.TryGetValue<bool>(out var b) => b, JsonValue v when v.TryGetValue<decimal>(out var d) => d, _ => null };
+        static object? Scalar(JsonNode? n) => (object?)EntityJson.Str(n) ?? n switch { JsonValue v when v.TryGetValue<bool>(out var b) => (object)b, JsonValue v when v.TryGetValue<decimal>(out var d) => d, _ => null };
         string Many(JsonArray list) => string.Join(", ", list.Select(v => Mark(Scalar(v))));
         var conditions = new List<string>();
         foreach (var (property, node) in where)

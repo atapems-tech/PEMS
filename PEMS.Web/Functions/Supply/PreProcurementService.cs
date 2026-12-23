@@ -318,6 +318,32 @@ public class PreProcurementService : IPreProcurementService
         return new PreProcurementResult(true, null, mrId);
     }
 
+    // ================================================================== helpers
+
+    private static readonly System.Linq.Expressions.Expression<Func<ProcurementDemand, ProcurementDemandRow>> RowProjection = d => new ProcurementDemandRow(
+        d.ProcurementDemandId, d.SourceType, d.SourceId, null,
+        d.MaterialItem != null ? d.MaterialItem.MaterialCode : null, d.Description, d.Quantity,
+        d.Uom != null ? d.Uom.Name : null, d.Warehouse != null ? d.Warehouse.Code : null, d.Status, d.RaisedAt, d.RaisedByUserName,
+        d.MaterialRequisitionId, d.MaterialRequisition != null ? d.MaterialRequisition.MRNumber : null);
+
+    /// <summary>Readable source reference: the work-order number, the MR number or the recommendation id.</summary>
+    private async Task<IReadOnlyList<ProcurementDemandRow>> WithSourceNumbersAsync(List<ProcurementDemandRow> rows)
+    {
+        var woLineIds = rows.Where(r => r.SourceType == ProcurementDemandSources.WorkOrderDirectPurchase).Select(r => r.SourceId).ToList();
+        var woNumbers = woLineIds.Count == 0 ? new Dictionary<int, string>() : await _context.WorkOrderMaterials.AsNoTracking()
+            .Where(m => woLineIds.Contains(m.WorkOrderMaterialId)).Select(m => new { m.WorkOrderMaterialId, m.WorkOrder!.WorkOrderNumber })
+            .ToDictionaryAsync(x => x.WorkOrderMaterialId, x => x.WorkOrderNumber);
+        return rows.Select(r => r with
+        {
+            SourceNumber = r.SourceType switch
+            {
+                ProcurementDemandSources.WorkOrderDirectPurchase => woNumbers.GetValueOrDefault(r.SourceId),
+                ProcurementDemandSources.MaterialRequisition => r.MaterialRequisitionNumber,
+                _ => "#" + r.SourceId.ToString(CultureInfo.InvariantCulture)
+            }
+        }).ToList();
+    }
+
     private Task<bool> IsLiveAsync(string sourceType, int sourceId) =>
         _context.ProcurementDemands.AnyAsync(d => d.SourceType == sourceType && d.SourceId == sourceId && ProcurementDemandStatuses.Live.Contains(d.Status));
 

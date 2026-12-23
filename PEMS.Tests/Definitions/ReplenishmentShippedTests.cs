@@ -173,7 +173,7 @@ public sealed class ReplenishmentShippedTests
 
         var row = Assert.Single(await ResultAsync(world));
 
-        Assert.Equal((shortage, covered), (Text(row, "shortage"), row["coveredByProcurement"]));
+        Assert.Equal((shortage, covered), (Text(row, "shortage"), (bool)row["coveredByProcurement"]!));
     }
 
     [Fact]

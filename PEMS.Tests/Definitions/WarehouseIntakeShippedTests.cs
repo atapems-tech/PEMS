@@ -61,8 +61,8 @@ public sealed class WarehouseIntakeShippedTests
     {
         var lines = await SourceAsync("warehouse-intake-lines", "lines", World());
 
-        Assert.Equal(["6", "3", "0"], lines.Select(l => RecordSets.TextOf(l["unsourced"])));
-        Assert.Equal(["4", "0", "-"], lines.Select(l => (string)l["sourced"]!));
+        Assert.Equal("6|3|0", Column(lines, "unsourced"));
+        Assert.Equal("4|0|-", Column(lines, "sourced"));
         Assert.Equal(("M-1 - Bearing", "10 Each", "SR-1 · WH-1 · PartiallyIssued · 4"), ((string)lines[0]["material"]!, (string)lines[0]["required"]!, (string)lines[0]["requisitions"]!));
         Assert.Equal(("4 / 10", "SR-1 (WH-1)", true), ((string)lines[0]["progress"]!, (string)lines[0]["requisitionNumbers"]!, (bool)lines[0]["intakeOpen"]!));
     }
