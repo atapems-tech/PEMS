@@ -30,10 +30,16 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.FlowOptionsProvider>();   // P7: the flows a help picture can be drawn from
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordAuditProvider>();   // P9: the audit history of one record
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordPairsProvider>();   // SCRUM-1250 (wave 2): the cells of a matrix of pairs
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RowsUnionProvider>();   // SCRUM-1250 (ERP round 1): the rows of several sources as one list
+        services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.RowsOptionsProvider>();   // SCRUM-1111 (ERP finish B3): the rows of a grid source as choices
+        services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.RowsTreeProvider>();   // SCRUM-1111 (ERP finish B3): the rows of several sources as nested JSON
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RowsPipelineProvider>();   // SCRUM-1089 (batch B5): rows worked out from the rows of other sources, in stages
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RuleMatchProvider>();   // SCRUM-1086 (batch B3): the rule of a rule table that fits one record
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.UserRowProvider>();   // SCRUM-1250 (wave 2): one row about the reader
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordNumberAction>();   // P11: a composed number for an existing record
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordMeasureAction>();   // SCRUM-1250 (wave 2e): a step that counts rows of record types for the steps after it
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordUpdateWhereAction>();   // SCRUM-1250 (ERP round 1): a step that changes the rows a where finds
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.ApplyRulesAction>();   // SCRUM-1086 (batch B3): a rule table over the rows still to be decided
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.SectionGuardCheckStep>();   // SCRUM-1250 (ERP round 1): the section guard asked by a step
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.SectionGuardRecordStep>();   // SCRUM-1250 (ERP round 1): the change line of the section guard written by a step
         // P11: the named code matchers of a number pattern ({code:key}); wave 2g: they are the codeMatchers of the module settings

@@ -79,7 +79,6 @@ public class AssetsReliabilityHomeTests
     public static TheoryData<Type, Type> Services => new()
     {
         { typeof(PEMS.Web.Functions.Assets.EquipmentService), typeof(IEquipmentService) },
-        { typeof(PEMS.Web.Functions.Assets.EquipmentClassificationService), typeof(IEquipmentClassificationService) },
         { typeof(PEMS.Web.Functions.Assets.FunctionalLocationService), typeof(IFunctionalLocationService) },
         { typeof(PEMS.Web.Functions.Reliability.ConditionMonitoringService), typeof(IConditionMonitoringService) },
         { typeof(PEMS.Web.Functions.Reliability.MaintenanceIntelligenceService), typeof(IMaintenanceIntelligenceService) },

@@ -686,7 +686,6 @@ builder.Services.AddScoped<IRichTextSanitizerService, RichTextSanitizerService>(
 
 
 
-builder.Services.AddScoped<IMechanicalEquipmentService, MechanicalEquipmentService>();
 
 builder.Services.AddScoped<ISparePartService, SparePartService>();
 
@@ -934,11 +933,8 @@ using (var scope = app.Services.CreateScope())
     await PEMS.Persistence.Seed.FailureModeSeeder.SeedAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.PMTemplateSeeder.SeedAsync(scope.ServiceProvider);
 
-    // طبق بند ۹: Backfill قطعی/غیرمخرب - فقط Equipment هایی که هنوز EquipmentClassId=Null دارند
-    {
-        var classificationService = scope.ServiceProvider.GetRequiredService<PEMS.Application.Interfaces.IEquipmentClassificationService>();
-        await classificationService.BackfillAsync();
-    }
+    // SCRUM-1086: the rule tables that run at the start (record.apply-rules with start), after the coded lists they give a row of
+    await PEMS.Web.Definitions.RuleTableRun.StartAsync(scope.ServiceProvider, app.Logger);
 
     // Phase 2 (Workflow Platform): گردش‌کار Work Request روی پلتفرم مرکزی + Binding صریح (Idempotent؛ Instance های موجود دست نمی‌خورند)
     await PEMS.Persistence.Seed.WorkRequestWorkflowSeeder.SeedAsync(scope.ServiceProvider);

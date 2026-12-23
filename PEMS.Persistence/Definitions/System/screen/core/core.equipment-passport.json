@@ -2224,10 +2224,10 @@
                     "fa": "توضیح طبقه‌بندی"
                   },
                   "url": "/d/equipment-classification-explanation?f.id={{params.id|url}}",
-                  "idField": "equipmentId",
+                  "idField": "id",
                   "columns": [
                     {
-                      "key": "matchedRuleTier",
+                      "key": "tier",
                       "header": {
                         "en": "Rule tier",
                         "fa": "سطح قاعده"
@@ -2235,7 +2235,7 @@
                       "width": 120
                     },
                     {
-                      "key": "matchedInput",
+                      "key": "input",
                       "header": {
                         "en": "Matched input",
                         "fa": "ورودی منطبق"
@@ -2247,7 +2247,7 @@
                       "width": 300
                     },
                     {
-                      "key": "resolvedEquipmentClassCode",
+                      "key": "result",
                       "header": {
                         "en": "Class",
                         "fa": "کلاس"
@@ -2597,50 +2597,6 @@
               "id": "param:id"
             },
             "path": "Equipment.ChildEquipments"
-          }
-        }
-      },
-      "equipment-classification-explanation": {
-        "version": 1,
-        "title": {
-          "en": "equipment classification explanation",
-          "fa": "equipment classification explanation"
-        },
-        "description": {
-          "en": "equipment classification explanation",
-          "fa": "equipment classification explanation"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EquipmentPage",
-            "action": "ClassificationExplanation",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "equipment-classification-suggestion": {
-        "version": 1,
-        "title": {
-          "en": "equipment classification suggestion",
-          "fa": "equipment classification suggestion"
-        },
-        "description": {
-          "en": "equipment classification suggestion",
-          "fa": "equipment classification suggestion"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EquipmentPage",
-            "action": "ClassificationSuggestion",
-            "args": {
-              "id": "param:id"
-            }
           }
         }
       },
@@ -3124,38 +3080,6 @@
             },
             "path": "WorkRequests"
           }
-        }
-      }
-    },
-    "actions": {
-      "equipment-assign-foundation": {
-        "version": 1,
-        "title": {
-          "en": "Equipment placement",
-          "fa": "محل استقرار تجهیز"
-        },
-        "description": {
-          "en": "Equipment placement",
-          "fa": "محل استقرار تجهیز"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Equipment",
-            "action": "AssignFoundation",
-            "args": {
-              "equipmentId": "field:equipmentId",
-              "functionalLocationId": "field:functionalLocationId",
-              "parentEquipmentId": "field:parentEquipmentId",
-              "installationDate": "field:installationDate"
-            }
-          },
-          "success": {
-            "en": "Functional Location / Parent Equipment updated",
-            "fa": "محل استقرار و تجهیز والد به‌روز شد"
-          },
-          "redirect": "/p/equipment-passport?id={equipmentId}"
         }
       }
     }

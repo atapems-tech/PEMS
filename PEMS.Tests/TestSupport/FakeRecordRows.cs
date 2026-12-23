@@ -46,6 +46,7 @@ public sealed class FakeRecordRows : IRecordRows, IRecordCreator
                         "in" => (operand as JsonArray ?? []).Any(o => Same(value, o)),
                         "notIn" => !(operand as JsonArray ?? []).Any(o => Same(value, o)),
                         "ne" => !Same(value, operand),
+                        "gt" => value is not null && Convert.ToInt64(value, CultureInfo.InvariantCulture) > operand!.GetValue<int>(),
                         "null" => (value is null) == (operand is JsonValue v && v.TryGetValue<bool>(out var b) && b),
                         _ => throw new NotSupportedException("The fake rows do not know the operator " + op)
                     };

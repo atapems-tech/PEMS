@@ -357,25 +357,6 @@
           }
         }
       },
-      "equipment-discipline-counts": {
-        "version": 1,
-        "title": {
-          "en": "Equipment counts by discipline",
-          "fa": "آمار تجهیزات بر اساس دیسیپلین"
-        },
-        "description": {
-          "en": "Active equipment counts grouped by discipline for clickable footer facet filtering",
-          "fa": "تعداد تجهیزات فعال به تفکیک دیسیپلین برای فیلتر سریع در فوتر جدول"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EquipmentPage",
-            "action": "DisciplineCounts"
-          }
-        }
-      },
       "equipment-grid": {
         "version": 1,
         "title": {

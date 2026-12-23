@@ -1,0 +1,221 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
+using PEMS.Application.Grids;
+
+namespace PEMS.Web.Definitions;
+
+// SCRUM-1089 (batch B5): rows-pipeline, a data source whose rows are worked out from the rows of other grid data sources, in the stages of RowsPipelineStages:
+//   { "kind": "grid", "provider": "rows-pipeline", "permission": "Module.View", "parameters": {
+//       "source": "orders-by-item", "args": { "from": "param:from?", "state": "literal:Open" }, "pass": ["q"], "maxRows": 5000,
+//       "stages": [ { "join": { "source": "item-names", "on": { "itemId": "id" }, "columns": { "itemName": "name" } } },
+//                   { "window": { "by": [], "order": ["-count"], "columns": { "running": { "fn": "runningSum", "of": "count" }, "all": { "fn": "sum", "of": "count" } } } },
+//                   { "compute": { "share": "round(row.running * 100 / row.all, 1)" } }, { "sort": ["-count"] }, { "limit": 10 } ] } }
+// Every source is read as the signed-in user, with its own permission, gate, row access and filters; when one is refused the answer is refused (a figure over half of the rows would mislead).
+// args: the filters handed to a source, by its own names: param:name is a parameter of the request (none given: no rows; "param:name?": the filter is left out), literal:text a fixed text.
+// pass: request parameters handed on as they came. maxRows: the most rows read of one source (5000 when left out, at most 50000); more is refused, never cut. The other filters of the
+// request, its search, sort and page work on the finished rows (GridRows), as for the rows of an operation.
+public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+{
+    public const string ProviderKey = "rows-pipeline";
+    public const int MaxStages = 20, MaxColumns = 40, DefaultRows = 5000, MaxRows = 50000, MaxDepth = 4;
+    private static readonly Regex Column = new("^[A-Za-z][A-Za-z0-9_-]{0,60}$", RegexOptions.Compiled);
+    private static readonly CatalogInputs Parameters = CatalogInputs.Of("source:rows-pipeline"), SplitInputs = CatalogInputs.Of("pipeline.split"), JoinInputs = CatalogInputs.Of("pipeline.join"),
+        GroupInputs = CatalogInputs.Of("pipeline.group"), MeasureInputs = CatalogInputs.Of("pipeline.measure"), WindowInputs = CatalogInputs.Of("pipeline.window"), ComputeInputs = CatalogInputs.Of("pipeline.compute");
+    private static readonly AsyncLocal<int> Depth = new();   // a pipeline over a pipeline is allowed, one over itself ends here
+
+    public string Key => ProviderKey;
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = new List<DefinitionFieldError>();
+        void Wrong(string at, string message, string code = "wrong-type") => errors.Add(new(at, code, "Def_Err_Type", message));
+        void Known(JsonObject node, CatalogInputs inputs, string at) { foreach (var name in inputs.Unknown(node)) errors.Add(new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not an input here.")); }
+        bool IsColumn(JsonNode? node) => EntityJson.Str(node) is { } name && Column.IsMatch(name);
+        void ColumnAt(JsonNode? node, string at) { if (!IsColumn(node)) Wrong(at, "The name of a column is expected."); }
+        void Columns(JsonNode? node, string at, bool descending = false)
+        {
+            if (node is not JsonArray { Count: <= MaxColumns } list || list.Any(n => EntityJson.Str(n) is not { } name || !Column.IsMatch(descending && name.StartsWith('-') ? name[1..] : name)))
+                Wrong(at, "A list of column names is expected" + (descending ? " (a leading - is descending)." : "."));
+        }
+        void Expression(JsonNode? node, string at)
+        {
+            if (EntityJson.Str(node) is not { Length: > 0 } source) Wrong(at, "An expression over row and param is expected.");
+            else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, RowsPipelineStages.Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
+        }
+        JsonObject? Named(JsonNode? node, string at)
+        {
+            if (node is JsonObject { Count: > 0 and <= MaxColumns } columns && columns.All(c => Column.IsMatch(c.Key))) return columns;
+            Wrong(at, $"An object of 1 to {MaxColumns} columns is expected."); return null;
+        }
+        void Source(JsonObject node, string at)
+        {
+            if (!Slug.IsValid(EntityJson.Str(node["source"]))) errors.Add(new(at + "/source", "required", "Def_Err_Required", "source is the key of a grid data source."));
+            if (node["args"] is { } args && (args is not JsonObject map || map.Any(a => EntityJson.Str(a.Value) is not { } text || !(text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal)))))
+                Wrong(at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
+        }
+
+        if (parameters is null) { errors.Add(new("/source", "required", "Def_Err_Required", "source is required.")); return errors; }
+        Known(parameters, Parameters, "");
+        Source(parameters, "");
+        if (parameters["pass"] is { } pass && (pass is not JsonArray names || names.Any(n => !RecordSql.IsName(EntityJson.Str(n))))) Wrong("/pass", "pass is a list of request parameter names.");
+        if (parameters["maxRows"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var most) && most is >= 1 and <= MaxRows)) Wrong("/maxRows", $"maxRows is a whole number from 1 to {MaxRows}.");
+        if (parameters["stages"] is not JsonArray { Count: > 0 and <= MaxStages } stages) { errors.Add(new("/stages", "required", "Def_Err_Required", $"stages is a list of 1 to {MaxStages} stages.")); return errors; }
+        for (var i = 0; i < stages.Count; i++)
+        {
+            var at = $"/stages/{i}";
+            if (stages[i] is not JsonObject { Count: 1 } stage || !RowsPipelineStages.Names.Contains(stage.First().Key))
+            { Wrong(at, "A stage is an object with one of: " + string.Join(", ", RowsPipelineStages.Names.Order(StringComparer.Ordinal)) + "."); continue; }
+            var (kind, node) = stage.First();
+            at += "/" + kind;
+            switch (kind)
+            {
+                case "where": Expression(node, at); continue;
+                case "sort": Columns(node, at, descending: true); continue;
+                case "limit": if (!(node is JsonValue lv && lv.TryGetValue<int>(out var limit) && limit is >= 1 and <= MaxRows)) Wrong(at, $"limit is a whole number from 1 to {MaxRows}."); continue;
+                case "select": foreach (var (name, from) in Named(node, at) ?? []) ColumnAt(from, $"{at}/{name}"); continue;
+                case "compute":
+                    foreach (var (name, value) in Named(node, at) ?? [])
+                    {
+                        if (value is not JsonObject call) { Expression(value, $"{at}/{name}"); continue; }
+                        Known(call, ComputeInputs, $"{at}/{name}");
+                        var fn = EntityJson.Str(call["fn"]);
+                        if (fn is null || !RowsPipelineStages.ComputeFunctions.Contains(fn)) { Wrong($"{at}/{name}/fn", "fn is one of: " + string.Join(", ", RowsPipelineStages.ComputeFunctions) + "."); continue; }
+                        foreach (var input in fn switch { "days" or "hours" => new[] { "from", "to" }, "pow" => ["of", "by"], _ => ["of"] }) ColumnAt(call[input], $"{at}/{name}/{input}");
+                    }
+                    continue;
+            }
+            if (node is not JsonObject body) { Wrong(at, $"{kind} is an object."); continue; }
+            switch (kind)
+            {
+                case "split":
+                    Known(body, SplitInputs, at); ColumnAt(body["column"], at + "/column"); ColumnAt(body["as"], at + "/as");
+                    if (body["separator"] is { } separator && EntityJson.Str(separator) is not { Length: > 0 and <= 5 }) Wrong(at + "/separator", "separator is a short text.");
+                    break;
+                case "join":
+                    Known(body, JoinInputs, at); Source(body, at);
+                    if (body["on"] is not null) foreach (var (name, other) in Named(body["on"], at + "/on") ?? []) ColumnAt(other, $"{at}/on/{name}");
+                    foreach (var (name, other) in Named(body["columns"], at + "/columns") ?? []) ColumnAt(other, $"{at}/columns/{name}");
+                    if (body["default"] is { } missing && missing is not JsonValue) Wrong(at + "/default", "default is one value.");
+                    break;
+                case "group":
+                    Known(body, GroupInputs, at); Columns(body["by"], at + "/by");
+                    foreach (var (name, value) in Named(body["measures"], at + "/measures") ?? [])
+                    {
+                        var where = $"{at}/measures/{name}";
+                        if (value is not JsonObject measure || EntityJson.Str(measure["fn"]) is not { } fn || !RowsPipelineStages.MeasureFunctions.Contains(fn))
+                        { Wrong(where, "A measure has fn, one of: " + string.Join(", ", RowsPipelineStages.MeasureFunctions) + "."); continue; }
+                        Known(measure, MeasureInputs, where);
+                        if (fn != "count") ColumnAt(measure["of"], where + "/of");
+                        if (fn is "slope" or "intercept") ColumnAt(measure["over"], where + "/over");
+                        if (measure["when"] is { } when) Expression(when, where + "/when");
+                    }
+                    break;
+                case "window":
+                    Known(body, WindowInputs, at);
+                    if (body["by"] is { } by) Columns(by, at + "/by");
+                    if (body["order"] is { } order) Columns(order, at + "/order", descending: true);
+                    foreach (var (name, value) in Named(body["columns"], at + "/columns") ?? [])
+                    {
+                        var where = $"{at}/columns/{name}";
+                        if (value is not JsonObject window || EntityJson.Str(window["fn"]) is not { } fn || !RowsPipelineStages.WindowFunctions.Contains(fn))
+                        { Wrong(where, "A window column has fn, one of: " + string.Join(", ", RowsPipelineStages.WindowFunctions) + "."); continue; }
+                        Known(window, MeasureInputs, where);
+                        if (fn is not ("rank" or "count")) ColumnAt(window["of"], where + "/of");
+                    }
+                    break;
+            }
+        }
+        return errors;
+    }
+
+    private static JsonArray Stages(IReadOnlyDictionary<string, string?> parameters) => JsonNode.Parse(parameters.GetValueOrDefault("stages") ?? "[]") as JsonArray ?? [];
+
+    /// <summary>The sources a request reads: its own and the ones of its join stages.</summary>
+    public static IReadOnlyList<string> Sources(IReadOnlyDictionary<string, string?> parameters)
+        => Stages(parameters).OfType<JsonObject>().Select(s => EntityJson.Str((s["join"] as JsonObject)?["source"])).Prepend(parameters.GetValueOrDefault("source")).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
+
+    public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
+    {
+        if (Depth.Value >= MaxDepth) return false;
+        Depth.Value++;
+        try
+        {
+            using var scope = ActionScope.Open(scopes);
+            var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
+            foreach (var source in Sources(request.Parameters))
+                if (await executor.AccessAsync(source, request.Culture, request.Roles, request.UserName, "core", ct) != DataStatus.Ok) return false;
+            return true;
+        }
+        finally { Depth.Value--; }
+    }
+
+    /// <summary>The filters handed to a source; null when a required parameter of the request is not given.</summary>
+    public static List<KeyValuePair<string, string?>>? Filters(JsonObject? args, IReadOnlyDictionary<string, string?> given)
+    {
+        var filters = new List<KeyValuePair<string, string?>>();
+        foreach (var (name, node) in args ?? [])
+        {
+            var text = EntityJson.Str(node) ?? "";
+            if (text.StartsWith("literal:", StringComparison.Ordinal)) { filters.Add(new("f." + name, text[8..])); continue; }
+            var optional = text.EndsWith('?');
+            var value = given.GetValueOrDefault(optional ? text[6..^1] : text[6..]);
+            if (!string.IsNullOrWhiteSpace(value)) filters.Add(new("f." + name, value));
+            else if (!optional) return null;
+        }
+        return filters;
+    }
+
+    private static async Task<List<Dictionary<string, object?>>> ReadAsync(DataSourceExecutor executor, string source, List<KeyValuePair<string, string?>> filters, int maxRows, GridDataRequest request, CancellationToken ct)
+    {
+        var rows = new List<Dictionary<string, object?>>();
+        for (var page = 1; ; page++)
+        {
+            var query = filters.Append(new("pageSize", GridRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture))).Append(new("page", page.ToString(CultureInfo.InvariantCulture)));
+            var result = await executor.QueryAsync(source, query, request.Culture, request.Roles, request.UserName, "core", ct);
+            if (result.Status == DataStatus.Forbidden) throw new UnauthorizedAccessException();
+            if (result.Status != DataStatus.Ok || result.Items is not { } items) throw new GridQueryException(result.Error ?? $"The data source '{source}' could not be read.");
+            if (result.Total > maxRows) throw new GridQueryException($"The data source '{source}' has more than {maxRows} rows; narrow the request.");
+            rows.AddRange(items.Select(GridRows.Of));
+            if (items.Count == 0 || rows.Count >= result.Total) return rows;
+        }
+    }
+
+    public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
+    {
+        if (Depth.Value >= MaxDepth) throw new GridQueryException("A rows-pipeline reads itself.");
+        Depth.Value++;
+        try
+        {
+            var given = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+            foreach (var filter in request.Grid.Filters) given[filter.Field] = filter.Value;
+            var stages = Stages(request.Parameters);
+            var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), NumberStyles.None, CultureInfo.InvariantCulture, out var most) ? Math.Clamp(most, 1, MaxRows) : DefaultRows;
+            var args = JsonNode.Parse(request.Parameters.GetValueOrDefault("args") ?? "{}") as JsonObject;
+            if (Filters(args, given) is not { } filters) return ([], 0);
+            var pass = EntityJson.Names(JsonNode.Parse(request.Parameters.GetValueOrDefault("pass") ?? "[]"));
+            foreach (var name in pass)
+                foreach (var key in new[] { name, "f." + name })
+                    if (request.Query?.GetValueOrDefault(key) is { Length: > 0 } value) filters.Add(new(key, value));
+
+            using var scope = ActionScope.Open(scopes);
+            var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
+            var rows = await ReadAsync(executor, request.Parameters.GetValueOrDefault("source")!, filters, maxRows, request, ct);
+            var joined = new Dictionary<int, List<Dictionary<string, object?>>>();
+            for (var i = 0; i < stages.Count; i++)
+                if (stages[i]?["join"] is JsonObject join)
+                    joined[i] = Filters(join["args"] as JsonObject, given) is { } narrowed ? await ReadAsync(executor, EntityJson.Str(join["source"])!, narrowed, maxRows, request, ct) : [];
+
+            var param = given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.Ordinal);
+            var finished = RowsPipelineStages.Shown(RowsPipelineStages.Run(stages, rows, joined, param, DateTime.Now));
+            // what a source, a stage or a pass took is not asked of the finished rows again
+            var taken = new HashSet<string>(pass, StringComparer.OrdinalIgnoreCase);
+            foreach (var used in Regex.Matches((args?.ToJsonString() ?? "") + stages.ToJsonString(), @"\bparam[:.]([A-Za-z][A-Za-z0-9_-]*)").Select(m => m.Groups[1].Value)) taken.Add(used);
+            return GridRows.Page(finished, request.Grid, taken, search: !pass.Contains("q"));
+        }
+        finally { Depth.Value--; }
+    }
+}

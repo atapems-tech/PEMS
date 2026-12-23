@@ -157,39 +157,4 @@ public class EquipmentServiceGridTests
         Assert.Single(result.Items);
         Assert.Equal("TAG-ACTIVE", result.Items[0].TagNumber);
     }
-
-    [Fact]
-    public async Task GetDashboardAsync_CountsMatchRealData_AfterSqlSideConversion()
-    {
-        var service = CreateService(nameof(GetDashboardAsync_CountsMatchRealData_AfterSqlSideConversion), out var ctx);
-        ctx.Equipments.Add(NewEquipment("TAG-1", status: "Active"));
-        ctx.Equipments.Add(NewEquipment("TAG-2", status: "Active"));
-        ctx.Equipments.Add(NewEquipment("TAG-3", status: "Decommissioned"));
-        await ctx.SaveChangesAsync();
-
-        var dashboard = await service.GetDashboardAsync();
-
-        Assert.Equal(3, dashboard.TotalCount);
-        Assert.Equal(2, dashboard.ActiveCount);
-        Assert.Equal(1, dashboard.InactiveCount);
-        Assert.Contains(dashboard.ByStatus, x => x.Status == "Active" && x.Count == 2);
-        Assert.Contains(dashboard.ByStatus, x => x.Status == "Decommissioned" && x.Count == 1);
-    }
-
-    [Fact]
-    public async Task GetDashboardAsync_ByType_StillBucketsBlankTypesAsUnknown()
-    {
-        // طبق A-4: این Bucket عمداً در حافظه باقی مانده (ریسک ترجمه‌ی IsNullOrWhiteSpace به SQL)
-        var service = CreateService(nameof(GetDashboardAsync_ByType_StillBucketsBlankTypesAsUnknown), out var ctx);
-        var blank = NewEquipment("TAG-BLANK");
-        blank.EquipmentType = "  ";
-        ctx.Equipments.Add(blank);
-        ctx.Equipments.Add(NewEquipment("TAG-PUMP"));
-        await ctx.SaveChangesAsync();
-
-        var dashboard = await service.GetDashboardAsync();
-
-        Assert.Contains(dashboard.ByType, x => x.EquipmentType == "نامشخص" && x.Count == 1);
-        Assert.Contains(dashboard.ByType, x => x.EquipmentType == "Pump" && x.Count == 1);
-    }
 }

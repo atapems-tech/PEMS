@@ -18,49 +18,6 @@ namespace PEMS.Tests.Authorization;
 /// </summary>
 public class EquipmentControllerAuthorizationTests
 {
-    private class SpyEquipmentService : IEquipmentService
-    {
-        public bool CreateCalled;
-        public bool AssignFoundationCalled;
-
-        public Task<List<EquipmentDto>> GetAllAsync(
-            int? projectId = null, int? disciplineId = null, string? equipmentType = null,
-            string? status = null, string? q = null) => Task.FromResult(new List<EquipmentDto>());
-
-        public Task<PagedResult<EquipmentDto>> GetPagedAsync(
-            int page = 1, int pageSize = 50, int? projectId = null, int? disciplineId = null,
-            string? equipmentType = null, string? status = null, string? q = null) =>
-            Task.FromResult(new PagedResult<EquipmentDto> { Page = page, PageSize = pageSize });
-
-        public Task<EquipmentDashboardDto> GetDashboardAsync(int? projectId = null) => Task.FromResult(new EquipmentDashboardDto());
-
-        public Task<int> CreateAsync(Equipment equipment)
-        {
-            CreateCalled = true;
-            return Task.FromResult(1);
-        }
-
-        public Task<EquipmentPassportDto?> GetPassportAsync(int equipmentId) => throw new NotImplementedException();
-
-        public Task<(bool Success, string? Error)> AssignFoundationAsync(
-            int equipmentId, int? functionalLocationId, int? parentEquipmentId, DateTime? installationDate, string? currentUserName)
-        {
-            AssignFoundationCalled = true;
-            return Task.FromResult<(bool, string?)>((true, null));
-        }
-
-        public Task<(bool Success, string? Error)> UpdateDetailsAsync(
-            int equipmentId, string tagNumber, string name, string equipmentType, int projectId, int disciplineId,
-            string? manufacturer, string? model, string? status, string? area, string? pidNumber,
-            int? functionalLocationId, int? parentEquipmentId, DateTime? installationDate, string? description, string? currentUserName)
-            => Task.FromResult<(bool, string?)>((true, null));
-    }
-
-
-
-
-
-
     // SCRUM-692: the create is the entity action over Equipment with the permission Equipment.Create; the reads are operations without a module permission (signed-in users, as before).
     private static async Task<bool> MayAsync(string dbName, string? role, string module, string action)
     {
@@ -84,26 +41,4 @@ public class EquipmentControllerAuthorizationTests
     [Fact]
     public async Task Create_MaintenanceEngineer_IsAllowed()
         => Assert.True(await MayAsync(nameof(Create_MaintenanceEngineer_IsAllowed), SystemRoles.MaintenanceEngineer, "Equipment", "Create"));
-
-    [Fact]
-    public async Task List_AndPassport_ReadThroughTheService_WithoutAPermissionGate()
-    {
-        var ctx = PemsDbContextFactory.CreateInMemory("EquipmentAuth_reads");
-        var ops = new PEMS.Web.Functions.Assets.EquipmentPagesFunctions(ctx, new SpyEquipmentService(), null!, null!);
-        Assert.Empty(await ops.ListAsync());
-        Assert.Empty(await ops.ProjectOptionsAsync());
-    }
-
-    // AssignFoundation is the operation Equipment.AssignFoundation (permission Equipment.Edit, SCRUM-692): the operation host refuses a role without it; the operation calls the service.
-    [Fact]
-    public async Task AssignFoundationOperation_CallsTheService()
-    {
-        var spy = new SpyEquipmentService();
-        var ops = new PEMS.Web.Functions.Reliability.ReliabilityRegisterFunctions(null!, spy, null!, new FakeCurrentUserService { UserName = "tester" });
-
-        var result = await ops.AssignFoundationAsync(1);
-
-        Assert.True(result.Success);
-        Assert.True(spy.AssignFoundationCalled);
-    }
 }
