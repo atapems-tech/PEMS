@@ -3130,7 +3130,7 @@
                   "args": {
                     "id": "param:id"
                   },
-                  "on": {
+                  "match": {
                     "spareSpecialistStep": "stepKey"
                   },
                   "columns": {
@@ -3146,7 +3146,7 @@
                   "args": {
                     "id": "param:id"
                   },
-                  "on": {
+                  "match": {
                     "maintPlanningStep": "stepKey"
                   },
                   "columns": {
@@ -3162,7 +3162,7 @@
                   "args": {
                     "id": "param:id"
                   },
-                  "on": {
+                  "match": {
                     "partCataloguerStep": "stepKey"
                   },
                   "columns": {
@@ -3178,7 +3178,7 @@
                   "args": {
                     "id": "param:id"
                   },
-                  "on": {
+                  "match": {
                     "inventoryControllerStep": "stepKey"
                   },
                   "columns": {

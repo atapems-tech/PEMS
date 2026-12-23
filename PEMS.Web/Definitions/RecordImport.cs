@@ -108,7 +108,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         if (await RecordGates.RefusalAsync(services, db, type, p, new Dictionary<string, object?>(StringComparer.Ordinal), invocation, ct) is { } gated) return gated;
         var posted = EntityJson.Str(p["file"]) ?? "file";
         var file = invocation.Files?.FirstOrDefault(f => f.Field == posted);
-        if (file is null || file.Length == 0) return ActionOutcome.Refused(posted, Msg("Choose a file.", "یک فایل انتخاب کنید."));
+        if (file is null || file.Length == 0) return ActionOutcome.Refused(posted, Msg("Choose a file to import.", "یک فایل انتخاب کنید."));
         var maxMb = Number(p, "maxFileMb", 0);
         if (maxMb > 0 && file.Length > maxMb * 1024L * 1024L) return ActionOutcome.Refused(posted, Msg($"The file is larger than {maxMb} MB.", $"حجم فایل بیش از {maxMb} مگابایت است."));
         if (!(await guard.CheckAsync(UploadProfile.Spreadsheet, file.FileName, file.ContentType, file.Length, file.Open, ct)).Ok)

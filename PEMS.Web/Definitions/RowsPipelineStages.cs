@@ -7,11 +7,11 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1089 (batch B5): the stages of the data source rows-pipeline (RowsPipeline.cs) as pure functions over rows in memory; nothing here reads a source. One stage is an object with one key:
 //   split    { column, as, separator? }              one row per part of a list text (",", trimmed); a row whose text is empty is left out
 //   where    "expression over row and param"         keeps the rows for which it holds (one that cannot be worked out does not hold)
-//   compute  { name: "expression" | { fn, ... } }    adds columns in order (a later one may read an earlier one); fn: days or hours { from, to } with the time of day, ln, exp { of }, pow { of, by }
-//   join     { source, args?, on?, columns, default? }  columns of the first row of another source whose keys are equal (on: own column to its column); without on the first row, for every row
+//   compute  { name: "expression" | { calc, ... } }    adds columns in order (a later one may read an earlier one); calc: days or hours { from, to } with the time of day, ln, exp { of }, pow { of, by }
+//   join     { source, args?, match?, columns, default? }  columns of the first row of another source whose keys are equal (match: own column to its column); without match the first row, for every row
 //   union    { source, args?, columns? }             the rows of another source after the rows so far; columns: new name to its column (every column under its own name when left out)
-//   group    { by, measures: { name: { fn, of?, when? } } }   one row per value of by; by [] is one row of totals, also of no rows
-//   window   { by?, order, columns: { name: { fn, of? } } }   a value read over the neighbours of the row in its group: rank, previous, next, runningSum, sum, count
+//   group    { by, measures: { name: { calc, of?, when? } } }   one row per value of by; by [] is one row of totals, also of no rows
+//   window   { by?, order, columns: { name: { calc, of? } } }   a value read over the neighbours of the row in its group: rank, previous, next, runningSum, sum, count
 //   unpivot  { columns, name?, value?, skipEmpty? }  one row per named column of a row: its name (in "key") and its value (in "value"), beside the other columns (a row of totals as a list)
 //   texts    { name: { of, texts: { "Open": { fa, en } } } }  the text of a code in the reader's language; a value without an entry stays as it is
 //   sort     [ "-count", "name" ]    limit  10    select  { "new": "old" }
@@ -81,7 +81,7 @@ public static class RowsPipelineStages
     {
         double? Read(string key) => Number(row.GetValueOrDefault(EntityJson.Str(call[key]) ?? ""));
         double? Span(Func<TimeSpan, double> unit) => Date(row.GetValueOrDefault(EntityJson.Str(call["from"]) ?? "")) is { } from && Date(row.GetValueOrDefault(EntityJson.Str(call["to"]) ?? "")) is { } to ? unit(to - from) : null;
-        var value = EntityJson.Str(call["fn"]) switch
+        var value = EntityJson.Str(call["calc"]) switch
         {
             "days" => Span(t => t.TotalDays),
             "hours" => Span(t => t.TotalHours),
@@ -95,7 +95,7 @@ public static class RowsPipelineStages
 
     private static List<Dictionary<string, object?>> Join(List<Dictionary<string, object?>> rows, List<Dictionary<string, object?>> others, JsonObject stage)
     {
-        var on = (stage["on"] as JsonObject ?? []).Select(p => (Own: p.Key, Other: EntityJson.Str(p.Value)!)).ToList();
+        var on = (stage["match"] as JsonObject ?? []).Select(p => (Own: p.Key, Other: EntityJson.Str(p.Value)!)).ToList();
         var columns = ((JsonObject)stage["columns"]!).Select(p => (Name: p.Key, Other: EntityJson.Str(p.Value)!)).ToList();
         var missing = Plain(stage["default"]);
         var byKey = new Dictionary<string, Dictionary<string, object?>>(StringComparer.OrdinalIgnoreCase);
@@ -158,7 +158,7 @@ public static class RowsPipelineStages
 
     private static object? Measure(JsonObject measure, List<Dictionary<string, object?>> rows)
     {
-        var fn = EntityJson.Str(measure["fn"]);
+        var fn = EntityJson.Str(measure["calc"]);
         if (fn == "count") return rows.Count;
         var of = EntityJson.Str(measure["of"])!;
         if (fn is "slope" or "intercept")   // least squares of the column "of" over the column "over"
@@ -189,7 +189,7 @@ public static class RowsPipelineStages
     private static List<Dictionary<string, object?>> Window(List<Dictionary<string, object?>> rows, JsonObject stage)
     {
         var by = EntityJson.Names(stage["by"]);
-        var columns = ((JsonObject)stage["columns"]!).Select(p => (Name: p.Key, Fn: EntityJson.Str(p.Value!["fn"]), Of: EntityJson.Str(p.Value!["of"]) ?? "")).ToList();
+        var columns = ((JsonObject)stage["columns"]!).Select(p => (Name: p.Key, Fn: EntityJson.Str(p.Value!["calc"]), Of: EntityJson.Str(p.Value!["of"]) ?? "")).ToList();
         foreach (var group in rows.GroupBy(r => GroupKey(r, by), StringComparer.OrdinalIgnoreCase).ToList())
         {
             var ordered = stage["order"] is JsonArray order ? Sorted(group.ToList(), order) : group.ToList();

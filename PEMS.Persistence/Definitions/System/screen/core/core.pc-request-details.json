@@ -2058,7 +2058,7 @@
               {
                 "join": {
                   "source": "pc-step-kinds",
-                  "on": {
+                  "match": {
                     "stepKey": "stepKey"
                   },
                   "columns": {

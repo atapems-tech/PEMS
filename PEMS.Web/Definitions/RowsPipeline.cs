@@ -10,8 +10,8 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1089 (batch B5): rows-pipeline, a data source whose rows are worked out from the rows of other grid data sources, in the stages of RowsPipelineStages:
 //   { "kind": "grid", "provider": "rows-pipeline", "permission": "Module.View", "parameters": {
 //       "source": "orders-by-item", "args": { "from": "param:from?", "state": "literal:Open" }, "pass": ["q"], "maxRows": 5000,
-//       "stages": [ { "join": { "source": "item-names", "on": { "itemId": "id" }, "columns": { "itemName": "name" } } },
-//                   { "window": { "by": [], "order": ["-count"], "columns": { "running": { "fn": "runningSum", "of": "count" }, "all": { "fn": "sum", "of": "count" } } } },
+//       "stages": [ { "join": { "source": "item-names", "match": { "itemId": "id" }, "columns": { "itemName": "name" } } },
+//                   { "window": { "by": [], "order": ["-count"], "columns": { "running": { "calc": "runningSum", "of": "count" }, "all": { "calc": "sum", "of": "count" } } } },
 //                   { "compute": { "share": "round(row.running * 100 / row.all, 1)" } }, { "sort": ["-count"] }, { "limit": 10 } ] } }
 // Every source is read as the signed-in user, with its own permission, gate, row access and filters; when one is refused the answer is refused (a figure over half of the rows would mislead).
 // args: the filters handed to a source, by its own names: param:name is a parameter of the request (none given: no rows; "param:name?": the filter is left out), literal:text a fixed text.
@@ -91,8 +91,8 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
                     {
                         if (value is not JsonObject call) { Expression(value, $"{at}/{name}"); continue; }
                         Known(call, ComputeInputs, $"{at}/{name}");
-                        var fn = EntityJson.Str(call["fn"]);
-                        if (fn is null || !RowsPipelineStages.ComputeFunctions.Contains(fn)) { Wrong($"{at}/{name}/fn", "fn is one of: " + string.Join(", ", RowsPipelineStages.ComputeFunctions) + "."); continue; }
+                        var fn = EntityJson.Str(call["calc"]);
+                        if (fn is null || !RowsPipelineStages.ComputeFunctions.Contains(fn)) { Wrong($"{at}/{name}/calc", "calc is one of: " + string.Join(", ", RowsPipelineStages.ComputeFunctions) + "."); continue; }
                         foreach (var input in fn switch { "days" or "hours" => new[] { "from", "to" }, "pow" => ["of", "by"], _ => ["of"] }) ColumnAt(call[input], $"{at}/{name}/{input}");
                     }
                     continue;
@@ -106,7 +106,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
                     break;
                 case "join":
                     Known(body, JoinInputs, at); Source(body, at);
-                    if (body["on"] is not null) foreach (var (name, other) in Named(body["on"], at + "/on") ?? []) ColumnAt(other, $"{at}/on/{name}");
+                    if (body["match"] is not null) foreach (var (name, other) in Named(body["match"], at + "/match") ?? []) ColumnAt(other, $"{at}/match/{name}");
                     foreach (var (name, other) in Named(body["columns"], at + "/columns") ?? []) ColumnAt(other, $"{at}/columns/{name}");
                     if (body["default"] is { } missing && missing is not JsonValue) Wrong(at + "/default", "default is one value.");
                     break;
@@ -125,8 +125,8 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
                     foreach (var (name, value) in Named(body["measures"], at + "/measures") ?? [])
                     {
                         var where = $"{at}/measures/{name}";
-                        if (value is not JsonObject measure || EntityJson.Str(measure["fn"]) is not { } fn || !RowsPipelineStages.MeasureFunctions.Contains(fn))
-                        { Wrong(where, "A measure has fn, one of: " + string.Join(", ", RowsPipelineStages.MeasureFunctions) + "."); continue; }
+                        if (value is not JsonObject measure || EntityJson.Str(measure["calc"]) is not { } fn || !RowsPipelineStages.MeasureFunctions.Contains(fn))
+                        { Wrong(where, "A measure has calc, one of: " + string.Join(", ", RowsPipelineStages.MeasureFunctions) + "."); continue; }
                         Known(measure, MeasureInputs, where);
                         if (fn != "count") ColumnAt(measure["of"], where + "/of");
                         if (fn is "slope" or "intercept") ColumnAt(measure["over"], where + "/over");
@@ -140,8 +140,8 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
                     foreach (var (name, value) in Named(body["columns"], at + "/columns") ?? [])
                     {
                         var where = $"{at}/columns/{name}";
-                        if (value is not JsonObject window || EntityJson.Str(window["fn"]) is not { } fn || !RowsPipelineStages.WindowFunctions.Contains(fn))
-                        { Wrong(where, "A window column has fn, one of: " + string.Join(", ", RowsPipelineStages.WindowFunctions) + "."); continue; }
+                        if (value is not JsonObject window || EntityJson.Str(window["calc"]) is not { } fn || !RowsPipelineStages.WindowFunctions.Contains(fn))
+                        { Wrong(where, "A window column has calc, one of: " + string.Join(", ", RowsPipelineStages.WindowFunctions) + "."); continue; }
                         Known(window, MeasureInputs, where);
                         if (fn is not ("rank" or "count")) ColumnAt(window["of"], where + "/of");
                     }
