@@ -1275,6 +1275,17 @@
       "none": { "description": { "en": "The text used when nothing is found.", "fa": "متنی که وقتی چیزی پیدا نشود به‌کار می‌رود." } },
       "orphans": { "description": { "en": "What is done with allocations whose line is gone.", "fa": "کاری که با تخصیص‌های بدون خط انجام می‌شود." } }
     } },
+    "import.profile.group.existing": { "type": "object", "description": { "en": "The saved child row a line updates.", "fa": "ردیف فرزند ثبت‌شده‌ای که سطر فایل به‌روز می‌کند." }, "properties": {
+      "where": { "type": "object", "description": { "en": "Which saved child rows count: field to value.", "fa": "کدام ردیف‌های فرزند ثبت‌شده در نظر گرفته می‌شوند: فیلد به مقدار." } },
+      "match": { "type": "array", "description": { "en": "The fields that tell it is the same child.", "fa": "فیلدهایی که نشان می‌دهند همان فرزند است." } },
+      "keepWhenBlank": { "type": "array", "description": { "en": "Fields a blank cell leaves as they are.", "fa": "فیلدهایی که خانه‌ی خالی آن‌ها را تغییر نمی‌دهد." } },
+      "message": { "type": "object", "description": { "en": "The message when the saved child is another one.", "fa": "پیام وقتی فرزند ثبت‌شده فرد یا ردیف دیگری است." } }
+    } },
+    "import.profile.reference": { "type": "object", "description": { "en": "A sheet of the template filled from a data source.", "fa": "برگه‌ای از قالب که از یک منبع داده پر می‌شود." }, "properties": {
+      "name": { "type": "string", "description": { "en": "The name of the sheet.", "fa": "نام برگه." } },
+      "source": { "type": "string", "description": { "en": "The data source that fills the sheet.", "fa": "منبع داده‌ای که برگه را پر می‌کند." } },
+      "columns": { "type": "array", "description": { "en": "The columns: field of the source and header.", "fa": "ستون‌ها: فیلد منبع و عنوان ستون." } }
+    } },
     "import.profile": { "type": "object", "description": { "en": "The inputs of import.profile.", "fa": "ورودی‌های import.profile." }, "properties": {
       "profile": { "description": { "en": "The named profile: an upload profile or an import profile.", "fa": "نمایه نام‌دار: نمایه بارگذاری یا نمایه ایمپورت." } },
       "sheets": { "$ref": "#/inputs/import.profile.sheets", "description": { "en": "The sheets that are read.", "fa": "برگه‌هایی که خوانده می‌شوند." } },
@@ -1294,6 +1305,7 @@
       "template": { "description": { "en": "The template this part is made from.", "fa": "الگویی که این بخش از آن ساخته می‌شود." } },
       "statuses": { "description": { "en": "The statuses: of a flow, or the row statuses of an import.", "fa": "وضعیت‌ها: وضعیت‌های گردش‌کار یا وضعیت ردیف‌های ایمپورت." } },
       "actions": { "description": { "en": "The actions offered or run, by name.", "fa": "کنش‌هایی که عرضه یا اجرا می‌شوند، بر پایه نام." } },
+      "refuse": { "type": "array", "description": { "en": "Refusals of a line, over values and existing.", "fa": "ردهای یک سطر، بر پایه‌ی values و existing." } },
       "groups": { "description": { "en": "Repeated column blocks, by group name.", "fa": "بلوک‌های ستونی تکراری، بر پایه نام گروه." } },
       "derive": { "description": { "en": "Fields derived from other cells: cases, join, copy, set.", "fa": "فیلدهایی که از خانه‌های دیگر به دست می‌آیند: cases، join، copy، set." } },
       "lenient": { "description": { "en": "Fields that may be left empty.", "fa": "فیلدهایی که می‌توانند خالی بمانند." } },

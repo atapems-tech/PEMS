@@ -97,7 +97,7 @@ public static class StagedImportClassifier
         IReadOnlyDictionary<string, string>? Agree = null);
 
     /// <summary>SCRUM-1250 (wave 2, MDR): a group without a record type (<c>Type</c> null) is a bag of texts: its blocks are worked out by its own <c>derive</c> rules and written by the profile's <c>links</c>.</summary>
-    private sealed record GroupSpec(string Name, RecordType? Type, string? Link, bool Replace, IReadOnlyList<LookupSpec> Lookups, IReadOnlySet<string> Lenient, IReadOnlyList<JsonObject> Derive, bool Keyed);
+    private sealed record GroupSpec(string Name, RecordType? Type, string? Link, bool Replace, IReadOnlyList<LookupSpec> Lookups, IReadOnlySet<string> Lenient, IReadOnlyList<JsonObject> Derive, bool Keyed, JsonObject Spec);
 
     private sealed record KeyPart(string? Field, string? Date, IReadOnlyList<string>? Coalesce);
 
@@ -200,7 +200,7 @@ public static class StagedImportClassifier
                     childRows = new Dictionary<string, IReadOnlyList<ChildRow>>(StringComparer.Ordinal);
                     foreach (var group in groups)
                     {
-                        var sources = source.Groups?.GetValueOrDefault(group.Name) ?? [];
+                        var sources = group.Spec["cells"] is JsonObject ? StagedImportRelations.Cells(group.Spec, piece.Values) : source.Groups?.GetValueOrDefault(group.Name) ?? [];   // SCRUM-1111: a child of the line's own cells
                         childRows[group.Name] = sources.Select((s, i) => Child(group, s, i + 1, sources.Count, data, messages)).ToList();
                     }
                     if (messages.All(m => m.Level != Levels.Error))
@@ -238,6 +238,10 @@ public static class StagedImportClassifier
                 foreach (var req in required)
                     if (mapped.GetValueOrDefault(req) is null or "" && !creates.ContainsKey(req) && !Kept(req) && !messages.Any(m => m.Field == req && m.Level == Levels.Error))
                         messages.Add(new(req, "required", Levels.Error, TranslatableText.Of(("en", $"{req}: required"), ("fa", $"{req}: الزامی است"))));
+
+                // SCRUM-1111 (ERP finish B3): the profile's own refusals of a line, over the line and the record it would change
+                if (messages.All(m => m.Level != Levels.Error) && StagedImportRelations.Refused(p["refuse"], ("values", mapped), ("existing", held?.Values)) is { } lineRefused)
+                    messages.Add(new(null, "refused", Levels.Error, lineRefused));
 
                 if (idField is not null && !string.IsNullOrEmpty(idKey)) mapped[idField] = idKey;
 
@@ -449,7 +453,7 @@ public static class StagedImportClassifier
             var match = EntityJson.Names(spec["match"]);
             var missing = EntityJson.Str(spec["missing"]);
             return new LookupSpec(x.Key, match.Count > 0 ? match : ["code", "name"], missing is "warn" or "ignore", EntityJson.Str(spec["within"]),
-                missing == "create", EntityJson.Str(spec["whenBlank"]), EntityJson.Str(spec["else"]) == "first",
+                missing is "create" or StagedImportRelations.File, EntityJson.Str(spec["whenBlank"]), EntityJson.Str(spec["else"]) == "first",
                 EntityJson.Str(spec["source"]), EntityJson.Str(spec["entity"]) is not null, missing == "ignore", spec["warnWhenBlank"] is JsonValue wb && wb.TryGetValue<bool>(out var warnBlank) && warnBlank,
                 (spec["agree"] as JsonObject)?.Where(a => EntityJson.Str(a.Value) is not null).ToDictionary(a => a.Key, a => EntityJson.Str(a.Value)!, StringComparer.Ordinal));
         }).ToList();
@@ -462,7 +466,7 @@ public static class StagedImportClassifier
         foreach (var (name, spec) in o)
             if (spec is JsonObject g && (g["recordType"] is null || types?.GetValueOrDefault(name) is not null))
                 list.Add(new GroupSpec(name, types?.GetValueOrDefault(name), EntityJson.Str(g["link"]), g["replace"] is JsonValue r && r.TryGetValue<bool>(out var replace) && replace, Lookups(g["lookups"]),
-                    EntityJson.Names(g["lenient"]).ToHashSet(StringComparer.Ordinal), (g["derive"] as JsonArray ?? []).OfType<JsonObject>().ToList(), g["recordType"] is null || g["key"] is not null));
+                    EntityJson.Names(g["lenient"]).ToHashSet(StringComparer.Ordinal), (g["derive"] as JsonArray ?? []).OfType<JsonObject>().ToList(), g["recordType"] is null || g["key"] is not null || g["existing"] is not null, g));
         return list;
     }
 
@@ -543,6 +547,13 @@ public static class StagedImportClassifier
         var creates = new Dictionary<string, string>(StringComparer.Ordinal);
         var lookupText = new Dictionary<string, string>(StringComparer.Ordinal);
         string Label(string field) => $"{group.Name}[{number}].{field}";
+        if (group.Spec["cells"] is JsonObject && group.Derive.Count > 0)   // SCRUM-1111: the texts of a child of the line's cells are worked out before they are converted
+        {
+            var texts = values.ToDictionary(x => x.Key, x => (object?)x.Value, StringComparer.Ordinal);
+            foreach (var rule in group.Derive) ChildDerive(rule, texts);
+            values = texts.ToDictionary(x => x.Key, x => EntityJson.Show(x.Value), StringComparer.Ordinal);
+        }
+        var before = messages.Count(m => m.Level == Levels.Error);
         foreach (var (name, text) in values)
         {
             if (RecordFields.Of(groupType, name) is not { } field) continue;
@@ -560,8 +571,11 @@ public static class StagedImportClassifier
         }
         ResolveLookups(group.Lookups, lookupText, mapped, creates, messages, key => data.Lookups?.GetValueOrDefault(group.Name + "." + key) ?? [], Label);
         foreach (var req in groupType.Fields.Where(f => f.Required && f.Numbering is null && f.Name != group.Link).Select(f => f.Name))
-            if (mapped.GetValueOrDefault(req) is null or "" && !creates.ContainsKey(req))
+            if (mapped.GetValueOrDefault(req) is null or "" && !creates.ContainsKey(req) && (group.Spec["onCreate"] as JsonObject)?.ContainsKey(req) != true)
                 messages.Add(new(Label(req), "required", Levels.Error, TranslatableText.Of(("en", $"{Label(req)}: required"), ("fa", $"{Label(req)}: الزامی است"))));
+        if (messages.Count(m => m.Level == Levels.Error) == before   // SCRUM-1111: the group's own refusals of a child, over its values and its texts
+            && StagedImportRelations.Refused(group.Spec["refuse"], ("values", mapped), ("cells", values.ToDictionary(x => x.Key, x => (object?)x.Value, StringComparer.Ordinal))) is { } refused)
+            messages.Add(new(group.Name, "refused", Levels.Error, refused));
         return new ChildRow(mapped, creates);
     }
 
