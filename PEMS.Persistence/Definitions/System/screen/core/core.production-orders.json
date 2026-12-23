@@ -2,7 +2,7 @@
   "kind": "screen",
   "key": "core.production-orders",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Production Orders",
     "fa": "سفارش‌های تولید"
@@ -53,56 +53,56 @@
                       "value": "{{params.status}}",
                       "options": [
                         {
-                          "value": "Draft",
+                          "value": "draft",
                           "label": {
                             "en": "Draft",
                             "fa": "پیش‌نویس"
                           }
                         },
                         {
-                          "value": "Planned",
+                          "value": "planned",
                           "label": {
                             "en": "Planned",
                             "fa": "برنامه‌ریزی‌شده"
                           }
                         },
                         {
-                          "value": "Released",
+                          "value": "released",
                           "label": {
                             "en": "Released",
                             "fa": "Release‌شده"
                           }
                         },
                         {
-                          "value": "InProgress",
+                          "value": "in-progress",
                           "label": {
                             "en": "InProgress",
                             "fa": "در جریان"
                           }
                         },
                         {
-                          "value": "OnHold",
+                          "value": "on-hold",
                           "label": {
                             "en": "OnHold",
                             "fa": "معلق"
                           }
                         },
                         {
-                          "value": "Completed",
+                          "value": "completed",
                           "label": {
                             "en": "Completed",
                             "fa": "تکمیل‌شده"
                           }
                         },
                         {
-                          "value": "Closed",
+                          "value": "closed",
                           "label": {
                             "en": "Closed",
                             "fa": "بسته‌شده"
                           }
                         },
                         {
-                          "value": "Cancelled",
+                          "value": "cancelled",
                           "label": {
                             "en": "Cancelled",
                             "fa": "لغوشده"
@@ -293,31 +293,6 @@
             ]
           },
           "permission": "Production.View"
-        }
-      }
-    },
-    "sources": {
-      "production-orders": {
-        "version": 1,
-        "title": {
-          "en": "Production orders",
-          "fa": "سفارش‌های تولید"
-        },
-        "description": {
-          "en": "Production orders",
-          "fa": "سفارش‌های تولید"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Production",
-            "action": "Orders",
-            "args": {
-              "status": "param:status",
-              "search": "param:search"
-            }
-          }
         }
       }
     }

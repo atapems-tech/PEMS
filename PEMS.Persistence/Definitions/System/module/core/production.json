@@ -2,7 +2,7 @@
   "kind": "module",
   "key": "production",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Production",
     "fa": "تولید"
@@ -16,122 +16,6 @@
       "slug": "production"
     },
     "forms": {
-      "production-order-create": {
-        "version": 1,
-        "title": {
-          "en": "New production order",
-          "fa": "سفارش تولید جدید"
-        },
-        "description": {
-          "en": "New production order",
-          "fa": "سفارش تولید جدید"
-        },
-        "payload": {
-          "id": "production-order-create",
-          "title": {
-            "en": "New production order",
-            "fa": "سفارش تولید جدید"
-          },
-          "submitLabel": {
-            "en": "Create",
-            "fa": "ایجاد"
-          },
-          "actionKey": "production-order-create",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "productionProductId",
-              "label": {
-                "en": "Product (Operations catalog)",
-                "fa": "محصول تولیدی (بهره‌برداری)"
-              },
-              "kind": "select",
-              "optionsFrom": "production-product-choices"
-            },
-            {
-              "name": "materialItemId",
-              "label": {
-                "en": "Warehouse material",
-                "fa": "کد انبار"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "production-materials"
-            },
-            {
-              "name": "plannedQuantity",
-              "label": {
-                "en": "Planned quantity",
-                "fa": "مقدار برنامه‌ریزی‌شده"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "uomId",
-              "label": {
-                "en": "Unit",
-                "fa": "واحد"
-              },
-              "kind": "select",
-              "optionsFrom": "production-uoms"
-            },
-            {
-              "name": "productionWorkCenterId",
-              "label": {
-                "en": "Work center",
-                "fa": "مرکز کار"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "production-work-centers"
-            },
-            {
-              "name": "plannedStartDate",
-              "label": {
-                "en": "Planned start",
-                "fa": "شروع برنامه‌ریزی‌شده"
-              },
-              "kind": "date"
-            },
-            {
-              "name": "plannedFinishDate",
-              "label": {
-                "en": "Planned finish",
-                "fa": "پایان برنامه‌ریزی‌شده"
-              },
-              "kind": "date"
-            },
-            {
-              "name": "equipmentId",
-              "label": {
-                "en": "Equipment",
-                "fa": "تجهیز"
-              },
-              "kind": "select",
-              "optionsFrom": "production-equipment"
-            },
-            {
-              "name": "responsibleEmployeeId",
-              "label": {
-                "en": "Responsible",
-                "fa": "مسئول"
-              },
-              "kind": "select",
-              "optionsFrom": "production-employees"
-            },
-            {
-              "name": "notes",
-              "label": {
-                "en": "Notes",
-                "fa": "یادداشت"
-              },
-              "kind": "text",
-              "maxLength": 1000
-            }
-          ]
-        }
-      },
       "production-work-center-create": {
         "version": 1,
         "title": {
@@ -275,43 +159,6 @@
       }
     },
     "actions": {
-      "production-order-create": {
-        "version": 1,
-        "title": {
-          "en": "New production order",
-          "fa": "سفارش تولید جدید"
-        },
-        "description": {
-          "en": "New production order",
-          "fa": "سفارش تولید جدید"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "ProductionOrder",
-            "action": "Create",
-            "args": {
-              "productionProductId": "field:productionProductId",
-              "materialItemId": "field:materialItemId",
-              "plannedQuantity": "field:plannedQuantity",
-              "uomId": "field:uomId",
-              "productionWorkCenterId": "field:productionWorkCenterId",
-              "plannedStartDate": "field:plannedStartDate",
-              "plannedFinishDate": "field:plannedFinishDate",
-              "equipmentId": "field:equipmentId",
-              "responsibleEmployeeId": "field:responsibleEmployeeId",
-              "notes": "field:notes",
-              "createdByEmployeeId": "context:employeeId"
-            }
-          },
-          "success": {
-            "en": "The production order was created.",
-            "fa": "سفارش تولید ایجاد شد."
-          },
-          "redirect": "/p/production-orders"
-        }
-      },
       "production-work-center-create": {
         "version": 1,
         "title": {
@@ -361,6 +208,22 @@
           "redirect": "/p/production-work-centers"
         }
       }
+    },
+    "contents": {
+      "models": [
+        "production.order",
+        "production.run",
+        "production.input",
+        "production.output",
+        "production.loss",
+        "production.batch",
+        "production.event"
+      ],
+      "flows": [
+        "production.order",
+        "production.run",
+        "production.batch"
+      ]
     }
   }
 }

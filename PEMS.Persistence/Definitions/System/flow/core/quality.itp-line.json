@@ -1,0 +1,105 @@
+{
+  "kind": "flow",
+  "key": "quality.itp-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گردش‌کار ردیف ITP",
+    "en": "ITP line item workflow"
+  },
+  "description": {
+    "fa": "در انتظار، اعلان‌شده، سپس قبول یا مردود با ثبت بازرسی (از هر وضعیتی، مانند قبل).",
+    "en": "Pending, notified, then passed or failed by the recorded inspection (from any status, as before)."
+  },
+  "payload": {
+    "flow": {
+      "slug": "itp-line",
+      "model": "itp-line",
+      "origin": {
+        "kind": "workflow",
+        "key": "quality.itp-line",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "pending",
+        "title": {
+          "fa": "در انتظار",
+          "en": "Pending"
+        },
+        "initial": true
+      },
+      {
+        "slug": "notified",
+        "title": {
+          "fa": "اعلان‌شده",
+          "en": "Notified"
+        }
+      },
+      {
+        "slug": "passed",
+        "title": {
+          "fa": "قبول",
+          "en": "Passed"
+        }
+      },
+      {
+        "slug": "failed",
+        "title": {
+          "fa": "مردود",
+          "en": "Failed"
+        }
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "notify",
+        "title": {
+          "fa": "اعلان نقطه‌ی توقف",
+          "en": "Notify the hold point"
+        },
+        "from": [
+          "pending"
+        ],
+        "to": "notified",
+        "inbox": false
+      },
+      {
+        "slug": "pass",
+        "title": {
+          "fa": "بازرسی قابل قبول",
+          "en": "Inspection acceptable"
+        },
+        "from": [
+          "pending",
+          "notified",
+          "passed",
+          "failed"
+        ],
+        "to": "passed",
+        "inbox": false
+      },
+      {
+        "slug": "fail",
+        "title": {
+          "fa": "بازرسی ناموفق",
+          "en": "Inspection failed"
+        },
+        "from": [
+          "pending",
+          "notified",
+          "passed",
+          "failed"
+        ],
+        "to": "failed",
+        "inbox": false
+      }
+    ]
+  }
+}

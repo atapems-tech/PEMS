@@ -2,7 +2,7 @@
   "kind": "screen",
   "key": "core.production-dashboard",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Production Dashboard",
     "fa": "داشبورد تولید"
@@ -48,7 +48,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/production-summary",
+                    "source": "/d/production-open-order-count",
                     "first": true,
                     "map": {
                       "value": "activeOrderCount"
@@ -68,7 +68,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/production-summary",
+                    "source": "/d/production-released-order-count",
                     "first": true,
                     "map": {
                       "value": "releasedOrderCount"
@@ -91,7 +91,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/production-summary",
+                    "source": "/d/production-active-run-count",
                     "first": true,
                     "map": {
                       "value": "activeRunCount"
@@ -114,7 +114,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/production-summary",
+                    "source": "/d/production-held-run-count",
                     "first": true,
                     "map": {
                       "value": "heldRunCount"
@@ -134,7 +134,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/production-summary",
+                    "source": "/d/production-output-today",
                     "first": true,
                     "map": {
                       "value": "todaysOutputQuantity"
@@ -157,33 +157,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/production-summary",
+                    "source": "/d/production-loss-today",
                     "first": true,
                     "map": {
                       "value": "todaysLossQuantity"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "k-issues",
-                "component": "kpi-tile",
-                "settings": {
-                  "tone": "warning"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Open reconciliation issues",
-                    "fa": "مغایرت‌های باز"
-                  },
-                  "icon": "bi-journal-x"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/production-summary",
-                    "first": true,
-                    "map": {
-                      "value": "unresolvedReconciliationIssueCount"
                     }
                   }
                 }
@@ -742,22 +719,191 @@
           }
         }
       },
-      "production-summary": {
+      "production-open-order-count": {
         "version": 1,
         "title": {
-          "en": "Production counts",
-          "fa": "شمارش تولید"
+          "fa": "سفارش‌های باز",
+          "en": "Open orders"
         },
         "description": {
-          "en": "Production counts",
-          "fa": "شمارش تولید"
+          "fa": "سفارش‌های باز",
+          "en": "Open orders"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
+          "permission": "Production.View",
           "parameters": {
-            "model": "Production",
-            "action": "Summary"
+            "recordType": "production.order",
+            "where": {
+              "is-active": true,
+              "status": {
+                "in": [
+                  "planned",
+                  "released",
+                  "in-progress",
+                  "on-hold"
+                ]
+              }
+            },
+            "measures": [
+              {
+                "name": "activeOrderCount",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "production-released-order-count": {
+        "version": 1,
+        "title": {
+          "fa": "سفارش‌های Release‌شده",
+          "en": "Released orders"
+        },
+        "description": {
+          "fa": "سفارش‌های Release‌شده",
+          "en": "Released orders"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Production.View",
+          "parameters": {
+            "recordType": "production.order",
+            "where": {
+              "is-active": true,
+              "status": "released"
+            },
+            "measures": [
+              {
+                "name": "releasedOrderCount",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "production-active-run-count": {
+        "version": 1,
+        "title": {
+          "fa": "اجراهای فعال",
+          "en": "Active runs"
+        },
+        "description": {
+          "fa": "اجراهای فعال",
+          "en": "Active runs"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Production.View",
+          "parameters": {
+            "recordType": "production.run",
+            "where": {
+              "status": {
+                "in": [
+                  "in-progress",
+                  "paused"
+                ]
+              }
+            },
+            "measures": [
+              {
+                "name": "activeRunCount",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "production-held-run-count": {
+        "version": 1,
+        "title": {
+          "fa": "اجراهای معلق",
+          "en": "Held runs"
+        },
+        "description": {
+          "fa": "اجراهای معلق",
+          "en": "Held runs"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Production.View",
+          "parameters": {
+            "recordType": "production.run",
+            "where": {
+              "status": "on-hold"
+            },
+            "measures": [
+              {
+                "name": "heldRunCount",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "production-output-today": {
+        "version": 1,
+        "title": {
+          "fa": "خروجی امروز",
+          "en": "Today's output"
+        },
+        "description": {
+          "fa": "خروجی امروز",
+          "en": "Today's output"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Production.View",
+          "parameters": {
+            "recordType": "production.output",
+            "where": {
+              "transaction-date": {
+                "gte": "$today"
+              }
+            },
+            "measures": [
+              {
+                "name": "todaysOutputQuantity",
+                "fn": "sum",
+                "field": "quantity"
+              }
+            ]
+          }
+        }
+      },
+      "production-loss-today": {
+        "version": 1,
+        "title": {
+          "fa": "افت امروز",
+          "en": "Today's loss"
+        },
+        "description": {
+          "fa": "افت امروز",
+          "en": "Today's loss"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Production.View",
+          "parameters": {
+            "recordType": "production.loss",
+            "where": {
+              "transaction-date": {
+                "gte": "$today"
+              }
+            },
+            "measures": [
+              {
+                "name": "todaysLossQuantity",
+                "fn": "sum",
+                "field": "quantity"
+              }
+            ]
           }
         }
       }
