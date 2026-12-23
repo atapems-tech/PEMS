@@ -64,7 +64,7 @@ internal static class EntityCatalogDefaults
             // SCRUM-1129 (B7; B5 agrees): the discipline choices of the work order forms (WorkOrderDetail.DisciplineOptions checked WorkOrder.View)
             .ReadFields("WorkOrder.View", "Name", "IsActive")
             .ReadFields("Team.View", "Name").ReadFieldsForRoles(OrganizationRoles, "Name", "IsActive")   // B5 (SCRUM-1093): activate / deactivate through entity.toggle and the creation date of entity.create; SCRUM-1171: the discipline choices and labels of pre-procurement and the procurement packages (B10)
-            .ReadFields("Reliability.View", "Name"))
+            .ReadFields("Relationship.View", "Name").ReadFields("Reliability.View", "Name"))
         // B5 PPL (SCRUM-1105): the tasks, activities and deliverables of a discipline, read with the view right and written with the create / edit rights,
         // the rights the task list, add-task and set-status operations checked
         .Add<DisciplineTask>("DisciplineTaskId", e => e.Read("DisciplineWorkspace.View").Create("DisciplineWorkspace.Create").Edit("DisciplineWorkspace.Edit")
@@ -86,7 +86,8 @@ internal static class EntityCatalogDefaults
             .Readable("TagNumber", "Name", "IsActive", "Status",
                 // SCRUM-1095 (Robust DEC B6): every scalar column, so the equipment, maintenance and reliability definitions read the register through the generic providers
                 "EquipmentType", "EquipmentClassId", "ClassificationConfidence", "ClassificationSource", "ProjectId", "DisciplineId", "Manufacturer", "Model", "SerialNumber", "Description",
-                "Area", "PIDNumber", "FunctionalLocationId", "ParentEquipmentId", "InstallationDate", "RelatedMRId", "MRNumberRaw", "PONumberRaw", "CreatedDate").Writable("TagNumber", "Name", "EquipmentType", "ProjectId", "DisciplineId", "Manufacturer", "Model", "SerialNumber", "Description", "Status", "IsActive", "CreatedDate")
+                "Area", "PIDNumber", "FunctionalLocationId", "ParentEquipmentId", "InstallationDate", "RelatedMRId", "MRNumberRaw", "PONumberRaw", "CreatedDate").Writable("RelatedMRId", "TagNumber", "Name", "EquipmentType", "ProjectId", "DisciplineId", "Manufacturer", "Model", "SerialNumber", "Description", "Status", "IsActive", "CreatedDate")
+            .ReadFields("Relationship.View", "TagNumber", "Name", "Area", "IsActive", "ProjectId", "DisciplineId", "RelatedMRId", "MRNumberRaw", "PONumberRaw")   // SCRUM-1349: the link suggestions and the gap report
             .ReadFields("WorkOrder.View", "TagNumber", "Description")   // SCRUM-667: the choices of the AI tag approval form; SCRUM-1171: the equipment tag and description a work order shows (B3)
             .ReadFields("Production.View", "TagNumber", "Name", "IsActive")   // SCRUM-1071 (Robust DEC B2): the equipment choices and the work-center list of production, read with Production.View as the Production operations did
             // B5 PPL (SCRUM-1105, coordinator OK for B6): the equipment list of a discipline (read with the discipline view right)
@@ -103,7 +104,8 @@ internal static class EntityCatalogDefaults
             .ReadFields("Reliability.View", "TagNumber", "Name", "IsActive", "EquipmentType", "EquipmentClassId", "ParentEquipmentId", "DisciplineId", "ClassificationConfidence", "ClassificationSource")
             .ReadFields("MaintenanceMasterData.View", "EquipmentClassId", "IsActive"))
         .Add<EngineeringDocument>("DocumentId", e => e.Read("EngineeringDocuments.View").Readable("ProjectId", "DisciplineId", "DocumentNo", "Title", "Status", "CommentStatus", "IsActive", "CreatedDate",
-            "ModifiedDate", "ApprovedDate", "PlannedDate", "ActualDate")   // R6 (D-944-07): the Documents count of a project, read as the engineering documents list; B11 (SCRUM-1135): the fields the reports, executive and home figures of B3 read, with the Status/CommentStatus of the PendingApproval, Rejected and ReturnedWithComments rules
+            "ModifiedDate", "ApprovedDate", "PlannedDate", "ActualDate", "EquipmentId")   // R6 (D-944-07): the Documents count of a project, read as the engineering documents list; B11 (SCRUM-1135): the fields the reports, executive and home figures of B3 read, with the Status/CommentStatus of the PendingApproval, Rejected and ReturnedWithComments rules
+            .ReadFields("Relationship.View", "EquipmentId", "IsActive")   // SCRUM-1349: the link suggestions and the gap report
             // B5 PPL (SCRUM-1093, B11 OK): the Documents count of the disciplines grid, every document with a discipline as DisciplineMaster.List counted them for DisciplineMaster.View
             .ReadFields("DisciplineMaster.View", "DisciplineId")
             // B5 PPL (SCRUM-1105, B11 OK): the documents list of a discipline (read with the discipline view right)
@@ -409,6 +411,7 @@ internal static class EntityCatalogDefaults
                 "ResponsibleOrganization", "ResponsibleDisciplineId")
             // SCRUM-1107: the open work order choices of the crew form (number, newest first) under Crew.View, the permission CrewAdmin.WorkOrderChoices checked
             .ReadFields("Crew.View", "WorkOrderNumber", "Status", "IsActive", "CreatedDate")
+            .ReadFields("Relationship.View", "EquipmentId")
             .ReadFields("Reliability.View", "EquipmentId", "MaintenancePlanId", "WorkOrderNumber", "WorkOrderType", "Status", "IsActive", "CreatedDate", "DueDate", "StartDate", "CompletionDate", "DowntimeHours"))
         .Add<MaintenanceSpareUsage>("MaintenanceSpareUsageId", e => e.Read("WorkOrder.View")
             .Readable("WorkOrderId", "MaterialItemId", "Quantity", "UnitCost", "TotalCost", "ReturnedQuantity", "UsageDate", "Description", "CreatedDate", "IsActive"))
@@ -465,6 +468,7 @@ internal static class EntityCatalogDefaults
         .Add<MaterialRequisition>("MRId", e => e.Read("MaterialRequisition.View")
             .Readable("MRNumber", "ProjectId", "ProcurementPackageId", "DisciplineId", "EquipmentTagNumber", "Description", "RequiredDate", "ResponsibleEngineerId", "Status",
                 "RelatedDocumentId", "IsActive", "CreatedDate")
+            .ReadFields("Relationship.View", "MRNumber", "EquipmentTagNumber")   // SCRUM-1349: the link suggestions and the gap report
             // SCRUM-1250 (wave 2, E1-b): a staged import creates the requisition a document refers to when it does not exist
             .Writable("MRNumber", "ProjectId", "DisciplineId", "Description", "Status", "IsActive", "CreatedDate")
             // SCRUM-1171: the requisition choices of pre-procurement and the procurement package edit form (B10, agreed by B9)
@@ -509,6 +513,7 @@ internal static class EntityCatalogDefaults
         // and detail show and the procurement reports read (B3). Create, approval, issue and lines stay on the PurchaseOrder operations (lifecycle, recipe step 6)
         .Add<PurchaseOrder>("PoId", e => e.Read("PurchaseOrder.View")
             .Readable("PoNumber", "ProjectId", "VendorId", "ContractId", "Description", "Value", "Currency", "Status", "IsActive", "CreatedDate")
+            .ReadFields("Relationship.View", "PoNumber")   // SCRUM-1349: the link suggestions and the gap report
             // SCRUM-1250 (wave 2, E1-b): a staged import creates the purchase order a document refers to when it does not exist
             .Writable("PoNumber", "ProjectId", "VendorId", "Status", "IsActive", "CreatedDate")
             .ReadFields("IRN.Create", "PoNumber", "VendorId", "Status", "IsActive"))   // SCRUM-1250 (ERP round 1): the issued orders a new IRN chooses from (source irn-purchase-orders; the operation Irn.PurchaseOrders read them with IRN.Create)

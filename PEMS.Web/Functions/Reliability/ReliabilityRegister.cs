@@ -7,9 +7,9 @@ namespace PEMS.Web.Functions.Reliability;
 /// <summary>
 /// SCRUM-1323 (W2-M): in the named-function home of the module reliability: the operations of the area ReliabilityRegister, moved without change (same model, action, permission, parameters and texts).
 /// Was: SCRUM-692, 693, 745: see <see cref="IReliabilityRegisterOperations"/>; the logic is the one of the controllers, moved without change.
-/// Contract: Write commands of the equipment criticality, equipment and relationship controllers as operations (SCRUM-692, 693, 745): the criticality assessment (one active analysis per equipment, the previous one is replaced), the placement of an equipment (functional location, parent, installation date) and the confirmation of a suggested equipment link. The permissions are the ones the controllers checked.
+/// Contract: Write commands of the equipment controller as operations (SCRUM-692): the placement of an equipment (functional location, parent, installation date) and its details. The permissions are the ones the controllers checked.
 /// </summary>
-public sealed class ReliabilityRegisterFunctions(IEquipmentService equipment, IRelationshipService relationships, ICurrentUserService currentUser)
+public sealed class ReliabilityRegisterFunctions(IEquipmentService equipment, ICurrentUserService currentUser)
 {
     [PEMS.Application.Common.PemsOperation("Equipment", "AssignFoundation", "Equipment.Edit")]
     public Task<(bool Success, string? Error)> AssignFoundationAsync(int equipmentId, int? functionalLocationId = null, int? parentEquipmentId = null, DateTime? installationDate = null)
@@ -24,19 +24,4 @@ public sealed class ReliabilityRegisterFunctions(IEquipmentService equipment, IR
             equipmentId, tagNumber, name, equipmentType, projectId, disciplineId,
             manufacturer, model, status, area, pidNumber,
             functionalLocationId, parentEquipmentId, installationDate, description, currentUser.UserName);
-
-    [PEMS.Application.Common.PemsOperation("Relationship", "ConfirmSuggestedLink", "Relationship.Approve")]
-    public async Task<(bool Success, string? Error)> ConfirmSuggestedLinkAsync(int equipmentId, string targetType, int targetId, bool force = false)
-    {
-        try
-        {
-            await relationships.ConfirmSuggestedLinkAsync(equipmentId, targetType, targetId, force);
-            return (true, null);
-        }
-        catch (Exception ex)
-        {
-            // the message carries the hint to confirm again with force (audit item 1.4)
-            return (false, ex.Message);
-        }
-    }
 }

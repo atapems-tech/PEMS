@@ -1633,6 +1633,13 @@
       "filterable": { "type": "array", "description": { "en": "The names a grid may filter by.", "fa": "نام‌هایی که جدول می‌تواند با آن‌ها پالایش کند." } },
       "filterRows": { "type": "boolean", "description": { "en": "The grid filters the computed rows.", "fa": "جدول ردیف‌های محاسبه‌شده را پالایش می‌کند." } }
     } },
+    "source:rows-options": { "type": "object", "description": {"en": "The parameters of the data provider rows-options.", "fa": "پارامترهای فراهم‌کننده داده rows-options."}, "properties": {
+      "source": { "type": "string", "description": {"en": "The key of the grid data source whose rows are the choices.", "fa": "کلید منبع داده‌ی جدولی که ردیف‌هایش گزینه‌ها هستند."} },
+      "args": { "type": "object", "description": {"en": "A filter of the source to param:value of the request, param:value? or literal:text.", "fa": "فیلتر منبع به param:value درخواست، param:value? یا literal:text."} },
+      "value": { "type": "string", "description": {"en": "The column that is posted; id when left out.", "fa": "ستونی که ارسال می‌شود؛ اگر نیاید id."} },
+      "label": { "type": "string", "description": {"en": "The text of a choice, with {column} places.", "fa": "متن یک گزینه، با جاهای {column}."} },
+      "maxRows": { "type": "integer", "description": {"en": "The most rows read.", "fa": "بیشترین ردیفی که خوانده می‌شود."} }
+    } },
     "source:computed-options": { "type": "object", "description": { "en": "The parameters of the data provider computed-options.", "fa": "پارامترهای فراهم‌کننده داده computed-options." }, "properties": {
       "query": { "type": "string", "description": { "en": "The name of a registered named query (module.query).", "fa": "نام یک پرس‌وجوی نام‌دار ثبت‌شده (module.query)." } },
       "value": { "type": "string", "description": { "en": "The value: a literal, a text or an expression.", "fa": "مقدار: یک مقدار ثابت، متن یا عبارت." } },

@@ -40,10 +40,6 @@ public class AssetsReliabilityHomeTests
         { "EquipmentFunctionalLocationAssignment", "Commit", "EquipmentFunctionalLocationAssignment.Approve", null },
         { "EquipmentFunctionalLocationAssignment", "Discard", "EquipmentFunctionalLocationAssignment.Delete", null },
         { "RelationshipPage", "Explore", "Relationship.View", null },
-        { "RelationshipPage", "GapReport", "Relationship.View", null },
-        { "RelationshipPage", "Suggested", "Relationship.View", null },
-        { "RelationshipPage", "SuggestionChoices", "Relationship.View", null },
-        { "RelationshipPage", "BulkConfirm", "Relationship.Approve", null },
         { "CmmsReadiness", "Totals", "MaintenanceMasterData.View", null },
         { "CmmsReadiness", "ClassBacklog", "MaintenanceMasterData.View", null },
         { "CmmsReadiness", "Equipment", "MaintenanceMasterData.View", null },
@@ -100,4 +96,8 @@ public class AssetsReliabilityHomeTests
             Assert.Equal(typeof(IInspectionService), catalog.Get(attr.Model, attr.Action)!.ServiceType);
         }
     }
+
+    [Fact]
+    public async Task The_explorer_without_a_start_point_returns_nothing()
+        => Assert.Null(await new PEMS.Web.Functions.Reliability.RelationshipPagesFunctions(null!).ExploreAsync("search", null, " "));
 }

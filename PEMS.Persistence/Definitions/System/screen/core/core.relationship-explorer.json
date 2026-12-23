@@ -2338,45 +2338,89 @@
       "relationship-suggested": {
         "version": 1,
         "title": {
-          "en": "relationship suggested",
-          "fa": "relationship suggested"
+          "en": "Suggested links of the explored equipment",
+          "fa": "اتصال‌های پیشنهادی تجهیز کاوش‌شده"
         },
         "description": {
-          "en": "relationship suggested",
-          "fa": "relationship suggested"
+          "en": "Suggested links of the explored equipment",
+          "fa": "اتصال‌های پیشنهادی تجهیز کاوش‌شده"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Suggested",
-            "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
-            }
+            "source": "relationship-suggestions",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "if((param.kind in ['equipment', 'document', 'vendor', 'package', 'contract'] and not isEmpty(param.id)), param.kind == 'equipment' and text(row.equipmentId) == param.id, not isEmpty(param.q) and contains(upper(text(param.q)), upper(row.equipmentTag)))"
+              },
+              {
+                "compute": {
+                  "link": "row.id",
+                  "tagLength": "len(row.equipmentTag)"
+                }
+              },
+              {
+                "window": {
+                  "order": [
+                    "-tagLength",
+                    "equipmentId"
+                  ],
+                  "columns": {
+                    "place": {
+                      "fn": "rank"
+                    }
+                  }
+                }
+              },
+              {
+                "window": {
+                  "by": [
+                    "equipmentId"
+                  ],
+                  "columns": {
+                    "first": {
+                      "fn": "min",
+                      "of": "place"
+                    }
+                  }
+                }
+              },
+              {
+                "where": "row.first == 1"
+              },
+              {
+                "sort": [
+                  "id"
+                ]
+              }
+            ]
           }
         }
       },
       "relationship-suggestion-choices": {
         "version": 1,
         "title": {
-          "en": "Suggested links",
-          "fa": "پیوندهای پیشنهادی"
+          "en": "Suggested links as choices",
+          "fa": "اتصال‌های پیشنهادی به شکل گزینه"
         },
         "description": {
-          "en": "Suggested links",
-          "fa": "پیوندهای پیشنهادی"
+          "en": "Suggested links as choices",
+          "fa": "اتصال‌های پیشنهادی به شکل گزینه"
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "rows-options",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "SuggestionChoices",
-            "value": "value",
-            "label": "label"
+            "source": "relationship-suggestions",
+            "args": {
+              "projectId": "param:projectId?"
+            },
+            "value": "id",
+            "label": "{equipmentTag} → {nodeType}: {label} ({rawValue})",
+            "maxRows": 5000
           }
         }
       },
@@ -2504,6 +2548,394 @@
             "path": "WorkOrders"
           }
         }
+      },
+      "relationship-equipment-rows": {
+        "version": 1,
+        "title": {
+          "en": "Equipment with what the import wrote about its requisition and order",
+          "fa": "تجهیزها با آنچه ورود اطلاعات درباره‌ی درخواست و سفارششان نوشته"
+        },
+        "description": {
+          "en": "Equipment with what the import wrote about its requisition and order",
+          "fa": "تجهیزها با آنچه ورود اطلاعات درباره‌ی درخواست و سفارششان نوشته"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "Equipment",
+            "fields": [
+              "TagNumber",
+              "Name",
+              "Area",
+              "RelatedMRId",
+              "MRNumberRaw",
+              "PONumberRaw"
+            ],
+            "lookups": [
+              {
+                "name": "disciplineName",
+                "entity": "Discipline",
+                "foreignKey": "DisciplineId",
+                "label": "Name"
+              }
+            ],
+            "where": {
+              "IsActive": true,
+              "ProjectId": "param:projectId?"
+            },
+            "sort": [
+              "EquipmentId"
+            ]
+          }
+        }
+      },
+      "relationship-requisition-rows": {
+        "version": 1,
+        "title": {
+          "en": "Numbers of the requisitions",
+          "fa": "شماره‌ی درخواست‌های خرید"
+        },
+        "description": {
+          "en": "Numbers of the requisitions",
+          "fa": "شماره‌ی درخواست‌های خرید"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "MaterialRequisition",
+            "fields": [
+              "MRNumber"
+            ],
+            "sort": [
+              "MRId"
+            ]
+          }
+        }
+      },
+      "relationship-order-rows": {
+        "version": 1,
+        "title": {
+          "en": "Numbers of the purchase orders",
+          "fa": "شماره‌ی سفارش‌های خرید"
+        },
+        "description": {
+          "en": "Numbers of the purchase orders",
+          "fa": "شماره‌ی سفارش‌های خرید"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "PurchaseOrder",
+            "fields": [
+              "PoNumber"
+            ],
+            "sort": [
+              "PoId"
+            ]
+          }
+        }
+      },
+      "relationship-free-document-rows": {
+        "version": 1,
+        "title": {
+          "en": "Vendor documents of an order without an equipment",
+          "fa": "مدارک فروشنده‌ی یک سفارش که به تجهیزی وصل نیستند"
+        },
+        "description": {
+          "en": "Vendor documents of an order without an equipment",
+          "fa": "مدارک فروشنده‌ی یک سفارش که به تجهیزی وصل نیستند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "vdr.item",
+            "fields": [
+              {
+                "name": "document-number",
+                "hidden": true
+              },
+              {
+                "name": "po",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "equipment": {
+                "null": true
+              },
+              "po": {
+                "null": false
+              }
+            },
+            "sort": [
+              "id"
+            ],
+            "as": {
+              "documentNumber": "document-number",
+              "orderId": "po"
+            }
+          }
+        }
+      },
+      "relationship-requisition-keys": {
+        "version": 1,
+        "title": {
+          "en": "Requisitions by number",
+          "fa": "درخواست‌های خرید به تفکیک شماره"
+        },
+        "description": {
+          "en": "Requisitions by number",
+          "fa": "درخواست‌های خرید به تفکیک شماره"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "relationship-requisition-rows",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "numberKey": "lower(trim(row.mRNumber))"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "relationship-free-document-keys": {
+        "version": 1,
+        "title": {
+          "en": "Free vendor documents by order number",
+          "fa": "مدارک آزاد فروشنده به تفکیک شماره‌ی سفارش"
+        },
+        "description": {
+          "en": "Free vendor documents by order number",
+          "fa": "مدارک آزاد فروشنده به تفکیک شماره‌ی سفارش"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "relationship-free-document-rows",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "relationship-order-rows",
+                  "on": {
+                    "orderId": "id"
+                  },
+                  "columns": {
+                    "orderNumber": "poNumber"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.orderNumber)"
+              },
+              {
+                "compute": {
+                  "numberKey": "lower(trim(row.orderNumber))"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "relationship-suggested-requisitions": {
+        "version": 1,
+        "title": {
+          "en": "Requisitions suggested for an equipment",
+          "fa": "درخواست‌های خرید پیشنهادی برای تجهیز"
+        },
+        "description": {
+          "en": "Requisitions suggested for an equipment",
+          "fa": "درخواست‌های خرید پیشنهادی برای تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "relationship-equipment-rows",
+            "args": {
+              "projectId": "param:projectId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "not isEmpty(row.mRNumberRaw) and isEmpty(row.relatedMRId)"
+              },
+              {
+                "compute": {
+                  "numberKey": "lower(trim(row.mRNumberRaw))"
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-requisition-keys",
+                  "on": {
+                    "numberKey": "numberKey"
+                  },
+                  "columns": {
+                    "targetId": "id",
+                    "label": "mRNumber"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.targetId)"
+              },
+              {
+                "compute": {
+                  "equipmentId": "row.id",
+                  "equipmentTag": "row.tagNumber",
+                  "nodeType": "'MR'",
+                  "rawValue": "row.mRNumberRaw",
+                  "subLabel": "'طبق شماره‌ی خام «' + text(row.mRNumberRaw) + '» - نیاز به تایید'",
+                  "id": "row.equipmentId * 2"
+                }
+              },
+              {
+                "select": {
+                  "id": "id",
+                  "equipmentId": "equipmentId",
+                  "equipmentTag": "equipmentTag",
+                  "nodeType": "nodeType",
+                  "targetId": "targetId",
+                  "label": "label",
+                  "rawValue": "rawValue",
+                  "subLabel": "subLabel"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "relationship-suggested-documents": {
+        "version": 1,
+        "title": {
+          "en": "Vendor documents suggested for an equipment",
+          "fa": "مدارک فروشنده‌ی پیشنهادی برای تجهیز"
+        },
+        "description": {
+          "en": "Vendor documents suggested for an equipment",
+          "fa": "مدارک فروشنده‌ی پیشنهادی برای تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "relationship-equipment-rows",
+            "args": {
+              "projectId": "param:projectId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "not isEmpty(row.pONumberRaw)"
+              },
+              {
+                "compute": {
+                  "numberKey": "lower(trim(row.pONumberRaw))"
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-free-document-keys",
+                  "on": {
+                    "numberKey": "numberKey"
+                  },
+                  "columns": {
+                    "targetId": "id",
+                    "label": "documentNumber"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.targetId)"
+              },
+              {
+                "compute": {
+                  "equipmentId": "row.id",
+                  "equipmentTag": "row.tagNumber",
+                  "nodeType": "'VDR'",
+                  "rawValue": "row.pONumberRaw",
+                  "subLabel": "'طبق شماره‌ی PO خام «' + text(row.pONumberRaw) + '» - نیاز به تایید'",
+                  "id": "row.equipmentId * 2 + 1"
+                }
+              },
+              {
+                "select": {
+                  "id": "id",
+                  "equipmentId": "equipmentId",
+                  "equipmentTag": "equipmentTag",
+                  "nodeType": "nodeType",
+                  "targetId": "targetId",
+                  "label": "label",
+                  "rawValue": "rawValue",
+                  "subLabel": "subLabel"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "relationship-suggestions": {
+        "version": 1,
+        "title": {
+          "en": "Suggested links that wait for a confirmation",
+          "fa": "اتصال‌های پیشنهادی در انتظار تأیید"
+        },
+        "description": {
+          "en": "Suggested links that wait for a confirmation",
+          "fa": "اتصال‌های پیشنهادی در انتظار تأیید"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
+          "parameters": {
+            "source": "relationship-suggested-requisitions",
+            "args": {
+              "projectId": "param:projectId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-suggested-documents",
+                  "columns": {
+                    "id": "id",
+                    "equipmentId": "equipmentId",
+                    "equipmentTag": "equipmentTag",
+                    "nodeType": "nodeType",
+                    "targetId": "targetId",
+                    "label": "label",
+                    "rawValue": "rawValue",
+                    "subLabel": "subLabel"
+                  },
+                  "args": {
+                    "projectId": "param:projectId?"
+                  }
+                }
+              },
+              {
+                "where": "isEmpty(param.id) or text(row.id) == param.id"
+              },
+              {
+                "sort": [
+                  "equipmentTag",
+                  "id"
+                ]
+              }
+            ]
+          }
+        }
       }
     },
     "actions": {
@@ -2519,19 +2951,32 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "Relationship.Approve",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "BulkConfirm",
-            "args": {
-              "selectedItems": "field:selectedItems"
-            }
+            "steps": [
+              {
+                "handler": "record.bulk",
+                "parameters": {
+                  "ids": "ids",
+                  "max": 500,
+                  "choose": "choice",
+                  "actions": {
+                    "confirm": "relationship-confirm-suggestion"
+                  },
+                  "result": {
+                    "en": "{done} suggestions were confirmed and linked, {failed} failed.",
+                    "fa": "{done} پیشنهاد تأیید و وصل شد، {failed} ناموفق بود."
+                  }
+                },
+                "values": {
+                  "ids": "field:selectedItems",
+                  "choice": "literal:confirm"
+                }
+              }
+            ]
           },
-          "redirect": "/f/relationship-bulk-confirm",
-          "success": {
-            "en": "The selected suggestions were confirmed.",
-            "fa": "پیشنهادهای انتخاب‌شده تأیید شدند."
-          }
+          "redirect": "/f/relationship-bulk-confirm"
         }
       },
       "relationship-confirm-suggestion": {
@@ -2546,13 +2991,76 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "Relationship.Approve",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "BulkConfirm",
-            "args": {
-              "selectedItems": "field:id"
-            }
+            "steps": [
+              {
+                "as": "found",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "relationship-suggestions",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "first": {
+                    "kind": "nodeType",
+                    "target": "targetId",
+                    "equipment": "equipmentId"
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.found == '0' or isEmpty(values.found)",
+                      "message": {
+                        "en": "This link is no longer suggested: it was confirmed already, or the equipment or the document has another link.",
+                        "fa": "این اتصال دیگر پیشنهاد نمی‌شود: پیش‌تر تأیید شده یا تجهیز یا مدرک به مورد دیگری وصل است."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "found": "step:found.count"
+                }
+              },
+              {
+                "handler": "entity.update",
+                "when": "steps.found.kind == 'MR'",
+                "parameters": {
+                  "entity": "Equipment",
+                  "permission": "Relationship.Approve",
+                  "map": {
+                    "requisition": "RelatedMRId"
+                  }
+                },
+                "values": {
+                  "id": "step:found.equipment",
+                  "requisition": "step:found.target"
+                }
+              },
+              {
+                "handler": "record.update",
+                "when": "steps.found.kind == 'VDR'",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "gate": "link",
+                  "map": {
+                    "equipment": "equipment"
+                  }
+                },
+                "values": {
+                  "id": "step:found.target",
+                  "equipment": "step:found.equipment"
+                }
+              }
+            ]
           },
           "redirectBack": true
         }

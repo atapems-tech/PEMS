@@ -114,30 +114,6 @@
         }
       }
     },
-    "sources": {
-      "relationship-gap-report": {
-        "version": 1,
-        "title": {
-          "en": "relationship gap report",
-          "fa": "گزارش شکاف روابط"
-        },
-        "description": {
-          "en": "relationship gap report",
-          "fa": "گزارش شکاف روابط"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "RelationshipPage",
-            "action": "GapReport",
-            "args": {
-              "projectId": "param:projectId"
-            }
-          }
-        }
-      }
-    },
     "actions": {
       "finding-create-from-inspection": {
         "version": 1,

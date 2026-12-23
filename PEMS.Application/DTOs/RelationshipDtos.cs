@@ -75,49 +75,7 @@ public class RelationshipExplorationDto
     // ==============================================================================
     // پیشنهادهای بازبینی‌نشده (IsAIProposed=true) - از روی MRNumberRaw/PONumberRaw تجهیز با
     // MR/VDRItem های موجود (نه ساخته‌شده) منطبق شده‌اند. تا کاربر تایید نکند
-    // (ConfirmSuggestedLinkAsync)، FK واقعی برقرار نمی‌شود.
+    // (کنش relationship-confirm-suggestion)، FK واقعی برقرار نمی‌شود.
     // ==============================================================================
     public List<RelationshipNodeDto> SuggestedLinks { get; set; } = new();
-}
-
-/// <summary>
-/// طبق ممیزی بند ۲.۱: دید «تحلیل شکاف» برای برنامه‌ریزی - کدام تجهیزات هنوز به هیچ مدرک/VDR/MR
-/// وصل نیستند. Explorer اصلی فقط «کاوش از یک نقطه‌ی مشخص» است؛ این گزارش برعکسش را می‌دهد.
-/// </summary>
-public class RelationshipGapItemDto
-{
-    public int EquipmentId { get; set; }
-    public string TagNumber { get; set; } = "";
-    public string Name { get; set; } = "";
-    public string? Area { get; set; }
-    public string DisciplineName { get; set; } = "";
-    public bool HasDocuments { get; set; }
-    public bool HasVdrItems { get; set; }
-    public bool HasMR { get; set; }
-    public bool HasWorkOrders { get; set; }
-}
-
-public class RelationshipGapReportDto
-{
-    public int TotalEquipmentCount { get; set; }
-    public int FullyLinkedCount { get; set; }
-    public int PartiallyLinkedCount { get; set; }
-    public int UnlinkedCount { get; set; }
-    public List<RelationshipGapItemDto> Items { get; set; } = new();
-}
-
-/// <summary>
-/// طبق درخواست: تایید دسته‌جمعی پیشنهادهای اتصال در کل سیستم (نه یکی‌یکی) - چون تعداد
-/// تجهیزات زیاد است. فقط شامل تطبیق‌های کامل (Exact Match روی شماره‌ی خام) است - همون سطح
-/// اطمینانی که برای P&ID هم استفاده شد؛ تفاوت اینجاست که این‌جا نتیجه واقعاً یک FK دائمی
-/// می‌سازد، پس هنوز نیاز به یک تایید صریح (هرچند دسته‌جمعی) دارد - نه خودکار بی‌صدا.
-/// </summary>
-public class BulkSuggestedLinkItemDto
-{
-    public int EquipmentId { get; set; }
-    public string EquipmentTagNumber { get; set; } = "";
-    public string TargetType { get; set; } = ""; // MR یا VDR
-    public int TargetId { get; set; }
-    public string TargetLabel { get; set; } = "";
-    public string MatchedOnRawValue { get; set; } = "";
 }

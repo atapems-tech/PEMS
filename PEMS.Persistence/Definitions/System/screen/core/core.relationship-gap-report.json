@@ -131,23 +131,295 @@
       "relationship-gap-items": {
         "version": 1,
         "title": {
-          "en": "relationship gap items",
-          "fa": "ردیف‌های شکاف روابط"
+          "en": "Equipment that is not fully linked",
+          "fa": "تجهیزهایی که کامل وصل نیستند"
         },
         "description": {
-          "en": "relationship gap items",
-          "fa": "ردیف‌های شکاف روابط"
+          "en": "Equipment that is not fully linked",
+          "fa": "تجهیزهایی که کامل وصل نیستند"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "GapReport",
+            "source": "relationship-gap-rows",
             "args": {
-              "projectId": "param:projectId"
+              "projectId": "param:projectId?"
             },
-            "path": "Items"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "row.linked < 4"
+              },
+              {
+                "sort": [
+                  "area",
+                  "tagNumber"
+                ]
+              },
+              {
+                "select": {
+                  "equipmentId": "equipmentId",
+                  "tagNumber": "tagNumber",
+                  "name": "name",
+                  "area": "area",
+                  "disciplineName": "disciplineName",
+                  "hasDocuments": "hasDocuments",
+                  "hasVdrItems": "hasVdrItems",
+                  "hasMR": "hasMR",
+                  "hasWorkOrders": "hasWorkOrders"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "relationship-document-counts": {
+        "version": 1,
+        "title": {
+          "en": "Engineering documents per equipment",
+          "fa": "مدارک مهندسی هر تجهیز"
+        },
+        "description": {
+          "en": "Engineering documents per equipment",
+          "fa": "مدارک مهندسی هر تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "EngineeringDocument",
+            "where": {
+              "IsActive": true,
+              "EquipmentId": {
+                "null": false
+              }
+            },
+            "groupBy": "EquipmentId",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "relationship-vendor-document-counts": {
+        "version": 1,
+        "title": {
+          "en": "Vendor documents per equipment",
+          "fa": "مدارک فروشنده‌ی هر تجهیز"
+        },
+        "description": {
+          "en": "Vendor documents per equipment",
+          "fa": "مدارک فروشنده‌ی هر تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "vdr.item",
+            "where": {
+              "is-active": true,
+              "equipment": {
+                "null": false
+              }
+            },
+            "groupBy": [
+              "equipment"
+            ],
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "relationship-requisition-counts": {
+        "version": 1,
+        "title": {
+          "en": "Requisitions per equipment tag",
+          "fa": "درخواست‌های خرید هر تگ"
+        },
+        "description": {
+          "en": "Requisitions per equipment tag",
+          "fa": "درخواست‌های خرید هر تگ"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "MaterialRequisition",
+            "where": {
+              "EquipmentTagNumber": {
+                "null": false
+              }
+            },
+            "groupBy": "EquipmentTagNumber",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "relationship-work-order-counts": {
+        "version": 1,
+        "title": {
+          "en": "Work orders per equipment",
+          "fa": "دستورکارهای هر تجهیز"
+        },
+        "description": {
+          "en": "Work orders per equipment",
+          "fa": "دستورکارهای هر تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "WorkOrder",
+            "groupBy": "EquipmentId",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "relationship-gap-rows": {
+        "version": 1,
+        "title": {
+          "en": "What each equipment is linked to",
+          "fa": "هر تجهیز به چه چیزهایی وصل است"
+        },
+        "description": {
+          "en": "What each equipment is linked to",
+          "fa": "هر تجهیز به چه چیزهایی وصل است"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "relationship-equipment-rows",
+            "args": {
+              "projectId": "param:projectId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "relationship-document-counts",
+                  "on": {
+                    "id": "equipmentId"
+                  },
+                  "columns": {
+                    "documents": "count"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-vendor-document-counts",
+                  "on": {
+                    "id": "equipment"
+                  },
+                  "columns": {
+                    "vendorDocuments": "count"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-requisition-counts",
+                  "on": {
+                    "tagNumber": "equipmentTagNumber"
+                  },
+                  "columns": {
+                    "requisitions": "count"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-work-order-counts",
+                  "on": {
+                    "id": "equipmentId"
+                  },
+                  "columns": {
+                    "workOrders": "count"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "compute": {
+                  "equipmentId": "row.id",
+                  "hasDocuments": "row.documents > 0",
+                  "hasVdrItems": "row.vendorDocuments > 0",
+                  "hasMR": "not isEmpty(row.relatedMRId) or row.requisitions > 0",
+                  "hasWorkOrders": "row.workOrders > 0",
+                  "linked": "if(row.hasDocuments, 1, 0) + if(row.hasVdrItems, 1, 0) + if(row.hasMR, 1, 0) + if(row.hasWorkOrders, 1, 0)"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "relationship-gap-report": {
+        "version": 1,
+        "title": {
+          "en": "Totals of the relationship gap report",
+          "fa": "جمع‌های گزارش شکاف روابط"
+        },
+        "description": {
+          "en": "Totals of the relationship gap report",
+          "fa": "جمع‌های گزارش شکاف روابط"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
+          "parameters": {
+            "source": "relationship-gap-rows",
+            "args": {
+              "projectId": "param:projectId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "totalEquipmentCount": {
+                      "fn": "count"
+                    },
+                    "fullyLinkedCount": {
+                      "fn": "count",
+                      "when": "row.linked == 4"
+                    },
+                    "partiallyLinkedCount": {
+                      "fn": "count",
+                      "when": "row.linked > 0 and row.linked < 4"
+                    },
+                    "unlinkedCount": {
+                      "fn": "count",
+                      "when": "row.linked == 0"
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       }

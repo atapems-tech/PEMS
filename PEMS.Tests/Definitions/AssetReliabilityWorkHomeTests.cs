@@ -45,7 +45,6 @@ public class AssetReliabilityWorkHomeTests
         { "Instrument", "GenerateCalibrationWorkOrder", null },
         { "Equipment", "AssignFoundation", "Equipment.Edit" },
         { "Equipment", "UpdateDetails", "Equipment.Edit" },
-        { "Relationship", "ConfirmSuggestedLink", "Relationship.Approve" },
         { "EquipmentClassification", "Summary", "MaintenanceMasterData.View" },
         { "EquipmentClassification", "Breakdown", "MaintenanceMasterData.View" },
         { "EquipmentClassification", "ReviewQueue", "MaintenanceMasterData.View" },

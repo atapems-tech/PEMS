@@ -76,14 +76,18 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
         catch (GridQueryException ex) { return ([], ActionOutcome.Refused(TranslatableText.Of(("en", ex.Message), ("fa", "ردیف‌های لازم برای این کنش خوانده نشدند: " + ex.Message)))); }
     }
 
+    internal static string? Show(object? value) => value is null ? null : EntityJson.Show(RecordValues.Shown(value));
+
+    /// <summary>A text with its {column} places filled from a row.</summary>
+    internal static string Fill(string text, Dictionary<string, object?> row) => Slot.Replace(text, m => Show(row.GetValueOrDefault(m.Groups[1].Value)) ?? "");
+
     /// <summary>What the step returns for the rows: their number, the named columns of the first one and the composed texts. Pure.</summary>
     public static Dictionary<string, string?> Returned(JsonObject parameters, IReadOnlyList<Dictionary<string, object?>> rows)
     {
-        static string? Show(object? value) => value is null ? null : EntityJson.Show(RecordValues.Shown(value));
         var returned = new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = rows.Count.ToString(CultureInfo.InvariantCulture) };
         foreach (var (name, column) in parameters["first"] as JsonObject ?? []) returned[name] = rows.Count == 0 ? null : Show(rows[0].GetValueOrDefault(EntityJson.Str(column) ?? ""));
         foreach (var (name, text) in parameters["texts"] as JsonObject ?? [])
-            returned[name] = string.Join(EntityJson.Str(text?["separator"]) ?? "; ", rows.Select(row => Slot.Replace(EntityJson.Str(text?["row"]) ?? "", m => Show(row.GetValueOrDefault(m.Groups[1].Value)) ?? "")));
+            returned[name] = string.Join(EntityJson.Str(text?["separator"]) ?? "; ", rows.Select(row => Fill(EntityJson.Str(text?["row"]) ?? "", row)));
         return returned;
     }
 
