@@ -1230,3 +1230,4 @@ A page of one module may need a few values of a model its user may not open. The
 - **`actAs` of `workflow.execute`**: `"actAs": "Discipline:{discipline}"` is a participant name that stands for the {discipline} or {employee} of the signed-in user, never for a posted value. `objectTypes` also finds a
   running instance kept under an older name; `Comment` may be given wherever `Approve` is offered.
 - **My Work asks the gate**: a step with a named `gate` makes a row only for a user who holds the permission of the gate.
+- **`{name}` in `missing` of `record.read`** (with a match) shows a value of the step, as in `agree`: `"missing": { "en": "No stock of \"{description}\"." }`.
