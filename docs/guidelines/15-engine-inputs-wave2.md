@@ -855,6 +855,28 @@ This replaces the "Not done here" line of the section "Definition editor: one ca
 - **`user-options` `firstWithPermission`** (`RecordEntityLookups.cs`) - `"firstWithPermission": "Correspondence.Approve"`: the users whose role holds that right come first; with `withEmployee` they are offered even without an active employee. Used by the choice of another approver.
 - **A child list of a record needs no code**: a model over the child table with row access `"from": "<parent lookup>"`, and a `record` source with `"where": { "<parent>": "param:id" }`. "The first open step" is a count `"measure": "min", "parent": "letter", "on": "letter"` over the same model.
 
+## Correspondence: the letter page, writing a letter, the incoming register (SCRUM-1080, SCRUM-1082, SCRUM-1130, batch B4, hamid; spec tests `PEMS.Tests/Definitions/LetterReadPartsTests.cs`, `LetterReadsShippedTests.cs`, `CorrespondenceEnginePartsTests.cs`, `CorrespondenceActionsShippedTests.cs`; not checked in a running main)
+
+*Reading*
+- **`source.opened`** - `"opened": "<action>"`: that action runs after a page has read ONE row of the source and gets its `id` (seen marks, a view in the audit, the notifications read). Use it only on the source of the page, not on a toolbar that reads the same row.
+- **Count `thread`** - `{ "thread": { "parent": "parent-letter" } }`: the rows of the conversation of a row that the reader may see. **Count `holder`** - `{ "holder": { "user": "approver", "permission": "X.Approve" } }`: 1 when the user in the field holds the right. **Counts with `measure` min or max and `of`** give a value instead of a number.
+- **`exists`** - `where` takes the operators of a where (`eq ne gt gte lt lte in notIn null`); `department` names the member field with the reader's department; `onBehalf` `{ model, giver, taker, expr }` also counts rows of somebody who handed over their work; `under` finds a row of a tree or one below it. **`$range`** is the period of a report: first day, and the day after the last.
+- **`derived: false`** on a field: the derived pages, forms and exports leave it out.
+
+*Writing*
+- **`action.run`** - `{ "action": "<other action>" }` as a step: a shared part of several actions; its answers are read as `step:as.inner.key` (in `when`: `steps.as['inner.key']`).
+- **`values.ids`** - the chosen ids of posted lists, checked to be active rows of a table: `from`, `typed` (names in a file), `except` (ids left out), `notIn` + `repeated` (refused when also in another list), `max`; gives `ids count first names`.
+- **`record.attach`** - `role`, `official`, `hash` (SHA-256), `maxFiles`, `multiple`, `optional`.
+- **`storage.adopt` link lists** - `where`: fixed values of the join rows of this list, when several lists share one join table.
+- **`storage.follows`** - `{ "entity": "Vendor", "field": "vendor", "values": { "name": "{Name}" } }`: at the start of the application every active row of that platform table without a row of the model gets one, through the model's own create. It only adds.
+- **`numberingWhen`** on a numbered field - `[ { "when": { "letter-type": "Incoming", "receipt-channel": "*" }, "numbering": "..." } ]`: the first case that holds gives the pattern (`*`: any value); else `numbering`.
+- **Number tokens** - `{jyyyy:received-date}` (a date part of a date field), `{field:project.ProjectCode:code:GEN}` (any path as a code), `{user:department.Code@sender-department:GEN}` (the department of a field, else of the user).
+- **Expressions** - `replace(text, old, new)`, `fillTokensHtml`. `diffDays(a, b)` is a MINUS b: "a is after b" is `diffDays(a, b) >= 1`.
+
+*Time*
+- **Reminder** - `daily`: false (only by `reminders.run`) or the name of an app setting that turns its daily run on; `where` with exists; `to` fields. **`reminders.run`** `{ "recordTypes": [ ... ] }` sends them by hand and gives `sent`.
+- **Flow timer by age** - `{ "where": { "letter-date": { "lt": "param:cutoff" } }, "age": { "setting": "X:Years", "unit": "years" }, "transition": "archive" }`: `param:cutoff` is now minus the age in the app setting; without the setting the timer is off.
+
 ## ERP round 1, item master (SCRUM-1250, e05, hamid; spec tests `PEMS.Tests/Definitions/PartCatalogueLookupsShippedTests.cs`, `RecordTextMatchTests.cs`, `PartCatalogueDuplicatesShippedTests.cs`)
 
 - **Provider `record-text-match`** (`RecordTextMatch.cs`, new) - the rows of a coded list a typed free text names: `{ "kind": "grid", "provider": "record-text-match", "parameters": { "recordType", "where", "code", "name", "text" (the request parameter, default `text`), "codePattern" (a regular expression of a code read anywhere in the text; without it only a code in brackets is read), "label" (template over `{code}` and `{name}`), "max" (1 to 50, default 10) } }`. Rules in order: a code (pattern, or any code of the list in brackets), the longest name at the start of the text (comma and space alike, word boundary), every word of a name present (candidates only). Rows: `id, code, name, label, status` (`resolved` for the one row, else `candidate`), `reason`. At most 20000 rows of the where are read; under the model's read right and row access. Used by: source `pc-class-suggestions` (the `suggest` of the free format text of the part catalogue request form).
