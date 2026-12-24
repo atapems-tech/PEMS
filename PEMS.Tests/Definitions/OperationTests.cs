@@ -82,8 +82,8 @@ public sealed class OperationTests
     public void Every_operation_of_the_product_is_found_by_its_attribute_and_a_key_cannot_be_declared_twice()
     {
         var product = OperationCatalog.Scan(typeof(PemsOperationAttribute).Assembly);
-        Assert.Contains("WorkRequest", product.Models);
-        Assert.Equal(["Submit", "WorkflowAction"], product.Actions("WorkRequest"));
+        Assert.Contains("Migrator", product.Models);
+        Assert.Equal(["Inspect", "Run"], product.Actions("Migrator"));
         Assert.Equal(["FileTest", "FormLoadTest", "IdListTest", "ReadContextTest", "RolesTest", "Test"], Catalog.Models);   // ReadContextTest: OperationReadContextTests; IdListTest: OperationIdListTests (SCRUM-818); FileTest: the upload tests (SCRUM-635, 685); FormLoadTest: the form load tests (SCRUM-818); RolesTest: the operations of OperationRolesAndValidationTests (SCRUM-773, 774)
         Assert.Equal(["Bag", "Boom", "Flag", "Run", "Trace", "Void"], Catalog.Actions("Test"));
         Assert.Equal("Test.Run", Catalog.Get("Test", "Run")!.Permission);

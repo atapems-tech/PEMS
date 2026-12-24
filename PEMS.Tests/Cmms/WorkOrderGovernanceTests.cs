@@ -162,7 +162,7 @@ public class WorkOrderCreationAndLifecycleTests : WorkOrderGovernanceTestBase
 
         await Ctx.WorkflowBindings.Where(b => b.EntityType == WorkOrderWorkflow.LifecycleEntityType).ExecuteUpdateAsyncCompat(Ctx);
         var (ok, err, _) = await TryCreateAsync(Creator);
-        Assert.False(ok); Assert.Matches("یافت نشد|No active workflow", err);                                     // the steps run in one transaction: the refusal undoes the new row (StepsAction's own tests)
+        Assert.False(ok); Assert.Matches("no active binding", err);                                     // the steps run in one transaction: the refusal undoes the new row (StepsAction's own tests)
     }
 
     [Fact]

@@ -14,7 +14,18 @@
   "payload": {
     "flow": {
       "slug": "work-request",
-      "model": "work-request"
+      "model": "work-request",
+      "origin": {
+        "kind": "workflow",
+        "key": "work.work-request",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions",
+          "legacy"
+        ]
+      }
     },
     "statuses": [
       {

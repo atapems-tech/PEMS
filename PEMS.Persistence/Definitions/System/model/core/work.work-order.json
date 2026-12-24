@@ -221,9 +221,7 @@
           "fa": "درخواست کار مبدأ",
           "en": "Source work request"
         },
-        "target": "work.work-request",
-        "targetLabel": "request-number",
-        "labelWith": "model"
+        "target": "work.work-request"
       },
       {
         "slug": "is-hse-related",

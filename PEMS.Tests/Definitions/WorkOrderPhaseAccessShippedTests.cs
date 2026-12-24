@@ -413,7 +413,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         await _guard.AuthorizeAsync(Model, created, "Labor", "Add", Caller(DisciplineHead), null);       // بخش در دسترس نیست (غیر پایانی)
         await _guard.AuthorizeAsync(Model, created, "Crew", "Add", Caller(Creator), null);               // مجوز ندارد
 
-        var logs = await Ctx.WorkOrderChangeLogs.AsNoTracking().OrderBy(l => l.WorkOrderChangeLogId).ToListAsync();
+        var logs = await Ctx.WorkOrderChangeLogs.AsNoTracking().Where(l => l.Outcome != "Allowed").OrderBy(l => l.WorkOrderChangeLogId).ToListAsync();   // the planning steps that built the phases log their own changes
         Assert.Equal(3, logs.Count);
         Assert.All(logs, l => { Assert.Equal("Denied", l.Outcome); Assert.NotNull(l.ChangedByEmployeeId); Assert.Equal("10.0.0.9", l.IpAddress); });
 
@@ -713,6 +713,8 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
 
     private async Task<int> UserForAsync(WorkOrderActor actor)
     {
+        // a planning step of the arrangement may have made the user of this employee already; the steps run as that one
+        if (await Ctx.Users.FirstOrDefaultAsync(x => x.EmployeeId == actor.EmployeeId) is { } known) return known.Id;
         var u = new ApplicationUser { UserName = "u" + actor.EmployeeId, NormalizedUserName = "U" + actor.EmployeeId, EmployeeId = actor.EmployeeId, Email = "u" + actor.EmployeeId + "@t.local" };
         Ctx.Users.Add(u);
         await Ctx.SaveChangesAsync();
@@ -736,7 +738,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         Assert.Equal(100, labor.Rate); Assert.Equal(150, labor.OvertimeRate); Assert.Equal(4 * 100 + 1 * 150, labor.LaborCost);   // Snapshot نرخ
         Assert.Single(Ctx.MaintenanceSpareUsages.Where(s => s.WorkOrderId == id));
 
-        var logs = await Ctx.WorkOrderChangeLogs.AsNoTracking().Where(l => l.WorkOrderId == id && l.Outcome == "Allowed").ToListAsync();
+        var logs = await Ctx.WorkOrderChangeLogs.AsNoTracking().Where(l => l.WorkOrderId == id && l.Outcome == "Allowed" && l.Section != "ResponsibleDiscipline" && l.Section != "ExecutorAssignment").ToListAsync();   // without the planning of the arrangement
         Assert.Equal(2, logs.Count);
         var l1 = logs.Single(l => l.Section == "Labor");
         Assert.Equal("Add", l1.Action); Assert.Equal(userId, l1.ChangedByUserId); Assert.Equal(Executor.EmployeeId, l1.ChangedByEmployeeId);
@@ -984,7 +986,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         await _guard.AuthorizeAsync(Model, cancelled, "Schedule", "Edit", caller);
         var denial = (await Ctx.AuthorizationAuditLogs.AsNoTracking().ToListAsync()).Single(a => a.ActionName.StartsWith("ChildMutation"));
         Assert.Equal(("WorkOrder", "ChildMutation:Schedule.Edit", cancelled.ToString()), (denial.ResourceName, denial.ActionName, denial.ResourceId));
-        Assert.True((await Ctx.WorkOrderChangeLogs.AsNoTracking().SingleAsync(l => l.WorkOrderId == cancelled)).IsSecurityEvent);
+        Assert.True((await Ctx.WorkOrderChangeLogs.AsNoTracking().SingleAsync(l => l.WorkOrderId == cancelled && l.Outcome == "Denied")).IsSecurityEvent);
     }
 
     [Fact]
@@ -992,7 +994,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
     {
         var id = await CreateAsync(); await RunToInProgressAsync(id);
         await _guard.RecordChangeAsync(Model, id, "Labor", "Remove", Caller(Executor), "77", new string('x', 501), "Hours=4", "Hours=0");
-        var row = await Ctx.WorkOrderChangeLogs.AsNoTracking().SingleAsync();
+        var row = await Ctx.WorkOrderChangeLogs.AsNoTracking().SingleAsync(l => l.Section == "Labor");
         Assert.Equal((id, "Labor", "Remove", "77", "Allowed", "Allowed"), (row.WorkOrderId, row.Section, row.Action, row.RecordRef, row.Outcome, row.Code));
         Assert.Equal(("InProgress", "In Execution", Executor.EmployeeId, "tester", "10.0.0.9"), (row.WorkOrderStatus, row.WorkflowStage, row.ChangedByEmployeeId, row.ChangedByUserName, row.IpAddress));
         Assert.Null(row.ChangedByUserId);

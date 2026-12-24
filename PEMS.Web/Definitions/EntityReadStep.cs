@@ -20,7 +20,7 @@ namespace PEMS.Web.Definitions;
 //     "values": { "id": "field:exampleId" } }
 // Without match the posted id names the row; with it the first row (by key) whose properties hold the named step values and the fixed where. The row is read inside the entity's row scope,
 // "filter" adds the conditions equality cannot say, in the grammar of a grid's fixed where ({ "Status": { "notIn": [..] }, "Parent.IsActive": true }). The row is read
-// under the entity's read right, or under the named permission when the step belongs to another module's action (as entity.update takes one). No row refuses ("missing", else "The record no
+// under the entity's read right, or under the named permission when the step belongs to another module's action (as entity.update takes one). No row refuses ("missing", with or without a match, else "The record no
 // longer exists."); with "optional" the step goes on and returns only "defaults". "deny" refuses on the row read (roots row, values, user). Returned for step:{as}.{name}: every readable
 // property, "id" (the key) and each composed text of "texts" ({Prop}, or {Prop:format} for a date or a number).
 
@@ -178,7 +178,7 @@ public sealed class EntityReadAction(IServiceScopeFactory scopes, EntityCatalog 
         if (invocation.Parameters is not { } p || catalog.Get(EntityJson.Str(p["entity"])) is not { } entity) return notSetUp;
         if (!await MayReadAsync(services, entity, p, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
         var db = services.GetRequiredService<PEMSDbContext>();
-        var notFound = ActionOutcome.Refused(p["match"] is not null && p["missing"]?.Deserialize<TranslatableText>(PemsJson.Options) is { } missing ? missing : Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
+        var notFound = ActionOutcome.Refused(p["missing"]?.Deserialize<TranslatableText>(PemsJson.Options) is { } missing ? missing : Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
         object? row = null;
         if (Conditions(entity, p, invocation.Values) is { } conditions)
         {

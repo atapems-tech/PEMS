@@ -79,6 +79,12 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHa
     /// <summary>SCRUM-1350: the parameters <c>module</c> and <c>context</c>, in place of <c>workflow</c>: the names the runtime keeps a workflow under that no definition ships (its tables hold it).</summary>
     public const string Module = "module", Context = "context";
 
+    /// <summary>A workflow named by <see cref="Module"/> and <see cref="Context"/> starts on its explicit active binding only: the refusal without one, else null. (The runtime alone would fall back to
+    /// a definition of the same module and category, so a binding an administrator switched off would still start.)</summary>
+    public static async Task<ActionOutcome?> UnboundAsync(IWorkflowBindingService bindings, JsonObject? parameters, string objectType, CancellationToken ct)
+        => EntityJson.Str(parameters?["workflow"]) is null && await bindings.ResolveAsync(EntityJson.Str(parameters?[Module]) ?? "", objectType, EntityJson.Str(parameters?[Context]) ?? "", null, ct) is null
+            ? ActionOutcome.Refused(Msg("The workflow is not configured (no active binding).", "گردش‌کار پیکربندی نشده است (Binding فعال یافت نشد).")) : null;
+
     /// <summary>The module and context the started workflow is found by: those of the definition <c>workflow</c> names, else the parameters themselves; nulls when neither gives both.</summary>
     private static async Task<(string? Module, string? Context)> NamedAsync(IServiceProvider services, JsonObject? parameters, CancellationToken ct)
     {
@@ -160,6 +166,7 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHa
         var employeeId = invocation.UserName is null ? null : await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
         try
         {
+            if (await UnboundAsync(scope.ServiceProvider.GetRequiredService<IWorkflowBindingService>(), invocation.Parameters, objectType, ct) is { } unbound) return unbound;
             var instanceId = await runtime.StartInstanceAsync(module, objectType, recordId, context, projectId, employeeId, ParticipantsOf(invocation.Values.GetValueOrDefault(Participants)));
             return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["instanceId"] = instanceId.ToString(CultureInfo.InvariantCulture) });
         }

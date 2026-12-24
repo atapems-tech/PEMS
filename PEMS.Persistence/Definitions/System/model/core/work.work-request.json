@@ -437,9 +437,7 @@
           "fa": "دستور کار",
           "en": "Work order"
         },
-        "target": "work.work-order",
-        "targetLabel": "work-order-number",
-        "labelWith": "model"
+        "target": "work.work-order"
       }
     ],
     "rules": {

@@ -61,6 +61,8 @@
           "fa": "قلم کالا"
         },
         "target": "entity:MaterialItem",
+        "targetLabel": "MaterialCode",
+        "labelWith": "model",
         "required": true
       },
       {

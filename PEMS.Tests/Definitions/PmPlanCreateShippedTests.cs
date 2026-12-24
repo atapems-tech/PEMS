@@ -322,7 +322,7 @@ public sealed class PmPlanCreateShippedTests
         Assert.Equal("/d/maintenance-plan-assignments", (string?)page["url"]);
         Assert.Equal("maintenanceStrategyAssignmentId", (string?)page["idField"]);
         foreach (var column in page["columns"]!.AsArray().OfType<JsonObject>().Select(c => (string)c["key"]!).Where(k => !k.StartsWith('_')))
-            Assert.Contains(column, lookups.Keys.Concat(computed.OfType<JsonObject>().Select(c => (string)c["name"]!)));
+            Assert.Contains(column, lookups.Keys.Concat(lookups.Values.SelectMany(l => (l["columns"] as JsonObject ?? []).Select(c => c.Key))).Concat(computed.OfType<JsonObject>().Select(c => (string)c["name"]!)));
     }
 
     /// <summary>The owner's rule: a table a model uses is named by <c>storage.adopt.table</c> of a model, never by a row of the entity catalog. The rights are those the two rows had.</summary>

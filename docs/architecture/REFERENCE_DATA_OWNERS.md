@@ -67,7 +67,7 @@ Owners:
 | `WorkOrderLifecycleWorkflowV2Seeder` | Work order lifecycle version 2 and permission grants | platform | Shipped workflow document (SCRUM-517) | slice: second version of a bound workflow plus grants; the upgrade path must be designed with the binding | confirmed 2026-11-25 |
 | `WorkOrderReopenPermissionSeeder` | Work order reopen permission grants | application | Additive grants; a manual deactivation stays | not moved | confirmed 2026-11-25 |
 | `WorkOrderReviewWorkflowSeeder` | Work order review workflow, 1 stage | platform | Shipped workflow document (SCRUM-517) | moved: flow/core/work.work-order-review.json (SCRUM-1250 U2; an installed copy is left as it is) | confirmed 2026-11-25 |
-| `WorkRequestWorkflowSeeder` | Work request workflow, definition and binding | platform | Shipped workflow document (SCRUM-517) | slice: also writes permissions and a binding, not part of the shipped document yet | confirmed 2026-11-25 |
+| `WorkRequestWorkflowSeeder` | Work request workflow, definition and binding | platform | Shipped workflow document (SCRUM-517) | moved: flow/core/work.work-request.json, a flow over the model work.work-request (SCRUM-1350; an installed copy is left as it is) | confirmed 2026-11-25 |
 | `WorkflowBindingBackfillSeeder` | Explicit binding of every module workflow (not a list) | platform | Shipped workflow document (SCRUM-517) | stays code: a backfill over the bindings, not workflow content | confirmed 2026-11-25 |
 | `WorkflowManagementSeeder` | Workflow Management role grants | application | Additive grants | moved: permission-set/core/workflow-management-access.json (1110) | confirmed 2026-11-25 |
 

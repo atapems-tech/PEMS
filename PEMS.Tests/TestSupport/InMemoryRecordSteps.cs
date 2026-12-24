@@ -144,6 +144,7 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         var employee = await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync();
         try
         {
+            if (await WorkflowStartAction.UnboundAsync(new PEMS.WorkflowPlatform.Services.WorkflowBindingService(db), p, WorkflowStartAction.ObjectTypeOf(p, (string)p["recordType"]!), CancellationToken.None) is { } unbound) return unbound;
             var id = await new PEMS.WorkflowPlatform.Services.WorkflowRuntimeService(db).StartInstanceAsync((string)p["module"]!, WorkflowStartAction.ObjectTypeOf(p, (string)p["recordType"]!),
                 int.Parse(invocation.Values["recordId"]!, CultureInfo.InvariantCulture), (string)p["context"]!, null, employee);
             return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["instanceId"] = id.ToString(CultureInfo.InvariantCulture) });
