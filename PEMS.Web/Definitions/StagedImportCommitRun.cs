@@ -30,7 +30,6 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
     private readonly StagedImportEntities _entities = new(services.GetRequiredService<PEMSDbContext>(), services.GetRequiredService<EntityCatalog>());
     private readonly StagedImportCommit.Unit _total = new(null);
     private readonly Dictionary<string, int> _usedIds = new(StringComparer.Ordinal);   // the record of each key, the ones this commit makes too
-    private readonly List<(int Id, string Field, string Text)> _lines = [];   // SCRUM-1111: the fields that name another line of the file, set when every line is written
 
     private Dictionary<int, Row> _rows = [];
     private HashSet<string> _keys = [];   // the identity keys the target holds now
@@ -192,7 +191,7 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
     /// <summary>SCRUM-1111: the fields that name another line of the file, now that every line is written.</summary>
     private async Task<TranslatableText?> LinesAsync()
     {
-        foreach (var (id, field, text) in _lines)
+        foreach (var (id, field, text) in _total.Lines)
         {
             if (await StagedImportRelations.LineIdAsync(_db, target, _lookups, field, text, ct) is not { } named)
                 return Msg($"{field}: '{text}' was not written, so nothing was committed.", $"{field}: «{text}» ثبت نشد؛ پس چیزی ثبت نهایی نشد.");
@@ -322,7 +321,7 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
 
     private void Written(Row row, int id, IReadOnlyDictionary<string, object?> values, IReadOnlyDictionary<string, string> lines)
     {
-        _lines.AddRange(lines.Select(l => (id, l.Key, l.Value)));
+        _unit.Lines.AddRange(lines.Select(l => (id, l.Key, l.Value)));
         _unit.Ids[row.Id] = id;
         _unit.Committed.Add(new ImportStepRow(row.Id, null, row.Line, values, id));
     }

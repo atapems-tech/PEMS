@@ -240,6 +240,8 @@ public static class StagedImportCommit
         public List<IReadOnlyDictionary<string, object?>> Written { get; } = [];
         public List<ImportStepRow> Committed { get; } = [];
         public List<string> Keys { get; } = [];
+        /// <summary>SCRUM-1111: the written records with a field that names another line of the file, set when every line is written.</summary>
+        public List<(int Id, string Field, string Text)> Lines { get; } = [];
         /// <summary>SCRUM-1350: the rows of a group that are posted together to the action of the profile when the group ends.</summary>
         public List<StagedImportRuns.Waiting> Waiting { get; } = [];
         /// <summary>The staged rows that are written, each with the id of the record it wrote or was committed against.</summary>
@@ -263,6 +265,7 @@ public static class StagedImportCommit
             Reasons.AddRange(group.Reasons);
             Written.AddRange(group.Written);
             Committed.AddRange(group.Committed);
+            Lines.AddRange(group.Lines);
             foreach (var (staged, target) in group.Ids) Ids[staged] = target;
         }
     }
