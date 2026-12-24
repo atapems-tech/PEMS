@@ -365,7 +365,8 @@ public static partial class ExpressionCompiler
             ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["collapse"] = (1, 1),
             ["before"] = (2, 2), ["after"] = (2, 2), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1),
             ["addHours"] = (2, 2),   // SCRUM-1250 (wave 3): a date-time plus hours
-            ["replace"] = (3, 3)   // SCRUM-1350: every occurrence of a text in a text
+            ["replace"] = (3, 3),   // SCRUM-1350: every occurrence of a text in a text
+            ["firstMatch"] = (2, 2)   // SCRUM-1349: the first part of a text that fits a pattern
         };
     }
 
@@ -624,6 +625,15 @@ public static partial class ExpressionCompiler
                     try { return System.Text.RegularExpressions.Regex.IsMatch(Str(args[0], "matches"), "^(?:" + pattern + ")$", System.Text.RegularExpressions.RegexOptions.ECMAScript, TimeSpan.FromMilliseconds(100)); }
                     catch (System.Text.RegularExpressions.RegexMatchTimeoutException) { throw new ExpressionException("limit-steps", "The pattern of matches took too long."); }
                     catch (ArgumentException) { throw new ExpressionException("type", "The pattern of matches is not a valid pattern."); }
+                }
+                case "firstMatch":   // SCRUM-1349: the first part of the text that fits the pattern (the pattern language of matches, not anchored); none gives nothing
+                {
+                    var part = Str(args[1], "firstMatch");
+                    if (part.Length is 0 or > 200) throw new ExpressionException("type", "firstMatch takes a pattern of 1 to 200 characters.");
+                    if (args[0] is null) return null;
+                    try { return System.Text.RegularExpressions.Regex.Match(Str(args[0], "firstMatch"), part, System.Text.RegularExpressions.RegexOptions.ECMAScript, TimeSpan.FromMilliseconds(100)) is { Success: true, Length: > 0 } hit ? hit.Value : null; }
+                    catch (System.Text.RegularExpressions.RegexMatchTimeoutException) { throw new ExpressionException("limit-steps", "The pattern of firstMatch took too long."); }
+                    catch (ArgumentException) { throw new ExpressionException("type", "The pattern of firstMatch is not a valid pattern."); }
                 }
                 case "isUrl": return args[0] is string url && url.Length > 0 && url == url.Trim() && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" && uri.Host.Length > 0
                     && (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase));

@@ -26,6 +26,7 @@
         "assets.equipment",
         "assets.equipment-class",
         "assets.equipment-criticality",
+        "assets.equipment-tag",
         "assets.functional-location",
         "assets.inspection",
         "assets.instrument",

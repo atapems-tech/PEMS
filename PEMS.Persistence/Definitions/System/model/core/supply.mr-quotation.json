@@ -28,6 +28,7 @@
         "columns": {
           "mrq-number": "MRQNumber",
           "requisition": "MRId",
+          "package": "ProcurementPackageId",
           "vendor-name": "VendorName",
           "inquiry-date": "InquiryDate",
           "quoted-amount": "QuotedAmount",
@@ -67,6 +68,14 @@
         },
         "target": "supply.material-requisition",
         "required": true
+      },
+      {
+        "slug": "package",
+        "type": "number",
+        "title": {
+          "en": "Procurement package",
+          "fa": "بسته‌ی تدارکاتی"
+        }
       },
       {
         "slug": "vendor-name",

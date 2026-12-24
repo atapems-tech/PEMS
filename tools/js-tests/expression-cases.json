@@ -769,6 +769,18 @@
    "expect": null
   },
   {
+   "expr": "firstMatch('status of 80-P-6005, please', '\\\\b[A-Za-z0-9]{1,6}-[A-Za-z0-9]{1,6}(?:-[A-Za-z0-9]{1,6})?\\\\b')",
+   "expect": "80-P-6005"
+  },
+  {
+   "expr": "firstMatch('no number here', '\\\\d+')",
+   "expect": null
+  },
+  {
+   "expr": "firstMatch(null, 'a')",
+   "expect": null
+  },
+  {
    "expr": "isUrl('https://www.iso.org/standard/1.html')",
    "expect": true
   },
@@ -842,6 +854,10 @@
   },
   {
    "expr": "matches('a', '')",
+   "error": "type"
+  },
+  {
+   "expr": "firstMatch('a', '(')",
    "error": "type"
   },
   {

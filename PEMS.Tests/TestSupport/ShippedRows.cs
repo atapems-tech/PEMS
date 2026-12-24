@@ -15,6 +15,9 @@ public sealed class ShippedRows(DateTime now, Dictionary<string, List<Dictionary
             .Select(file => JsonNode.Parse(File.ReadAllText(file))?["payload"]?["sources"] as JsonObject).OfType<JsonObject>().SelectMany(s => s)
             .ToDictionary(s => s.Key, s => (JsonObject)s.Value!["payload"]!, StringComparer.Ordinal));
 
+    /// <summary>The stored sources that answer by the filters they are asked with (a source asked once per row, <c>row:column</c>); the others give the same rows to every question.</summary>
+    public Dictionary<string, Func<IReadOnlyDictionary<string, string?>, IEnumerable<Dictionary<string, object?>>>> Answers { get; init; } = new(StringComparer.Ordinal);
+
     public static Dictionary<string, object?> Row(params (string Name, object? Value)[] columns) => columns.ToDictionary(c => c.Name, c => c.Value, StringComparer.Ordinal);
 
     public static JsonObject Source(string key) => Sources.Value[key];
@@ -24,20 +27,28 @@ public sealed class ShippedRows(DateTime now, Dictionary<string, List<Dictionary
 
     private List<Dictionary<string, object?>> Read(string key, IReadOnlyDictionary<string, string?> given)
     {
-        if (stored.TryGetValue(key, out var rows)) return rows.Select(r => new Dictionary<string, object?>(r, StringComparer.Ordinal)).ToList();
+        if ((Answers.TryGetValue(key, out var answer) ? answer(given) : stored.GetValueOrDefault(key)) is { } rows) return rows.Select(r => new Dictionary<string, object?>(r, StringComparer.Ordinal)).ToList();
         var source = Sources.Value[key];
+        if ((string?)source["provider"] == StepsRowProvider.ProviderKey) return [Computed((JsonObject)source["parameters"]!, given)];
         if ((string?)source["provider"] != RowsPipelineProvider.ProviderKey) throw new InvalidOperationException($"The test gives no rows for the stored source '{key}'.");
         var parameters = (JsonObject)source["parameters"]!;
         var stages = (JsonArray)parameters["stages"]!;
         if (Asked(parameters["args"], given) is not { } asked) return [];
         var from = Read((string)parameters["source"]!, asked);
-        var joined = new Dictionary<int, List<Dictionary<string, object?>>>();
-        for (var i = 0; i < stages.Count; i++)
-            if ((stages[i]!["join"] ?? stages[i]!["union"]) is JsonObject other)
-                joined[i] = Asked(other["args"], given) is { } narrowed ? Read((string)other["source"]!, narrowed) : [];
-        return RowsPipelineStages.Run(stages, from, joined, given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.Ordinal), now);
+        return RowsPipelineEach.RunAsync(stages, from, given, now, RowsPipelineProvider.MaxRows, (other, narrowed) => Task.FromResult(Read(other, Plain(narrowed)))).GetAwaiter().GetResult();
+    }
+
+    /// <summary>The one row of a steps-row source whose only step works out values (no read).</summary>
+    private static Dictionary<string, object?> Computed(JsonObject parameters, IReadOnlyDictionary<string, string?> given)
+    {
+        var step = (JsonObject)parameters["steps"]!.AsArray().Single()!;
+        var posted = ((JsonObject)step["values"]!).ToDictionary(v => v.Key, v => given.GetValueOrDefault(((string)v.Value!)["field:".Length..]), StringComparer.Ordinal);
+        var outcome = new ValuesComputeStep(null).ExecuteAsync(new ActionInvocation(posted, "en", [], "tester", (JsonObject)step["parameters"]!.DeepClone()), default).GetAwaiter().GetResult();
+        return StepsRowProvider.Row((JsonObject)parameters["row"]!, given, outcome.Returned!.ToDictionary(r => $"{(string)step["as"]!}.{r.Key}", r => r.Value, StringComparer.Ordinal));
     }
 
     private static Dictionary<string, string?>? Asked(JsonNode? args, IReadOnlyDictionary<string, string?> given)
-        => RowsPipelineProvider.Filters(args as JsonObject, given)?.ToDictionary(f => f.Key[2..], f => f.Value, StringComparer.OrdinalIgnoreCase);
+        => RowsPipelineProvider.Filters(args as JsonObject, given) is { } filters ? Plain(filters) : null;
+
+    private static Dictionary<string, string?> Plain(IEnumerable<KeyValuePair<string, string?>> filters) => filters.ToDictionary(f => f.Key[2..], f => f.Value, StringComparer.OrdinalIgnoreCase);
 }

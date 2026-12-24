@@ -28,7 +28,8 @@
         addWorkingDays: [2, 3], now: [0, 0], left: [2, 2], right: [2, 2], padLeft: [2, 3], digits: [1, 1], collapse: [1, 1],
         before: [2, 2], after: [2, 2], matches: [2, 2], isUrl: [1, 1], hasRole: [1, 1], hasPermission: [1, 1],
         addHours: [2, 2],   // SCRUM-1250 (wave 3)
-        replace: [3, 3]   // SCRUM-1350
+        replace: [3, 3],   // SCRUM-1350
+        firstMatch: [2, 2]   // SCRUM-1349
     };
     var WEEK = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
@@ -424,6 +425,15 @@
                     var re;
                     try { re = new RegExp('^(?:' + pattern + ')$'); } catch (e) { throw ExprError('type', 'The pattern of matches is not a valid pattern.'); }
                     return re.test(str(a[0], 'matches'));
+                }
+                case 'firstMatch': {   // SCRUM-1349: the first part of the text that fits the pattern; none gives nothing
+                    var part = str(a[1], 'firstMatch');
+                    if (part.length === 0 || part.length > 200) throw ExprError('type', 'firstMatch takes a pattern of 1 to 200 characters.');
+                    if (a[0] === null) return null;
+                    var finder;
+                    try { finder = new RegExp(part); } catch (e) { throw ExprError('type', 'The pattern of firstMatch is not a valid pattern.'); }
+                    var hit = finder.exec(str(a[0], 'firstMatch'));
+                    return hit && hit[0].length > 0 ? hit[0] : null;
                 }
                 case 'isUrl': {
                     if (typeof a[0] !== 'string' || a[0].length === 0 || a[0] !== a[0].trim() || !/^https?:\/\//i.test(a[0])) return false;

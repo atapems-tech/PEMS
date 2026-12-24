@@ -21,7 +21,7 @@ public class IntakeService : IIntakeService
     private readonly IDocumentAIService _documentAIService;
     private readonly IRoutingRuleService _routingRuleService;
     private readonly IKnowledgeBaseService _knowledgeBaseService;
-    private readonly IRelationshipService _relationshipService;
+    private readonly IRecordCreator _creator;
     private readonly IFileStorageService _fileStorage;
     private readonly ILogger<IntakeService> _logger;
     private readonly IRecordRows _rows;
@@ -32,7 +32,7 @@ public class IntakeService : IIntakeService
         IDocumentAIService documentAIService,
         IRoutingRuleService routingRuleService,
         IKnowledgeBaseService knowledgeBaseService,
-        IRelationshipService relationshipService,
+        IRecordCreator creator,
         IFileStorageService fileStorage,
         ILogger<IntakeService> logger,
         IRecordRows rows,
@@ -44,7 +44,7 @@ public class IntakeService : IIntakeService
         _documentAIService = documentAIService;
         _routingRuleService = routingRuleService;
         _knowledgeBaseService = knowledgeBaseService;
-        _relationshipService = relationshipService;
+        _creator = creator;
         _fileStorage = fileStorage;
         _logger = logger;
     }
@@ -443,8 +443,7 @@ public class IntakeService : IIntakeService
             if (!string.IsNullOrWhiteSpace(doc.DocumentNo) &&
                 summaryText.Contains(doc.DocumentNo, StringComparison.OrdinalIgnoreCase))
             {
-                await _relationshipService.AddAIProposedRelationshipAsync(
-                    "Document", documentId, "Document", doc.DocumentId, "References", 0.6);
+                await ProposedLinks.AddAsync(_rows, _creator, documentId, "Document", doc.DocumentId, "References", 0.6);
             }
         }
 
@@ -453,8 +452,7 @@ public class IntakeService : IIntakeService
             if (!string.IsNullOrWhiteSpace(vdr.DocumentNumber) &&
                 summaryText.Contains(vdr.DocumentNumber, StringComparison.OrdinalIgnoreCase))
             {
-                await _relationshipService.AddAIProposedRelationshipAsync(
-                    "Document", documentId, "Document", vdr.DocumentId, "References", 0.6);
+                await ProposedLinks.AddAsync(_rows, _creator, documentId, "Document", vdr.DocumentId, "References", 0.6);
             }
         }
 
@@ -463,8 +461,7 @@ public class IntakeService : IIntakeService
             if (!string.IsNullOrWhiteSpace(eq.TagNumber) &&
                 summaryText.Contains(eq.TagNumber, StringComparison.OrdinalIgnoreCase))
             {
-                await _relationshipService.AddAIProposedRelationshipAsync(
-                    "Document", documentId, "Equipment", eq.EquipmentId, "References", 0.7);
+                await ProposedLinks.AddAsync(_rows, _creator, documentId, "Equipment", eq.EquipmentId, "References", 0.7);
             }
         }
     }

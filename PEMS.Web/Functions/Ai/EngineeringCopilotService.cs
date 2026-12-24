@@ -12,18 +12,18 @@ public class EngineeringCopilotService : IEngineeringCopilotService
     private readonly PEMSDbContext _context;
     private readonly IOllamaService _ollamaService;
     private readonly IKnowledgeBaseService _knowledgeBaseService;
-    private readonly IRelationshipService _relationshipService;
+    private readonly IRecordCreator _creator;
     private readonly IRecordRows _rows;
 
     public EngineeringCopilotService(
         PEMSDbContext context, IOllamaService ollamaService,
-        IKnowledgeBaseService knowledgeBaseService, IRelationshipService relationshipService, IRecordRows rows)
+        IKnowledgeBaseService knowledgeBaseService, IRecordCreator creator, IRecordRows rows)
     {
         _rows = rows;
         _context = context;
         _ollamaService = ollamaService;
         _knowledgeBaseService = knowledgeBaseService;
-        _relationshipService = relationshipService;
+        _creator = creator;
     }
 
 
@@ -205,7 +205,7 @@ public class EngineeringCopilotService : IEngineeringCopilotService
         {
             var semanticResults = await _knowledgeBaseService.SearchAsync(content, topK: 8);
 
-            // طبق محدودیت شناخته‌شده: MergeAIProposedRelationshipsAsync فعلاً فقط
+            // طبق محدودیت شناخته‌شده: کاوشگر روابط (relationship-ai-nodes) فعلاً فقط
             // TargetType == "Document" یا "Equipment" را نمایش می‌دهد - برای جلوگیری از
             // ساخت رابطه‌ای که هیچ‌جا دیده نمی‌شود، فعلاً فقط به مدارک مهندسی محدود می‌کنیم
             foreach (var r in semanticResults.Where(r =>
@@ -213,8 +213,7 @@ public class EngineeringCopilotService : IEngineeringCopilotService
                 r.SimilarityScore >= 0.6 &&
                 r.SourceId != documentId))
             {
-                await _relationshipService.AddAIProposedRelationshipAsync(
-                    "Document", documentId, "Document", r.SourceId, "SemanticallyRelated", r.SimilarityScore);
+                await ProposedLinks.AddAsync(_rows, _creator, documentId, "Document", r.SourceId, "SemanticallyRelated", r.SimilarityScore);
 
                 added++;
             }
