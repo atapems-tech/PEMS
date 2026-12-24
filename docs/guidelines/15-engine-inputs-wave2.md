@@ -1587,3 +1587,7 @@ Used by the assistant, the insights, the semantic search page and the links prop
 - **`text.generate` with `optional: true`**: a missing answer does not refuse; `text` is the text of `noAnswer` or `failure`, and `answered` is `false`.
 - **`rows.read` with `optional: true`**: a source the user may not read, or that cannot be read, gives no rows.
 - **`steps-row` may use `rows.read` and `text.generate`**: a row of figures with a written summary. Read the figures of a page from a pipeline of their own, so only the summary waits for the model.
+
+## Documents: a number with fallbacks (SCRUM-1118, SCRUM-1119, batch B8b, hamid; spec tests `PEMS.Tests/Definitions/RecordNumbersTests.cs`; written, waits for the train)
+- `{field:path:else:GEN}`: the text of the path as it is stored; `GEN` (1 to 10 letters or digits) when it is empty. Also in the scope of a counter: `{counter:Doc:{field:project}:{field:discipline:else:none}:4}`. Unlike `:code:` it drops no character.
+- `{code:document-type:document-type:letters:3:DOC}`: the code of the list that fits; when none fits the first 3 letters of the text, upper-cased, and `DOC` when it has no letter. Without `letters` a text no code fits still refuses the number.

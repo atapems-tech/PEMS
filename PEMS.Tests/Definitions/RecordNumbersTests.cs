@@ -18,6 +18,7 @@ public sealed class RecordNumbersTests
     [InlineData("{code:typology:document-kind}.{id}")]
     [InlineData("{code:discipline:discipline.Code|discipline-code-raw}-{id}")]   // the linked row's code, else the raw text
     [InlineData("INV-{jyyyy}-{seq:4}")]
+    [InlineData("{field:project.ProjectCode:else:PRJ}-{code:document-type:document-type:letters:3:DOC}-{counter:Doc:{field:project}:{field:discipline:else:none}:4}")]
     public void A_pattern_of_the_tokens_is_accepted(string pattern) => Assert.Null(NumberTokens.Check(pattern));
 
     [Theory]
@@ -41,6 +42,11 @@ public sealed class RecordNumbersTests
     [InlineData("{code:discipline:a|b|c|d|e}")]
     [InlineData("{code:discipline:a|}")]
     [InlineData("{nope:x}")]
+    [InlineData("{field:x:else:}")]                              // a fallback is letters and digits
+    [InlineData("{field:x:else:A-B}")]
+    [InlineData("{code:document-type:document-type:letters:0:DOC}")]
+    [InlineData("{code:document-type:document-type:letters:3}")]
+    [InlineData("{code:document-type:document-type:last:3:DOC}")]
     public void A_wrong_pattern_is_refused(string pattern) => Assert.NotNull(NumberTokens.Check(pattern));
 
     [Theory]
@@ -86,6 +92,26 @@ public sealed class RecordNumbersTests
     }
 
     // SCRUM-1250 (wave 2 letters): a number typed above the counter is skipped, not given twice (the rule record.create and record.number share with the letter service)
+    [Theory]
+    [InlineData("P-01", "EL", "1:5:Data sheet", "P-01-EL-DAT-0007")]    // the codes as they are stored: no letter or digit is dropped
+    [InlineData("", "", "1:none:Data sheet", "PRJ-GEN-DAT-0007")]
+    public void SCRUM_1118_a_field_and_a_code_have_a_fallback(string projectCode, string disciplineCode, string scope, string expected)
+    {
+        var parts = NumberTokens.Parse("{field:project.ProjectCode:else:PRJ}-{field:discipline.Code:else:GEN}-{code:document-type:document-type:letters:3:DOC}-{counter:Doc:{field:project}:{field:discipline:else:none}:{field:document-type}:4}", out _)!;
+        var values = new Dictionary<string, string?> { ["project.ProjectCode"] = projectCode, ["discipline.Code"] = disciplineCode, ["document-type"] = "Data sheet", ["project"] = "1", ["discipline"] = disciplineCode.Length == 0 ? "" : "5" };
+        var counter = parts.Single(p => p.Kind == "counter");
+        var code = parts.Single(p => p.Kind == "code");
+        Assert.Equal(scope, NumberTokens.Compose(counter.Scope!, DateTime.Today, null, values.GetValueOrDefault, _ => null));
+        Assert.Equal(expected, NumberTokens.Compose(parts, DateTime.Today, null, values.GetValueOrDefault, p => p == code ? NumberTokens.Letters(values["document-type"], p.Width, p.Else!) : NumberTokens.Counter(p, 7)));
+    }
+
+    [Theory]
+    [InlineData("Data sheet", "DAT")]
+    [InlineData("3-D x", "DX")]
+    [InlineData("12-34", "DOC")]
+    [InlineData(null, "DOC")]
+    public void SCRUM_1118_the_first_letters_of_a_text(string? text, string expected) => Assert.Equal(expected, NumberTokens.Letters(text, 3, "DOC"));
+
     [Fact]
     public void The_counter_is_lifted_to_the_highest_number_the_field_holds()
     {

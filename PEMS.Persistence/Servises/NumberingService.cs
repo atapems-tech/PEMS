@@ -42,10 +42,6 @@ public class NumberingService : INumberingService
         // خودِ رشته‌ی نمایشی نهایی را از روی کدهای پروژه/دیسیپلین/نوع می‌سازد، نه از این Prefix.
         // IncludeScope=false چون Scope واقعی از قبل داخل ScopeKey کدگذاری شده، نه در متن شماره.
         ["EngineeringDocument"] = new("ENG", 4, false, () => ""),
-        // طبق «VENDOR DOCUMENTATION MANAGEMENT PROCEDURE» بخش ۳: فقط بخش سریال (NNNN) از این‌جا
-        // گرفته می‌شود - رشته‌ی نمایشی کامل (TV-X-UU-AAAA-NNNN) را TransmittalNumberingService
-        // می‌سازد، دقیقاً مثل الگوی EngineeringDocument/DocumentNumberingService.
-        ["Transmittal"] = new("TV", 4, false, () => ""),
         // طبق «PEMS Operations & Production Architecture Spec v1» فاز ۱ (بند ۲۶ - Numbering):
         // سه نوع سند جدید، هم‌الگو با WorkOrder (سالانه) برای Order، Scope به‌ازای هر سفارش برای
         // Run (شماره‌ی اجرا زیرمجموعه‌ی همان سفارش معنی دارد)، و سالانه با پدینگ بزرگ‌تر برای

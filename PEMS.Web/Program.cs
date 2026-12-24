@@ -544,7 +544,6 @@ builder.Services.AddScoped<ISavedFilterService, SavedFilterService>();
 
 
 // طبق «VENDOR DOCUMENTATION MANAGEMENT PROCEDURE» بخش ۳: شماره‌گذاری خودکار ترانسمیتال (TV-X-UU-AAAA-NNNN)
-builder.Services.AddScoped<ITransmittalNumberingService, TransmittalNumberingService>();
 
 // طبق بخش ۴.۳.۱ همان سند: شماره‌گذاری رسمی مدرک فروشنده به فرمت CONTRACTOR
 

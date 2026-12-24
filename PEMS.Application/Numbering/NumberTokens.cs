@@ -9,7 +9,8 @@ namespace PEMS.Application.Numbering;
 /// <param name="Width">The digits of a tail, the padding of a counter (0: none) or of the sequence, the characters of a random part.</param>
 /// <param name="Mode">int for a field read as a whole number; digits or upper for a tail; the path a code reads (alternatives joined by |); the fallback text of a user part.</param>
 /// <param name="Scope">The parts of a counter's scope.</param>
-public sealed record NumberPart(string Kind, string Text, int Width = 0, string? Mode = null, IReadOnlyList<NumberPart>? Scope = null);
+/// <param name="Else">What a field part shows when it is empty, or a code part when no code fits and its text has no letter.</param>
+public sealed record NumberPart(string Kind, string Text, int Width = 0, string? Mode = null, IReadOnlyList<NumberPart>? Scope = null, string? Else = null);
 
 /// <summary>
 /// SCRUM-1250 (wave 2, P11): the composed number patterns of the record engine. Fixed text (letters, digits, <c>- / . _ : |</c>) with the date parts <c>{yyyy} {mm} {jyyyy} {jmm}</c> and
@@ -22,7 +23,9 @@ public sealed record NumberPart(string Kind, string Text, int Width = 0, string?
 /// signed-in user's employee: the readable property of the department, made a code of upper-case letters and digits, at most <see cref="UserCodeLength"/> long; none gives the fallback, else
 /// the number is refused; the counter's scope may hold it, with the date parts; SCRUM-1080: <c>{user:department.Code@sender-department:GEN}</c> takes the department the record names in that
 /// field, when it names one). SCRUM-1130: <c>{field:project.ProjectCode:code:GEN}</c> makes any path such a code, and <c>{jyyyy:received-date}</c> (each date part) reads a date field of the
-/// record instead of today. SCRUM-1374: <c>{random:16}</c> is that many characters nobody can guess (4 to 32, of <see cref="RandomAlphabet"/>), for a code that is printed or handed out. Pure: it parses and composes; the engine gives the values.
+/// record instead of today. SCRUM-1374: <c>{random:16}</c> is that many characters nobody can guess (4 to 32, of <see cref="RandomAlphabet"/>), for a code that is printed or handed out.
+/// SCRUM-1118: <c>{field:path:else:GEN}</c> shows the text of the path as it is, and <c>GEN</c> when it is empty (also in a counter's scope); <c>{code:matcher:path:letters:3:DOC}</c> takes the first 3
+/// letters of the text, upper-cased, when no code of the list fits, and <c>DOC</c> when it has no letter. Pure: it parses and composes; the engine gives the values.
 /// </summary>
 public static class NumberTokens
 {
@@ -93,10 +96,14 @@ public static class NumberTokens
                 return new NumberPart("field", args[0], Mode: args.Length == 2 ? "int" : null);
             case "field" when args.Length == 3 && IsPath(args[0]) && args[1] == "code" && IsFallback(args[2]):   // SCRUM-1130
                 return new NumberPart("field", args[0], Mode: "code:" + args[2]);
+            case "field" when args.Length == 3 && IsPath(args[0]) && args[1] == "else" && IsFallback(args[2]):   // SCRUM-1118
+                return new NumberPart("field", args[0], Else: args[2]);
             case "tail" when !inScope && args.Length == 3 && IsPath(args[0]) && args[1] is [>= '1' and <= '9'] && args[2] is "digits" or "upper":
                 return new NumberPart("tail", args[0], args[1][0] - '0', args[2]);
-            case "code" when !inScope && args.Length is 1 or 2 && IsSegment(args[0]) && (args.Length == 1 || args[1].Split('|') is { Length: <= 4 } alternatives && alternatives.All(IsPath)):
+            case "code" when !inScope && args.Length is 1 or 2 && IsSegment(args[0]) && (args.Length == 1 || AreAlternatives(args[1])):
                 return new NumberPart("code", args[0], Mode: args.Length == 2 ? args[1] : args[0]);
+            case "code" when !inScope && args.Length == 5 && IsSegment(args[0]) && AreAlternatives(args[1]) && args[2] == "letters" && args[3] is [>= '1' and <= '9'] && IsFallback(args[4]):   // SCRUM-1118
+                return new NumberPart("code", args[0], args[3][0] - '0', args[1], Else: args[4]);
             case "user" when args.Length is 1 or 2 && IsUserPath(args[0]) && (args.Length == 1 || IsFallback(args[1])):
                 return new NumberPart("user", args[0], Mode: args.Length == 2 ? args[1] : null);
             case "random" when !inScope && int.TryParse(rest, NumberStyles.None, CultureInfo.InvariantCulture, out var length) && length is >= MinRandom and <= MaxRandom:
@@ -122,6 +129,7 @@ public static class NumberTokens
 
     /// <summary>SCRUM-1080: the two sides of a user part's path: the property of the department, and the record's own field that names the department when it holds one (<c>department.Code@sender-department</c>; null for none).</summary>
     public static (string Property, string? Field) UserPath(string path) => path.Split('@') is [var left, .. var rest] ? (left.Split('.')[1], rest.FirstOrDefault()) : (path, null);
+    private static bool AreAlternatives(string paths) => paths.Split('|') is { Length: <= 4 } alternatives && alternatives.All(IsPath);
     private static bool IsFallback(string text) => text.Length is > 0 and <= UserCodeLength && text.All(char.IsAsciiLetterOrDigit);
 
     /// <summary>The code of a user part's raw text: upper-case letters and digits only, at most <see cref="UserCodeLength"/>; the fallback (null when there is none) for an empty result.</summary>
@@ -151,6 +159,10 @@ public static class NumberTokens
         return kept.Length >= width ? kept[^width..] : kept.PadLeft(width, '0');
     }
 
+    /// <summary>SCRUM-1118: the first <paramref name="count"/> letters of a text, upper-cased; <paramref name="fallback"/> when it has no letter.</summary>
+    public static string Letters(string? text, int count, string fallback)
+        => new string((text ?? "").Where(char.IsLetter).Take(count).ToArray()).ToUpperInvariant() is { Length: > 0 } letters ? letters : fallback;
+
     private static readonly PersianCalendar Jalali = new();
 
     /// <summary>The value of a date part on <paramref name="now"/>.</summary>
@@ -176,7 +188,7 @@ public static class NumberTokens
                 "date" => Date(part.Text, part.Mode is { } field && DateTime.TryParse(value(field), CultureInfo.InvariantCulture, DateTimeStyles.None, out var held) ? held : now),
                 "id" => id ?? "",
                 "field" when part.Mode?.StartsWith("code:", StringComparison.Ordinal) == true => UserCode(value(part.Text), part.Mode[5..]) ?? "",
-                "field" => part.Mode == "int" ? Int(value(part.Text)) : (value(part.Text) ?? "").Trim(),
+                "field" => part.Mode == "int" ? Int(value(part.Text)) : (value(part.Text) ?? "").Trim() is { Length: > 0 } shown ? shown : part.Else ?? "",
                 "tail" => Tail(value(part.Text), part.Width, part.Mode!),
                 "counter" or "code" or "user" or "random" => resolved(part) ?? "",
                 _ => "",
