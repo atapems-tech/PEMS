@@ -180,7 +180,7 @@ public sealed class HelpSeedTests
     public void The_layout_and_the_options_name_no_help_address_or_text()
     {
         var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
-        foreach (var file in new[] { "PEMS.Web/Views/Shared/_Layout.cshtml", "PEMS.UI/Components/ContextOptions.cs", "PEMS.Web/Navigation/CommandPaletteActions.cs" })
+        foreach (var file in new[] { "PEMS.Web/Views/Shared/_Layout.cshtml", "PEMS.UI/Components/ContextOptions.cs", "PEMS.Web/Navigation/CommandPaletteService.cs" })
             foreach (var literal in new[] { "/p/help", "/x/help-context", "help-article-view", "Help Center", "مرکز راهنما", "bi-life-preserver", "bi-question-circle" })
                 Assert.DoesNotContain(literal, File.ReadAllText(Path.Combine(root, file)), StringComparison.Ordinal);
     }
