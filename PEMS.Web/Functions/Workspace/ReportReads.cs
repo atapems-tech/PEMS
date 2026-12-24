@@ -2,23 +2,13 @@ using System.Collections;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using Microsoft.Extensions.Localization;
 using PEMS.Application.Interfaces;
-using PEMS.Web.Resources;
 
 namespace PEMS.Web.Functions.Workspace;
 
-/// <summary>
-/// SCRUM-1341 (W5-S): in the named-function home of the module workspace: the operations of the area ReportReads, moved without change (same model, action, permission, parameters and texts).
-/// Was: SCRUM-747: the six report pages as rows. Each report is the same service call as the former controller; the answer is flattened by its shape: a number or text becomes a line of the section Summary, a list of tuples (name, number, ...) becomes the lines of the section named after the list. Nothing is calculated here.
-/// Contract: The six report pages as read operations (SCRUM-747): every report is the same service as before, flattened into sections of name and value; the permission of the procurement report is the one the controller checked.
-/// </summary>
-public sealed class ReportReads(ICorrespondenceReportService correspondence, IStringLocalizer<SharedResource> loc)
+/// <summary>The lines of the indicator figures. No report page reads it any more (SCRUM-1087): it goes with the KPI functions, its only caller.</summary>
+public static class ReportReads
 {
-    [PEMS.Application.Common.PemsOperation("Report", "Correspondence")]
-    public async Task<List<ReportRow>> CorrespondenceAsync(int? projectId = null, int? disciplineId = null, DateTime? fromDate = null, DateTime? toDate = null)
-        => Flatten(await correspondence.GetReportAsync(projectId, disciplineId, fromDate, toDate), Label);
-
     /// <summary>The lines of a report DTO: scalar properties are the section Summary, a list of tuples is a section named after the property (the first element is the name, the others are joined with " / ").</summary>
     public static List<ReportRow> Flatten(object dto, Func<string, string>? label = null)
     {
@@ -48,8 +38,6 @@ public sealed class ReportReads(ICorrespondenceReportService correspondence, ISt
 
     /// <summary>The numeric elements after the name of a tuple, in order (the colour of a tag is skipped).</summary>
     private static IEnumerable<double?> Numbers(ITuple tuple) => Enumerable.Range(1, tuple.Length - 1).Select(i => Num(tuple[i])).Where(n => n is not null);
-
-    private string Label(string name) { var text = loc["Rpt_" + name]; return text.ResourceNotFound ? Words(name) : text.Value; }
 
     private static string Show(object? value) => value switch
     {

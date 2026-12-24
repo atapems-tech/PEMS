@@ -5028,20 +5028,10 @@
   <data name="Rpt_CriticalCount" xml:space="preserve"><value>بحرانی</value></data>
   <data name="Rpt_AvgCompletionDays" xml:space="preserve"><value>میانگین روز تکمیل</value></data>
   <data name="Rpt_TotalSpareCost" xml:space="preserve"><value>هزینه کل قطعات یدکی</value></data>
-  <data name="Rpt_VolumeByMonth" xml:space="preserve"><value>حجم به تفکیک ماه</value></data>
   <data name="Rpt_ByType" xml:space="preserve"><value>به تفکیک نوع</value></data>
   <data name="Rpt_ByPriority" xml:space="preserve"><value>به تفکیک اولویت</value></data>
   <data name="Rpt_TopEquipment" xml:space="preserve"><value>پرکارترین تجهیزات</value></data>
-  <data name="Rpt_TotalLetters" xml:space="preserve"><value>کل نامه‌ها</value></data>
-  <data name="Rpt_TotalIncoming" xml:space="preserve"><value>وارده</value></data>
-  <data name="Rpt_TotalOutgoing" xml:space="preserve"><value>صادره</value></data>
-  <data name="Rpt_TotalInternal" xml:space="preserve"><value>داخلی</value></data>
-  <data name="Rpt_OverdueReferrals" xml:space="preserve"><value>ارجاع‌های معوق</value></data>
-  <data name="Rpt_AvgReferralCompletionDays" xml:space="preserve"><value>میانگین روز تکمیل ارجاع</value></data>
-  <data name="Rpt_ByDiscipline" xml:space="preserve"><value>به تفکیک دیسیپلین</value></data>
   <data name="Rpt_ByStatus" xml:space="preserve"><value>به تفکیک وضعیت</value></data>
-  <data name="Rpt_TopTags" xml:space="preserve"><value>پرکاربردترین برچسب‌ها</value></data>
-  <data name="Rpt_TopSenders" xml:space="preserve"><value>پرتکرارترین فرستندگان</value></data>
   <data name="Rpt_TotalDocuments" xml:space="preserve"><value>کل مدارک</value></data>
   <data name="Rpt_ApprovedCount" xml:space="preserve"><value>تأییدشده</value></data>
   <data name="Rpt_PendingCount" xml:space="preserve"><value>در انتظار</value></data>

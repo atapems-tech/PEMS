@@ -1226,3 +1226,29 @@ A column may also be a list of texts with `when`; the ones that stand are joined
 `rows-json` and `link-to` answer `GET /x/{key}`: the rows of a grid source as JSON (`first`, `maxRows`, `texts` with `{column}`), and the page of a thing: `target` is the key of a registered `ILinkTarget` (`notification`, `document`).
 
 `user-row` has `employee`: texts made of the reader's own employee record. `record.update-where` has `"remove": true`: it deletes the rows it finds, each through `record.delete`. A `where` value may be `"$userDisciplines"`, the discipline of the user's employee.
+
+## A typed search of a model (SCRUM-1087)
+
+`search.type` makes a model a type of the command palette, the search page and the form pickers (`searchSource`). Do not write an `ISearchableEntityProvider` for a module.
+
+```json
+"search": { "type": "Order", "title": { "en": "Orders", "fa": "سفارش‌ها" }, "icon": "bi-cart",
+  "fields": ["code", "customer.name"], "weights": [1, 0.6], "label": "{code} {title}", "subLabel": ["customer.name", "status"],
+  "url": ["/Order/Details/{id}"], "order": ["-created-at"], "codes": ["code"], "near": true, "pick": true }
+```
+
+- `type`: the name a picker asks for. `palette: false` keeps the type for pickers only.
+- `pick`: a picker finds the rows for every signed-in user, without the read right and row access; `where` still holds. Leave it out when the rows are private.
+- `label`: a field, or a text with `{field}` and `{lookup.property}`. `url`: one address or a list, of which the first whose fields all have a value is used; `"{field}"` is a whole local address.
+- `codes`: fields whose separators do not count (`FT 6001` finds `80-FT-6001`). `near`: close spellings are found too. `meaning`: the type name of the knowledge base, whose hits are added. `texts`: the text of a stored value of a sub-label field.
+- `where`: a record `where` that always holds, without parameters. Who finds a row is the row access of the model; put a rule there first.
+
+The data source `global-search` gives the hits of `q` as rows for a grid (`perType`: rows of one type). The actions of the palette are `settings.paletteActions` of a module or `palette` of a model, each with the `permission` of its page.
+
+## An object as the answer, conditions on a missing right, empty months (SCRUM-1103)
+
+The data source `object-json` (`kind: provider`) answers `GET /x/{key}` with one JSON object whose parts are read from grid sources: a value, a list or a nested object. Use it for a page whose client code reads one object; a page of definitions reads the sources themselves.
+
+In a `where`, `"$when": [ { "without": "Module.Action", "where": { … } } ]` adds its condition for a reader who does not hold the permission.
+
+`"emptyMonths": true` on an aggregate with `bucket: "month"` and without `months`: every month between the first and the last one is there, one without rows counts 0.

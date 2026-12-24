@@ -4291,20 +4291,10 @@
   <data name="Rpt_CriticalCount" xml:space="preserve"><value>Critical</value></data>
   <data name="Rpt_AvgCompletionDays" xml:space="preserve"><value>Average completion days</value></data>
   <data name="Rpt_TotalSpareCost" xml:space="preserve"><value>Total spare parts cost</value></data>
-  <data name="Rpt_VolumeByMonth" xml:space="preserve"><value>Volume by month</value></data>
   <data name="Rpt_ByType" xml:space="preserve"><value>By type</value></data>
   <data name="Rpt_ByPriority" xml:space="preserve"><value>By priority</value></data>
   <data name="Rpt_TopEquipment" xml:space="preserve"><value>Top equipment</value></data>
-  <data name="Rpt_TotalLetters" xml:space="preserve"><value>Total letters</value></data>
-  <data name="Rpt_TotalIncoming" xml:space="preserve"><value>Incoming</value></data>
-  <data name="Rpt_TotalOutgoing" xml:space="preserve"><value>Outgoing</value></data>
-  <data name="Rpt_TotalInternal" xml:space="preserve"><value>Internal</value></data>
-  <data name="Rpt_OverdueReferrals" xml:space="preserve"><value>Overdue referrals</value></data>
-  <data name="Rpt_AvgReferralCompletionDays" xml:space="preserve"><value>Average referral completion days</value></data>
-  <data name="Rpt_ByDiscipline" xml:space="preserve"><value>By discipline</value></data>
   <data name="Rpt_ByStatus" xml:space="preserve"><value>By status</value></data>
-  <data name="Rpt_TopTags" xml:space="preserve"><value>Top tags</value></data>
-  <data name="Rpt_TopSenders" xml:space="preserve"><value>Top senders</value></data>
   <data name="Rpt_TotalDocuments" xml:space="preserve"><value>Total documents</value></data>
   <data name="Rpt_ApprovedCount" xml:space="preserve"><value>Approved</value></data>
   <data name="Rpt_PendingCount" xml:space="preserve"><value>Pending</value></data>

@@ -38,7 +38,6 @@ public class WorkspaceWarehouseIndicatorsHomeTests
         { "Kpi", "Targets", "Reliability.View", "Indicators" },
         { "Kpi", "TargetChoices", "Reliability.View", "Indicators" },
         { "Kpi", "SaveTarget", "Reliability.Edit", "Indicators" },
-        { "Report", "Correspondence", null, "Workspace" },
     };
 
     [Theory]
@@ -62,7 +61,6 @@ public class WorkspaceWarehouseIndicatorsHomeTests
         foreach (var contract in new[]
                  {
                      typeof(IWarehouseIntakeService), typeof(IReplenishmentRecommendationService), typeof(INetDemandService), typeof(IUsableStockService),
-                     typeof(ICorrespondenceReportService),
                      typeof(IExecutiveKpiService), typeof(IKpiService), typeof(IKpiTargetService),
                  })
             Assert.Single(home, t => EngineRegistrations.ModuleContracts(t).Contains(contract));

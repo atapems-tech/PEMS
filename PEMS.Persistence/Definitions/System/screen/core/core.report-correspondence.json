@@ -181,11 +181,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "TotalLetters",
+                    "source": "/d/report-correspondence-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalLetters"
                     }
                   }
                 },
@@ -210,11 +209,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "TotalIncoming",
+                    "source": "/d/report-correspondence-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalIncoming"
                     }
                   }
                 },
@@ -238,11 +236,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "TotalOutgoing",
+                    "source": "/d/report-correspondence-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalOutgoing"
                     }
                   }
                 },
@@ -266,11 +263,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "TotalInternal",
+                    "source": "/d/report-correspondence-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalInternal"
                     }
                   }
                 },
@@ -294,11 +290,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "OverdueReferrals",
+                    "source": "/d/report-correspondence-referrals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "OverdueReferrals"
                     }
                   }
                 },
@@ -322,11 +317,13 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "AvgReferralCompletionDays",
+                    "source": "/d/report-correspondence-referrals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "AvgReferralCompletionDays"
+                    },
+                    "numbers": {
+                      "value": 1
                     }
                   }
                 },
@@ -340,7 +337,7 @@
                 "component": "def:entity-chart",
                 "inputs": {
                   "url": "/d/report-correspondence-chart-volume-by-month?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "labelField": "name",
+                  "labelField": "letter-date",
                   "series": [
                     {
                       "field": "number",
@@ -384,7 +381,7 @@
                 "component": "def:entity-chart",
                 "inputs": {
                   "url": "/d/report-correspondence-chart-by-status?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "labelField": "name",
+                  "labelField": "status",
                   "series": [
                     {
                       "field": "number",
@@ -513,10 +510,10 @@
                 "inputs": {
                   "id": "list-top-senders",
                   "url": "/d/report-correspondence-top-senders?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "name",
+                  "idField": "sender",
                   "columns": [
                     {
-                      "key": "name",
+                      "key": "sender",
                       "header": {
                         "en": "Sender",
                         "fa": "فرستنده"
@@ -550,168 +547,338 @@
       }
     },
     "sources": {
-      "report-correspondence-chart-by-discipline": {
+      "report-correspondence-totals": {
         "version": 1,
         "title": {
-          "en": "Correspondence chart: By discipline",
-          "fa": "نمودار correspondence: بر اساس دیسیپلین"
+          "en": "Correspondence report totals",
+          "fa": "جمع‌های گزارش مکاتبات"
         },
         "description": {
-          "en": "Correspondence chart: By discipline",
-          "fa": "نمودار correspondence: بر اساس دیسیپلین"
+          "en": "The letters the reader may read that pass the filters: total, incoming, outgoing and internal",
+          "fa": "نامه‌هایی که خواننده حق دیدنشان را دارد و فیلترها را می‌گذرانند: کل، وارده، صادره و داخلی"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
           "parameters": {
-            "model": "Report",
-            "action": "Correspondence",
-            "args": {
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            },
+            "recordType": "correspondence.letter",
             "where": {
-              "key": "ByDiscipline"
-            }
+              "is-active": true,
+              "project": "param:projectId?",
+              "discipline": "param:disciplineId?",
+              "letter-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "TotalLetters",
+                "fn": "count"
+              },
+              {
+                "name": "TotalIncoming",
+                "fn": "count",
+                "where": {
+                  "letter-type": "Incoming"
+                }
+              },
+              {
+                "name": "TotalOutgoing",
+                "fn": "count",
+                "where": {
+                  "letter-type": "Outgoing"
+                }
+              },
+              {
+                "name": "TotalInternal",
+                "fn": "count",
+                "where": {
+                  "letter-type": "Internal"
+                }
+              }
+            ]
           }
         }
       },
-      "report-correspondence-chart-by-status": {
+      "report-correspondence-referrals": {
         "version": 1,
         "title": {
-          "en": "Correspondence chart: By status",
-          "fa": "نمودار correspondence: بر اساس وضعیت"
+          "en": "Referrals of the correspondence report",
+          "fa": "ارجاع‌های گزارش مکاتبات"
         },
         "description": {
-          "en": "Correspondence chart: By status",
-          "fa": "نمودار correspondence: بر اساس وضعیت"
+          "en": "The overdue referrals of those letters and the average days to complete one",
+          "fa": "ارجاع‌های معوق آن نامه‌ها و میانگین روز تا انجام"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
           "parameters": {
-            "model": "Report",
-            "action": "Correspondence",
-            "args": {
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            },
+            "recordType": "correspondence.letter-referral",
             "where": {
-              "key": "ByStatus"
-            }
+              "letter.is-active": true,
+              "letter.project": "param:projectId?",
+              "letter.discipline": "param:disciplineId?",
+              "letter.letter-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "OverdueReferrals",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "ne": "Completed"
+                  },
+                  "due-date": {
+                    "null": false,
+                    "lt": "$now"
+                  }
+                }
+              },
+              {
+                "name": "AvgReferralCompletionDays",
+                "fn": "avg",
+                "days": {
+                  "from": "created-at",
+                  "to": "completed-date"
+                },
+                "where": {
+                  "status": "Completed",
+                  "completed-date": {
+                    "null": false
+                  }
+                }
+              }
+            ]
           }
         }
       },
       "report-correspondence-chart-volume-by-month": {
         "version": 1,
         "title": {
-          "en": "Correspondence chart: Volume by month",
-          "fa": "نمودار correspondence: حجم به تفکیک ماه"
+          "en": "Letters by month",
+          "fa": "نامه‌ها در هر ماه"
         },
         "description": {
-          "en": "Correspondence chart: Volume by month",
-          "fa": "نمودار correspondence: حجم به تفکیک ماه"
+          "en": "Incoming and outgoing letters in each of the last 12 months",
+          "fa": "نامه‌های وارده و صادره در هر یک از ۱۲ ماه اخیر"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
           "parameters": {
-            "model": "Report",
-            "action": "Correspondence",
-            "args": {
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            },
+            "recordType": "correspondence.letter",
+            "groupBy": "letter-date",
+            "bucket": "month",
+            "months": 12,
             "where": {
-              "key": "VolumeByMonth"
-            }
+              "is-active": true,
+              "project": "param:projectId?",
+              "discipline": "param:disciplineId?",
+              "letter-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count",
+                "where": {
+                  "letter-type": "Incoming"
+                }
+              },
+              {
+                "name": "number2",
+                "fn": "count",
+                "where": {
+                  "letter-type": "Outgoing"
+                }
+              }
+            ]
           }
         }
       },
-      "report-correspondence-grid": {
+      "report-correspondence-chart-by-status": {
         "version": 1,
         "title": {
-          "en": "Correspondence report rows",
-          "fa": "ردیف‌های گزارش مکاتبات"
+          "en": "Letters by status",
+          "fa": "نامه‌ها به تفکیک وضعیت"
         },
         "description": {
-          "en": "Correspondence report rows",
-          "fa": "ردیف‌های گزارش مکاتبات"
+          "en": "The letters by status",
+          "fa": "نامه‌ها به تفکیک وضعیت"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
           "parameters": {
-            "model": "Report",
-            "action": "Correspondence",
-            "args": {
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            }
+            "recordType": "correspondence.letter",
+            "groupBy": "status",
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "discipline": "param:disciplineId?",
+              "letter-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "sort": [
+              "-number"
+            ]
           }
         }
       },
-      "report-correspondence-top-senders": {
+      "report-correspondence-chart-by-discipline": {
         "version": 1,
         "title": {
-          "en": "Top Senders",
-          "fa": "فرستندگان برتر"
+          "en": "Letters by discipline",
+          "fa": "نامه‌ها به تفکیک رشته"
         },
         "description": {
-          "en": "Top Senders",
-          "fa": "فرستندگان برتر"
+          "en": "The letters that have a discipline, by discipline",
+          "fa": "نامه‌های دارای رشته، به تفکیک رشته"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
           "parameters": {
-            "model": "Report",
-            "action": "Correspondence",
-            "args": {
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            },
+            "recordType": "correspondence.letter",
+            "groupBy": "discipline",
             "where": {
-              "key": "TopSenders"
-            }
+              "is-active": true,
+              "project": "param:projectId?",
+              "discipline": {
+                "null": false,
+                "eq": "param:disciplineId?"
+              },
+              "letter-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "lookups": [
+              {
+                "name": "name",
+                "field": "discipline",
+                "label": "Name"
+              }
+            ],
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "sort": [
+              "-number"
+            ]
           }
         }
       },
       "report-correspondence-top-tags": {
         "version": 1,
         "title": {
-          "en": "Top Tags",
+          "en": "Top tags",
           "fa": "برچسب‌های پرکاربرد"
         },
         "description": {
-          "en": "Top Tags",
-          "fa": "برچسب‌های پرکاربرد"
+          "en": "The ten tags with the most letters, of the shared tags and the ones of the reader",
+          "fa": "ده برچسب با بیشترین نامه، از برچسب‌های مشترک و برچسب‌های خود خواننده"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
           "parameters": {
-            "model": "Report",
-            "action": "Correspondence",
-            "args": {
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            },
+            "recordType": "correspondence.letter-tag",
+            "groupBy": "tag",
             "where": {
-              "key": "TopTags"
-            }
+              "letter.is-active": true,
+              "letter.project": "param:projectId?",
+              "letter.discipline": "param:disciplineId?",
+              "letter.letter-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              },
+              "$or": [
+                {
+                  "tag.owner": null
+                },
+                {
+                  "tag.owner": "$userId"
+                }
+              ]
+            },
+            "lookups": [
+              {
+                "name": "name",
+                "field": "tag",
+                "label": "name"
+              }
+            ],
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "sort": [
+              "-number"
+            ],
+            "limit": 10
+          }
+        }
+      },
+      "report-correspondence-top-senders": {
+        "version": 1,
+        "title": {
+          "en": "Top senders",
+          "fa": "فرستندگان برتر"
+        },
+        "description": {
+          "en": "The ten senders with the most letters",
+          "fa": "ده فرستنده با بیشترین نامه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "groupBy": "sender",
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "discipline": "param:disciplineId?",
+              "letter-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              },
+              "sender": {
+                "null": false,
+                "ne": ""
+              }
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "sort": [
+              "-number"
+            ],
+            "limit": 10
           }
         }
       }
