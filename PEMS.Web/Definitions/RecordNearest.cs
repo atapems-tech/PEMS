@@ -41,7 +41,8 @@ public static class RecordNearest
     public static IEnumerable<string> Problems(string at, JsonObject nearest, IReadOnlyDictionary<string, RecordType> types)
     {
         if (!types.TryGetValue(EntityJson.Str(nearest["recordType"]) ?? "", out var other)) { yield return $"{at}: the record type '{EntityJson.Str(nearest["recordType"])}' does not exist."; yield break; }
-        foreach (var name in (nearest["match"] as JsonObject ?? []).Select(m => m.Key).Append(EntityJson.Str(nearest["code"]) ?? "").Concat(nearest["list"] is { } list ? [EntityJson.Str(list) ?? ""] : Array.Empty<string>()).Concat(RecordWhere.FieldNames(nearest["where"] as JsonObject)))
+        foreach (var name in (nearest["match"] as JsonObject ?? []).Select(m => m.Key).Append(EntityJson.Str(nearest["code"]) ?? "")
+                     .Concat(nearest["list"] is { } list ? [EntityJson.Str(list) ?? ""] : Array.Empty<string>()).Concat(RecordWhere.FieldNames(nearest["where"] as JsonObject)))
             if (RecordFields.Of(other, name) is null) yield return $"{at}: '{name}' is not a field of {other.Key}.";
     }
 
@@ -76,7 +77,8 @@ public static class RecordNearest
                 if (!every) RecordRowAccess.Apply(filter, seen, roles, userName);
                 filter.Fixed(column["where"] as JsonObject, userName);
                 foreach (var (other, own) in same) filter.Add($"{RecordSql.Column(seen, other)} = {filter.Param(group.First().GetValueOrDefault(own))}");
-                var found = await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(seen, "id")}, {RecordSql.Column(seen, code)}, {RecordSql.Column(seen, list ?? code)} FROM {RecordSql.Quoted(seen.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(seen, "id")};", p, ["id", "code", "text"], ct);
+                var found = await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(seen, "id")}, {RecordSql.Column(seen, code)}, {RecordSql.Column(seen, list ?? code)} FROM {RecordSql.Quoted(seen.Key)}{filter.Sql} "
+                    + $"ORDER BY {RecordSql.Sys(seen, "id")};", p, ["id", "code", "text"], ct);
                 var candidates = found.Select(f => new Candidate(Convert.ToInt32(f["id"], CultureInfo.InvariantCulture), f["code"] as string, f["text"] as string)).ToList();
                 foreach (var row in group)
                 {

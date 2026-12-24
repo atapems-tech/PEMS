@@ -54,14 +54,15 @@ public sealed class DocumentIntelligenceShippedTests
     public void A_list_of_the_review_holds_the_rows_of_the_opened_document_only(string source, string field)
         => Assert.Equal("param:id", (string?)Source(source)["parameters"]!["where"]![field]);
 
-    /// <summary>A classification of a document is shown to who may view the documents; one of a file in the intake keeps its own rules.</summary>
+    /// <summary>The model of the AI module keeps its own readers; each part of the review names the right it reads or writes a classification under.</summary>
     [Fact]
-    public void The_classifications_open_to_the_document_right_only_with_a_document()
+    public void Each_part_names_its_right_on_the_classifications()
     {
-        var access = ShippedDefinitions.ContainerPayload("model", "ai.classification")["access"]!["rowAccess"]!;
-        Assert.Equal("none", (string?)access["default"]);
-        var rule = access["rules"]!.AsArray().Single(r => (string?)r!["permission"] == "EngineeringDocuments.View")!;
-        Assert.Equal("""{"document":{"null":false}}""", rule["where"]!.ToJsonString());
+        Assert.DoesNotContain("EngineeringDocuments", ShippedDefinitions.ContainerPayload("model", "ai.classification")["access"]!.ToJsonString());
+        foreach (var source in new[] { "eng-intel-count-classifications", "eng-intel-review-classifications" })
+            Assert.Equal("EngineeringDocuments.View", (string?)Source(source)["parameters"]!["permission"]);
+        foreach (var action in new[] { "eng-intel-approve-classification", "eng-intel-reject-classification" })
+            Assert.All(Steps(action).Where(s => (string?)s["parameters"]!["recordType"] == "ai.classification"), s => Assert.Equal((string?)Action(action)["permission"], (string?)s["parameters"]!["permission"]));
     }
 
     /// <summary>The review moves the stage of the AI review. The status of the document is moved by its flow alone.</summary>

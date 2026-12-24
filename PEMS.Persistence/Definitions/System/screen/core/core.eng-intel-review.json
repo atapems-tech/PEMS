@@ -1634,6 +1634,7 @@
                 "handler": "record.update",
                 "parameters": {
                   "recordType": "ai.classification",
+                  "permission": "EngineeringDocuments.Approve",
                   "map": {
                     "status": "review-status",
                     "by": "reviewed-by",
@@ -1824,6 +1825,7 @@
                 "handler": "record.update",
                 "parameters": {
                   "recordType": "ai.classification",
+                  "permission": "EngineeringDocuments.Create",
                   "map": {
                     "status": "review-status",
                     "by": "reviewed-by",
