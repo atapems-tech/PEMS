@@ -92,5 +92,9 @@ public sealed class WorkflowDefinitionKindTests
         Assert.Empty(new WorkflowStartAction(null!).ValidateParameters((JsonObject)JsonNode.Parse("""{ "workflow": "tool-loans-loan-approval", "recordType": "tool-loans-loan" }""")!));
         Assert.Contains(new WorkflowStartAction(null!).ValidateParameters((JsonObject)JsonNode.Parse("""{ "recordType": "tool-loans-loan" }""")!), e => e.Pointer == "/workflow");
         Assert.Contains(new WorkflowStartAction(null!).ValidateParameters((JsonObject)JsonNode.Parse("""{ "workflow": "tool-loans-loan-approval" }""")!), e => e.Pointer == "/recordType");
+
+        // SCRUM-1350: module and context together stand in for workflow, one alone does not
+        Assert.Empty(new WorkflowStartAction(null!).ValidateParameters((JsonObject)JsonNode.Parse("""{ "module": "Loans", "context": "Standard", "recordType": "tool-loans-loan" }""")!));
+        Assert.Contains(new WorkflowStartAction(null!).ValidateParameters((JsonObject)JsonNode.Parse("""{ "module": "Loans", "recordType": "tool-loans-loan" }""")!), e => e.Pointer == "/context");
     }
 }

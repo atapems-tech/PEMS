@@ -31,7 +31,7 @@ namespace PEMS.Web.Definitions;
 public static class EntityFilters
 {
     /// <summary>The operators of the object form of a fixed <c>where</c>. <c>in</c> and <c>notIn</c> take a list; the others one value.</summary>
-    public static readonly IReadOnlySet<string> Operators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", None, IsNull };
+    public static readonly IReadOnlySet<string> Operators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", None, IsNull, EntityFilterDays.BeforeDayEnd, EntityFilterDays.AfterDayStart };   // SCRUM-1250 (ERP round 1): the two day operators, see EntityFilterDays
 
     /// <summary>SCRUM-1194: the null test of a fixed <c>where</c>: <c>"RelatedDocumentId": { "null": true }</c> keeps the rows without a value, <c>false</c> the rows with one (a property that can be empty).</summary>
     public const string IsNull = "null";
@@ -220,6 +220,8 @@ public static class EntityFilters
                     // the conditions on the related rows, read by NoRelated; the user values in them are resolved here (NoRelated has no user)
                     case None: filters.Add(new GridFilter(name, None, value is JsonObject conditions ? WithUser(conditions, user).ToJsonString() : "")); break;
                     case IsNull: filters.Add(new GridFilter(name, IsNull, value is JsonValue nv && nv.GetValueKind() == JsonValueKind.False ? "false" : "true")); break;   // SCRUM-1194
+                    // SCRUM-1250 (ERP round 1): a day operator is a comparison with the start of that day or of the next; a value that is not a day keeps no row
+                    case EntityFilterDays.BeforeDayEnd or EntityFilterDays.AfterDayStart: filters.Add(EntityFilterDays.Filter(name, op, Text(value), DateTime.Today) ?? new GridFilter(name, Nothing, "")); break;
                     default: Add(filters, name, op, Text(value), user); break;
                 }
         }
@@ -281,6 +283,8 @@ public static class EntityFilters
                     var copy = new JsonObject();
                     foreach (var (k, v) in o)
                     {
+                        // SCRUM-1250 (ERP round 1): a missing optional parameter of a day operator is today, not a dropped condition (EntityFilterDays)
+                        if (EntityFilterDays.Is(k) && ParamOf(v) is { } dayParam && dayParam.Optional && string.IsNullOrWhiteSpace(value(dayParam.Name))) { copy[k] = EntityFilterDays.Today; continue; }
                         var b = Bind(v);
                         if (!b.Drop) copy[k] = b.Node;
                     }
@@ -390,6 +394,11 @@ public static class EntityFilters
                 {
                     if (value is not JsonValue nv || nv.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False)) errors.Add(new(opAt, "wrong-type", "Def_Err_Type", "'null' is true (no value) or false (a value)."));
                     else if (pi.PropertyType.IsValueType && Nullable.GetUnderlyingType(pi.PropertyType) is null) errors.Add(new(opAt, "wrong-type", "Def_Err_Type", $"'{name}' always has a value, so 'null' cannot test it."));
+                    continue;
+                }
+                if (EntityFilterDays.Is(op))   // SCRUM-1250 (ERP round 1)
+                {
+                    if (EntityFilterDays.Check(under, value, allowParams) is { } wrongDay) errors.Add(new(opAt, "wrong-type", "Def_Err_Type", wrongDay));
                     continue;
                 }
                 if (IsLookup(value))   // SCRUM-1194: a value read through another entity

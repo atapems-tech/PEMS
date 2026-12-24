@@ -19,16 +19,5 @@ public interface IStrategyAssignmentService
     /// </summary>
     Task<BulkAssignResultDto> AssignAsync(int maintenanceStrategyId, IReadOnlyCollection<int> equipmentIds, StrategyActor actor);
 
-    Task<OpResult> UnassignAsync(int assignmentId, string? comment, StrategyActor actor);
-
-    Task<OpResult> RequestOverrideAsync(int assignmentId, int? intervalDays, string? taskNote, string? justification, StrategyActor actor);
-
-    Task<OpResult> DecideOverrideAsync(int assignmentId, bool approve, string? comment, StrategyActor actor);
-
-    Task<TagMaintenanceViewDto?> GetTagViewAsync(int equipmentId);
-
-    /// <summary>تخصیص‌های فعالِ مجاز برای ساخت Plan (استراتژی Approved/Active از نوع تولیدکننده‌ی Plan).</summary>
-    Task<List<AssignmentChoiceDto>> GetPlanEligibleAssignmentsAsync(int? equipmentId = null, int? strategyId = null);
-
     Task<EquipmentIdentityDto?> GetEquipmentIdentityAsync(int equipmentId);
 }

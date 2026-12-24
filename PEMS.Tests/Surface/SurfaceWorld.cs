@@ -132,7 +132,6 @@ internal sealed class SurfaceWorld : IDisposable
         ("ProcurementReadViewSeeder", null),
         ("AccessControlSeeder", null),
         ("PartCatalogueWorkflowSeeder", null),
-        ("WorkRequestWorkflowSeeder", null),
         ("WorkOrderGovernanceSeeder", null),
         ("WorkOrderLifecycleWorkflowV2Seeder", null),
         ("WorkOrderReopenPermissionSeeder", null),
@@ -172,7 +171,6 @@ internal sealed class SurfaceWorld : IDisposable
             await Step("ProcurementReadViewSeeder", () => PEMS.Persistence.Seed.ProcurementReadViewSeeder.SeedAsync(s));
             await Step("AccessControlSeeder", () => PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(s));
             await Step("PartCatalogueWorkflowSeeder", () => PEMS.Persistence.Seed.PartCatalogueWorkflowSeeder.SeedAsync(s));
-            await Step("WorkRequestWorkflowSeeder", () => PEMS.Persistence.Seed.WorkRequestWorkflowSeeder.SeedAsync(s));
             await Step("WorkOrderGovernanceSeeder", () => PEMS.Persistence.Seed.WorkOrderGovernanceSeeder.SeedAsync(s));
             await Step("WorkOrderLifecycleWorkflowV2Seeder", () => PEMS.Persistence.Seed.WorkOrderLifecycleWorkflowV2Seeder.SeedAsync(s));
             await Step("WorkOrderReopenPermissionSeeder", () => PEMS.Persistence.Seed.WorkOrderReopenPermissionSeeder.SeedAsync(s));

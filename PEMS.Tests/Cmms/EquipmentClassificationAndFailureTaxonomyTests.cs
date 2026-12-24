@@ -25,15 +25,15 @@ public class EquipmentClassificationAndFailureTaxonomyTests
         await DisciplineSeeder.SeedAsync(services);
         await MaintenanceGroupSeeder.SeedAsync(services);
         await MaintenanceTypeSeeder.SeedAsync(services);
-        await MaintenanceStrategyTypeSeeder.SeedAsync(services);
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-strategy-types");
         await EquipmentClassSeeder.SeedAsync(services);
         await StandardReferenceSeeder.SeedAsync(services);
         await MaintenanceActivitySeeder.SeedAsync(services);
 
-        await FailureCauseSeeder.SeedAsync(services);
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-causes");
         await FailureMechanismSeeder.SeedAsync(services);
-        await FailureEffectSeeder.SeedAsync(services);
-        await FailureConsequenceSeeder.SeedAsync(services);
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-effects");
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-consequences");
         await FailureCauseMechanismSeeder.SeedAsync(services);
         await FailureModeSeeder.SeedAsync(services);
         await PMTemplateSeeder.SeedAsync(services);
@@ -153,7 +153,7 @@ public class EquipmentClassificationAndFailureTaxonomyTests
         var services = BuildProvider(ctx);
 
         var countBefore = await ctx.FailureCauses.CountAsync();
-        await FailureCauseSeeder.SeedAsync(services); // اجرای دوباره - نباید ردیف تکراری اضافه کند
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-causes"); // اجرای دوباره - نباید ردیف تکراری اضافه کند
         Assert.Equal(countBefore, await ctx.FailureCauses.CountAsync());
     }
 
@@ -485,211 +485,7 @@ public class EquipmentClassificationAndFailureTaxonomyTests
 
     // ================= Maintenance Intelligence Service =================
 
-    [Fact]
-    public async Task IntelligenceService_ClassifiedEquipment_ReturnsApplicableActivitiesAndPMTemplates()
-    {
-        var ctx = await SeedFullBaselineAsync(nameof(IntelligenceService_ClassifiedEquipment_ReturnsApplicableActivitiesAndPMTemplates));
-
-        var pumpCentClass = await ctx.EquipmentClasses.SingleAsync(x => x.Code == "PUMP_CENT");
-
-        ctx.Equipments.Add(new Equipment
-        {
-            EquipmentId = 1, TagNumber = "EQ-1", Name = "EQ-1", EquipmentType = "pump",
-            EquipmentClassId = pumpCentClass.EquipmentClassId,
-            ProjectId = 1, DisciplineId = 1, IsActive = true, CreatedDate = DateTime.Now
-        });
-        await ctx.SaveChangesAsync();
-
-        var service = new MaintenanceIntelligenceService(ctx);
-        var result = await service.GetForEquipmentAsync(1);
-
-        Assert.NotNull(result);
-        Assert.Equal("PUMP_CENT", result!.EquipmentClassCode);
-        Assert.NotEmpty(result.ApplicableActivities); // طبق فاز ۱: Vibration Measurement روی PUMP_CENT کاربردپذیر است
-        Assert.Contains(result.CandidatePMTemplates, t => t.Code == "PMT_PUMP_CENT_MONTHLY");
-    }
-
-    [Fact]
-    public async Task IntelligenceService_UnclassifiedEquipment_ReturnsEmptyRecommendations_NoGuessing()
-    {
-        var ctx = await SeedFullBaselineAsync(nameof(IntelligenceService_UnclassifiedEquipment_ReturnsEmptyRecommendations_NoGuessing));
-
-        ctx.Equipments.Add(new Equipment
-        {
-            EquipmentId = 1, TagNumber = "EQ-1", Name = "EQ-1", EquipmentType = "DEVICE",
-            ProjectId = 1, DisciplineId = 1, IsActive = true, CreatedDate = DateTime.Now
-        });
-        await ctx.SaveChangesAsync();
-
-        var service = new MaintenanceIntelligenceService(ctx);
-        var result = await service.GetForEquipmentAsync(1);
-
-        Assert.NotNull(result);
-        Assert.Null(result!.EquipmentClassId);
-        Assert.Empty(result.ApplicableActivities);
-        Assert.Empty(result.CandidatePMTemplates);
-    }
-
-    [Fact]
-    public async Task IntelligenceService_NonExistentEquipment_ReturnsNull()
-    {
-        var ctx = await SeedFullBaselineAsync(nameof(IntelligenceService_NonExistentEquipment_ReturnsNull));
-
-        var service = new MaintenanceIntelligenceService(ctx);
-        var result = await service.GetForEquipmentAsync(999);
-
-        Assert.Null(result);
-    }
-
     // ================= Hierarchy-Aware Intelligence (Phase 3 بند ۱۷-۲۱) =================
-
-    [Fact]
-    public async Task IntelligenceService_Activity_InheritedFromParentClass_WhenNotDefinedOnExactClass()
-    {
-        // PUMP_CENT فرزند PUMP است (طبق EquipmentClassSeeder) - یک Activity فقط روی PUMP تعریف
-        // می‌شود و باید برای تجهیزی با کلاس دقیق PUMP_CENT هم قابل‌مشاهده باشد.
-        var ctx = await SeedFullBaselineAsync(nameof(IntelligenceService_Activity_InheritedFromParentClass_WhenNotDefinedOnExactClass));
-
-        var pumpCentClass = await ctx.EquipmentClasses.SingleAsync(x => x.Code == "PUMP_CENT");
-        var pumpClass = await ctx.EquipmentClasses.SingleAsync(x => x.Code == "PUMP");
-        var group = await ctx.MaintenanceGroups.FirstAsync();
-
-        var activity = new MaintenanceActivity
-        {
-            Code = "TEST_PUMP_PARENT_ACT", Name = "Parent-Level Pump Activity", MaintenanceGroupId = group.MaintenanceGroupId,
-            IsActive = true, IsSystemDefault = false, CreatedDate = DateTime.Now
-        };
-        ctx.MaintenanceActivities.Add(activity);
-        await ctx.SaveChangesAsync();
-
-        ctx.MaintenanceActivityEquipmentClasses.Add(new MaintenanceActivityEquipmentClass
-        {
-            MaintenanceActivityId = activity.MaintenanceActivityId,
-            EquipmentClassId = pumpClass.EquipmentClassId
-        });
-
-        ctx.Equipments.Add(new Equipment
-        {
-            EquipmentId = 1, TagNumber = "EQ-1", Name = "EQ-1", EquipmentType = "pump",
-            EquipmentClassId = pumpCentClass.EquipmentClassId,
-            ProjectId = 1, DisciplineId = 1, IsActive = true, CreatedDate = DateTime.Now
-        });
-        await ctx.SaveChangesAsync();
-
-        var service = new MaintenanceIntelligenceService(ctx);
-        var result = await service.GetForEquipmentAsync(1);
-
-        Assert.NotNull(result);
-        var inherited = result!.ApplicableActivities.SingleOrDefault(x => x.Code == "TEST_PUMP_PARENT_ACT");
-        Assert.NotNull(inherited);
-        Assert.Contains("Inherited from", inherited!.Source);
-        Assert.Contains("Pump", inherited.Source);
-    }
-
-    [Fact]
-    public async Task IntelligenceService_Activity_ExactClassOverridesParent_NoDuplicate()
-    {
-        // همان Activity هم روی PUMP_CENT (دقیق) هم روی PUMP (والد) تعریف می‌شود - نتیجه باید
-        // دقیقاً یک بار برگردد و منبع آن باید "Exact match" باشد، نه "Inherited".
-        var ctx = await SeedFullBaselineAsync(nameof(IntelligenceService_Activity_ExactClassOverridesParent_NoDuplicate));
-
-        var pumpCentClass = await ctx.EquipmentClasses.SingleAsync(x => x.Code == "PUMP_CENT");
-        var pumpClass = await ctx.EquipmentClasses.SingleAsync(x => x.Code == "PUMP");
-        var group = await ctx.MaintenanceGroups.FirstAsync();
-
-        var activity = new MaintenanceActivity
-        {
-            Code = "TEST_DUAL_LEVEL_ACT", Name = "Dual Level Activity", MaintenanceGroupId = group.MaintenanceGroupId,
-            IsActive = true, IsSystemDefault = false, CreatedDate = DateTime.Now
-        };
-        ctx.MaintenanceActivities.Add(activity);
-        await ctx.SaveChangesAsync();
-
-        ctx.MaintenanceActivityEquipmentClasses.Add(new MaintenanceActivityEquipmentClass { MaintenanceActivityId = activity.MaintenanceActivityId, EquipmentClassId = pumpClass.EquipmentClassId });
-        ctx.MaintenanceActivityEquipmentClasses.Add(new MaintenanceActivityEquipmentClass { MaintenanceActivityId = activity.MaintenanceActivityId, EquipmentClassId = pumpCentClass.EquipmentClassId });
-
-        ctx.Equipments.Add(new Equipment
-        {
-            EquipmentId = 1, TagNumber = "EQ-1", Name = "EQ-1", EquipmentType = "pump",
-            EquipmentClassId = pumpCentClass.EquipmentClassId,
-            ProjectId = 1, DisciplineId = 1, IsActive = true, CreatedDate = DateTime.Now
-        });
-        await ctx.SaveChangesAsync();
-
-        var service = new MaintenanceIntelligenceService(ctx);
-        var result = await service.GetForEquipmentAsync(1);
-
-        Assert.NotNull(result);
-        var matches = result!.ApplicableActivities.Where(x => x.Code == "TEST_DUAL_LEVEL_ACT").ToList();
-        Assert.Single(matches); // بدون تکرار
-        Assert.Contains("Exact match", matches[0].Source);
-    }
-
-    [Fact]
-    public async Task IntelligenceService_GrandparentInheritance_Works()
-    {
-        // PUMP_CENT → PUMP → ROTATING_EQUIPMENT: یک Activity فقط روی جد (ROTATING_EQUIPMENT)
-        // تعریف می‌شود و باید تا دو سطح پایین‌تر هم به ارث برسد.
-        var ctx = await SeedFullBaselineAsync(nameof(IntelligenceService_GrandparentInheritance_Works));
-
-        var pumpCentClass = await ctx.EquipmentClasses.SingleAsync(x => x.Code == "PUMP_CENT");
-        var rotatingClass = await ctx.EquipmentClasses.SingleAsync(x => x.Code == "ROTATING_EQUIPMENT");
-        var group = await ctx.MaintenanceGroups.FirstAsync();
-
-        var activity = new MaintenanceActivity
-        {
-            Code = "TEST_GRANDPARENT_ACT", Name = "Grandparent-Level Activity", MaintenanceGroupId = group.MaintenanceGroupId,
-            IsActive = true, IsSystemDefault = false, CreatedDate = DateTime.Now
-        };
-        ctx.MaintenanceActivities.Add(activity);
-        await ctx.SaveChangesAsync();
-
-        ctx.MaintenanceActivityEquipmentClasses.Add(new MaintenanceActivityEquipmentClass
-        {
-            MaintenanceActivityId = activity.MaintenanceActivityId,
-            EquipmentClassId = rotatingClass.EquipmentClassId
-        });
-
-        ctx.Equipments.Add(new Equipment
-        {
-            EquipmentId = 1, TagNumber = "EQ-1", Name = "EQ-1", EquipmentType = "pump",
-            EquipmentClassId = pumpCentClass.EquipmentClassId,
-            ProjectId = 1, DisciplineId = 1, IsActive = true, CreatedDate = DateTime.Now
-        });
-        await ctx.SaveChangesAsync();
-
-        var service = new MaintenanceIntelligenceService(ctx);
-        var result = await service.GetForEquipmentAsync(1);
-
-        Assert.NotNull(result);
-        Assert.Contains(result!.ApplicableActivities, x => x.Code == "TEST_GRANDPARENT_ACT");
-        Assert.Equal(3, result.ResolvedClassHierarchy.Count); // PUMP_CENT, PUMP, ROTATING_EQUIPMENT
-    }
-
-    [Fact]
-    public async Task IntelligenceService_PMTemplate_InheritedFromParentClass()
-    {
-        var ctx = await SeedFullBaselineAsync(nameof(IntelligenceService_PMTemplate_InheritedFromParentClass));
-
-        var pumpCentClass = await ctx.EquipmentClasses.SingleAsync(x => x.Code == "PUMP_CENT");
-
-        // PMT_PUMP_CENT_MONTHLY از قبل روی خودِ PUMP_CENT (نه PUMP) تعریف شده - نتیجه باید
-        // "Exact match" باشد نه "Inherited"
-        ctx.Equipments.Add(new Equipment
-        {
-            EquipmentId = 1, TagNumber = "EQ-1", Name = "EQ-1", EquipmentType = "pump",
-            EquipmentClassId = pumpCentClass.EquipmentClassId,
-            ProjectId = 1, DisciplineId = 1, IsActive = true, CreatedDate = DateTime.Now
-        });
-        await ctx.SaveChangesAsync();
-
-        var service = new MaintenanceIntelligenceService(ctx);
-        var result = await service.GetForEquipmentAsync(1);
-
-        Assert.NotNull(result);
-        var template = result!.CandidatePMTemplates.Single(x => x.Code == "PMT_PUMP_CENT_MONTHLY");
-        Assert.Contains("Exact match", template.Source);
-    }
 
     // ================= Phase 3.5: پروفایل مجدد داده + قاعده‌ی پیشوندی + توضیح قاعده =================
 

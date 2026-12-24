@@ -53,13 +53,43 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
         if (scope is null) return [];   // a scope the row has no value for: nothing to match
         var names = new[] { code, title, aliases, parent, active }.OfType<string>().Distinct(StringComparer.Ordinal).ToList();
         var rows = await RowsAsync(entity, names, scope, ct);
+        // SCRUM-1350 (ERP round 1): parentCode { entity, code, source }: the code of the parent row of each candidate (the parent is named by its text in another column of the file)
+        Dictionary<int, string>? parentCodes = null;
+        if (parent is not null && spec["parentCode"] is JsonObject parentCode && catalog.Get(EntityJson.Str(parentCode["entity"])) is { } parentEntity
+            && EntityJson.Str(parentCode["code"]) is { } parentCodeName && parentEntity.Readable.Contains(parentCodeName))
+        {
+            var wanted = rows.Where(r => r[parent] is not null).Select(r => Convert.ToInt32(r[parent], CultureInfo.InvariantCulture)).ToHashSet();
+            parentCodes = (await RowsAsync(parentEntity, [parentCodeName], new Dictionary<string, object?>(StringComparer.Ordinal), ct))
+                .Select(r => (Id: Convert.ToInt32(r[parentEntity.KeyProperty], CultureInfo.InvariantCulture), Code: EntityJson.Show(r[parentCodeName])))
+                .Where(x => wanted.Contains(x.Id)).ToDictionary(x => x.Id, x => x.Code);
+        }
         return rows.Select(r => new StagedImportClassifier.LookupCandidate(
             Convert.ToInt32(r[entity.KeyProperty], CultureInfo.InvariantCulture),
             code is null ? null : EntityJson.Show(r[code]),
             title is null ? null : EntityJson.Show(r[title]),
             aliases is null ? null : EntityJson.Show(r[aliases]).Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
             active is null || r[active] is not false,
-            parent is not null && r[parent] is { } pv ? Convert.ToInt32(pv, CultureInfo.InvariantCulture) : null)).ToList();
+            parent is not null && r[parent] is { } pv ? Convert.ToInt32(pv, CultureInfo.InvariantCulture) : null,
+            parentCodes is not null && parent is not null && r[parent] is { } pk ? parentCodes.GetValueOrDefault(Convert.ToInt32(pk, CultureInfo.InvariantCulture)) : null)).ToList();
+    }
+
+    /// <summary>
+    /// SCRUM-1350 (ERP round 1): the rows of a catalog entity for <see cref="StagedImportFill"/>, in key order: the one of key <paramref name="id"/> (when given) that also holds the
+    /// <paramref name="where"/> values. Each row has the entity's Readable properties and its key, nothing else; null when the entity is not in the catalog or a where name is not a Readable property.
+    /// </summary>
+    public async Task<IReadOnlyList<IReadOnlyDictionary<string, object?>>?> ReadAsync(string entityName, object? id, IReadOnlyDictionary<string, object?> where, CancellationToken ct)
+    {
+        if (catalog.Get(entityName) is not { } entity) return null;
+        var filter = new Dictionary<string, object?>(StringComparer.Ordinal);
+        if (id is not null) filter[entity.KeyProperty] = id;
+        foreach (var (property, value) in where)
+        {
+            if (!entity.Readable.Contains(property) || entity.ClrType.GetProperty(property) is null) return null;
+            filter[property] = value;
+        }
+        var readable = entity.Readable.Where(n => entity.ClrType.GetProperty(n) is not null).ToList();
+        var rows = await RowsAsync(entity, readable, filter, ct);
+        return rows.OrderBy(r => Convert.ToInt32(r[entity.KeyProperty], CultureInfo.InvariantCulture)).Select(r => (IReadOnlyDictionary<string, object?>)r).ToList();
     }
 
     /// <summary>The scope of a lookup as entity property to value; empty when it names none; null when a scope field has no value (a Readable check applies to each property).</summary>
@@ -85,6 +115,11 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
             if (EntityJson.Str(spec[key]) is { } n && !entity.Readable.Contains(n)) return $"'{n}' is not a readable property of {entity.Name}.";
         foreach (var (property, _) in spec["scope"] as JsonObject ?? [])
             if (!entity.Readable.Contains(property)) return $"'{property}' is not a readable property of {entity.Name}.";
+        if (spec["parentCode"] is JsonObject parentCode)   // SCRUM-1350 (ERP round 1): the parent entity and its code property
+        {
+            if (catalog.Get(EntityJson.Str(parentCode["entity"])) is not { } parentEntity) return $"'{EntityJson.Str(parentCode["entity"])}' is not an entity of the catalog.";
+            if (EntityJson.Str(parentCode["code"]) is not { } parentCodeName || !parentEntity.Readable.Contains(parentCodeName)) return $"'{EntityJson.Str(parentCode["code"])}' is not a readable property of {parentEntity.Name}.";
+        }
         return null;
     }
 

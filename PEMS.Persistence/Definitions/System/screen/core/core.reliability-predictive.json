@@ -257,27 +257,6 @@
           "permission": "Reliability.View"
         }
       }
-    },
-    "sources": {
-      "rel-predictive-models": {
-        "version": 1,
-        "title": {
-          "en": "rel predictive models",
-          "fa": "rel predictive models"
-        },
-        "description": {
-          "en": "rel predictive models",
-          "fa": "rel predictive models"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "PredictiveModels"
-          }
-        }
-      }
     }
   }
 }

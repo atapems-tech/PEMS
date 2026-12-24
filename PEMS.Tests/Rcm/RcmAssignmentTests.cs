@@ -209,26 +209,26 @@ public class RcmAssignmentTests
         await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
         var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
 
-        var weak = await env.Assignments.RequestOverrideAsync(assignmentId, 14, null, "too short", RcmTestFactory.Actor(5));
-        Assert.Contains(weak.Errors, e => e.Code == "Rcm_Err_JustificationTooShort");
-        var empty = await env.Assignments.RequestOverrideAsync(assignmentId, null, null, RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5));
-        Assert.Contains(empty.Errors, e => e.Code == "Rcm_Err_OverrideEmpty");
+        Assert.StartsWith("The justification is mandatory", await env.RequestOverrideAsync(assignmentId, 14, null, "too short", RcmTestFactory.Actor(5)));
+        Assert.StartsWith("Provide an interval", await env.RequestOverrideAsync(assignmentId, null, null, RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5)));
+        Assert.Equal("The interval must be greater than zero.", await env.RequestOverrideAsync(assignmentId, 0, null, RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5)));
+        Assert.Equal("There is no pending override.", await env.DecideOverrideAsync(assignmentId, true, null, RcmTestFactory.Actor(6)));
 
-        var requested = await env.Assignments.RequestOverrideAsync(assignmentId, 14, "Severe dust: inspect fortnightly", RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5));
-        Assert.True(requested.Success);
+        Assert.Null(await env.RequestOverrideAsync(assignmentId, 14, "Severe dust: inspect fortnightly", RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5)));
+        var asked = (await env.HistoryAsync(id)).First();
+        Assert.Equal(("OverrideRequested", "OV-1: interval=14", (int?)5, (int?)assignmentId), (asked.Action, asked.ChangesSummary, asked.ActorEmployeeId, asked.MaintenanceStrategyAssignmentId));
 
         // درخواست‌دهنده نمی‌تواند تاییدکننده‌ی خودش باشد
-        var self = await env.Assignments.DecideOverrideAsync(assignmentId, true, null, RcmTestFactory.Actor(5));
-        Assert.Contains(self.Errors, e => e.Code == "Rcm_Err_SeparationOfDuties");
+        Assert.StartsWith("Separation of duties", await env.DecideOverrideAsync(assignmentId, true, null, RcmTestFactory.Actor(5)));
 
         // پیش از تایید، Plan از Override استفاده نمی‌کند
-        var before = await env.Plans().GetFormContextAsync(assignmentId);
-        Assert.Equal(30, before!.SuggestedIntervalDays);
+        // (the plan form takes the override interval only when it is approved: PmPlanCreateShippedTests)
+        Assert.Equal("Pending", env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single().OverrideStatus);
 
-        Assert.True((await env.Assignments.DecideOverrideAsync(assignmentId, true, null, RcmTestFactory.Actor(6))).Success);
-        var after = await env.Plans().GetFormContextAsync(assignmentId);
-        Assert.Equal(14, after!.SuggestedIntervalDays);
-        Assert.Contains(await env.Queries.GetHistoryAsync(id), h => h.Action == "OverrideApproved");
+        Assert.Null(await env.DecideOverrideAsync(assignmentId, true, null, RcmTestFactory.Actor(6)));
+        var after = env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single();
+        Assert.Equal(("Approved", (int?)14, (int?)5, (int?)6, true), (after.OverrideStatus, after.OverrideIntervalDays, after.OverrideRequestedByEmployeeId, after.OverrideApprovedByEmployeeId, after.OverrideApprovedAt.HasValue));
+        Assert.Contains(await env.HistoryAsync(id), h => h.Action == "OverrideApproved");
     }
 
     [Fact]
@@ -240,12 +240,12 @@ public class RcmAssignmentTests
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "OV-2", classId);
         await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
         var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
-        await env.Assignments.RequestOverrideAsync(assignmentId, 7, null, RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5));
+        Assert.Null(await env.RequestOverrideAsync(assignmentId, 7, null, RcmTestFactory.GoodJustification, RcmTestFactory.Actor(5)));
 
-        Assert.Contains((await env.Assignments.DecideOverrideAsync(assignmentId, false, "", RcmTestFactory.Actor(6))).Errors, e => e.Code == "Rcm_Err_RejectCommentRequired");
-        Assert.True((await env.Assignments.DecideOverrideAsync(assignmentId, false, "Not justified by history.", RcmTestFactory.Actor(6))).Success);
+        Assert.Equal("A comment is required when rejecting.", await env.DecideOverrideAsync(assignmentId, false, "", RcmTestFactory.Actor(6)));
+        Assert.Null(await env.DecideOverrideAsync(assignmentId, false, "Not justified by history.", RcmTestFactory.Actor(6)));
 
-        Assert.Equal(30, (await env.Plans().GetFormContextAsync(assignmentId))!.SuggestedIntervalDays);
+        Assert.Equal("Rejected", env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single().OverrideStatus);
     }
 
     // ---------- Unassign / tag view ----------
@@ -260,61 +260,23 @@ public class RcmAssignmentTests
         await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
         var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
 
-        Assert.True((await env.Assignments.UnassignAsync(assignmentId, "moved", RcmTestFactory.Actor(5))).Success);
-        Assert.Contains((await env.Assignments.UnassignAsync(assignmentId, null, RcmTestFactory.Actor(5))).Errors, e => e.Code == "Rcm_Err_AssignmentNotActive");
+        Assert.Null(await env.UnassignAsync(assignmentId, "moved", RcmTestFactory.Actor(5)));
+        Assert.Equal("The assignment is not active.", await env.UnassignAsync(assignmentId, null, RcmTestFactory.Actor(5)));
+        var removed = (await env.HistoryAsync(id)).First();
+        Assert.Equal(("Unassigned", "U-1", "moved", 1), (removed.Action, removed.ChangesSummary, removed.Comment, removed.VersionNumber));
         Assert.Equal(1, (await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5))).Assigned);
     }
 
     [Fact]
-    public async Task TagView_ShowsAssignedStrategiesPlansAndOpenWorkOrders_AndStrategyShowsItsTags()
+    public async Task TagIdentity_ShowsClassAndCriticality()
     {
-        var env = await Env(nameof(TagView_ShowsAssignedStrategiesPlansAndOpenWorkOrders_AndStrategyShowsItsTags));
-        var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
-        var id = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
+        var env = await Env(nameof(TagIdentity_ShowsClassAndCriticality));
+        var (classId, _) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "BI-1", classId);
         await RcmTestFactory.AddCriticalityAsync(env.Ctx, tag.EquipmentId, "B");
-        await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
-        var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
-        var jp = await RcmTestFactory.AddJobPlanAsync(env.Ctx);
-        await env.Plans().CreateAsync(new PlanInputDto
-        {
-            MaintenanceStrategyAssignmentId = assignmentId, Title = "Monthly check BI-1", TriggerType = "Calendar", IntervalDays = 30,
-            NextDueDate = DateTime.Today.AddDays(3), JobPlanId = jp.JobPlanId
-        }, RcmTestFactory.Actor(5));
-        var planId = env.Ctx.MaintenancePlans.Single().MaintenancePlanId;
-        env.Ctx.WorkOrders.Add(new WorkOrder { EquipmentId = tag.EquipmentId, MaintenancePlanId = planId, WorkOrderNumber = "WO-1", WorkOrderType = "Preventive", Status = "Open", IsActive = true });
-        await env.Ctx.SaveChangesAsync();
 
-        var tagView = await env.Assignments.GetTagViewAsync(tag.EquipmentId);
-        var strategyView = await env.Queries.GetDetailAsync(id);
+        var identity = await env.Assignments.GetEquipmentIdentityAsync(tag.EquipmentId);
 
-        Assert.NotNull(tagView);
-        Assert.Equal(("BI-1", "B", "Test PUMP_T"), (tagView!.Equipment.Tag, tagView.Equipment.CriticalityClass, tagView.Equipment.EquipmentClassName));
-        Assert.Single(tagView.Assignments);
-        Assert.Single(tagView.Plans);
-        Assert.Equal("WO-1", Assert.Single(tagView.OpenWorkOrders).WorkOrderNumber);
-        Assert.Equal("BI-1", Assert.Single(strategyView!.Assignments).Equipment.Tag);
-        Assert.Equal(1, strategyView.Assignments[0].PlanCount);
-    }
-
-    [Fact]
-    public async Task PlanEligibleAssignments_HaveDistinctLabels_AndExcludeUnscheduledStrategies()
-    {
-        var env = await Env(nameof(PlanEligibleAssignments_HaveDistinctLabels_AndExcludeUnscheduledStrategies));
-        var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
-        var mode2 = await RcmTestFactory.AddModeAsync(env.Ctx, classId, "PUMP_T_VIB");
-        var pm = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
-        var cbm = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, mode2.FailureModeId, "CBM");
-        var rtfMode = await RcmTestFactory.AddModeAsync(env.Ctx, classId, "PUMP_T_NOISE");
-        var rtf = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, rtfMode.FailureModeId, "RunToFailure");
-        var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "EL-1", classId);
-        foreach (var s in new[] { pm, cbm, rtf })
-            await env.Assignments.AssignAsync(s, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
-
-        var choices = await env.Assignments.GetPlanEligibleAssignmentsAsync(tag.EquipmentId);
-
-        Assert.Equal(2, choices.Count); // RTF خارج است
-        Assert.Equal(2, choices.Select(c => c.Label).Distinct().Count()); // برچسب‌ها متمایزند (نه «Preventive (Quarterly)» ×۵)
-        Assert.All(choices, c => Assert.Contains("EL-1", c.Label));
+        Assert.Equal(("BI-1", "B", "Test PUMP_T"), (identity!.Tag, identity.CriticalityClass, identity.EquipmentClassName));
     }
 }

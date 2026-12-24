@@ -1,0 +1,150 @@
+{
+  "kind": "flow",
+  "key": "reliability.rcm-analysis",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "RCM analysis lifecycle",
+    "fa": "چرخه‌ی تحلیل RCM"
+  },
+  "description": {
+    "en": "A draft is submitted for review, then approved or returned to draft; approving a revision supersedes the earlier approved one of the class.",
+    "fa": "پیش‌نویس برای بازبینی ارسال و سپس تایید می‌شود یا به پیش‌نویس بازمی‌گردد؛ با تایید یک ویرایش، ویرایش تاییدشده‌ی پیشین کلاس جایگزین‌شده می‌شود."
+  },
+  "payload": {
+    "flow": {
+      "slug": "rcm-analysis",
+      "model": "rcm-analysis",
+      "origin": {
+        "kind": "workflow",
+        "key": "reliability.rcm-analysis",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "draft",
+        "title": {
+          "en": "Draft",
+          "fa": "پیش‌نویس"
+        },
+        "initial": true
+      },
+      {
+        "slug": "under-review",
+        "title": {
+          "en": "Under review",
+          "fa": "در حال بازبینی"
+        }
+      },
+      {
+        "slug": "approved",
+        "title": {
+          "en": "Approved",
+          "fa": "تاییدشده"
+        }
+      },
+      {
+        "slug": "superseded",
+        "title": {
+          "en": "Superseded",
+          "fa": "جایگزین‌شده"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "submit",
+        "title": {
+          "en": "Submit for review",
+          "fa": "ارسال برای بازبینی"
+        },
+        "from": [
+          "draft"
+        ],
+        "to": "under-review",
+        "gate": "submit",
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "reviewed-by",
+            "value": "user"
+          }
+        ]
+      },
+      {
+        "slug": "approve",
+        "title": {
+          "en": "Approve",
+          "fa": "تایید"
+        },
+        "from": [
+          "under-review"
+        ],
+        "to": "approved",
+        "gate": "approve",
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "approved-by",
+            "value": "user"
+          },
+          {
+            "kind": "set-field",
+            "field": "approved-at",
+            "value": "now"
+          },
+          {
+            "kind": "update-records",
+            "model": "reliability.rcm-analysis",
+            "match": {
+              "equipment-class": "equipment-class"
+            },
+            "where": {
+              "state": "approved"
+            },
+            "exceptSelf": true,
+            "transition": "supersede"
+          }
+        ]
+      },
+      {
+        "slug": "reject",
+        "title": {
+          "en": "Return to draft",
+          "fa": "بازگشت به پیش‌نویس"
+        },
+        "from": [
+          "under-review"
+        ],
+        "to": "draft",
+        "gate": "reject",
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "reviewed-by",
+            "value": "user"
+          }
+        ]
+      },
+      {
+        "slug": "supersede",
+        "title": {
+          "en": "Superseded by a newer revision",
+          "fa": "جایگزین‌شده با ویرایش تازه‌تر"
+        },
+        "from": [
+          "approved"
+        ],
+        "to": "superseded",
+        "gate": "approve"
+      }
+    ]
+  }
+}

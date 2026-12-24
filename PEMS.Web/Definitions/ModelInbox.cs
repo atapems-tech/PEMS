@@ -48,9 +48,10 @@ public static class ModelInbox
     /// <summary>SCRUM-1250 (E5): the same with the user of <see cref="FlowUser"/> (its employee and discipline when they were read).</summary>
     public static bool Holds(FlowTransition transition, IReadOnlyDictionary<string, object?> record, FlowUser user)
     {
-        if (transition.Condition is not { Length: > 0 } condition) return true;
         try
         {
+            if (transition.Denied(record, user) is not null) return false;   // SCRUM-1350
+            if (transition.Condition is not { Length: > 0 } condition) return true;
             var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
             {
                 ["record"] = record.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
@@ -208,9 +209,13 @@ public sealed class ModelInboxSource(IServiceProvider services, ICurrentUserCont
                 title = titles[module] = node is JsonObject o ? (EntityJson.Str(o["en"]), EntityJson.Str(o["fa"])) : (EntityJson.Str(node), EntityJson.Str(node));
             }
             // SCRUM-1250 (E5): the conditions read user.employee and user.discipline too; read once per request, and only when a condition names them
-            if (flowUser is null && flow.Transitions.Any(t => t.Inbox && FlowUser.Needs(t.Condition))) flowUser = await FlowUser.OfAsync(db, userName, roles, ct, actor);
+            if (flowUser is null && flow.Transitions.Any(t => t.Inbox && (FlowUser.Needs(t.Condition) || FlowUser.Needs(t.Deny)))) flowUser = await FlowUser.OfAsync(db, userName, roles, ct, actor, true);
             var conditionUser = flowUser ?? FlowUser.Of(userName, roles);
-            items.AddRange(ModelInbox.Items(type, flow, rows, open, actor, (t, record) => ModelInbox.Holds(t, record, conditionUser), title.En, title.Fa, DateTime.Now));
+            // SCRUM-1350: the steps the actor already took, one read per flow whose rules name them
+            var taken = actor is { } taker && flow.Transitions.Any(t => t.Inbox && FlowUser.Whens(t.Deny).Any(FlowUser.NeedsSteps)) ? await FlowUser.StepsAsync(db, type, taker, null, ct) : null;
+            items.AddRange(ModelInbox.Items(type, flow, rows, open, actor,
+                (t, record) => ModelInbox.Holds(t, record, taken is not null && ModelFlowActors.Employee(record.GetValueOrDefault("id")) is { } id && taken.TryGetValue(id, out var steps) ? conditionUser with { Steps = steps } : conditionUser),
+                title.En, title.Fa, DateTime.Now));
         }
         return items;
     }

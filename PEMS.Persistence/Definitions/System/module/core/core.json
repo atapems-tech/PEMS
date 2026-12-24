@@ -145,7 +145,6 @@
         "core.functional-locations",
         "core.global-search",
         "core.history-import",
-        "core.history-import-review",
         "core.home",
         "core.import-center",
         "core.import-preview",
@@ -259,7 +258,6 @@
         "core.rcm-fmea",
         "core.rcm-fmea-class",
         "core.reading-import",
-        "core.reading-import-review",
         "core.relationship-explorer",
         "core.relationship-gap-report",
         "core.reliability",
@@ -1306,7 +1304,7 @@
             },
             {
               "pattern": "FailureModeCatalog/Edit/{id}",
-              "target": "/f/failure-mode?formMode=edit&failureModeId={id}"
+              "target": "/f/failure-mode/{id}"
             },
             {
               "pattern": "FunctionalLocationImport",
@@ -1334,7 +1332,18 @@
             },
             {
               "pattern": "MaintenanceHistoryImport/Review",
-              "target": "/p/history-import-review"
+              "target": "/p/staged-import-review?import=history-import"
+            },
+            {
+              "pattern": "p/history-import-review",
+              "fromQuery": [
+                "batchId"
+              ],
+              "target": "/p/staged-import-review?batchId={batchId}&import=history-import"
+            },
+            {
+              "pattern": "p/history-import-review",
+              "target": "/p/staged-import-review?import=history-import"
             },
             {
               "pattern": "Home/Error",
@@ -1433,7 +1442,7 @@
             },
             {
               "pattern": "MaintenanceStrategy/FailureModes",
-              "target": "/x/strategy-failure-modes"
+              "target": "/d/strategy-form-modes"
             },
             {
               "pattern": "MaintenanceStrategy",
@@ -1664,7 +1673,18 @@
             },
             {
               "pattern": "ConditionReadingImport/Review",
-              "target": "/p/reading-import-review"
+              "target": "/p/staged-import-review?import=reading-import"
+            },
+            {
+              "pattern": "p/reading-import-review",
+              "fromQuery": [
+                "batchId"
+              ],
+              "target": "/p/staged-import-review?batchId={batchId}&import=reading-import"
+            },
+            {
+              "pattern": "p/reading-import-review",
+              "target": "/p/staged-import-review?import=reading-import"
             },
             {
               "pattern": "Relationship/BulkSuggestions",

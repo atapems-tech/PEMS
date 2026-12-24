@@ -100,6 +100,22 @@ public sealed class DefinitionActionsTests
         Assert.Equal(0, handler.Runs);
     }
 
+    private sealed class Broken : IActionHandler
+    {
+        public string Key => "h";
+        public IReadOnlyCollection<string>? AllowedRoles => null;
+        public Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct) => throw new InvalidOperationException("disk full");
+    }
+
+    /// <summary>SCRUM-1090: only a duplicate of a unique index becomes a refusal (CriticalityRaceSqlTests has that case, it needs SQL Server); any other failure stays an error.</summary>
+    [Fact]
+    public async Task A_failure_that_is_no_lost_race_is_not_hidden()
+    {
+        var executor = new ActionExecutor(new Store(Def("action", "a", ActionJson)), new Access((_, _) => true), [new Broken()]);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => executor.RunAsync("a", Invocation("Admin")));
+        Assert.False(WriteConflicts.IsDuplicate(new InvalidOperationException("outer", new TimeoutException())));
+    }
+
     [Fact]
     public async Task A_missing_action_or_handler_is_not_found_and_a_refused_action_returns_its_errors()
     {

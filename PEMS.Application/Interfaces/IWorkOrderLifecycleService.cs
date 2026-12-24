@@ -20,24 +20,9 @@ public interface IWorkOrderLifecycleService
 
     // ---------------- Phase 3B: چرخه‌عمر حاکمیتی روی Workflow Platform ----------------
 
-    /// <summary>ایجاد Work Order حاکمیتی: Snapshot دیسیپلین/دامنه‌ی مبدأ + شروع Instance چرخه‌عمر (Binding صریح) در یک تراکنش. بدون Binding خطای شفاف.</summary>
-    Task<(bool Success, string? Error, int? Id)> CreateGovernedAsync(WorkOrderCreateRequest request, WorkOrderActor actor);
-
     /// <summary>اجرای اکشن گردش‌کار. مجوز/سازمان/دیسیپلین/SoD سمت‌سرور از Runtime و هوک Work Order؛ قواعد دامنه اینجا.</summary>
     [PEMS.Application.Common.PemsOperation("WorkOrder", "WorkflowAction", "WorkOrder.View")]
     Task<(bool Success, string? Error)> ExecuteWorkflowActionAsync(int workOrderId, string actionType, string? comment, WorkOrderActor actor, WorkOrderCompletionData? completion = null);
-
-    /// <summary>دیسیپلین مسئول نگهداری (فقط برنامه‌ریزی نگهداری، فقط پیش از صدور). دیسیپلین مبدأ هرگز تغییر نمی‌کند.</summary>
-    [PEMS.Application.Common.PemsOperation("WorkOrder", "SetPlanning", "WorkOrder.View")]
-    Task<(bool Success, string? Error)> SetPlanningAsync(int workOrderId, int responsibleDisciplineId, WorkOrderActor actor);
-
-    /// <summary>تخصیص مجری (تیم/کارمند) توسط سرگروه/معاون همان دیسیپلین مسئول.</summary>
-    [PEMS.Application.Common.PemsOperation("WorkOrder", "AssignExecutor", "WorkOrder.View")]
-    Task<(bool Success, string? Error)> AssignExecutorAsync(int workOrderId, int? teamId, int? employeeId, WorkOrderActor actor);
-
-    /// <summary>زمان‌بندی برنامه‌ریزی‌شده (PlannedStart/PlannedFinish) برای تقویم نگهداری - همان مرحله/مجوز/اسکوپ دیسیپلینِ AssignExecutorAsync.</summary>
-    [PEMS.Application.Common.PemsOperation("WorkOrder", "Schedule", "WorkOrder.View")]
-    Task<(bool Success, string? Error)> ScheduleWorkOrderAsync(int workOrderId, DateTime plannedStart, DateTime plannedFinish, WorkOrderActor actor);
 
     /// <summary>مدل خواندنی مرکزی؛ null برای Work Order Legacy (بدون Instance چرخه‌عمر).</summary>
     Task<PEMS.WorkflowPlatform.Interfaces.WorkflowRuntimeViewModel?> GetWorkflowViewAsync(int workOrderId, WorkOrderActor actor);

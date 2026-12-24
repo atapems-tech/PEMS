@@ -1,0 +1,476 @@
+{
+  "kind": "model",
+  "key": "maintenance.strategy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "استراتژی نگهداری",
+    "en": "Maintenance strategy"
+  },
+  "description": {
+    "fa": "استراتژی نگهداری روی جدول MaintenanceStrategies: فهرست، جزئیات، نسخه‌های یک خانواده و این‌که چه کسی کدام گام را برمی‌دارد؛ نوشتن با فرمان‌های استراتژی است.",
+    "en": "The maintenance strategy on the MaintenanceStrategies table: the list, the details, the versions of a family and who may take which step; written by the strategy commands."
+  },
+  "payload": {
+    "model": {
+      "module": "maintenance",
+      "slug": "strategy",
+      "titleField": "strategy-type"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "MaintenanceStrategy",
+        "table": {
+          "name": "MaintenanceStrategies",
+          "key": "MaintenanceStrategyId"
+        },
+        "columns": {
+          "strategy-type": "StrategyType",
+          "version-number": "VersionNumber",
+          "status": "Status",
+          "failure-mode": "FailureModeId",
+          "recommended-trigger-type": "RecommendedTriggerType",
+          "default-interval-days": "DefaultIntervalDays",
+          "inspection-interval-days": "InspectionIntervalDays",
+          "title": "Title",
+          "equipment-class": "EquipmentClassId",
+          "equipment": "EquipmentId",
+          "failure-mode-code": "FailureModeCode",
+          "functional-failure": "FunctionalFailure",
+          "failure-effect": "FailureEffect",
+          "consequence-category": "ConsequenceCategory",
+          "is-hidden-failure": "IsHiddenFailure",
+          "justification": "Justification",
+          "frequency": "Frequency",
+          "task-type": "TaskType",
+          "owner-discipline": "OwnerDisciplineId",
+          "source": "Source",
+          "cbm-parameter": "CbmParameter",
+          "threshold-unit": "ThresholdUnit",
+          "alarm-threshold": "AlarmThreshold",
+          "trip-threshold": "TripThreshold",
+          "pf-interval-days": "PfIntervalDays",
+          "review-date": "ReviewDate",
+          "approved-by": "ApprovedBy",
+          "approved-at": "ApprovedAt",
+          "family-id": "FamilyId",
+          "retired-at": "RetiredAt",
+          "type-ref": "MaintenanceStrategyTypeId",
+          "condition-point": "ConditionMonitoringPointId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "strategy-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع استراتژی",
+          "en": "Strategy type"
+        },
+        "required": true,
+        "maxLength": 50
+      },
+      {
+        "slug": "version-number",
+        "type": "number",
+        "title": {
+          "fa": "شماره‌ی نسخه",
+          "en": "Version number"
+        },
+        "default": 1
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "required": true,
+        "maxLength": 20,
+        "default": "Draft"
+      },
+      {
+        "slug": "failure-mode",
+        "type": "lookup",
+        "title": {
+          "fa": "حالت خرابی",
+          "en": "Failure mode"
+        },
+        "target": "entity:FailureMode",
+        "targetLabel": "Name"
+      },
+      {
+        "slug": "recommended-trigger-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع محرک پیشنهادی",
+          "en": "Recommended trigger type"
+        },
+        "default": "Calendar",
+        "maxLength": 30
+      },
+      {
+        "slug": "default-interval-days",
+        "type": "number",
+        "title": {
+          "fa": "بازه‌ی پیش‌فرض (روز)",
+          "en": "Default interval (days)"
+        }
+      },
+      {
+        "slug": "inspection-interval-days",
+        "type": "number",
+        "title": {
+          "fa": "بازه‌ی بازرسی (روز)",
+          "en": "Inspection interval (days)"
+        }
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "equipment-class",
+        "type": "lookup",
+        "title": {
+          "fa": "کلاس تجهیز",
+          "en": "Equipment class"
+        },
+        "target": "entity:EquipmentClass",
+        "targetLabel": "Name"
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تگ قدیمی",
+          "en": "Legacy tag"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber"
+      },
+      {
+        "slug": "failure-mode-code",
+        "type": "text",
+        "title": {
+          "fa": "کد حالت خرابی",
+          "en": "Failure mode code"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "functional-failure",
+        "type": "text",
+        "title": {
+          "fa": "خرابی کارکردی",
+          "en": "Functional failure"
+        }
+      },
+      {
+        "slug": "failure-effect",
+        "type": "text",
+        "title": {
+          "fa": "اثر خرابی",
+          "en": "Failure effect"
+        }
+      },
+      {
+        "slug": "consequence-category",
+        "type": "text",
+        "title": {
+          "fa": "پیامد",
+          "en": "Consequence"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "is-hidden-failure",
+        "type": "bool",
+        "title": {
+          "fa": "خرابی پنهان",
+          "en": "Hidden failure"
+        },
+        "default": false
+      },
+      {
+        "slug": "justification",
+        "type": "text",
+        "title": {
+          "fa": "توجیه",
+          "en": "Justification"
+        },
+        "maxLength": 4000,
+        "multiline": true
+      },
+      {
+        "slug": "frequency",
+        "type": "text",
+        "title": {
+          "fa": "تناوب",
+          "en": "Frequency"
+        },
+        "maxLength": 4000
+      },
+      {
+        "slug": "task-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع وظیفه",
+          "en": "Task type"
+        }
+      },
+      {
+        "slug": "owner-discipline",
+        "type": "lookup",
+        "title": {
+          "fa": "رشته‌ی مسئول",
+          "en": "Owner discipline"
+        },
+        "target": "entity:Discipline",
+        "targetLabel": "Name"
+      },
+      {
+        "slug": "source",
+        "type": "text",
+        "title": {
+          "fa": "منبع",
+          "en": "Source"
+        },
+        "maxLength": 30
+      },
+      {
+        "slug": "cbm-parameter",
+        "type": "text",
+        "title": {
+          "fa": "پارامتر وضعیت",
+          "en": "Condition parameter"
+        }
+      },
+      {
+        "slug": "threshold-unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        }
+      },
+      {
+        "slug": "alarm-threshold",
+        "type": "decimal",
+        "title": {
+          "fa": "آستانه هشدار",
+          "en": "Alarm threshold"
+        }
+      },
+      {
+        "slug": "trip-threshold",
+        "type": "decimal",
+        "title": {
+          "fa": "آستانه توقف",
+          "en": "Trip threshold"
+        }
+      },
+      {
+        "slug": "pf-interval-days",
+        "type": "number",
+        "title": {
+          "fa": "فاصله‌ی P-F (روز)",
+          "en": "P-F interval (days)"
+        }
+      },
+      {
+        "slug": "review-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ بازبینی",
+          "en": "Review date"
+        }
+      },
+      {
+        "slug": "approved-by",
+        "type": "text",
+        "title": {
+          "fa": "تاییدکننده",
+          "en": "Approved by"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "approved-at",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان تأیید",
+          "en": "Approved at"
+        }
+      },
+      {
+        "slug": "family-id",
+        "type": "text",
+        "title": {
+          "fa": "خانواده‌ی نسخه‌ها",
+          "en": "Version family"
+        },
+        "default": "$guid",
+        "maxLength": 36
+      },
+      {
+        "slug": "retired-at",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ بایگانی",
+          "en": "Retired at"
+        }
+      },
+      {
+        "slug": "type-ref",
+        "type": "lookup",
+        "title": {
+          "en": "Strategy type (catalogue)",
+          "fa": "نوع استراتژی (کاتالوگ)"
+        },
+        "target": "maintenance.strategy-type"
+      },
+      {
+        "slug": "condition-point",
+        "type": "lookup",
+        "title": {
+          "en": "Monitoring point",
+          "fa": "نقطه‌ی پایش"
+        },
+        "target": "reliability.condition-point"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "MaintenanceStrategy.View"
+          }
+        ]
+      },
+      "gates": {
+        "edit": {
+          "permission": "MaintenanceStrategy.Edit",
+          "where": {
+            "is-active": true,
+            "status": {
+              "in": [
+                "Draft",
+                "InReview",
+                "Approved",
+                "Active"
+              ]
+            }
+          },
+          "message": {
+            "fa": "اجازه‌ی انجام این کار را ندارید.",
+            "en": "You may not do this."
+          }
+        },
+        "submit": {
+          "permission": "MaintenanceStrategy.Edit",
+          "where": {
+            "status": "Draft"
+          },
+          "message": {
+            "fa": "اجازه‌ی انجام این کار را ندارید.",
+            "en": "You may not do this."
+          }
+        },
+        "review": {
+          "permission": "MaintenanceStrategy.Approve",
+          "where": {
+            "status": "InReview"
+          },
+          "message": {
+            "fa": "اجازه‌ی انجام این کار را ندارید.",
+            "en": "You may not do this."
+          }
+        },
+        "activate": {
+          "permission": "MaintenanceStrategy.Approve",
+          "where": {
+            "status": "Approved"
+          },
+          "message": {
+            "fa": "اجازه‌ی انجام این کار را ندارید.",
+            "en": "You may not do this."
+          }
+        },
+        "retire": {
+          "permission": "MaintenanceStrategy.Approve",
+          "where": {
+            "is-active": true,
+            "status": {
+              "in": [
+                "Draft",
+                "InReview",
+                "Approved",
+                "Active"
+              ]
+            }
+          },
+          "message": {
+            "fa": "اجازه‌ی انجام این کار را ندارید.",
+            "en": "You may not do this."
+          }
+        },
+        "assign": {
+          "permission": "MaintenanceStrategy.Approve",
+          "where": {
+            "status": {
+              "in": [
+                "Approved",
+                "Active"
+              ]
+            }
+          },
+          "message": {
+            "fa": "اجازه‌ی انجام این کار را ندارید.",
+            "en": "You may not do this."
+          }
+        },
+        "fromDecision": {
+          "permission": "RCMFMEA.Approve"
+        },
+        "fromCondition": {
+          "permission": "Reliability.Edit"
+        }
+      }
+    }
+  }
+}

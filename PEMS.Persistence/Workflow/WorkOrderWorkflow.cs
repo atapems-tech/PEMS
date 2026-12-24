@@ -93,21 +93,6 @@ public static class WorkOrderWorkflow
             .OrderByDescending(i => i.StartDate).ThenByDescending(i => i.WorkflowInstanceId).ToList();
     }
 
-    /// <summary>دامنه‌ی سازمانی مؤثر یک Department: نزدیک‌ترین خودش/والد که مقدار دارد؛ وگرنه null (نامشخص).</summary>
-    public static async Task<string?> ResolveDepartmentDomainAsync(PEMSDbContext db, int departmentId)
-    {
-        int? current = departmentId;
-        for (var depth = 0; depth < 12 && current.HasValue; depth++)
-        {
-            var d = await db.Departments.AsNoTracking().Where(x => x.DepartmentId == current.Value)
-                .Select(x => new { x.OrganizationDomain, x.ParentDepartmentId }).FirstOrDefaultAsync();
-            if (d == null) return null;
-            if (!string.IsNullOrWhiteSpace(d.OrganizationDomain)) return d.OrganizationDomain;
-            current = d.ParentDepartmentId;
-        }
-        return null;
-    }
-
     /// <summary>هویت سازمانی کارمند = (دامنه از سلسله‌مراتب Department، دیسیپلین). null اگر کارمند/دامنه نامشخص باشد.</summary>
     public static Task<(string? Domain, int? DisciplineId)> ResolveEmployeeAsync(PEMSDbContext db, int? employeeId) =>
         // از مرز مرکزی IOrganizationResolver عبور می‌کند (رفتار دقیقاً همان؛ اثبات: OrganizationResolverFacadeTests.Characterization_*).

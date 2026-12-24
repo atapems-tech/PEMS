@@ -41,7 +41,7 @@ public class WorkflowAdministrationConcurrencyTests : IAsyncLifetime
             if (!await ctx.Roles.AnyAsync(r => r.Name == SystemRoles.SystemAdmin))
             { ctx.Roles.Add(new ApplicationRole { Name = SystemRoles.SystemAdmin, NormalizedName = SystemRoles.SystemAdmin.ToUpperInvariant() }); await ctx.SaveChangesAsync(); }
             var sp = new ServiceCollection().AddSingleton(ctx).BuildServiceProvider();
-            await WorkRequestWorkflowSeeder.SeedAsync(sp);
+            await SampleWorkflowSeeder.SeedAsync(sp);
             await ShippedPermissionSets.ApplyAsync(ctx);
             var def = await ctx.WorkflowDefinitions.FirstAsync(d => d.Module == "WorkRequest");
             var src = await ctx.WorkflowVersions.FirstAsync(v => v.WorkflowDefinitionId == def.WorkflowDefinitionId);

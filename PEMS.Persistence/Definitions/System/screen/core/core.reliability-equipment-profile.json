@@ -300,30 +300,6 @@
           "permission": "Reliability.View"
         }
       }
-    },
-    "sources": {
-      "rel-equipment-intelligence": {
-        "version": 1,
-        "title": {
-          "en": "rel equipment intelligence",
-          "fa": "rel equipment intelligence"
-        },
-        "description": {
-          "en": "rel equipment intelligence",
-          "fa": "rel equipment intelligence"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "EquipmentIntelligence",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      }
     }
   }
 }

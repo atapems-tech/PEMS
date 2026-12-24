@@ -90,7 +90,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/cmms-ops-totals",
+                    "source": "/d/cmms-ops-wr-totals",
                     "first": true,
                     "map": {
                       "value": "workRequestTotal"
@@ -113,7 +113,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/cmms-ops-totals",
+                    "source": "/d/cmms-ops-wr-totals",
                     "first": true,
                     "map": {
                       "value": "workRequestPendingAction"
@@ -133,7 +133,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/cmms-ops-totals",
+                    "source": "/d/cmms-ops-wo-totals",
                     "first": true,
                     "map": {
                       "value": "workOrderTotal"
@@ -156,7 +156,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/cmms-ops-totals",
+                    "source": "/d/cmms-ops-wo-totals",
                     "first": true,
                     "map": {
                       "value": "workOrderOverdue"
@@ -430,29 +430,97 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity-aggregate",
           "parameters": {
-            "model": "CmmsOperations",
-            "action": "PmCompliance"
-          }
-        }
-      },
-      "cmms-ops-totals": {
-        "version": 1,
-        "title": {
-          "en": "CMMS totals",
-          "fa": "جمع‌های CMMS"
-        },
-        "description": {
-          "en": "CMMS totals",
-          "fa": "جمع‌های CMMS"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "CmmsOperations",
-            "action": "Totals"
+            "entity": "WorkOrder",
+            "where": {
+              "MaintenancePlanId": {
+                "null": false
+              }
+            },
+            "maxRows": 200000,
+            "measures": [
+              {
+                "name": "total",
+                "fn": "count"
+              },
+              {
+                "name": "compliantCount",
+                "fn": "count",
+                "where": {
+                  "Status": {
+                    "in": [
+                      "Completed",
+                      "Closed"
+                    ]
+                  },
+                  "$expr": "CompletionDate <= DueDate"
+                }
+              },
+              {
+                "name": "completedLateCount",
+                "fn": "count",
+                "where": {
+                  "Status": {
+                    "in": [
+                      "Completed",
+                      "Closed"
+                    ]
+                  },
+                  "$expr": "CompletionDate > DueDate"
+                }
+              },
+              {
+                "name": "overdueCount",
+                "fn": "count",
+                "where": {
+                  "Status": {
+                    "notIn": [
+                      "Cancelled",
+                      "Rejected",
+                      "Completed",
+                      "Closed"
+                    ]
+                  },
+                  "$expr": "DueDate < today()"
+                }
+              },
+              {
+                "name": "notYetDueCount",
+                "fn": "count",
+                "where": {
+                  "Status": {
+                    "notIn": [
+                      "Cancelled",
+                      "Rejected",
+                      "Completed",
+                      "Closed"
+                    ]
+                  },
+                  "$expr": "DueDate >= today()"
+                }
+              },
+              {
+                "name": "determined",
+                "fn": "expr",
+                "expr": "measures.compliantCount + measures.completedLateCount + measures.overdueCount"
+              },
+              {
+                "name": "percent",
+                "fn": "expr",
+                "expr": "measures.determined == 0 ? null : round(measures.compliantCount * 100 / measures.determined, 1)"
+              },
+              {
+                "name": "dataStatus",
+                "fn": "expr",
+                "expr": "measures.total == 0 ? 'NOT_READY' : (measures.determined == 0 ? 'INSUFFICIENT_DATA' : (measures.determined < 5 ? 'PARTIAL' : 'READY'))"
+              },
+              {
+                "name": "compliancePercent",
+                "fn": "expr",
+                "expr": "isEmpty(measures.percent) ? 'N/A' : text(measures.percent) + (measures.percent == round(measures.percent, 0) ? '.0' : '') + '%'"
+              }
+            ]
           }
         }
       },
@@ -468,10 +536,38 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity-aggregate",
           "parameters": {
-            "model": "CmmsOperations",
-            "action": "TypeSummary"
+            "entity": "WorkOrder",
+            "maxRows": 200000,
+            "measures": [
+              {
+                "name": "total",
+                "fn": "count"
+              },
+              {
+                "name": "emergency",
+                "fn": "count",
+                "where": {
+                  "WorkOrderType": "Emergency"
+                }
+              },
+              {
+                "name": "percent",
+                "fn": "expr",
+                "expr": "measures.total == 0 ? null : round(measures.emergency * 100 / measures.total, 1)"
+              },
+              {
+                "name": "dataStatus",
+                "fn": "expr",
+                "expr": "measures.total == 0 ? 'NOT_READY' : 'READY'"
+              },
+              {
+                "name": "emergencyWorkRatio",
+                "fn": "expr",
+                "expr": "isEmpty(measures.percent) ? 'N/A' : text(measures.percent) + (measures.percent == round(measures.percent, 0) ? '.0' : '') + '%'"
+              }
+            ]
           }
         }
       },
@@ -487,10 +583,74 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity-aggregate",
           "parameters": {
-            "model": "CmmsOperations",
-            "action": "TypeBreakdown"
+            "entity": "WorkOrder",
+            "maxRows": 200000,
+            "measures": [
+              {
+                "name": "preventive",
+                "fn": "count",
+                "where": {
+                  "WorkOrderType": "Preventive"
+                },
+                "label": "Preventive"
+              },
+              {
+                "name": "corrective",
+                "fn": "count",
+                "where": {
+                  "WorkOrderType": "Corrective"
+                },
+                "label": "Corrective"
+              },
+              {
+                "name": "emergency",
+                "fn": "count",
+                "where": {
+                  "WorkOrderType": "Emergency"
+                },
+                "label": "Emergency"
+              },
+              {
+                "name": "predictive",
+                "fn": "count",
+                "where": {
+                  "WorkOrderType": "Predictive"
+                },
+                "label": "Predictive"
+              },
+              {
+                "name": "inspection",
+                "fn": "count",
+                "where": {
+                  "WorkOrderType": "Inspection"
+                },
+                "label": "Inspection"
+              },
+              {
+                "name": "other",
+                "fn": "count",
+                "where": {
+                  "WorkOrderType": {
+                    "notIn": [
+                      "Preventive",
+                      "Corrective",
+                      "Emergency",
+                      "Predictive",
+                      "Inspection"
+                    ]
+                  }
+                },
+                "label": "Other"
+              }
+            ],
+            "measureRows": {
+              "label": "name",
+              "value": "count",
+              "skipZero": true,
+              "largestFirst": true
+            }
           }
         }
       },
@@ -506,13 +666,168 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity-aggregate",
           "parameters": {
-            "model": "CmmsOperations",
-            "action": "WorkOrdersByStatus",
-            "args": {
-              "culture": "context:culture"
+            "entity": "WorkOrder",
+            "where": {
+              "IsActive": true
+            },
+            "maxRows": 200000,
+            "measures": [
+              {
+                "name": "open",
+                "fn": "count",
+                "where": {
+                  "Status": "Open"
+                },
+                "label": {
+                  "en": "Open",
+                  "fa": "باز"
+                }
+              },
+              {
+                "name": "assigned",
+                "fn": "count",
+                "where": {
+                  "Status": "Assigned"
+                },
+                "label": {
+                  "en": "Assigned",
+                  "fa": "واگذارشده"
+                }
+              },
+              {
+                "name": "inProgress",
+                "fn": "count",
+                "where": {
+                  "Status": "InProgress"
+                },
+                "label": {
+                  "en": "In Progress",
+                  "fa": "در حال انجام"
+                }
+              },
+              {
+                "name": "onHold",
+                "fn": "count",
+                "where": {
+                  "Status": "OnHold"
+                },
+                "label": {
+                  "en": "On Hold",
+                  "fa": "معلق"
+                }
+              },
+              {
+                "name": "completed",
+                "fn": "count",
+                "where": {
+                  "Status": "Completed"
+                },
+                "label": {
+                  "en": "Completed",
+                  "fa": "تکمیل‌شده"
+                }
+              },
+              {
+                "name": "closed",
+                "fn": "count",
+                "where": {
+                  "Status": "Closed"
+                },
+                "label": {
+                  "en": "Closed",
+                  "fa": "بسته‌شده"
+                }
+              },
+              {
+                "name": "cancelled",
+                "fn": "count",
+                "where": {
+                  "Status": "Cancelled"
+                },
+                "label": {
+                  "en": "Cancelled",
+                  "fa": "لغوشده"
+                }
+              },
+              {
+                "name": "rejected",
+                "fn": "count",
+                "where": {
+                  "Status": "Rejected"
+                },
+                "label": {
+                  "en": "Rejected",
+                  "fa": "ردشده"
+                }
+              },
+              {
+                "name": "criticalOpen",
+                "fn": "count",
+                "where": {
+                  "Status": {
+                    "in": [
+                      "Open",
+                      "Assigned",
+                      "InProgress",
+                      "OnHold"
+                    ]
+                  },
+                  "Priority": "Critical"
+                },
+                "label": "Critical & Open"
+              }
+            ],
+            "measureRows": {
+              "label": "name",
+              "value": "count"
             }
+          }
+        }
+      },
+      "cmms-ops-wo-totals": {
+        "version": 1,
+        "title": {
+          "en": "Work order totals",
+          "fa": "جمع‌های دستورکارها"
+        },
+        "description": {
+          "en": "Work order totals",
+          "fa": "جمع‌های دستورکارها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "WorkOrder",
+            "where": {
+              "IsActive": true
+            },
+            "maxRows": 200000,
+            "measures": [
+              {
+                "name": "workOrderTotal",
+                "fn": "count"
+              },
+              {
+                "name": "workOrderOverdue",
+                "fn": "count",
+                "where": {
+                  "Status": {
+                    "in": [
+                      "Open",
+                      "Assigned",
+                      "InProgress",
+                      "OnHold"
+                    ]
+                  },
+                  "DueDate": {
+                    "lt": "$now"
+                  }
+                }
+              }
+            ]
           }
         }
       },
@@ -528,13 +843,148 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity-aggregate",
           "parameters": {
-            "model": "CmmsOperations",
-            "action": "WorkRequestsByStatus",
-            "args": {
-              "culture": "context:culture"
+            "entity": "WorkRequest",
+            "where": {
+              "IsActive": true
+            },
+            "maxRows": 200000,
+            "measures": [
+              {
+                "name": "draft",
+                "fn": "count",
+                "where": {
+                  "Status": "Draft"
+                },
+                "label": {
+                  "en": "Draft",
+                  "fa": "پیش‌نویس"
+                }
+              },
+              {
+                "name": "submitted",
+                "fn": "count",
+                "where": {
+                  "Status": "Submitted"
+                },
+                "label": {
+                  "en": "Submitted",
+                  "fa": "ارسال‌شده"
+                }
+              },
+              {
+                "name": "underReview",
+                "fn": "count",
+                "where": {
+                  "Status": "UnderReview"
+                },
+                "label": {
+                  "en": "Under Review",
+                  "fa": "در حال بازبینی"
+                }
+              },
+              {
+                "name": "approved",
+                "fn": "count",
+                "where": {
+                  "Status": "Approved"
+                },
+                "label": {
+                  "en": "Approved",
+                  "fa": "تاییدشده"
+                }
+              },
+              {
+                "name": "planned",
+                "fn": "count",
+                "where": {
+                  "Status": "Planned"
+                },
+                "label": {
+                  "en": "Planned",
+                  "fa": "زمان‌بندی‌شده"
+                }
+              },
+              {
+                "name": "converted",
+                "fn": "count",
+                "where": {
+                  "Status": "Converted"
+                },
+                "label": {
+                  "en": "Converted",
+                  "fa": "تبدیل‌شده"
+                }
+              },
+              {
+                "name": "rejected",
+                "fn": "count",
+                "where": {
+                  "Status": "Rejected"
+                },
+                "label": {
+                  "en": "Rejected",
+                  "fa": "ردشده"
+                }
+              },
+              {
+                "name": "cancelled",
+                "fn": "count",
+                "where": {
+                  "Status": "Cancelled"
+                },
+                "label": {
+                  "en": "Cancelled",
+                  "fa": "لغوشده"
+                }
+              }
+            ],
+            "measureRows": {
+              "label": "name",
+              "value": "count"
             }
+          }
+        }
+      },
+      "cmms-ops-wr-totals": {
+        "version": 1,
+        "title": {
+          "en": "Work request totals",
+          "fa": "جمع‌های درخواست‌های کار"
+        },
+        "description": {
+          "en": "Work request totals",
+          "fa": "جمع‌های درخواست‌های کار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "WorkRequest",
+            "where": {
+              "IsActive": true
+            },
+            "maxRows": 200000,
+            "measures": [
+              {
+                "name": "workRequestTotal",
+                "fn": "count"
+              },
+              {
+                "name": "workRequestPendingAction",
+                "fn": "count",
+                "where": {
+                  "Status": {
+                    "in": [
+                      "Submitted",
+                      "UnderReview",
+                      "Approved"
+                    ]
+                  }
+                }
+              }
+            ]
           }
         }
       }

@@ -17,366 +17,20 @@
     },
     "contents": {
       "models": [
+        "work.work-request",
+        "work.maintenance-history",
+        "work.pm-plan",
+        "work.work-order",
+        "work.job-plan",
+        "work.spare-usage",
+        "work.work-order-status",
+        "work.work-request-status"
+      ],
+      "flows": [
         "work.work-request"
       ]
     },
     "forms": {
-      "job-plan": {
-        "version": 1,
-        "title": {
-          "en": "New job plan",
-          "fa": "طرح کار جدید"
-        },
-        "description": {
-          "en": "New job plan / Edit the job plan (one form, create and edit modes)",
-          "fa": "طرح کار جدید / ویرایش طرح کار (یک فرم، حالت ایجاد و ویرایش)"
-        },
-        "payload": {
-          "id": "job-plan",
-          "openIn": "dialog",
-          "columns": 2,
-          "fields": [
-            {
-              "name": "jobPlanId",
-              "label": {
-                "en": "Job plan id",
-                "fa": "شناسه‌ی طرح کار"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "title",
-              "label": {
-                "en": "Title",
-                "fa": "عنوان"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 200
-            },
-            {
-              "name": "scope",
-              "label": {
-                "en": "Scope",
-                "fa": "محدوده"
-              },
-              "kind": "text",
-              "maxLength": 2000
-            },
-            {
-              "name": "estimatedDurationHours",
-              "label": {
-                "en": "Estimated hours",
-                "fa": "ساعت تخمینی"
-              },
-              "kind": "number"
-            },
-            {
-              "name": "safetyRequirements",
-              "label": {
-                "en": "Safety requirements",
-                "fa": "الزامات ایمنی"
-              },
-              "kind": "text",
-              "maxLength": 2000
-            },
-            {
-              "name": "equipmentClassId",
-              "label": {
-                "en": "Equipment class",
-                "fa": "کلاس تجهیز"
-              },
-              "kind": "select",
-              "optionsFrom": "job-plan-equipment-classes"
-            },
-            {
-              "name": "permitRequired",
-              "label": {
-                "en": "Permit required",
-                "fa": "نیازمند مجوز کار"
-              },
-              "kind": "checkbox"
-            },
-            {
-              "name": "lotoRequired",
-              "label": {
-                "en": "LOTO required",
-                "fa": "نیازمند LOTO"
-              },
-              "kind": "checkbox"
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "en": "New job plan",
-                "fa": "طرح کار جدید"
-              },
-              "submitLabel": {
-                "en": "Create",
-                "fa": "ایجاد"
-              },
-              "actionKey": "job-plan-create",
-              "fields": {
-                "jobPlanId": null
-              }
-            },
-            "edit": {
-              "title": {
-                "en": "Edit the job plan",
-                "fa": "ویرایش طرح کار"
-              },
-              "actionKey": "job-plan-edit",
-              "load": {
-                "model": "JobPlan",
-                "action": "One",
-                "args": {
-                  "jobPlanId": "param:jobPlanId"
-                }
-              }
-            }
-          }
-        }
-      },
-      "maintenance-plan-create": {
-        "version": 1,
-        "title": {
-          "en": "New maintenance plan",
-          "fa": "برنامه‌ی نگهداری جدید"
-        },
-        "description": {
-          "en": "Create a maintenance plan from a strategy assignment",
-          "fa": "ایجاد برنامه‌ی نگهداری از یک تخصیص استراتژی"
-        },
-        "payload": {
-          "id": "maintenance-plan-create",
-          "title": {
-            "en": "New maintenance plan",
-            "fa": "برنامه‌ی نگهداری جدید"
-          },
-          "submitLabel": {
-            "en": "Create plan",
-            "fa": "ایجاد برنامه"
-          },
-          "actionKey": "maintenance-plan-create",
-          "columns": 2,
-          "warnOnLeave": true,
-          "permission": "MaintenancePlan.Create",
-          "load": {
-            "model": "MaintenancePlanPage",
-            "action": "FormOf",
-            "args": {
-              "id": "param:id"
-            }
-          },
-          "fields": [
-            {
-              "name": "tag",
-              "label": {
-                "en": "Tag",
-                "fa": "تگ"
-              },
-              "kind": "text",
-              "readOnly": true
-            },
-            {
-              "name": "strategy",
-              "label": {
-                "en": "Strategy",
-                "fa": "استراتژی"
-              },
-              "kind": "text",
-              "readOnly": true
-            },
-            {
-              "name": "failureMode",
-              "label": {
-                "en": "Failure mode",
-                "fa": "حالت خرابی"
-              },
-              "kind": "text",
-              "readOnly": true
-            },
-            {
-              "name": "title",
-              "label": {
-                "en": "Title",
-                "fa": "عنوان"
-              },
-              "kind": "text",
-              "required": true,
-              "minLength": 5,
-              "maxLength": 200,
-              "messages": {
-                "required": {
-                  "en": "The title is required.",
-                  "fa": "عنوان الزامی است."
-                }
-              }
-            },
-            {
-              "name": "triggerType",
-              "label": {
-                "en": "Trigger type",
-                "fa": "نوع محرک"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "Calendar",
-                  "label": {
-                    "en": "Calendar",
-                    "fa": "Calendar"
-                  }
-                },
-                {
-                  "value": "Meter",
-                  "label": {
-                    "en": "Meter",
-                    "fa": "Meter"
-                  }
-                },
-                {
-                  "value": "Both",
-                  "label": {
-                    "en": "Both",
-                    "fa": "Both"
-                  }
-                }
-              ]
-            },
-            {
-              "name": "intervalDays",
-              "label": {
-                "en": "Interval (days)",
-                "fa": "بازه (روز)"
-              },
-              "kind": "number",
-              "min": 1,
-              "visible": "values.triggerType in ['Calendar', 'Both']"
-            },
-            {
-              "name": "suggestedInterval",
-              "label": {
-                "en": "Suggested interval for the criticality",
-                "fa": "بازه‌ی پیشنهادی بر اساس بحرانیت"
-              },
-              "kind": "text",
-              "readOnly": true
-            },
-            {
-              "name": "nextDueDate",
-              "label": {
-                "en": "Next due date",
-                "fa": "سررسید بعدی"
-              },
-              "kind": "date",
-              "visible": "values.triggerType in ['Calendar', 'Both']"
-            },
-            {
-              "name": "allowPastDueDate",
-              "label": {
-                "en": "Allow a due date in the past",
-                "fa": "اجازه‌ی سررسید گذشته"
-              },
-              "kind": "switch",
-              "visible": "values.triggerType in ['Calendar', 'Both']"
-            },
-            {
-              "name": "meterType",
-              "label": {
-                "en": "Meter type",
-                "fa": "نوع کنتور"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "RunningHours",
-                  "label": {
-                    "en": "RunningHours",
-                    "fa": "RunningHours"
-                  }
-                },
-                {
-                  "value": "Cycles",
-                  "label": {
-                    "en": "Cycles",
-                    "fa": "Cycles"
-                  }
-                },
-                {
-                  "value": "ProductionUnits",
-                  "label": {
-                    "en": "ProductionUnits",
-                    "fa": "ProductionUnits"
-                  }
-                }
-              ],
-              "visible": "values.triggerType in ['Meter', 'Both']"
-            },
-            {
-              "name": "meterInterval",
-              "label": {
-                "en": "Meter interval",
-                "fa": "بازه‌ی کنتور"
-              },
-              "kind": "number",
-              "min": 0.01,
-              "visible": "values.triggerType in ['Meter', 'Both']"
-            },
-            {
-              "name": "scheduleMode",
-              "label": {
-                "en": "Schedule mode",
-                "fa": "حالت زمان‌بندی"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "Fixed",
-                  "label": {
-                    "en": "Fixed",
-                    "fa": "ثابت"
-                  }
-                },
-                {
-                  "value": "Floating",
-                  "label": {
-                    "en": "Floating",
-                    "fa": "شناور"
-                  }
-                }
-              ]
-            },
-            {
-              "name": "jobPlanId",
-              "label": {
-                "en": "Job plan",
-                "fa": "طرح کار"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "maintenance-plan-job-plans",
-              "messages": {
-                "required": {
-                  "en": "The job plan is required.",
-                  "fa": "طرح کار الزامی است."
-                }
-              }
-            },
-            {
-              "name": "description",
-              "label": {
-                "en": "Description",
-                "fa": "توضیحات"
-              },
-              "kind": "textArea",
-              "maxLength": 2000
-            }
-          ]
-        }
-      },
       "work-order-advance": {
         "version": 1,
         "title": {
@@ -1297,50 +951,6 @@
           ]
         }
       },
-      "work-request-advance": {
-        "version": 1,
-        "title": {
-          "en": "Next status (legacy)",
-          "fa": "وضعیت بعدی (قدیمی)"
-        },
-        "description": {
-          "en": "Next status (legacy)",
-          "fa": "وضعیت بعدی (قدیمی)"
-        },
-        "payload": {
-          "id": "work-request-advance",
-          "title": {
-            "en": "Next status (legacy)",
-            "fa": "وضعیت بعدی (قدیمی)"
-          },
-          "submitLabel": {
-            "en": "Confirm",
-            "fa": "تأیید"
-          },
-          "actionKey": "work-request-advance",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "id",
-              "label": {
-                "en": "Request id",
-                "fa": "شناسه‌ی درخواست"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "reason",
-              "label": {
-                "en": "Reason",
-                "fa": "دلیل"
-              },
-              "kind": "text",
-              "maxLength": 500
-            }
-          ]
-        }
-      },
       "work-request-create": {
         "version": 1,
         "title": {
@@ -1528,28 +1138,6 @@
       }
     },
     "sources": {
-      "job-plan-equipment-classes": {
-        "version": 1,
-        "title": {
-          "en": "Equipment classes",
-          "fa": "کلاس‌های تجهیز"
-        },
-        "description": {
-          "en": "Equipment classes",
-          "fa": "کلاس‌های تجهیز"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "EquipmentClass",
-            "value": "EquipmentClassId",
-            "label": "{Code} {Name}",
-            "active": "IsActive",
-            "orderBy": "Name"
-          }
-        }
-      },
       "job-plan-skills": {
         "version": 1,
         "title": {
@@ -1605,10 +1193,65 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
+          "permission": "WorkOrder.View",
           "parameters": {
-            "model": "WorkOrderPage",
-            "action": "Counts"
+            "recordType": "work.work-order",
+            "where": {
+              "is-active": true
+            },
+            "maxRows": 200000,
+            "measures": [
+              {
+                "name": "open",
+                "fn": "count",
+                "where": {
+                  "status": "Open"
+                }
+              },
+              {
+                "name": "inProgress",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "in": [
+                      "InProgress",
+                      "Assigned"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "completed",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "in": [
+                      "Completed",
+                      "Closed"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "criticalOpen",
+                "fn": "count",
+                "where": {
+                  "priority": "Critical",
+                  "status": {
+                    "notIn": [
+                      "Completed",
+                      "Closed"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "id",
+                "fn": "expr",
+                "expr": "1"
+              }
+            ]
           }
         }
       },
@@ -1673,12 +1316,15 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "entity-options",
+          "permission": "WorkRequest.Create",
           "parameters": {
-            "model": "WorkRequestPage",
-            "action": "DisciplineChoices",
-            "value": "value",
-            "label": "label"
+            "entity": "Discipline",
+            "value": "DisciplineId",
+            "label": "Name",
+            "active": "IsActive",
+            "model": "work.work-request",
+            "field": "suggested-discipline"
           }
         }
       },
@@ -1694,12 +1340,17 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
+          "permission": "WorkRequest.Create",
           "parameters": {
-            "model": "WorkRequestPage",
-            "action": "FailureModeChoices",
-            "value": "value",
-            "label": "label"
+            "recordType": "maintenance.failure-mode",
+            "value": "id",
+            "label": "{code} - {name}",
+            "order": "display-order",
+            "where": {
+              "is-active": true
+            },
+            "permission": "WorkRequest.Create"
           }
         }
       },
@@ -1726,107 +1377,6 @@
       }
     },
     "actions": {
-      "job-plan-create": {
-        "version": 1,
-        "title": {
-          "en": "New job plan",
-          "fa": "طرح کار جدید"
-        },
-        "description": {
-          "en": "New job plan",
-          "fa": "طرح کار جدید"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "JobPlan",
-            "action": "Create",
-            "args": {
-              "title": "field:title",
-              "scope": "field:scope",
-              "estimatedDurationHours": "field:estimatedDurationHours",
-              "safetyRequirements": "field:safetyRequirements",
-              "equipmentClassId": "field:equipmentClassId",
-              "permitRequired": "field:permitRequired",
-              "lotoRequired": "field:lotoRequired",
-              "currentUserName": "context:userName"
-            }
-          },
-          "success": {
-            "en": "The job plan was created.",
-            "fa": "Job Plan ساخته شد."
-          },
-          "redirect": "/p/job-plans"
-        }
-      },
-      "job-plan-edit": {
-        "version": 1,
-        "title": {
-          "en": "Edit the job plan",
-          "fa": "ویرایش طرح کار"
-        },
-        "description": {
-          "en": "Edit the job plan",
-          "fa": "ویرایش طرح کار"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "JobPlan",
-            "action": "Update",
-            "args": {
-              "title": "field:title",
-              "scope": "field:scope",
-              "estimatedDurationHours": "field:estimatedDurationHours",
-              "safetyRequirements": "field:safetyRequirements",
-              "equipmentClassId": "field:equipmentClassId",
-              "permitRequired": "field:permitRequired",
-              "lotoRequired": "field:lotoRequired",
-              "jobPlanId": "field:jobPlanId",
-              "currentUserName": "context:userName"
-            }
-          },
-          "success": {
-            "en": "The job plan was updated.",
-            "fa": "Job Plan ویرایش شد."
-          },
-          "redirect": "/JobPlan/Details/{jobPlanId}"
-        }
-      },
-      "maintenance-plan-create": {
-        "version": 1,
-        "title": {
-          "en": "Create a maintenance plan",
-          "fa": "ایجاد برنامه‌ی نگهداری"
-        },
-        "description": {
-          "en": "Create a maintenance plan from an assignment",
-          "fa": "ایجاد برنامه‌ی نگهداری از یک تخصیص"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "MaintenancePlanPage",
-            "action": "Create",
-            "args": {
-              "input": {
-                "MaintenanceStrategyAssignmentId": "field:id"
-              },
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userName": "context:userName"
-            }
-          },
-          "success": {
-            "en": "Maintenance plan created.",
-            "fa": "برنامه‌ی نگهداری ایجاد شد."
-          },
-          "redirect": "/p/maintenance-plans"
-        }
-      },
       "work-order-advance": {
         "version": 1,
         "title": {
@@ -1876,22 +1426,128 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "WorkOrderPage",
-            "action": "Create",
-            "args": {
-              "equipmentId": "field:equipmentId",
-              "workOrderType": "field:workOrderType",
-              "priority": "field:priority",
-              "description": "field:description"
-            }
+            "steps": [
+              {
+                "handler": "entity.read",
+                "as": "equipment",
+                "parameters": {
+                  "entity": "Equipment",
+                  "permission": "WorkOrder.Create",
+                  "match": {
+                    "EquipmentId": "equipment"
+                  },
+                  "where": {
+                    "IsActive": true
+                  },
+                  "missing": {
+                    "fa": "تجهیز انتخاب‌شده نامعتبره.",
+                    "en": "The selected equipment is invalid."
+                  }
+                },
+                "values": {
+                  "equipment": "field:equipmentId"
+                }
+              },
+              {
+                "handler": "person.read",
+                "as": "creator",
+                "values": {
+                  "employee": "context:employeeId"
+                }
+              },
+              {
+                "handler": "record.create",
+                "as": "order",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "gate": "create",
+                  "map": {
+                    "equipment": "equipment",
+                    "type": "work-order-type",
+                    "priority": "priority",
+                    "description": "description",
+                    "organization": "originating-organization",
+                    "discipline": "originating-discipline",
+                    "requestedBy": "originating-requested-by"
+                  },
+                  "defaults": {
+                    "status": "Open"
+                  },
+                  "deny": [
+                    {
+                      "when": "values.type != 'Preventive' and values.type != 'Corrective' and values.type != 'Emergency' and values.type != 'Predictive'",
+                      "message": {
+                        "fa": "نوع WorkOrder نامعتبره.",
+                        "en": "Invalid Work Order type."
+                      }
+                    },
+                    {
+                      "when": "values.priority != 'Low' and values.priority != 'Medium' and values.priority != 'High' and values.priority != 'Critical'",
+                      "message": {
+                        "fa": "اولویت نامعتبره.",
+                        "en": "Invalid priority."
+                      }
+                    },
+                    {
+                      "when": "coalesce(values.organization, '') == '' or coalesce(values.discipline, '') == ''",
+                      "message": {
+                        "fa": "دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ دیسیپلین مبدأ ثبت نمی‌شود.",
+                        "en": "Your organization domain / discipline is not defined; the originating discipline cannot be recorded."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "equipment": "field:equipmentId",
+                  "type": "field:workOrderType",
+                  "priority": "field:priority",
+                  "description": "field:description",
+                  "organization": "step:creator.domain",
+                  "discipline": "step:creator.discipline",
+                  "requestedBy": "step:creator.employee"
+                }
+              },
+              {
+                "handler": "workflow.start",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "module": "WorkOrder",
+                  "objectType": "WorkOrderLifecycle",
+                  "context": "Standard"
+                },
+                "values": {
+                  "recordId": "step:order.id"
+                }
+              },
+              {
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "work.work-order-status",
+                  "map": {
+                    "order": "work-order",
+                    "from": "from-status",
+                    "to": "to-status",
+                    "reason": "reason"
+                  },
+                  "defaults": {}
+                },
+                "values": {
+                  "order": "step:order.id",
+                  "from": "literal:",
+                  "to": "step:order.status",
+                  "reason": "literal:Created"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The work order was created.",
             "fa": "دستورکار ایجاد شد."
           },
-          "redirect": "/WorkOrder/Details/{result}"
+          "redirect": "/WorkOrder/Details/{order.id}",
+          "permission": "WorkOrder.Create"
         }
       },
       "work-order-set-schedule": {
@@ -1906,21 +1562,83 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "WorkOrder.View",
           "parameters": {
-            "model": "WorkOrder",
-            "action": "Schedule",
-            "sectionGuard": {
-              "section": "Schedule",
-              "action": "Edit",
-              "workOrderId": "field:id",
-              "audit": "PlannedStart={plannedStart:O}; PlannedFinish={plannedFinish:O}"
-            },
-            "args": {
-              "workOrderId": "field:id",
-              "plannedStart": "field:plannedStart",
-              "plannedFinish": "field:plannedFinish"
-            }
+            "steps": [
+              {
+                "as": "phase",
+                "handler": "phase.check",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "Schedule",
+                  "action": "Edit"
+                },
+                "values": {
+                  "recordId": "field:id"
+                }
+              },
+              {
+                "handler": "view.move",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "mode": "span",
+                  "start": "planned-start",
+                  "end": "planned-finish",
+                  "gate": "assign",
+                  "deny": [
+                    {
+                      "when": "coalesce(values.stage, '') == ''",
+                      "message": {
+                        "fa": "Work Order تحت گردش‌کار فعال نیست.",
+                        "en": "The Work Order is not under an active workflow."
+                      }
+                    },
+                    {
+                      "when": "row.status != 'Assigned'",
+                      "message": {
+                        "fa": "زمان‌بندی فقط در مرحله‌ی آماده‌سازی/تخصیص مجاز است.",
+                        "en": "Scheduling is only allowed during Preparation / Assignment."
+                      }
+                    },
+                    {
+                      "when": "row['responsible-discipline'] == null",
+                      "message": {
+                        "fa": "دیسیپلین مسئول هنوز تعیین نشده است.",
+                        "en": "The responsible discipline has not been set."
+                      }
+                    },
+                    {
+                      "when": "user.domain != 'Maintenance' or user.discipline != row['responsible-discipline']",
+                      "message": {
+                        "fa": "زمان‌بندی فقط توسط سرگروه/معاون دیسیپلین مسئول نگهداری مجاز است.",
+                        "en": "Scheduling is restricted to the head/deputy of the responsible maintenance discipline."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:id",
+                  "start": "field:plannedStart",
+                  "end": "field:plannedFinish",
+                  "stage": "step:phase.stage"
+                }
+              },
+              {
+                "handler": "phase.record",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "Schedule",
+                  "action": "Edit",
+                  "audit": "PlannedStart={plannedStart}; PlannedFinish={plannedFinish}"
+                },
+                "values": {
+                  "recordId": "field:id",
+                  "plannedStart": "field:plannedStart",
+                  "plannedFinish": "field:plannedFinish"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Schedule saved.",

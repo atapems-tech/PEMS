@@ -62,9 +62,6 @@ public class WorkOrderLifecycleService : IWorkOrderLifecycleService
     //   * این سرویس: قواعد دامنه‌ی Work Order (Release Gate، ISO 14224، FailureRecord، MaintenanceHistory، بازبینی چند-دیسیپلینه)،
     //     Snapshot مبدأ، نگاشت مرحله → WorkOrder.Status، ممیزی کسب‌وکاری (WorkOrderStatusHistory).
     // ==============================================================================
-    private static readonly string[] ValidTypes = { "Preventive", "Corrective", "Emergency", "Predictive" };
-    private static readonly string[] ValidPriorities = { "Low", "Medium", "High", "Critical" };
-
     private async Task<WorkflowInstance?> LifecycleInstanceAsync(int workOrderId)
     {
         var all = await _readModel.FindInstancesForEntityAsync(Module, LifecycleEntityType, workOrderId);
@@ -98,13 +95,6 @@ public class WorkOrderLifecycleService : IWorkOrderLifecycleService
             else { causeId = c.FailureCauseId; cause = c.Code; }
         }
         return new FailureCatalogMatch(mode, modeId, cause, causeId, error);
-    }
-
-    /// <summary>B11: نسخه‌ی بدون استثنا؛ رکورد ناسازگار (چند Instance) به‌جای 500 بی‌صدا، پیام مشخص برمی‌گرداند.</summary>
-    private async Task<(WorkflowInstance? Instance, string? Error)> TryLifecycleInstanceAsync(int workOrderId)
-    {
-        try { return (await LifecycleInstanceAsync(workOrderId), null); }
-        catch (InvalidOperationException ex) { return (null, ex.Message); }
     }
 
     public async Task<bool> IsGovernedAsync(int workOrderId) => await LifecycleInstanceAsync(workOrderId) != null;
@@ -182,57 +172,6 @@ public class WorkOrderLifecycleService : IWorkOrderLifecycleService
         var status = start?.ToStageId == null ? null
             : await _context.WorkflowStages.Where(s => s.WorkflowStageId == start.ToStageId).Select(s => s.BusinessStatus).FirstOrDefaultAsync();
         return (status ?? "Open", null);
-    }
-
-    public async Task<(bool Success, string? Error, int? Id)> CreateGovernedAsync(WorkOrderCreateRequest r, WorkOrderActor actor)
-    {
-        if (!ValidTypes.Contains(r.WorkOrderType, StringComparer.Ordinal)) return (false, T("نوع WorkOrder نامعتبر است.", "Invalid Work Order type."), null);
-        if (!ValidPriorities.Contains(r.Priority, StringComparer.Ordinal)) return (false, T("اولویت نامعتبر است.", "Invalid priority."), null);
-        if (r.EquipmentId <= 0 || !await _context.Equipments.AnyAsync(x => x.EquipmentId == r.EquipmentId && x.IsActive))
-            return (false, T("تجهیز انتخاب‌شده نامعتبر است.", "The selected equipment is invalid."), null);
-
-        var roles = await ExpandRolesAsync(_access, actor.Roles);
-        if (!roles.Contains(ParticipantPrefix + Perm.Create))
-            return (false, T("شما اختیار ایجاد Work Order را ندارید.", "You do not have Work Order creation authority."), null);
-
-        var (org, disc) = await ResolveEmployeeAsync(_context, actor.EmployeeId);
-        if (org == null || !disc.HasValue)
-            return (false, T("دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ دیسیپلین مبدأ ثبت نمی‌شود.", "Your organization domain / discipline is not defined; the originating discipline cannot be recorded."), null);
-
-        var (startStatus, err) = await ResolveStartAsync();
-        if (err != null) return (false, err, null);
-
-        var wo = new WorkOrder
-        {
-            EquipmentId = r.EquipmentId, WorkOrderNumber = r.WorkOrderNumber, WorkOrderType = r.WorkOrderType, Priority = r.Priority,
-            Description = r.Description, MaintenancePlanId = r.MaintenancePlanId, DueDate = r.DueDate, Status = startStatus!, IsActive = true,
-            CreatedDate = DateTime.Now, OriginatingOrganization = org, OriginatingDisciplineId = disc, OriginatingRequestedById = actor.EmployeeId
-        };
-
-return await InStrategyAsync<(bool, string?, int?)>(async () =>
-        {
-            await using var tx = await BeginAsync();
-            try
-            {
-                _context.WorkOrders.Add(wo);
-                await _context.SaveChangesAsync();
-                await _runtime.StartInstanceAsync(Module, LifecycleEntityType, wo.WorkOrderId, LifecycleContext, null, actor.EmployeeId);
-                _context.WorkOrderStatusHistories.Add(new WorkOrderStatusHistory
-                {
-                    WorkOrderId = wo.WorkOrderId, FromStatus = "", ToStatus = startStatus!, ChangedById = actor.EmployeeId, ChangedDate = DateTime.Now, Reason = "Created"
-                });
-                await _context.SaveChangesAsync();
-                if (tx != null) await tx.CommitAsync();
-                return (true, null, wo.WorkOrderId);
-            }
-            catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException or DbUpdateException)
-            {
-                if (tx != null) await tx.RollbackAsync();
-                _context.ChangeTracker.Clear();
-                return (false, ex is DbUpdateConcurrencyException or WorkflowConcurrencyConflictException ? ConflictMessage() : ex.Message, null);
-            }
-        });
-
     }
 
     public async Task<WorkflowRuntimeViewModel?> GetWorkflowViewAsync(int workOrderId, WorkOrderActor actor)
@@ -460,95 +399,7 @@ return await InStrategyAsync<(bool, string?)>(async () =>
         catch (Exception) { _context.ChangeTracker.Clear(); }
     }
 
-    public async Task<(bool Success, string? Error)> SetPlanningAsync(int workOrderId, int responsibleDisciplineId, WorkOrderActor actor)
-    {
-        var wo = await _context.WorkOrders.FirstOrDefaultAsync(x => x.WorkOrderId == workOrderId);
-        if (wo == null) return (false, T("Work Order یافت نشد.", "Work Order not found."));
-        var (instance, instanceError) = await TryLifecycleInstanceAsync(workOrderId);
-        if (instanceError != null) return (false, instanceError);
-        if (instance == null || instance.Status != "Running") return (false, T("Work Order تحت گردش‌کار فعال نیست.", "The Work Order is not under an active workflow."));
-        if (wo.Status is not ("Open" or "Assigned")) return (false, T("تغییر برنامه پس از صدور مجاز نیست؛ ابتدا باید به برنامه‌ریزی بازگردانده شود.", "Planning cannot change after issue; return it to Planning first."));
-
-        var roles = await ExpandRolesAsync(_access, actor.Roles);
-        if (!roles.Contains(ParticipantPrefix + Perm.Plan)) return (false, T("شما اختیار برنامه‌ریزی ندارید.", "You do not have planning authority."));
-        var (org, _) = await ResolveEmployeeAsync(_context, actor.EmployeeId);
-        if (org != OrganizationDomains.Maintenance) return (false, T("برنامه‌ریزی فقط برای سازمان نگهداری و تعمیرات مجاز است.", "Planning is restricted to the Maintenance organization."));
-        if (!await _context.Disciplines.AnyAsync(d => d.DisciplineId == responsibleDisciplineId && d.IsActive))
-            return (false, T("دیسیپلین نامعتبر است.", "Invalid discipline."));
-
-        wo.ResponsibleDisciplineId = responsibleDisciplineId;
-        wo.ResponsibleOrganization = OrganizationDomains.Maintenance;
-        try { await _context.SaveChangesAsync(); return (true, null); }
-        catch (DbUpdateConcurrencyException) { _context.ChangeTracker.Clear(); return (false, ConflictMessage()); }
-        catch (DbUpdateException ex) { _context.ChangeTracker.Clear(); return (false, T("ذخیره انجام نشد: ", "Could not save: ") + ex.GetBaseException().Message); }
-    }
-
-    public async Task<(bool Success, string? Error)> AssignExecutorAsync(int workOrderId, int? teamId, int? employeeId, WorkOrderActor actor)
-    {
-        if (!teamId.HasValue && !employeeId.HasValue) return (false, T("تیم یا مجری را انتخاب کنید.", "Select a team or an executor."));
-        var wo = await _context.WorkOrders.FirstOrDefaultAsync(x => x.WorkOrderId == workOrderId);
-        if (wo == null) return (false, T("Work Order یافت نشد.", "Work Order not found."));
-        var (instance, instanceError) = await TryLifecycleInstanceAsync(workOrderId);
-        if (instanceError != null) return (false, instanceError);
-        if (instance == null || instance.Status != "Running") return (false, T("Work Order تحت گردش‌کار فعال نیست.", "The Work Order is not under an active workflow."));
-        if (wo.Status != "Assigned") return (false, T("تخصیص مجری فقط در مرحله‌ی آماده‌سازی/تخصیص مجاز است.", "Executors can only be assigned during Preparation / Assignment."));
-        if (!wo.ResponsibleDisciplineId.HasValue) return (false, T("دیسیپلین مسئول هنوز تعیین نشده است.", "The responsible discipline has not been set."));
-
-        var roles = await ExpandRolesAsync(_access, actor.Roles);
-        if (!roles.Contains(ParticipantPrefix + Perm.Assign)) return (false, T("شما اختیار تخصیص مجری ندارید.", "You do not have executor-assignment authority."));
-        var (org, disc) = await ResolveEmployeeAsync(_context, actor.EmployeeId);
-        if (org != OrganizationDomains.Maintenance || disc != wo.ResponsibleDisciplineId)
-            return (false, T("تخصیص فقط توسط سرگروه/معاون دیسیپلین مسئول نگهداری مجاز است.", "Assignment is restricted to the head/deputy of the responsible maintenance discipline."));
-
-        if (employeeId.HasValue)
-        {
-            var (eOrg, eDisc) = await ResolveEmployeeAsync(_context, employeeId);
-            if (eOrg != OrganizationDomains.Maintenance || eDisc != wo.ResponsibleDisciplineId)
-                return (false, T("مجری باید عضو دیسیپلین مسئول نگهداری (سازمان نگهداری) باشد.", "The executor must belong to the responsible maintenance discipline (Maintenance organization)."));
-            wo.AssignedEmployeeId = employeeId;
-        }
-        if (teamId.HasValue)
-        {
-            var teamDisciplineId = await _context.Teams.Where(t => t.TeamId == teamId.Value)
-                .Select(t => (int?)t.MaintenanceGroup!.DisciplineId).FirstOrDefaultAsync();
-            if (teamDisciplineId != wo.ResponsibleDisciplineId)
-                return (false, T("گروه کاری باید متعلق به دیسیپلین مسئول نگهداری باشد.", "The team must belong to the responsible maintenance discipline."));
-            wo.AssignedTeamId = teamId;
-        }
-        try { await _context.SaveChangesAsync(); return (true, null); }
-        catch (DbUpdateConcurrencyException) { _context.ChangeTracker.Clear(); return (false, ConflictMessage()); }
-        catch (DbUpdateException ex) { _context.ChangeTracker.Clear(); return (false, T("ذخیره انجام نشد: ", "Could not save: ") + ex.GetBaseException().Message); }
-    }
-
-    // طبق «PEMS — Work Request/Work Order Scheduling & Maintenance Calendar»: دقیقاً هم‌الگو با
-    // AssignExecutorAsync (همان مرحله، همان مجوز Perm.Assign، همان اسکوپ دیسیپلین) چون زمان‌بندی
-    // مفهوماً بخشی از همان مسئولیت «آماده‌سازی/تخصیص» است - نه یک گذار گردش‌کار تازه. مستقل از
-    // AssignExecutorAsync فراخوانی می‌شود (ترتیب تعیین تیم/کارمند در برابر تاریخ الزامی نیست).
-    // PlannedStart/PlannedFinish فیلدهای واقعی WorkOrder را تغییر می‌دهند - Audit خودکار از همان
-    // Interceptor سراسری PEMSDbContext.SaveChangesAsync می‌آید، بدون کد Audit تازه.
-    public async Task<(bool Success, string? Error)> ScheduleWorkOrderAsync(int workOrderId, DateTime plannedStart, DateTime plannedFinish, WorkOrderActor actor)
-    {
-        if (plannedFinish <= plannedStart) return (false, T("پایان برنامه‌ریزی‌شده باید بعد از شروع باشد.", "Planned finish must be after planned start."));
-        var wo = await _context.WorkOrders.FirstOrDefaultAsync(x => x.WorkOrderId == workOrderId);
-        if (wo == null) return (false, T("Work Order یافت نشد.", "Work Order not found."));
-        var (instance, instanceError) = await TryLifecycleInstanceAsync(workOrderId);
-        if (instanceError != null) return (false, instanceError);
-        if (instance == null || instance.Status != "Running") return (false, T("Work Order تحت گردش‌کار فعال نیست.", "The Work Order is not under an active workflow."));
-        if (wo.Status != "Assigned") return (false, T("زمان‌بندی فقط در مرحله‌ی آماده‌سازی/تخصیص مجاز است.", "Scheduling is only allowed during Preparation / Assignment."));
-        if (!wo.ResponsibleDisciplineId.HasValue) return (false, T("دیسیپلین مسئول هنوز تعیین نشده است.", "The responsible discipline has not been set."));
-
-        var roles = await ExpandRolesAsync(_access, actor.Roles);
-        if (!roles.Contains(ParticipantPrefix + Perm.Assign)) return (false, T("شما اختیار زمان‌بندی ندارید.", "You do not have scheduling authority."));
-        var (org, disc) = await ResolveEmployeeAsync(_context, actor.EmployeeId);
-        if (org != OrganizationDomains.Maintenance || disc != wo.ResponsibleDisciplineId)
-            return (false, T("زمان‌بندی فقط توسط سرگروه/معاون دیسیپلین مسئول نگهداری مجاز است.", "Scheduling is restricted to the head/deputy of the responsible maintenance discipline."));
-
-        wo.PlannedStart = plannedStart;
-        wo.PlannedFinish = plannedFinish;
-        try { await _context.SaveChangesAsync(); return (true, null); }
-        catch (DbUpdateConcurrencyException) { _context.ChangeTracker.Clear(); return (false, ConflictMessage()); }
-        catch (DbUpdateException ex) { _context.ChangeTracker.Clear(); return (false, T("ذخیره انجام نشد: ", "Could not save: ") + ex.GetBaseException().Message); }
-    }
+    // SCRUM-1350: the responsible discipline, the executor and the schedule are steps of the page (record.update and view.move on the model work.work-order)
 
     public async Task<(bool Success, string? Error)> AdvanceStatusAsync(
         int workOrderId, string nextStatus, string? reason, int? changedByEmployeeId,

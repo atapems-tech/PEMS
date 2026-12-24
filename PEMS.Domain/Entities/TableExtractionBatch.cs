@@ -6,7 +6,7 @@ namespace PEMS.Domain.Entities;
 /// یک اجرای «Extract as Table» روی یک پیوست - طبق همان الگوی Stage-سپس-تایید که در
 /// EquipmentImportBatch/MDRImportBatch استفاده شده. هیچ ردیفی مستقیم در Equipment/Instrument
 /// نمی‌نشیند؛ فقط بعد از تایید صریح کاربر در صفحه‌ی Review (طبق همان قاعده‌ی
-/// RelationshipService.ConfirmSuggestedLinkAsync - همیشه با تایید انسان، هرگز خودکار).
+/// کنش relationship-confirm-suggestion - همیشه با تایید انسان، هرگز خودکار).
 /// </summary>
 public class TableExtractionBatch
 {

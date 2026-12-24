@@ -83,11 +83,6 @@ public static class PemsWorkflowContracts
         // The actions of the model warehouse.irn (SCRUM-473 D7, SCRUM-1350): Complete when the warehouse manager resolved the last Hold of the IRN, Cancel when someone else did.
         new WorkflowModuleContract(IrnHoldResolutionFlow.Module, IrnHoldResolutionFlow.Category, IrnHoldResolutionFlow.BusinessObjectType,
             new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
-
-        // WorkRequestService: the request status is the stage's BusinessStatus; Complete converts it to a Work Order.
-        new WorkflowModuleContract(WorkRequestService.WorkflowModule, WorkRequestService.WorkflowContext, WorkRequestService.WorkflowEntityType,
-            new[] { "Approve", "Reject", "Cancel", "Complete" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>(),
-            RequiresBusinessStatus: true),
     };
 
     public static void Register(IWorkflowModuleContractRegistry registry)

@@ -298,59 +298,6 @@
         }
       }
     },
-    "sources": {
-      "rel-trend": {
-        "version": 1,
-        "title": {
-          "en": "rel trend",
-          "fa": "rel trend"
-        },
-        "description": {
-          "en": "rel trend",
-          "fa": "rel trend"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "Trend",
-            "args": {
-              "pointId": "param:pointId",
-              "range": "param:range",
-              "from": "param:from",
-              "to": "param:to"
-            }
-          }
-        }
-      },
-      "rel-trend-points": {
-        "version": 1,
-        "title": {
-          "en": "rel trend points",
-          "fa": "rel trend points"
-        },
-        "description": {
-          "en": "rel trend points",
-          "fa": "rel trend points"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "Trend",
-            "args": {
-              "pointId": "param:pointId",
-              "range": "param:range",
-              "from": "param:from",
-              "to": "param:to"
-            },
-            "path": "Points"
-          }
-        }
-      }
-    },
     "actions": {
       "reliability-trend-export": {
         "version": 1,

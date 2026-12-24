@@ -783,6 +783,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
         var splitField = EntityJson.Str((p["split"] as JsonObject)?["field"]);
         // SCRUM-1250 (wave 2, E1-a, E1-b): the rows a lookup creates when it finds none, and the child rows of the profile's groups
         var entities = new StagedImportEntities(db, services.GetRequiredService<EntityCatalog>());
+        var fill = StagedImportFill.Run.From(p[StagedImportFill.Property], entities);   // SCRUM-1350 (ERP round 1): the values a new record takes from the rows it points to
         var (groupTypes, groupRefusal) = await StagedImportStageAction.GroupTypesAsync(services.GetRequiredService<RecordTypeRegistry>(), p, ct);
         if (groupRefusal is not null) return StagedImportCommit.Result.Refused(groupRefusal);
         var groupSpecs = p["groups"] as JsonObject;
@@ -1045,6 +1046,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
                         $"SELECT TOP 1 {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, splitField)} = @p0 ORDER BY {RecordSql.Sys(target, "id")};", [parentCode], ct);
             await StagedImportUse.TakenAsync(db, target, takenSpec, targetRow,
                 n => n == StagedImportUse.StagedId ? stagedId : targetRow.TryGetValue(n, out var own) && own is not (null or "") ? own : payload[n] is JsonValue pv && pv.GetValueKind() != System.Text.Json.JsonValueKind.Null ? pv.ToString() : null, ct);
+            if (fill is not null && await fill.ApplyAsync(target, targetRow, user, ct) is { } notFilled) return savepoint is null ? notFilled : await UndoAsync(savepoint, mark, notFilled);
             // SCRUM-1305 (IA6): the record write pipeline of a form (defaults, compute, required, rules, unique, numbering, history), in this commit's transaction; the rollups once at the end
             if (await RecordWrites.CreateRowAsync(services, db, target, targetRow, user, invocation.Roles, null, flow, null, rollups: false, ct) is { } refused)
                 return savepoint is null ? ReasonOf(refused) : await UndoAsync(savepoint, mark, ReasonOf(refused));
@@ -1524,7 +1526,7 @@ public static class StagedImportProfile
                 if (h["required"] is { } req) Names(req, "/header/required");
             }
         }
-        if (p["skipRowWhen"] is { } skipRow) { if (skipRow is not JsonObject sw) Bad("/skipRowWhen", "skipRowWhen is { \"blank\": field }."); else Name(sw["blank"], "/skipRowWhen/blank"); }
+        if (p["skipRowWhen"] is { } skipRow) { if (skipRow is not JsonObject sw) Bad("/skipRowWhen", "skipRowWhen is { \"blank\": field } or { \"allBlank\": [fields] }."); else if (sw["allBlank"] is { } allBlank) { if (allBlank is not JsonArray { Count: > 0 } || sw.Count != 1) Bad("/skipRowWhen/allBlank", "allBlank is a list of fields, alone in skipRowWhen."); else RecordFields.CheckNames(EntityJson.Names(allBlank), "/skipRowWhen/allBlank", errors); } else Name(sw["blank"], "/skipRowWhen/blank"); }
         if (p["sheetField"] is { } sheetField) Name(sheetField, "/sheetField");
         if (p["lookups"] is { } lookups)
         {
@@ -1637,6 +1639,8 @@ public static class StagedImportProfile
         if (p["statuses"] is { } statuses && !TextMap(statuses)) Bad("/statuses", "statuses maps an outcome to its status text.");
         if (p["actions"] is { } actions && !TextMap(actions)) Bad("/actions", "actions maps an outcome to its action text.");
         StagedImportUse.Validate(p, errors);   // SCRUM-1250 (ERP round 1): existing.match, post, taken, cells, sheets.nameFrom, codeNormalizer
+        if (p["invalidFirst"] is { } invalidFirst && !(invalidFirst is JsonValue ifv && ifv.TryGetValue<bool>(out _))) Bad("/invalidFirst", "invalidFirst is true or false.");
+        StagedImportFill.Validate(p, errors);   // SCRUM-1350 (ERP round 1): fill, and parentCode of a lookup
     }
 }
 

@@ -103,9 +103,9 @@ public class WorkOrderWorkflowStructureTests : WorkOrderGovernanceTestBase
     [Fact]
     public async Task Department_domains_are_backfilled_by_name_and_engineering_and_maintenance_mechanical_are_distinct_identities()
     {
-        Assert.Equal(OrganizationDomains.Maintenance, await WorkOrderWorkflow.ResolveDepartmentDomainAsync(Ctx, DeptMaint));
-        Assert.Equal(OrganizationDomains.Engineering, await WorkOrderWorkflow.ResolveDepartmentDomainAsync(Ctx, DeptEng));
-        Assert.Equal(OrganizationDomains.Operations, await WorkOrderWorkflow.ResolveDepartmentDomainAsync(Ctx, DeptOps));
+        Assert.Equal(OrganizationDomains.Maintenance, await new PEMS.Persistence.Services.OrganizationResolver(Ctx).ResolveDomainAsync(DeptMaint));
+        Assert.Equal(OrganizationDomains.Engineering, await new PEMS.Persistence.Services.OrganizationResolver(Ctx).ResolveDomainAsync(DeptEng));
+        Assert.Equal(OrganizationDomains.Operations, await new PEMS.Persistence.Services.OrganizationResolver(Ctx).ResolveDomainAsync(DeptOps));
         var m = await WorkOrderWorkflow.ResolveEmployeeAsync(Ctx, Executor.EmployeeId);
         var e = await WorkOrderWorkflow.ResolveEmployeeAsync(Ctx, EngVerifier.EmployeeId);
         Assert.Equal(m.DisciplineId, e.DisciplineId);          // همان دیسیپلین Mechanical
@@ -120,11 +120,11 @@ public class WorkOrderWorkflowStructureTests : WorkOrderGovernanceTestBase
         var child = new Department { Name = "Child", Code = "C", ParentDepartmentId = parent.DepartmentId };
         var orphan = new Department { Name = "Orphan", Code = "O" };
         Ctx.Departments.AddRange(child, orphan); await Ctx.SaveChangesAsync();
-        Assert.Equal(OrganizationDomains.Maintenance, await WorkOrderWorkflow.ResolveDepartmentDomainAsync(Ctx, child.DepartmentId));
-        Assert.Null(await WorkOrderWorkflow.ResolveDepartmentDomainAsync(Ctx, orphan.DepartmentId));
+        Assert.Equal(OrganizationDomains.Maintenance, await new PEMS.Persistence.Services.OrganizationResolver(Ctx).ResolveDomainAsync(child.DepartmentId));
+        Assert.Null(await new PEMS.Persistence.Services.OrganizationResolver(Ctx).ResolveDomainAsync(orphan.DepartmentId));
 
         var noDomain = Actor(orphan.DepartmentId, Mech, "MNT.PlanningExpert");
-        var (ok, err, _) = await Svc.CreateGovernedAsync(new WorkOrderCreateRequest { WorkOrderNumber = "WO-X", EquipmentId = EquipmentId, WorkOrderType = "Preventive", Priority = "Low" }, noDomain);
+        var (ok, err, _) = await TryCreateAsync(noDomain);
         Assert.False(ok); Assert.Matches("مشخص نیست|not defined", err);
     }
 }
@@ -153,16 +153,16 @@ public class WorkOrderCreationAndLifecycleTests : WorkOrderGovernanceTestBase
     [Fact]
     public async Task Creation_requires_create_authority_a_known_organization_and_an_active_binding()
     {
-        var req = new WorkOrderCreateRequest { WorkOrderNumber = "WO-Z", EquipmentId = EquipmentId, WorkOrderType = "Preventive", Priority = "Low" };
-        Assert.False((await Svc.CreateGovernedAsync(req, EngManager)).Success);                                  // Engineering: بدون اختیار Create
-        Assert.False((await Svc.CreateGovernedAsync(req, Executor)).Success);                                    // discipline membership ≠ create authority
-        Assert.False((await Svc.CreateGovernedAsync(new WorkOrderCreateRequest { WorkOrderNumber = "WO-Y", EquipmentId = EquipmentId, WorkOrderType = "Shutdown", Priority = "Low" }, Creator)).Success); // نوع تعریف‌نشده
+        Assert.False((await TryCreateAsync(EngManager)).Success);                                  // Engineering: بدون اختیار Create
+        Assert.False((await TryCreateAsync(Executor)).Success);                                    // discipline membership ≠ create authority
+        Assert.False((await TryCreateAsync(Creator, "Shutdown")).Success); // نوع تعریف‌نشده
+        Assert.Matches("priority", (await TryCreateAsync(Creator, priority: "Urgent")).Error);
+        Assert.Matches("equipment", (await TryCreateAsync(Creator, equipment: 999999)).Error);
         Assert.Equal(0, await Ctx.WorkOrders.CountAsync());
 
         await Ctx.WorkflowBindings.Where(b => b.EntityType == WorkOrderWorkflow.LifecycleEntityType).ExecuteUpdateAsyncCompat(Ctx);
-        var (ok, err, _) = await Svc.CreateGovernedAsync(req, Creator);
-        Assert.False(ok); Assert.Matches("پیکربندی|not configured", err);
-        Assert.Equal(0, await Ctx.WorkOrders.CountAsync());
+        var (ok, err, _) = await TryCreateAsync(Creator);
+        Assert.False(ok); Assert.Matches("no active binding", err);                                     // the steps run in one transaction: the refusal undoes the new row (StepsAction's own tests)
     }
 
     [Fact]
@@ -175,9 +175,9 @@ public class WorkOrderCreationAndLifecycleTests : WorkOrderGovernanceTestBase
             async Task Snap() => statuses.Add((await Wo(id)).Status);
 
             await Do(id, "Approve", Creator); await Snap();                                            // → Planning
-            Assert.True((await Svc.SetPlanningAsync(id, Mech, Planner)).Success);
+            Assert.True((await SetPlanningAsync(id, Mech, Planner)).Success);
             await Do(id, "Approve", Planner); await Snap();                                            // → Preparation
-            Assert.True((await Svc.AssignExecutorAsync(id, null, Executor.EmployeeId, DisciplineHead)).Success);
+            Assert.True((await AssignExecutorAsync(id, null, Executor.EmployeeId, DisciplineHead)).Success);
             await Do(id, "Approve", Planner); await Snap();                                            // → Issue
             await Do(id, "Approve", Ops); await Snap();                                                // → Released / Execution Authorized (F2)
             await Do(id, "Approve", DisciplineHead); await Snap();                                      // → Start Work → Execution (F2)
@@ -216,7 +216,7 @@ public class WorkOrderCreationAndLifecycleTests : WorkOrderGovernanceTestBase
         var id = await CreateAsync();
         await Do(id, "Approve", Creator);
         Assert.Matches("دیسیپلین مسئول|responsible maintenance discipline", await Fail(id, "Approve", Planner));   // بدون دیسیپلین مسئول
-        Assert.True((await Svc.SetPlanningAsync(id, Mech, Planner)).Success);
+        Assert.True((await SetPlanningAsync(id, Mech, Planner)).Success);
         await Do(id, "Approve", Planner);
         Assert.Matches("تیم یا مجری|team or executor", await Fail(id, "Approve", Planner));                        // بدون تخصیص
         Assert.Equal("Assigned", (await Wo(id)).Status);
@@ -229,10 +229,10 @@ public class WorkOrderCreationAndLifecycleTests : WorkOrderGovernanceTestBase
         Ctx.JobPlans.Add(jp); await Ctx.SaveChangesAsync();
         var plan = new MaintenancePlan { PlanNumber = "MP-1", Title = "PM", EquipmentId = EquipmentId, JobPlanId = jp.JobPlanId, IsActive = true };
         Ctx.MaintenancePlans.Add(plan); await Ctx.SaveChangesAsync();
-        var (ok, err, id) = await Svc.CreateGovernedAsync(new WorkOrderCreateRequest { WorkOrderNumber = "WO-G", EquipmentId = EquipmentId, WorkOrderType = "Preventive", Priority = "Low", MaintenancePlanId = plan.MaintenancePlanId }, Creator);
-        Assert.True(ok, err);
-        await PlanAsync(id!.Value);
-        Assert.True((await Svc.AssignExecutorAsync(id.Value, null, Executor.EmployeeId, DisciplineHead)).Success);
+        int? id = await CreateAsync();
+        (await Ctx.WorkOrders.SingleAsync(w => w.WorkOrderId == id)).MaintenancePlanId = plan.MaintenancePlanId; await Ctx.SaveChangesAsync();
+        await PlanAsync(id.Value);
+        Assert.True((await AssignExecutorAsync(id.Value, null, Executor.EmployeeId, DisciplineHead)).Success);
         await Do(id.Value, "Approve", Planner);                                                            // → Issue
 
         await Fail(id.Value, "Approve", Planner);                                                          // Maintenance Planning نمی‌تواند Operations را جایگزین کند
@@ -268,7 +268,7 @@ public class WorkOrderCreationAndLifecycleTests : WorkOrderGovernanceTestBase
         // Operations Decline → بازگشت به برنامه‌ریزی
         var id2 = await CreateAsync();
         await PlanAsync(id2);
-        Assert.True((await Svc.AssignExecutorAsync(id2, null, Executor.EmployeeId, DisciplineHead)).Success);
+        Assert.True((await AssignExecutorAsync(id2, null, Executor.EmployeeId, DisciplineHead)).Success);
         await Do(id2, "Approve", Planner);
         await Do(id2, "Return", Ops);
         Assert.Equal("Open", (await Wo(id2)).Status);
@@ -310,7 +310,7 @@ public class WorkOrderAuthorizationAndSodTests : WorkOrderGovernanceTestBase
     {
         var id = await CreateAsync();
         await PlanAsync(id);
-        Assert.True((await Svc.AssignExecutorAsync(id, null, Executor.EmployeeId, DisciplineHead)).Success);
+        Assert.True((await AssignExecutorAsync(id, null, Executor.EmployeeId, DisciplineHead)).Success);
         var engPlanner = WithRoles(EngManager, "MNT.PlanningHead");                                         // نقش Maintenance روی کارمند Engineering
         Assert.Matches("نگهداری|Maintenance", await Fail(id, "Approve", engPlanner));                       // Prepare: دامنه Engineering مجاز نیست
         var opsAsMnt = WithRoles(Ops, "MNT.PlanningHead");
@@ -340,12 +340,12 @@ public class WorkOrderAuthorizationAndSodTests : WorkOrderGovernanceTestBase
         var id = await CreateAsync();
         await PlanAsync(id);
         var elecHead = Actor(DeptMaint, Elec, "MNT.DisciplineHead");
-        Assert.False((await Svc.AssignExecutorAsync(id, null, Executor.EmployeeId, elecHead)).Success);              // سرگروه دیسیپلین دیگر
-        Assert.False((await Svc.AssignExecutorAsync(id, null, Executor.EmployeeId, Planner)).Success);               // بدون مجوز Assign
-        Assert.False((await Svc.AssignExecutorAsync(id, null, ElecExecutor.EmployeeId, DisciplineHead)).Success);    // مجری از دیسیپلین دیگر
-        Assert.False((await Svc.AssignExecutorAsync(id, null, EngVerifier.EmployeeId, DisciplineHead)).Success);     // مجری از سازمان Engineering
-        Assert.True((await Svc.AssignExecutorAsync(id, null, Executor.EmployeeId, DisciplineHead)).Success);
-        Assert.False((await Svc.SetPlanningAsync(id, Mech, EngManager)).Success);                                    // Engineering نمی‌تواند برنامه‌ریزی کند
+        Assert.False((await AssignExecutorAsync(id, null, Executor.EmployeeId, elecHead)).Success);              // سرگروه دیسیپلین دیگر
+        Assert.False((await AssignExecutorAsync(id, null, Executor.EmployeeId, Planner)).Success);               // بدون مجوز Assign
+        Assert.False((await AssignExecutorAsync(id, null, ElecExecutor.EmployeeId, DisciplineHead)).Success);    // مجری از دیسیپلین دیگر
+        Assert.False((await AssignExecutorAsync(id, null, EngVerifier.EmployeeId, DisciplineHead)).Success);     // مجری از سازمان Engineering
+        Assert.True((await AssignExecutorAsync(id, null, Executor.EmployeeId, DisciplineHead)).Success);
+        Assert.False((await SetPlanningAsync(id, Mech, EngManager)).Success);                                    // Engineering نمی‌تواند برنامه‌ریزی کند
     }
 
     [Fact]
@@ -375,9 +375,9 @@ public class WorkOrderAuthorizationAndSodTests : WorkOrderGovernanceTestBase
         var creatorExec = WithRoles(Executor, "MNT.PlanningExpert");    // همان فرد: Create + Execute
         var id = await CreateAsync("Preventive", creatorExec);
         await Do(id, "Approve", creatorExec);
-        Assert.True((await Svc.SetPlanningAsync(id, Mech, Planner)).Success);
+        Assert.True((await SetPlanningAsync(id, Mech, Planner)).Success);
         await Do(id, "Approve", Planner);
-        Assert.True((await Svc.AssignExecutorAsync(id, null, creatorExec.EmployeeId, DisciplineHead)).Success);
+        Assert.True((await AssignExecutorAsync(id, null, creatorExec.EmployeeId, DisciplineHead)).Success);
         await Do(id, "Approve", Planner); await Do(id, "Approve", Ops);
         await Do(id, "Approve", creatorExec);                            // Start Work (F2) - همان فرد Create+Execute
         await Do(id, "Approve", creatorExec, null, Data(null));         // Creator ≠ Executor اجباری نیست
@@ -390,9 +390,9 @@ public class WorkOrderAuthorizationAndSodTests : WorkOrderGovernanceTestBase
         var id = await CreateAsync();
         var planner = WithRoles(Planner, "MNT.Expert");                    // برنامه‌ریز با مجوز Execute
         await Do(id, "Approve", Creator);
-        Assert.True((await Svc.SetPlanningAsync(id, Mech, planner)).Success);
+        Assert.True((await SetPlanningAsync(id, Mech, planner)).Success);
         await Do(id, "Approve", planner);
-        Assert.True((await Svc.AssignExecutorAsync(id, null, Executor.EmployeeId, DisciplineHead)).Success);
+        Assert.True((await AssignExecutorAsync(id, null, Executor.EmployeeId, DisciplineHead)).Success);
         await Do(id, "Approve", planner);
         await Do(id, "Approve", Ops);
         Assert.Matches("برنامه‌ریز|planner", await Fail(id, "Approve", planner));                            // Planner ≠ Start Work (F2: همان SoD روی Start هم اعمال می‌شود)
@@ -431,7 +431,7 @@ public class WorkOrderAuthorizationAndSodTests : WorkOrderGovernanceTestBase
         var creator = DisciplineHead;                                                    // Create + FinalApprove
         var id = await CreateAsync("Preventive", creator);
         await Do(id, "Approve", creator);
-        Assert.True((await Svc.SetPlanningAsync(id, Mech, Planner)).Success); await Do(id, "Approve", Planner);
+        Assert.True((await SetPlanningAsync(id, Mech, Planner)).Success); await Do(id, "Approve", Planner);
         await PrepareAndIssueAsync(id);
         await Do(id, "Approve", Executor, null, Data(null)); await Do(id, "Approve", Executor);
         await Do(id, "Approve", Verifier);
@@ -445,7 +445,7 @@ public class WorkOrderAuthorizationAndSodTests : WorkOrderGovernanceTestBase
         var mgrExec = WithRoles(Manager, "MNT.Expert");
         var id = await CreateAsync("Preventive");
         await PlanAsync(id);
-        Assert.True((await Svc.AssignExecutorAsync(id, null, Executor.EmployeeId, DisciplineHead)).Success);        // اجرای واقعی توسط Executor
+        Assert.True((await AssignExecutorAsync(id, null, Executor.EmployeeId, DisciplineHead)).Success);        // اجرای واقعی توسط Executor
         await Do(id, "Approve", Planner); await Do(id, "Approve", Ops);
         // Manager در Maintenance/Electrical است؛ Execute نیازمند دیسیپلین مسئول (Mechanical) است
         var mgrMech = new WorkOrderActor(Manager.EmployeeId, mgrExec.Roles);
@@ -472,9 +472,9 @@ public class WorkOrderAuthorizationAndSodTests : WorkOrderGovernanceTestBase
         await Do(id, "Approve", Creator);
         // بدون برنامه‌ریزی/عملیات نمی‌شود اجرا کرد
         Assert.Matches("دیسیپلین مسئول|responsible", await Fail(id, "Approve", Planner));
-        Assert.True((await Svc.SetPlanningAsync(id, Mech, Planner)).Success);
+        Assert.True((await SetPlanningAsync(id, Mech, Planner)).Success);
         await Do(id, "Approve", Planner);
-        Assert.True((await Svc.AssignExecutorAsync(id, null, Executor.EmployeeId, DisciplineHead)).Success);
+        Assert.True((await AssignExecutorAsync(id, null, Executor.EmployeeId, DisciplineHead)).Success);
         await Do(id, "Approve", Planner);
         await Fail(id, "Approve", Executor, Data());                                                                  // هنوز صادر نشده (Operations)
         await Do(id, "Approve", Ops);
@@ -558,6 +558,8 @@ public class WorkOrderReviewAndLegacyTests : WorkOrderGovernanceTestBase
         Assert.Equal("Completed", (await Wo(id)).Status);
     }
 
+    private int _num;
+
     private async Task<int> AddLegacyWoAsync(string status, DateTime created)
     {
         var w = new WorkOrder { EquipmentId = EquipmentId, WorkOrderNumber = "WO-LEG" + (++_num), WorkOrderType = "Preventive", Priority = "Medium", Status = status, IsActive = true, CreatedDate = created };
@@ -631,12 +633,6 @@ public class WorkOrderReviewAndLegacyTests : WorkOrderGovernanceTestBase
 
 public class WorkOrderConversionAndDynamicProofTests : WorkOrderGovernanceTestBase
 {
-    private sealed class FakeNumbering : PEMS.Application.Interfaces.INumberingService
-    {
-        private int _n;
-        public Task<string> GetNextNumberAsync(string documentType, string? scopeKey = null) => Task.FromResult($"{documentType}-N{++_n:D4}");
-    }
-
     [Fact]
     public async Task Work_request_conversion_preserves_the_originating_organization_and_discipline_and_starts_the_lifecycle()
     {
@@ -645,22 +641,22 @@ public class WorkOrderConversionAndDynamicProofTests : WorkOrderGovernanceTestBa
         var wr = new WorkRequest { RequestNumber = "WR-1", Title = "leak", RequestedById = requester.EmployeeId!.Value, EquipmentId = EquipmentId, Priority = "High", Status = "Planned", IsActive = true };
         Ctx.WorkRequests.Add(wr); await Ctx.SaveChangesAsync();
 
-        var wrSvc = new WorkRequestService(Ctx, new FakeNumbering(), null!);
-        var (ok, err, woId) = await wrSvc.ConvertToWorkOrderAsync(wr.WorkRequestId, "Corrective", "tester");
+        var (ok, err) = await ConvertAsync(wr.WorkRequestId, SystemAdminActor);
         Assert.True(ok, err);
 
-        var wo = await Wo(woId!.Value);
+        var woId = (await Ctx.WorkOrders.AsNoTracking().SingleAsync()).WorkOrderId;
+        var wo = await Wo(woId);
         Assert.Equal(wr.WorkRequestId, wo.SourceWorkRequestId);
         Assert.Equal(OrganizationDomains.Engineering, wo.OriginatingOrganization);
         Assert.Equal(Mech, wo.OriginatingDisciplineId);
         Assert.Equal(requester.EmployeeId, wo.OriginatingRequestedById);
         Assert.Null(wo.ResponsibleDisciplineId);                                     // مسئول نگهداری ≠ مبدأ؛ جدا و بعداً توسط Planning
-        Assert.True(await Svc.IsGovernedAsync(woId.Value));
+        Assert.True(await Svc.IsGovernedAsync(woId));
         Assert.Equal("Converted", (await Ctx.WorkRequests.AsNoTracking().FirstAsync(w => w.WorkRequestId == wr.WorkRequestId)).Status);
 
-        await Do(woId.Value, "Approve", Creator);
-        Assert.True((await Svc.SetPlanningAsync(woId.Value, Elec, Planner)).Success);
-        var w2 = await Wo(woId.Value);
+        await Do(woId, "Approve", Creator);
+        Assert.True((await SetPlanningAsync(woId, Elec, Planner)).Success);
+        var w2 = await Wo(woId);
         Assert.Equal(OrganizationDomains.Engineering, w2.OriginatingOrganization); Assert.Equal(Mech, w2.OriginatingDisciplineId);
         Assert.Equal(Elec, w2.ResponsibleDisciplineId); Assert.Equal(OrganizationDomains.Maintenance, w2.ResponsibleOrganization);
     }
@@ -672,8 +668,8 @@ public class WorkOrderConversionAndDynamicProofTests : WorkOrderGovernanceTestBa
         var requester = Actor(orphanDept.DepartmentId, Mech);
         var wr = new WorkRequest { RequestNumber = "WR-2", Title = "x", RequestedById = requester.EmployeeId!.Value, EquipmentId = EquipmentId, Priority = "Low", Status = "Planned", IsActive = true };
         Ctx.WorkRequests.Add(wr); await Ctx.SaveChangesAsync();
-        var (ok, err, _) = await new WorkRequestService(Ctx, new FakeNumbering(), null!).ConvertToWorkOrderAsync(wr.WorkRequestId, "Corrective", "t");
-        Assert.False(ok);
+        var (ok, err) = await ConvertAsync(wr.WorkRequestId, SystemAdminActor);
+        Assert.False(ok); Assert.Contains("requester's organization domain", err);
         Assert.Equal(0, await Ctx.WorkOrders.CountAsync());
         Assert.Equal("Planned", (await Ctx.WorkRequests.AsNoTracking().FirstAsync()).Status);
     }
@@ -716,11 +712,11 @@ public class WorkOrderConversionAndDynamicProofTests : WorkOrderGovernanceTestBa
         Assert.DoesNotContain("Reliability Review", viewOld.Stages.Select(s => s.Name));
         Assert.Equal(oldVersionNumber, viewOld.VersionNumber); Assert.Equal(oldVersionNumber + 1, viewNew.VersionNumber);
         Assert.Equal("Reliability Review", viewNew.AvailableActions.Single(a => a.ActionType == "Approve").ToStageName);
-        Assert.True((await Svc.SetPlanningAsync(fresh, Mech, Planner)).Success);
+        Assert.True((await SetPlanningAsync(fresh, Mech, Planner)).Success);
         await Do(fresh, "Approve", Planner);
         Assert.Equal("Reliability Review", (await Svc.GetWorkflowViewAsync(fresh, Planner))!.CurrentStageName);
         // نمونه‌ی قدیمی همچنان روی v1 پیش می‌رود (بدون Reliability Review)
-        Assert.True((await Svc.SetPlanningAsync(old, Mech, Planner)).Success);
+        Assert.True((await SetPlanningAsync(old, Mech, Planner)).Success);
         await Do(old, "Approve", Planner);
         Assert.Equal("Preparation / Assignment", (await Svc.GetWorkflowViewAsync(old, Planner))!.CurrentStageName);
     }

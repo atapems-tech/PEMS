@@ -1,0 +1,230 @@
+{
+  "kind": "model",
+  "key": "maintenance.strategy-assignment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تخصیص استراتژی نگهداری",
+    "en": "Maintenance strategy assignment"
+  },
+  "description": {
+    "fa": "تخصیص یک استراتژی نگهداری به یک تگ روی جدول MaintenanceStrategyAssignments: تگ‌های یک استراتژی با استثناهایشان، و مبنای ساخت برنامه‌ی نگهداری؛ نوشتن با فرمان‌های تخصیص است.",
+    "en": "The assignment of a maintenance strategy to a tag on the MaintenanceStrategyAssignments table: the tags of a strategy with their overrides, and the source of a maintenance plan; written by the assignment commands."
+  },
+  "payload": {
+    "model": {
+      "module": "maintenance",
+      "slug": "strategy-assignment",
+      "titleField": "status"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "MaintenanceStrategyAssignment",
+        "table": {
+          "name": "MaintenanceStrategyAssignments",
+          "key": "MaintenanceStrategyAssignmentId"
+        },
+        "columns": {
+          "strategy": "MaintenanceStrategyId",
+          "equipment": "EquipmentId",
+          "status": "Status",
+          "override-status": "OverrideStatus",
+          "override-interval-days": "OverrideIntervalDays",
+          "override-justification": "OverrideJustification",
+          "assigned-date": "AssignedDate",
+          "override-task-note": "OverrideTaskNote",
+          "override-requested-by": "OverrideRequestedByEmployeeId",
+          "override-approved-by": "OverrideApprovedByEmployeeId",
+          "override-approved-at": "OverrideApprovedAt"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "strategy",
+        "type": "lookup",
+        "title": {
+          "fa": "استراتژی نگهداری",
+          "en": "Maintenance strategy"
+        },
+        "target": "maintenance.strategy",
+        "required": true
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز",
+          "en": "Equipment"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "required": true
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "required": true,
+        "maxLength": 20,
+        "default": "Active"
+      },
+      {
+        "slug": "override-status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت بازه‌ی جایگزین",
+          "en": "Override status"
+        },
+        "required": true,
+        "maxLength": 20,
+        "default": "None"
+      },
+      {
+        "slug": "override-interval-days",
+        "type": "number",
+        "title": {
+          "fa": "بازه‌ی جایگزین (روز)",
+          "en": "Override interval (days)"
+        }
+      },
+      {
+        "slug": "override-justification",
+        "type": "text",
+        "title": {
+          "fa": "توجیه استثنا",
+          "en": "Override justification"
+        },
+        "maxLength": 1000
+      },
+      {
+        "slug": "assigned-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ تخصیص",
+          "en": "Assigned date"
+        },
+        "default": "$now"
+      },
+      {
+        "slug": "override-task-note",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت وظیفه",
+          "en": "Task note"
+        },
+        "maxLength": 1000
+      },
+      {
+        "slug": "override-requested-by",
+        "type": "lookup",
+        "title": {
+          "fa": "درخواست‌کننده‌ی استثنا",
+          "en": "Override requested by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "override-approved-by",
+        "type": "lookup",
+        "title": {
+          "fa": "تصمیم‌گیرنده‌ی استثنا",
+          "en": "Override decided by"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "override-approved-at",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ تصمیم استثنا",
+          "en": "Override decided at"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "MaintenanceStrategy.View"
+          }
+        ]
+      },
+      "gates": {
+        "requestOverride": {
+          "permission": "MaintenanceStrategy.Edit",
+          "where": {
+            "override-status": "None",
+            "strategy.status": {
+              "in": [
+                "Approved",
+                "Active"
+              ]
+            }
+          },
+          "message": {
+            "fa": "اجازه‌ی انجام این کار را ندارید.",
+            "en": "You may not do this."
+          }
+        },
+        "decideOverride": {
+          "permission": "MaintenanceStrategy.Approve",
+          "where": {
+            "override-status": "Pending"
+          },
+          "message": {
+            "fa": "اجازه‌ی انجام این کار را ندارید.",
+            "en": "You may not do this."
+          }
+        },
+        "unassign": {
+          "permission": "MaintenanceStrategy.Approve",
+          "where": {
+            "is-active": true
+          },
+          "message": {
+            "fa": "اجازه‌ی انجام این کار را ندارید.",
+            "en": "You may not do this."
+          }
+        },
+        "fromDecision": {
+          "permission": "RCMFMEA.Approve"
+        }
+      }
+    }
+  }
+}

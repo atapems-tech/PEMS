@@ -188,13 +188,13 @@ public class RcmRealSqlTests
         using var ctx = PemsDbContextFactory.CreateSqlServerOrThrow();
         var (cls, mode, _, _) = await SeedBaseAsync(ctx);
         var service = new MaintenanceStrategyCommandService(ctx, new FakeWorkflowRuntime());
-        var queries = new MaintenanceStrategyService(ctx);
+        async Task<StrategyInputDto> FormAsync(int strategyId) => MaintenanceStrategyCommandService.ToInput(await ctx.MaintenanceStrategies.AsNoTracking().SingleAsync(s => s.MaintenanceStrategyId == strategyId));
         var input = RcmTestFactory.ValidInput(cls.EquipmentClassId, mode.FailureModeId);
         var id = (await service.CreateAsync(input, RcmTestFactory.Actor(1))).Id!.Value;
         ctx.ChangeTracker.Clear();
 
-        var formOfUserA = (await queries.GetDetailAsync(id))!.Input;
-        var formOfUserB = (await queries.GetDetailAsync(id))!.Input;
+        var formOfUserA = await FormAsync(id);
+        var formOfUserB = await FormAsync(id);
         Assert.NotNull(formOfUserA.RowVersion);
 
         formOfUserB.Justification = "User B documented a stronger justification with new evidence.";

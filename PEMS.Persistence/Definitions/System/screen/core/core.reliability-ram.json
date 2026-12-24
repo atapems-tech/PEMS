@@ -301,52 +301,6 @@
           "permission": "Reliability.View"
         }
       }
-    },
-    "sources": {
-      "rel-ram": {
-        "version": 1,
-        "title": {
-          "en": "rel ram",
-          "fa": "rel ram"
-        },
-        "description": {
-          "en": "rel ram",
-          "fa": "rel ram"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "Ram",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "rel-weibull": {
-        "version": 1,
-        "title": {
-          "en": "rel weibull",
-          "fa": "rel weibull"
-        },
-        "description": {
-          "en": "rel weibull",
-          "fa": "rel weibull"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "Weibull",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      }
     }
   }
 }

@@ -1,0 +1,131 @@
+{
+  "kind": "model",
+  "key": "work.work-order-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Work order status change",
+    "fa": "تغییر وضعیت دستور کار"
+  },
+  "description": {
+    "en": "The status history of a work order on the WorkOrderStatusHistories table, read only.",
+    "fa": "تاریخچه وضعیت دستور کار روی جدول WorkOrderStatusHistories، فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "work-order-status",
+      "titleField": "to-status"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "WorkOrderStatusHistories",
+          "key": "WorkOrderStatusHistoryId"
+        },
+        "columns": {
+          "work-order": "WorkOrderId",
+          "from-status": {
+            "column": "FromStatus",
+            "empty": ""
+          },
+          "to-status": "ToStatus",
+          "changed-by": "ChangedById",
+          "changed-date": "ChangedDate",
+          "reason": "Reason"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "work-order",
+        "type": "lookup",
+        "title": {
+          "en": "Work order",
+          "fa": "دستور کار"
+        },
+        "target": "work.work-order"
+      },
+      {
+        "slug": "from-status",
+        "type": "text",
+        "title": {
+          "en": "From status",
+          "fa": "از وضعیت"
+        }
+      },
+      {
+        "slug": "to-status",
+        "type": "text",
+        "title": {
+          "en": "To status",
+          "fa": "به وضعیت"
+        }
+      },
+      {
+        "slug": "changed-by",
+        "type": "lookup",
+        "title": {
+          "en": "Changed by",
+          "fa": "تغییردهنده"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model",
+        "default": "$employee"
+      },
+      {
+        "slug": "changed-date",
+        "type": "datetime",
+        "title": {
+          "en": "Date",
+          "fa": "تاریخ"
+        },
+        "default": "$now"
+      },
+      {
+        "slug": "reason",
+        "type": "text",
+        "title": {
+          "en": "Reason",
+          "fa": "دلیل"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "WorkOrder.View"
+          }
+        ]
+      }
+    }
+  }
+}

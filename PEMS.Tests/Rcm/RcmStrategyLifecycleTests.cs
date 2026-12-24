@@ -125,7 +125,7 @@ public class RcmStrategyLifecycleTests
         Assert.True(Has(second, "Rcm_Err_DuplicateStrategy"));
         Assert.True(differentType.Success);
 
-        await env.Commands.RetireAsync(first.Id!.Value, "obsolete", actor);
+        Assert.Null(await env.RetireAsync(first.Id!.Value, "obsolete", actor));
         var again = await env.Commands.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), actor);
         Assert.True(again.Success);
     }
@@ -147,7 +147,7 @@ public class RcmStrategyLifecycleTests
         Assert.True(result.Success);
         Assert.Equal(id, result.Id);
         Assert.Equal(1, await env.Ctx.MaintenanceStrategies.CountAsync()); // درجا، نه ردیف جدید
-        var history = await env.Queries.GetHistoryAsync(id);
+        var history = await env.HistoryAsync(id);
         var edited = history.Single(h => h.Action == "Edited");
         Assert.Equal("alice", edited.ActorName);
         Assert.Contains("Justification:", edited.ChangesSummary);
@@ -213,7 +213,7 @@ public class RcmStrategyLifecycleTests
         Assert.True(Has(await env.Commands.UpdateAsync(id, RcmTestFactory.ValidInput(classId, modeId), actor), "Rcm_Err_LockedInReview"));
 
         await env.Commands.ReviewAsync(id, false, "needs rework", RcmTestFactory.Actor(2));
-        await env.Commands.RetireAsync(id, null, actor);
+        Assert.Null(await env.RetireAsync(id, null, actor));
         Assert.True(Has(await env.Commands.UpdateAsync(id, RcmTestFactory.ValidInput(classId, modeId), actor), "Rcm_Err_NotEditableStatus"));
     }
 
@@ -239,7 +239,7 @@ public class RcmStrategyLifecycleTests
         Assert.Equal("Active", s.Status);
         Assert.Equal(2, s.ApprovedByEmployeeId);
         Assert.NotNull(s.ApprovedAt);
-        var actions = (await env.Queries.GetHistoryAsync(id)).Select(h => h.Action).ToList();
+        var actions = (await env.HistoryAsync(id)).Select(h => h.Action).ToList();
         Assert.Equal(new[] { "Created", "Submitted", "Approved", "Activated" }, actions.AsEnumerable().Reverse());
     }
 
@@ -274,7 +274,7 @@ public class RcmStrategyLifecycleTests
 
         Assert.True(rejected.Success);
         Assert.Equal("Draft", env.Ctx.MaintenanceStrategies.AsNoTracking().Single().Status);
-        Assert.Contains((await env.Queries.GetHistoryAsync(id)), h => h.Action == "Rejected" && h.Comment == "Justification is not convincing.");
+        Assert.Contains((await env.HistoryAsync(id)), h => h.Action == "Rejected" && h.Comment == "Justification is not convincing.");
     }
 
     [Fact]
@@ -320,12 +320,7 @@ public class RcmStrategyLifecycleTests
         await env.Assignments.AssignAsync(v1, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
         var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
         var jp = await RcmTestFactory.AddJobPlanAsync(env.Ctx);
-        var plan = await env.Plans().CreateAsync(new PlanInputDto
-        {
-            MaintenanceStrategyAssignmentId = assignmentId, Title = "Monthly lubrication P-1", TriggerType = "Calendar",
-            IntervalDays = 30, NextDueDate = DateTime.Today.AddDays(5), JobPlanId = jp.JobPlanId
-        }, RcmTestFactory.Actor(5));
-        Assert.True(plan.Success);
+        var plan = await env.AddPlanAsync(assignmentId, "Monthly lubrication P-1", 30, DateTime.Today.AddDays(5), jp.JobPlanId);
 
         var edit = RcmTestFactory.ValidInput(classId, modeId);
         edit.Frequency = "Weekly";
@@ -338,12 +333,11 @@ public class RcmStrategyLifecycleTests
         Assert.Equal("Superseded", env.Ctx.MaintenanceStrategies.AsNoTracking().Single(x => x.MaintenanceStrategyId == v1).Status);
         Assert.Equal(v2, env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single().MaintenanceStrategyId);
 
-        var detail = await env.Queries.GetDetailAsync(v2);
-        Assert.NotNull(detail);
-        Assert.Equal(new[] { 1, 2 }, detail!.Versions.Select(v => v.VersionNumber).OrderBy(x => x));
-        var usage = Assert.Single(detail.Plans);
-        Assert.Equal(1, usage.StrategyVersion); // Plan هنوز روی نسخه‌ی ۱ است
-        Assert.True(usage.OutOfSync);
+        var family = env.Ctx.MaintenanceStrategies.AsNoTracking().Single(x => x.MaintenanceStrategyId == v2).FamilyId;
+        Assert.Equal(new[] { 1, 2 }, env.Ctx.MaintenanceStrategies.AsNoTracking().Where(x => x.FamilyId == family).Select(x => x.VersionNumber).OrderBy(x => x).ToArray());
+        var usage = env.Ctx.MaintenancePlans.AsNoTracking().Single(p => p.MaintenancePlanId == plan.MaintenancePlanId);
+        Assert.Equal(v1, usage.MaintenanceStrategyId); // the plan stays on version 1 while its assignment is on version 2: the source strategy-plans shows it as out of sync
+        Assert.Equal(assignmentId, usage.MaintenanceStrategyAssignmentId);
     }
 
     [Fact]
@@ -379,16 +373,17 @@ public class RcmStrategyLifecycleTests
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "P-R", classId);
         await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
 
-        var result = await env.Commands.RetireAsync(id, "plant decommissioned", RcmTestFactory.Actor(2, "manager"));
+        var refused = await env.RetireAsync(id, "plant decommissioned", RcmTestFactory.Actor(2, "manager"));
 
-        Assert.True(result.Success);
+        Assert.Null(refused);
         var s = env.Ctx.MaintenanceStrategies.AsNoTracking().Single();
         Assert.Equal(("Retired", false), (s.Status, s.IsActive));
         var a = env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single();
         Assert.Equal(("Retired", false), (a.Status, a.IsActive));
-        var retired = (await env.Queries.GetHistoryAsync(id)).First();
+        var retired = (await env.HistoryAsync(id)).First();
         Assert.Equal(("Retired", "manager", "plant decommissioned"), (retired.Action, retired.ActorName, retired.Comment));
-        Assert.True(Has(await env.Commands.RetireAsync(id, null, RcmTestFactory.Actor(2)), "Rcm_Err_AlreadyRetired"));
+        Assert.Equal("The strategy is already retired.", await env.RetireAsync(id, null, RcmTestFactory.Actor(2)));
+        Assert.Equal(("Active", "Retired", (int?)2), (retired.FromStatus, retired.ToStatus, retired.ActorEmployeeId));
     }
 
     [Fact]
@@ -398,7 +393,7 @@ public class RcmStrategyLifecycleTests
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var id = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
 
-        var history = await env.Queries.GetHistoryAsync(id);
+        var history = await env.HistoryAsync(id);
 
         Assert.Equal(4, history.Count);
         Assert.All(history, h => { Assert.False(string.IsNullOrEmpty(h.ActorName)); Assert.True(h.Timestamp > DateTime.Now.AddMinutes(-5)); });
@@ -411,7 +406,7 @@ public class RcmStrategyLifecycleTests
         env.Ctx.CurrentUserName = "auditor";
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var id = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
-        await env.Commands.RetireAsync(id, null, RcmTestFactory.Actor(2));
+        Assert.Null(await env.RetireAsync(id, null, RcmTestFactory.Actor(2)));
 
         var audit = await env.Ctx.AuditLogs.Where(a => a.EntityName == "MaintenanceStrategy").OrderBy(a => a.AuditLogId).ToListAsync();
 
@@ -422,28 +417,5 @@ public class RcmStrategyLifecycleTests
         Assert.Contains(updates, s => s.Contains("Status: Approved -> Active"));
         Assert.Contains(updates, s => s.Contains("Status: Active -> Retired") && s.Contains("IsActive: True -> False"));
         Assert.All(audit, a => Assert.Equal("auditor", a.UserName));
-    }
-
-    // ---------- list ----------
-
-    [Fact]
-    public async Task List_ShowsClassFailureModeStatusVersionAndAssignedTagCount()
-    {
-        var env = await Env(nameof(List_ShowsClassFailureModeStatusVersionAndAssignedTagCount));
-        var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
-        var id = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
-        var t1 = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "L-1", classId);
-        var t2 = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "L-2", classId);
-        await env.Assignments.AssignAsync(id, new[] { t1.EquipmentId, t2.EquipmentId }, RcmTestFactory.Actor(5));
-
-        var page = await env.Queries.GetListAsync(new StrategyListFilter { EquipmentClassId = classId });
-
-        var row = Assert.Single(page.Items);
-        Assert.Equal(("Preventive", "Active", 1, 2), (row.StrategyType, row.Status, row.VersionNumber, row.AssignedTagCount));
-        Assert.Equal("PUMP_T_LEAK", row.FailureModeCode);
-        Assert.Equal("Test PUMP_T", row.EquipmentClassName);
-
-        var byTag = await env.Queries.GetListAsync(new StrategyListFilter { EquipmentId = t1.EquipmentId });
-        Assert.Single(byTag.Items);
     }
 }

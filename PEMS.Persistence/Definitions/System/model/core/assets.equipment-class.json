@@ -1,0 +1,1323 @@
+{
+  "kind": "model",
+  "key": "assets.equipment-class",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Equipment class",
+    "fa": "کلاس تجهیز"
+  },
+  "description": {
+    "en": "The equipment classes on the EquipmentClasses table (read only).",
+    "fa": "کلاس‌های تجهیز روی جدول EquipmentClasses (فقط خواندنی)."
+  },
+  "payload": {
+    "model": {
+      "module": "assets",
+      "slug": "equipment-class",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "EquipmentClasses",
+          "key": "EquipmentClassId"
+        },
+        "columns": {
+          "code": "Code",
+          "name": "Name",
+          "name-fa": "NameFa",
+          "parent": "ParentEquipmentClassId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate"
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "name-fa",
+        "type": "text",
+        "title": {
+          "en": "Persian name",
+          "fa": "نام فارسی"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "parent",
+        "type": "lookup",
+        "title": {
+          "en": "Parent class",
+          "fa": "کلاس بالاتر"
+        },
+        "target": "assets.equipment-class"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "MaintenanceMasterData.View"
+          }
+        ]
+      }
+    },
+    "sources": {
+      "class-rows": {
+        "version": 1,
+        "title": {
+          "en": "Equipment classes",
+          "fa": "کلاس‌های تجهیز"
+        },
+        "description": {
+          "en": "Equipment classes",
+          "fa": "کلاس‌های تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.equipment-class",
+            "fields": [
+              "code",
+              "name"
+            ],
+            "sort": [
+              "name"
+            ],
+            "asStored": true,
+            "where": {
+              "is-active": true
+            }
+          }
+        }
+      },
+      "class-all-rows": {
+        "version": 1,
+        "title": {
+          "en": "Equipment classes, also the inactive ones",
+          "fa": "کلاس‌های تجهیز، همراه غیرفعال‌ها"
+        },
+        "description": {
+          "en": "Equipment classes, also the inactive ones",
+          "fa": "کلاس‌های تجهیز، همراه غیرفعال‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.equipment-class",
+            "fields": [
+              "code",
+              "name",
+              {
+                "name": "parent",
+                "hidden": true
+              }
+            ],
+            "asStored": true,
+            "as": {
+              "parentId": "parent"
+            }
+          }
+        }
+      },
+      "class-line": {
+        "version": 1,
+        "title": {
+          "en": "Each class with itself and every class above it",
+          "fa": "هر کلاس با خودش و همه‌ی کلاس‌های بالاتر"
+        },
+        "description": {
+          "en": "Each class with itself and every class above it",
+          "fa": "هر کلاس با خودش و همه‌ی کلاس‌های بالاتر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "class-all-rows",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "ancestors": {
+                  "id": "id",
+                  "parent": "parentId",
+                  "as": "overId",
+                  "level": "level"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "class-activity-items": {
+        "version": 1,
+        "title": {
+          "en": "Activities per class",
+          "fa": "فعالیت‌های هر کلاس"
+        },
+        "description": {
+          "en": "Activities per class",
+          "fa": "فعالیت‌های هر کلاس"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "rcm-activity-rows",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "split": {
+                  "column": "classIds",
+                  "as": "classId"
+                }
+              },
+              {
+                "compute": {
+                  "itemId": "row.id"
+                }
+              },
+              {
+                "select": {
+                  "classId": "classId",
+                  "itemId": "itemId"
+                }
+              },
+              {
+                "compute": {
+                  "kind": "'activity'"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "class-standard-items": {
+        "version": 1,
+        "title": {
+          "en": "Standards of the activities per class",
+          "fa": "استانداردهای فعالیت‌های هر کلاس"
+        },
+        "description": {
+          "en": "Standards of the activities per class",
+          "fa": "استانداردهای فعالیت‌های هر کلاس"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "rcm-activity-rows",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "split": {
+                  "column": "classIds",
+                  "as": "classId"
+                }
+              },
+              {
+                "split": {
+                  "column": "standardIds",
+                  "as": "itemId"
+                }
+              },
+              {
+                "select": {
+                  "classId": "classId",
+                  "itemId": "itemId"
+                }
+              },
+              {
+                "compute": {
+                  "kind": "'standard'"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "class-strategy-type-items": {
+        "version": 1,
+        "title": {
+          "en": "Strategy types of the activities per class",
+          "fa": "نوع استراتژی فعالیت‌های هر کلاس"
+        },
+        "description": {
+          "en": "Strategy types of the activities per class",
+          "fa": "نوع استراتژی فعالیت‌های هر کلاس"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "rcm-activity-rows",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "split": {
+                  "column": "classIds",
+                  "as": "classId"
+                }
+              },
+              {
+                "split": {
+                  "column": "strategyTypeIds",
+                  "as": "itemId"
+                }
+              },
+              {
+                "select": {
+                  "classId": "classId",
+                  "itemId": "itemId"
+                }
+              },
+              {
+                "compute": {
+                  "kind": "'strategyType'"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "class-pm-template-rows": {
+        "version": 1,
+        "title": {
+          "en": "PM templates per class",
+          "fa": "قالب‌های PM هر کلاس"
+        },
+        "description": {
+          "en": "PM templates per class",
+          "fa": "قالب‌های PM هر کلاس"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "PMTemplate",
+            "fields": [
+              "EquipmentClassId",
+              "Code",
+              "Name",
+              "TriggerType",
+              "IntervalDays"
+            ],
+            "where": {
+              "IsActive": true,
+              "EquipmentClassId": {
+                "null": false
+              }
+            }
+          }
+        }
+      },
+      "class-pm-template-items": {
+        "version": 1,
+        "title": {
+          "en": "PM templates per class",
+          "fa": "قالب‌های PM هر کلاس"
+        },
+        "description": {
+          "en": "PM templates per class",
+          "fa": "قالب‌های PM هر کلاس"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "class-pm-template-rows",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "select": {
+                  "classId": "equipmentClassId",
+                  "itemId": "id"
+                }
+              },
+              {
+                "compute": {
+                  "kind": "'pmTemplate'"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "class-job-plan-rows": {
+        "version": 1,
+        "title": {
+          "en": "Job plans per class",
+          "fa": "برنامه‌های کار هر کلاس"
+        },
+        "description": {
+          "en": "Job plans per class",
+          "fa": "برنامه‌های کار هر کلاس"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "JobPlan",
+            "fields": [
+              "EquipmentClassId",
+              "JobPlanNumber",
+              "Title"
+            ],
+            "where": {
+              "IsActive": true,
+              "EquipmentClassId": {
+                "null": false
+              }
+            }
+          }
+        }
+      },
+      "class-job-plan-items": {
+        "version": 1,
+        "title": {
+          "en": "Job plans per class",
+          "fa": "برنامه‌های کار هر کلاس"
+        },
+        "description": {
+          "en": "Job plans per class",
+          "fa": "برنامه‌های کار هر کلاس"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "class-job-plan-rows",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "select": {
+                  "classId": "equipmentClassId",
+                  "itemId": "id"
+                }
+              },
+              {
+                "compute": {
+                  "kind": "'jobPlan'"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "class-failure-mode-items": {
+        "version": 1,
+        "title": {
+          "en": "Failure modes per class",
+          "fa": "مدهای خرابی هر کلاس"
+        },
+        "description": {
+          "en": "Failure modes per class",
+          "fa": "مدهای خرابی هر کلاس"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "rcm-mode-rows",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "select": {
+                  "classId": "classId",
+                  "itemId": "id"
+                }
+              },
+              {
+                "compute": {
+                  "kind": "'failureMode'"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "class-item-totals": {
+        "version": 1,
+        "title": {
+          "en": "What covers each class, its own or from a class above",
+          "fa": "آنچه هر کلاس را می‌پوشاند، از خودش یا کلاس بالاتر"
+        },
+        "description": {
+          "en": "What covers each class, its own or from a class above",
+          "fa": "آنچه هر کلاس را می‌پوشاند، از خودش یا کلاس بالاتر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "class-activity-items",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "class-standard-items",
+                  "columns": {
+                    "classId": "classId",
+                    "itemId": "itemId",
+                    "kind": "kind"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "class-strategy-type-items",
+                  "columns": {
+                    "classId": "classId",
+                    "itemId": "itemId",
+                    "kind": "kind"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "class-pm-template-items",
+                  "columns": {
+                    "classId": "classId",
+                    "itemId": "itemId",
+                    "kind": "kind"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "class-job-plan-items",
+                  "columns": {
+                    "classId": "classId",
+                    "itemId": "itemId",
+                    "kind": "kind"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "class-failure-mode-items",
+                  "columns": {
+                    "classId": "classId",
+                    "itemId": "itemId",
+                    "kind": "kind"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "class-line",
+                  "many": true,
+                  "match": {
+                    "classId": "overId"
+                  },
+                  "columns": {
+                    "forClass": "id"
+                  }
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "forClass"
+                  ],
+                  "measures": {
+                    "activities": {
+                      "calc": "countDistinct",
+                      "of": "itemId",
+                      "when": "row.kind == 'activity'"
+                    },
+                    "pmTemplates": {
+                      "calc": "countDistinct",
+                      "of": "itemId",
+                      "when": "row.kind == 'pmTemplate'"
+                    },
+                    "jobPlans": {
+                      "calc": "countDistinct",
+                      "of": "itemId",
+                      "when": "row.kind == 'jobPlan'"
+                    },
+                    "failureModes": {
+                      "calc": "countDistinct",
+                      "of": "itemId",
+                      "when": "row.kind == 'failureMode'"
+                    },
+                    "standardReferences": {
+                      "calc": "countDistinct",
+                      "of": "itemId",
+                      "when": "row.kind == 'standard'"
+                    },
+                    "strategyTypes": {
+                      "calc": "countDistinct",
+                      "of": "itemId",
+                      "when": "row.kind == 'strategyType'"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "class-coverage": {
+        "version": 1,
+        "title": {
+          "en": "Master data that covers each equipment class",
+          "fa": "داده‌ی پایه‌ای که هر کلاس تجهیز را می‌پوشاند"
+        },
+        "description": {
+          "en": "Master data that covers each equipment class",
+          "fa": "داده‌ی پایه‌ای که هر کلاس تجهیز را می‌پوشاند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "class-rows",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "class-all-rows",
+                  "match": {
+                    "id": "id"
+                  },
+                  "columns": {
+                    "parentId": "parentId"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "class-rows",
+                  "match": {
+                    "parentId": "id"
+                  },
+                  "columns": {
+                    "parentClass": "name"
+                  },
+                  "default": ""
+                }
+              },
+              {
+                "join": {
+                  "source": "rcm-class-equipment",
+                  "match": {
+                    "id": "equipmentClassId"
+                  },
+                  "columns": {
+                    "equipmentCount": "count"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "join": {
+                  "source": "class-item-totals",
+                  "match": {
+                    "id": "forClass"
+                  },
+                  "columns": {
+                    "activities": "activities",
+                    "pmTemplates": "pmTemplates",
+                    "jobPlans": "jobPlans",
+                    "failureModes": "failureModes",
+                    "standardReferences": "standardReferences",
+                    "strategyTypes": "strategyTypes"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "compute": {
+                  "gapList": "if(row.equipmentCount > 0 and row.activities == 0, 'Missing applicability: equipment exists on this class but no Maintenance Activity is mapped (direct or inherited). | ', '') + if(row.equipmentCount > 0 and row.pmTemplates == 0, 'Missing PM template: equipment exists but no PMTemplate covers this class (direct or inherited). | ', '') + if(row.equipmentCount > 0 and row.failureModes == 0, 'Missing failure taxonomy: equipment exists but no FailureMode is defined for this class (direct or inherited). | ', '') + if(row.equipmentCount == 0 and row.activities == 0 and row.pmTemplates == 0 and row.failureModes == 0, 'Intentional: no equipment currently assigned to this class and no master data defined yet. | ', '')",
+                  "gaps": "if(len(row.gapList) > 3, left(row.gapList, len(row.gapList) - 3), '')"
+                }
+              },
+              {
+                "sort": [
+                  "-equipmentCount",
+                  "name"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "classification-coverage-classes": {
+        "version": 1,
+        "title": {
+          "en": "Coverage per class",
+          "fa": "پوشش هر کلاس"
+        },
+        "description": {
+          "en": "Coverage per class",
+          "fa": "پوشش هر کلاس"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "class-coverage",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "sort": [
+                  "-equipmentCount",
+                  "name"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "classification-coverage-summary": {
+        "version": 1,
+        "title": {
+          "en": "Coverage of the classes",
+          "fa": "پوشش کلاس‌ها"
+        },
+        "description": {
+          "en": "Coverage of the classes",
+          "fa": "پوشش کلاس‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "class-coverage",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "classesWithEquipment": {
+                      "calc": "count",
+                      "when": "row.equipmentCount > 0"
+                    },
+                    "classesWithActivities": {
+                      "calc": "count",
+                      "when": "row.activities > 0"
+                    },
+                    "classesWithPmTemplates": {
+                      "calc": "count",
+                      "when": "row.pmTemplates > 0"
+                    },
+                    "classesWithFailureModes": {
+                      "calc": "count",
+                      "when": "row.failureModes > 0"
+                    },
+                    "classesWithStandards": {
+                      "calc": "count",
+                      "when": "row.standardReferences > 0"
+                    },
+                    "classesWithJobPlans": {
+                      "calc": "count",
+                      "when": "row.jobPlans > 0"
+                    },
+                    "cactivities": {
+                      "calc": "count",
+                      "when": "row.equipmentCount > 0 and row.activities > 0"
+                    },
+                    "cpmTemplates": {
+                      "calc": "count",
+                      "when": "row.equipmentCount > 0 and row.pmTemplates > 0"
+                    },
+                    "cfailureModes": {
+                      "calc": "count",
+                      "when": "row.equipmentCount > 0 and row.failureModes > 0"
+                    },
+                    "cstandardReferences": {
+                      "calc": "count",
+                      "when": "row.equipmentCount > 0 and row.standardReferences > 0"
+                    }
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "activityCoveragePercent": "if(row.classesWithEquipment == 0, 0, round(row.cactivities * 100 / row.classesWithEquipment, 1))",
+                  "pmTemplateCoveragePercent": "if(row.classesWithEquipment == 0, 0, round(row.cpmTemplates * 100 / row.classesWithEquipment, 1))",
+                  "failureModeCoveragePercent": "if(row.classesWithEquipment == 0, 0, round(row.cfailureModes * 100 / row.classesWithEquipment, 1))",
+                  "standardsCoveragePercent": "if(row.classesWithEquipment == 0, 0, round(row.cstandardReferences * 100 / row.classesWithEquipment, 1))"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "equipment-class-line": {
+        "version": 1,
+        "title": {
+          "en": "The class of an equipment and every class above it",
+          "fa": "کلاس یک تجهیز و همه‌ی کلاس‌های بالاتر"
+        },
+        "description": {
+          "en": "The class of an equipment and every class above it",
+          "fa": "کلاس یک تجهیز و همه‌ی کلاس‌های بالاتر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "equipment-one",
+            "args": {
+              "id": "param:id"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "class-line",
+                  "many": true,
+                  "match": {
+                    "equipmentClassId": "id"
+                  },
+                  "columns": {
+                    "overId": "overId",
+                    "level": "level"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "class-all-rows",
+                  "match": {
+                    "overId": "id"
+                  },
+                  "columns": {
+                    "overName": "name"
+                  }
+                }
+              },
+              {
+                "select": {
+                  "overId": "overId",
+                  "level": "level",
+                  "overName": "overName"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "activity-names": {
+        "version": 1,
+        "title": {
+          "en": "Activities with their group",
+          "fa": "فعالیت‌ها با گروه‌شان"
+        },
+        "description": {
+          "en": "Activities with their group",
+          "fa": "فعالیت‌ها با گروه‌شان"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "maintenance.activity",
+            "fields": [
+              "code",
+              "name",
+              {
+                "name": "group",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true
+            },
+            "lookups": [
+              {
+                "name": "maintenanceGroupName",
+                "field": "group",
+                "label": "Name"
+              }
+            ]
+          }
+        }
+      },
+      "failure-mode-names": {
+        "version": 1,
+        "title": {
+          "en": "Failure modes",
+          "fa": "مدهای خرابی"
+        },
+        "description": {
+          "en": "Failure modes",
+          "fa": "مدهای خرابی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "maintenance.failure-mode",
+            "fields": [
+              "code",
+              "name"
+            ],
+            "where": {
+              "is-active": true
+            }
+          }
+        }
+      },
+      "standard-names": {
+        "version": 1,
+        "title": {
+          "en": "Standard references",
+          "fa": "مراجع استاندارد"
+        },
+        "description": {
+          "en": "Standard references",
+          "fa": "مراجع استاندارد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "StandardReference",
+            "fields": [
+              "Code",
+              "Title"
+            ]
+          }
+        }
+      },
+      "equipment-maintenance-intelligence": {
+        "version": 1,
+        "title": {
+          "en": "Classification of one equipment",
+          "fa": "طبقه‌بندی یک تجهیز"
+        },
+        "description": {
+          "en": "Classification of one equipment",
+          "fa": "طبقه‌بندی یک تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Equipment.View",
+          "parameters": {
+            "source": "equipment-one",
+            "args": {
+              "id": "param:id"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "equipmentId": "row.id"
+                }
+              },
+              {
+                "join": {
+                  "source": "class-all-rows",
+                  "match": {
+                    "equipmentClassId": "id"
+                  },
+                  "columns": {
+                    "equipmentClassCode": "code",
+                    "equipmentClassName": "name"
+                  }
+                }
+              }
+            ],
+            "permission": "Equipment.View"
+          }
+        }
+      },
+      "equipment-intel-activities": {
+        "version": 1,
+        "title": {
+          "en": "Activities the class of an equipment offers",
+          "fa": "فعالیت‌هایی که کلاس تجهیز پیشنهاد می‌دهد"
+        },
+        "description": {
+          "en": "Activities the class of an equipment offers",
+          "fa": "فعالیت‌هایی که کلاس تجهیز پیشنهاد می‌دهد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Equipment.View",
+          "parameters": {
+            "source": "equipment-class-line",
+            "args": {
+              "id": "param:id"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "class-activity-items",
+                  "many": true,
+                  "match": {
+                    "overId": "classId"
+                  },
+                  "columns": {
+                    "itemId": "itemId"
+                  }
+                }
+              },
+              {
+                "window": {
+                  "by": [
+                    "itemId"
+                  ],
+                  "order": [
+                    "level"
+                  ],
+                  "columns": {
+                    "place": {
+                      "calc": "rank"
+                    }
+                  }
+                }
+              },
+              {
+                "where": "row.place == 1"
+              },
+              {
+                "join": {
+                  "source": "activity-names",
+                  "match": {
+                    "itemId": "id"
+                  },
+                  "columns": {
+                    "code": "code",
+                    "name": "name",
+                    "maintenanceGroupName": "maintenanceGroupName"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "maintenanceActivityId": "row.itemId",
+                  "source": "if(row.level == 0, 'Exact match on ', 'Inherited from ') + row.overName"
+                }
+              },
+              {
+                "sort": [
+                  "name"
+                ]
+              },
+              {
+                "select": {
+                  "maintenanceActivityId": "maintenanceActivityId",
+                  "code": "code",
+                  "name": "name",
+                  "maintenanceGroupName": "maintenanceGroupName",
+                  "source": "source"
+                }
+              }
+            ],
+            "permission": "Equipment.View"
+          }
+        }
+      },
+      "equipment-intel-pm-templates": {
+        "version": 1,
+        "title": {
+          "en": "PM templates the class of an equipment offers",
+          "fa": "قالب‌های PM که کلاس تجهیز پیشنهاد می‌دهد"
+        },
+        "description": {
+          "en": "PM templates the class of an equipment offers",
+          "fa": "قالب‌های PM که کلاس تجهیز پیشنهاد می‌دهد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Equipment.View",
+          "parameters": {
+            "source": "equipment-class-line",
+            "args": {
+              "id": "param:id"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "class-pm-template-items",
+                  "many": true,
+                  "match": {
+                    "overId": "classId"
+                  },
+                  "columns": {
+                    "itemId": "itemId"
+                  }
+                }
+              },
+              {
+                "window": {
+                  "by": [
+                    "itemId"
+                  ],
+                  "order": [
+                    "level"
+                  ],
+                  "columns": {
+                    "place": {
+                      "calc": "rank"
+                    }
+                  }
+                }
+              },
+              {
+                "where": "row.place == 1"
+              },
+              {
+                "join": {
+                  "source": "class-pm-template-rows",
+                  "match": {
+                    "itemId": "id"
+                  },
+                  "columns": {
+                    "code": "code",
+                    "name": "name",
+                    "triggerType": "triggerType",
+                    "intervalDays": "intervalDays"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "pmTemplateId": "row.itemId",
+                  "source": "if(row.level == 0, 'Exact match on ', 'Inherited from ') + row.overName"
+                }
+              },
+              {
+                "sort": [
+                  "name"
+                ]
+              },
+              {
+                "select": {
+                  "pmTemplateId": "pmTemplateId",
+                  "code": "code",
+                  "name": "name",
+                  "triggerType": "triggerType",
+                  "intervalDays": "intervalDays",
+                  "source": "source"
+                }
+              }
+            ],
+            "permission": "Equipment.View"
+          }
+        }
+      },
+      "equipment-intel-failure-modes": {
+        "version": 1,
+        "title": {
+          "en": "Failure modes the class of an equipment offers",
+          "fa": "مدهای خرابی که کلاس تجهیز پیشنهاد می‌دهد"
+        },
+        "description": {
+          "en": "Failure modes the class of an equipment offers",
+          "fa": "مدهای خرابی که کلاس تجهیز پیشنهاد می‌دهد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Equipment.View",
+          "parameters": {
+            "source": "equipment-class-line",
+            "args": {
+              "id": "param:id"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "class-failure-mode-items",
+                  "many": true,
+                  "match": {
+                    "overId": "classId"
+                  },
+                  "columns": {
+                    "itemId": "itemId"
+                  }
+                }
+              },
+              {
+                "window": {
+                  "by": [
+                    "itemId"
+                  ],
+                  "order": [
+                    "level"
+                  ],
+                  "columns": {
+                    "place": {
+                      "calc": "rank"
+                    }
+                  }
+                }
+              },
+              {
+                "where": "row.place == 1"
+              },
+              {
+                "join": {
+                  "source": "failure-mode-names",
+                  "match": {
+                    "itemId": "id"
+                  },
+                  "columns": {
+                    "code": "code",
+                    "name": "name"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "id": "row.itemId",
+                  "source": "if(row.level == 0, 'Exact match on ', 'Inherited from ') + row.overName"
+                }
+              },
+              {
+                "sort": [
+                  "name"
+                ]
+              },
+              {
+                "select": {
+                  "id": "id",
+                  "code": "code",
+                  "name": "name",
+                  "source": "source"
+                }
+              }
+            ],
+            "permission": "Equipment.View"
+          }
+        }
+      },
+      "equipment-intel-standard-refs": {
+        "version": 1,
+        "title": {
+          "en": "Standards the class of an equipment offers",
+          "fa": "استانداردهایی که کلاس تجهیز پیشنهاد می‌دهد"
+        },
+        "description": {
+          "en": "Standards the class of an equipment offers",
+          "fa": "استانداردهایی که کلاس تجهیز پیشنهاد می‌دهد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Equipment.View",
+          "parameters": {
+            "source": "equipment-class-line",
+            "args": {
+              "id": "param:id"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "class-standard-items",
+                  "many": true,
+                  "match": {
+                    "overId": "classId"
+                  },
+                  "columns": {
+                    "itemId": "itemId"
+                  }
+                }
+              },
+              {
+                "window": {
+                  "by": [
+                    "itemId"
+                  ],
+                  "order": [
+                    "level"
+                  ],
+                  "columns": {
+                    "place": {
+                      "calc": "rank"
+                    }
+                  }
+                }
+              },
+              {
+                "where": "row.place == 1"
+              },
+              {
+                "join": {
+                  "source": "standard-names",
+                  "match": {
+                    "itemId": "id"
+                  },
+                  "columns": {
+                    "code": "code",
+                    "name": "title"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "id": "row.itemId",
+                  "source": "'Derived from applicable Activities'"
+                }
+              },
+              {
+                "sort": [
+                  "name"
+                ]
+              },
+              {
+                "select": {
+                  "id": "id",
+                  "code": "code",
+                  "name": "name",
+                  "source": "source"
+                }
+              }
+            ],
+            "permission": "Equipment.View"
+          }
+        }
+      }
+    }
+  }
+}

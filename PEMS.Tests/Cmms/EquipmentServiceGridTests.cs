@@ -22,7 +22,7 @@ public class EquipmentServiceGridTests
         ctx.Disciplines.Add(new Discipline { DisciplineId = 1, Code = "MECH", Name = "Mechanical" });
         ctx.SaveChanges();
 
-        return new EquipmentService(ctx, new RelationshipService(ctx), new FunctionalLocationService(ctx));
+        return new EquipmentService(ctx, new FunctionalLocationService(ctx));
     }
 
     private static Equipment NewEquipment(string tag, string status = "Active", bool isActive = true) => new()

@@ -67,76 +67,6 @@ public class EquipmentIdentityDto
     public string? CriticalityClass { get; set; }
 }
 
-public class StrategyAssignmentRowDto
-{
-    public int AssignmentId { get; set; }
-    public int MaintenanceStrategyId { get; set; }
-    public int StrategyVersion { get; set; }
-    public EquipmentIdentityDto Equipment { get; set; } = new();
-    public string Status { get; set; } = "";
-    public string OverrideStatus { get; set; } = "None";
-    public int? OverrideIntervalDays { get; set; }
-    public string? OverrideTaskNote { get; set; }
-    public string? OverrideJustification { get; set; }
-    public DateTime AssignedDate { get; set; }
-    public int PlanCount { get; set; }
-}
-
-public class StrategyHistoryRowDto
-{
-    public int VersionNumber { get; set; }
-    public string Action { get; set; } = "";
-    public string? FromStatus { get; set; }
-    public string? ToStatus { get; set; }
-    public string? ChangesSummary { get; set; }
-    public string? Comment { get; set; }
-    public string? ActorName { get; set; }
-    public DateTime Timestamp { get; set; }
-}
-
-public class StrategyPlanUsageDto
-{
-    public int MaintenancePlanId { get; set; }
-    public string PlanNumber { get; set; } = "";
-    public string Title { get; set; } = "";
-    public string Tag { get; set; } = "";
-    public int StrategyId { get; set; }
-    public int StrategyVersion { get; set; }
-    public bool OutOfSync { get; set; }
-}
-
-public class StrategyVersionRowDto
-{
-    public int MaintenanceStrategyId { get; set; }
-    public int VersionNumber { get; set; }
-    public string Status { get; set; } = "";
-    public DateTime? ApprovedAt { get; set; }
-}
-
-public class StrategyDetailDto
-{
-    public int MaintenanceStrategyId { get; set; }
-    public int VersionNumber { get; set; }
-    public string Status { get; set; } = "";
-    public Guid FamilyId { get; set; }
-    public StrategyInputDto Input { get; set; } = new();
-    public string? EquipmentClassName { get; set; }
-    public string? FailureModeName { get; set; }
-    public string? FailureModeNameFa { get; set; }
-    public string? OwnerDisciplineName { get; set; }
-    public int? LegacyEquipmentId { get; set; }
-    public string? LegacyEquipmentTag { get; set; }
-    public string? ApprovedBy { get; set; }
-    public DateTime? ApprovedAt { get; set; }
-    public int? AuthorEmployeeId { get; set; }
-    public bool IsActive { get; set; }
-
-    public List<StrategyAssignmentRowDto> Assignments { get; set; } = new();
-    public List<StrategyHistoryRowDto> History { get; set; } = new();
-    public List<StrategyPlanUsageDto> Plans { get; set; } = new();
-    public List<StrategyVersionRowDto> Versions { get; set; } = new();
-}
-
 // ==================== تخصیص (Assignment) ====================
 
 public class BulkAssignFilter
@@ -199,49 +129,6 @@ public class BulkAssignResultDto
 
 // ==================== Plan ====================
 
-public class PlanFormContextDto
-{
-    public int AssignmentId { get; set; }
-    public int StrategyId { get; set; }
-    public int StrategyVersion { get; set; }
-    public string StrategyType { get; set; } = "";
-    public string ConsequenceCategory { get; set; } = "";
-    public string? FailureModeName { get; set; }
-    public string? FailureModeNameFa { get; set; }
-    public string? RecommendedTriggerType { get; set; }
-    public int? SuggestedIntervalDays { get; set; }
-    public string? SuggestedTitle { get; set; }
-    public int? InspectionIntervalDays { get; set; }
-    public EquipmentIdentityDto Equipment { get; set; } = new();
-}
-
-public class PlanInputDto
-{
-    public int MaintenanceStrategyAssignmentId { get; set; }
-    public string? Title { get; set; }
-    public string? TriggerType { get; set; }
-    public int? IntervalDays { get; set; }
-    public string? MeterType { get; set; }
-    public decimal? MeterInterval { get; set; }
-    public DateTime? NextDueDate { get; set; }
-    public bool AllowPastDueDate { get; set; }
-    public string? Description { get; set; }
-    public int? JobPlanId { get; set; }
-    public string? ScheduleMode { get; set; }
-}
-
-public class AssignmentChoiceDto
-{
-    public int AssignmentId { get; set; }
-    public string Label { get; set; } = "";
-    public string Tag { get; set; } = "";
-    public string StrategyType { get; set; } = "";
-    public string? FailureModeName { get; set; }
-    public string? FailureModeNameFa { get; set; }
-    public int StrategyVersion { get; set; }
-    public string? EquipmentClassName { get; set; }
-}
-
 // ==================== Coverage ====================
 
 public class CoverageRowDto
@@ -268,66 +155,6 @@ public class StrategyCoverageDto
     public int CriticalWithoutStrategyTotal { get; set; }
     public int UnratedEquipment { get; set; }
     public int UnclassifiedEquipment { get; set; }
-}
-
-/// <summary>نمای دوطرفه: از تگ همه‌ی استراتژی‌ها/Planها/WOهای باز.</summary>
-public class TagMaintenanceViewDto
-{
-    public EquipmentIdentityDto Equipment { get; set; } = new();
-    public List<StrategyAssignmentRowDto> Assignments { get; set; } = new();
-    public List<TagPlanRowDto> Plans { get; set; } = new();
-    public List<TagWorkOrderRowDto> OpenWorkOrders { get; set; } = new();
-}
-
-public class TagPlanRowDto
-{
-    public int MaintenancePlanId { get; set; }
-    public string PlanNumber { get; set; } = "";
-    public string Title { get; set; } = "";
-    public DateTime? NextDueDate { get; set; }
-    public int? StrategyId { get; set; }
-    public int? StrategyVersion { get; set; }
-}
-
-public class TagWorkOrderRowDto
-{
-    public int WorkOrderId { get; set; }
-    public string WorkOrderNumber { get; set; } = "";
-    public string Status { get; set; } = "";
-    public string Priority { get; set; } = "";
-}
-
-// ==================== Failure-mode catalog ====================
-
-public class FailureModeOptionDto
-{
-    public int FailureModeId { get; set; }
-    public string Code { get; set; } = "";
-    public string Name { get; set; } = "";
-    public string? NameFa { get; set; }
-    public int? EquipmentClassId { get; set; }
-    public string? EquipmentClassName { get; set; }
-    public List<FailureCauseOptionDto> Causes { get; set; } = new();
-}
-
-public class FailureCauseOptionDto
-{
-    public int FailureCauseId { get; set; }
-    public string Code { get; set; } = "";
-    public string Name { get; set; } = "";
-    public string? NameFa { get; set; }
-}
-
-public class FailureModeEditDto
-{
-    public int? FailureModeId { get; set; }
-    public string Code { get; set; } = "";
-    public string Name { get; set; } = "";
-    public string? NameFa { get; set; }
-    public string? Description { get; set; }
-    public int? EquipmentClassId { get; set; }
-    public List<int> CauseIds { get; set; } = new();
-    public bool IsActive { get; set; } = true;
 }
 
 // ==================== Import ====================

@@ -66,20 +66,7 @@ public class ReliabilityService : IReliabilityService
             FailureCount = failures.Count,
             FirstFailureDate = failures.Count > 0 ? failures[0].FailureDate : null,
             LastFailureDate = failures.Count > 0 ? failures[^1].FailureDate : null,
-            TotalDowntimeHours = failures.Sum(x => x.DowntimeHours ?? 0),
-            FailureHistory = failures.Select(x => new FailureHistoryItemDto
-            {
-                FailureRecordId = x.FailureRecordId,
-                FailureDate = x.FailureDate,
-                FailureMode = x.FailureMode,
-                FailureCause = x.FailureCause,
-                FailureEffect = x.FailureEffect,
-                RootCause = x.RootCause,
-                CorrectiveAction = x.CorrectiveAction,
-                DowntimeHours = x.DowntimeHours,
-                WorkOrderId = x.WorkOrderId,
-                WorkOrderNumber = x.WorkOrder?.WorkOrderNumber
-            }).ToList()
+            TotalDowntimeHours = failures.Sum(x => x.DowntimeHours ?? 0)
         };
 
         // MTBF: نیاز به حداقل ۲ خرابی برای فاصله‌ی زمانی معنادار

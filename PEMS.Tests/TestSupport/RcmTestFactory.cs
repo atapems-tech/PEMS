@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
@@ -27,12 +28,45 @@ public sealed class RcmEnv
 
     public MaintenanceStrategyCommandService Commands => new(Ctx, Runtime);
     public StrategyAssignmentService Assignments => new(Ctx);
-    public MaintenanceStrategyService Queries => new(Ctx);
-    public MaintenancePlanCommandService Plans(INumberingService? numbering = null) => new(Ctx, numbering ?? new FakeNumberingService());
+    /// <summary>Runs a shipped action of the strategy page as the actor (its steps over the in-memory rows); the English text of a refusal, or null.</summary>
+    public async Task<string?> RunAsync(string action, StrategyActor actor, params (string Name, object? Value)[] values)
+    {
+        var user = await Ctx.Users.FirstOrDefaultAsync(u => u.UserName == actor.UserName);
+        if (user is null) Ctx.Users.Add(user = new ApplicationUser { UserName = actor.UserName });
+        user.EmployeeId = actor.EmployeeId;
+        await Ctx.SaveChangesAsync();
+        var outcome = await ShippedSteps.RunAsync(Ctx, ShippedDefinitions.Payload("action", action), actor.UserName!, actor.Roles, values);
+        return outcome.Ok ? null : outcome.FormError?.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")) ?? "refused";
+    }
 
-    /// <summary>SCRUM-817: the plan create page is operations (formerly MaintenancePlanController.Create).</summary>
-    public MaintenancePlanFunctions PlanOperations(IPMGenerationService? pm = null) => new MaintenancePlanFunctions(
-        new MaintenancePlanService(Ctx), pm ?? new PMGenerationService(Ctx, new FakeNumberingService()), null!, Ctx, Plans(), Assignments);
+    public Task<string?> RetireAsync(int id, string? comment, StrategyActor actor) => RunAsync("strategy-retire", actor, ("id", id), ("comment", comment));
+    public Task<string?> UnassignAsync(int assignmentId, string? comment, StrategyActor actor) => RunAsync("strategy-unassign", actor, ("assignmentId", assignmentId), ("comment", comment));
+    public Task<string?> RequestOverrideAsync(int assignmentId, int? days, string? note, string? why, StrategyActor actor)
+        => RunAsync("strategy-override-request", actor, ("assignmentId", assignmentId), ("overrideIntervalDays", days), ("overrideTaskNote", note), ("overrideJustification", why));
+    public Task<string?> DecideOverrideAsync(int assignmentId, bool approve, string? comment, StrategyActor actor)
+        => RunAsync(approve ? "strategy-override-approve" : "strategy-override-reject", actor, ("assignmentId", assignmentId), ("comment", comment));
+
+    /// <summary>The history rows of the family of a strategy, newest first (what the source strategy-history shows).</summary>
+    public async Task<List<MaintenanceStrategyHistory>> HistoryAsync(int strategyId)
+    {
+        var family = await Ctx.MaintenanceStrategies.AsNoTracking().Where(s => s.MaintenanceStrategyId == strategyId).Select(s => s.FamilyId).SingleAsync();
+        return await Ctx.MaintenanceStrategyHistories.AsNoTracking().Where(h => h.MaintenanceStrategy!.FamilyId == family)
+            .OrderByDescending(h => h.Timestamp).ThenByDescending(h => h.MaintenanceStrategyHistoryId).ToListAsync();
+    }
+    /// <summary>A calendar maintenance plan of an assignment, as the create action of the model work.pm-plan writes it (the tag and the strategy come from the assignment).</summary>
+    public async Task<MaintenancePlan> AddPlanAsync(int assignmentId, string title, int intervalDays, DateTime nextDue, int jobPlanId)
+    {
+        var assignment = await Ctx.MaintenanceStrategyAssignments.AsNoTracking().SingleAsync(a => a.MaintenanceStrategyAssignmentId == assignmentId);
+        var plan = new MaintenancePlan
+        {
+            EquipmentId = assignment.EquipmentId, MaintenanceStrategyId = assignment.MaintenanceStrategyId, MaintenanceStrategyAssignmentId = assignmentId,
+            PlanNumber = "PM-" + Guid.NewGuid().ToString("N")[..6], Title = title, TriggerType = "Calendar", IntervalDays = intervalDays, NextDueDate = nextDue,
+            JobPlanId = jobPlanId, ScheduleMode = "Fixed", IsActive = true
+        };
+        Ctx.MaintenancePlans.Add(plan);
+        await Ctx.SaveChangesAsync();
+        return plan;
+    }
 }
 
 public static class RcmTestFactory

@@ -53,7 +53,6 @@ public class PemsWorkflowContractTests : IDisposable
         await ShippedFlows.ShipAsync(sp, ShippedFlows.EngineeringDocument);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.TechnicalQuery);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.WorkOrderReview);
-        await WorkRequestWorkflowSeeder.SeedAsync(sp);
         await WorkOrderLifecycleWorkflowSeeder.SeedAsync(sp);
         await WorkOrderLifecycleWorkflowV2Seeder.SeedAsync(sp);
         await ShippedPermissionSets.ApplyAsync(sp.GetRequiredService<PEMSDbContext>());
@@ -86,11 +85,11 @@ public class PemsWorkflowContractTests : IDisposable
     }
 
     [Fact]
-    public void There_is_one_contract_per_module_workflow_and_fourteen_in_all()
+    public void There_is_one_contract_per_module_workflow_and_thirteen_in_all()
     {
-        Assert.Equal(14, PemsWorkflowContracts.All.Count);   // SCRUM-472 warehouse intake, SCRUM-471 pre-procurement, SCRUM-470 PO approval, SCRUM-473 IRN hold   // SCRUM-1250: MOC left for its model flow
-        Assert.Equal(14, PemsWorkflowContracts.All.Select(c => (c.Module, c.Category)).Distinct().Count());
-        Assert.Equal(14, PemsWorkflowContracts.CreateRegistry().All().Count);
+        Assert.Equal(13, PemsWorkflowContracts.All.Count);   // SCRUM-472 warehouse intake, SCRUM-471 pre-procurement, SCRUM-470 PO approval, SCRUM-473 IRN hold   // SCRUM-1250: MOC left for its model flow
+        Assert.Equal(13, PemsWorkflowContracts.All.Select(c => (c.Module, c.Category)).Distinct().Count());
+        Assert.Equal(13, PemsWorkflowContracts.CreateRegistry().All().Count);
     }
 
     [Theory]
@@ -140,7 +139,7 @@ public class PemsWorkflowContractTests : IDisposable
         var rows = await _admin.ListAsync(_actor);
         var moduleRows = rows.Where(r => PemsWorkflowContracts.All.Any(c => c.Module == r.Module && c.Category == r.Category) && r.IsActive).ToList();
 
-        Assert.Equal(14, moduleRows.Count);   // SCRUM-1250: the workflows of MOC, VDR and the critical NCR are the model flows moc.change, vdr.item and quality.ncr
+        Assert.Equal(13, moduleRows.Count);   // SCRUM-1250: the workflows of MOC, VDR and the critical NCR are the model flows moc.change, vdr.item and quality.ncr
         Assert.All(moduleRows, r => Assert.True(r.Editable, $"{r.Module}/{r.Category}: {r.EditableReason}"));
         var doc = moduleRows.Single(r => r.Module == EngineeringDocumentFlow.Module);
         Assert.Contains("IDC (Parallel)", doc.EditableReason);
@@ -228,7 +227,7 @@ public class PemsWorkflowContractTests : IDisposable
     [Fact]
     public async Task A_stage_without_BusinessStatus_is_refused_where_the_status_comes_from_the_stage()
     {
-        var v = await CloneAsync("WorkRequest", "Standard");
+        var v = await CloneAsync("WorkOrder", "Standard");
         var first = await _ctx.WorkflowStages.AsNoTracking().Where(s => s.WorkflowVersionId == v).OrderBy(s => s.StageOrder).FirstAsync();
         var edit = Edit(first);
         edit.BusinessStatus = null;

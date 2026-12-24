@@ -28,7 +28,7 @@ public class WorkflowAdministrationTests : IDisposable
         Ctx.Roles.Add(new ApplicationRole { Name = SystemRoles.SystemAdmin, NormalizedName = SystemRoles.SystemAdmin.ToUpperInvariant() });
         Ctx.SaveChanges();
         var sp = new ServiceCollection().AddSingleton(Ctx).BuildServiceProvider();
-        WorkRequestWorkflowSeeder.SeedAsync(sp).GetAwaiter().GetResult();
+        SampleWorkflowSeeder.SeedAsync(sp).GetAwaiter().GetResult();
         ShippedPermissionSets.ApplyAsync(Ctx).GetAwaiter().GetResult();
         var def = Ctx.WorkflowDefinitions.First(d => d.Module == "WorkRequest");
         WrDefinitionId = def.WorkflowDefinitionId;

@@ -96,7 +96,7 @@ public class EquipmentClassCoverageService : IEquipmentClassCoverageService
         {
             var classId = cls.EquipmentClassId;
 
-            // زنجیره‌ی سلسله‌مراتب - همان الگوریتم MaintenanceIntelligenceService (بند ۱۸)
+            // زنجیره‌ی سلسله‌مراتب
             var chain = new List<int>();
             int? current = classId;
             var guard = 0;

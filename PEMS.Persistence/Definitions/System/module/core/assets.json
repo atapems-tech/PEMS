@@ -1589,6 +1589,11 @@
           "redirect": "/p/mechanical-equipment-passport?id={id}"
         }
       }
+    },
+    "contents": {
+      "models": [
+        "assets.equipment-class"
+      ]
     }
   }
 }

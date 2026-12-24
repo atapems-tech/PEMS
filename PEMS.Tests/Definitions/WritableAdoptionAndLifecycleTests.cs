@@ -89,6 +89,10 @@ public sealed class WritableAdoptionAndLifecycleTests
         Assert.Equal("[Status]", ModelAdoptions.ValuesReadSql("[Status]", new Dictionary<string, string>()));
         Assert.Equal("UnderReview", new AdoptedValues("[Status]", new Dictionary<string, string> { ["under-review"] = "UnderReview" }).Stored("under-review"));
         Assert.Null(new AdoptedValues("[Status]", new Dictionary<string, string> { ["under-review"] = "UnderReview" }).Stored(null));
+        // SCRUM-1350: a text column that takes no NULL names what it stores for no value
+        var kept = AdoptedValues.Parse(System.Text.Json.Nodes.JsonNode.Parse("""{ "column": "[FromStatus]", "empty": "" }"""))!;
+        Assert.Equal("", kept.Stored(null));
+        Assert.Equal("Open", kept.Stored("Open"));
     }
 
     private const string TwoLifecycles = """

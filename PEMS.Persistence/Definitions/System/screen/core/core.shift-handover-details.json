@@ -495,14 +495,88 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "ShiftHandover.Acknowledge",
           "parameters": {
-            "model": "ShiftHandover",
-            "action": "Acknowledge",
-            "args": {
-              "id": "field:id",
-              "actorEmployeeId": "context:employeeId"
-            }
+            "steps": [
+              {
+                "as": "upd",
+                "handler": "entity.update",
+                "parameters": {
+                  "entity": "ShiftHandover",
+                  "permission": "ShiftHandover.Acknowledge",
+                  "map": {
+                    "status": "Status"
+                  },
+                  "fallbacks": {
+                    "AcknowledgedDate": "$now"
+                  },
+                  "deny": [
+                    {
+                      "when": "isEmpty(values.employeeId) or row.IncomingEmployeeId != number(values.employeeId)",
+                      "message": {
+                        "fa": "فقط کارمند ورودی می‌تواند این تحویل شیفت را تایید کند.",
+                        "en": "Only the incoming employee may acknowledge this shift handover."
+                      }
+                    },
+                    {
+                      "when": "row.Status == 'Draft'",
+                      "message": {
+                        "fa": "گذار از وضعیت «Draft» به «Acknowledged» مجاز نیست.",
+                        "en": "The step from «Draft» to «Acknowledged» is not allowed."
+                      }
+                    },
+                    {
+                      "when": "row.Status == 'Acknowledged'",
+                      "message": {
+                        "fa": "گذار از وضعیت «Acknowledged» به «Acknowledged» مجاز نیست.",
+                        "en": "The step from «Acknowledged» to «Acknowledged» is not allowed."
+                      }
+                    },
+                    {
+                      "when": "row.Status == 'Completed'",
+                      "message": {
+                        "fa": "گذار از وضعیت «Completed» به «Acknowledged» مجاز نیست.",
+                        "en": "The step from «Completed» to «Acknowledged» is not allowed."
+                      }
+                    },
+                    {
+                      "when": "row.Status != 'Prepared'",
+                      "message": {
+                        "fa": "گذار به «Acknowledged» از این وضعیت مجاز نیست.",
+                        "en": "The step to «Acknowledged» is not allowed from this status."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "status": "literal:Acknowledged",
+                  "employeeId": "context:employeeId"
+                }
+              },
+              {
+                "as": "history",
+                "handler": "entity.create",
+                "parameters": {
+                  "entity": "ShiftHandoverStatusHistory",
+                  "permission": "ShiftHandover.Acknowledge",
+                  "map": {
+                    "handoverId": "ShiftHandoverId",
+                    "to": "ToStatus",
+                    "by": "ChangedById",
+                    "reason": "Reason",
+                    "from": "FromStatus"
+                  }
+                },
+                "values": {
+                  "handoverId": "field:id",
+                  "to": "step:upd.after.Status",
+                  "by": "context:employeeId",
+                  "reason": "literal:تایید دریافت توسط کارمند ورودی",
+                  "from": "step:upd.before.Status"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The handover was acknowledged.",
@@ -523,14 +597,88 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "ShiftHandover.Complete",
           "parameters": {
-            "model": "ShiftHandover",
-            "action": "Complete",
-            "args": {
-              "id": "field:id",
-              "actorEmployeeId": "context:employeeId"
-            }
+            "steps": [
+              {
+                "as": "upd",
+                "handler": "entity.update",
+                "parameters": {
+                  "entity": "ShiftHandover",
+                  "permission": "ShiftHandover.Complete",
+                  "map": {
+                    "status": "Status"
+                  },
+                  "fallbacks": {
+                    "CompletedDate": "$now"
+                  },
+                  "deny": [
+                    {
+                      "when": "isEmpty(values.employeeId) or row.OutgoingEmployeeId != number(values.employeeId)",
+                      "message": {
+                        "fa": "فقط کارمند خروجی می‌تواند این تحویل شیفت را نهایی کند.",
+                        "en": "Only the outgoing employee may complete this shift handover."
+                      }
+                    },
+                    {
+                      "when": "row.Status == 'Draft'",
+                      "message": {
+                        "fa": "گذار از وضعیت «Draft» به «Completed» مجاز نیست.",
+                        "en": "The step from «Draft» to «Completed» is not allowed."
+                      }
+                    },
+                    {
+                      "when": "row.Status == 'Prepared'",
+                      "message": {
+                        "fa": "گذار از وضعیت «Prepared» به «Completed» مجاز نیست.",
+                        "en": "The step from «Prepared» to «Completed» is not allowed."
+                      }
+                    },
+                    {
+                      "when": "row.Status == 'Completed'",
+                      "message": {
+                        "fa": "گذار از وضعیت «Completed» به «Completed» مجاز نیست.",
+                        "en": "The step from «Completed» to «Completed» is not allowed."
+                      }
+                    },
+                    {
+                      "when": "row.Status != 'Acknowledged'",
+                      "message": {
+                        "fa": "گذار به «Completed» از این وضعیت مجاز نیست.",
+                        "en": "The step to «Completed» is not allowed from this status."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "status": "literal:Completed",
+                  "employeeId": "context:employeeId"
+                }
+              },
+              {
+                "as": "history",
+                "handler": "entity.create",
+                "parameters": {
+                  "entity": "ShiftHandoverStatusHistory",
+                  "permission": "ShiftHandover.Complete",
+                  "map": {
+                    "handoverId": "ShiftHandoverId",
+                    "to": "ToStatus",
+                    "by": "ChangedById",
+                    "reason": "Reason",
+                    "from": "FromStatus"
+                  }
+                },
+                "values": {
+                  "handoverId": "field:id",
+                  "to": "step:upd.after.Status",
+                  "by": "context:employeeId",
+                  "reason": "literal:بستن نهایی توسط کارمند خروجی",
+                  "from": "step:upd.before.Status"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The handover is complete.",
@@ -551,14 +699,306 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "ShiftHandover.Prepare",
           "parameters": {
-            "model": "ShiftHandover",
-            "action": "Prepare",
-            "args": {
-              "id": "field:id",
-              "actorEmployeeId": "context:employeeId"
-            }
+            "steps": [
+              {
+                "as": "upd",
+                "handler": "entity.update",
+                "parameters": {
+                  "entity": "ShiftHandover",
+                  "permission": "ShiftHandover.Prepare",
+                  "map": {
+                    "status": "Status"
+                  },
+                  "fallbacks": {
+                    "PreparedDate": "$now"
+                  },
+                  "deny": [
+                    {
+                      "when": "isEmpty(values.employeeId) or row.OutgoingEmployeeId != number(values.employeeId)",
+                      "message": {
+                        "fa": "فقط کارمند خروجی می‌تواند این تحویل شیفت را آماده کند.",
+                        "en": "Only the outgoing employee may prepare this shift handover."
+                      }
+                    },
+                    {
+                      "when": "row.Status == 'Prepared'",
+                      "message": {
+                        "fa": "گذار از وضعیت «Prepared» به «Prepared» مجاز نیست.",
+                        "en": "The step from «Prepared» to «Prepared» is not allowed."
+                      }
+                    },
+                    {
+                      "when": "row.Status == 'Acknowledged'",
+                      "message": {
+                        "fa": "گذار از وضعیت «Acknowledged» به «Prepared» مجاز نیست.",
+                        "en": "The step from «Acknowledged» to «Prepared» is not allowed."
+                      }
+                    },
+                    {
+                      "when": "row.Status == 'Completed'",
+                      "message": {
+                        "fa": "گذار از وضعیت «Completed» به «Prepared» مجاز نیست.",
+                        "en": "The step from «Completed» to «Prepared» is not allowed."
+                      }
+                    },
+                    {
+                      "when": "row.Status != 'Draft'",
+                      "message": {
+                        "fa": "گذار به «Prepared» از این وضعیت مجاز نیست.",
+                        "en": "The step to «Prepared» is not allowed from this status."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "status": "literal:Prepared",
+                  "employeeId": "context:employeeId"
+                }
+              },
+              {
+                "as": "items",
+                "handler": "entity.createMany",
+                "parameters": {
+                  "entity": "ShiftHandoverItem",
+                  "permission": "ShiftHandover.Prepare",
+                  "sources": [
+                    {
+                      "entity": "Permit",
+                      "where": {
+                        "IsActive": true,
+                        "Status": {
+                          "in": [
+                            "Issued",
+                            "Active"
+                          ]
+                        }
+                      },
+                      "map": {
+                        "ShiftHandoverId": {
+                          "input": "id"
+                        },
+                        "ItemType": {
+                          "value": "ActivePermit"
+                        },
+                        "ReferenceType": {
+                          "value": "Permit"
+                        },
+                        "ReferenceId": {
+                          "from": "PermitId"
+                        },
+                        "Description": {
+                          "text": "{PermitNumber} — {PermitType} — {Title} — Status: {Status}"
+                        }
+                      }
+                    },
+                    {
+                      "entity": "Permit",
+                      "where": {
+                        "IsActive": true,
+                        "Status": "Suspended"
+                      },
+                      "map": {
+                        "ShiftHandoverId": {
+                          "input": "id"
+                        },
+                        "ItemType": {
+                          "value": "SuspendedPermit"
+                        },
+                        "ReferenceType": {
+                          "value": "Permit"
+                        },
+                        "ReferenceId": {
+                          "from": "PermitId"
+                        },
+                        "Description": {
+                          "text": "{PermitNumber} — {PermitType} — {Title} — Suspended"
+                        }
+                      }
+                    },
+                    {
+                      "entity": "WorkOrder",
+                      "where": {
+                        "IsActive": true,
+                        "Status": {
+                          "notIn": [
+                            "Completed",
+                            "Closed"
+                          ]
+                        }
+                      },
+                      "map": {
+                        "ShiftHandoverId": {
+                          "input": "id"
+                        },
+                        "ItemType": {
+                          "value": "OpenWorkOrder"
+                        },
+                        "ReferenceType": {
+                          "value": "WorkOrder"
+                        },
+                        "ReferenceId": {
+                          "from": "WorkOrderId"
+                        },
+                        "Description": {
+                          "text": "{WorkOrderNumber} — {WorkOrderType} — Status: {Status}"
+                        }
+                      }
+                    },
+                    {
+                      "entity": "IsolationPoint",
+                      "where": {
+                        "IsActive": true,
+                        "Status": {
+                          "in": [
+                            "Isolated",
+                            "Verified"
+                          ]
+                        }
+                      },
+                      "map": {
+                        "ShiftHandoverId": {
+                          "input": "id"
+                        },
+                        "ItemType": {
+                          "value": "ActiveIsolation"
+                        },
+                        "ReferenceType": {
+                          "value": "IsolationPoint"
+                        },
+                        "ReferenceId": {
+                          "from": "IsolationPointId"
+                        },
+                        "Description": {
+                          "text": "{Permit.PermitNumber} / {EnergyType} — {Location} — Status: {Status}"
+                        }
+                      }
+                    },
+                    {
+                      "entity": "GasTest",
+                      "where": {
+                        "IsActive": true,
+                        "Status": "Passed",
+                        "ValidUntil": {
+                          "gte": "$now"
+                        }
+                      },
+                      "map": {
+                        "ShiftHandoverId": {
+                          "input": "id"
+                        },
+                        "ItemType": {
+                          "value": "ValidGasTest"
+                        },
+                        "ReferenceType": {
+                          "value": "GasTest"
+                        },
+                        "ReferenceId": {
+                          "from": "GasTestId"
+                        },
+                        "Description": {
+                          "text": "{Permit.PermitNumber} — {Location} — Valid Until {ValidUntil:yyyy-MM-dd HH:mm}"
+                        }
+                      }
+                    },
+                    {
+                      "entity": "Permit",
+                      "where": {
+                        "IsActive": true,
+                        "Status": "UnderReview"
+                      },
+                      "map": {
+                        "ShiftHandoverId": {
+                          "input": "id"
+                        },
+                        "ItemType": {
+                          "value": "OpenApproval"
+                        },
+                        "ReferenceType": {
+                          "value": "Permit"
+                        },
+                        "ReferenceId": {
+                          "from": "PermitId"
+                        },
+                        "Description": {
+                          "text": "{PermitNumber} — در انتظار تایید"
+                        }
+                      }
+                    },
+                    {
+                      "entity": "SimopsConflict",
+                      "where": {
+                        "IsActive": true,
+                        "Status": {
+                          "in": [
+                            "Potential",
+                            "Confirmed"
+                          ]
+                        }
+                      },
+                      "map": {
+                        "ShiftHandoverId": {
+                          "input": "id"
+                        },
+                        "ItemType": {
+                          "value": "OutstandingHazard"
+                        },
+                        "ReferenceType": {
+                          "value": "SimopsConflict"
+                        },
+                        "ReferenceId": {
+                          "from": "SimopsConflictId"
+                        },
+                        "Description": {
+                          "text": "{PermitA.PermitNumber} vs {PermitB.PermitNumber} — Severity {Severity} — {Status}"
+                        }
+                      }
+                    },
+                    {
+                      "lines": "notes",
+                      "map": {
+                        "ShiftHandoverId": {
+                          "input": "id"
+                        },
+                        "ItemType": {
+                          "value": "OutstandingAction"
+                        },
+                        "Description": {
+                          "from": "line"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "notes": "step:upd.after.Notes"
+                }
+              },
+              {
+                "as": "history",
+                "handler": "entity.create",
+                "parameters": {
+                  "entity": "ShiftHandoverStatusHistory",
+                  "permission": "ShiftHandover.Prepare",
+                  "map": {
+                    "handoverId": "ShiftHandoverId",
+                    "to": "ToStatus",
+                    "by": "ChangedById",
+                    "reason": "Reason",
+                    "from": "FromStatus"
+                  }
+                },
+                "values": {
+                  "handoverId": "field:id",
+                  "to": "step:upd.after.Status",
+                  "by": "context:employeeId",
+                  "reason": "literal:آماده‌سازی و ثبت وضعیت لحظه‌ای عملیات",
+                  "from": "step:upd.before.Status"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The handover is prepared.",

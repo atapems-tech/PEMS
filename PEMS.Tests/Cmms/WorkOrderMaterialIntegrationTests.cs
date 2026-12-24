@@ -30,7 +30,7 @@ public class WorkOrderMaterialIntegrationTests : WorkOrderGovernanceTestBase
         await Ctx.SaveChangesAsync();
 
         var ctl = new WorkOrderController(Ctx, null!, new FakeCurrentUserService { UserId = 90, Roles = Executor.Roles.ToList() }, new PermissionService(Ctx, AccessControl),
-            new WorkOrderLaborService(Ctx, AccessControl), Svc, new CrewService(Ctx), null!, null!, new WorkOrderSectionGuard(Ctx, AccessControl)).WithTempData().As(this, Executor);
+            new WorkOrderLaborService(Ctx, AccessControl), Svc, new CrewService(Ctx), null!, null!, PhaseAccess).WithTempData().As(this, Executor);
 
         decimal OnHand() => Ctx.MaterialStocks.AsNoTracking().Single().OnHandQuantity;
 
@@ -44,7 +44,8 @@ public class WorkOrderMaterialIntegrationTests : WorkOrderGovernanceTestBase
         // 2) مصرف بیش از موجودی: رد با پیام مشخص، موجودی دست‌نخورده
         ctl.TempData.Clear();
         await ctl.AddSpareUsage(id, item.MaterialItemId, 50, 50, null);
-        Assert.Contains("کافی", (string)ctl.TempData["Error"]!);
+        Assert.Contains("Not enough stock", (string)ctl.TempData["Error"]!);
+        Assert.Contains("Mechanical seal\": 6", (string)ctl.TempData["Error"]!);
         Assert.Equal(6, OnHand());
 
         // 3) برگشت ۱ عدد: موجودی برمی‌گردد، هزینه‌ی خالص کم می‌شود

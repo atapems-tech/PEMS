@@ -385,15 +385,6 @@ public class PEMSDbContext
     public DbSet<EquipmentFunctionalLocationAssignmentBatch> EquipmentFunctionalLocationAssignmentBatches { get; set; }
     public DbSet<EquipmentFunctionalLocationAssignmentRow> EquipmentFunctionalLocationAssignmentRows { get; set; }
 
-    // طبق «PEMS CMMS — Data Migration & Controlled Data Onboarding»: همون الگوی Staging/Batch
-    // بالا - برای رکورد تاریخچه‌ی نگهداری/تعمیر (MaintenanceHistory، Append-only).
-    public DbSet<MaintenanceHistoryImportBatch> MaintenanceHistoryImportBatches { get; set; }
-    public DbSet<MaintenanceHistoryImportRow> MaintenanceHistoryImportRows { get; set; }
-
-    // طبق «PEMS — Standards-Based Mechanical Equipment Passport & Condition Monitoring» فاز ۹
-    public DbSet<ConditionReadingImportBatch> ConditionReadingImportBatches { get; set; }
-    public DbSet<ConditionReadingImportRow> ConditionReadingImportRows { get; set; }
-
     // طبق «PEMS — Enterprise Barcode System»: یک جدول هویت مشترک برای کل PEMS - نه یک جدول
     // جدا به‌ازای هر ماژول (Equipment/Material/Warehouse/StorageLocation).
     public DbSet<BarcodeIdentity> BarcodeIdentities { get; set; }
@@ -986,20 +977,6 @@ public class PEMSDbContext
             .HasOne(x => x.Batch)
             .WithMany(x => x.Rows)
             .HasForeignKey(x => x.EquipmentFunctionalLocationAssignmentBatchId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        // طبق «PEMS CMMS — Data Migration & Controlled Data Onboarding»: همون الگوی Batch/Row
-        // بالا - Staging برای رکورد پیشنهادی MaintenanceHistory (بدون هیچ رکورد واقعی تا Commit).
-        modelBuilder.Entity<MaintenanceHistoryImportBatch>()
-            .HasOne(x => x.ImportedBy)
-            .WithMany()
-            .HasForeignKey(x => x.ImportedById)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<MaintenanceHistoryImportRow>()
-            .HasOne(x => x.Batch)
-            .WithMany(x => x.Rows)
-            .HasForeignKey(x => x.MaintenanceHistoryImportBatchId)
             .OnDelete(DeleteBehavior.Cascade);
 
         // ==============================================================================

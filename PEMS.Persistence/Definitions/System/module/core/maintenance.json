@@ -15,6 +15,494 @@
     "module": {
       "slug": "maintenance"
     },
+    "contents": {
+      "models": [
+        "maintenance.failure-mode",
+        "maintenance.failure-cause",
+        "maintenance.failure-effect",
+        "maintenance.failure-consequence",
+        "maintenance.strategy-type",
+        "maintenance.strategy",
+        "maintenance.strategy-assignment",
+        "maintenance.strategy-history",
+        "maintenance.activity"
+      ]
+    },
+    "seed": {
+      "maintenance-failure-causes": {
+        "version": 1,
+        "title": {
+          "en": "Failure causes",
+          "fa": "علل خرابی"
+        },
+        "payload": {
+          "list": "maintenance-failure-causes",
+          "owner": "platform",
+          "recordType": "maintenance.failure-cause",
+          "addMissing": [
+            "code"
+          ],
+          "defaults": {
+            "system-default": "true"
+          },
+          "rows": [
+            {
+              "key": "NORMAL_WEAR",
+              "values": {
+                "code": "NORMAL_WEAR",
+                "name": "Normal Wear",
+                "name-fa": "فرسایش عادی",
+                "display-order": 10
+              }
+            },
+            {
+              "key": "CORROSION",
+              "values": {
+                "code": "CORROSION",
+                "name": "Corrosion",
+                "name-fa": "خوردگی",
+                "display-order": 20
+              }
+            },
+            {
+              "key": "EROSION",
+              "values": {
+                "code": "EROSION",
+                "name": "Erosion",
+                "name-fa": "فرسایش سایشی",
+                "display-order": 30
+              }
+            },
+            {
+              "key": "FATIGUE",
+              "values": {
+                "code": "FATIGUE",
+                "name": "Fatigue",
+                "name-fa": "خستگی",
+                "display-order": 40
+              }
+            },
+            {
+              "key": "MISALIGNMENT",
+              "values": {
+                "code": "MISALIGNMENT",
+                "name": "Misalignment",
+                "name-fa": "عدم هم‌راستایی",
+                "display-order": 50
+              }
+            },
+            {
+              "key": "LUBRICATION_FAILURE",
+              "values": {
+                "code": "LUBRICATION_FAILURE",
+                "name": "Lubrication Failure",
+                "name-fa": "نقص روانکاری",
+                "display-order": 60
+              }
+            },
+            {
+              "key": "OVERLOAD",
+              "values": {
+                "code": "OVERLOAD",
+                "name": "Overload",
+                "name-fa": "اضافه‌بار",
+                "display-order": 70
+              }
+            },
+            {
+              "key": "OVERHEATING",
+              "values": {
+                "code": "OVERHEATING",
+                "name": "Overheating",
+                "name-fa": "گرمای بیش‌ازحد",
+                "display-order": 80
+              }
+            },
+            {
+              "key": "CONTAMINATION",
+              "values": {
+                "code": "CONTAMINATION",
+                "name": "Contamination",
+                "name-fa": "آلودگی",
+                "display-order": 90
+              }
+            },
+            {
+              "key": "INSTALLATION_ERROR",
+              "values": {
+                "code": "INSTALLATION_ERROR",
+                "name": "Installation Error",
+                "name-fa": "خطای نصب",
+                "display-order": 100
+              }
+            },
+            {
+              "key": "DESIGN_DEFICIENCY",
+              "values": {
+                "code": "DESIGN_DEFICIENCY",
+                "name": "Design Deficiency",
+                "name-fa": "نقص طراحی",
+                "display-order": 110
+              }
+            },
+            {
+              "key": "OPERATING_ERROR",
+              "values": {
+                "code": "OPERATING_ERROR",
+                "name": "Operating Error",
+                "name-fa": "خطای بهره‌برداری",
+                "display-order": 120
+              }
+            },
+            {
+              "key": "MAINTENANCE_ERROR",
+              "values": {
+                "code": "MAINTENANCE_ERROR",
+                "name": "Maintenance Error",
+                "name-fa": "خطای نگهداری و تعمیرات",
+                "display-order": 130
+              }
+            },
+            {
+              "key": "ELECTRICAL_FAULT",
+              "values": {
+                "code": "ELECTRICAL_FAULT",
+                "name": "Electrical Fault",
+                "name-fa": "خطای الکتریکی",
+                "display-order": 140
+              }
+            },
+            {
+              "key": "INSTRUMENTATION_FAULT",
+              "values": {
+                "code": "INSTRUMENTATION_FAULT",
+                "name": "Instrumentation Fault",
+                "name-fa": "خطای ابزار دقیق",
+                "display-order": 150
+              }
+            },
+            {
+              "key": "FOREIGN_OBJECT",
+              "values": {
+                "code": "FOREIGN_OBJECT",
+                "name": "Foreign Object",
+                "name-fa": "جسم خارجی",
+                "display-order": 160
+              }
+            },
+            {
+              "key": "VIBRATION",
+              "values": {
+                "code": "VIBRATION",
+                "name": "Excessive Vibration Source",
+                "name-fa": "منشأ لرزش بیش‌ازحد",
+                "display-order": 170
+              }
+            },
+            {
+              "key": "PROCESS_CONDITION",
+              "values": {
+                "code": "PROCESS_CONDITION",
+                "name": "Adverse Process Condition",
+                "name-fa": "شرایط نامساعد فرآیندی",
+                "display-order": 180
+              }
+            }
+          ]
+        }
+      },
+      "maintenance-failure-effects": {
+        "version": 1,
+        "title": {
+          "en": "Failure effects",
+          "fa": "اثرهای خرابی"
+        },
+        "payload": {
+          "list": "maintenance-failure-effects",
+          "owner": "platform",
+          "recordType": "maintenance.failure-effect",
+          "addMissing": [
+            "code"
+          ],
+          "defaults": {
+            "system-default": "true"
+          },
+          "rows": [
+            {
+              "key": "LOSS_OF_FUNCTION",
+              "values": {
+                "code": "LOSS_OF_FUNCTION",
+                "name": "Loss of Function",
+                "name-fa": "از دست رفتن کامل عملکرد",
+                "display-order": 10
+              }
+            },
+            {
+              "key": "DEGRADED_FUNCTION",
+              "values": {
+                "code": "DEGRADED_FUNCTION",
+                "name": "Degraded Function",
+                "name-fa": "کاهش کیفیت عملکرد",
+                "display-order": 20
+              }
+            },
+            {
+              "key": "REDUCED_CAPACITY",
+              "values": {
+                "code": "REDUCED_CAPACITY",
+                "name": "Reduced Capacity",
+                "name-fa": "کاهش ظرفیت",
+                "display-order": 30
+              }
+            },
+            {
+              "key": "INCREASED_ENERGY_CONSUMPTION",
+              "values": {
+                "code": "INCREASED_ENERGY_CONSUMPTION",
+                "name": "Increased Energy Consumption",
+                "name-fa": "افزایش مصرف انرژی",
+                "display-order": 40
+              }
+            },
+            {
+              "key": "LEAKAGE",
+              "values": {
+                "code": "LEAKAGE",
+                "name": "Leakage",
+                "name-fa": "نشتی",
+                "display-order": 50
+              }
+            },
+            {
+              "key": "SAFETY_IMPACT",
+              "values": {
+                "code": "SAFETY_IMPACT",
+                "name": "Safety Impact",
+                "name-fa": "تأثیر ایمنی",
+                "display-order": 60
+              }
+            },
+            {
+              "key": "ENVIRONMENTAL_IMPACT",
+              "values": {
+                "code": "ENVIRONMENTAL_IMPACT",
+                "name": "Environmental Impact",
+                "name-fa": "تأثیر زیست‌محیطی",
+                "display-order": 70
+              }
+            },
+            {
+              "key": "PRODUCTION_LOSS",
+              "values": {
+                "code": "PRODUCTION_LOSS",
+                "name": "Production Loss",
+                "name-fa": "توقف/کاهش تولید",
+                "display-order": 80
+              }
+            },
+            {
+              "key": "QUALITY_IMPACT",
+              "values": {
+                "code": "QUALITY_IMPACT",
+                "name": "Quality Impact",
+                "name-fa": "تأثیر بر کیفیت محصول",
+                "display-order": 90
+              }
+            }
+          ]
+        }
+      },
+      "maintenance-failure-consequences": {
+        "version": 1,
+        "title": {
+          "en": "Failure consequences",
+          "fa": "پیامدهای خرابی"
+        },
+        "payload": {
+          "list": "maintenance-failure-consequences",
+          "owner": "platform",
+          "recordType": "maintenance.failure-consequence",
+          "addMissing": [
+            "code"
+          ],
+          "defaults": {
+            "system-default": "true"
+          },
+          "rows": [
+            {
+              "key": "SAFETY",
+              "values": {
+                "code": "SAFETY",
+                "name": "Safety",
+                "name-fa": "ایمنی",
+                "category": "SAFETY",
+                "display-order": 10
+              }
+            },
+            {
+              "key": "ENVIRONMENT",
+              "values": {
+                "code": "ENVIRONMENT",
+                "name": "Environment",
+                "name-fa": "زیست‌محیطی",
+                "category": "ENVIRONMENT",
+                "display-order": 20
+              }
+            },
+            {
+              "key": "PRODUCTION",
+              "values": {
+                "code": "PRODUCTION",
+                "name": "Production",
+                "name-fa": "تولید",
+                "category": "PRODUCTION",
+                "display-order": 30
+              }
+            },
+            {
+              "key": "QUALITY",
+              "values": {
+                "code": "QUALITY",
+                "name": "Quality",
+                "name-fa": "کیفیت",
+                "category": "QUALITY",
+                "display-order": 40
+              }
+            },
+            {
+              "key": "COST",
+              "values": {
+                "code": "COST",
+                "name": "Cost",
+                "name-fa": "هزینه",
+                "category": "COST",
+                "display-order": 50
+              }
+            },
+            {
+              "key": "NONE",
+              "values": {
+                "code": "NONE",
+                "name": "None / Negligible",
+                "name-fa": "بدون‌پیامد / ناچیز",
+                "category": "NONE",
+                "display-order": 60
+              }
+            }
+          ]
+        }
+      },
+      "maintenance-strategy-types": {
+        "version": 1,
+        "title": {
+          "en": "Maintenance strategy types",
+          "fa": "انواع استراتژی نگهداری"
+        },
+        "payload": {
+          "list": "maintenance-strategy-types",
+          "owner": "platform",
+          "recordType": "maintenance.strategy-type",
+          "addMissing": [
+            "code"
+          ],
+          "defaults": {
+            "system-default": "true"
+          },
+          "rows": [
+            {
+              "key": "PM",
+              "values": {
+                "code": "PM",
+                "name": "Preventive Maintenance",
+                "name-fa": "نگهداری پیشگیرانه",
+                "display-order": 10
+              }
+            },
+            {
+              "key": "PDM",
+              "values": {
+                "code": "PDM",
+                "name": "Predictive Maintenance",
+                "name-fa": "نگهداری پیش‌بینانه",
+                "display-order": 20
+              }
+            },
+            {
+              "key": "CBM",
+              "values": {
+                "code": "CBM",
+                "name": "Condition Based Maintenance",
+                "name-fa": "نگهداری مبتنی بر وضعیت",
+                "display-order": 30
+              }
+            },
+            {
+              "key": "CM",
+              "values": {
+                "code": "CM",
+                "name": "Corrective Maintenance",
+                "name-fa": "نگهداری اصلاحی",
+                "display-order": 40
+              }
+            },
+            {
+              "key": "EM",
+              "values": {
+                "code": "EM",
+                "name": "Emergency Maintenance",
+                "name-fa": "نگهداری اضطراری",
+                "display-order": 50
+              }
+            },
+            {
+              "key": "RTF",
+              "values": {
+                "code": "RTF",
+                "name": "Run to Failure",
+                "name-fa": "اجرا تا خرابی",
+                "display-order": 60
+              }
+            },
+            {
+              "key": "RCM",
+              "values": {
+                "code": "RCM",
+                "name": "Reliability Centered Maintenance",
+                "name-fa": "نگهداری متمرکز بر قابلیت اطمینان",
+                "display-order": 70
+              }
+            },
+            {
+              "key": "SHUTDOWN",
+              "values": {
+                "code": "SHUTDOWN",
+                "name": "Shutdown Maintenance",
+                "name-fa": "نگهداری در زمان توقف",
+                "display-order": 80
+              }
+            },
+            {
+              "key": "TURNAROUND",
+              "values": {
+                "code": "TURNAROUND",
+                "name": "Turnaround Maintenance",
+                "name-fa": "نگهداری دوره‌ای (Turnaround)",
+                "display-order": 90
+              }
+            },
+            {
+              "key": "OVERHAUL",
+              "values": {
+                "code": "OVERHAUL",
+                "name": "Overhaul",
+                "name-fa": "بازسازی کامل",
+                "display-order": 100
+              }
+            }
+          ]
+        }
+      }
+    },
     "forms": {
       "spare-parts": {
         "version": 1,
@@ -851,30 +1339,6 @@
           }
         }
       },
-      "strategy-failure-modes": {
-        "version": 1,
-        "title": {
-          "en": "Failure-mode picker",
-          "fa": "انتخاب حالت خرابی"
-        },
-        "description": {
-          "en": "Failure-mode picker",
-          "fa": "انتخاب حالت خرابی"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "StrategyPage",
-            "action": "FailureModes",
-            "args": {
-              "classId": "param:classId",
-              "q": "param:q"
-            },
-            "disposition": "inline"
-          }
-        }
-      },
       "strategy-form-causes": {
         "version": 1,
         "title": {
@@ -887,13 +1351,37 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "MaintenanceStrategy.View",
           "parameters": {
-            "model": "StrategyForm",
-            "action": "Causes",
-            "args": {
-              "modeId": "param:modeId"
-            }
+            "recordType": "maintenance.failure-cause",
+            "fields": [
+              "code",
+              "name"
+            ],
+            "asStored": true,
+            "where": {
+              "is-active": true,
+              "id": {
+                "linkedFrom": {
+                  "model": "maintenance.failure-mode",
+                  "field": "causes",
+                  "id": "param:modeId"
+                }
+              }
+            },
+            "sort": [
+              "name"
+            ],
+            "labels": [
+              {
+                "name": "codeName",
+                "template": "{code} {name}"
+              }
+            ],
+            "value": "id",
+            "label": "codeName",
+            "allRows": true
           }
         }
       },
@@ -909,12 +1397,17 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
+          "permission": "MaintenanceStrategy.View",
           "parameters": {
-            "model": "StrategyForm",
-            "action": "Causes",
-            "value": "value",
-            "label": "label"
+            "recordType": "maintenance.failure-cause",
+            "value": "id",
+            "label": "{code} {name}",
+            "order": "name",
+            "where": {
+              "is-active": true
+            },
+            "permission": "MaintenanceStrategy.View"
           }
         }
       },
@@ -930,13 +1423,43 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "MaintenanceStrategy.View",
           "parameters": {
-            "model": "StrategyForm",
-            "action": "Modes",
-            "args": {
-              "classId": "param:classId"
-            }
+            "recordType": "maintenance.failure-mode",
+            "fields": [
+              "code",
+              "name",
+              {
+                "name": "equipment-class",
+                "hidden": true
+              }
+            ],
+            "asStored": true,
+            "where": {
+              "is-active": true,
+              "equipment-class": {
+                "inTree": {
+                  "entity": "EquipmentClass",
+                  "parent": "ParentEquipmentClassId",
+                  "of": "param:classId?",
+                  "side": "up",
+                  "orEmpty": true
+                }
+              }
+            },
+            "sort": [
+              "name"
+            ],
+            "labels": [
+              {
+                "name": "codeName",
+                "template": "{code} {name}"
+              }
+            ],
+            "value": "id",
+            "label": "codeName",
+            "allRows": true
           }
         }
       },
@@ -952,12 +1475,17 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
+          "permission": "MaintenanceStrategy.View",
           "parameters": {
-            "model": "StrategyForm",
-            "action": "Modes",
-            "value": "value",
-            "label": "label"
+            "recordType": "maintenance.failure-mode",
+            "value": "id",
+            "label": "{code} {name}",
+            "order": "name",
+            "where": {
+              "is-active": true
+            },
+            "permission": "MaintenanceStrategy.View"
           }
         }
       },
@@ -1168,35 +1696,6 @@
           "success": {
             "en": "Assigned.",
             "fa": "تخصیص انجام شد."
-          },
-          "redirect": "/p/strategy-details?id={strategyId}"
-        }
-      },
-      "strategy-override-decide": {
-        "version": 1,
-        "title": {
-          "en": "Decide an override",
-          "fa": "تصمیم درباره‌ی Override"
-        },
-        "description": {
-          "en": "Decide an override",
-          "fa": "تصمیم درباره‌ی Override"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "MaintenanceStrategy",
-            "action": "DecideOverride",
-            "args": {
-              "assignmentId": "field:assignmentId",
-              "approve": "field:approve",
-              "comment": "field:comment"
-            }
-          },
-          "success": {
-            "en": "The override decision was recorded.",
-            "fa": "تصمیم درباره‌ی Override ثبت شد."
           },
           "redirect": "/p/strategy-details?id={strategyId}"
         }

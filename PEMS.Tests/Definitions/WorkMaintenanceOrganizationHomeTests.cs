@@ -7,6 +7,7 @@ namespace PEMS.Tests.Definitions;
 /// <summary>
 /// SCRUM-1334 (W4-M): the operations of the work order details, work order pages, work order task, calendar, crew, maintenance plan, employee and CMMS operations areas run from the
 /// named-function home with the model, action, permission and roles each had on its deleted *Operations interface (the employee operations keep their role list and no permission, like before).
+/// SCRUM-1250 (ERP round 1): the CMMS operations area left the home, its reads are data sources now (CmmsOperationsShippedTests).
 /// The services of the lane moved into the home too; the home registers each as itself and as the contracts it had in Program.cs, so their callers get the same service.
 /// </summary>
 public class WorkMaintenanceOrganizationHomeTests
@@ -17,10 +18,6 @@ public class WorkMaintenanceOrganizationHomeTests
         { "WorkOrderDetail", "Stages", "WorkOrder.View", null },
         { "WorkOrderDetail", "WorkflowActions", "WorkOrder.View", null },
         { "WorkOrderDetail", "WorkflowHistory", "WorkOrder.View", null },
-        { "WorkOrderDetail", "StatusHistory", "WorkOrder.View", null },
-        { "WorkOrderDetail", "Spares", "WorkOrder.View", null },
-        { "WorkOrderDetail", "Tasks", "WorkOrder.View", null },
-        { "WorkOrderDetail", "Skills", "WorkOrder.View", null },
         { "WorkOrderDetail", "Materials", "WorkOrder.View", null },
         { "WorkOrderDetail", "Intake", "WorkOrder.View", null },
         { "WorkOrderDetail", "Crews", "WorkOrder.View", null },
@@ -29,31 +26,16 @@ public class WorkMaintenanceOrganizationHomeTests
         { "WorkOrderDetail", "EmployeeOptions", "WorkOrder.View", null },
         { "WorkOrderDetail", "FailureModeOptions", "WorkOrder.View", null },
         { "WorkOrderDetail", "LegacyAdvance", "WorkOrder.Edit", null },
-        { "WorkOrderPage", "List", "WorkOrder.View", null },
-        { "WorkOrderPage", "Mine", "WorkOrder.View", null },
-        { "WorkOrderPage", "Counts", "WorkOrder.View", null },
-        { "WorkOrderPage", "Create", "WorkOrder.Create", null },
-        { "WorkOrderPage", "CalendarItems", "WorkOrder.View", null },
-        { "WorkOrderPage", "CalendarUnscheduled", "WorkOrder.View", null },
-        { "WorkOrderPage", "MoveDay", "WorkOrder.View", null },
-        { "WorkOrderTask", "Complete", "WorkOrder.Edit", null },
-        { "WorkOrderTask", "Reopen", "WorkOrder.Edit", null },
         { "WorkOrderLabor", "AddEntry", "WorkOrder.Edit", null },
         { "WorkOrderWarehouse", "SetSupplyCode", "WorkOrder.Edit", null },
         { "WorkOrderWarehouse", "RequestMaterials", "WorkOrder.Edit", null },
-        { "CalendarPage", "MyWork", "WorkOrder.View", null },
         { "CrewAdmin", "Crews", "Crew.View", null },
         { "CrewAdmin", "Members", "Crew.View", null },
         { "CrewAdmin", "CreateCrew", "Crew.Create", null },
         { "CrewAdmin", "AddMember", "Crew.Edit", null },
         { "CrewAdmin", "RemoveMember", "Crew.Edit", null },
-        { "MaintenancePlanPage", "List", "MaintenancePlan.View", null },
-        { "MaintenancePlanPage", "RecordMeterReading", "MaintenancePlan.Edit", null },
         { "MaintenancePlanPage", "GenerateWorkOrder", "MaintenancePlan.Edit", null },
         { "MaintenancePlanPage", "GenerateDueWorkOrders", "MaintenancePlan.Edit", null },
-        { "MaintenancePlanPage", "AssignmentChoices", "MaintenancePlan.Create", null },
-        { "MaintenancePlanPage", "FormOf", "MaintenancePlan.Create", null },
-        { "MaintenancePlanPage", "Create", "MaintenancePlan.Create", null },
         { "Employee", "List", null, "SystemAdmin,EngineeringManager" },
         { "Employee", "Profile", null, "SystemAdmin,EngineeringManager" },
         { "Employee", "Skills", null, "SystemAdmin,EngineeringManager" },
@@ -74,13 +56,6 @@ public class WorkMaintenanceOrganizationHomeTests
         { "Employee", "RemoveCertification", null, "SystemAdmin,EngineeringManager" },
         { "Employee", "SetLaborRate", null, "SystemAdmin,EngineeringManager" },
         { "Employee", "Export", null, "SystemAdmin,EngineeringManager" },
-        { "CmmsOperations", "Totals", "WorkOrder.View", null },
-        { "CmmsOperations", "WorkRequestsByStatus", "WorkOrder.View", null },
-        { "CmmsOperations", "WorkOrdersByStatus", "WorkOrder.View", null },
-        { "CmmsOperations", "PmCompliance", "WorkOrder.View", null },
-        { "CmmsOperations", "TypeBreakdown", "WorkOrder.View", null },
-        { "CmmsOperations", "TypeSummary", "WorkOrder.View", null },
-        { "CmmsOperations", "Backlog", "WorkOrder.View", null },
     };
 
     [Theory]
@@ -102,13 +77,7 @@ public class WorkMaintenanceOrganizationHomeTests
         { typeof(PEMS.Web.Functions.Work.WorkOrderReviewService), typeof(IWorkOrderReviewService) },
         { typeof(PEMS.Web.Functions.Work.WorkOrderLaborService), typeof(IWorkOrderLaborService) },
         { typeof(PEMS.Web.Functions.Work.WorkOrderReleaseGateService), typeof(IWorkOrderReleaseGateService) },
-        { typeof(PEMS.Web.Functions.Work.WorkOrderChildService), typeof(IWorkOrderChildService) },
-        { typeof(PEMS.Web.Functions.Work.CmmsCalendarService), typeof(ICmmsCalendarService) },
-        { typeof(PEMS.Web.Functions.Work.MaintenancePlanService), typeof(IMaintenancePlanService) },
-        { typeof(PEMS.Web.Functions.Work.MaintenancePlanCommandService), typeof(IMaintenancePlanCommandService) },
         { typeof(PEMS.Web.Functions.Work.PMGenerationService), typeof(IPMGenerationService) },
-        { typeof(PEMS.Web.Functions.Work.JobPlanService), typeof(IJobPlanService) },
-        { typeof(PEMS.Web.Functions.Work.ShiftHandoverService), typeof(IShiftHandoverService) },
         { typeof(PEMS.Web.Functions.Maintenance.StrategyAssignmentService), typeof(IStrategyAssignmentService) },
         { typeof(PEMS.Web.Functions.Organization.CrewService), typeof(ICrewService) },
         { typeof(PEMS.Web.Functions.Organization.EmployeeLaborRateService), typeof(IEmployeeLaborRateService) },

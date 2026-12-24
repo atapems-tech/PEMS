@@ -36,14 +36,14 @@ public class Phase6ExecutionTests
         await DisciplineSeeder.SeedAsync(provider);
         await MaintenanceGroupSeeder.SeedAsync(provider);
         await MaintenanceTypeSeeder.SeedAsync(provider);
-        await MaintenanceStrategyTypeSeeder.SeedAsync(provider);
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-strategy-types");
         await EquipmentClassSeeder.SeedAsync(provider);
         await StandardReferenceSeeder.SeedAsync(provider);
         await MaintenanceActivitySeeder.SeedAsync(provider);
-        await FailureCauseSeeder.SeedAsync(provider);
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-causes");
         await FailureMechanismSeeder.SeedAsync(provider);
-        await FailureEffectSeeder.SeedAsync(provider);
-        await FailureConsequenceSeeder.SeedAsync(provider);
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-effects");
+        await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-consequences");
         await FailureCauseMechanismSeeder.SeedAsync(provider);
         await FailureModeSeeder.SeedAsync(provider);
         await PMTemplateSeeder.SeedAsync(provider);
@@ -188,127 +188,6 @@ public class Phase6ExecutionTests
         Assert.Equal(1, result.WorkOrdersGenerated); // فقط duePlan
         Assert.Equal(1, result.PlansSkippedAlreadyHasOpenWorkOrder); // occupiedDuePlan
         Assert.Single(result.GeneratedWorkOrderNumbers);
-    }
-
-    // ================= RcmOperationalBridgeService =================
-
-    [Fact]
-    public async Task RcmBridge_ApplyDecision_Fails_WhenDecisionNotApproved()
-    {
-        var ctx = await SeedFullBaselineAsync(nameof(RcmBridge_ApplyDecision_Fails_WhenDecisionNotApproved));
-        var pumpCentClass = await ctx.EquipmentClasses.SingleAsync(x => x.Code == "PUMP_CENT");
-        var failureMode = await ctx.FailureModes.FirstAsync();
-        var equipment = new Equipment { TagNumber = "EQ-200", Name = "EQ-200", EquipmentType = "Pump", IsActive = true, EquipmentClassId = pumpCentClass.EquipmentClassId };
-        ctx.Equipments.Add(equipment);
-        await ctx.SaveChangesAsync();
-
-        var fmeaService = new FMEAService(ctx);
-        var fmeaId = await fmeaService.CreateDraftAsync(pumpCentClass.EquipmentClassId, "FMEA", null, "engineer1");
-        var itemId = await fmeaService.AddItemAsync(fmeaId, failureMode.FailureModeId, null, null, null, null, null,
-            null, null, null, null, null, null, null, null);
-        var rcmService = new RCMService(ctx);
-        var rcmId = await rcmService.CreateDraftAsync(pumpCentClass.EquipmentClassId, fmeaId, "engineer1");
-        var decisionId = await rcmService.AddDecisionAsync(rcmId, itemId, "PREDICTIVE", null, null, "rationale", "Operational");
-        // عمداً تایید نمی‌شود (هنوز DRAFT)
-
-        var bridge = new RcmOperationalBridgeService(ctx, new FakeNumberingService());
-        var result = await bridge.ApplyApprovedDecisionAsync(decisionId, equipment.EquipmentId, "reliability_engineer1");
-
-        Assert.False(result.Success);
-        Assert.NotNull(result.Error);
-        Assert.Empty(ctx.MaintenanceStrategies); // هرگز خاموش ساخته نشد
-    }
-
-    [Fact]
-    public async Task RcmBridge_ApplyDecision_Fails_WhenEquipmentClassMismatch()
-    {
-        var ctx = await SeedFullBaselineAsync(nameof(RcmBridge_ApplyDecision_Fails_WhenEquipmentClassMismatch));
-        var pumpCentClass = await ctx.EquipmentClasses.SingleAsync(x => x.Code == "PUMP_CENT");
-        var motorClass = await ctx.EquipmentClasses.SingleAsync(x => x.Code == "MOTOR");
-        var failureMode = await ctx.FailureModes.FirstAsync();
-        var equipment = new Equipment { TagNumber = "EQ-201", Name = "EQ-201", EquipmentType = "Motor", IsActive = true, EquipmentClassId = motorClass.EquipmentClassId };
-        ctx.Equipments.Add(equipment);
-        await ctx.SaveChangesAsync();
-
-        var fmeaService = new FMEAService(ctx);
-        var fmeaId = await fmeaService.CreateDraftAsync(pumpCentClass.EquipmentClassId, "FMEA", null, "engineer1");
-        var itemId = await fmeaService.AddItemAsync(fmeaId, failureMode.FailureModeId, null, null, null, null, null,
-            null, null, null, null, null, null, null, null);
-        var rcmService = new RCMService(ctx);
-        var rcmId = await rcmService.CreateDraftAsync(pumpCentClass.EquipmentClassId, fmeaId, "engineer1");
-        var decisionId = await rcmService.AddDecisionAsync(rcmId, itemId, "PREDICTIVE", null, null, "rationale", "Operational");
-        await rcmService.ApproveDecisionAsync(decisionId, "manager1");
-
-        var bridge = new RcmOperationalBridgeService(ctx, new FakeNumberingService());
-        var result = await bridge.ApplyApprovedDecisionAsync(decisionId, equipment.EquipmentId, "reliability_engineer1");
-
-        Assert.False(result.Success);
-        Assert.Empty(ctx.MaintenanceStrategies);
-    }
-
-    [Fact]
-    public async Task RcmBridge_ApplyDecision_CreatesStrategy_AndReuses_NeverDuplicates()
-    {
-        var ctx = await SeedFullBaselineAsync(nameof(RcmBridge_ApplyDecision_CreatesStrategy_AndReuses_NeverDuplicates));
-        var pumpCentClass = await ctx.EquipmentClasses.SingleAsync(x => x.Code == "PUMP_CENT");
-        var failureMode = await ctx.FailureModes.FirstAsync();
-        var equipment = new Equipment { TagNumber = "EQ-202", Name = "EQ-202", EquipmentType = "Pump", IsActive = true, EquipmentClassId = pumpCentClass.EquipmentClassId };
-        ctx.Equipments.Add(equipment);
-        await ctx.SaveChangesAsync();
-
-        var fmeaService = new FMEAService(ctx);
-        var fmeaId = await fmeaService.CreateDraftAsync(pumpCentClass.EquipmentClassId, "FMEA", null, "engineer1");
-        var itemId = await fmeaService.AddItemAsync(fmeaId, failureMode.FailureModeId, null, null, null, null, null,
-            null, null, null, null, null, null, null, null);
-        var rcmService = new RCMService(ctx);
-        var rcmId = await rcmService.CreateDraftAsync(pumpCentClass.EquipmentClassId, fmeaId, "engineer1");
-        var decisionId = await rcmService.AddDecisionAsync(rcmId, itemId, "PREDICTIVE", null, null, "rationale", "Operational");
-        await rcmService.ApproveDecisionAsync(decisionId, "manager1");
-
-        var bridge = new RcmOperationalBridgeService(ctx, new FakeNumberingService());
-        var first = await bridge.ApplyApprovedDecisionAsync(decisionId, equipment.EquipmentId, "reliability_engineer1");
-        var second = await bridge.ApplyApprovedDecisionAsync(decisionId, equipment.EquipmentId, "reliability_engineer1");
-
-        Assert.True(first.Success);
-        Assert.False(first.MaintenanceStrategyWasReused);
-        Assert.True(second.Success);
-        Assert.True(second.MaintenanceStrategyWasReused);
-        Assert.Equal(first.MaintenanceStrategyId, second.MaintenanceStrategyId);
-        Assert.Single(ctx.MaintenanceStrategies); // هرگز تکراری ساخته نشد
-    }
-
-    [Fact]
-    public async Task RcmBridge_ApplyDecision_CreatesMaintenancePlan_WhenPMTemplateRecommended()
-    {
-        var ctx = await SeedFullBaselineAsync(nameof(RcmBridge_ApplyDecision_CreatesMaintenancePlan_WhenPMTemplateRecommended));
-        var pumpCentClass = await ctx.EquipmentClasses.SingleAsync(x => x.Code == "PUMP_CENT");
-        var failureMode = await ctx.FailureModes.FirstAsync();
-        var pmTemplate = await ctx.PMTemplates.SingleAsync(x => x.Code == "PMT_PUMP_CENT_MONTHLY");
-        var equipment = new Equipment { TagNumber = "EQ-203", Name = "EQ-203", EquipmentType = "Pump", IsActive = true, EquipmentClassId = pumpCentClass.EquipmentClassId };
-        ctx.Equipments.Add(equipment);
-        await ctx.SaveChangesAsync();
-
-        var fmeaService = new FMEAService(ctx);
-        var fmeaId = await fmeaService.CreateDraftAsync(pumpCentClass.EquipmentClassId, "FMEA", null, "engineer1");
-        var itemId = await fmeaService.AddItemAsync(fmeaId, failureMode.FailureModeId, null, null, null, null, null,
-            null, null, null, null, null, null, null, null);
-        var rcmService = new RCMService(ctx);
-        var rcmId = await rcmService.CreateDraftAsync(pumpCentClass.EquipmentClassId, fmeaId, "engineer1");
-        var decisionId = await rcmService.AddDecisionAsync(rcmId, itemId, "PREVENTIVE", null, pmTemplate.PMTemplateId, "rationale", "Operational");
-        await rcmService.ApproveDecisionAsync(decisionId, "manager1");
-
-        var bridge = new RcmOperationalBridgeService(ctx, new FakeNumberingService());
-        var first = await bridge.ApplyApprovedDecisionAsync(decisionId, equipment.EquipmentId, "reliability_engineer1");
-        var second = await bridge.ApplyApprovedDecisionAsync(decisionId, equipment.EquipmentId, "reliability_engineer1");
-
-        Assert.True(first.Success);
-        Assert.NotNull(first.MaintenancePlanId);
-        Assert.False(first.MaintenancePlanWasReused);
-        Assert.True(second.MaintenancePlanWasReused);
-        Assert.Single(ctx.MaintenancePlans);
-        var plan = ctx.MaintenancePlans.Single();
-        Assert.Equal(pmTemplate.TriggerType, plan.TriggerType);
-        Assert.Equal(pmTemplate.IntervalDays, plan.IntervalDays);
     }
 
     // ================= WorkOrderReleaseGateService + Lifecycle wiring =================

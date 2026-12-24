@@ -270,32 +270,6 @@ public class MaintenanceStrategyCommandService : IMaintenanceStrategyCommandServ
         return OpResult.Ok(s.MaintenanceStrategyId);
     }
 
-    public async Task<OpResult> RetireAsync(int maintenanceStrategyId, string? comment, StrategyActor actor)
-    {
-        var s = await _context.MaintenanceStrategies.FirstOrDefaultAsync(x => x.MaintenanceStrategyId == maintenanceStrategyId);
-        if (s == null) return OpResult.Fail(new RuleError("Rcm_Err_StrategyNotFound"));
-        if (s.Status == RcmCodes.Status.Retired || !s.IsActive)
-            return OpResult.Fail(new RuleError("Rcm_Err_AlreadyRetired"));
-
-        var from = s.Status;
-        s.Status = RcmCodes.Status.Retired;
-        s.IsActive = false;
-        s.RetiredAt = DateTime.Now;
-
-        // تخصیص‌های این نسخه بسته می‌شوند: Plan های متصل دیگر WO تولید نمی‌کنند
-        var assignments = await _context.MaintenanceStrategyAssignments
-            .Where(a => a.MaintenanceStrategyId == s.MaintenanceStrategyId && a.IsActive).ToListAsync();
-        foreach (var a in assignments)
-        {
-            a.Status = RcmCodes.AssignmentStatus.Retired;
-            a.IsActive = false;
-        }
-
-        AddHistory(s, RcmCodes.HistoryAction.Retired, from, s.Status, null, comment, actor);
-        await _context.SaveChangesAsync();
-        return OpResult.Ok(s.MaintenanceStrategyId);
-    }
-
     // ==================== Validation ====================
 
     private async Task<List<RuleError>> ValidateAsync(StrategyInputDto input, MaintenanceStrategy? existing, bool skipStartDate = false)
@@ -398,7 +372,41 @@ public class MaintenanceStrategyCommandService : IMaintenanceStrategyCommandServ
         if (!i.DefaultIntervalDays.HasValue) i.DefaultIntervalDays = RcmCodes.Frequency.ToDays(i.Frequency);
     }
 
-    private static StrategyInputDto Snapshot(MaintenanceStrategy s) => MaintenanceStrategyService.ToInput(s);
+    private static StrategyInputDto Snapshot(MaintenanceStrategy s) => ToInput(s);
+
+    /// <summary>The input values of a stored strategy: what the edit form shows and what an edit is compared with.</summary>
+    public static StrategyInputDto ToInput(Domain.Entities.MaintenanceStrategy s) => new()
+    {
+        StrategyType = s.StrategyType,
+        ConsequenceCategory = s.ConsequenceCategory,
+        IsHiddenFailure = s.IsHiddenFailure,
+        EquipmentClassId = s.EquipmentClassId,
+        FailureModeId = s.FailureModeId,
+        FailureCauseId = s.FailureCauseId,
+        Title = s.Title,
+        FunctionalFailure = s.FunctionalFailure,
+        FailureEffect = s.FailureEffect,
+        Justification = s.Justification,
+        RecommendedTriggerType = s.RecommendedTriggerType,
+        Frequency = s.Frequency,
+        DefaultIntervalDays = s.DefaultIntervalDays,
+        Description = s.Description,
+        StartDate = s.StartDate,
+        TaskType = s.TaskType,
+        OwnerDisciplineId = s.OwnerDisciplineId,
+        RequiredSkills = s.RequiredSkills,
+        EstimatedDurationHours = s.EstimatedDurationHours,
+        CbmParameter = s.CbmParameter,
+        ThresholdUnit = s.ThresholdUnit,
+        AlarmThreshold = s.AlarmThreshold,
+        TripThreshold = s.TripThreshold,
+        PfIntervalDays = s.PfIntervalDays,
+        InspectionIntervalDays = s.InspectionIntervalDays,
+        Source = s.Source,
+        ReviewDate = s.ReviewDate,
+        ConditionMonitoringPointId = s.ConditionMonitoringPointId,
+        RowVersion = s.RowVersion
+    };
 
     private static void Apply(MaintenanceStrategy s, StrategyInputDto i, FailureMode mode)
     {
@@ -435,7 +443,7 @@ public class MaintenanceStrategyCommandService : IMaintenanceStrategyCommandServ
 
     private static string? BuildDiff(MaintenanceStrategy current, StrategyInputDto input, FailureMode mode)
     {
-        var before = MaintenanceStrategyService.ToInput(current);
+        var before = ToInput(current);
         // FailureModeCode همیشه از ردیف کاتالوگ می‌آید؛ در ورودی نیست و دیف جداگانه ندارد
         var lines = new List<string>();
         foreach (var p in typeof(StrategyInputDto).GetProperties())

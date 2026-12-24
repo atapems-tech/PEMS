@@ -44,8 +44,6 @@ public class ReliabilityMatrixClassLevelStrategyTests
         var row = matrix.Single(x => x.CriticalityClass == "A");
         Assert.Equal(2, row.EquipmentCount);
         Assert.Equal(0, row.StrategyCoveredEquipmentCount);
-        Assert.Equal(0, row.StrategyCoveragePercent);
-        Assert.Empty(row.StrategyTypeMix);
     }
 
     [Fact]
@@ -59,8 +57,6 @@ public class ReliabilityMatrixClassLevelStrategyTests
         var row = (await new ReliabilityIntelligenceService(ctx).GetCriticalityFailureMaintenanceMatrixAsync()).Single(x => x.CriticalityClass == "A");
 
         Assert.Equal(1, row.StrategyCoveredEquipmentCount);
-        Assert.Equal(50, row.StrategyCoveragePercent);
-        Assert.Equal(1, row.StrategyTypeMix["Predictive"]);
     }
 
     [Fact]
@@ -75,7 +71,6 @@ public class ReliabilityMatrixClassLevelStrategyTests
         var row = (await new ReliabilityIntelligenceService(ctx).GetCriticalityFailureMaintenanceMatrixAsync()).Single(x => x.CriticalityClass == "A");
 
         Assert.Equal(1, row.StrategyCoveredEquipmentCount);
-        Assert.Equal(1, row.StrategyTypeMix["Calendar"]);   // not 2
     }
 
     [Fact]
@@ -90,9 +85,6 @@ public class ReliabilityMatrixClassLevelStrategyTests
         var row = (await new ReliabilityIntelligenceService(ctx).GetCriticalityFailureMaintenanceMatrixAsync()).Single(x => x.CriticalityClass == "A");
 
         Assert.Equal(2, row.StrategyCoveredEquipmentCount);
-        Assert.Equal(100, row.StrategyCoveragePercent);
-        Assert.Equal(1, row.StrategyTypeMix["Calendar"]);
-        Assert.Equal(1, row.StrategyTypeMix["Predictive"]);
     }
 
     [Theory]
