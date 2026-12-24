@@ -10,14 +10,21 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>One aggregate column: its name in the row, the function (count, sum, avg, min, max), the index of the value it reads (null for count) and, for a filtered measure (SCRUM-1104), the
-/// index of the yes/no column that says whether a row counts for it (null = every row of the group). SCRUM-1161: with <paramref name="FromIndex"/> the value is the days from the date in that
-/// column to the date in <paramref name="ValueIndex"/> (a row without either date is skipped).</summary>
-public sealed record AggregateMeasure(string Name, string Function, int? ValueIndex, int? FilterIndex = null, int? FromIndex = null);
+/// index of the yes/no column that says whether a row counts for it (null = every row of the group).</summary>
+public sealed record AggregateMeasure(string Name, string Function, int? ValueIndex, int? FilterIndex = null)
+{
+    /// <summary>The function of a number the database counted already (SCRUM-1384): it is taken as it is, 0 without a row.</summary>
+    public const string Counted = "counted";
+
+    /// <summary>SCRUM-1384: the measure over the one row per group the database answers with; its value is in <paramref name="index"/>. A sum, an average or a bound of one value is that value.</summary>
+    public static AggregateMeasure Grouped(JsonObject node, int index)
+        => new(EntityJson.Str(node["name"])!, EntityJson.Str(node["fn"]) is "count" or "countDistinct" ? Counted : EntityJson.Str(node["fn"])!, index);
+}
 
 /// <summary>
 /// SCRUM-592: aggregates of a registered entity as a data source definition: <c>{ "kind": "grid", "provider": "entity-aggregate", "parameters": { "entity": "WorkOrder", "groupBy": "Status",
 /// "measures": [ { "name": "orders", "fn": "count" }, { "name": "hours", "fn": "sum", "property": "EstimatedHours" } ], "where": { "IsActive": true }, "maxRows": 50000 } }</c>. Same rights as the entity grid
-/// (the entity's read permission and roles), same paging and sorting contract; the rows are read as the group column and the value columns only, at most <c>maxRows</c> of them, and grouped here.
+/// (the entity's read permission and roles), same paging and sorting contract. SCRUM-1384: the database groups the rows (<see cref="EntityGroups"/>), so a total is over all of them; <c>maxRows</c> is the most groups, more are refused.
 /// <para>SCRUM-1104 (all optional, a definition without them gets what it got before):</para>
 /// <list type="bullet">
 /// <item>the request's grid filters (<c>/d/key?f.status=in:Open,Closed&amp;f.createdDate=gte:2026-01-01</c>) are applied through <see cref="EntityFilters"/>, on readable properties only;</item>
@@ -138,8 +145,8 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
                 if (m["days"] is { } days)   // SCRUM-1161: the days between two dates
                 {
                     if (m["property"] is not null) errors.Add(new($"/measures/{i}/days", "wrong-type", "Def_Err_Type", "A measure reads either property or days, not both."));
-                    else if (days is not JsonObject { Count: 2 } between || !IsDate(entity, EntityJson.Str(between["from"])) || !IsDate(entity, EntityJson.Str(between["to"])))
-                        errors.Add(new($"/measures/{i}/days", "not-date", "Def_Err_NotReadable", $"days is {{ \"from\": ..., \"to\": ... }}, two readable date properties of {entity.Name}."));
+                    else if (days is not JsonObject { Count: 2 } between || DateOf(entity, EntityJson.Str(between["from"])) is not { } from || DateOf(entity, EntityJson.Str(between["to"])) != from)
+                        errors.Add(new($"/measures/{i}/days", "not-date", "Def_Err_NotReadable", $"days is {{ \"from\": ..., \"to\": ... }}, two readable date properties of {entity.Name} of one type."));
                     continue;
                 }
                 var prop = entity.ClrType.GetProperty(EntityJson.Str(m["property"]) ?? "");
@@ -185,13 +192,9 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         var visible = open ? null : await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct, purpose: request.Parameters.GetValueOrDefault("rows"));   // SCRUM-1154: the rows the user may see, as in the grid; SCRUM-1184: a named scope
 
         var reads = Read(request.Parameters);
-        var (groupBy, measureNodes, valueProperties, whereObject, where) = reads;
-        // a filtered measure reads one yes/no column after the value columns: the rows of the group it counts
-        var measureFilters = measureNodes.Select(m => m["where"] as JsonObject).Where(w => w is not null).Select(w => w!.ToJsonString()).Distinct(StringComparer.Ordinal).ToList();
-        var measures = measureNodes.Where(m => !AggregateExpressions.Is(m)).Select(m => new AggregateMeasure(EntityJson.Str(m["name"])!, EntityJson.Str(m["fn"])!,
-            EntityJson.Str(m["fn"]) == "count" ? null : valueProperties.IndexOf(DaysEnd(m, "to") ?? EntityJson.Str(m["property"])!) + 1,
-            m["where"] is JsonObject w ? 1 + valueProperties.Count + measureFilters.IndexOf(w.ToJsonString()) : null,
-            EntityJson.Str(m["fn"]) != "count" && DaysEnd(m, "from") is { } start ? valueProperties.IndexOf(start) + 1 : null)).ToList();
+        var (groupBy, measureNodes, _, whereObject, where) = reads;
+        var asked = measureNodes.Where(m => !AggregateExpressions.Is(m)).ToList();
+        var measures = asked.Select((m, i) => AggregateMeasure.Grouped(m, i + 1)).ToList();
         var user = SignedInUser.From(scope.ServiceProvider, request.UserName);   // SCRUM-1177: "$user.employeeId" and "$user.name" of the fixed where and the measure where, never from the address
         // SCRUM-1158: with "through" the page's filters are on the parent: the reader needs its full read, and its row scope keeps only the rows of parents the reader may see
         // SCRUM-1250 (ERP round 1): with measureRows the grid's filters on the two columns of the rows are filters of those rows, not of the entity
@@ -211,12 +214,12 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), CultureInfo.InvariantCulture, out var configured) ? Math.Clamp(configured, 1, AbsoluteMaxRows) : DefaultMaxRows;
 
         var load = typeof(EntityAggregateProvider).GetMethod(nameof(Load), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
-        var rows = await (Task<List<object?[]>>)load.Invoke(null, [db, entity, readable, visible, groupBy, valueProperties, where, filters,
-            measureFilters.Select(f => (IReadOnlyList<GridFilter>)EntityFilters.FromWhere(JsonNode.Parse(f) as JsonObject, user).Concat(Plain(JsonNode.Parse(f) as JsonObject)).ToList()).ToList(), maxRows,
-            throughNavigation, parentVisible, catalog, ct])!;
+        var month = groupBy is not null && request.Parameters.GetValueOrDefault("bucket") == "month";
+        var measured = asked.Select(m => (m, m["where"] is JsonObject w ? (IReadOnlyList<GridFilter>)EntityFilters.FromWhere(w, user).Concat(Plain(w)).ToList() : null)).ToList();
+        var rows = await (Task<List<object?[]>>)load.Invoke(null, [db, entity, readable, visible, groupBy, month, where, filters, measured, maxRows, throughNavigation, parentVisible, catalog, ct])!;
         List<Dictionary<string, object?>> grouped;
         if (groupBy is null) grouped = [Totals(rows, measures)];
-        else if (request.Parameters.GetValueOrDefault("bucket") == "month")
+        else if (month)
             grouped = Months(rows, EntityCatalog.Camel(groupBy), measures, int.TryParse(request.Parameters.GetValueOrDefault("months"), CultureInfo.InvariantCulture, out var window) ? Math.Clamp(window, 1, MaxMonths) : null, DateTime.Now);
         else grouped = Aggregate(rows, EntityCatalog.Camel(groupBy), measures);
         AggregateExpressions.Apply(grouped, measureNodes, DateTime.Today);   // SCRUM-1250 (ERP round 1): the expr measures, over the values of each row
@@ -259,9 +262,9 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
 
     private static Type? Underlying(Type? type) => type is null ? null : Nullable.GetUnderlyingType(type) ?? type;
 
-    // SCRUM-1161: a readable date property of the entity (an end of a days measure)
-    private static bool IsDate(EntityRegistration entity, string? name)
-        => name is not null && entity.Readable.Contains(name) && Underlying(entity.ClrType.GetProperty(name)?.PropertyType) is { } type && Dates.Contains(type);
+    // SCRUM-1161: the type of a readable date property of the entity (an end of a days measure)
+    private static Type? DateOf(EntityRegistration entity, string? name)
+        => name is not null && entity.Readable.Contains(name) && Underlying(entity.ClrType.GetProperty(name)?.PropertyType) is { } type && Dates.Contains(type) ? type : null;
 
     // SCRUM-1161: the end of a days measure ("from" or "to"), null for any other measure
     private static string? DaysEnd(JsonObject measure, string end) => measure["days"] is JsonObject days ? EntityJson.Str(days[end]) : null;
@@ -278,33 +281,23 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
     private static IEnumerable<GridFilter> Plain(JsonObject? where)
         => where is null ? [] : where.Where(w => !EntityFilters.IsFilterForm(w.Key, w.Value)).Select(w => new GridFilter(w.Key, "eq", w.Value is JsonValue jv && jv.TryGetValue<string>(out var t) ? t : w.Value?.ToJsonString() ?? ""));
 
-    /// <summary>
-    /// Reads the group column (or nothing, as null, for totals), the value columns and one yes/no column per filtered measure, of the rows that pass the fixed filters and the grid filters,
-    /// at most <paramref name="maxRows"/> of them.
-    /// </summary>
-    private static async Task<List<object?[]>> Load<T>(PEMSDbContext db, EntityRegistration entity, IReadOnlySet<string> readable, LambdaExpression? visible, string? groupBy, IReadOnlyList<string> valueProperties, IReadOnlyDictionary<string, string?> where,
-        IReadOnlyList<GridFilter> filters, IReadOnlyList<IReadOnlyList<GridFilter>> measureFilters, int maxRows, PropertyInfo? throughNavigation, LambdaExpression? parentVisible, EntityCatalog catalog,
+    /// <summary>The groups of the rows that pass the row access, the fixed filters and the grid filters, each with the values of the measures (<see cref="EntityGroups"/>).</summary>
+    private static Task<List<object?[]>> Load<T>(PEMSDbContext db, EntityRegistration entity, IReadOnlySet<string> readable, LambdaExpression? visible, string? groupBy, bool month, IReadOnlyDictionary<string, string?> where,
+        IReadOnlyList<GridFilter> filters, IReadOnlyList<(JsonObject Node, IReadOnlyList<GridFilter>? When)> measures, int maxRows, PropertyInfo? throughNavigation, LambdaExpression? parentVisible, EntityCatalog catalog,
         CancellationToken ct) where T : class
     {
-        var x = Expression.Parameter(typeof(T), "x");
-        Expression? predicate = null;
+        IQueryable<T> query = EntityRows.Of<T>(db, visible);
         foreach (var (name, raw) in where)
         {
+            var x = Expression.Parameter(typeof(T), "x");
             var property = typeof(T).GetProperty(name)!;
-            var value = EntityJson.Convert(property.PropertyType, raw);
-            var equal = Expression.Equal(Expression.Property(x, property), Expression.Constant(value, property.PropertyType));
-            predicate = predicate is null ? equal : Expression.AndAlso(predicate, equal);
+            query = query.Where(Expression.Lambda<Func<T, bool>>(Expression.Equal(Expression.Property(x, property), Expression.Constant(EntityJson.Convert(property.PropertyType, raw), property.PropertyType)), x));
         }
-        var columns = new List<Expression> { groupBy is null ? (Expression)Expression.Constant(null, typeof(object)) : Expression.Convert(Expression.Property(x, groupBy), typeof(object)) };
-        columns.AddRange(valueProperties.Select(v => (Expression)Expression.Convert(Expression.Property(x, v), typeof(object))));
-        foreach (var measureFilter in measureFilters)
-            columns.Add(Expression.Convert(EntityFilters.Inline(EntityFilters.Predicate<T>(entity, measureFilter, readable: readable)!, x), typeof(object)));
-        var selector = Expression.Lambda<Func<T, object?[]>>(Expression.NewArrayInit(typeof(object), columns), x);
-        IQueryable<T> query = EntityRows.Of<T>(db, visible);
-        if (predicate is not null) query = query.Where(Expression.Lambda<Func<T, bool>>(predicate, x));
         if (throughNavigation is not null && parentVisible is not null) query = query.Where(ParentVisible<T>(throughNavigation, parentVisible));   // SCRUM-1158
         query = EntityFilters.Apply(query, entity, filters, catalog, readable);
-        return await query.Take(maxRows).Select(selector).ToListAsync(ct);
+        var asked = measures.Select(m => new EntityGroups.Asked(EntityJson.Str(m.Node["fn"])!, DaysEnd(m.Node, "to") ?? EntityJson.Str(m.Node["property"]), DaysEnd(m.Node, "from"),
+            m.When is null ? null : EntityFilters.Predicate<T>(entity, m.When, readable: readable))).ToList();
+        return EntityGroups.ReadAsync(query, groupBy, month, asked, maxRows, ct);
     }
 
     /// <summary>SCRUM-1158: <c>x =&gt; x.Parent != null &amp;&amp; (the parent's row scope over x.Parent)</c>.</summary>
@@ -323,17 +316,6 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
 
     private static decimal? Number(object? value) => value is null ? null : Convert.ToDecimal(value, CultureInfo.InvariantCulture);
 
-    // SCRUM-1161: the days from one date to another, with the fraction (as TimeSpan.TotalDays); null when either is missing
-    private static decimal? Days(object? start, object? end) => AsDate(start) is { } f && AsDate(end) is { } t ? (decimal)(t - f).TotalDays : null;
-
-    private static DateTime? AsDate(object? value) => value switch
-    {
-        DateTime d => d,
-        DateOnly d => d.ToDateTime(TimeOnly.MinValue),
-        DateTimeOffset d => d.UtcDateTime,
-        _ => null,
-    };
-
     /// <summary>The measures of one group of rows; a filtered measure only sees the rows whose filter column is true.</summary>
     private static void Measure(Dictionary<string, object?> row, IReadOnlyCollection<object?[]> group, IReadOnlyList<AggregateMeasure> measures)
     {
@@ -341,8 +323,9 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         {
             IReadOnlyCollection<object?[]> rows = m.FilterIndex is int f ? group.Where(r => r[f] is true).ToList() : group;
             if (m.Function == "count") { row[m.Name] = rows.Count; continue; }
+            if (m.Function == AggregateMeasure.Counted) { row[m.Name] = rows.FirstOrDefault()?[m.ValueIndex!.Value] ?? 0; continue; }
             if (m.Function == "countDistinct") { row[m.Name] = rows.Select(r => r[m.ValueIndex!.Value]).Where(v => v is not null && v is not DBNull).Select(v => v!.ToString()).Distinct(StringComparer.Ordinal).Count(); continue; }   // SCRUM-1250 (wave 2c)
-            var values = rows.Select(r => m.FromIndex is int fi ? Days(r[fi], r[m.ValueIndex!.Value]) : Number(r[m.ValueIndex!.Value])).Where(v => v.HasValue).Select(v => v!.Value).ToList();
+            var values = rows.Select(r => Number(r[m.ValueIndex!.Value])).Where(v => v.HasValue).Select(v => v!.Value).ToList();
             decimal? value = null;
             if (values.Count > 0)
                 value = m.Function switch { "sum" => values.Sum(), "avg" => Math.Round(values.Average(), 6), "min" => values.Min(), "max" => values.Max(), _ => (decimal?)null };
