@@ -20,7 +20,7 @@ public class RolePermissionAdminServiceTests
 {
     private static async Task<(PEMSDbContext ctx, RolePermissionAdminService admin, AccessControlService access)> SeedAsync(string dbName)
     {
-        var ctx = PemsDbContextFactory.CreateInMemory(dbName);
+        var ctx = PemsDbContextFactory.CreateInMemory(nameof(RolePermissionAdminServiceTests) + dbName);
 
         foreach (var roleName in SystemRoles.All)
             ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
