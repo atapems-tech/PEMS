@@ -20,7 +20,7 @@ PEMS.Web/Definitions/ComponentCatalogProvider.cs | clean | 4b04fb974c |  |
 PEMS.Web/Definitions/ComponentDefinitions.cs | clean | 3c497de474 |  | 
 PEMS.Web/Definitions/ComputedSources.cs | clean | 57bdeb21e4 |  | 
 PEMS.Web/Definitions/DefinedReads.cs | clean | e5d8978781 |  | 
-PEMS.Web/Definitions/DefinitionActions.cs | clean | 88ef63044c |  | 
+PEMS.Web/Definitions/DefinitionActions.cs | clean | 6298f9dff6 |  | 
 PEMS.Web/Definitions/DefinitionEditorProviders.cs | fix | 4c7631ac5c | module-names 3 | 
 PEMS.Web/Definitions/DefinitionHistoryProviders.cs | clean | 715c16381c |  | 
 PEMS.Web/Definitions/DefinitionKinds.cs | clean | f5c254b1fa |  | 
@@ -55,7 +55,7 @@ PEMS.Web/Definitions/EntityReadStep.cs | clean | b2f964a016 |  |
 PEMS.Web/Definitions/EntityWhereUnless.cs | clean | ecf58ee43c |  | 
 PEMS.Web/Definitions/ErrorShape.cs | clean | 8081a75d6b |  | 
 PEMS.Web/Definitions/ExportFiles.cs | clean | b0044aa725 |  | 
-PEMS.Web/Definitions/FiguresProvider.cs | clean | 4720d9a908 |  | 
+PEMS.Web/Definitions/FiguresProvider.cs | clean | 434f337d59 |  | 
 PEMS.Web/Definitions/FileActions.cs | clean | 7c87a087e1 |  | 
 PEMS.Web/Definitions/FileAnalysisSource.cs | ok | 66855105c9 |  | SCRUM-1342
 PEMS.Web/Definitions/FileAsk.cs | ok | ee3f66550b |  | SCRUM-1342
@@ -76,6 +76,7 @@ PEMS.Web/Definitions/GlobalSearchRows.cs | clean | 726748bd3e |  |
 PEMS.Web/Definitions/GridFilterMatch.cs | clean | d74c879c70 |  | 
 PEMS.Web/Definitions/GridRows.cs | clean | 8e646d8e21 |  | 
 PEMS.Web/Definitions/GridViewActions.cs | clean | 801d4a04fc |  | 
+PEMS.Web/Definitions/HeldPermissions.cs | clean | 3f5843d971 |  | 
 PEMS.Web/Definitions/HostDiagnostics.cs | clean | eeee7fa0e5 |  | 
 PEMS.Web/Definitions/KindChecks.cs | clean | 327087d062 |  | 
 PEMS.Web/Definitions/KnowledgeBaseService.cs | ok | a113f6b937 |  | SCRUM-1342
@@ -112,7 +113,7 @@ PEMS.Web/Definitions/NamedArgs.cs | clean | acf01ce7d1 |  |
 PEMS.Web/Definitions/NamedCode.cs | clean | be0c4a61b3 |  | 
 PEMS.Web/Definitions/NotificationInbox.cs | clean | fee210633a |  | 
 PEMS.Web/Definitions/NotificationReadAction.cs | clean | 1b6f846f93 |  | 
-PEMS.Web/Definitions/ObjectJson.cs | clean | 6fbf1032f5 |  | 
+PEMS.Web/Definitions/ObjectJson.cs | clean | d6f1b237d5 |  | 
 PEMS.Web/Definitions/OpenCounts.cs | clean | 36105993e4 |  | 
 PEMS.Web/Definitions/OpenedAction.cs | clean | dfdbc598ab |  | 
 PEMS.Web/Definitions/OperationData.cs | clean | 6d78d613f0 |  | 
@@ -207,11 +208,11 @@ PEMS.Web/Definitions/RecordRowFind.cs | clean | 007f404764 |  |
 PEMS.Web/Definitions/RecordRows.cs | clean | adddfdda08 |  | 
 PEMS.Web/Definitions/RecordRowsFrom.cs | clean | 04ab77c5d8 |  | 
 PEMS.Web/Definitions/RecordRowsIn.cs | clean | eb1369698f |  | 
-PEMS.Web/Definitions/RecordRuleTable.cs | clean | 99e469ca2c |  | 
+PEMS.Web/Definitions/RecordRuleTable.cs | clean | eb0fe94484 |  | 
 PEMS.Web/Definitions/RecordRules.cs | clean | ad22feb633 |  | 
 PEMS.Web/Definitions/RecordSearch.cs | clean | 32e65f34b3 |  | 
 PEMS.Web/Definitions/RecordSearchProvider.cs | clean | 08b4d27580 |  | 
-PEMS.Web/Definitions/RecordSearchTyped.cs | clean | 405b254b37 |  | 
+PEMS.Web/Definitions/RecordSearchTyped.cs | clean | 7f0c9932a6 |  | 
 PEMS.Web/Definitions/RecordSearchWords.cs | clean | f489ed89ba |  | 
 PEMS.Web/Definitions/RecordSets.cs | clean | 907b285a85 |  | 
 PEMS.Web/Definitions/RecordSetsProvider.cs | clean | d1cee39bd3 |  | 
@@ -249,7 +250,7 @@ PEMS.Web/Definitions/RowsPipelineBatches.cs | clean | ff508c5f5a |  |
 PEMS.Web/Definitions/RowsPipelineEach.cs | clean | b7139385f8 |  | 
 PEMS.Web/Definitions/RowsPipelineSeries.cs | clean | e4cb244069 |  | 
 PEMS.Web/Definitions/RowsPipelineStages.cs | clean | 741a3c38a4 |  | 
-PEMS.Web/Definitions/RowsReadStep.cs | clean | 6c89155044 |  | 
+PEMS.Web/Definitions/RowsReadStep.cs | clean | c7039a56fe |  | 
 PEMS.Web/Definitions/RowsTree.cs | clean | bacd37af10 |  | 
 PEMS.Web/Definitions/RowsUnionList.cs | clean | eab3b61702 |  | 
 PEMS.Web/Definitions/RowsUnionProvider.cs | clean | d735449d22 |  | 
@@ -279,7 +280,7 @@ PEMS.Web/Definitions/StepActions.cs | clean | 0c5580fcff |  |
 PEMS.Web/Definitions/StepTexts.cs | clean | aac571cce1 |  | 
 PEMS.Web/Definitions/StepsRowProvider.cs | clean | 2f1527b294 |  | 
 PEMS.Web/Definitions/ValidationMessages.cs | clean | 62a3fa2cdd |  | 
-PEMS.Web/Definitions/ValuesComputeStep.cs | clean | 5d7b9dd407 |  | 
+PEMS.Web/Definitions/ValuesComputeStep.cs | clean | 85e8871f73 |  | 
 PEMS.Web/Definitions/ValuesIdsStep.cs | clean | 5a5b944ad7 |  | 
 PEMS.Web/Definitions/WorkbookSource.cs | clean | f89342807b |  | 
 PEMS.Web/Definitions/WorkflowAndGridHandlers.cs | clean | 62431e3073 |  | 
