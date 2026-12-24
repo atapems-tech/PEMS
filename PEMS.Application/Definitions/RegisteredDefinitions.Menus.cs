@@ -181,7 +181,7 @@ public static partial class RegisteredDefinitions
                   "order": 20,
                   "titleKey": "KnowledgeBaseSearch",
                   "icon": "bi-stars",
-                  "rule": "Always",
+                  "rule": "Perm:EngineeringDocuments.View|Perm:Correspondence.View",
                   "page": "knowledge-base"
                 },
                 {
@@ -191,7 +191,7 @@ public static partial class RegisteredDefinitions
                   "order": 30,
                   "titleKey": "AI Search",
                   "icon": "bi-search-heart",
-                  "rule": "Always",
+                  "rule": "Perm:EngineeringDocuments.View",
                   "page": "ai-search"
                 },
                 {
@@ -211,7 +211,7 @@ public static partial class RegisteredDefinitions
                   "order": 50,
                   "titleKey": "Engineering Copilot",
                   "icon": "bi-stars",
-                  "rule": "Always",
+                  "rule": "Perm:EngineeringDocuments.View|Perm:VDR.View|Perm:Inspection.View",
                   "page": "ai-insights"
                 },
                 {

@@ -34,6 +34,7 @@
         "payload": {
           "layout": "list-page",
           "route": "knowledge-base",
+          "permission": "EngineeringDocuments.View|Correspondence.View",
           "template": "entity-list",
           "args": {
             "url": "/d/knowledge-base-grid",
@@ -95,6 +96,7 @@
         "payload": {
           "kind": "grid",
           "provider": "semantic-search",
+          "permission": "EngineeringDocuments.View|Correspondence.View",
           "parameters": {
             "text": "text",
             "top": 10

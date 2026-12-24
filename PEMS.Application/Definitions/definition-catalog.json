@@ -80,8 +80,8 @@
         "pdf": { "description": { "en": "Reserved: the print template of a record.", "fa": "رزرو: قالب چاپ رکورد." } },
         "reminders": { "type": "array", "description": { "en": "Reminders sent for a record by a date field.", "fa": "یادآورهایی که بر پایه یک فیلد تاریخ برای رکورد فرستاده می‌شوند." } },
         "search": { "$ref": "#/inputs/search", "description": { "en": "How a record appears in the global search: fields, title, label, url, weights.", "fa": "نمایش رکورد در جست‌وجوی سراسری: fields، title، label، url، weights." } },
-        "index": { "type": "object", "description": { "en": "The entry a written record leaves in the knowledge base: target, type, text, plain.", "fa": "مدخلی که رکورد نوشته‌شده در پایگاه دانش می‌گذارد: target، type، text، plain." },
-          "properties": { "target": { "type": "string" }, "type": { "type": "string" }, "text": { "type": "array" }, "plain": { "type": "array" } } },
+        "index": { "type": "object", "description": { "en": "The entry a written record leaves in the knowledge base: target, type, text, plain, when, parents.", "fa": "مدخلی که رکورد نوشته‌شده در پایگاه دانش می‌گذارد: target، type، text، plain، when، parents." },
+          "properties": { "target": { "type": "string" }, "type": { "type": "string" }, "text": { "type": "array" }, "plain": { "type": "array" }, "when": { "type": "string" }, "parents": { "type": "array" } } },
         "defaults": { "type": "object", "description": { "en": "Default values of a converted record type, by field.", "fa": "مقدارهای پیش‌فرض نوع رکورد تبدیل‌شده، به تفکیک فیلد." }, "additionalProperties": { } },
         "seed": { "$ref": "#/definitions/members", "description": { "en": "Shipped rows of this model (reference data), by key.", "fa": "ردیف‌های عرضه‌شده این مدل (داده مرجع)، به تفکیک کلید." } },
         "import": {
@@ -768,6 +768,11 @@
     "model.field.choice": { "type": "object", "description": { "en": "The inputs of model.field.choice.", "fa": "ورودی‌های model.field.choice." }, "properties": {
       "slug": { "description": { "en": "The slug: the short name of the part inside its owner.", "fa": "نامک: نام کوتاه این بخش در مالک خود." } },
       "title": { "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } }
+    } },
+    "index.parent": { "type": "object", "description": { "en": "A record the row belongs to: the search finds the row when it finds the record.", "fa": "رکوردی که ردیف به آن تعلق دارد: جست‌وجو ردیف را وقتی پیدا می‌کند که آن رکورد را پیدا کند." }, "properties": {
+      "field": { "type": "string", "description": { "en": "The field with the id of the record: a lookup or a number.", "fa": "فیلدی که شناسه رکورد را دارد: ارجاع یا عدد." } },
+      "model": { "type": "string", "description": { "en": "The model of the record; a lookup to a model needs none.", "fa": "مدل رکورد؛ ارجاع به یک مدل به آن نیاز ندارد." } },
+      "where": { "type": "object", "description": { "en": "The rows this record is the parent of; left out: every row with a value.", "fa": "ردیف‌هایی که این رکورد والد آن‌هاست؛ بدون آن: هر ردیف دارای مقدار." } }
     } },
     "model.index": { "type": "object", "description": { "en": "The inputs of model.index.", "fa": "ورودی‌های model.index." }, "properties": {
       "fields": { "description": { "en": "The fields: of the model, the list, the index or the search.", "fa": "فیلدها: فیلدهای مدل، فهرست، نمایه یا جست‌وجو." } },
