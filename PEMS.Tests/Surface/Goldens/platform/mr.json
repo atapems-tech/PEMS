@@ -54,6 +54,7 @@
                 "source-requisition": "mrId"
               },
               "order": "id",
+              "permission": "MaterialRequisition.Edit",
               "recordType": "supply.demand",
               "where": {
                 "source-type": "MaterialRequisition",
@@ -70,6 +71,7 @@
             "handler": "workflow.start",
             "parameters": {
               "objectType": "ProcurementDemand",
+              "permission": "MaterialRequisition.Edit",
               "project": "project",
               "recordType": "supply.demand",
               "workflow": "supply-pre-procurement"
@@ -568,6 +570,7 @@
             "name": "unit"
           }
         ],
+        "permission": "MaterialRequisition.Create",
         "recordType": "supply.catalogue-part",
         "sort": [
           "-completed-date"
@@ -621,6 +624,7 @@
             "name": "unit"
           }
         ],
+        "permission": "MaterialRequisition.Create",
         "recordType": "supply.material-part",
         "sort": [
           "id"
@@ -711,6 +715,7 @@
             "name": "unit"
           }
         ],
+        "permission": "MaterialRequisition.Create",
         "recordType": "supply.catalogue-part",
         "sort": [
           "-completed-date"
@@ -789,6 +794,7 @@
             "name": "unit"
           }
         ],
+        "permission": "MaterialRequisition.Create",
         "recordType": "supply.material-part",
         "sort": [
           "material-code"
@@ -853,6 +859,7 @@
             "name": "unit"
           }
         ],
+        "permission": "MaterialRequisition.Create",
         "recordType": "supply.material-part",
         "search": [
           "description",

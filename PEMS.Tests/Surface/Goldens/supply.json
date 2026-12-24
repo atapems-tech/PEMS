@@ -2746,6 +2746,7 @@
           "long-description",
           "manufacturer-part-number",
           "uom",
+          "is-stock-item",
           "is-active",
           "created-at"
         ],
@@ -2795,6 +2796,7 @@
           "required-date",
           "engineer-id",
           "state",
+          "package",
           "is-active",
           "created-at"
         ],
@@ -2876,6 +2878,11 @@
             "field": "requisition",
             "label": "mr-number",
             "name": "requisition_label"
+          },
+          {
+            "field": "demand",
+            "label": "description",
+            "name": "demand_label"
           }
         ],
         "recordType": "supply.mr-item",
@@ -18759,6 +18766,7 @@
             "long-description",
             "manufacturer-part-number",
             "uom_label",
+            "is-stock-item",
             "_actions"
           ],
           "columns": {
@@ -18806,6 +18814,23 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
+              "width": 140
+            },
+            "is-stock-item": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Stock item",
+                "fa": "کالای انباری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "is-stock-item",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
               "width": 140
             },
             "long-description": {
@@ -18915,7 +18940,8 @@
             "description",
             "long-description",
             "manufacturer-part-number",
-            "uom_label"
+            "uom_label",
+            "is-stock-item"
           ],
           "fields": {
             "description": {
@@ -18925,6 +18951,14 @@
                 "fa": "شرح"
               },
               "type": "text"
+            },
+            "is-stock-item": {
+              "key": "is-stock-item",
+              "label": {
+                "en": "Stock item",
+                "fa": "کالای انباری"
+              },
+              "type": "bool"
             },
             "long-description": {
               "key": "long-description",
@@ -18987,6 +19021,7 @@
             "required-date",
             "engineer-id_label",
             "state_label",
+            "package",
             "_actions"
           ],
           "columns": {
@@ -19087,6 +19122,23 @@
               "type": "text",
               "width": 140
             },
+            "package": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Procurement package",
+                "fa": "بسته‌ی تدارکاتی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "package",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
             "project-id_label": {
               "actions": [],
               "filterable": false,
@@ -19183,7 +19235,8 @@
             "description",
             "required-date",
             "engineer-id_label",
-            "state_label"
+            "state_label",
+            "package"
           ],
           "fields": {
             "description": {
@@ -19226,6 +19279,14 @@
                 "fa": "شماره MR"
               },
               "type": "text"
+            },
+            "package": {
+              "key": "package",
+              "label": {
+                "en": "Procurement package",
+                "fa": "بسته‌ی تدارکاتی"
+              },
+              "type": "number"
             },
             "project-id_label": {
               "key": "project-id_label",
@@ -19296,7 +19357,7 @@
             "part-number",
             "material-item",
             "catalogue-request",
-            "demand",
+            "demand_label",
             "quantity",
             "unit",
             "remarks",
@@ -19349,9 +19410,9 @@
               "type": "number",
               "width": 140
             },
-            "demand": {
+            "demand_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Procurement demand",
                 "fa": "تقاضای خرید"
@@ -19359,11 +19420,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "demand",
+              "key": "demand_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             },
             "description": {
@@ -19525,7 +19586,7 @@
             "part-number",
             "material-item",
             "catalogue-request",
-            "demand",
+            "demand_label",
             "quantity",
             "unit",
             "remarks"
@@ -19539,13 +19600,13 @@
               },
               "type": "number"
             },
-            "demand": {
-              "key": "demand",
+            "demand_label": {
+              "key": "demand_label",
               "label": {
                 "en": "Procurement demand",
                 "fa": "تقاضای خرید"
               },
-              "type": "number"
+              "type": "text"
             },
             "description": {
               "key": "description",
@@ -22226,16 +22287,9 @@
         "read": {},
         "rowAccess": [
           {
-            "permission": "MaterialRequisition.Create",
-            "roles": []
-          },
-          {
-            "permission": "PurchaseOrder.View",
-            "roles": []
-          },
-          {
-            "permission": "MaterialRequisition.View",
-            "roles": []
+            "roles": [
+              "SystemAdmin"
+            ]
           }
         ],
         "write": {
@@ -22556,10 +22610,6 @@
         "read": {},
         "rowAccess": [
           {
-            "permission": "MaterialRequisition.View",
-            "roles": []
-          },
-          {
             "permission": "PreProcurement.View",
             "roles": []
           }
@@ -22571,6 +22621,7 @@
       "supply.material-part": {
         "fields": {
           "description": {},
+          "is-stock-item": {},
           "long-description": {},
           "manufacturer-part-number": {},
           "material-code": {},
@@ -22579,15 +22630,7 @@
         "read": {},
         "rowAccess": [
           {
-            "permission": "MaterialRequisition.Create",
-            "roles": []
-          },
-          {
-            "permission": "PurchaseOrder.View",
-            "roles": []
-          },
-          {
-            "permission": "MaterialRequisition.View",
+            "permission": "MaterialItem.View",
             "roles": []
           }
         ],
@@ -22604,6 +22647,7 @@
           "engineer-id": {},
           "equipment-tag": {},
           "mr-number": {},
+          "package": {},
           "project-id": {},
           "required-date": {},
           "state": {}
@@ -22612,10 +22656,6 @@
         "rowAccess": [
           {
             "permission": "MaterialRequisition.View",
-            "roles": []
-          },
-          {
-            "permission": "PreProcurement.Edit",
             "roles": []
           }
         ],
@@ -22652,10 +22692,6 @@
         "rowAccess": [
           {
             "permission": "MaterialRequisition.View",
-            "roles": []
-          },
-          {
-            "permission": "PreProcurement.Edit",
             "roles": []
           }
         ],
