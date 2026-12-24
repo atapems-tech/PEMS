@@ -62,7 +62,7 @@ public class EngineRegistrationsTests
             "builder.Services.AddScoped<IExcelExportService, ExcelExportService>();",
             null),
         ("PEMS.Web.Definitions.EngineRegistrations.AddModelEngineJobs(builder.Services, builder.Configuration);",
-            "builder.Services.AddHostedService<PEMS.Web.BackgroundJobs.LetterReminderBackgroundService>();",
+            "builder.Services.AddRateLimiter(options =>",
             null),
     ];
 

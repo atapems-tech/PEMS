@@ -759,12 +759,30 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "MaterialRequisition.View",
           "parameters": {
-            "model": "MaterialRequisition",
-            "action": "Letters",
-            "args": {
-              "id": "param:id"
+            "recordType": "correspondence.letter",
+            "fields": [
+              "id",
+              "letter-type",
+              "letter-number",
+              "subject",
+              "letter-date",
+              "status"
+            ],
+            "where": {
+              "is-active": true,
+              "related-mr": "param:id"
+            },
+            "allRows": true,
+            "sort": [
+              "-letter-date"
+            ],
+            "as": {
+              "type": "letter-type",
+              "number": "letter-number",
+              "date": "letter-date"
             }
           }
         }

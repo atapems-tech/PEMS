@@ -163,26 +163,6 @@ public sealed class DocumentPagesFunctions(
         }
     }
 
-    // ---------------------------------------------------------------- document control center
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "DccCounts", "DCC.View")]
-    public async Task<List<DccCountsRow>> DccCountsAsync()
-    {
-        var pending = await context.EngineeringDocuments.CountAsync(x => x.IsActive && x.Status == "Approved");
-        var unlinked = await context.Letters.CountAsync(l => l.IsActive && l.LetterType == "Incoming" && l.RelatedDocumentId == null && l.RelatedMRId == null && !l.Links.Any());
-        return [new DccCountsRow(1, pending, unlinked)];
-    }
-
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "DccUnlinked", "DCC.View")]
-    public async Task<List<DccLetterRow>> DccUnlinkedAsync()
-        => await context.Letters.AsNoTracking().Where(l => l.IsActive && l.LetterType == "Incoming" && l.RelatedDocumentId == null && l.RelatedMRId == null && !l.Links.Any())
-            .OrderByDescending(l => l.LetterDate).Take(15).Select(l => new DccLetterRow(l.LetterId, l.LetterNumber, l.Sender, l.Subject, l.LetterDate, "")).ToListAsync();
-
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "DccRecent", "DCC.View")]
-    public async Task<List<DccLetterRow>> DccRecentAsync()
-        => (await context.Letters.AsNoTracking().Where(l => l.IsActive && l.LetterType == "Incoming").OrderByDescending(l => l.LetterDate).Take(10)
-            .Select(l => new { l.LetterId, l.LetterNumber, l.Sender, l.Subject, l.LetterDate, l.RelatedDocumentId, l.RelatedMRId }).ToListAsync())
-            .Select(l => new DccLetterRow(l.LetterId, l.LetterNumber, l.Sender, l.Subject, l.LetterDate, l.RelatedDocumentId != null ? localizer["مدرک"].Value : l.RelatedMRId != null ? "MR" : localizer["وصل‌نشده"].Value)).ToList();
-
     // ---------------------------------------------------------------- document intelligence review
     private async Task<DocumentIntelligenceDetailDto?> DetailAsync(int id) => await intelligence.GetDetailAsync(id);
 

@@ -180,6 +180,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1014: how the rows are found by the global search (null = not searched); see <see cref="RecordSearch"/>.</summary>
     public RecordSearchSpec? Search { get; init; }
 
+    /// <summary>SCRUM-1130: the platform table whose rows this model follows (null = none); see <see cref="RecordFollows"/>.</summary>
+    public RecordFollow? Follows { get; init; }
+
     /// <summary>SCRUM-1210: the daily reminders of the rows (null = none); see <see cref="RecordReminders"/>.</summary>
     public IReadOnlyList<RecordReminder>? Reminders { get; init; }
 
@@ -888,6 +891,7 @@ public static class ModelRecords
             Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles), root, Slug.Address(module, model)),   // SCRUM-1302: the rules of the cascading lookups after the model's own; A12: the singleton's
             Search = RecordSearch.Parse(root["search"], titleField, detail),
             Reminders = RecordReminders.Parse(root["reminders"], detail),
+            Follows = RecordFollows.Parse(root["follows"]),   // SCRUM-1130
             Index = RecordIndex.Parse(root["index"]),   // SCRUM-1250 (wave 2f)
             UniqueRules = RecordTypeKind.ParseUnique(root["unique"]),   // SCRUM-1284: the model's unique rules over several fields, read by the engine's unique check as a record type's
         };

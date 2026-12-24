@@ -15,7 +15,6 @@ public class SupplyWarehouseWorkspaceHomeTests
         { "MaterialRequisition", "Detail", "MaterialRequisition.View" },
         { "MaterialRequisition", "Items", "MaterialRequisition.View" },
         { "MaterialRequisition", "Quotations", "MaterialRequisition.View" },
-        { "MaterialRequisition", "Letters", "MaterialRequisition.View" },
         { "MaterialRequisition", "AllQuotations", "MaterialRequisition.View" },
         { "MaterialRequisition", "Create", "MaterialRequisition.Create" },
         { "MaterialRequisition", "ChangeStatus", "MaterialRequisition.Edit" },

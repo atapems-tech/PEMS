@@ -8,7 +8,6 @@ using PEMS.Application.Grids;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
-using PEMS.Web.BackgroundJobs;
 
 namespace PEMS.Web.Definitions;
 
@@ -314,6 +313,23 @@ public sealed class RecordTimedReminderBackgroundService(IServiceScopeFactory sc
     }
 }
 
+/// <summary>The time of day of a daily run: the text of a setting (HH:mm) and the next moment it comes.</summary>
+public static class ReminderSchedule
+{
+    public static readonly TimeSpan DefaultTime = new(7, 30, 0);
+
+    /// <summary>The time of a setting; a text that is not a time of day gives the default, so a wrong setting never stops the service.</summary>
+    public static TimeSpan ParseTime(string? text)
+        => TimeSpan.TryParseExact(text?.Trim(), @"hh\:mm", CultureInfo.InvariantCulture, out var t) && t >= TimeSpan.Zero && t < TimeSpan.FromHours(24) ? t : DefaultTime;
+
+    /// <summary>The next run: today when the time is still ahead, else tomorrow.</summary>
+    public static DateTime NextRun(DateTime now, TimeSpan timeOfDay)
+    {
+        var candidate = now.Date + timeOfDay;
+        return candidate > now ? candidate : candidate.AddDays(1);
+    }
+}
+
 /// <summary>SCRUM-1210: the daily run of the record reminders, at the set time (never at start-up); the logic is in <see cref="RecordReminders"/>.</summary>
 public sealed class RecordReminderBackgroundService(IServiceScopeFactory scopes, IOptions<RecordReminderOptions> options, ILogger<RecordReminderBackgroundService> logger) : BackgroundService
 {
@@ -321,14 +337,14 @@ public sealed class RecordReminderBackgroundService(IServiceScopeFactory scopes,
     {
         var o = options.Value;
         if (!o.Enabled) { logger.LogInformation("Record reminders are off (RecordReminders:Enabled=false)."); return; }
-        var time = LetterReminderSchedule.ParseTime(o.RunAtLocalTime);
+        var time = ReminderSchedule.ParseTime(o.RunAtLocalTime);
         CultureInfo culture;
         try { culture = CultureInfo.GetCultureInfo(o.Culture); } catch (CultureNotFoundException) { culture = CultureInfo.GetCultureInfo("fa"); }
         while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
-                var wait = LetterReminderSchedule.NextRun(DateTime.Now, time) - DateTime.Now;
+                var wait = ReminderSchedule.NextRun(DateTime.Now, time) - DateTime.Now;
                 await Task.Delay(wait > TimeSpan.Zero ? wait : TimeSpan.FromSeconds(1), stoppingToken);
                 using var scope = scopes.CreateScope();
                 var sent = await RecordReminders.RunAsync(scope.ServiceProvider, DateTime.Now, culture, stoppingToken);

@@ -457,13 +457,10 @@ internal static class EntityCatalogDefaults
             .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "MRNumber", "Status")
             // SCRUM-1081 (B4 COR; B9 agrees): the requisition choices of the letter compose and register-incoming forms (LetterCompose.Requisitions checked Correspondence.Create)
             .ReadFields("Correspondence.Create", "MRNumber", "CreatedDate"))
-        // Robust DEC B4 COR, cartable (SCRUM-1075): a personal routing rule belongs to its owner (OwnerUserId): the owner alone reads, switches and deletes it, with no bypass and no
-        // permission. The list and the save stay operations. Reminders, contact groups and delegations are models that adopt their tables (SCRUM-1080)
-        .Add<LetterRoutingRule>("LetterRoutingRuleId", e => e.Owner("OwnerUserId").Readable("Name", "IsActive").Writable("IsActive"))
         // Robust DEC B4 COR (SCRUM-1081): correspondent parties, read with Correspondence.Create as the LetterCompose.Parties operation checked; the party choices of the compose and
         // contact group forms. Read only; party writes stay where they are
         .Add<CorrespondentParty>("CorrespondentPartyId", e => e.Read("Correspondence.Create").Readable("Name", "IsActive"))
-        // Robust DEC B4 COR (SCRUM-1079): letters, read with Correspondence.View (the letter pages' permission) through the rule of LetterVisibility / LetterAccessRules.CanView
+        // Robust DEC B4 COR (SCRUM-1079): letters, read with Correspondence.View (the letter pages' permission) through the rule of the letters
         // (SCRUM-1182): the author, an approver at any status, and after sending (not a pre-send status) a Public/Internal letter or one the user receives or is referred;
         // Correspondence.Approve (and SystemAdmin) reads every letter. Read only: the lifecycle, compose and numbering stay operations (U5, U6). The fields the lists and B3's reports read
         .Add<Letter>("LetterId", e => e.Read("Correspondence.View")

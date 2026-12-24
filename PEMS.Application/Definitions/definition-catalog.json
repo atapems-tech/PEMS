@@ -41,7 +41,8 @@
           "properties": {
             "adopt": { "$ref": "#/inputs/model.adopt", "description": { "en": "An existing table the model reads and writes: entity or table { name, key, schema }, columns, system, write.", "fa": "جدول موجودی که مدل می‌خواند و می‌نویسد: entity یا table { name, key, schema }، columns، system، write." } },
             "indexes": { "type": "array", "description": { "en": "Indexes over the model's fields.", "fa": "نمایه‌ها روی فیلدهای مدل." } },
-            "attachments": { "$ref": "#/inputs/model.attachments", "description": { "en": "The files of a record: link, folder, profile, maxFileMb.", "fa": "فایل‌های رکورد: link، folder، profile، maxFileMb." } }
+            "attachments": { "$ref": "#/inputs/model.attachments", "description": { "en": "The files of a record: link, folder, profile, maxFileMb.", "fa": "فایل‌های رکورد: link، folder، profile، maxFileMb." } },
+            "follows": { "$ref": "#/inputs/model.follows", "description": { "en": "A row of this model for every active row of a platform table, added at start: entity, field, values.", "fa": "یک ردیف از این مدل برای هر ردیف فعال یک جدول سکو که هنگام شروع افزوده می‌شود: entity، field، values." } }
           }
         },
         "fields": {
@@ -394,6 +395,11 @@
       "column": { "description": { "en": "The column that holds the value.", "fa": "ستونی که مقدار را نگه می‌دارد." } },
       "values": { "description": { "en": "Values by name: field or name to a value, text or expression.", "fa": "مقدارها بر پایه نام: فیلد یا نام به مقدار، متن یا عبارت." } }
     } },
+    "model.follows": { "type": "object", "description": { "en": "The inputs of model.follows.", "fa": "ورودی‌های model.follows." }, "properties": {
+      "entity": { "type": "string", "description": { "en": "The platform table whose rows are followed.", "fa": "جدول سکو که ردیف‌هایش دنبال می‌شود." } },
+      "field": { "type": "string", "description": { "en": "The lookup of the model to that table.", "fa": "فیلد مرجع مدل به آن جدول." } },
+      "values": { "type": "object", "description": { "en": "The other fields of a new row: a text with {Property} parts, or a plain value.", "fa": "فیلدهای دیگر ردیف تازه: متنی با بخش‌های {Property} یا یک مقدار ساده." } }
+    } },
     "model.attachments": { "type": "object", "description": { "en": "The inputs of model.attachments.", "fa": "ورودی‌های model.attachments." }, "properties": {
       "link": { "description": { "en": "The link: the address opened, or the column that ties a file to its record.", "fa": "پیوند: نشانی‌ای که باز می‌شود، یا ستونی که فایل را به رکوردش می‌بندد." } },
       "folder": { "type": "string", "description": { "en": "The logical folder files are kept in.", "fa": "پوشه منطقی که فایل‌ها در آن نگه داشته می‌شوند." } },
@@ -434,6 +440,7 @@
       "everyone": { "description": { "en": "Rights every signed-in user has.", "fa": "حق‌هایی که هر کاربر واردشده دارد." } },
       "derivedOff": { "description": { "en": "The derived screens and addresses this model does not give.", "fa": "صفحه‌ها و نشانی‌های مشتق‌شده‌ای که این مدل نمی‌دهد." } },
       "attachments": { "$ref": "#/inputs/model.attachments", "description": { "en": "The files of a record: link, folder, profile, maxFileMb.", "fa": "فایل‌های رکورد: link، folder، profile، maxFileMb." } },
+      "follows": { "$ref": "#/inputs/model.follows", "description": { "en": "A row of this model for every active row of a platform table, added at start: entity, field, values.", "fa": "یک ردیف از این مدل برای هر ردیف فعال یک جدول سکو که هنگام شروع افزوده می‌شود: entity، field، values." } },
       "link": { "description": { "en": "The link: the address opened, or the column that ties a file to its record.", "fa": "پیوند: نشانی‌ای که باز می‌شود، یا ستونی که فایل را به رکوردش می‌بندد." } },
       "palette": { "type": "array", "items": { "$ref": "#/inputs/model.palette.action" }, "description": { "en": "The command palette actions of the model.", "fa": "کنش‌های پالت فرمان مدل." } }
     } },

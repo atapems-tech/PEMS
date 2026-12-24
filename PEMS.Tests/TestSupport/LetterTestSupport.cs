@@ -5,7 +5,6 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Services;
 using Microsoft.AspNetCore.Identity;
-using PEMS.Web.Functions.Correspondence;
 
 namespace PEMS.Tests.TestSupport;
 
@@ -73,27 +72,5 @@ public static class LetterTestWorld
 
         ctx.SaveChanges();
         return ctx;
-    }
-
-    public static LetterComposeActor AuthorActor(bool manualNumber = false) => new(Author, "u1", 1, manualNumber, false);
-
-    public static LetterComposeInput ValidInput(string type = "Internal") => new()
-    {
-        LetterType = type,
-        Category = "Request",
-        Subject = "Quarterly maintenance schedule",
-        Body = "<p>Please review the attached schedule.</p>",
-        ToEmployeeIds = type == "Internal" ? new List<int> { 2 } : new List<int>(),
-        ExternalReceiver = type == "Outgoing" ? "ACME Ltd" : null
-    };
-
-    public static (LetterComposeService Compose, LetterService Letters, PEMSDbContext Ctx, LetterTestNotifications Notes) Services(string name, PEMS.Application.Interfaces.IDefinedCounts? counts = null)
-    {
-        var ctx = NewContext(name);
-        var notes = new LetterTestNotifications();
-        var sanitizer = new RichTextSanitizerService();
-        var numbering = new LetterNumberingService(ctx);
-        return (new LetterComposeService(ctx, sanitizer, numbering, new NoCache(), counts),
-            new LetterService(ctx, sanitizer, knowledgeBaseService: null!, notes), ctx, notes);
     }
 }

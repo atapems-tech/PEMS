@@ -3,7 +3,6 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Numbering;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
-using PEMS.Web.Functions.Correspondence;
 
 namespace PEMS.Tests.Definitions;
 
@@ -33,8 +32,6 @@ public sealed class LetterModelShippedTests
     public void The_response_rule_of_the_model_is_the_old_one(bool required, string? due, string letterDate, string? brokenField)
     {
         Assert.Equal(brokenField, Broken(Row(required, due is null ? null : DateTime.Parse(due), DateTime.Parse(letterDate))));
-        // and the same answer as the rule the old service called
-        Assert.Equal(brokenField is not null, PEMS.Application.Common.LetterResponseRules.Validate(required, due is null ? null : DateTime.Parse(due), DateTime.Parse(letterDate)) is not null);
     }
 
     [Fact]
@@ -76,12 +73,12 @@ public sealed class LetterModelShippedTests
         Assert.Null(error);
         Assert.True(RecordNumbers.IsComposed(pattern));
         var counter = parts.Single(p => p.Kind == "counter");
-        Assert.Equal(LetterNumberingService.CounterType, counter.Text);
+        Assert.Equal("Letter", counter.Text);
         var resolved = parts.Concat(NumberTokens.UserParts(parts)).Where(p => p.Kind == "user").Distinct().ToDictionary(p => p, _ => "ENG01");
         var scope = NumberTokens.Compose(counter.Scope!, new DateTime(2026, 12, 21), null, _ => null, p => resolved.GetValueOrDefault(p));
-        Assert.Equal("ENG01-2026", scope);   // the key LetterNumberingService asks the counter for
+        Assert.Equal("ENG01-2026", scope);   // the key the old numbers were counted under
         var number = NumberTokens.Compose(parts, new DateTime(2026, 12, 21), null, _ => null, p => p.Kind == "counter" ? NumberTokens.Counter(p, 42) : resolved.GetValueOrDefault(p));
-        Assert.Equal(LetterNumberingService.Format("ENG01", 2026, 42), number);
+        Assert.Equal("ENG01-2026-00042", number);
     }
 
     [Theory]
@@ -94,10 +91,7 @@ public sealed class LetterModelShippedTests
     [InlineData(null, "GEN", "GEN")]
     [InlineData(null, null, null)]
     public void A_user_part_makes_the_code_of_the_old_department_scope(string? raw, string? fallback, string? expected)
-    {
-        Assert.Equal(expected, NumberTokens.UserCode(raw, fallback));
-        if (raw is not null && fallback == "GEN") Assert.Equal(LetterNumberingService.SanitizeScope(raw), NumberTokens.UserCode(raw, fallback));   // the same as the old scope
-    }
+        => Assert.Equal(expected, NumberTokens.UserCode(raw, fallback));
 
     [Theory]
     [InlineData("{user:department.Code:GEN}-{yyyy}-{counter:Letter:{user:department.Code:GEN}-{yyyy}:5}", true)]

@@ -31,17 +31,15 @@ public class DocumentWorkflowService
 
     private readonly PEMSDbContext _context;
     private readonly IWorkflowRuntime _runtime;
-    private readonly ILetterService _letterService;
     private readonly PEMS.Application.Interfaces.IRecordCreator _records;
     private readonly PEMS.Application.Interfaces.IAccessControlService _accessControlService;
 
     public DocumentWorkflowService(
-        PEMSDbContext context, IWorkflowRuntime runtime, ILetterService letterService, PEMS.Application.Interfaces.IRecordCreator records,
+        PEMSDbContext context, IWorkflowRuntime runtime, PEMS.Application.Interfaces.IRecordCreator records,
         PEMS.Application.Interfaces.IAccessControlService accessControlService)
     {
         _context = context;
         _runtime = runtime;
-        _letterService = letterService;
         _records = records;
         _accessControlService = accessControlService;
     }
@@ -288,11 +286,11 @@ public class DocumentWorkflowService
 
         if (deliveryUnitType == DeliveryUnitInternalDepartment && deliveryDepartmentId.HasValue)
         {
-            await _letterService.AddRecipientAsync(letterId, "To", null, deliveryDepartmentId.Value, null);
+            await AddRecipientAsync(letterId, deliveryDepartmentId.Value, null);
         }
         else if (deliveryUnitType == DeliveryUnitExternal && !string.IsNullOrWhiteSpace(externalReceiverName))
         {
-            await _letterService.AddRecipientAsync(letterId, "To", null, null, externalReceiverName);
+            await AddRecipientAsync(letterId, null, externalReceiverName);
         }
     }
 
@@ -543,6 +541,13 @@ public class DocumentWorkflowService
             ["letter-type"] = type, ["letter-number"] = number, ["letter-date"] = DateTime.Now, ["receiver"] = receiver, ["subject"] = subject, ["body"] = body, ["priority"] = priority,
             ["project"] = project, ["discipline"] = discipline, ["related-document"] = document, ["registered-by"] = by, ["state"] = type == "Outgoing" ? "draft" : "sent",
         })) is { Id: { } id } ? id : throw new InvalidOperationException("The letter was not written.");
+
+    /// <summary>SCRUM-1080: a receiver of the letter is a record of the model correspondence.letter-recipient.</summary>
+    private async Task AddRecipientAsync(int letterId, int? department, string? externalName)
+    {
+        var made = await _records.CreateAsync("correspondence.letter-recipient", new Dictionary<string, object?> { ["letter"] = letterId, ["type"] = "To", ["department"] = department, ["external-name"] = externalName, ["is-read"] = false });
+        if (made.Id is null) throw new InvalidOperationException("The receiver of the letter was not written: " + made.Refusal);
+    }
 
     private static string GenerateLetterNumber(string documentNo, string prefix)
         => $"{prefix}-{documentNo}-{DateTime.Now:yyyyMMdd-HHmmss}";

@@ -1121,21 +1121,21 @@
                       }
                     },
                     {
-                      "when": "not isEmpty(values.documentDate) and diffDays(today(), values.documentDate) >= 1",
+                      "when": "not isEmpty(values.documentDate) and diffDays(values.documentDate, today()) >= 1",
                       "message": {
                         "fa": "تاریخ نامه نمی‌تواند در آینده باشد.",
                         "en": "The date on the letter cannot be in the future."
                       }
                     },
                     {
-                      "when": "not isEmpty(values.receivedDate) and diffDays(today(), values.receivedDate) >= 1",
+                      "when": "not isEmpty(values.receivedDate) and diffDays(values.receivedDate, today()) >= 1",
                       "message": {
                         "fa": "تاریخ دریافت نمی‌تواند در آینده باشد.",
                         "en": "The received date cannot be in the future."
                       }
                     },
                     {
-                      "when": "not isEmpty(values.documentDate) and diffDays(if(isEmpty(values.receivedDate), today(), values.receivedDate), values.documentDate) >= 1",
+                      "when": "not isEmpty(values.documentDate) and diffDays(values.documentDate, if(isEmpty(values.receivedDate), today(), values.receivedDate)) >= 1",
                       "message": {
                         "fa": "تاریخ دریافت نمی‌تواند قبل از تاریخ نامه باشد.",
                         "en": "The received date cannot be before the date on the letter."
@@ -1177,7 +1177,7 @@
                       }
                     },
                     {
-                      "when": "values.responseRequired == 'true' and not isEmpty(values.responseDueDate) and diffDays(if(isEmpty(values.receivedDate), today(), values.receivedDate), values.responseDueDate) <= -1",
+                      "when": "values.responseRequired == 'true' and not isEmpty(values.responseDueDate) and diffDays(if(isEmpty(values.receivedDate), today(), values.receivedDate), values.responseDueDate) >= 1",
                       "message": {
                         "fa": "مهلت پاسخ نمی‌تواند قبل از تاریخ دریافت باشد.",
                         "en": "The deadline cannot be before the received date."

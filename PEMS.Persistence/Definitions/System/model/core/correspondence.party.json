@@ -39,6 +39,15 @@
           "updated-by": null
         },
         "write": true
+      },
+      "follows": {
+        "entity": "Vendor",
+        "field": "vendor",
+        "values": {
+          "name": "{Name}",
+          "code": "{VendorCode}",
+          "party-type": "Vendor"
+        }
       }
     },
     "fields": [

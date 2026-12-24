@@ -19,7 +19,6 @@ public sealed record MaterialRequisitionItemRow(int MRItemId, string Description
 public sealed record MaterialRequisitionQuotationRow(int MRQId, string MRQNumber, int MRId, string MRNumber, string Vendor, DateTime? InquiryDate, decimal? QuotedAmount, string Currency, string Status, string Technical, string Commercial, string Approval, string Notes);
 
 /// <summary>SCRUM-940: one letter related to an MR (the baseline "Related correspondence" table).</summary>
-public sealed record MaterialRequisitionLetterRow(int Id, string Type, string Number, string Subject, DateTime Date, string Status);
 
 /// <summary>A registered part found by the part-number lookup.</summary>
 
@@ -29,7 +28,7 @@ public sealed record MaterialRequisitionLetterRow(int Id, string Type, string Nu
 /// Contract: The material requisition (MR) and its quotations (MRQ) as operations (SCRUM-726): reads over IMaterialRequisitionService, the lookups of the form, and
 /// the commands. The item lines are typed one per line as "description | part number | quantity | unit" (a row with only a registered part number keeps; the service takes the description from the part).
 /// </summary>
-public sealed class MaterialRequisitionFunctions(IMaterialRequisitionService service, IPreProcurementService preProcurement, IPermissionService permissions, PEMSDbContext context, IPurchaseOrderApprovalService purchaseOrders, ILetterService letters)
+public sealed class MaterialRequisitionFunctions(IMaterialRequisitionService service, IPreProcurementService preProcurement, IPermissionService permissions, PEMSDbContext context, IPurchaseOrderApprovalService purchaseOrders)
 {
     private const int ListLimit = 2000;
 
@@ -57,10 +56,6 @@ public sealed class MaterialRequisitionFunctions(IMaterialRequisitionService ser
 
     [PEMS.Application.Common.PemsOperation("MaterialRequisition", "Quotations", "MaterialRequisition.View")]
     public async Task<List<MaterialRequisitionQuotationRow>> QuotationsAsync(int id) => (await service.GetByIdAsync(id))?.Quotations.Select(Row).ToList() ?? [];
-
-    [PEMS.Application.Common.PemsOperation("MaterialRequisition", "Letters", "MaterialRequisition.View")]
-    public async Task<List<MaterialRequisitionLetterRow>> LettersAsync(int id)
-        => (await letters.GetRelatedToMRAsync(id)).Select(l => new MaterialRequisitionLetterRow(l.LetterId, l.LetterType, l.LetterNumber, l.Subject, l.LetterDate, l.Status)).ToList();
 
     [PEMS.Application.Common.PemsOperation("MaterialRequisition", "AllQuotations", "MaterialRequisition.View")]
     public async Task<List<MaterialRequisitionQuotationRow>> AllQuotationsAsync()
