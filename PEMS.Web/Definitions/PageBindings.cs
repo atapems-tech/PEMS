@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
+using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
@@ -18,7 +19,7 @@ internal sealed record PageRender(PipelineRequest Request, string AppKey, Cultur
 
 /// <summary>
 /// The <c>bindings</c> of a page part: options that come from the rows of a grid data source, read through the same resolve and authorize steps as the grid (the user's permission and the row rules apply).
-/// Every binding has a <c>source</c> (<c>/d/key</c>, with the filters of the page: <c>/d/key?f.id={{params.id|url}}</c>). An answer of false or null means not allowed or invalid: the part is hidden.
+/// Every binding has a <c>source</c> (<c>/d/key</c>, with the filters of the page: <c>/d/key?f.id={{params.id|url}}</c>) and shows all its rows, or the first ones when it names <c>top</c>. An answer of false or null means not allowed or invalid: the part is hidden.
 /// </summary>
 internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptionsHydrator? lists)
 {
@@ -65,21 +66,28 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     }
 
     /// <summary>SCRUM-944: the rows of an <c>each</c> binding, which writes the part once per row (a KPI tile per discipline).</summary>
-    public Task<List<JsonObject>?> EachAsync(PageRender part, JsonObject each) => RowsAsync(part, each, "rows", Top(each, 20));
+    public Task<List<JsonObject>?> EachAsync(PageRender part, JsonObject each) => RowsAsync(part, each, "rows", Top(each));
 
     /// <summary>
-    /// The first <paramref name="top"/> rows of a binding (its <c>source</c> and <c>sort</c>). <paramref name="denied"/> is the subject of the refusal, "<paramref name="what"/> data is" when not given.
+    /// The first <paramref name="top"/> rows of a binding (its <c>source</c> and <c>sort</c>), or every row, a page of the source at a time (SCRUM-1384). <paramref name="denied"/> is the subject of the refusal, "<paramref name="what"/> data is" when not given.
     /// </summary>
-    private async Task<List<JsonObject>?> RowsAsync(PageRender part, JsonObject binding, string what, int top, string? denied = null)
+    private async Task<List<JsonObject>?> RowsAsync(PageRender part, JsonObject binding, string what, int? top, string? denied = null)
     {
         if (data is null) { part.Problem($"the {what} cannot be read here."); return null; }
         var (key, query) = SourceOf(part, binding);
         if (key is null) { part.Problem($"the {what} binding needs a /d/ source."); return null; }
         if (KindChecks.Str(binding["sort"]) is { } sort) query.Insert(0, new("sort", sort));
-        return await PageAsync(part, key, query, 1, top, what, denied ?? what + " data is") is { } result ? Objects(result.Items).ToList() : null;
+        var rows = new List<object>();
+        for (var page = 1; ; page++)
+        {
+            if (await PageAsync(part, key, query, page, top ?? GridRequest.MaxPageSize, what, denied ?? what + " data is") is not { } result) return null;
+            rows.AddRange(result.Items ?? []);
+            if (top is not null || result.Items is not { Count: > 0 } || rows.Count >= result.Total) return Objects(rows).ToList();
+        }
     }
 
-    private static int Top(JsonObject binding, int usual) => KindChecks.Int(binding["top"]) is { } asked ? Math.Clamp(asked, 1, 200) : usual;
+    /// <summary>The first rows a binding asks for (<c>top</c>, 1 to 200); null: every row.</summary>
+    private static int? Top(JsonObject binding) => KindChecks.Int(binding["top"]) is { } asked ? Math.Clamp(asked, 1, 200) : null;
 
     private async Task<DataResult?> PageAsync(PageRender part, string key, IEnumerable<KeyValuePair<string, string?>> query, int page, int size, string what, string denied)
     {
@@ -155,7 +163,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
 
     /// <summary>
     /// A chart from the rows of a grid data source (SCRUM-619): <c>{ "source": "/d/key", "labelField": "month", "series": [{ "field": "count", "name": {en,fa}, "color": "..." }], "kind": "bar", "stacked": false,
-    /// "top": 50, "sort": "-count", "ariaLabel": {en,fa}, "emptyText": {en,fa} }</c>. SCRUM-944: a <c>gauge</c> shows one number of the first row (<c>valueField</c>), with its unit, decimals and caption
+    /// "top": 10, "othersLabel": {en,fa}, "sort": "-count", "ariaLabel": {en,fa}, "emptyText": {en,fa} }</c>. SCRUM-944: a <c>gauge</c> shows one number of the first row (<c>valueField</c>), with its unit, decimals and caption
     /// (<c>centerLabel</c>).
     /// </summary>
     private async Task<bool> ChartAsync(PageRender part, JsonObject chart, JsonObject options)
@@ -178,10 +186,9 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         }
         if (Text(chart, "labelField") is not { } labelField || chart["series"] is not JsonArray { Count: > 0 } series) { part.Problem("the chart binding needs a /d/ source, a labelField and series."); return false; }
         var others = Say("othersLabel");
-        var top = Top(chart, 50);
-        if (await RowsAsync(part, chart, "chart", others is null ? top : 200) is not { } rows) return false;
+        if (await RowsAsync(part, chart, "chart", others is null ? Top(chart) : null) is not { } rows) return false;
         // SCRUM-944: othersLabel folds the rows past `top` into one "Other"
-        if (others is not null && rows.Count > top && series is [var only] && KindChecks.Str(only?["field"]) is { Length: > 0 } folded)
+        if (others is not null && Top(chart) is { } top && rows.Count > top && series is [var only] && KindChecks.Str(only?["field"]) is { Length: > 0 } folded)
         {
             var ordered = rows.OrderByDescending(r => Number(r, folded)).ToList();
             var rest = ordered.Skip(top).Sum(r => Number(r, folded));
@@ -215,7 +222,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     private async Task<bool> StepsAsync(PageRender part, JsonObject steps, JsonObject options)
     {
         if (!Names(part, steps, "steps binding needs a /d/ source, a labelField and a stateField", "labelField", "stateField")) return false;
-        if (await RowsAsync(part, steps, "steps", 50, "steps are") is not { } rows) return false;
+        if (await RowsAsync(part, steps, "steps", null, "steps are") is not { } rows) return false;
         options["steps"] = List(rows.Select(row =>
         {
             var state = Cell(row, Text(steps, "stateField")).ToLowerInvariant();
@@ -233,7 +240,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     private async Task<bool> NavItemsAsync(PageRender part, JsonObject nav, JsonObject options)
     {
         if (!Names(part, nav, "navItems binding needs a /d/ source, a labelField and an href", "labelField", "href")) return false;
-        if (await RowsAsync(part, nav, "nav items", 100, "nav items are") is not { } rows) return false;
+        if (await RowsAsync(part, nav, "nav items", null, "nav items are") is not { } rows) return false;
         options["items"] = List(rows.Select(row =>
         {
             int? Whole(string field) => int.TryParse(Cell(row, Text(nav, field)), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n : null;
@@ -255,7 +262,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     private async Task<bool> ThreadItemsAsync(PageRender part, JsonObject thread, JsonObject options)
     {
         if (!Names(part, thread, "threadItems binding needs a /d/ source, an authorField, a textField and a whenField", "authorField", "textField", "whenField")) return false;
-        if (await RowsAsync(part, thread, "thread", 100, "thread is") is not { } rows) return false;
+        if (await RowsAsync(part, thread, "thread", null, "thread is") is not { } rows) return false;
         var label = thread["actionLabel"] is JsonObject texts ? (string?)texts[part.Request.Culture] ?? (string?)texts["en"] : Text(thread, "actionLabel");
         options["comments"] = List(rows.Select(row =>
         {
@@ -282,7 +289,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     private async Task<bool> MatrixAsync(PageRender part, JsonObject matrix, JsonObject options)
     {
         if (!Names(part, matrix, "matrix binding needs a /d/ source, rowField, columnField and valueField", "rowField", "columnField", "valueField")) return false;
-        if (await RowsAsync(part, matrix, "matrix", 500) is not { } items) return false;
+        if (await RowsAsync(part, matrix, "matrix", null) is not { } items) return false;
         var (rowField, columnField) = (Text(matrix, "rowField")!, Text(matrix, "columnField")!);
         items.RemoveAll(i => Cell(i, rowField).Length == 0 || Cell(i, columnField).Length == 0);
         var cells = new JsonObject();
@@ -311,7 +318,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
             part.Problem("the diagram binding needs nodes with a /d/ source, a layerField and a labelField.");
             return false;
         }
-        if (await RowsAsync(part, nodes, "diagram", Top(nodes, 200)) is not { } boxes) return false;
+        if (await RowsAsync(part, nodes, "diagram", Top(nodes)) is not { } boxes) return false;
         var idField = Text(nodes, "idField") ?? "id";
         options["nodes"] = List(boxes.Where(row => Cell(row, idField).Length > 0).Select(row =>
         {
@@ -322,7 +329,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         }));
         if (diagram["links"] is not JsonObject links || Text(links, "source") is null) return true;
         if (!Names(part, links, "diagram links need a /d/ source, a fromField and a toField", "fromField", "toField")) return false;
-        if (await RowsAsync(part, links, "diagram links", Top(links, 200)) is not { } arrows) return false;
+        if (await RowsAsync(part, links, "diagram links", Top(links)) is not { } arrows) return false;
         options["links"] = List(arrows.Select(row =>
         {
             var link = new JsonObject { ["from"] = Cell(row, Text(links, "fromField")), ["to"] = Cell(row, Text(links, "toField")) };
@@ -339,7 +346,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     /// </summary>
     private async Task<bool> WorkflowActionsAsync(PageRender part, JsonObject binding, JsonObject options)
     {
-        if (await RowsAsync(part, binding, "workflow actions", Top(binding, 50)) is not { } read) return false;
+        if (await RowsAsync(part, binding, "workflow actions", Top(binding)) is not { } read) return false;
         var rows = read.Where(r => Cell(r, "part") is "action" or "" && Cell(r, "actionType").Length > 0).ToList();
         options["actions"] = List(rows.Select(row =>
         {
@@ -365,7 +372,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     /// </summary>
     private async Task<bool> WorkflowHistoryAsync(PageRender part, JsonObject binding, JsonObject options)
     {
-        if (await RowsAsync(part, binding, "workflow history", Top(binding, 100)) is not { } rows) return false;
+        if (await RowsAsync(part, binding, "workflow history", Top(binding)) is not { } rows) return false;
         var entries = new JsonArray();
         foreach (var row in rows.Where(r => Cell(r, "part") is "history" or ""))
         {

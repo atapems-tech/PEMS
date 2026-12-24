@@ -229,7 +229,6 @@
                     }
                   ],
                   "kind": "line",
-                  "top": 200,
                   "ariaLabel": {
                     "en": "Trend of the readings",
                     "fa": "روند قرائت‌ها"
