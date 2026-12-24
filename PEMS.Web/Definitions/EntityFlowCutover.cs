@@ -509,6 +509,28 @@ public static class EntityFlowCutoverRun
         return problems;
     }
 
+    private static Task WriteStatusAsync(PEMSDbContext db, RecordType type, int id, string status, CancellationToken ct)
+    {
+        var (column, value) = ModelAdoptions.WriteColumn(type, ModelFlow.StatusField(type)!.Name, status);   // SCRUM-1323 (G-WA): as the table stores it
+        return RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {column} = @p0 WHERE {RecordSql.Sys(type, "id")} = @p1;", [value, id], ct);
+    }
+
+    /// <summary>The open lines of the stage a running instance stands on, with their people.</summary>
+    private static Task<List<PEMS.WorkflowPlatform.Entities.WorkflowInstanceStage>> OpenLinesAsync(PEMSDbContext db, PEMS.WorkflowPlatform.Entities.WorkflowInstance instance, CancellationToken ct)
+        => db.WorkflowInstanceStages.AsNoTracking().Include(s => s.Candidates)
+            .Where(s => s.WorkflowInstanceId == instance.WorkflowInstanceId && s.WorkflowStageId == instance.CurrentStageId && s.Status == "Pending").ToListAsync(ct);
+
+    /// <summary>The open lines become the open task of <paramref name="status"/>, with their people and votes; none for a final status or without a line.</summary>
+    private static async Task CarryAsync(PEMSDbContext db, ModelFlow flow, string module, string model, int id, string status, PEMS.WorkflowPlatform.Entities.WorkflowInstance instance,
+        List<PEMS.WorkflowPlatform.Entities.WorkflowInstanceStage> lines, CancellationToken ct)
+    {
+        if (flow.Status(status) is not { Final: false } || EntityFlowCutover.Carry(lines.Select(l => new PendingStage(l.AssignedDate, l.ResolutionState, l.ResolutionDetails,
+                l.Candidates.OrderBy(c => c.WorkflowInstanceStageCandidateId).Select(c => new FlowCandidate(c.EmployeeId, c.IsSelected, c.Reason)).ToList())).ToList()) is not { } carried) return;
+        var task = Convert.ToInt32(await RecordDb.ScalarAsync(db, TaskInsert, [module, model, id, status, carried.EnteredAt, carried.State, carried.Details, Change], ct), CultureInfo.InvariantCulture);
+        foreach (var c in carried.Candidates) await RecordDb.ExecuteAsync(db, ModelFlowActors.CandidateInsert, [task, c.Employee, c.Selected, c.Reason, Change], ct);
+        await CarryVotesAsync(db, flow, status, task, instance.WorkflowInstanceId, instance.CurrentStageId!.Value, module, model, id, ct);   // SCRUM-1250 (E9)
+    }
+
     private static async Task<(List<string> Report, bool Held)> CutOverAsync(IServiceProvider services, PEMSDbContext db, RecordType type, ModelFlow flow, EntityFlowLegacy legacy, CancellationToken ct)
     {
         var report = new List<string>();
@@ -559,10 +581,7 @@ public static class EntityFlowCutoverRun
             {
                 // SCRUM-1250 (E9): strict: the first case that holds decides; none holds is an unknown combination, which holds the whole cut-over back
                 var raw = row.GetValueOrDefault("raw") is { } rawValue ? Convert.ToString(rawValue, CultureInfo.InvariantCulture) : null;
-                var lines = running && instance!.CurrentStageId is { } openStage
-                    ? await db.WorkflowInstanceStages.AsNoTracking().Include(s => s.Candidates)
-                        .Where(s => s.WorkflowInstanceId == instance.WorkflowInstanceId && s.WorkflowStageId == openStage && s.Status == "Pending").ToListAsync(ct)
-                    : new List<PEMS.WorkflowPlatform.Entities.WorkflowInstanceStage>();
+                var lines = running ? await OpenLinesAsync(db, instance!, ct) : [];
                 var matched = EntityFlowCutover.CaseOf(legacy, raw, stage, lines.Select(l => l.AssignedToRole).ToList()) ?? (before is null ? null : EntityFlowCutover.CaseOf(legacy, raw, null, []));
                 if (matched is null)
                 {
@@ -570,44 +589,18 @@ public static class EntityFlowCutoverRun
                     report.Add($"{id}: no legacy.cases entry holds for the value '{raw}', the stage '{stage ?? "(no running instance)"}' and the open lines [{string.Join(", ", lines.Select(l => l.AssignedToRole))}].");
                     continue;
                 }
-                if (!string.Equals(matched.Status, stored, StringComparison.Ordinal))
-                {
-                    var (caseColumn, caseValue) = ModelAdoptions.WriteColumn(type, ModelFlow.StatusField(type)!.Name, matched.Status);
-                    await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {caseColumn} = @p0 WHERE {RecordSql.Sys(type, "id")} = @p1;", [caseValue, id], ct);
-                }
+                if (!string.Equals(matched.Status, stored, StringComparison.Ordinal)) await WriteStatusAsync(db, type, id, matched.Status, ct);
                 // the open lines become the open task of the status the case names (a final status has none)
-                if (lines.Count > 0 && flow.Status(matched.Status) is { Final: false }
-                    && EntityFlowCutover.Carry(lines.Select(l => new PendingStage(l.AssignedDate, l.ResolutionState, l.ResolutionDetails,
-                        l.Candidates.OrderBy(c => c.WorkflowInstanceStageCandidateId).Select(c => new FlowCandidate(c.EmployeeId, c.IsSelected, c.Reason)).ToList())).ToList()) is { } carried)
-                {
-                    var carriedId = Convert.ToInt32(await RecordDb.ScalarAsync(db, TaskInsert, [module, model, id, matched.Status, carried.EnteredAt, carried.State, carried.Details, Change], ct), CultureInfo.InvariantCulture);
-                    foreach (var candidate in carried.Candidates) await RecordDb.ExecuteAsync(db, ModelFlowActors.CandidateInsert, [carriedId, candidate.Employee, candidate.Selected, candidate.Reason, Change], ct);
-                    await CarryVotesAsync(db, flow, matched.Status, carriedId, instance!.WorkflowInstanceId, instance.CurrentStageId!.Value, module, model, id, ct);   // SCRUM-1250 (E9)
-                }
+                if (running) await CarryAsync(db, flow, module, model, id, matched.Status, instance!, lines, ct);
                 await EnterAsync(matched.Status);
                 continue;
             }
             var decision = before is null ? EntityFlowCutover.Decide(legacy, stored, instance?.BusinessObjectType, stage) : EntityFlowCutover.DecideAdded(legacy, stored, before);
             if (decision.Report is { } line) report.Add($"{id}: {line}");
-            if (decision.Status is { } status && !string.Equals(status, stored, StringComparison.Ordinal))
-            {
-                var (writeColumn, writeValue) = ModelAdoptions.WriteColumn(type, ModelFlow.StatusField(type)!.Name, status);   // SCRUM-1323 (G-WA): as the table stores it
-                await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {writeColumn} = @p0 WHERE {RecordSql.Sys(type, "id")} = @p1;", [writeValue, id], ct);
-            }
+            if (decision.Status is { } status && !string.Equals(status, stored, StringComparison.Ordinal)) await WriteStatusAsync(db, type, id, status, ct);
 
             // the open task: only from a running instance that agrees with the column (a disagreeing one would hand its candidates a status they were not resolved for)
-            if (running && decision is { InstanceStep: true, Report: null, Status: { } open } && flow.Status(open) is { Final: false } && instance!.CurrentStageId is { } stageId)
-            {
-                var pending = await db.WorkflowInstanceStages.AsNoTracking().Include(s => s.Candidates)
-                    .Where(s => s.WorkflowInstanceId == instance.WorkflowInstanceId && s.WorkflowStageId == stageId && s.Status == "Pending").ToListAsync(ct);
-                if (EntityFlowCutover.Carry(pending.Select(s => new PendingStage(s.AssignedDate, s.ResolutionState, s.ResolutionDetails,
-                        s.Candidates.OrderBy(c => c.WorkflowInstanceStageCandidateId).Select(c => new FlowCandidate(c.EmployeeId, c.IsSelected, c.Reason)).ToList())).ToList()) is { } task)
-                {
-                    var taskId = Convert.ToInt32(await RecordDb.ScalarAsync(db, TaskInsert, [module, model, id, open, task.EnteredAt, task.State, task.Details, Change], ct), CultureInfo.InvariantCulture);
-                    foreach (var c in task.Candidates) await RecordDb.ExecuteAsync(db, ModelFlowActors.CandidateInsert, [taskId, c.Employee, c.Selected, c.Reason, Change], ct);
-                    await CarryVotesAsync(db, flow, open, taskId, instance!.WorkflowInstanceId, stageId, module, model, id, ct);   // SCRUM-1250 (E9)
-                }
-            }
+            if (running && decision is { InstanceStep: true, Report: null, Status: { } open }) await CarryAsync(db, flow, module, model, id, open, instance!, await OpenLinesAsync(db, instance!, ct), ct);
             if (EntityFlowCutover.TakesUp(legacy, flow, decision, running)) await legacy.Unstarted!.TakeUpAsync(services, db, type, flow, id, decision.Status!, ct);   // SCRUM-1069
             else if (decision is { Report: null, Status: { } entered }) await EnterAsync(entered);
         }
