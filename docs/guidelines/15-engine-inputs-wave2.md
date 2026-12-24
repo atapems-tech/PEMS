@@ -1638,3 +1638,30 @@ Used by the global search, the semantic search, the assistant (`ai.file`) and th
 - **Default access rows of a `permission-set`** (`PermissionDefaults`): a `matrix` row takes `only`: `new-module` (no role has a row of the module yet) or `new-role` (the role is made by this start; for the roles of `RoleCatalog`). `actions` gives the named actions of a module while it has none: `{ "module": "Permit", "roles": ["Viewer"], "actions": ["View"] }`, or `flag` in place of `roles` (every role whose matrix row has that flag). `viewWithAny` lists modules where a role with any right may also view. The rows are added after every set is read; nothing stored is changed.
 - **No default access in C#**: `PermissionService`, `RoleModuleActionService` and `RoleCatalog` hold no module names. `PEMS.Tests/Definitions/DefaultAccessTests.cs` lists every role and right as before; change it together with a definition. A test that needs the default rows calls `ShippedPermissionSets.ApplyDefaultsAsync`.
 - **Entities of a `permission-set`** (`entities`, read by `EntityCatalogDefaults`): what a source, lookup or action may use of a platform entity that has no model access of its own. One entry per entity: `key`, `permissions` (read, create, edit, delete), `roles` (read, write), `fields` (name to `read`, `write` or `read-write`), `grants` (a few fields for another `permission` or `roles`) and `rows` (`any` of `owner`, `member`, `where`, `all`, with `bypass` permissions). There is no C# list any more: a new field or grant is a line in the module's `<module>-entities` set; a table a model adopts still needs none. The entries are read from the shipped package at start, never from a stored definition, so a change in the studio opens no data. `EntityCatalogShippedTests` holds the access per entity as before; change it together with the definition.
+
+## Lists and forms as before their conversion (SCRUM-1385, batch 2)
+
+**Order and columns of a list**
+- `orderBy` of a record list now also works with `limit`: the order by an expression is made in the database before the rows are cut. An option list takes `order`: one to three fields, `-` for descending.
+- Grid column `formerKey: "revisionNo"`: the name the column had before; a view a user saved with it keeps its place, width and filter.
+- A route row with `filters: true` hands the filters of an old address (`?type=In`) on to the target as `f.type=In`.
+- `path: { separator, own: true }` of a lookup or option list: the own code before the path (`P-101 (Unit 1 / Area 2)`).
+
+**Links that follow a right**
+- A block of `content-blocks` and an action of the `hero` of `record-view` take `permission`; a block also takes `showWhen`. So one list of links stays one list, and each link shows only to who may open it.
+- `$when` of a where takes `with: "Module.Action"` (narrows who holds the right) beside `without`; both may stand with a `param`. Used by `eng-dash-documents`: a chosen discipline narrows only who is not held to the own one.
+
+**Values and texts**
+- Field input `defaultInsteadOfRefuse: true`: a posted value that does not fit (no choice of the field, outside `min` and `max`) is stored as the field's `default`. Not together with `clampInsteadOfRefuse`.
+- `roundEven(x, digits?)`: an exact half goes to the even neighbour. `without(text, start, end)`: the text without every part between the two marks, also a part inside a part. Both are in the server and the browser engine.
+- `texts` of `rows-pipeline`: `{column}` in a text is the value of the row.
+- Search `mark: { when, text }`: a short word behind the subtitle of a hit while the condition over the row holds ("Low stock").
+
+**Flows and reminders**
+- `phase.check`, `phase.record` and `phaseGuard` take `logAs` (the word of the log) and return `status`; the flow instance row has `warnings`; a row action may post `values.id`.
+- A reminder takes `time: "07:30"`, the time of day of its daily run; without it the time of the setting.
+- `reminders.run` takes `recordTypes` as names too: `{ "referrals": "correspondence.letter-referral" }` returns the number of each name for the message (`{referrals}`), beside `{sent}`.
+
+**Files and imports**
+- `file.export` takes `dateFormat` for `{date}` in the file name (server local time); `import.{key}.templateName` is the file name of the template.
+- `groups.<name>.fromRepeat: true` of a staged import: the line that is written takes the child a later line with the same key names; another child on a third line is still an error.
