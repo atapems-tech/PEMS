@@ -502,10 +502,10 @@ public sealed class FileActionsTests
         Assert.Equal("letter-history-head", (string?)p["fileNameFrom"]!["dataSource"]);           // {letter number}-compliance.csv, as the old operation named it
         Assert.Equal("number", (string?)p["fileNameFrom"]!["field"]);
         Assert.Equal("-compliance", (string?)p["fileNameFrom"]!["suffix"]);
-        Assert.Equal("HistoryHead", (string?)ShippedDefinitions.Payload("data-source", "letter-history-head")["parameters"]!["action"]);
+        Assert.Equal("correspondence.letter", (string?)ShippedDefinitions.Payload("data-source", "letter-history-head")["parameters"]!["recordType"]);
         Assert.Equal(["Timestamp", "Actor", "Category", "Event", "Detail"], p["columns"]!.AsArray().Select(c => (string?)c!["header"]!["en"]).ToArray());
         Assert.Equal("yyyy-MM-dd HH:mm:ss", (string?)p["columns"]![0]!["format"]);
-        Assert.Equal("Audit", (string?)ShippedDefinitions.Payload("data-source", "letter-history-audit")["parameters"]!["action"]);   // the rows the history page shows, under the same check
+        Assert.Equal("rows-pipeline", (string?)ShippedDefinitions.Payload("data-source", "letter-history-audit")["provider"]);   // the rows the history page shows, under the same check
         Assert.False(ShippedDefinitions.Exists("data-source", "letter-compliance-csv"));
         Assert.Contains("/a/letter-compliance-csv?f.id=", ShippedDefinitions.Text("page", "letter-history"));
     }

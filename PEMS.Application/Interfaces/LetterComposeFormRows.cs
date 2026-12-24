@@ -21,7 +21,3 @@ public sealed record LetterIncomingFormRow(DateTime LetterDate, string Subject, 
 /// <summary>The answer of the editor image upload: NewId is the address of the stored picture (the script reads it as the result).</summary>
 public sealed record LetterEditorImageResult(bool Success, string? Error, string NewId);
 
-public sealed record LetterVersionRow(int Id, int VersionNo, string Reason, string SavedBy, DateTime Saved, string Subject);
-public sealed record LetterViewedRow(int Id, string UserName, DateTime FirstViewed, DateTime LastViewed, int ViewCount);
-public sealed record LetterAuditRow(int Id, DateTime When, string Actor, string Category, string Event, string Detail);
-public sealed record LetterHistoryHeadRow(int Id, string Number, string Subject, string Status, string Confidentiality);

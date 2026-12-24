@@ -31,13 +31,14 @@
           "purged": "IsPurged",
           "purged-date": "PurgedDate",
           "archived": "IsArchived",
-          "archived-date": "ArchivedDate"
+          "archived-date": "ArchivedDate",
+          "changed-date": "UpdatedDate"
         },
         "system": {
           "is-active": null,
           "created-at": null,
           "created-by": null,
-          "updated-at": "UpdatedDate",
+          "updated-at": null,
           "updated-by": null
         },
         "write": true
@@ -115,6 +116,14 @@
         "title": {
           "fa": "تاریخ بایگانی",
           "en": "Archived on"
+        }
+      },
+      {
+        "slug": "changed-date",
+        "type": "datetime",
+        "label": {
+          "fa": "تاریخ تغییر",
+          "en": "Changed on"
         }
       }
     ],

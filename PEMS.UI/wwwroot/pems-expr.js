@@ -356,7 +356,11 @@
                 }
                 case 'abs': return a[0] === null ? null : Math.abs(num(a[0], 'abs'));
                 case 'min': case 'max': {
-                    var nums = a.filter(function (e) { return e !== null; }).map(function (e) { return num(e, n.name); });
+                    var given = a.filter(function (e) { return e !== null; });
+                    if (given.length > 0 && given.every(function (e) { return typeof e === 'string'; })) {   // SCRUM-1082: of texts, so of dates too
+                        return given.reduce(function (best, e) { return (n.name === 'min' ? e < best : e > best) ? e : best; });
+                    }
+                    var nums = given.map(function (e) { return num(e, n.name); });
                     return nums.length === 0 ? null : n.name === 'min' ? Math.min.apply(null, nums) : Math.max.apply(null, nums);
                 }
                 case 'sum': return Array.isArray(a[0]) ? a[0].filter(function (e) { return e !== null; }).reduce(function (s, e) { return s + num(e, 'sum'); }, 0) : null;

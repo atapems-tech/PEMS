@@ -314,11 +314,14 @@
       },
       {
         "slug": "approved-by",
-        "type": "number",
+        "type": "lookup",
         "title": {
           "fa": "تأییدکننده",
           "en": "Approved by"
-        }
+        },
+        "target": "entity:ApplicationUser",
+        "targetLabel": "FullName",
+        "labelWith": "model"
       },
       {
         "slug": "approved-date",
@@ -1950,6 +1953,1114 @@
                   "category": "category",
                   "event": "what",
                   "detail": "detail"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-list": {
+        "version": 1,
+        "title": {
+          "fa": "مکاتبات",
+          "en": "Correspondence"
+        },
+        "description": {
+          "fa": "نامه‌هایی که خواننده می‌بیند، در پوشه و با پالایه‌هایی که صفحه می‌خواهد.",
+          "en": "The letters the reader may see, in the folder and with the filters the page asks for."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "fields": [
+              "id",
+              "letter-number",
+              "subject",
+              "letter-type",
+              "status",
+              "priority",
+              "confidentiality",
+              "sender",
+              "receiver",
+              "sender-employee",
+              "letter-date",
+              "response-required",
+              "response-due-date",
+              "discipline",
+              "project",
+              "body",
+              "created-at",
+              "approved-date",
+              "issued-date",
+              "closed-date",
+              "signed-date",
+              "returned-date",
+              "rejected-date"
+            ],
+            "where": {
+              "is-active": true,
+              "letter-type": "param:letterType?",
+              "letter-number": {
+                "contains": "param:letterNumber?"
+              },
+              "subject": {
+                "contains": "param:subject?"
+              },
+              "sender": {
+                "contains": "param:sender?"
+              },
+              "receiver": {
+                "contains": "param:receiver?"
+              },
+              "project": "param:projectId?",
+              "discipline": "param:disciplineId?",
+              "status": "param:status?",
+              "priority": "param:priority?",
+              "confidentiality": "param:confidentiality?",
+              "letter-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              },
+              "$when": [
+                {
+                  "param": "folder",
+                  "not": [
+                    "all",
+                    "trash",
+                    "archive"
+                  ],
+                  "where": {
+                    "notExists": {
+                      "model": "correspondence.letter-user-state",
+                      "match": {
+                        "letter": "id"
+                      },
+                      "userId": "user",
+                      "expr": "row.trashed == true or row.purged == true or row.archived == true"
+                    }
+                  }
+                },
+                {
+                  "param": "folder",
+                  "equals": "all",
+                  "where": {
+                    "notExists": {
+                      "model": "correspondence.letter-user-state",
+                      "match": {
+                        "letter": "id"
+                      },
+                      "userId": "user",
+                      "expr": "row.purged == true"
+                    }
+                  }
+                },
+                {
+                  "param": "folder",
+                  "equals": "trash",
+                  "where": {
+                    "exists": {
+                      "model": "correspondence.letter-user-state",
+                      "match": {
+                        "letter": "id"
+                      },
+                      "userId": "user",
+                      "expr": "row.trashed == true and row.purged == false"
+                    }
+                  }
+                },
+                {
+                  "param": "folder",
+                  "equals": "archive",
+                  "where": {
+                    "exists": {
+                      "model": "correspondence.letter-user-state",
+                      "match": {
+                        "letter": "id"
+                      },
+                      "userId": "user",
+                      "expr": "row.archived == true and row.trashed == false and row.purged == false"
+                    }
+                  }
+                },
+                {
+                  "param": "folder",
+                  "equals": "inbox",
+                  "where": {
+                    "status": {
+                      "notIn": [
+                        "Draft",
+                        "PendingApproval",
+                        "ReturnedForRevision",
+                        "Approved",
+                        "Rejected"
+                      ]
+                    },
+                    "$or": [
+                      {
+                        "receiver-employee": "$userEmployee"
+                      },
+                      {
+                        "exists": {
+                          "model": "correspondence.letter-recipient",
+                          "match": {
+                            "letter": "id"
+                          },
+                          "employee": "employee"
+                        }
+                      },
+                      {
+                        "exists": {
+                          "model": "correspondence.letter-recipient",
+                          "match": {
+                            "letter": "id"
+                          },
+                          "department": "department",
+                          "where": {
+                            "employee": null
+                          }
+                        }
+                      },
+                      {
+                        "exists": {
+                          "model": "correspondence.letter-referral",
+                          "match": {
+                            "letter": "id"
+                          },
+                          "employee": "employee"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "param": "folder",
+                  "equals": "shared",
+                  "where": {
+                    "exists": {
+                      "model": "correspondence.letter-referral",
+                      "match": {
+                        "letter": "id"
+                      },
+                      "employee": "employee"
+                    }
+                  }
+                },
+                {
+                  "param": "folder",
+                  "equals": "sent",
+                  "where": {
+                    "registered-by": "$userId",
+                    "status": {
+                      "notIn": [
+                        "Draft",
+                        "ReturnedForRevision"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "param": "folder",
+                  "equals": "drafts",
+                  "where": {
+                    "registered-by": "$userId",
+                    "status": {
+                      "in": [
+                        "Draft",
+                        "ReturnedForRevision"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "param": "folder",
+                  "equals": "starred",
+                  "where": {
+                    "exists": {
+                      "model": "correspondence.letter-star",
+                      "match": {
+                        "letter": "id"
+                      },
+                      "userId": "user"
+                    }
+                  }
+                },
+                {
+                  "param": "folder",
+                  "equals": "delegated",
+                  "where": {
+                    "status": {
+                      "notIn": [
+                        "Draft",
+                        "PendingApproval",
+                        "ReturnedForRevision",
+                        "Approved",
+                        "Rejected"
+                      ]
+                    },
+                    "$or": [
+                      {
+                        "exists": {
+                          "model": "correspondence.letter",
+                          "match": {
+                            "id": "id"
+                          },
+                          "employee": "receiver-employee",
+                          "onBehalf": {
+                            "model": "correspondence.delegation",
+                            "giver": "delegator",
+                            "taker": "delegate",
+                            "expr": "row.active == true and row['from-date'] <= today() and row['to-date'] >= today()"
+                          }
+                        }
+                      },
+                      {
+                        "exists": {
+                          "model": "correspondence.letter-recipient",
+                          "match": {
+                            "letter": "id"
+                          },
+                          "employee": "employee",
+                          "onBehalf": {
+                            "model": "correspondence.delegation",
+                            "giver": "delegator",
+                            "taker": "delegate",
+                            "expr": "row.active == true and row['from-date'] <= today() and row['to-date'] >= today()"
+                          }
+                        }
+                      },
+                      {
+                        "exists": {
+                          "model": "correspondence.letter-recipient",
+                          "match": {
+                            "letter": "id"
+                          },
+                          "department": "department",
+                          "where": {
+                            "employee": null
+                          },
+                          "onBehalf": {
+                            "model": "correspondence.delegation",
+                            "giver": "delegator",
+                            "taker": "delegate",
+                            "expr": "row.active == true and row['from-date'] <= today() and row['to-date'] >= today()"
+                          }
+                        }
+                      },
+                      {
+                        "exists": {
+                          "model": "correspondence.letter-referral",
+                          "match": {
+                            "letter": "id"
+                          },
+                          "employee": "employee",
+                          "onBehalf": {
+                            "model": "correspondence.delegation",
+                            "giver": "delegator",
+                            "taker": "delegate",
+                            "expr": "row.active == true and row['from-date'] <= today() and row['to-date'] >= today()"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "param": "starred",
+                  "where": {
+                    "exists": {
+                      "model": "correspondence.letter-star",
+                      "match": {
+                        "letter": "id"
+                      },
+                      "userId": "user"
+                    }
+                  }
+                },
+                {
+                  "param": "unread",
+                  "where": {
+                    "exists": {
+                      "model": "correspondence.letter-recipient",
+                      "match": {
+                        "letter": "id"
+                      },
+                      "employee": "employee",
+                      "where": {
+                        "is-read": false
+                      }
+                    }
+                  }
+                },
+                {
+                  "param": "hasAttachments",
+                  "where": {
+                    "exists": {
+                      "model": "correspondence.letter-attachment",
+                      "match": {
+                        "letter": "id"
+                      }
+                    }
+                  }
+                },
+                {
+                  "param": "hasAttachments",
+                  "equals": "false",
+                  "where": {
+                    "notExists": {
+                      "model": "correspondence.letter-attachment",
+                      "match": {
+                        "letter": "id"
+                      }
+                    }
+                  }
+                },
+                {
+                  "param": "hasReferrals",
+                  "where": {
+                    "exists": {
+                      "model": "correspondence.letter-referral",
+                      "match": {
+                        "letter": "id"
+                      }
+                    }
+                  }
+                },
+                {
+                  "param": "hasReferrals",
+                  "equals": "false",
+                  "where": {
+                    "notExists": {
+                      "model": "correspondence.letter-referral",
+                      "match": {
+                        "letter": "id"
+                      }
+                    }
+                  }
+                },
+                {
+                  "param": "overdueReferral",
+                  "where": {
+                    "exists": {
+                      "model": "correspondence.letter-referral",
+                      "match": {
+                        "letter": "id"
+                      },
+                      "where": {
+                        "status": {
+                          "ne": "Completed"
+                        },
+                        "due-date": {
+                          "lt": "$now"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "param": "overdueResponse",
+                  "where": {
+                    "response-required": true,
+                    "response-due-date": {
+                      "lt": "$today"
+                    },
+                    "status": {
+                      "notIn": [
+                        "Closed",
+                        "Rejected"
+                      ]
+                    },
+                    "notExists": {
+                      "model": "correspondence.letter",
+                      "match": {
+                        "parent-letter": "id"
+                      },
+                      "where": {
+                        "is-active": true,
+                        "status": {
+                          "in": [
+                            "Issued",
+                            "Sent",
+                            "Acknowledged",
+                            "Closed",
+                            "Registered",
+                            "UnderReview",
+                            "Referred"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "param": "tagId",
+                  "given": true,
+                  "where": {
+                    "exists": {
+                      "model": "correspondence.letter-tag",
+                      "match": {
+                        "letter": "id"
+                      },
+                      "under": {
+                        "member": "tag",
+                        "model": "correspondence.tag",
+                        "parent": "parent",
+                        "id": "param:tagId",
+                        "owner": "owner"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "rootsOnly": {
+              "parent": "parent-letter",
+              "param": "view",
+              "equals": "thread"
+            },
+            "search": [
+              "letter-number",
+              "subject",
+              "sender",
+              "receiver"
+            ],
+            "searchParam": "q",
+            "sort": [
+              "-letter-date",
+              "-id"
+            ],
+            "lookups": [
+              {
+                "name": "senderName",
+                "field": "sender-employee",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "{Name}"
+              }
+            ],
+            "counts": [
+              {
+                "name": "toMe",
+                "recordType": "correspondence.letter-recipient",
+                "parent": "letter",
+                "everyRow": true,
+                "where": {
+                  "employee": "$userEmployee",
+                  "type": "To"
+                }
+              },
+              {
+                "name": "copied",
+                "recordType": "correspondence.letter-recipient",
+                "parent": "letter",
+                "everyRow": true,
+                "where": {
+                  "employee": "$userEmployee"
+                }
+              },
+              {
+                "name": "notRead",
+                "recordType": "correspondence.letter-recipient",
+                "parent": "letter",
+                "everyRow": true,
+                "where": {
+                  "employee": "$userEmployee",
+                  "is-read": false
+                }
+              },
+              {
+                "name": "stars",
+                "recordType": "correspondence.letter-star",
+                "parent": "letter",
+                "everyRow": true,
+                "where": {
+                  "user": "$userId"
+                }
+              },
+              {
+                "name": "trashed",
+                "recordType": "correspondence.letter-user-state",
+                "parent": "letter",
+                "everyRow": true,
+                "where": {
+                  "user": "$userId",
+                  "trashed": true
+                }
+              },
+              {
+                "name": "attachments",
+                "recordType": "correspondence.letter-attachment",
+                "parent": "letter",
+                "everyRow": true
+              },
+              {
+                "name": "nextReferralDue",
+                "recordType": "correspondence.letter-referral",
+                "parent": "letter",
+                "everyRow": true,
+                "measure": "min",
+                "field": "due-date",
+                "where": {
+                  "status": {
+                    "ne": "Completed"
+                  }
+                }
+              },
+              {
+                "name": "lateReferrals",
+                "recordType": "correspondence.letter-referral",
+                "parent": "letter",
+                "everyRow": true,
+                "where": {
+                  "status": {
+                    "ne": "Completed"
+                  },
+                  "due-date": {
+                    "lt": "$now"
+                  }
+                }
+              },
+              {
+                "name": "lastReferred",
+                "recordType": "correspondence.letter-referral",
+                "parent": "letter",
+                "everyRow": true,
+                "measure": "max",
+                "field": "created-at"
+              },
+              {
+                "name": "lastRead",
+                "recordType": "correspondence.letter-referral",
+                "parent": "letter",
+                "everyRow": true,
+                "measure": "max",
+                "field": "read-date"
+              },
+              {
+                "name": "lastDone",
+                "recordType": "correspondence.letter-referral",
+                "parent": "letter",
+                "everyRow": true,
+                "measure": "max",
+                "field": "completed-date"
+              },
+              {
+                "name": "lastReview",
+                "recordType": "correspondence.letter-review",
+                "parent": "letter",
+                "everyRow": true,
+                "measure": "max",
+                "field": "created-at"
+              },
+              {
+                "name": "answers",
+                "recordType": "correspondence.letter",
+                "parent": "parent-letter",
+                "everyRow": true,
+                "where": {
+                  "is-active": true,
+                  "status": {
+                    "in": [
+                      "Issued",
+                      "Sent",
+                      "Acknowledged",
+                      "Closed",
+                      "Registered",
+                      "UnderReview",
+                      "Referred"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "threadCount",
+                "recordType": "correspondence.letter",
+                "parent": "parent-letter",
+                "thread": true
+              }
+            ],
+            "computed": [
+              {
+                "name": "senderReceiver",
+                "expression": "if(row['letter-type'] == 'Incoming' or row.copied > 0, if(isEmpty(row.senderName), row.sender, row.senderName), row.receiver)"
+              },
+              {
+                "name": "starred",
+                "expression": "row.stars > 0"
+              },
+              {
+                "name": "unread",
+                "expression": "row.notRead > 0 and !(row.status in ['Draft', 'PendingApproval', 'ReturnedForRevision', 'Approved', 'Rejected'])"
+              },
+              {
+                "name": "myRole",
+                "expression": "if(row.toMe > 0, 'To', if(row.copied > 0, 'Cc', null))"
+              },
+              {
+                "name": "responseDue",
+                "expression": "coalesce(row['response-due-date'], row.nextReferralDue)"
+              },
+              {
+                "name": "responseOverdue",
+                "expression": "row['response-required'] == true and !isEmpty(row['response-due-date']) and left(row['response-due-date'], 10) < today() and !(row.answers > 0) and !(row.status in ['Closed', 'Rejected'])"
+              },
+              {
+                "name": "rowTone",
+                "expression": "if(row.trashed > 0, 'strikethrough', if(row.lateReferrals > 0 or row.responseOverdue, 'danger', null))"
+              },
+              {
+                "name": "lastActivity",
+                "expression": "max(row['created-at'], row['approved-date'], row['issued-date'], row['closed-date'], row['signed-date'], row['returned-date'], row['rejected-date'], row.lastReferred, row.lastRead, row.lastDone, row.lastReview)"
+              },
+              {
+                "name": "plain",
+                "expression": "collapse(plainText(row.body))"
+              },
+              {
+                "name": "snippet",
+                "expression": "if(isEmpty(row.plain), null, if(len(row.plain) > 120, trim(left(row.plain, 120)) + '…', row.plain))"
+              }
+            ],
+            "as": {
+              "number": "letter-number",
+              "type": "letter-type",
+              "date": "letter-date"
+            }
+          }
+        }
+      },
+      "letter-counts": {
+        "version": 1,
+        "title": {
+          "fa": "پوشه‌های مکاتبات",
+          "en": "Correspondence folders"
+        },
+        "description": {
+          "fa": "شمار نامه‌های هر پوشه‌ی خواننده و هر مرحله‌ی بررسی.",
+          "en": "The number of letters in each folder of the reader and in each review state."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "where": {
+              "is-active": true
+            },
+            "measures": [
+              {
+                "name": "inbox",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "notIn": [
+                      "Draft",
+                      "PendingApproval",
+                      "ReturnedForRevision",
+                      "Approved",
+                      "Rejected"
+                    ]
+                  },
+                  "$or": [
+                    {
+                      "receiver-employee": "$userEmployee"
+                    },
+                    {
+                      "exists": {
+                        "model": "correspondence.letter-recipient",
+                        "match": {
+                          "letter": "id"
+                        },
+                        "employee": "employee"
+                      }
+                    },
+                    {
+                      "exists": {
+                        "model": "correspondence.letter-recipient",
+                        "match": {
+                          "letter": "id"
+                        },
+                        "department": "department",
+                        "where": {
+                          "employee": null
+                        }
+                      }
+                    },
+                    {
+                      "exists": {
+                        "model": "correspondence.letter-referral",
+                        "match": {
+                          "letter": "id"
+                        },
+                        "employee": "employee"
+                      }
+                    }
+                  ],
+                  "notExists": {
+                    "model": "correspondence.letter-user-state",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "userId": "user",
+                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
+                  }
+                }
+              },
+              {
+                "name": "inboxUnread",
+                "fn": "count",
+                "where": {
+                  "$all": [
+                    {
+                      "status": {
+                        "notIn": [
+                          "Draft",
+                          "PendingApproval",
+                          "ReturnedForRevision",
+                          "Approved",
+                          "Rejected"
+                        ]
+                      },
+                      "$or": [
+                        {
+                          "receiver-employee": "$userEmployee"
+                        },
+                        {
+                          "exists": {
+                            "model": "correspondence.letter-recipient",
+                            "match": {
+                              "letter": "id"
+                            },
+                            "employee": "employee"
+                          }
+                        },
+                        {
+                          "exists": {
+                            "model": "correspondence.letter-recipient",
+                            "match": {
+                              "letter": "id"
+                            },
+                            "department": "department",
+                            "where": {
+                              "employee": null
+                            }
+                          }
+                        },
+                        {
+                          "exists": {
+                            "model": "correspondence.letter-referral",
+                            "match": {
+                              "letter": "id"
+                            },
+                            "employee": "employee"
+                          }
+                        }
+                      ],
+                      "notExists": {
+                        "model": "correspondence.letter-user-state",
+                        "match": {
+                          "letter": "id"
+                        },
+                        "userId": "user",
+                        "expr": "row.trashed == true or row.purged == true or row.archived == true"
+                      }
+                    },
+                    {
+                      "exists": {
+                        "model": "correspondence.letter-recipient",
+                        "match": {
+                          "letter": "id"
+                        },
+                        "employee": "employee",
+                        "where": {
+                          "is-read": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "shared",
+                "fn": "count",
+                "where": {
+                  "exists": {
+                    "model": "correspondence.letter-referral",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "employee": "employee"
+                  },
+                  "notExists": {
+                    "model": "correspondence.letter-user-state",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "userId": "user",
+                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
+                  }
+                }
+              },
+              {
+                "name": "sent",
+                "fn": "count",
+                "where": {
+                  "registered-by": "$userId",
+                  "status": {
+                    "notIn": [
+                      "Draft",
+                      "ReturnedForRevision"
+                    ]
+                  },
+                  "notExists": {
+                    "model": "correspondence.letter-user-state",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "userId": "user",
+                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
+                  }
+                }
+              },
+              {
+                "name": "drafts",
+                "fn": "count",
+                "where": {
+                  "registered-by": "$userId",
+                  "status": {
+                    "in": [
+                      "Draft",
+                      "ReturnedForRevision"
+                    ]
+                  },
+                  "notExists": {
+                    "model": "correspondence.letter-user-state",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "userId": "user",
+                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
+                  }
+                }
+              },
+              {
+                "name": "starred",
+                "fn": "count",
+                "where": {
+                  "exists": {
+                    "model": "correspondence.letter-star",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "userId": "user"
+                  },
+                  "notExists": {
+                    "model": "correspondence.letter-user-state",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "userId": "user",
+                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
+                  }
+                }
+              },
+              {
+                "name": "delegated",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "notIn": [
+                      "Draft",
+                      "PendingApproval",
+                      "ReturnedForRevision",
+                      "Approved",
+                      "Rejected"
+                    ]
+                  },
+                  "$or": [
+                    {
+                      "exists": {
+                        "model": "correspondence.letter",
+                        "match": {
+                          "id": "id"
+                        },
+                        "employee": "receiver-employee",
+                        "onBehalf": {
+                          "model": "correspondence.delegation",
+                          "giver": "delegator",
+                          "taker": "delegate",
+                          "expr": "row.active == true and row['from-date'] <= today() and row['to-date'] >= today()"
+                        }
+                      }
+                    },
+                    {
+                      "exists": {
+                        "model": "correspondence.letter-recipient",
+                        "match": {
+                          "letter": "id"
+                        },
+                        "employee": "employee",
+                        "onBehalf": {
+                          "model": "correspondence.delegation",
+                          "giver": "delegator",
+                          "taker": "delegate",
+                          "expr": "row.active == true and row['from-date'] <= today() and row['to-date'] >= today()"
+                        }
+                      }
+                    },
+                    {
+                      "exists": {
+                        "model": "correspondence.letter-recipient",
+                        "match": {
+                          "letter": "id"
+                        },
+                        "department": "department",
+                        "where": {
+                          "employee": null
+                        },
+                        "onBehalf": {
+                          "model": "correspondence.delegation",
+                          "giver": "delegator",
+                          "taker": "delegate",
+                          "expr": "row.active == true and row['from-date'] <= today() and row['to-date'] >= today()"
+                        }
+                      }
+                    },
+                    {
+                      "exists": {
+                        "model": "correspondence.letter-referral",
+                        "match": {
+                          "letter": "id"
+                        },
+                        "employee": "employee",
+                        "onBehalf": {
+                          "model": "correspondence.delegation",
+                          "giver": "delegator",
+                          "taker": "delegate",
+                          "expr": "row.active == true and row['from-date'] <= today() and row['to-date'] >= today()"
+                        }
+                      }
+                    }
+                  ],
+                  "notExists": {
+                    "model": "correspondence.letter-user-state",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "userId": "user",
+                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
+                  }
+                }
+              },
+              {
+                "name": "archive",
+                "fn": "count",
+                "where": {
+                  "exists": {
+                    "model": "correspondence.letter-user-state",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "userId": "user",
+                    "expr": "row.archived == true and row.trashed == false and row.purged == false"
+                  }
+                }
+              },
+              {
+                "name": "trash",
+                "fn": "count",
+                "where": {
+                  "exists": {
+                    "model": "correspondence.letter-user-state",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "userId": "user",
+                    "expr": "row.trashed == true and row.purged == false"
+                  }
+                }
+              },
+              {
+                "name": "all",
+                "fn": "count",
+                "where": {
+                  "notExists": {
+                    "model": "correspondence.letter-user-state",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "userId": "user",
+                    "expr": "row.purged == true"
+                  }
+                }
+              },
+              {
+                "name": "pendingApproval",
+                "fn": "count",
+                "where": {
+                  "status": "PendingApproval",
+                  "notExists": {
+                    "model": "correspondence.letter-user-state",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "userId": "user",
+                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
+                  }
+                }
+              },
+              {
+                "name": "returnedForRevision",
+                "fn": "count",
+                "where": {
+                  "status": "ReturnedForRevision",
+                  "notExists": {
+                    "model": "correspondence.letter-user-state",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "userId": "user",
+                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
+                  }
+                }
+              },
+              {
+                "name": "approved",
+                "fn": "count",
+                "where": {
+                  "status": "Approved",
+                  "notExists": {
+                    "model": "correspondence.letter-user-state",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "userId": "user",
+                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
+                  }
+                }
+              },
+              {
+                "name": "referredToMe",
+                "fn": "count",
+                "where": {
+                  "exists": {
+                    "model": "correspondence.letter-referral",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "employee": "employee",
+                    "where": {
+                      "status": {
+                        "ne": "Completed"
+                      }
+                    }
+                  }
                 }
               }
             ]

@@ -566,7 +566,13 @@ public static partial class ExpressionCompiler
                     return Math.Sign(x) * Math.Floor(Math.Abs(x) * f + 0.5) / f;
                 case "abs": return args[0] is null ? null : Math.Abs(Num(args[0], "abs"));
                 case "min" or "max":
-                    var nums = args.Where(a => a is not null).Select(a => Num(a, c.Name)).ToList();
+                    var given = args.Where(a => a is not null).ToList();
+                    if (given.Count > 0 && given.All(a => a is string))   // SCRUM-1082: of texts, so of dates too: the first or the last in the order "<" uses
+                    {
+                        var texts = given.Cast<string>().OrderBy(s => s, StringComparer.Ordinal).ToList();
+                        return c.Name == "min" ? texts[0] : texts[^1];
+                    }
+                    var nums = given.Select(a => Num(a, c.Name)).ToList();
                     return nums.Count == 0 ? null : c.Name == "min" ? nums.Min() : nums.Max();
                 case "sum": return args[0] is System.Collections.IList sl ? sl.Cast<object?>().Where(e => e is not null).Sum(e => Num(e, "sum")) : null;
                 case "today": return Iso(r.Ctx.Now);

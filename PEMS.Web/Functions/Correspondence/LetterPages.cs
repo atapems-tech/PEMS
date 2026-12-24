@@ -9,7 +9,7 @@ using PEMS.Web.Services;
 namespace PEMS.Web.Functions.Correspondence;
 
 /// <summary>SCRUM-828: the letter list, counters, export, dashboard and my referrals as operations (see <c>ILetterPagesOperations</c> (removed, SCRUM-1324)).</summary>
-public sealed class LetterPagesFunctions(ILetterService letters, ILetterReferralService referrals, ILetterCartableService cartable, ILetterReportService reports, IPermissionService permissions, ICurrentUserService currentUser)
+public sealed class LetterPagesFunctions(ILetterService letters, ILetterReferralService referrals, ILetterReportService reports, IPermissionService permissions, ICurrentUserService currentUser)
 {
     private static readonly string[] KnownPriorities = ["Low", "Normal", "High", "Urgent"];
     private static int? Int(string? s) => int.TryParse(s, out var v) ? v : null;
@@ -35,28 +35,6 @@ public sealed class LetterPagesFunctions(ILetterService letters, ILetterReferral
         string.IsNullOrEmpty(l.MyRecipientType) ? null : l.MyRecipientType == "To" ? "To" : "Cc",
         l.IsTrashed ? "strikethrough" : (l.HasOverdueReferral || l.ResponseOverdue) ? "danger" : null,
         l.ThreadCount);
-
-    [PEMS.Application.Common.PemsOperation("LetterPage", "List", "Correspondence.View")]
-    public async Task<List<LetterListRow>> ListAsync(string? letterType = null, string? letterNumber = null, string? subject = null, string? sender = null, string? receiver = null, string? projectId = null, string? disciplineId = null, string? status = null,
-        string? fromDate = null, string? toDate = null, string? starred = null, string? priority = null, string? hasAttachments = null, string? hasReferrals = null, string? overdueReferral = null, string? overdueResponse = null, string? unread = null,
-        string? q = null, string? folder = null, string? tagId = null, string? confidentiality = null, string? view = null)
-    {
-        var result = await letters.SearchAsync(Text(letterType), Text(letterNumber), Text(subject), Text(sender), Text(receiver), Int(projectId), Int(disciplineId), Text(status), Date(fromDate), Date(toDate), 1, 2000, await ConfidentialAsync(), currentUser.UserId, Flag(starred),
-            Advanced(priority, hasAttachments, hasReferrals, overdueReferral, overdueResponse, unread, q, folder, tagId, confidentiality, view));
-        return result.Items.Select(Row).ToList();
-    }
-
-    [PEMS.Application.Common.PemsOperation("LetterPage", "Counts", "Correspondence.View")]
-    public async Task<List<LetterCountsRow>> CountsAsync()
-    {
-        var c = currentUser.UserId.HasValue ? await cartable.GetCountsAsync(currentUser.UserId.Value, await ConfidentialAsync()) : new CartableCountsDto();
-        // SCRUM-845: the workflow shortcuts carry the counts of the baseline list (visible letters per review state, my open referrals)
-        var review = await ConfidentialAsync();
-        var states = await letters.GetFolderCountsAsync(review, currentUser.UserId);
-        var dash = await letters.GetWorkspaceDashboardAsync(review, currentUser.UserId, review);
-        return [new LetterCountsRow(1, c.Inbox, c.InboxUnread, c.Shared, c.Sent, c.Drafts, c.Starred, c.Archive, c.Trash, c.All, c.Delegated,
-            states.PendingApproval, states.ReturnedForRevision, states.Approved, dash.MyOpenReferrals)];
-    }
 
     [PEMS.Application.Common.PemsOperation("LetterPage", "Export", "Correspondence.View")]
     public async Task<LetterFileResult> ExportAsync(string? format = null, string? letterType = null, string? letterNumber = null, string? subject = null, string? sender = null, string? receiver = null, string? projectId = null, string? disciplineId = null, string? status = null,

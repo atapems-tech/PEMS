@@ -13,7 +13,7 @@ using PEMS.Web.Services;
 namespace PEMS.Web.Functions.Correspondence;
 
 /// <summary>SCRUM-840: what LetterComposeController did (see <c>ILetterComposeFormOperations</c> (removed, SCRUM-1324)): the same services, the same rules and the same refusals; the page is the form definition <c>letter-compose</c>.</summary>
-public sealed class LetterComposeFormFunctions(ILetterComposeService compose, ILetterService letters, ILetterComplianceService compliance, IPermissionService permissions, ICurrentUserService currentUser,
+public sealed class LetterComposeFormFunctions(ILetterComposeService compose, ILetterService letters, IPermissionService permissions, ICurrentUserService currentUser,
     PEMSDbContext context, IStringLocalizer<SharedResource> localizer, PEMS.Application.Uploads.IProtectedImageStore images, ILetterTemplateService? templates = null, IFileStorageService? storage = null)
 {
     private bool IsAdmin => currentUser.Roles.Contains("SystemAdmin");
@@ -33,15 +33,6 @@ public sealed class LetterComposeFormFunctions(ILetterComposeService compose, IL
         var userId = currentUser.UserId;
         int? employeeId = userId.HasValue ? await context.Users.Where(u => u.Id == userId.Value).Select(u => u.EmployeeId).FirstOrDefaultAsync() : null;
         return new LetterViewer(userId, employeeId, await CanSeeAllAsync(), currentUser.UserName);
-    }
-
-    // the versions and the compliance report are more sensitive than reading the letter: its author or whoever sees all letters
-    private async Task<bool> CanAuditAsync(int letterId)
-    {
-        if (!currentUser.UserId.HasValue) return false;
-        if (await CanSeeAllAsync()) return true;
-        var registeredBy = await context.Letters.Where(l => l.LetterId == letterId).Select(l => (int?)l.RegisteredById).FirstOrDefaultAsync();
-        return registeredBy == currentUser.UserId.Value;
     }
 
     private string Translate(LetterComposeIssue issue, bool warning)
@@ -287,34 +278,6 @@ public sealed class LetterComposeFormFunctions(ILetterComposeService compose, IL
     [PEMS.Application.Common.PemsOperation("LetterCompose", "Approvers", "Correspondence.Create")]
     public async Task<List<LetterOption>> ApproversAsync()
         => (await compose.GetApproverOptionsAsync(currentUser.UserId)).Select(a => new LetterOption(a.UserId.ToString(CultureInfo.InvariantCulture), a.FullName + (string.IsNullOrWhiteSpace(a.Position) ? "" : " - " + a.Position))).ToList();
-
-    // ------------------------------------------------------------------ history
-
-    private async Task<bool> MayAuditAsync(int id) => await letters.CanViewAsync(id, await ViewerAsync()) && await CanAuditAsync(id);
-
-    [PEMS.Application.Common.PemsOperation("LetterCompose", "HistoryHead", "Correspondence.View")]
-    public async Task<List<LetterHistoryHeadRow>> HistoryHeadAsync(int id)
-    {
-        if (!await MayAuditAsync(id)) return [];
-        var report = await compliance.BuildComplianceReportAsync(id);
-        return report is null ? [] : [new LetterHistoryHeadRow(report.LetterId, report.LetterNumber, report.Subject, report.Status, report.ConfidentialityLevel)];
-    }
-
-    [PEMS.Application.Common.PemsOperation("LetterCompose", "Viewed", "Correspondence.View")]
-    public async Task<List<LetterViewedRow>> ViewedAsync(int id)
-        => !await MayAuditAsync(id) ? [] : (await compliance.GetViewLogAsync(id)).Select((v, i) => new LetterViewedRow(i + 1, v.UserName, v.FirstViewedDate, v.LastViewedDate, v.ViewCount)).ToList();
-
-    [PEMS.Application.Common.PemsOperation("LetterCompose", "Versions", "Correspondence.View")]
-    public async Task<List<LetterVersionRow>> VersionsAsync(int id)
-        => !await MayAuditAsync(id) ? [] : (await compose.GetVersionsAsync(id)).OrderByDescending(v => v.VersionNo).Select(v => new LetterVersionRow(v.VersionNo, v.VersionNo, v.Reason, v.SavedByName ?? "", v.SavedDate, v.Subject)).ToList();
-
-    [PEMS.Application.Common.PemsOperation("LetterCompose", "Audit", "Correspondence.View")]
-    public async Task<List<LetterAuditRow>> AuditAsync(int id)
-    {
-        if (!await MayAuditAsync(id)) return [];
-        var report = await compliance.BuildComplianceReportAsync(id);
-        return report is null ? [] : report.Rows.Select((r, i) => new LetterAuditRow(i + 1, r.Timestamp, r.Actor, r.Category, r.Event, r.Detail)).ToList();
-    }
 
     // ------------------------------------------------------------------ register an incoming letter, the editor image
 
