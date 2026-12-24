@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Given = Microsoft.Extensions.Options.Options;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Identity;
 using PEMS.Tests.Security;
@@ -22,8 +23,8 @@ public sealed class AccountPagesTests
     private const string Wrong = "Wrong@pass123";
 
     private sealed class SignIns(UserManager<ApplicationUser> users, IHttpContextAccessor http) : SignInManager<ApplicationUser>(users, http,
-        new UserClaimsPrincipalFactory<ApplicationUser>(users, Options.Create(new IdentityOptions())), Options.Create(new IdentityOptions()), NullLogger<SignInManager<ApplicationUser>>.Instance,
-        new AuthenticationSchemeProvider(Options.Create(new AuthenticationOptions())), new DefaultUserConfirmation<ApplicationUser>())
+        new UserClaimsPrincipalFactory<ApplicationUser>(users, Given.Create(new IdentityOptions())), Given.Create(new IdentityOptions()), NullLogger<SignInManager<ApplicationUser>>.Instance,
+        new AuthenticationSchemeProvider(Given.Create(new AuthenticationOptions())), new DefaultUserConfirmation<ApplicationUser>())
     {
         public (string User, string Password, bool Remember, bool Lockout)? Asked;
         public int Refreshed;

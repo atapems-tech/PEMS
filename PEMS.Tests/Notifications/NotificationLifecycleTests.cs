@@ -356,7 +356,7 @@ public class NotificationLifecycleTests
     public async Task Broadcaster_SendsOnlyToRecipientGroup_WithNotificationIdAndCount()
     {
         var ctx = new FakeHubContext();
-        var b = new SignalRNotificationBroadcaster(ctx);
+        var b = new SignalRNotificationBroadcaster(ctx, PemsDbContextFactory.CreateInMemory("Notif_push"));
 
         await b.BroadcastNotificationAsync(1, new NotificationDto { NotificationId = 42, Title = "t", RelatedType = "Letter", RelatedId = 3 }, 5);
         await b.BroadcastUnreadCountAsync(1, 4);

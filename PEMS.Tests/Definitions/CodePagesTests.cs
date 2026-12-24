@@ -114,7 +114,7 @@ public sealed class CodePagesTests
     public void The_frame_of_a_page_is_one_of_the_known_frames(string frame, bool valid)
     {
         var registry = new PemsComponentRegistry();
-        var errors = new PageDefinitionKind(registry, new ComponentManifestCatalog(registry)).Validate($$"""{"layout":"x","frame":{{frame}},"regions":{"main":[]}}""", new DefinitionLimits());
+        var errors = new PageDefinitionKind(registry, new ComponentManifestCatalog(registry)).Validate($$$"""{"layout":"x","frame":{{{frame}}},"regions":{"main":[]}}""", new DefinitionLimits());
         Assert.Equal(valid, errors.All(e => e.Pointer != "/frame"));
     }
 }

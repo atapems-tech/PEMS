@@ -9,6 +9,7 @@ using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Persistence.Services;
 using PEMS.Shared.Configuration;
+using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
 
 namespace PEMS.Tests.Security;

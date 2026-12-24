@@ -230,7 +230,7 @@ public static class StagedImportCommit
     /// <summary>
     /// What one unit of a commit wrote: all of it in <c>rows</c> and <c>all-or-nothing</c> mode, one group in <c>group</c> mode (undone with its savepoint when a row of it is refused).
     /// </summary>
-    internal sealed class Unit(string? savepoint)
+    public sealed class Unit(string? savepoint)
     {
         public string? Savepoint { get; } = savepoint;
         public int Rows, Created, Updated, Skipped, Refused;

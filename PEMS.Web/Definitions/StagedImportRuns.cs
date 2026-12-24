@@ -247,7 +247,7 @@ public static class StagedImportRuns
     public sealed record Run(string Key, JsonObject Values, string? Id, string? Done);
 
     /// <summary>One staged row that waits for its action: its id, its identity key, its number in the file and its staged values.</summary>
-    internal sealed record Waiting(int StagedId, string Key, int RowNumber, JsonObject Payload);
+    public sealed record Waiting(int StagedId, string Key, int RowNumber, JsonObject Payload);
 
     public static Run? ActionOf(JsonObject? p)
         => (p?["commit"] as JsonObject)?[Action] is JsonObject run && EntityJson.Str(run["key"]) is { Length: > 0 } key && run["values"] is JsonObject values
