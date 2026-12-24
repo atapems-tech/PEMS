@@ -1026,7 +1026,7 @@
       "name": { "type": "string", "description": { "en": "The column of the number.", "fa": "ستون عدد." } },
       "recordType": { "type": "string", "description": { "en": "The model of the rows.", "fa": "مدل ردیف‌ها." } },
       "parent": { "type": "string", "description": { "en": "The field that names the row it answers.", "fa": "فیلدی که ردیف پاسخ‌داده‌شده را نام می‌برد." } },
-      "measure": { "type": "string", "description": { "en": "count.", "fa": "count." } },
+      "measure": { "type": "string", "description": { "en": "The kind of number: count only.", "fa": "نوع عدد: فقط count." } },
       "thread": { "type": "boolean", "description": { "en": "Counts the thread of the row.", "fa": "رشته‌ی گفتگوی ردیف را می‌شمارد." } }
     } },
     "count": { "type": "object", "description": { "en": "The inputs of count.", "fa": "ورودی‌های count." }, "properties": {
