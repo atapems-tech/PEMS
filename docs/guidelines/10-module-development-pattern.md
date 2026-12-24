@@ -92,6 +92,17 @@ The lock (section 4a) checks points 2 to 4 for `main`.
 6. **Simple is not short at any price.** Clear names and one statement per line; packing code onto long lines makes it worse. Checks, rights, row rules, transactions and texts in both languages are never cut to save lines.
 7. **The check:** `python tools/module-guard/simple.py --check --base origin/main --head HEAD` before the push. Red: a **new file** that is over a limit or repeats a block, and a change that leaves the edited code **less simple in sum**. An engine may take a line more when the same change removes more elsewhere. A single file that got worse, a database call in a loop and a packed line are notes: read them. `simple.py <file>` names the method and the line.
 
+### 0.2e Conditions are flags of a definition, never its name; causes are fixed, not patched (owner 2026-12-24, SCRUM-1382)
+
+**An engine asks what a definition has, not which definition it is.** This holds for engines, components, controllers, seeders and the menu:
+
+1. **No name in a condition.** Not the key, slug, module, table or entity name of a definition, and no list of such names in C#. Wrong: `if (model.Key == "documents.item")`. Right: `if (model.Index is not null)`, or a gate, a `where` or a flag that the definition carries.
+2. **A need of one definition becomes a general input.** The input is named after its effect (`keepsHistory`, `ownRowsOf`), not after the module that asked first. Its default is today's behaviour of all others; it is checked when definitions are loaded, and it stands in the input catalogue (chapter 15).
+3. **Reuse before a new flag.** First an existing input, then an existing kind of condition (`where`, `gate`, `when`, `permission`), then a new input. The test question: could a second definition use it tomorrow without a change in the engine? A flag that means "this is a letter" is a name in disguise.
+4. **A name as the last way out** needs its reason and its issue beside it, and is counted (`module_code.py`).
+5. **Causes, not patches.** A fault or limitation is solved in the part that causes it, for all definitions. A patch is: an exception for one definition, a second path beside the first, a raised number instead of removing the limit, a text that explains the fault.
+6. **A limitation is work, not a note.** What users had before and lose by a conversion is fixed in the same job. A row "Limitation" in the list of differences needs the reason why no general solution exists, or it says which access gap it closes.
+
 ### 0.3 Where a need goes
 
 | The need | The layer | How |

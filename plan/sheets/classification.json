@@ -412,14 +412,14 @@
     {
       "kind": "hostedService",
       "type": "PEMS.Web.BackgroundJobs.LetterPersonalReminderBackgroundService",
-      "status": "static",
-      "reason": "background job: scheduled work is code by decision"
+      "status": "converted",
+      "reason": "the type was deleted: converted to definitions"
     },
     {
       "kind": "hostedService",
       "type": "PEMS.Web.BackgroundJobs.LetterReminderBackgroundService",
-      "status": "static",
-      "reason": "background job: scheduled work is code by decision"
+      "status": "converted",
+      "reason": "the type was deleted: converted to definitions"
     },
     {
       "kind": "hostedService",
