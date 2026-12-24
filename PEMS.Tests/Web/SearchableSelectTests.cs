@@ -58,7 +58,7 @@ public class SearchableSelectTests
     public void Initialiser_keeps_the_opt_out_the_threshold_and_the_permission_aware_server_source_and_calls_nothing_outside()
     {
         var js = Read("PEMS.UI", "wwwroot", "pems-select.js");
-        Assert.Contains("var MIN_OPTIONS = 8;", js);                // SCRUM-939 F-01: the baseline threshold
+        Assert.Contains("var MIN_OPTIONS = 2;", js);                // SCRUM-1249: every dropdown with a choice is searchable (was 8, SCRUM-939)
         var field = Read("PEMS.UI", "Components", "PemsField.razor");   // a field with "searchable": true is enhanced whatever its size; a dependent select never
         Assert.Contains("data-pems-select=\"@(!string.IsNullOrEmpty(Descriptor.DependsOn) ? \"off\" : Descriptor.Searchable ? \"\" : null)\"", field);
         Assert.Contains("flag === 'off'", js);
