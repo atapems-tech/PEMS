@@ -12,7 +12,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1303 (redesign C6, E1-C1 reframed): the <c>notify</c> effect of a model flow writes through the platform's <see cref="INotificationService"/>: one in-app notification to each active
-/// user in one of the effect's roles, at most <see cref="ModelFlows.MaxNotified"/>, with the link to the record, in the language of the request. The effect is the runtime's own
+/// user in one of the effect's roles, with the link to the record, in the language of the request. The effect is the runtime's own
 /// (<c>ModelFlows.NotifyAsync</c>, which the move runs inside its transaction); it reads users and roles through EF, so it runs here on EF InMemory with synthetic users (desk.ticket).
 /// </summary>
 public sealed class ModelFlowNotifyTests
@@ -72,15 +72,14 @@ public sealed class ModelFlowNotifyTests
     }
 
     [Fact]
-    public async Task At_most_200_are_notified()
+    public async Task Every_user_of_the_roles_is_notified_however_many()   // SCRUM-1384
     {
         using var db = World(Enumerable.Range(1, 250).Select(i => (i, true, new[] { Reviewer })).ToArray());
 
         var sent = (await NotifyAsync(db, "en")).Sent;
 
-        Assert.Equal(200, ModelFlows.MaxNotified);
-        Assert.Equal(200, sent.Count);
-        Assert.Equal(200, sent.Select(s => s.UserId).Distinct().Count());
+        Assert.Equal(250, sent.Count);
+        Assert.Equal(250, sent.Select(s => s.UserId).Distinct().Count());
     }
 
     [Fact]

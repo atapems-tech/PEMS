@@ -56,6 +56,23 @@ public sealed class RecordViewTests : IDisposable
 
     private readonly FakeWorkflow _workflow = new();
 
+    /// <summary>SCRUM-1384: more rows than one page of a source holds.</summary>
+    private sealed class ManyRows : IGridDataProvider
+    {
+        public string Key => "many";
+        public IReadOnlyCollection<string>? AllowedRoles => null;
+        public int Reads { get; private set; }
+        public Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
+        {
+            Reads++;
+            IReadOnlyList<object> page = Enumerable.Range(1, 1201).Skip((request.Grid.Page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize)
+                .Select(n => (object)new Dictionary<string, object?> { ["name"] = $"Row {n}.", ["count"] = 1 }).ToList();
+            return Task.FromResult((page, 1201));
+        }
+    }
+
+    private readonly ManyRows _many = new();
+
     private sealed class Allow(bool open) : IDefinitionAccess
     {
         public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(open);
@@ -80,8 +97,9 @@ public sealed class RecordViewTests : IDisposable
         var overlay = new Overlay(_files, _store);
         _store["component/entity-details"] = ShippedComponents.Payload("entity-details");
         _store["data-source/things-grid"] = "{\"kind\":\"grid\",\"provider\":\"fake\",\"parameters\":{}}";
+        _store["data-source/many-grid"] = "{\"kind\":\"grid\",\"provider\":\"many\",\"parameters\":{}}";
         _store["data-source/thing-workflow"] = "{\"kind\":\"grid\",\"provider\":\"fake-wf\",\"parameters\":{}}";
-        _renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), catalog, overlay, new DataSourceExecutor(overlay, new Allow(open), [_rows, _workflow]));
+        _renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), catalog, overlay, new DataSourceExecutor(overlay, new Allow(open), [_rows, _workflow, _many]));
     }
 
     public void Dispose() => _files.Dispose();
@@ -277,6 +295,20 @@ public sealed class RecordViewTests : IDisposable
         Assert.Contains("T-7 (7)", result.Html);                                                                         // a text template is not encoded
         Assert.Equal(4, Assert.Single(_rows.Requests).Grid.PageSize);
         Assert.Contains(_pageKind.Validate("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"t\",\"component\":\"kpi-tile\",\"bindings\":{\"each\":{\"source\":\"/d/a\"}}}]}}", new DefinitionLimits()), e => e.Pointer.EndsWith("/each/map"));
+    }
+
+    [Fact]
+    public async Task A_part_shows_every_row_of_its_source_and_Other_adds_up_all_the_rest()   // SCRUM-1384
+    {
+        string Part(string component, string binding) => "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"a\",\"component\":\"" + component + "\",\"inputs\":{\"label\":\"-\"},\"bindings\":{" + binding + "}}]}}";
+        var tiles = await _renderer.RenderAsync(Page(Part("kpi-tile", "\"each\":{\"source\":\"/d/many-grid\",\"map\":{\"label\":\"name\",\"value\":\"count\"}}")), Request(null), En);
+        Assert.Empty(tiles.Problems);
+        Assert.Contains("Row 1201.", tiles.Html);
+        Assert.Equal(3, _many.Reads);                                              // pages of 500
+        var chart = Part("chart", "\"chart\":{\"source\":\"/d/many-grid\",\"labelField\":\"name\",\"series\":[{\"field\":\"count\"}],\"top\":2,\"othersLabel\":\"Other\",\"ariaLabel\":\"Many\"}").Replace("\"inputs\":{\"label\":\"-\"},", "");
+        var drawn = await _renderer.RenderAsync(Page(chart), Request(null), En);
+        Assert.Empty(drawn.Problems);
+        Assert.Contains("1199", drawn.Html);
     }
 
     [Fact]

@@ -172,16 +172,19 @@ public static class ModelFlowCutover
         var instances = await db.WorkflowInstances.Where(i => i.BusinessObjectType == legacy.RecordType && versions.Contains(i.WorkflowVersionId)).ToListAsync(ct);
         var instanceIds = instances.Select(i => i.WorkflowInstanceId).ToList();
         var history = await db.WorkflowHistories.Where(h => instanceIds.Contains(h.WorkflowInstanceId)).ToListAsync(ct);
-        var pending = await db.WorkflowInstanceStages.Include(s => s.Candidates).Where(s => instanceIds.Contains(s.WorkflowInstanceId) && s.Status == "Pending").ToListAsync(ct);
+        var pending = (await db.WorkflowInstanceStages.Include(s => s.Candidates).Where(s => instanceIds.Contains(s.WorkflowInstanceId) && s.Status == "Pending").ToListAsync(ct))
+            .ToLookup(s => s.WorkflowInstanceId);
         var employees = history.Select(h => h.UserId).Concat(instances.Select(i => i.InitiatedById)).OfType<int>().Distinct().ToList();
         var userNames = (await db.Users.Where(u => u.EmployeeId != null && employees.Contains(u.EmployeeId.Value)).Select(u => new { u.EmployeeId, u.UserName }).ToListAsync(ct))
             .GroupBy(u => u.EmployeeId!.Value).ToDictionary(g => g.Key, g => g.First().UserName ?? "");
 
+        var byRecord = instances.ToLookup(i => i.BusinessObjectId);
+        var byInstance = history.ToLookup(h => h.WorkflowInstanceId);
         foreach (var row in await target.RecordsAsync(ct))
         {
             report.Records++;
             if (ModelFlowActors.Employee(row.GetValueOrDefault("id")) is not { } id) continue;
-            var mine = instances.Where(i => i.BusinessObjectId == id).OrderByDescending(i => i.StartDate).ThenByDescending(i => i.WorkflowInstanceId).ToList();
+            var mine = byRecord[id].OrderByDescending(i => i.StartDate).ThenByDescending(i => i.WorkflowInstanceId).ToList();
             var newest = mine.FirstOrDefault();
             var stored = row.GetValueOrDefault(statusField.Name);
             var before = newest is null ? null : LegacyStages.Before(newest, stageKeys, history, stageRows);   // SCRUM-1386
@@ -201,11 +204,7 @@ public static class ModelFlowCutover
                     continue;
                 }
                 row[statusField.Name] = status;
-                if (await target.StartAsync(row, creator!, ct) is not null)
-                {
-                    report.Unknown.Add($"record {id}: the start into '{status}' was refused");
-                    continue;
-                }
+                if (await target.StartAsync(row, creator!, ct) is not null) { report.Unknown.Add($"record {id}: the start into '{status}' was refused"); continue; }
                 await target.SetStatusAsync(id, status, ct);
                 report.Started++;
                 report.Changed++;
@@ -214,10 +213,9 @@ public static class ModelFlowCutover
 
             if (!Equals(stored, status)) { await target.SetStatusAsync(id, status, ct); report.Changed++; }
 
-            var ordered = mine.ToDictionary(i => i.WorkflowInstanceId);
-            foreach (var h in history.Where(x => ordered.ContainsKey(x.WorkflowInstanceId)).OrderBy(x => x.ActionDate).ThenBy(x => x.WorkflowHistoryId))
+            foreach (var (h, instance) in mine.SelectMany(i => byInstance[i.WorkflowInstanceId], (i, h) => (h, i)).OrderBy(x => x.h.ActionDate).ThenBy(x => x.h.WorkflowHistoryId))
             {
-                var carried = HistoryRow(h, ordered[h.WorkflowInstanceId], stageKeys, legacy, flow, userNames);
+                var carried = HistoryRow(h, instance, stageKeys, legacy, flow, userNames);
                 await target.AddHistoryAsync(id, carried, ct);
                 report.History++;
                 if (carried.CreatedBy is null) report.HistoryWithoutUser++;
@@ -225,23 +223,13 @@ public static class ModelFlowCutover
 
             foreach (var instance in mine.Where(i => i.Status == "Running"))
             {
-                var open = pending.Where(s => s.WorkflowInstanceId == instance.WorkflowInstanceId).ToList();
+                var open = pending[instance.WorkflowInstanceId].ToList();
                 if (instance == newest && before is null && open.Count > 0)
                 {
-                    var current = open.FirstOrDefault(s => s.WorkflowStageId == instance.CurrentStageId) ?? open[0];
-                    var task = await target.OpenTaskAsync(id, status, DateTime.SpecifyKind(open.Min(s => s.AssignedDate), DateTimeKind.Local).ToUniversalTime(), current.ResolutionState,
-                        current.ResolutionDetails, ct);
-                    foreach (var c in open.SelectMany(s => s.Candidates).OrderBy(c => c.WorkflowInstanceStageCandidateId))   // the snapshot as it is, never resolved again
-                        await target.AddCandidateAsync(task, new FlowCandidate(c.EmployeeId, c.IsSelected, c.Reason), ct);
+                    await CarryTaskAsync(target, id, status, instance, open, ct);
                     report.Tasks++;
                 }
-                foreach (var s in open) s.Status = "Migrated";
-                db.WorkflowHistories.Add(new WorkflowHistory
-                {
-                    WorkflowInstanceId = instance.WorkflowInstanceId, FromStageId = instance.CurrentStageId, ToStageId = null, ActionType = "Migrate", Decision = "Migrate",
-                    Comment = "cut over to the model flow " + flow.ModelKey, ActionDate = DateTime.Now,
-                });
-                instance.Status = "Migrated";
+                Close(db, flow, instance, open);
                 report.Closed++;
             }
             if (before is null) continue;
@@ -252,6 +240,28 @@ public static class ModelFlowCutover
         await db.SaveChangesAsync(ct);
         await target.LedgerAsync(report, ct);
         return report;
+    }
+
+    /// <summary>The open stages of a running instance as the open task of its record, with the candidates as they are, never resolved again.</summary>
+    private static async Task CarryTaskAsync(ICutoverTarget target, int id, string status, WorkflowInstance instance, List<WorkflowInstanceStage> open, CancellationToken ct)
+    {
+        var current = open.FirstOrDefault(s => s.WorkflowStageId == instance.CurrentStageId) ?? open[0];
+        var entered = DateTime.SpecifyKind(open.Min(s => s.AssignedDate), DateTimeKind.Local).ToUniversalTime();
+        var task = await target.OpenTaskAsync(id, status, entered, current.ResolutionState, current.ResolutionDetails, ct);
+        foreach (var c in open.SelectMany(s => s.Candidates).OrderBy(c => c.WorkflowInstanceStageCandidateId))
+            await target.AddCandidateAsync(task, new FlowCandidate(c.EmployeeId, c.IsSelected, c.Reason), ct);
+    }
+
+    /// <summary>Marks a running instance and its open stages as migrated, with a history row that says so.</summary>
+    private static void Close(PEMSDbContext db, ModelFlow flow, WorkflowInstance instance, List<WorkflowInstanceStage> open)
+    {
+        foreach (var s in open) s.Status = "Migrated";
+        db.WorkflowHistories.Add(new WorkflowHistory
+        {
+            WorkflowInstanceId = instance.WorkflowInstanceId, FromStageId = instance.CurrentStageId, ToStageId = null, ActionType = "Migrate", Decision = "Migrate",
+            Comment = "cut over to the model flow " + flow.ModelKey, ActionDate = DateTime.Now,
+        });
+        instance.Status = "Migrated";
     }
 
     /// <summary>

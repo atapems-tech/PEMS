@@ -307,9 +307,8 @@ public sealed class WriteInputsWave2Tests
         Assert.Equal("SELECT DISTINCT [employee] FROM [wq].[watcher] WHERE [task] = @p0 AND [muted] = @p1;", sql);
         Assert.Equal(new object?[] { 31, false }, parameters);
         // the targets are united once, the actor is left out, at most max
-        Assert.Equal([5, 6], RecordNotify.Pick([(5, "ali"), (6, "reza"), (5, "ali"), (9, "Sara")], "sara", true, 10));
-        Assert.Equal([5, 6, 9], RecordNotify.Pick([(5, "ali"), (6, "reza"), (9, "Sara")], "sara", false, 10));
-        Assert.Equal([5], RecordNotify.Pick([(5, "ali"), (6, "reza")], null, true, 1));
+        Assert.Equal([5, 6], RecordNotify.Pick([(5, "ali"), (6, "reza"), (5, "ali"), (9, "Sara")], "sara", true));
+        Assert.Equal([5, 6, 9], RecordNotify.Pick([(5, "ali"), (6, "reza"), (9, "Sara")], "sara", false));
         // when: over the row before and the values after
         Assert.True(RecordNotify.Holds(effect, new Dictionary<string, object?> { ["assigned-to"] = 3 }, record, DateTime.Now));
         Assert.False(RecordNotify.Holds(effect, new Dictionary<string, object?> { ["assigned-to"] = 14 }, record, DateTime.Now));
