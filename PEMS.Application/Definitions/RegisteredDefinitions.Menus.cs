@@ -175,46 +175,6 @@ public static partial class RegisteredDefinitions
                   "page": "eng-intel"
                 },
                 {
-                  "key": "ai.kb",
-                  "parent": "sec.ai",
-                  "kind": "link",
-                  "order": 20,
-                  "titleKey": "KnowledgeBaseSearch",
-                  "icon": "bi-stars",
-                  "rule": "Perm:EngineeringDocuments.View|Perm:Correspondence.View",
-                  "page": "knowledge-base"
-                },
-                {
-                  "key": "ai.search",
-                  "parent": "sec.ai",
-                  "kind": "link",
-                  "order": 30,
-                  "titleKey": "AI Search",
-                  "icon": "bi-search-heart",
-                  "rule": "Perm:EngineeringDocuments.View",
-                  "page": "ai-search"
-                },
-                {
-                  "key": "ai.chat",
-                  "parent": "sec.ai",
-                  "kind": "link",
-                  "order": 40,
-                  "titleKey": "Engineering Chat Assistant",
-                  "icon": "bi-chat-dots",
-                  "rule": "Always",
-                  "page": "chat-assistant"
-                },
-                {
-                  "key": "ai.copilot",
-                  "parent": "sec.ai",
-                  "kind": "link",
-                  "order": 50,
-                  "titleKey": "Engineering Copilot",
-                  "icon": "bi-stars",
-                  "rule": "Perm:EngineeringDocuments.View|Perm:VDR.View|Perm:Inspection.View",
-                  "page": "ai-insights"
-                },
-                {
                   "key": "sec.correspondence",
                   "kind": "section",
                   "order": 300,

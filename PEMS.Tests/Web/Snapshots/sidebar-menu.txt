@@ -15,10 +15,10 @@ sec.eng | section |  | bi-building | EngineeringManagement | Module:EngineeringM
   eng.disciplines | link | /p/discipline-workspaces | bi-diagram-3 | Disciplines | Perm:DisciplineWorkspace.View
 sec.ai | section |  | bi-robot | AI & Knowledge | Module:AIIntelligence
   ai.docintel | link | /p/eng-intel | bi-diagram-3-fill | DocumentIntelligence | Perm:EngineeringDocuments.View
-  ai.kb | link | /p/knowledge-base | bi-stars | KnowledgeBaseSearch | Always
-  ai.search | link | /p/ai-search | bi-search-heart | AI Search | Always
+  ai.kb | link | /p/knowledge-base | bi-stars | KnowledgeBaseSearch | Perm:EngineeringDocuments.View|Perm:Correspondence.View
+  ai.search | link | /p/ai-search | bi-search-heart | AI Search | Perm:EngineeringDocuments.View
   ai.chat | link | /p/chat-assistant | bi-chat-dots | Engineering Chat Assistant | Always
-  ai.copilot | link | /p/ai-insights | bi-stars | Engineering Copilot | Always
+  ai.copilot | link | /p/ai-insights | bi-stars | Engineering Copilot | Perm:EngineeringDocuments.View|Perm:VDR.View|Perm:Inspection.View
 sec.correspondence | section |  | bi-envelope-paper | CorrespondenceDocControl | Module:CorrespondenceDocControl
   corr.letters | link | /p/letters | bi-envelope-paper | Correspondence | Always
   corr.referrals | link | /p/letter-my-referrals | bi-person-check | MyReferrals | Always

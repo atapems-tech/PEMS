@@ -36,7 +36,7 @@ public static class FileAsk
         try
         {
             return Json(await model.GenerateAsync(prompt, new OllamaGenerateOptions { JsonMode = true })) is { } answer ? (answer, null)
-                : (null, FileReading.Say("the answer of the AI could not be read; a larger model may help.", "پاسخ هوش مصنوعی خوانا نبود؛ شاید مدل بزرگ‌تری لازم باشد."));
+                : (null, FileReading.Say("the answer of the AI could not be read; a larger model may read it.", "پاسخ هوش مصنوعی خوانا نبود؛ شاید مدل بزرگ‌تری لازم باشد."));
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
