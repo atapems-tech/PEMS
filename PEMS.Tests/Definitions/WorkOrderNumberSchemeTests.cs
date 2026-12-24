@@ -1,0 +1,56 @@
+using System.Text.Json.Nodes;
+using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Definitions;
+using PEMS.Application.Interfaces;
+using PEMS.Tests.TestSupport;
+using PEMS.Web.Definitions;
+using Xunit;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>SCRUM-1350: <c>numberingScheme</c> next to <c>numbering</c>: the administrator's active scheme numbers a work order, else the pattern of the SHIPPED model does.</summary>
+public sealed class WorkOrderNumberSchemeTests
+{
+    private static RecordType Type() => ModelRecords.Parse("work", "work-order", ShippedDefinitions.Payload("model", "work.work-order"));
+
+    private sealed class Numbers(string answer) : INumberingService
+    {
+        public List<string> Asked { get; } = [];
+        public Task<string> GetNextNumberAsync(string documentType, string? scopeKey = null) => Task.FromResult("");
+        public Task<string> ResolveNumberAsync(string documentType, string? enteredNumber, int? projectId = null, int? disciplineId = null)
+        {
+            Asked.Add(documentType);
+            return Task.FromResult(answer);
+        }
+    }
+
+    [Theory]
+    [InlineData("MNT-26-007", "MNT-26-007")]   // an active scheme gives the number: the pattern has nothing left to number
+    [InlineData("", null)]                      // no active scheme: the field stays empty for the pattern
+    public async Task The_active_scheme_of_work_orders_goes_first(string answer, string? expected)
+    {
+        var numbers = new Numbers(answer);
+        using var services = new ServiceCollection().AddSingleton<INumberingService>(numbers).BuildServiceProvider();
+        var row = new Dictionary<string, object?> { ["work-order-number"] = null };
+
+        Assert.Null(await RecordNumberScheme.ApplyAsync(services, Type(), row));
+
+        Assert.Equal(expected, row["work-order-number"]);
+        Assert.Equal(["WorkOrder"], numbers.Asked);
+    }
+
+    [Fact]
+    public void The_field_keeps_its_pattern_and_the_scheme_step_runs_before_it()
+    {
+        var field = Type().Field("work-order-number")!;
+        Assert.Equal(new NumberScheme("WorkOrder", null, null), field.Scheme);
+        Assert.Equal("WO-{yyyy}-{counter:WorkOrder:{yyyy}:4}", field.Numbering);
+        var steps = RecordWrites.CreateSteps(Type(), hasFlow: true).ToList();
+        Assert.InRange(steps.IndexOf(RecordWrites.Scheme), 0, steps.IndexOf(RecordWrites.Numbering) - 1);
+
+        var fields = JsonNode.Parse("""[ { "slug": "order-no", "type": "text", "numbering": "O-{counter:Order:GLOBAL:4}", "numberingScheme": { "type": "Order" } } ]""")!.AsArray();
+        var errors = new List<DefinitionFieldError>();
+        RecordNumberScheme.Validate(fields[0]!.AsObject(), "text", "/fields/0", fields, errors);
+        Assert.Empty(errors);
+    }
+}

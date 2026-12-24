@@ -643,7 +643,7 @@
       "clampInsteadOfRefuse": { "type": "boolean", "description": { "en": "A value outside min and max is moved to the limit instead of refused.", "fa": "مقدار بیرون از min و max به‌جای ردشدن به حد نزدیک برده می‌شود." } },
       "mustExist": { "type": "boolean", "description": { "en": "An entity lookup is refused when the target row does not exist.", "fa": "جست‌وجوی موجودیت وقتی ردیف مقصد وجود ندارد رد می‌شود." } },
       "labelWith": { "type": "string", "description": { "en": "model: the target's label is read with the model's read right.", "fa": "model: برچسب مقصد با حق خواندن خود مدل خوانده می‌شود." } },
-      "numberingScheme": { "$ref": "#/inputs/model.field.numberingScheme", "description": { "en": "The number comes from an admin numbering scheme of a document type.", "fa": "شماره از طرح شماره‌گذاری مدیر برای یک نوع سند می‌آید." } }
+      "numberingScheme": { "$ref": "#/inputs/model.field.numberingScheme", "description": { "en": "The number comes from an admin numbering scheme of a document type; without an active scheme numbering (when the field has it) gives the number.", "fa": "شماره از طرح شماره‌گذاری مدیر برای یک نوع سند می‌آید؛ بدون طرح فعال، numbering (اگر فیلد آن را دارد) شماره را می‌دهد." } }
     } },
     "model.field.numberingScheme": { "type": "object", "description": { "en": "The inputs of model.field.numberingScheme.", "fa": "ورودی‌های model.field.numberingScheme." }, "properties": {
       "type": { "type": "string", "required": true, "description": { "en": "The document type of the numbering scheme.", "fa": "نوع سند در طرح شماره‌گذاری." } },
