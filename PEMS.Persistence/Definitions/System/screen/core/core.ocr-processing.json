@@ -296,11 +296,42 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "computed",
+          "provider": "record-aggregate",
           "parameters": {
-            "query": "documents.ocr-counts",
-            "filterRows": true
-          }
+            "recordType": "ai.file",
+            "permission": "OCRProcessing.View",
+            "measures": [
+              {
+                "name": "pending",
+                "fn": "count",
+                "where": {
+                  "ai-status": "Pending"
+                }
+              },
+              {
+                "name": "processing",
+                "fn": "count",
+                "where": {
+                  "ai-status": "Processing"
+                }
+              },
+              {
+                "name": "completed",
+                "fn": "count",
+                "where": {
+                  "ai-status": "Completed"
+                }
+              },
+              {
+                "name": "failed",
+                "fn": "count",
+                "where": {
+                  "ai-status": "Failed"
+                }
+              }
+            ]
+          },
+          "permission": "OCRProcessing.View"
         }
       },
       "ocr-queue": {
@@ -315,14 +346,51 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "computed",
+          "provider": "record",
           "parameters": {
-            "query": "documents.ocr-queue",
-            "args": {
-              "status": "param:status?"
+            "recordType": "ai.file",
+            "permission": "OCRProcessing.View",
+            "fields": [
+              "id",
+              "file-name",
+              "file-extension",
+              "file-size",
+              "ai-status",
+              "ai-summary",
+              "ai-error",
+              "created-at",
+              {
+                "name": "document",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "ai-status": "param:status?"
             },
-            "filterRows": true
-          }
+            "sort": [
+              "-created-at",
+              "-id"
+            ],
+            "lookups": [
+              {
+                "name": "documentNo",
+                "field": "document",
+                "label": "document-no",
+                "labelAccess": "grid"
+              }
+            ],
+            "as": {
+              "attachmentId": "id",
+              "fileName": "file-name",
+              "fileExtension": "file-extension",
+              "fileSize": "file-size",
+              "aiStatus": "ai-status",
+              "aiSummary": "ai-summary",
+              "aiError": "ai-error",
+              "uploadDate": "created-at"
+            }
+          },
+          "permission": "OCRProcessing.View"
         }
       }
     }

@@ -656,46 +656,6 @@
           }
         }
       },
-      "mdb-equipment-options": {
-        "version": 1,
-        "title": {
-          "en": "MDB equipment",
-          "fa": "تجهیزات MDB"
-        },
-        "description": {
-          "en": "MDB equipment",
-          "fa": "تجهیزات MDB"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "computed-options",
-          "parameters": {
-            "query": "documents.mdb-equipment",
-            "value": "value",
-            "label": "label"
-          }
-        }
-      },
-      "mdb-vendor-options": {
-        "version": 1,
-        "title": {
-          "en": "MDB vendors",
-          "fa": "وندورهای MDB"
-        },
-        "description": {
-          "en": "MDB vendors",
-          "fa": "وندورهای MDB"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "computed-options",
-          "parameters": {
-            "query": "documents.mdb-vendors",
-            "value": "value",
-            "label": "label"
-          }
-        }
-      },
       "tq-projects-filter": {
         "version": 1,
         "title": {

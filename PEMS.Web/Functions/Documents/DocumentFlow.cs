@@ -6,20 +6,14 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Functions.Documents;
 
-// SCRUM-1320 (W1-D, area DocumentFlow): the reads of the revision history, the document approval queue and the OCR queue, and the OCR retry, as named queries and a named action
-// of the module documents. The code moved unchanged from DocumentFlowOperations (SCRUM-684, 686, 732): same filters, same order, same limits, and the same floor (the revision and
-// approval reads named no permission; the OCR reads OCRProcessing.View; the retry OCRProcessing.Create).
+// SCRUM-1320 (W1-D, area DocumentFlow): the reads of the revision history and of the document approval queue, as named queries of the module documents. The code moved unchanged from
+// DocumentFlowOperations (SCRUM-684, 686): same filters, same order, same limits; the reads named no permission.
 
 public sealed record DocumentRevisionRow(int RevisionId, int DocumentId, string DocumentNo, string RevisionNo, string PreviousRevisionNo, string Status, string IssuePurpose, DateTime RevisionDate, string PreparedBy, string CheckedBy, string ApprovedBy);
 
 public sealed record PendingDocumentRow(int DocumentId, string DocumentNo, string Title, string Project, string Discipline, string Status, string RevisionNo);
 
 public sealed record WorkflowHistoryRow(int WorkflowId, string DocumentNo, string Action, string FromStatus, string ToStatus, string ActionBy, DateTime ActionDate, string Comment);
-
-public sealed record OcrAttachmentRow(int AttachmentId, string FileName, string DocumentNo, string FileExtension, long FileSize, string AiStatus, string AiSummary, string AiError, DateTime UploadDate);
-
-/// <summary>The counts of the OCR queue by AI status (the whole table, not the filtered grid).</summary>
-public sealed record OcrCounts(int Pending, int Processing, int Completed, int Failed);
 
 /// <summary>A choice of a filter: its value and its label.</summary>
 public sealed record DocumentChoiceRow(string Value, string Label);
@@ -65,22 +59,6 @@ public static class DocumentFlowReads
         return rows.Select(x => new WorkflowHistoryRow(x.WorkflowId, x.DocumentNo ?? "", x.ActionType ?? "", x.FromStatus ?? "", x.ToStatus ?? "", x.First is null ? "—" : Name(x.First, x.Last), x.ActionDate, x.Comment ?? "")).ToList();
     }
 
-    public static async Task<List<OcrAttachmentRow>> QueueAsync(PEMSDbContext context, string? status = null)
-    {
-        var query = context.DocumentAttachments.AsNoTracking().AsQueryable();
-        if (!string.IsNullOrWhiteSpace(status)) query = query.Where(x => x.AIStatus == status);
-        var rows = await query.OrderByDescending(x => x.UploadDate).ThenByDescending(x => x.AttachmentId).Take(2000)
-            .Select(x => new { x.AttachmentId, x.FileName, DocumentNo = x.Document != null ? x.Document.DocumentNo : null, x.FileExtension, x.FileSize, x.AIStatus, x.AISummary, x.AIError, x.UploadDate }).ToListAsync();
-        return rows.Select(x => new OcrAttachmentRow(x.AttachmentId, x.FileName ?? "", x.DocumentNo ?? "", x.FileExtension ?? "", x.FileSize, x.AIStatus ?? "", x.AISummary ?? "", x.AIError ?? "", x.UploadDate)).ToList();
-    }
-
-    public static async Task<OcrCounts> CountsAsync(PEMSDbContext context)
-    {
-        var counts = (await context.DocumentAttachments.AsNoTracking().GroupBy(x => x.AIStatus).Select(g => new { Status = g.Key, Count = g.Count() }).ToListAsync()).ToDictionary(x => x.Status ?? "", x => x.Count);
-        int Of(string key) => counts.TryGetValue(key, out var n) ? n : 0;
-        return new OcrCounts(Of("Pending"), Of("Processing"), Of("Completed"), Of("Failed"));
-    }
-
     /// <summary>The answer of a query: its rows and their count.</summary>
     public static (IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total) Answer(object answer)
     {
@@ -123,22 +101,4 @@ public sealed class DocumentWorkflowHistoryQuery : INamedQuery, ICodePermission
     public string? Permission(IReadOnlyDictionary<string, object?> input) => null;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
         => DocumentFlowReads.Answer(await DocumentFlowReads.HistoryAsync(call.Services.GetRequiredService<PEMSDbContext>()));
-}
-
-/// <summary>The OCR and AI processing queue (old OcrPage.Queue, OCRProcessing.View).</summary>
-public sealed class OcrQueueQuery : INamedQuery, ICodePermission
-{
-    public string Name => "documents.ocr-queue";
-    public string? Permission(IReadOnlyDictionary<string, object?> input) => "OCRProcessing.View";
-    public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
-        => DocumentFlowReads.Answer(await DocumentFlowReads.QueueAsync(call.Services.GetRequiredService<PEMSDbContext>(), NamedArgs.Value<string>(call.Args, "status")));
-}
-
-/// <summary>The counts of the OCR queue (old OcrPage.Counts, OCRProcessing.View).</summary>
-public sealed class OcrCountsQuery : INamedQuery, ICodePermission
-{
-    public string Name => "documents.ocr-counts";
-    public string? Permission(IReadOnlyDictionary<string, object?> input) => "OCRProcessing.View";
-    public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
-        => DocumentFlowReads.Answer(await DocumentFlowReads.CountsAsync(call.Services.GetRequiredService<PEMSDbContext>()));
 }
