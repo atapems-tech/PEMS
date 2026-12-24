@@ -15,6 +15,24 @@
         "appKey": { "type": "string" }
       }
     },
+    "menu-place": { "type": "object", "properties": {
+      "in": { "type": "string", "description": { "en": "The key of the submenu the link stands in; without it the link stands at the top.", "fa": "کلید زیرمنویی که پیوند در آن می‌نشیند؛ بدون آن پیوند در بالاترین سطح است." } },
+      "order": { "type": "integer", "description": { "en": "The place among the entries of the submenu.", "fa": "جایگاه میان آیتم‌های همان زیرمنو." } },
+      "key": { "type": "string", "description": { "en": "The key of the entry; default the key of what it opens.", "fa": "کلید آیتم؛ پیش‌فرض کلید چیزی است که باز می‌کند." } },
+      "title": { "$ref": "#/definitions/texts", "description": { "en": "Another title than the page's or the model's.", "fa": "عنوانی جز عنوان صفحه یا مدل." } },
+      "icon": { "type": "string" }, "hidden": { "type": "boolean", "description": { "en": "Shipped switched off; an administrator shows it.", "fa": "خاموش عرضه می‌شود؛ مدیر سیستم آن را نشان می‌دهد." } },
+      "badge": { "type": "string" }, "newTab": { "type": "boolean" },
+      "page": { "type": "string", "description": { "en": "The page it opens, when it is not the only page of the container.", "fa": "صفحه‌ای که باز می‌کند، وقتی تنها صفحه ظرف نیست." } },
+      "form": { "type": "string" }, "model": { "type": "string" }, "screen": { "type": "string" }, "url": { "type": "string" },
+      "permission": { "type": "string", "description": { "en": "Only for what the page cannot know: the right that shows the link (several with |).", "fa": "فقط برای چیزی که صفحه نمی‌داند: مجوزی که پیوند را نشان می‌دهد (چند تا با |)." } },
+      "roles": { "type": "array", "items": { "type": "string" }, "description": { "en": "Only for what the page cannot know: the roles that see the link.", "fa": "فقط برای چیزی که صفحه نمی‌داند: نقش‌هایی که پیوند را می‌بینند." } }
+    } },
+    "menu-places": { "type": "object", "description": { "en": "The place in the side menu: { in, order }, or links with several places. Who sees it follows the rights of the page.", "fa": "جایگاه در منوی کناری: ‎{ in, order }‎ یا links با چند جایگاه. اینکه چه کسی آن را می‌بیند از حق‌های صفحه می‌آید." }, "properties": {
+      "links": { "type": "array", "items": { "$ref": "#/definitions/menu-place" } },
+      "in": { "type": "string" }, "order": { "type": "integer" }, "key": { "type": "string" }, "title": { "$ref": "#/definitions/texts" }, "icon": { "type": "string" }, "hidden": { "type": "boolean" },
+      "badge": { "type": "string" }, "newTab": { "type": "boolean" }, "page": { "type": "string" }, "form": { "type": "string" }, "model": { "type": "string" }, "screen": { "type": "string" },
+      "url": { "type": "string" }, "permission": { "type": "string" }, "roles": { "type": "array", "items": { "type": "string" } }
+    } },
     "members": { "type": "object", "additionalProperties": { "$ref": "#/definitions/member" } },
     "effects": { "type": "array", "items": { "$ref": "#/inputs/flow.effect" } }
   },
@@ -35,6 +53,7 @@
             "origin": { "type": "object", "description": { "en": "Written by the converter: the old kind, key and property names of the head.", "fa": "نوشته مبدل: نوع، کلید و نام ویژگی‌های قدیمیِ سر." } }
           }
         },
+        "menu": { "$ref": "#/definitions/menu-places" },
         "storage": {
           "type": "object",
           "description": { "en": "Where the rows live: an own table or an adopted one, indexes and the files of a record.", "fa": "جای ردیف‌ها: جدول خود مدل یا جدول پذیرفته‌شده، نمایه‌ها و فایل‌های رکورد." },
@@ -133,6 +152,7 @@
             "purpose": { "type": "string" }, "page": { "type": "string" }, "form": { "type": "string" }, "openIn": { "type": "string" },
             "origin": { "type": "object" }
           } },
+        "menu": { "$ref": "#/definitions/menu-places" },
         "pages": { "$ref": "#/definitions/members", "description": { "en": "The pages of the screen, by key.", "fa": "صفحه‌های این صفحه‌نما، به تفکیک کلید." } },
         "forms": { "$ref": "#/definitions/members", "description": { "en": "The forms of the screen, by key.", "fa": "فرم‌های صفحه، به تفکیک کلید." } },
         "sources": { "$ref": "#/definitions/members", "description": { "en": "The data sources of the screen, by key.", "fa": "منبع‌های داده صفحه، به تفکیک کلید." } },
@@ -146,13 +166,14 @@
           "properties": { "slug": { "type": "string" }, "enabled": { "type": "boolean" }, "enabledFrom": { "type": "string" }, "order": { "type": "integer" }, "origin": { "type": "object" } } },
         "contents": { "type": "object", "description": { "en": "The container keys of the module's models, flows and screens.", "fa": "کلید ظرف‌های مدل‌ها، گردش‌کارها و صفحه‌های ماژول." },
           "properties": { "models": { "type": "array" }, "flows": { "type": "array" }, "screens": { "type": "array" } } },
-        "menu": { "type": "object", "description": { "en": "The module's sidebar section and its items.", "fa": "بخش نوار کناری ماژول و آیتم‌های آن." },
+        "menu": { "type": "object", "description": { "en": "The submenu of the module and the submenus and links in it; models and screens write their own place.", "fa": "زیرمنوی ماژول و زیرمنوها و پیوندهای درون آن؛ مدل‌ها و صفحه‌نماها جایگاه خود را خودشان می‌نویسند." },
           "properties": {
-            "rule": { "type": "string" }, "order": { "type": "integer" }, "title": { "$ref": "#/definitions/texts" }, "icon": { "type": "string" }, "hidden": { "type": "boolean" },
-            "menuTitle": { "$ref": "#/definitions/texts" }, "linkSuffix": { "type": "string" },
+            "order": { "type": "integer" }, "title": { "$ref": "#/definitions/texts" }, "icon": { "type": "string" }, "hidden": { "type": "boolean" },
+            "menuTitle": { "$ref": "#/definitions/texts" }, "servedAs": { "type": "string" },
             "items": { "type": "array", "items": { "type": "object", "properties": {
               "key": { "type": "string" }, "parent": { "type": "string" }, "kind": { "type": "string" }, "order": { "type": "integer" }, "title": { "$ref": "#/definitions/texts" },
-              "icon": { "type": "string" }, "rule": { "type": "string" }, "page": { "type": "string" }, "form": { "type": "string" }, "url": { "type": "string" }
+              "icon": { "type": "string" }, "page": { "type": "string" }, "form": { "type": "string" }, "url": { "type": "string" }, "newTab": { "type": "boolean" },
+              "permission": { "type": "string" }, "roles": { "type": "array", "items": { "type": "string" } }
             } } }
           } },
         "permissions": { "$ref": "#/definitions/members", "description": { "en": "The permission sets of the module (permissions, roles, grants: the permissions matrix), by key.", "fa": "مجموعه‌های مجوز ماژول (مجوزها، نقش‌ها، اعطاها: ماتریس دسترسی)، به تفکیک کلید." } },

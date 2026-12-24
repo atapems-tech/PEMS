@@ -487,11 +487,8 @@ builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationResolver, 
 builder.Services.AddScoped<IAccessControlService, AccessControlService>();
 builder.Services.AddScoped<IUserRoleAssignmentSynchronizer, UserRoleAssignmentSynchronizer>();
 builder.Services.AddScoped<IDisciplineMasterService, DisciplineMasterService>();
-// طبق سند «PEMS Phase 6 — User Module & Navigation Visibility Architecture»: Resolver عمداً
-// Scoped و بدون Interface است (Web-only composition، نه یک سرویس Application/Persistence) -
-// فقط توسط _SidebarMenu.cshtml و کنترلرهای Admin مربوط به Visibility مصرف می‌شود
+// SCRUM-1387: what an administrator set per role for the entries of the side menu (MenuVisibility reads it)
 builder.Services.AddScoped<PEMS.Application.Interfaces.INavigationVisibilityOverrideService, PEMS.Persistence.Services.NavigationVisibilityOverrideService>();
-builder.Services.AddScoped<PEMS.Web.Security.NavigationVisibilityResolver>();
 // طبق «PEMS — Enterprise User-Centric Authorization Workspace Consolidation»: تنها سرویس تازه‌ی این
 // فاز - هم Admin/Authorization موجود، هم Admin/Users/Details تازه، از همین یک سرویس می‌خوانند
 builder.Services.AddScoped<PEMS.Application.Interfaces.IUserAuthorizationSummaryService, PEMS.Persistence.Services.UserAuthorizationSummaryService>();
@@ -547,7 +544,7 @@ builder.Services.AddSingleton<IEmailSender, PEMS.Infrastructure.Email.SmtpEmailS
 
 // B12 (SCRUM-1142): the sidebar is data (menu definitions synced into NavigationMenuItems) drawn by the registered sidebar component; the former flag and legacy sidebar are gone
 builder.Services.AddScoped<INavigationMenuService, NavigationMenuService>();
-builder.Services.AddScoped<INavigationCountService, NavigationCountService>();
+builder.Services.AddScoped<PEMS.Web.Navigation.MenuVisibility>();
 builder.Services.AddScoped<PEMS.Web.Navigation.DynamicSidebarBuilder>();
 builder.Services.AddScoped<PEMS.Web.Navigation.NavigationBadgeService>();
 
@@ -802,7 +799,7 @@ using (var scope = app.Services.CreateScope())
     await PEMS.Persistence.Seed.NumberingBackfillSeeder.SeedAsync(scope.ServiceProvider);
     });
 
-    // SCRUM-590, B12 (SCRUM-1114, SCRUM-1142): every sidebar item is a published menu definition (the product sidebar is registered in code and the module sections are generated, SCRUM-1246); the ownership rule of the sync is unchanged
+    // SCRUM-590, B12 (SCRUM-1114, SCRUM-1142): every sidebar item is a published menu definition (a submenu of a module, a place of a model or a screen: SCRUM-1387); the ownership rule of the sync is unchanged
     await startReport.RunAsync("sidebar", async () => $"{await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(scope.ServiceProvider)} item(s) changed");   // SCRUM-1272: a menu publish runs the same (before: the migrator center after a package, SCRUM-767)
 }
 }

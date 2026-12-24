@@ -100,7 +100,7 @@ public static class DefinitionMembers
             if (IsWholeSection(kind, unit.Section))
             {
                 if (value is null) result.Remove(unit.Section); else result[unit.Section] = value;
-                kept.Add(MenuSection.Kind + " " + MenuSection.KeyOf(key));
+                kept.Add(MenuSection.Kind + " " + MenuSection.KeyOf(kind, key, value));
                 continue;
             }
             if (value is JsonObject entry && FormMerge(unit, entry, result) is { Ok: true, MergedJson: { } merged })
@@ -241,7 +241,7 @@ public static class DefinitionMembers
             foreach (var (section, value) in source.Where(p => !IsMemberSection(containerKind, p.Key) && !IsWholeSection(containerKind, p.Key))) current[section] = value?.DeepClone();
             return current.ToJsonString();
         }
-        if (MenuSection.Holds(held))   // SCRUM-1250: a module's menu is its whole section
+        if (MenuSection.Holds(held))   // SCRUM-1250: a menu is the whole section
         {
             current[MenuSection.Name] = source[MenuSection.Name]!.DeepClone();
             return current.ToJsonString();
@@ -295,7 +295,7 @@ public static class DefinitionMembers
 
     /// <summary>The place of a member's entry in its container (its pointer without <c>/payload</c>); the head's is its section.</summary>
     public static string EntryOf(SectionedDefinition held, string containerKind = "")
-        => held.Own ? "/" + containerKind : MenuSection.Holds(held) ? held.Pointer : held.Pointer[..held.Pointer.LastIndexOf('/')];
+        => held.Own ? "/" + containerKind : MenuSection.Holds(held) ? MenuSection.Place : held.Pointer[..held.Pointer.LastIndexOf('/')];
 
     /// <summary>SCRUM-767: the forms a payload holds, by old key; none when it is not a sectioned container.</summary>
     public static Dictionary<string, SectionedDefinition> FormsIn(string kind, string payloadJson) => Sectioned(kind, payloadJson) is { } container ? FormsOf(kind, container) : new();
@@ -310,8 +310,8 @@ public static class DefinitionMembers
         catch (System.Text.Json.JsonException) { return null; }
     }
 
-    /// <summary>SCRUM-1250: a section that is one definition as a whole (a module's menu), neither a member section nor part of the head.</summary>
-    private static bool IsWholeSection(string kind, string name) => kind == DefinitionSections.Module && name == MenuSection.Name;
+    /// <summary>SCRUM-1250: a section that is one definition as a whole (a menu), neither a member section nor part of the head.</summary>
+    private static bool IsWholeSection(string kind, string name) => name == MenuSection.Name && MenuSection.In(kind);
 
     private static bool IsMemberSection(string kind, string name) => DefinitionSections.Contained.ContainsKey(name) && DefinitionSections.Sections.TryGetValue(kind, out var s) && s.Contains(name);
 }

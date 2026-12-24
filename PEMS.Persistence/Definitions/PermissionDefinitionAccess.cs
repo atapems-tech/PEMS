@@ -10,6 +10,7 @@ public sealed class PermissionDefinitionAccess(IPermissionService permissions, I
     public async Task<bool> CanOpenAsync(string kind, string key, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
     {
         var byPermission = await CanOpenAsync(permission, roles, ct);
+        if (RoleRights.For(roles) is { } read) return DefinitionGrantRules.Decide(byPermission, roles, read.GrantsOf(kind, key));   // SCRUM-1387
         if (grants is null) return byPermission;
         return DefinitionGrantRules.Decide(byPermission, roles, await grants.ForAsync(kind, key, ct));
     }
@@ -26,6 +27,7 @@ public sealed class PermissionDefinitionAccess(IPermissionService permissions, I
         }
         var dot = permission.LastIndexOf('.');
         if (dot <= 0 || dot == permission.Length - 1) return false;   // a malformed permission never opens the page
-        return await permissions.HasPermissionAsync(roles, permission[..dot], permission[(dot + 1)..]);
+        var (resource, action) = (permission[..dot], permission[(dot + 1)..]);
+        return RoleRights.For(roles)?.Holds(roles, resource, action) ?? await permissions.HasPermissionAsync(roles, resource, action);
     }
 }

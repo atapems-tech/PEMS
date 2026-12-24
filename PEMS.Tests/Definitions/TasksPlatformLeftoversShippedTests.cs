@@ -19,22 +19,18 @@ public sealed class TasksPlatformLeftoversShippedTests
         Assert.Null(NavigationBadges.Find("source:Bad Slug"));
         Assert.Null(NavigationBadges.Find("source:a;drop"));
         Assert.Null(NavigationBadges.Find("tasks.open"));   // the module's own key is gone from the closed list
-        Assert.NotNull(NavigationBadges.Find(NavigationBadges.WorkOrdersOpen));
+        Assert.Equal(("danger", "a"), (NavigationBadges.Find("source:a:danger")!.Tone, NavigationBadges.SourceSlug("source:a:danger")));
     }
 
     [Fact]
-    public void The_tasks_module_menu_holds_the_two_sidebar_items_and_the_badge_names_a_shipped_source()
+    public void The_two_task_links_stand_under_the_project_controls_and_every_badge_names_a_shipped_source()
     {
-        var menu = ShippedDefinitions.Payload("menu", "tasks-menu");
-        var items = menu["items"]!.AsArray().Select(i => i!.AsObject()).ToDictionary(i => i["key"]!.GetValue<string>());
-        Assert.Equal("section", items["tasks"]["kind"]!.GetValue<string>());
-        Assert.Equal("task-actions", items["proj.tasks"]["page"]!.GetValue<string>());
-        Assert.Equal("Perm:Task.View", items["proj.tasks"]["rule"]!.GetValue<string>());
-        Assert.Equal("task-manager", items["proj.taskmanager"]["page"]!.GetValue<string>());
-        Assert.All(items.Where(i => i.Key != "tasks").Select(i => i.Value), i => Assert.Equal("sec.projctrl", i["parent"]!.GetValue<string>()));
-        var badge = items["proj.tasks"]["badge"]!.GetValue<string>();
-        Assert.True(ShippedDefinitions.Exists("data-source", NavigationBadges.SourceSlug(badge)!));
-        Assert.DoesNotContain("proj.tasks", RegisteredDefinitions.Get("menu", NavigationMenuDefaults.DefinitionKey)!.PayloadJson);
+        Assert.Equal(("sec.projctrl", "/p/task-actions"), (ShippedMenu.All.Single(i => i.Key == "proj.tasks").ParentKey, ShippedMenu.All.Single(i => i.Key == "proj.tasks").ExternalPath));
+        Assert.Equal(("sec.projctrl", "/p/task-manager"), (ShippedMenu.All.Single(i => i.Key == "proj.taskmanager").ParentKey, ShippedMenu.All.Single(i => i.Key == "proj.taskmanager").ExternalPath));
+        var badges = ShippedMenu.All.Select(i => i.BadgeKey).OfType<string>().ToList();
+        Assert.Contains("source:task-open-count", badges);
+        Assert.All(badges, b => Assert.NotNull(NavigationBadges.Find(b)));
+        Assert.All(badges.Select(NavigationBadges.SourceSlug).OfType<string>(), slug => Assert.True(ShippedDefinitions.Exists("data-source", slug), slug));
     }
 
     [Fact]

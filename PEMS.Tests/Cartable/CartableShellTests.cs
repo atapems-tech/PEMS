@@ -26,28 +26,21 @@ public class CartableShellTests
     }
 
     [Fact]
-    public void TagsLink_IsGoneFromBothSidebars_AndItsStoredRowIsRetiredNotDeleted()
+    public async Task A_link_no_definition_names_any_more_is_shown_to_nobody_and_its_row_stays()
     {
-        Assert.DoesNotContain(NavigationMenuDefaults.All, d => d.Key == "proj.tags");
-        Assert.Contains("proj.tags", NavigationMenuDefaults.RetiredKeys);
-        Assert.DoesNotContain(NavigationMenuDefaults.All, d => d.Controller == "Tag");   // B12 (SCRUM-1142): the former sidebar view is gone; the definition is the only sidebar
-    }
-
-    [Fact]
-    public async Task SyncDefaults_DeactivatesRetiredKeys_WithoutDeletingThem_AndIsIdempotent()
-    {
+        Assert.DoesNotContain(ShippedMenu.All, d => d.Key == "proj.tags");
         var ctx = PemsDbContextFactory.CreateInMemory("RetiredNav_" + Guid.NewGuid());
         var menu = new NavigationMenuService(ctx, new MemoryCache(new MemoryCacheOptions()));
-        ctx.NavigationMenuItems.Add(new NavigationMenuItem { Key = "proj.tags", Kind = "Link", TitleKey = "Tags", Icon = "bi-tags", Controller = "Tag", Action = "Index", IsActive = true, IsSystem = true });
-        ctx.NavigationMenuItems.Add(new NavigationMenuItem { Key = "custom.tags", Kind = "Link", TitleKey = "Mine", Icon = "bi-tags", IsActive = true, IsSystem = false });
+        ctx.NavigationMenuItems.Add(new NavigationMenuItem { Key = "proj.tags", Kind = "Link", TitleKey = "Tags", Icon = "bi-tags", VisibilityRule = "Always", Controller = "Tag", Action = "Index", IsActive = true, IsSystem = true });
+        ctx.NavigationMenuItems.Add(new NavigationMenuItem { Key = "custom.tags", Kind = "Link", TitleKey = "Mine", Icon = "bi-tags", VisibilityRule = "Always", IsActive = true, IsSystem = false });
         await ctx.SaveChangesAsync();
 
-        await menu.SyncDefaultsAsync(NavigationMenuDefaults.All, default, NavigationMenuDefaults.RetiredKeys);
-        Assert.False(ctx.NavigationMenuItems.Single(x => x.Key == "proj.tags").IsActive);
-        Assert.True(ctx.NavigationMenuItems.Single(x => x.Key == "custom.tags").IsActive);   // custom rows are never touched
+        await menu.SyncDefaultsAsync(ShippedMenu.All, whole: true);
+        Assert.Equal("", ctx.NavigationMenuItems.Single(x => x.Key == "proj.tags").VisibilityRule);
+        Assert.Equal("Always", ctx.NavigationMenuItems.Single(x => x.Key == "custom.tags").VisibilityRule);   // custom rows are never touched
 
         var count = ctx.NavigationMenuItems.Count();
-        Assert.Equal(0, await menu.SyncDefaultsAsync(NavigationMenuDefaults.All, default, NavigationMenuDefaults.RetiredKeys));
+        Assert.Equal(0, await menu.SyncDefaultsAsync(ShippedMenu.All, whole: true));
         Assert.Equal(count, ctx.NavigationMenuItems.Count());
     }
 

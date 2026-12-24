@@ -54,8 +54,6 @@ public static class RoleCatalogSeeder
                 await db.SaveChangesAsync();
                 roles.Add(role);
                 created.Add(def.Name);
-
-                await SeedNavigationForNewRoleAsync(db, role, def);
                 continue;
             }
 
@@ -74,28 +72,5 @@ public static class RoleCatalogSeeder
 
         var duplicates = RoleCatalog.FindPossibleDuplicates(roles.Select(r => (r.Name ?? "", r.DisplayName)));
         return new SeedResult(created, backfilled, duplicates);
-    }
-
-    private static async Task SeedNavigationForNewRoleAsync(PEMSDbContext db, ApplicationRole role, RoleCatalog.RoleDefinition def)
-    {
-        if (def.VisibleModules != null)
-        {
-            foreach (var module in def.VisibleModules)
-            {
-                if (await db.NavigationVisibilityOverrides.AnyAsync(o => o.RoleId == role.Id && o.ModuleKey == module && o.ItemKey == null)) continue;
-
-                db.NavigationVisibilityOverrides.Add(new NavigationVisibilityOverride
-                {
-                    RoleId = role.Id,
-                    ModuleKey = module,
-                    ItemKey = null,
-                    IsVisible = true,
-                    Reason = "Role Catalog default: module required by this role's responsibilities (see docs/audits/role-catalog-audit.md)",
-                    CreatedDate = DateTime.Now
-                });
-            }
-        }
-
-        await db.SaveChangesAsync();
     }
 }

@@ -1519,13 +1519,6 @@
   <data name="Nav_Badge_MyWorkPending" xml:space="preserve"><value>کارهای من: در انتظار</value></data>
   <data name="Nav_Badge_MyWorkOverdue" xml:space="preserve"><value>کارهای من: عقب‌افتاده</value></data>
   <data name="Nav_Badge_NotificationsUnread" xml:space="preserve"><value>اعلان‌های خوانده‌نشده</value></data>
-  <data name="Nav_Badge_MyWorkPartCatalogue" xml:space="preserve"><value>کارهای من: کاتالوگ قطعه</value></data>
-  <data name="Nav_Badge_MyWorkWorkOrder" xml:space="preserve"><value>کارهای من: دستور کار</value></data>
-  <data name="Nav_Badge_MyWorkWorkRequest" xml:space="preserve"><value>کارهای من: درخواست کار</value></data>
-  <data name="Nav_Badge_MyWorkContract" xml:space="preserve"><value>کارهای من: قرارداد</value></data>
-  <data name="Nav_Badge_MyWorkIrn" xml:space="preserve"><value>کارهای من: IRN</value></data>
-  <data name="Nav_Badge_WorkOrdersOpen" xml:space="preserve"><value>دستور کارهای باز</value></data>
-  <data name="Nav_Badge_SrAwaitingApproval" xml:space="preserve"><value>درخواست‌های انبار در انتظار تأیید</value></data>
   <data name="Tm_Title" xml:space="preserve"><value>مدیریت وظایف</value></data>
   <data name="Tm_Index_Hint" xml:space="preserve"><value>کارهای تیم را در فضاها برنامه‌ریزی، پیگیری و تحویل کنید. فقط فضاهایی که عضو آن‌ها هستید و وظایفی که در آن‌ها نقش دارید نمایش داده می‌شوند.</value></data>
   <data name="Tm_NoEmployeeLink" xml:space="preserve"><value>حساب کاربری شما به پرونده‌ی کارمند متصل نیست؛ بنابراین عضویت فضا و ارجاع قابل تعیین نیست. از مدیر سیستم بخواهید آن را متصل کند.</value></data>

@@ -337,20 +337,4 @@ public class RoleCatalogTests
         foreach (var manager in new[] { "MNT.Manager", SystemRoles.EngineeringManager, SystemRoles.ContractManager, RoleCatalog.WarehouseManager })
             Assert.False(await perm.HasPermissionAsync(new[] { manager }, "WorkflowManagement", "Publish"));
     }
-
-    [Fact]
-    public async Task NewRoles_AreWiredToNavigation_InventoryVisible_CmmsAndAdminHidden()
-    {
-        var (ctx, _, access) = await StartupLikeAsync(nameof(NewRoles_AreWiredToNavigation_InventoryVisible_CmmsAndAdminHidden));
-        var resolver = new NavigationVisibilityResolver(new NavigationVisibilityOverrideService(ctx), access);
-
-        foreach (var role in new[] { RoleCatalog.WarehouseStorekeeper, RoleCatalog.WarehouseManager })
-        {
-            var snap = await resolver.ResolveAsync(new[] { role });
-            Assert.True(snap.IsModuleVisible("Inventory"));
-            Assert.False(snap.IsModuleVisible("CmmsIntegration"));
-            Assert.False(snap.IsModuleVisible("Administration"));
-            Assert.False(snap.IsModuleVisible("ContractManagement"));
-        }
-    }
 }

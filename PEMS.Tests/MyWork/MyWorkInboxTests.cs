@@ -288,7 +288,7 @@ public class MyWorkInboxTests : WorkflowPlatformTestBase
     public void Sidebar_HasMyWorkLink_RightAfterDashboard_AndNotInsideAnyVisibilityGate()
     {
         // B12 (SCRUM-1142): the sidebar is the menu definition (the former sidebar view is gone)
-        var top = PEMS.Web.Navigation.NavigationMenuDefaults.All.Where(i => i.ParentKey == null).OrderBy(i => i.SortOrder).ToList();
+        var top = PEMS.Tests.TestSupport.ShippedMenu.All.Where(i => i.ParentKey == null).OrderBy(i => i.SortOrder).ToList();
         var dash = top.FindIndex(i => i.Key == "home");
         var mine = top.FindIndex(i => i.ExternalPath == "/p/my-work");   // My Work is a definition page (SCRUM-730)
 

@@ -186,6 +186,10 @@ internal sealed class SurfaceWorld : IDisposable
     public DefinitionPipeline Pipeline(bool open = false)
         => new(Store, open ? Open : Access, [], Plans, open ? null : new IDefinitionOpenGate[] { new RowGrantOpenGate(_scope.GetRequiredService<IServiceScopeFactory>()) });
 
+    /// <summary>SCRUM-1387: what decides about the entries of the side menu, over the pipeline and the data sources of the world.</summary>
+    public PEMS.Web.Navigation.MenuVisibility MenuVisibility
+        => new(Pipeline(), _scope.GetRequiredService<DataSourceExecutor>(), Store, Access, new NavigationVisibilityOverrideService(Db), Db, _scope);
+
     public PageRenderer Renderer(bool open = false)
         => new(_ui.GetRequiredService<IPemsComponentRenderer>(), _ui.GetRequiredService<ComponentManifestCatalog>(), Store, data: null, access: open ? Open : Access);
 

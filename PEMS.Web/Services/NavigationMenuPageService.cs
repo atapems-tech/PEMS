@@ -7,11 +7,10 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Web.Navigation;
 using PEMS.Web.Resources;
-using PEMS.Web.Security;
 
 namespace PEMS.Web.Services;
 
-public sealed class NavigationMenuPageService(INavigationMenuService menu, IActionDescriptorCollectionProvider actions, IStringLocalizer<SharedResource> l) : INavigationMenuPageService
+public sealed class NavigationMenuPageService(INavigationMenuService menu, IActionDescriptorCollectionProvider actions, IStringLocalizer<SharedResource> l, IServiceProvider services) : INavigationMenuPageService
 {
     private string TitleOf(NavigationMenuItemDto i, string? culture) => DynamicSidebarBuilder.Title(i, string.Equals(culture, "fa", StringComparison.OrdinalIgnoreCase), k => l[k]);
 
@@ -30,7 +29,7 @@ public sealed class NavigationMenuPageService(INavigationMenuService menu, IActi
                 {
                     Key = i.Key, ParentKey = i.ParentKey, Depth = depth, Title = string.Concat(Enumerable.Repeat("— ", depth)) + TitleOf(i, culture), Kind = i.Kind, IsActive = i.IsActive, IsSystem = i.IsSystem, VisibilityRule = i.VisibilityRule, Badge = BadgeTitle(i.BadgeKey), IsFirst = n == 0, IsLast = n == siblings.Count - 1,
                     Route = i.ExternalPath ?? (i.Controller == null ? null : $"{(string.IsNullOrEmpty(i.Area) ? "" : i.Area + "/")}{i.Controller}/{i.Action}"),
-                    NoPermissionSignal = i.Kind == NavigationMenuItemKinds.Link && !HasPermissionSignal(i.VisibilityRule)
+                    NoPermissionSignal = i.Kind == NavigationMenuItemKinds.Link && i.ExternalPath is null && i.VisibilityRule == NavigationVisibilityRules.Always   // a link of a definition follows the rights of its page
                 });
                 if (depth < 3) Add(i.Key, depth + 1);
             }
@@ -52,8 +51,11 @@ public sealed class NavigationMenuPageService(INavigationMenuService menu, IActi
     public async Task<List<NavigationOptionRowDto>> PermissionOptionsAsync()
         => (await menu.GetViewPermissionNamesAsync()).Select(p => new NavigationOptionRowDto { Value = p, Label = p }).ToList();
 
-    public Task<List<NavigationOptionRowDto>> BadgeOptionsAsync()
-        => Task.FromResult(NavigationBadges.All.Select(b => new NavigationOptionRowDto { Value = b.Key, Label = l[b.TitleKey] }).ToList());
+    /// <summary>The badges of every entry, then those an entry of the menu names itself (labelled with the entry), so a save keeps them.</summary>
+    public async Task<List<NavigationOptionRowDto>> BadgeOptionsAsync()
+        => NavigationBadges.All.Select(b => new NavigationOptionRowDto { Value = b.Key, Label = l[b.TitleKey] })
+            .Concat((await menu.GetAllForAdminAsync()).Where(i => !string.IsNullOrEmpty(i.BadgeKey) && NavigationBadges.All.All(b => b.Key != i.BadgeKey)).DistinctBy(i => i.BadgeKey)
+                .Select(i => new NavigationOptionRowDto { Value = i.BadgeKey!, Label = TitleOf(i, System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) })).ToList();
 
     public async Task<List<NavigationMenuItemFormRowDto>> ItemOfAsync(string key)
     {
@@ -65,7 +67,9 @@ public sealed class NavigationMenuPageService(INavigationMenuService menu, IActi
     {
         if (input.BadgeKey != null && NavigationBadges.Find(input.BadgeKey) == null) return NavigationMenuResult.Fail("Nav_Err_Badge");
         var result = await menu.UpdateAsync(input);
-        return result.Success ? NavigationMenuResult.Ok() with { Error = "Nav_Saved" } : result;
+        if (!result.Success) return result;
+        if (string.IsNullOrWhiteSpace(input.TitleEn) || string.IsNullOrWhiteSpace(input.TitleFa)) await SidebarMenuSync.ApplyAsync(services);   // an emptied title is the one of the definition again
+        return NavigationMenuResult.Ok() with { Error = "Nav_Saved" };
     }
 
     public async Task<NavigationMenuResult> MoveAsync(string key, bool up) => await menu.MoveAsync(key, up);
@@ -90,8 +94,4 @@ public sealed class NavigationMenuPageService(INavigationMenuService menu, IActi
             && string.Equals(d.ActionName, action, StringComparison.OrdinalIgnoreCase)
             && string.Equals(d.RouteValues.TryGetValue("area", out var a) ? a ?? "" : "", area ?? "", StringComparison.OrdinalIgnoreCase)
             && !d.EndpointMetadata.OfType<Microsoft.AspNetCore.Routing.HttpMethodMetadata>().Any(m => !m.HttpMethods.Contains("GET")));
-
-    /// <summary>A rule that has nothing but a section gate (Module:) or Always has no permission signal.</summary>
-    public static bool HasPermissionSignal(string rule) =>
-        rule.Split('|', '&').Select(a => a.Trim()).Any(a => !(a == NavigationVisibilityRules.Always || a.StartsWith("Module:", StringComparison.Ordinal)));
 }
