@@ -20,14 +20,11 @@ PEMS.Application/DTOs/EngineeringDocumentListFilter.cs | clean | d129f98b3d |  |
 PEMS.Application/DTOs/EngineeringDocumentSummaryCountsDto.cs | clean | 5ca1209eea |  | 
 PEMS.Application/DTOs/EngineeringReportDto.cs | clean | b42b6b42a8 |  | 
 PEMS.Application/DTOs/EngineeringRevisionQualityDto.cs | clean | 3287099a1d |  | 
-PEMS.Application/DTOs/ExecutionGateDto.cs | clean | 9168e15de5 |  | 
 PEMS.Application/DTOs/ExecutiveDashboardDtos.cs | clean | 16c823f2a5 |  | 
 PEMS.Application/DTOs/ExecutiveKpiDtos.cs | clean | 09ad2b799b |  | 
 PEMS.Application/DTOs/FunctionalLocationDto.cs | clean | a748f3dbaf |  | 
-PEMS.Application/DTOs/GasTestDto.cs | fix | 769d858c88 | module-code 39 | 
 PEMS.Application/DTOs/GlobalSearchDtos.cs | clean | adf850c895 |  | 
 PEMS.Application/DTOs/IntakeDtos.cs | clean | 8f5af78fb0 |  | 
-PEMS.Application/DTOs/IsolationDto.cs | clean | ec729fd2ef |  | 
 PEMS.Application/DTOs/KnowledgeBaseDtos.cs | clean | 528260dc85 |  | 
 PEMS.Application/DTOs/KpiDto.cs | clean | ef8ffbb04f |  | 
 PEMS.Application/DTOs/MaterialItemDtos.cs | clean | b075f8f2b0 |  | 
@@ -38,7 +35,6 @@ PEMS.Application/DTOs/NotificationDto.cs | clean | ff2a7780e3 |  |
 PEMS.Application/DTOs/OperationsFoundationDtos.cs | clean | 336831e158 |  | 
 PEMS.Application/DTOs/PagedResult.cs | clean | 00de22fcfb |  | 
 PEMS.Application/DTOs/PermissionMatrixEditDtos.cs | clean | f3b5c7b82d |  | 
-PEMS.Application/DTOs/PermitDto.cs | fix | 9e32d44dee | module-code 53 | 
 PEMS.Application/DTOs/ProcurementReportDto.cs | fix | ca48298362 | module-code 35 | 
 PEMS.Application/DTOs/ProjectDto.cs | clean | 95283e3b9b |  | 
 PEMS.Application/DTOs/RecoveryCodeDtos.cs | clean | 6a5ee33e8d |  | 
@@ -48,7 +44,6 @@ PEMS.Application/DTOs/RolePermissionDto.cs | clean | 110c134bc5 |  |
 PEMS.Application/DTOs/SavedFilterDto.cs | clean | cea43f73ad |  | 
 PEMS.Application/DTOs/SearchAccessRule.cs | clean | 513dd63166 |  | 
 PEMS.Application/DTOs/SetupDtos.cs | clean | 105f0c8460 |  | 
-PEMS.Application/DTOs/SimopsDto.cs | fix | 1b9aef0753 | module-code 55 | 
 PEMS.Application/DTOs/SparePartListDto.cs | fix | 337edc4b3a | module-code 16 | 
 PEMS.Application/DTOs/StorageProviderDto.cs | clean | 694f323879 |  | 
 PEMS.Application/DTOs/TableExtractionImportDtos.cs | clean | f5a7e2c231 |  | 
