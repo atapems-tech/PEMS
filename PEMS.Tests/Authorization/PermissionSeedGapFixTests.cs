@@ -49,7 +49,7 @@ public class PermissionSeedGapFixTests
         var ctx = PemsDbContextFactory.CreateInMemory(nameof(SeedDefaultsAsync_OnEmptyDatabase_StillSeedsAlreadyWorkingModules));
         var service = new PermissionService(ctx, new AccessControlService(ctx));
 
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance");
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance", "work-order-access");
 
         foreach (var module in AlreadyWorkingModules)
         {
@@ -86,7 +86,7 @@ public class PermissionSeedGapFixTests
         var ctx = PemsDbContextFactory.CreateInMemory(nameof(SeedDefaultsAsync_OnDatabaseWithOnlyWorkOrderSeeded_StillAddsTheOtherEightModules));
         var service = new PermissionService(ctx, new AccessControlService(ctx));
 
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance");
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance", "work-order-access");
         Assert.True(ctx.RolePermissions.Count(x => x.ModuleName == "WorkOrder") > 0);
 
         foreach (var module in PreviouslyDeadModules)

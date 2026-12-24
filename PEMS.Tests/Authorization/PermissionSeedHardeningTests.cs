@@ -119,11 +119,11 @@ public class PermissionSeedHardeningTests
     {
         var service = CreateService(nameof(Scenario4_ExistingWorkOrderSeed_WorkOrderUnchanged_AllHardenedModulesReconciled), out var ctx);
 
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance");
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance", "work-order-access");
         var workOrderCountAfterFirst = ctx.RolePermissions.Count(x => x.ModuleName == "WorkOrder");
         Assert.True(workOrderCountAfterFirst > 0);
 
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance");
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance", "work-order-access");
         var workOrderCountAfterSecond = ctx.RolePermissions.Count(x => x.ModuleName == "WorkOrder");
         Assert.Equal(workOrderCountAfterFirst, workOrderCountAfterSecond);
 
