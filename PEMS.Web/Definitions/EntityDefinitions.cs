@@ -902,7 +902,7 @@ internal static class EntityJson
             ["row"] = row is null ? new Dictionary<string, object?>() : row.ToDictionary(p => p.Key, p => (object?)(p.Value is DateTime d ? d.ToString("s", CultureInfo.InvariantCulture) : p.Value is int i ? (double)i : p.Value is long l ? (double)l : p.Value is decimal m ? (double)m : p.Value)),
             ["values"] = values.ToDictionary(p => p.Key, p => (object?)p.Value),
             ["user"] = user.Root()
-        }, DateTime.Today);
+        }, DateTime.Today) { Permissions = user.Permissions };   // SCRUM-1080: hasPermission in a deny rule
 
     /// <summary>The <c>deny</c> rules of an action: <c>{ when: expression over row, values and user, message }</c>; the first that holds refuses.</summary>
     public static IReadOnlyList<DefinitionFieldError> CheckDeny(JsonNode? deny, EntityRegistration e) => CheckDeny(deny);

@@ -28,6 +28,9 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
     /// <summary>SCRUM-1350: the steps of one record's flow the user's employee has taken (imported ones included); empty when it was not read.</summary>
     public IReadOnlyCollection<string> Steps { get; init; } = [];
 
+    /// <summary>SCRUM-1080: the permissions among the ones the rules ask (<c>hasPermission('X.Y')</c>) that the user has; empty when they were not read (<see cref="ForDenyAsync"/>).</summary>
+    public IReadOnlyCollection<string> Permissions { get; init; } = [];
+
     /// <summary>The <c>user</c> root of an expression context.</summary>
     public Dictionary<string, object?> Root() => new(StringComparer.Ordinal)
     {
@@ -94,6 +97,23 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
         var rows = await RecordDb.RowsAsync(db, StepsSelect, [module, model, employee, id], ["record", "transition"], ct);
         return rows.GroupBy(r => Convert.ToInt32(r["record"], System.Globalization.CultureInfo.InvariantCulture))
             .ToDictionary(g => g.Key, g => (IReadOnlyCollection<string>)g.Select(r => r["transition"]).OfType<string>().ToList());
+    }
+
+    /// <summary>
+    /// SCRUM-1080: the user the <paramref name="deny"/> rules of a record action read: with the employee and discipline when a rule names them, and with the answer of every permission a rule asks
+    /// by <c>hasPermission('X.Y')</c> (through <see cref="IDefinitionAccess"/>, as a gate asks it). A list without rules reads nothing.
+    /// </summary>
+    public static async Task<FlowUser> ForDenyAsync(IServiceProvider services, PEMSDbContext db, JsonNode? deny, string? name, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        if (deny is not JsonArray rules) return Of(name, roles);
+        var user = await ForAsync(db, name, roles, Whens(deny), ct);
+        var asked = rules.OfType<JsonObject>().Select(r => EntityJson.Str(r["when"])).OfType<string>()
+            .SelectMany(w => PEMS.Application.Expressions.ExpressionCompiler.TryCompile(w, out var e, out _, EntityJson.RuleRoots) ? e!.Permissions : []).Distinct(StringComparer.Ordinal).ToList();
+        if (asked.Count == 0) return user;
+        var access = services.GetRequiredService<IDefinitionAccess>();
+        var held = new List<string>();
+        foreach (var permission in asked) if (await access.CanOpenAsync(permission, roles, ct)) held.Add(permission);
+        return user with { Permissions = held };
     }
 
     /// <summary>The first deny rule that holds over the row, the posted values and the user (read with the employee and discipline only when a rule names them); null when none holds.</summary>

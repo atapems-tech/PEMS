@@ -11,6 +11,7 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1250 (wave 2, batch B; P13, P14): three optional inputs of the record writes. Without them the writes work as before.
 //
 // record.save as an upsert:   "key": ["work-space", "employee"], "onExisting": "update" | "keep" | "refuse", "existsMessage": { fa, en }, "remove": "values.allowed == 'false'"
+//   SCRUM-1080: "keyWhere": { "is-active": true } looks for the row among the rows that hold these values only.
 //   With key and no posted id, the row whose key fields hold the posted values (through map) is the row of the save: update changes it (the default), keep answers success and writes
 //   nothing, refuse answers existsMessage; no such row is a create. remove is an expression over the posted values: when it holds, the matching row is deleted instead (record.delete
 //   with the action's recordType, gate and deny; no row = success), so one action toggles a pair.
@@ -45,6 +46,7 @@ public static class RecordUpserts
                 errors.Add(new("/key", "unknown-field", "Def_Err_UnknownField", $"'{name}' is not written by map: a key field takes its value from the form."));
         }
         if (parameters["onExisting"] is { } on && (!hasKey || EntityJson.Str(on) is not ("update" or "keep" or "refuse"))) errors.Add(new("/onExisting", "wrong-type", "Def_Err_Type", "onExisting is update, keep or refuse, with key."));
+        if (parameters["keyWhere"] is { } keyWhere && (!hasKey || keyWhere is not JsonObject { Count: > 0 } kw || kw.Any(w => !RecordSql.IsName(w.Key) || w.Value is JsonObject or JsonArray))) errors.Add(new("/keyWhere", "wrong-type", "Def_Err_Type", "keyWhere is an object of field to value, with key: only the rows that hold them are the row of the save."));   // SCRUM-1080
         if (parameters["existsMessage"] is { } message) { if (!hasKey) errors.Add(new("/existsMessage", "wrong-type", "Def_Err_Type", "existsMessage goes with key.")); else DataSourceDefinitionKind.CheckLabel(message, "/existsMessage", errors); }
         if (parameters["remove"] is { } remove)
         {
@@ -56,15 +58,16 @@ public static class RecordUpserts
     private static JsonObject MapOf(JsonObject parameters) => parameters["map"] as JsonObject ?? (parameters["create"] as JsonObject)?["map"] as JsonObject ?? [];
 
     /// <summary>The question "which row holds these key values": the first such row's id. An empty value is compared as NULL.</summary>
-    public static (string Sql, List<object?> Parameters) FindSql(RecordType type, IReadOnlyList<string> key, IReadOnlyDictionary<string, object?> values)
+    public static (string Sql, List<object?> Parameters) FindSql(RecordType type, IReadOnlyList<string> key, IReadOnlyDictionary<string, object?> values, JsonObject? where = null)
     {
         var parameters = new List<object?>();
+        var fixedWhere = where is null ? null : RecordRowAccess.WhereCondition(type, where, null, v => { parameters.Add(v); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); });   // SCRUM-1080: keyWhere
         var conditions = key.Select(k =>
         {
             if (values.GetValueOrDefault(k) is null or "") return RecordSql.Column(type, k) + " IS NULL";
             parameters.Add(values[k]);
             return $"{RecordSql.Column(type, k)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}";
-        });
+        }).Concat(fixedWhere is null ? [] : [fixedWhere]);
         return ($"SELECT TOP (1) {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK, HOLDLOCK) WHERE {string.Join(" AND ", conditions)} ORDER BY {RecordSql.Sys(type, "id")};", parameters);
     }
 
@@ -90,7 +93,7 @@ public static class RecordUpserts
         var notSetUp = ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type) return (notSetUp, null);
         if (KeyValues(type, p, invocation) is not { } values) return (ActionOutcome.Refused(Msg("The value is not valid.", "مقدار معتبر نیست.")), null);
-        var (sql, parameters) = FindSql(type, EntityJson.Names(p["key"]), values);
+        var (sql, parameters) = FindSql(type, EntityJson.Names(p["key"]), values, p["keyWhere"] as JsonObject);
         return (null, RecordLookups.Id(await RecordDb.ScalarAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, ct)));
     }
 
