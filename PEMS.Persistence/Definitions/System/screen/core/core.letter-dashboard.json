@@ -36,7 +36,7 @@
           "template": "entity-dashboard",
           "args": {
             "url": "/d/letter-dashboard",
-            "idField": "id",
+            "idField": "rowKey",
             "rowId": "1",
             "variant": "minimal",
             "tiles": [

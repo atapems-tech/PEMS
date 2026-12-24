@@ -1,0 +1,155 @@
+{
+  "kind": "model",
+  "key": "core.bid-evaluation",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی پیشنهاد",
+    "en": "Bid evaluation"
+  },
+  "description": {
+    "fa": "ارزیابی‌های فنی و تجاری یک پیشنهاد روی جدول BidEvaluations؛ ردیف‌ها فقط افزوده می‌شوند.",
+    "en": "The technical and commercial evaluations of a bid, on the table BidEvaluations; rows are only added."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "bid-evaluation",
+      "titleField": "decision"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "BidEvaluation",
+        "table": {
+          "name": "BidEvaluations",
+          "key": "BidEvaluationId"
+        },
+        "write": true,
+        "columns": {
+          "bid": "BidId",
+          "evaluation-type": "EvaluationType",
+          "evaluator": "EvaluatorId",
+          "discipline-role": "DisciplineRole",
+          "decision": "Decision",
+          "comment": "Comment",
+          "evaluation-date": "EvaluationDate"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "bid",
+        "type": "lookup",
+        "title": {
+          "fa": "پیشنهاد",
+          "en": "Bid"
+        },
+        "target": "core.bid",
+        "required": true
+      },
+      {
+        "slug": "evaluation-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع ارزیابی",
+          "en": "Evaluation"
+        },
+        "required": true,
+        "maxLength": 50
+      },
+      {
+        "slug": "evaluator",
+        "type": "lookup",
+        "title": {
+          "fa": "ارزیاب",
+          "en": "Evaluator"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "discipline-role",
+        "type": "text",
+        "title": {
+          "fa": "نقش دیسیپلین",
+          "en": "Discipline role"
+        }
+      },
+      {
+        "slug": "decision",
+        "type": "text",
+        "title": {
+          "fa": "تصمیم",
+          "en": "Decision"
+        },
+        "required": true,
+        "maxLength": 50
+      },
+      {
+        "slug": "comment",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Comment"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "evaluation-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ ارزیابی",
+          "en": "Evaluated"
+        },
+        "default": "$now"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Tender.View"
+          },
+          {
+            "permission": "Tender.Edit"
+          },
+          {
+            "permission": "Tender.Approve"
+          }
+        ]
+      },
+      "gates": {
+        "edit": {
+          "permission": "Tender.Edit",
+          "message": {
+            "fa": "شما مجاز به انجام این کار نیستید.",
+            "en": "You are not allowed to do this."
+          }
+        }
+      }
+    }
+  }
+}

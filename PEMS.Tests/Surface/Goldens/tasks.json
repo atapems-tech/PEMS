@@ -4514,6 +4514,7 @@
         "rules": [
           {
             "counts": [],
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "Type, parent, sprint and story points apply only to space tasks.",
@@ -4525,6 +4526,7 @@
           {
             "counts": [],
             "field": "type",
+            "holds": [],
             "lookups": {
               "typeGone": "type"
             },
@@ -4538,6 +4540,7 @@
           {
             "counts": [],
             "field": "sprint",
+            "holds": [],
             "lookups": {
               "sprintGone": "sprint"
             },
@@ -4551,6 +4554,7 @@
           {
             "counts": [],
             "field": "parent",
+            "holds": [],
             "lookups": {
               "parentGone": "parent"
             },
@@ -4564,6 +4568,7 @@
           {
             "counts": [],
             "field": "work-space",
+            "holds": [],
             "lookups": {
               "spaceGone": "work-space"
             },
@@ -4577,6 +4582,7 @@
           {
             "counts": [],
             "field": "type",
+            "holds": [],
             "lookups": {
               "typeRow": "type"
             },
@@ -4590,6 +4596,7 @@
           {
             "counts": [],
             "field": "parent",
+            "holds": [],
             "lookups": {
               "typeRow": "type"
             },
@@ -4603,6 +4610,7 @@
           {
             "counts": [],
             "field": "parent",
+            "holds": [],
             "lookups": {
               "parentRow": "parent"
             },
@@ -4616,6 +4624,7 @@
           {
             "counts": [],
             "field": "start-date",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "Start date must not be after the end/due date.",
@@ -4627,6 +4636,7 @@
           {
             "counts": [],
             "field": "priority",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "Invalid priority.",
@@ -4638,6 +4648,7 @@
           {
             "counts": [],
             "field": "sprint",
+            "holds": [],
             "lookups": {
               "sprintRow": "sprint"
             },
@@ -4686,6 +4697,7 @@
               }
             ],
             "field": "assigned-to",
+            "holds": [],
             "lookups": {
               "space": "work-space"
             },
@@ -4711,6 +4723,7 @@
               }
             ],
             "field": "assigned-to",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The assignee must be an active employee.",
@@ -4941,6 +4954,7 @@
                 }
               }
             ],
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "This status is used by active tasks; it cannot be deactivated or change category.",
@@ -4964,6 +4978,7 @@
                 }
               }
             ],
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The space has no active To do status.",
@@ -5024,6 +5039,7 @@
         "rules": [
           {
             "counts": [],
+            "holds": [],
             "lookups": {
               "from": "from-status",
               "to": "to-status"
@@ -5148,6 +5164,7 @@
                 }
               }
             ],
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "At least one active non-subtask type is required.",

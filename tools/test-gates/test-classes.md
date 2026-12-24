@@ -111,9 +111,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Authorization/BarcodeControllerAuthorizationTests.cs | BarcodeControllerAuthorizationTests | 16 |
 | in-memory | Authorization/CmmsOperationsNavigationExposureTests.cs | CmmsOperationsNavigationExposureTests | 3 |
 | in-memory | Authorization/CmmsReadinessControllerAuthorizationTests.cs | CmmsReadinessControllerAuthorizationTests | 5 |
-| in-memory | Authorization/ContractApprovalAuthorityRuleServiceTests.cs | ContractApprovalAuthorityRuleServiceTests | 6 |
 | in-memory | Authorization/ContractControllerAuthorizationTests.cs | ContractControllerAuthorizationTests | 8 |
-| in-memory | Authorization/ContractWorkflowServiceTests.cs | ContractWorkflowServiceTests | 38 |
 | in-memory | Authorization/CriticalityAssessmentControllerAuthorizationTests.cs | CriticalityAssessmentControllerAuthorizationTests | 9 |
 | in-memory | Authorization/EngineeringDocumentSelfApprovalTests.cs | EngineeringDocumentSelfApprovalTests | 4 |
 | in-memory | Authorization/EngineeringDocumentsPermissionSeedIntegrityTests.cs | EngineeringDocumentsPermissionSeedIntegrityTests | 5 |
@@ -155,7 +153,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Authorization/TaskControllerAuthorizationTests.cs | TaskControllerAuthorizationTests | 9 |
 | in-memory | Authorization/TeamObjectScopeAuthorizationTests.cs | TeamObjectScopeAuthorizationTests | 19 |
 | in-memory | Authorization/TenderControllerAuthorizationTests.cs | TenderControllerAuthorizationTests | 4 |
-| in-memory | Authorization/TenderServiceTests.cs | TenderServiceTests | 9 |
 | in-memory | Authorization/UserAuthorizationSummaryServiceTests.cs | UserAuthorizationSummaryServiceTests | 6 |
 | in-memory | Authorization/VDRControllerAuthorizationTests.cs | VDRControllerAuthorizationTests | 14 |
 | in-memory | Authorization/VendorControllerAuthorizationTests.cs | VendorControllerAuthorizationTests | 13 |
@@ -186,7 +183,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Cmms/FunctionalLocationGridPaginationTests.cs | FunctionalLocationGridPaginationTests | 8 |
 | in-memory | Cmms/FunctionalLocationImportServiceTests.cs | FunctionalLocationImportServiceTests | 16 |
 | in-memory | Cmms/GlobalGridHardeningWaveC1LiveDbTests.cs | GlobalGridHardeningWaveC1LiveDbTests | 3 |
-| in-memory | Cmms/GlobalGridHardeningWaveC1Tests.cs | GlobalGridHardeningWaveC1Tests | 6 |
 | in-memory | Cmms/InspectionGridLiveDbTests.cs | InspectionGridLiveDbTests | 1 |
 | in-memory | Cmms/InspectionGridPaginationTests.cs | InspectionGridPaginationTests | 11 |
 | in-memory | Cmms/InstrumentServiceLiveDbTests.cs | InstrumentServiceLiveDbTests | 1 |
@@ -294,7 +290,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Inventory/NetDemandIncomingSupplyTests.cs | NetDemandIncomingSupplyTests | 4 |
 | in-memory | Inventory/NetDemandServiceTests.cs | NetDemandServiceTests | 9 |
 | in-memory | Inventory/ReplenishmentRecommendationServiceTests.cs | ReplenishmentRecommendationServiceTests | 24 |
-| in-memory | Inventory/StockRowIntegrityFlowTests.cs | StockRowIntegrityFlowTests | 5 |
 | in-memory | Inventory/StockRowIntegrityTests.cs | StockRowIntegrityTests | 19 |
 | in-memory | Inventory/StoreRequisitionClosureGateTests.cs | StoreRequisitionClosureGateTests | 10 |
 | in-memory | Inventory/StoreRequisitionGridPaginationTests.cs | StoreRequisitionGridPaginationTests | 9 |
@@ -315,10 +310,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | PartCatalogue/PartCatalogueReportServiceTests.cs | PartCatalogueReportServiceTests | 11 |
 | in-memory | PartCatalogue/PartCatalogueSettingsServiceTests.cs | PartCatalogueSettingsServiceTests | 7 |
 | in-memory | PartCatalogue/TechnicalClassMatcherTests.cs | TechnicalClassMatcherTests | 18 |
-| in-memory | Procurement/ContractCreationScopeTests.cs | ContractCreationScopeTests | 4 |
-| in-memory | Procurement/ContractResubmitAndApprovalTests.cs | ContractResubmitAndApprovalTests | 9 |
 | in-memory | Procurement/IdentifierValidationTests.cs | IdentifierValidationTests | 7 |
-| in-memory | Procurement/ManualContractCreationTests.cs | ManualContractCreationTests | 17 |
 | in-memory | Procurement/MrRegisteredPartTests.cs | MrRegisteredPartTests | 3 |
 | in-memory | Procurement/NumberingSchemeSqlTests.cs | NumberingSchemeSqlTests | 2 |
 | in-memory | Procurement/NumberingSchemeTests.cs | NumberingSchemeTests | 8 |
@@ -329,9 +321,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Procurement/PurchaseOrderApprovalServiceTests.cs | PurchaseOrderApprovalServiceTests | 22 |
 | in-memory | Procurement/PurchaseOrderReceivingServiceTests.cs | PurchaseOrderReceivingServiceTests | 18 |
 | in-memory | Procurement/PurchaseOrderRoleGrantTests.cs | PurchaseOrderRoleGrantTests | 3 |
-| in-memory | Procurement/TenderAwardHardeningTests.cs | TenderAwardHardeningTests | 12 |
-| in-memory | Procurement/TenderContractCreatorEventControllerTests.cs | TenderContractCreatorEventControllerTests | 5 |
-| in-memory | Procurement/TenderContractCreatorEventTests.cs | TenderContractCreatorEventTests | 13 |
 | in-memory | Procurement/TenderControllerP0Tests.cs | TenderControllerP0Tests | 8 |
 | in-memory | Procurement/TenderInvitationTests.cs | TenderInvitationTests | 7 |
 | in-memory | Procurement/VendorCreateHardeningTests.cs | VendorCreateHardeningTests | 8 |
@@ -429,7 +418,5 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | sql | Organization/OrganizationImportSqlServerTests.cs | OrganizationImportSqlServerTests | 2 |
 | sql | Organization/PositionAssignmentSqlTests.cs | PositionAssignmentSqlTests | 1 |
 | sql | PartCatalogue/PartCatalogueSchemaContractTests.cs | PartCatalogueSchemaContractTests | 3 |
-| sql | Procurement/ContractCreationAtomicitySqlTests.cs | ContractCreationAtomicitySqlTests | 23 |
-| sql | Procurement/ManualContractCreationSqlTests.cs | ManualContractCreationSqlTests | 31 |
 | sql | TaskManager/TaskManagerSqlTests.cs | TaskManagerSqlTests | 4 |
 | sql | Web/DynamicSidebarSqlTests.cs | DynamicSidebarSqlTests | 1 |

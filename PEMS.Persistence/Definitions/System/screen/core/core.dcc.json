@@ -73,7 +73,7 @@
                 "inputs": {
                   "id": "dcc-counts",
                   "url": "/d/dcc-counts",
-                  "idField": "id",
+                  "idField": "rowKey",
                   "columns": [
                     {
                       "key": "pendingIssue",
@@ -871,7 +871,7 @@
               },
               {
                 "compute": {
-                  "id": "1"
+                  "rowKey": "1"
                 }
               }
             ]

@@ -53,23 +53,6 @@ public class Wave2gVdrTests
     }
 
     [Fact]
-    public async Task A_purchase_order_counts_every_vendor_document_that_points_to_it()
-    {
-        using var db = PemsDbContextFactory.CreateInMemory(nameof(A_purchase_order_counts_every_vendor_document_that_points_to_it));
-        db.Projects.Add(new Project { ProjectId = 1, ProjectCode = "P", ProjectName = "P" });
-        db.Vendors.Add(new Vendor { VendorId = 1, Name = "V" });
-        db.PurchaseOrders.AddRange(new PurchaseOrder { PoId = 1, PoNumber = "PO-1", ProjectId = 1, VendorId = 1 }, new PurchaseOrder { PoId = 2, PoNumber = "PO-2", ProjectId = 1, VendorId = 1 });
-        await db.SaveChangesAsync();
-        var rows = new FakeRecordRows();
-        rows.Add("vdr.item", 1, ("po", 1)); rows.Add("vdr.item", 2, ("po", 1), ("is-active", false)); rows.Add("vdr.item", 3, ("po", 2));
-
-        var orders = await new PurchaseOrderService(db, null, rows).GetAllAsync();
-
-        Assert.Equal(2, orders.Single(o => o.PoId == 1).VDRItemsCount);   // the navigation counted every item, active or not
-        Assert.Equal(1, orders.Single(o => o.PoId == 2).VDRItemsCount);
-    }
-
-    [Fact]
     public async Task The_fake_rows_keep_the_where_grammar_the_services_use()
     {
         var rows = new FakeRecordRows();

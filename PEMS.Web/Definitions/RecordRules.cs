@@ -55,13 +55,16 @@ public sealed record RecordRule(string When, JsonNode? Message, string? Field, s
 
     /// <summary>SCRUM-1080: the named values of the message (<see cref="MessageValues"/>).</summary>
     public IReadOnlyDictionary<string, string> Show { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+    /// <summary>SCRUM-1250 (ERP round 1): the named role tests of the rule (root <c>holds</c>, <see cref="RecordRuleHolds"/>).</summary>
+    public IReadOnlyList<RecordRuleHold> Holds { get; init; } = [];
 }
 
 public static class RecordRules
 {
     public const int MaxRules = 50;
     public const int MaxCounts = 5;
-    public static readonly IReadOnlyCollection<string> Roots = ["values", "settings", "counts", "lookups", "row"];   // SCRUM-1250 (wave 2, P13): row, the stored record before the save (empty on create)
+    public static readonly IReadOnlyCollection<string> Roots = ["values", "settings", "counts", "lookups", "row", RecordRuleHolds.Root];   // SCRUM-1250 (wave 2, P13): row, the stored record before the save (empty on create)
     private static readonly Regex EntityName = new("^[A-Za-z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
     private static readonly Regex CountName = new("^[a-z][A-Za-z0-9]{0,39}$", RegexOptions.Compiled);
     private static readonly CatalogInputs RuleProperties = CatalogInputs.Of("rule");
@@ -76,7 +79,8 @@ public static class RecordRules
                 { Lookups = (r["lookups"] as JsonObject ?? []).Where(l => EntityJson.Str(l.Value) is not null).ToDictionary(l => l.Key, l => EntityJson.Str(l.Value)!, StringComparer.Ordinal),
                   On = EntityJson.Str(r["on"]) is "create" or "update" or "delete" ? EntityJson.Str(r["on"]) : null,
                   Show = MessageValues.Parse(r[MessageValues.Property]),
-                  Missing = r["missing"] is JsonValue mv && mv.TryGetValue<bool>(out var missing) && missing }).ToList()
+                  Missing = r["missing"] is JsonValue mv && mv.TryGetValue<bool>(out var missing) && missing,
+                  Holds = RecordRuleHolds.Parse(r[RecordRuleHolds.Root]) }).ToList()
             : null;
 
     /// <summary>The definition check of <c>rules</c> (the names of other record types are checked at start, <see cref="Problems"/>).</summary>
@@ -101,6 +105,7 @@ public static class RecordRules
             if (r["field"] is { } f && RecordFields.Of(type, EntityJson.Str(f)) is null) errors.Add(new($"{at}/field", "unknown-field", "Def_Err_UnknownField", "field is a field of the record type."));
             if (r["settings"] is { } s && !RecordSql.IsTypeKey(EntityJson.Str(s))) errors.Add(new($"{at}/settings", "invalid-name", "Def_Err_Key", "settings is the key of the settings record type (or the address of a model, module.model)."));   // SCRUM-1260
             if (when is not null && when.Contains("settings.", StringComparison.Ordinal) && r["settings"] is null) errors.Add(new($"{at}/settings", "required", "Def_Err_Required", "The rule reads settings, so it names the settings record type."));
+            RecordRuleHolds.Validate(r[RecordRuleHolds.Root], type, when, at, errors);   // SCRUM-1250 (ERP round 1)
             // SCRUM-1027: lookups, name to a lookup field of this record type that points to a record type
             if (r["lookups"] is { } lookupsNode)
             {
@@ -167,7 +172,7 @@ public static class RecordRules
             {
                 if (c.Entity is not null || c.Subordinate is not null) continue;   // an entity's names are checked against the model when the count is read
                 if (!types.TryGetValue(c.RecordType, out var counted)) { yield return $"record-type {type.Key}: the record type '{c.RecordType}' of the count '{c.Name}' does not exist."; continue; }
-                var names = (c.Match?.Select(m => m.Key) ?? []).Concat(c.Where?.Select(w => w.Key).Where(k => !k.StartsWith('$')) ?? []).ToList();
+                var names = (c.Match?.Select(m => m.Key) ?? []).Concat(c.Where?.Select(w => w.Key).Where(k => !k.StartsWith('$')) ?? []).ToList();   // "$or" is a word of the where, its branches are checked when the count is read
                 if (c.Parent is not null) names.Add(c.Parent);
                 foreach (var n in names.Where(n => RecordFields.Of(counted, n) is null).Distinct(StringComparer.Ordinal))
                     yield return $"record-type {type.Key}: '{n}' of the count '{c.Name}' is not a field of {counted.Key}.";
@@ -182,7 +187,7 @@ public static class RecordRules
     /// <summary>The first rule that holds for the given roots, or null. A rule that names a settings row the caller could not find (<paramref name="settings"/> has no entry) does not apply.</summary>
     public static RecordRule? Broken(IReadOnlyList<RecordRule> rules, IReadOnlyDictionary<string, object?> values, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> settings,
         IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, object?>> counts, DateTime now, IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>>? lookups = null,
-        IReadOnlyDictionary<string, object?>? stored = null)
+        IReadOnlyDictionary<string, object?>? stored = null, IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, object?>>? holds = null)
     {
         foreach (var rule in rules)
         {
@@ -204,6 +209,7 @@ public static class RecordRules
                 ["counts"] = counts.GetValueOrDefault(rule) is { } c ? c.ToDictionary(x => x.Key, x => x.Value) : new Dictionary<string, object?>(),
                 ["lookups"] = looked is null ? new Dictionary<string, object?>() : looked.ToDictionary(x => x.Key, x => (object?)Shown(x.Value), StringComparer.Ordinal),
                 ["row"] = stored is null ? new Dictionary<string, object?>() : Shown(stored),
+                [RecordRuleHolds.Root] = holds?.GetValueOrDefault(rule) is { } h ? h.ToDictionary(x => x.Key, x => x.Value) : new Dictionary<string, object?>(),
             }, now);
             try
             {
@@ -256,7 +262,8 @@ public static class RecordRules
                 if (c.Parent is not null && id is null) { named[c.Name] = 0d; continue; }   // a new record has no child rows yet
                 var parameters = new List<object?>();
                 var filter = new RecordFilter(counted, parameters);
-                // SCRUM-1080: "param:field" in the where of a count is the field of the record being saved ("param:field?" drops its condition when the field is empty)
+                // SCRUM-1250 (ERP round 1): "param:field" in the where of a count is the value of that field of the record being saved ("param:field?" drops its condition when the field is empty;
+                // an empty required one counts no row), so a count can compare a range of the counted rows with the saved one
                 filter.Fixed(await RecordWhere.PrepareAsync(services, filter, counted, c.Where, name => RecordValues.Shown(row.GetValueOrDefault(name)) is { } shown ? Convert.ToString(shown, CultureInfo.InvariantCulture) : null, ct), userName);
                 foreach (var (countField, own) in c.Match ?? [])
                 {
@@ -275,7 +282,10 @@ public static class RecordRules
             }
             counts[rule] = named;
         }
-        return Broken(rules, row, settings, counts, DateTime.Now, lookups, id is null ? null : stored ?? new Dictionary<string, object?>());
+        // SCRUM-1250 (ERP round 1): the role tests of each rule (holds)
+        var holds = new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>();
+        foreach (var rule in rules.Where(r => r.Holds.Count > 0)) holds[rule] = await RecordRuleHolds.ReadAsync(services, db, rule.Holds, row, ct);
+        return Broken(rules, row, settings, counts, DateTime.Now, lookups, id is null ? null : stored ?? new Dictionary<string, object?>(), holds);
     }
 
     /// <summary>SCRUM-1080: whether the active user <paramref name="user"/> has a role that holds <paramref name="permission"/>.</summary>

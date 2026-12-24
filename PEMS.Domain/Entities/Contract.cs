@@ -34,7 +34,7 @@ public class Contract : BaseEntity
 
     // طبق ممیزی Package Procurement Contract Finalization (§C, §D، قاعده‌ی کسب‌وکار ۹):
     // پیش از این Draft/Approved/Signed/Effective در یک رشته‌ی آزاد ادغام شده بودند. مجموعه‌ی
-    // مقادیر مجاز اکنون توسط ContractWorkflowService/IWorkflowRuntime کنترل می‌شود، نه ورودی آزاد.
+    // مقادیر مجاز اکنون توسط the contract flow definition/IWorkflowRuntime کنترل می‌شود، نه ورودی آزاد.
     // Draft, UnderReview, Approved, Signed, Effective, Completed, Terminated, Rejected, Cancelled
     // داده‌های قدیمی با Status="Active" به‌عنوان میراث پیش از این معماری حفظ می‌شوند (بدون Migration مخرب)
     // و فقط قراردادهای تازه از این نقطه به بعد وارد گردش‌کار جدید می‌شوند.

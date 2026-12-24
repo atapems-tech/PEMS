@@ -20,13 +20,13 @@ public static class RecordWrites
 {
     public const string Defaults = "defaults", InitialStatus = "initial-status", Compute = "compute", Required = "required", Gate = "gate", Rules = "rules", Unique = "unique",
         Insert = "insert", History = "history", Rollups = "rollups", StatusGuard = "status-guard", RequiredChangedOnly = "required-changed-only", Update = "update",
-        LookupsExist = "lookups-exist", Html = "html", Rank = "rank", Numbering = "numbering", Next = "next", Codec = "codec", Index = "index";
+        LookupsExist = "lookups-exist", Html = "html", Rank = "rank", Numbering = "numbering", Next = "next", Codec = "codec", Index = "index", Scheme = "number-scheme";
 
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
     /// <summary>The steps of a create, in the engine's order; <see cref="History"/> (the start in the workflow history) only for a model with a workflow.</summary>
     public static IReadOnlyList<string> CreateSteps(RecordType type, bool hasFlow)
-        => [Defaults, .. Formats(type, Next), InitialStatus, .. Formats(type, Html), .. Formats(type, Codec), Compute, Required, Gate, .. Integrity(type), Rules, Unique, .. Formats(type, Rank), .. Formats(type, Numbering), Insert, .. (hasFlow ? new[] { History } : Array.Empty<string>()), Rollups, .. Formats(type, Index)];
+        => [Defaults, .. Formats(type, Scheme), .. Formats(type, Next), InitialStatus, .. Formats(type, Html), .. Formats(type, Codec), Compute, Required, Gate, .. Integrity(type), Rules, Unique, .. Formats(type, Rank), .. Formats(type, Numbering), Insert, .. (hasFlow ? new[] { History } : Array.Empty<string>()), Rollups, .. Formats(type, Index)];
 
     /// <summary>The steps of an update, in the engine's order: required is checked for the changed fields only, and so are the lookups that require an active row.</summary>
     public static IReadOnlyList<string> UpdateSteps(RecordType type) => [StatusGuard, .. Formats(type, Html), .. Formats(type, Codec), RequiredChangedOnly, .. Integrity(type), Compute, Rules, Unique, .. Formats(type, Rank), Update, Rollups, .. Formats(type, Index)];
@@ -42,6 +42,7 @@ public static class RecordWrites
         Codec when type.Fields.Any(f => f.Codec is not null) => [Codec],   // SCRUM-1250 (wave 2, P15): the stored form of an edited text
         Rank when type.Fields.Any(f => f.Rank is not null) => [Rank],
         Index when type.Index is not null => [Index],   // SCRUM-1250 (wave 2f): the knowledge-base entry of the written row, last (the row is written and its rollups are done)
+        Scheme when RecordNumberScheme.Any(type) => [Scheme],   // SCRUM-1250 (ERP round 1): the number of an admin scheme of a named document type, before required
         Numbering when type.IsModel && type.Fields.Any(f => f.Numbering is not null) => [Numbering],   // SCRUM-1302 (A9): an admin scheme, else the pattern's lookup tokens
         _ => [],
     };
@@ -98,6 +99,7 @@ public static class RecordWrites
                 Next => await FieldNormalize.PlaceNextAsync(db, type, row, ct),
                 Codec => FieldCodecs.Encode(services, type, parameters, row),
                 Rank => await PlaceAsync(db, type, row, null, ct),
+                Scheme => await RecordNumberScheme.ApplyAsync(services, type, row),
                 Gate => gate?.Invoke(),
                 LookupsExist => await LookupsExistAsync(services, db, type, parameters, row, null, ct),
                 Rules => await RulesAsync(services, db, type, parameters, row, null, userName, ct),

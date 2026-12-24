@@ -245,6 +245,7 @@ public sealed class SurfaceParityTests(SurfaceFixture fixture, ITestOutputHelper
         ["RecordBulkAction"] = "each row runs the chosen action with that action's own gate; the read here only labels the failed rows",
         ["UserRowProvider"] = "reports the reader's own permissions as columns; it decides no access",
         ["DefinitionSodGridProvider"] = "reports the grants of each role; it decides no access",
+        ["RoleOptionsProvider"] = "keeps the role names that hold a permission as options; it decides nothing about the caller",
         ["WorkflowExecuteAction"] = "the actions the current stage of the instance allows",
     };
 

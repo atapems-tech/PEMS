@@ -515,49 +515,42 @@
               "required": true,
               "options": [
                 {
-                  "value": "Draft",
-                  "label": {
-                    "en": "Draft",
-                    "fa": "پیش‌نویس"
-                  }
-                },
-                {
-                  "value": "Submitted",
+                  "value": "submit",
                   "label": {
                     "en": "Submitted",
                     "fa": "ارسال‌شده"
                   }
                 },
                 {
-                  "value": "Under Technical Review",
+                  "value": "review",
                   "label": {
                     "en": "Under Technical Review",
                     "fa": "در بررسی فنی"
                   }
                 },
                 {
-                  "value": "Approved",
+                  "value": "approve",
                   "label": {
                     "en": "Approved",
                     "fa": "تأییدشده"
                   }
                 },
                 {
-                  "value": "Issued to Procurement",
+                  "value": "issue",
                   "label": {
                     "en": "Issued to Procurement",
                     "fa": "ارسال به خرید"
                   }
                 },
                 {
-                  "value": "Closed",
+                  "value": "close",
                   "label": {
                     "en": "Closed",
                     "fa": "بسته"
                   }
                 },
                 {
-                  "value": "Cancelled",
+                  "value": "cancel",
                   "label": {
                     "en": "Cancelled",
                     "fa": "لغوشده"
@@ -701,240 +694,6 @@
         }
       }
     },
-    "sources": {
-      "mr-detail": {
-        "version": 1,
-        "title": {
-          "en": "Material requisition",
-          "fa": "درخواست مواد"
-        },
-        "description": {
-          "en": "Material requisition",
-          "fa": "درخواست مواد"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "MaterialRequisition",
-            "action": "Detail",
-            "args": {
-              "id": "param:id",
-              "userRoles": "context:roles"
-            }
-          }
-        }
-      },
-      "mr-items": {
-        "version": 1,
-        "title": {
-          "en": "MR items",
-          "fa": "اقلام MR"
-        },
-        "description": {
-          "en": "MR items",
-          "fa": "اقلام MR"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "MaterialRequisition",
-            "action": "Items",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "mr-letters": {
-        "version": 1,
-        "title": {
-          "en": "MR: related letters",
-          "fa": "MR: نامه‌های مرتبط"
-        },
-        "description": {
-          "en": "MR: related letters",
-          "fa": "MR: نامه‌های مرتبط"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "MaterialRequisition.View",
-          "parameters": {
-            "recordType": "correspondence.letter",
-            "fields": [
-              "id",
-              "letter-type",
-              "letter-number",
-              "subject",
-              "letter-date",
-              "status"
-            ],
-            "where": {
-              "is-active": true,
-              "related-mr": "param:id"
-            },
-            "allRows": true,
-            "sort": [
-              "-letter-date"
-            ],
-            "as": {
-              "type": "letter-type",
-              "number": "letter-number",
-              "date": "letter-date"
-            }
-          }
-        }
-      },
-      "mr-quotations": {
-        "version": 1,
-        "title": {
-          "en": "MR quotations",
-          "fa": "استعلام‌های MR"
-        },
-        "description": {
-          "en": "MR quotations",
-          "fa": "استعلام‌های MR"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "MaterialRequisition",
-            "action": "Quotations",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      }
-    },
-    "actions": {
-      "mr-add-quotation": {
-        "version": 1,
-        "title": {
-          "en": "Add a quotation (MRQ)",
-          "fa": "افزودن استعلام (MRQ)"
-        },
-        "description": {
-          "en": "Add a quotation (MRQ)",
-          "fa": "افزودن استعلام (MRQ)"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "MaterialRequisition",
-            "action": "AddQuotation",
-            "args": {
-              "mrId": "field:mrId",
-              "mrqNumber": "field:mrqNumber",
-              "vendorName": "field:vendorName",
-              "inquiryDate": "field:inquiryDate",
-              "quotedAmount": "field:quotedAmount",
-              "currency": "field:currency",
-              "notes": "field:notes"
-            }
-          },
-          "success": {
-            "en": "The quotation was added.",
-            "fa": "استعلام افزوده شد."
-          },
-          "redirect": "/p/mr-details?id={mrId}"
-        }
-      },
-      "mr-change-status": {
-        "version": 1,
-        "title": {
-          "en": "Change the MR status",
-          "fa": "تغییر وضعیت MR"
-        },
-        "description": {
-          "en": "Change the MR status",
-          "fa": "تغییر وضعیت MR"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "MaterialRequisition",
-            "action": "ChangeStatus",
-            "args": {
-              "userRoles": "context:roles",
-              "mrId": "field:mrId",
-              "status": "field:status"
-            }
-          },
-          "success": {
-            "en": "The MR status was updated.",
-            "fa": "وضعیت MR به‌روز شد."
-          },
-          "redirect": "/p/mr-details?id={mrId}"
-        }
-      },
-      "mr-update-quotation": {
-        "version": 1,
-        "title": {
-          "en": "Evaluate a quotation",
-          "fa": "ارزیابی استعلام"
-        },
-        "description": {
-          "en": "Evaluate a quotation",
-          "fa": "ارزیابی استعلام"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "MaterialRequisition",
-            "action": "UpdateQuotationEvaluation",
-            "args": {
-              "mrqId": "field:mrqId",
-              "technical": "field:technical",
-              "commercial": "field:commercial",
-              "approval": "field:approval"
-            }
-          },
-          "success": {
-            "en": "The evaluation was updated.",
-            "fa": "ارزیابی به‌روز شد."
-          },
-          "redirect": "/p/mr-details?id={mrId}"
-        }
-      },
-      "po-create-from-mr": {
-        "version": 1,
-        "title": {
-          "en": "Create a purchase order from an MR",
-          "fa": "ساخت سفارش خرید از MR"
-        },
-        "description": {
-          "en": "Create a purchase order from an MR",
-          "fa": "ساخت سفارش خرید از MR"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "PurchaseOrder",
-            "action": "CreateFromRequisition",
-            "args": {
-              "mrId": "field:mrId",
-              "vendorId": "field:vendorId",
-              "currency": "field:currency",
-              "poNumber": "field:poNumber",
-              "userId": "context:userId",
-              "ip": "context:ip"
-            }
-          },
-          "success": {
-            "en": "The purchase order was created.",
-            "fa": "سفارش خرید ساخته شد."
-          },
-          "redirect": "/p/purchase-orders"
-        }
-      }
-    }
+    "actions": {}
   }
 }
