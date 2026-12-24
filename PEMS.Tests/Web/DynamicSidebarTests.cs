@@ -130,8 +130,6 @@ public class DynamicSidebarTests
     // 3) رفتار نمایش
     // ==============================================================================
 
-    private sealed class Repl : IReplenishmentAvailability { public bool IsEnabled { get; set; } }
-
     private sealed class Env
     {
         public PEMSDbContext Ctx = null!;
@@ -189,7 +187,7 @@ public class DynamicSidebarTests
         var menu = new NavigationMenuService(ctx, new MemoryCache(new MemoryCacheOptions()));
         await menu.SyncDefaultsAsync(NavigationMenuDefaults.All);
         var builder = new DynamicSidebarBuilder(menu, new NavigationVisibilityResolver(new NavigationVisibilityOverrideService(ctx), access),
-            permissions, new RoleModuleActionService(ctx, access), new Repl());
+            permissions, new RoleModuleActionService(ctx, access));
         return new Env { Ctx = ctx, Menu = menu, Builder = builder, Permissions = permissions, Access = access };
     }
 
@@ -240,13 +238,12 @@ public class DynamicSidebarTests
     }
 
     [Fact]
-    public async Task SystemAdmin_SeesEveryBuiltInLink_ExceptTheDisabledReplenishmentFeature()
+    public async Task SystemAdmin_SeesEveryBuiltInLink()
     {
-        var env = await EnvAsync(nameof(SystemAdmin_SeesEveryBuiltInLink_ExceptTheDisabledReplenishmentFeature));
+        var env = await EnvAsync(nameof(SystemAdmin_SeesEveryBuiltInLink));
         var keys = Keys(await BuildAsync(env, new[] { SystemRoles.SystemAdmin }));
-        var expected = NavigationMenuDefaults.All.Where(d => d.Kind == NavigationMenuItemKinds.Link && d.Key != "proc.wh.replenishment").Select(d => d.Key);
+        var expected = NavigationMenuDefaults.All.Where(d => d.Kind == NavigationMenuItemKinds.Link).Select(d => d.Key);
         Assert.Empty(expected.Except(keys));
-        Assert.DoesNotContain("proc.wh.replenishment", keys);
     }
 
     [Fact]

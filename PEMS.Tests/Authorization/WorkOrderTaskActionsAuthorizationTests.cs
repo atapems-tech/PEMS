@@ -12,7 +12,7 @@ namespace PEMS.Tests.Authorization;
 /// </summary>
 public class WorkOrderTaskActionsAuthorizationTests
 {
-    private static WorkOrderTaskFunctions Ops(PEMSDbContext ctx) => new(ctx, null!, null!, null!);
+    private static WorkOrderTaskFunctions Ops(PEMSDbContext ctx) => new(ctx, null!, null!, null!, null!);
 
     private static PEMSDbContext Db(string name) => PemsDbContextFactory.CreateInMemory($"WOTaskAuth_{name}");
 

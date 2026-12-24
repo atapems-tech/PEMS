@@ -514,7 +514,7 @@ public static partial class RegisteredDefinitions
                   "order": 60,
                   "titleKey": "Repl_Menu",
                   "icon": "bi-cart-plus",
-                  "rule": "Module:Inventory&Flag:Replenishment",
+                  "rule": "Module:Inventory&Perm:ReplenishmentRecommendation.View",
                   "page": "replenishment"
                 },
                 {
