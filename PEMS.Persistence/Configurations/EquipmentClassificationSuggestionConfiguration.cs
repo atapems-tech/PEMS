@@ -32,9 +32,6 @@ public class EquipmentClassificationSuggestionConfiguration : IEntityTypeConfigu
             .HasForeignKey(x => x.EquipmentId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(x => x.SuggestedEquipmentClass)
-            .WithMany()
-            .HasForeignKey(x => x.SuggestedEquipmentClassId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.SuggestedEquipmentClass);
     }
 }

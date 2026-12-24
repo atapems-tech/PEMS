@@ -13,10 +13,7 @@ public class WorkOrderStatusHistoryConfiguration : IEntityTypeConfiguration<Work
             .HasForeignKey(x => x.WorkOrderId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(x => x.ChangedBy)
-            .WithMany()
-            .HasForeignKey(x => x.ChangedById)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.ChangedBy);
 
         builder.HasIndex(x => x.WorkOrderId);
     }

@@ -17,15 +17,7 @@ public class EvaluationProfileConfiguration : IEntityTypeConfiguration<Evaluatio
     {
         builder.HasIndex(x => x.Code).IsUnique();
 
-        builder.HasOne(x => x.StandardReference)
-            .WithMany()
-            .HasForeignKey(x => x.StandardReferenceId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.EquipmentClass)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentClassId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.StandardReference, x => x.EquipmentClass);
 
         builder.HasIndex(x => new { x.VariableType, x.EquipmentClassId, x.IsActive })
             .HasDatabaseName("IX_EvaluationProfiles_VariableType_EquipmentClassId_IsActive");

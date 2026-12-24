@@ -19,25 +19,7 @@ public class MaterialRequisitionConfiguration : IEntityTypeConfiguration<Materia
         // SQL Server برای ستون‌های ایندکس‌شده (nvarchar(450)) تعیین می‌شود.
         builder.HasIndex(x => x.MRNumber).IsUnique();
 
-        builder.HasOne(x => x.Project)
-            .WithMany()
-            .HasForeignKey(x => x.ProjectId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Discipline)
-            .WithMany()
-            .HasForeignKey(x => x.DisciplineId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.ResponsibleEngineer)
-            .WithMany()
-            .HasForeignKey(x => x.ResponsibleEngineerId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.RelatedDocument)
-            .WithMany()
-            .HasForeignKey(x => x.RelatedDocumentId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Project, x => x.Discipline, x => x.ResponsibleEngineer, x => x.RelatedDocument);
 
         builder.HasOne(x => x.ProcurementPackage)
             .WithMany(x => x.MaterialRequisitions)
@@ -53,21 +35,10 @@ public class MaterialRequisitionItemConfiguration : IEntityTypeConfiguration<Mat
     {
         builder.Ignore(x => x.IsCatalogued);
 
-        builder.HasOne(x => x.MaterialItem)
-            .WithMany()
-            .HasForeignKey(x => x.MaterialItemId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.PartCatalogueRequest)
-            .WithMany()
-            .HasForeignKey(x => x.PartCatalogueRequestId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaterialItem, x => x.PartCatalogueRequest);
 
         // SCRUM-471: origin link to the pre-procurement item
-        builder.HasOne(x => x.ProcurementDemand)
-            .WithMany()
-            .HasForeignKey(x => x.ProcurementDemandId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.ProcurementDemand);
     }
 }
 
@@ -94,15 +65,7 @@ public class ProcurementPackageConfiguration : IEntityTypeConfiguration<Procurem
 {
     public void Configure(EntityTypeBuilder<ProcurementPackage> builder)
     {
-        builder.HasOne(x => x.Project)
-            .WithMany()
-            .HasForeignKey(x => x.ProjectId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Discipline)
-            .WithMany()
-            .HasForeignKey(x => x.DisciplineId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Project, x => x.Discipline);
     }
 }
 
@@ -115,20 +78,7 @@ public class ProcurementCommunicationConfiguration : IEntityTypeConfiguration<Pr
             .HasForeignKey(x => x.ProcurementPackageId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(x => x.Vendor)
-            .WithMany()
-            .HasForeignKey(x => x.VendorId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Attachment)
-            .WithMany()
-            .HasForeignKey(x => x.AttachmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Tender)
-            .WithMany()
-            .HasForeignKey(x => x.TenderId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Vendor, x => x.Attachment, x => x.Tender);
     }
 }
 
@@ -176,9 +126,6 @@ public class ProcurementDemandConfiguration : IEntityTypeConfiguration<Procureme
         builder.HasIndex(x => x.Status);
         builder.HasIndex(x => new { x.MaterialItemId, x.WarehouseId });
 
-        builder.HasOne(x => x.MaterialItem).WithMany().HasForeignKey(x => x.MaterialItemId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.Uom).WithMany().HasForeignKey(x => x.UomId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.Warehouse).WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.MaterialRequisition).WithMany().HasForeignKey(x => x.MaterialRequisitionId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaterialItem, x => x.Uom, x => x.Warehouse, x => x.MaterialRequisition);
     }
 }

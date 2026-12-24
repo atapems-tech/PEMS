@@ -13,20 +13,7 @@ public class AIReliabilityInsightConfiguration : IEntityTypeConfiguration<AIReli
 {
     public void Configure(EntityTypeBuilder<AIReliabilityInsight> builder)
     {
-        builder.HasOne(x => x.Equipment)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.EquipmentClass)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentClassId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.ReviewedBy)
-            .WithMany()
-            .HasForeignKey(x => x.ReviewedById)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Equipment, x => x.EquipmentClass, x => x.ReviewedBy);
 
         builder.HasIndex(x => x.ReviewStatus)
             .HasDatabaseName("IX_AIReliabilityInsights_ReviewStatus");

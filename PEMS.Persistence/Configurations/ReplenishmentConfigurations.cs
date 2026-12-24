@@ -45,8 +45,7 @@ public class ReplenishmentRecommendationConfiguration : IEntityTypeConfiguration
         builder.Property(x => x.DismissedSourceKeys).HasMaxLength(4000);
         builder.Property(x => x.ClosedReason).HasMaxLength(100);
 
-        builder.HasOne(x => x.MaterialItem).WithMany().HasForeignKey(x => x.MaterialItemId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.Warehouse).WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaterialItem, x => x.Warehouse);
         builder.HasOne<NetDemandRun>().WithMany().HasForeignKey(x => x.FirstRunId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<NetDemandRun>().WithMany().HasForeignKey(x => x.LastRunId).OnDelete(DeleteBehavior.Restrict);
 

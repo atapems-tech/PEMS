@@ -26,14 +26,7 @@ public class MaintenanceStrategyRcmConfiguration : IEntityTypeConfiguration<Main
         builder.Property(x => x.AlarmThreshold).HasPrecision(18, 4);
         builder.Property(x => x.TripThreshold).HasPrecision(18, 4);
 
-        builder.HasOne(x => x.EquipmentClass).WithMany()
-            .HasForeignKey(x => x.EquipmentClassId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.FailureMode).WithMany()
-            .HasForeignKey(x => x.FailureModeId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.FailureCause).WithMany()
-            .HasForeignKey(x => x.FailureCauseId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.OwnerDiscipline).WithMany()
-            .HasForeignKey(x => x.OwnerDisciplineId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.EquipmentClass, x => x.FailureMode, x => x.FailureCause, x => x.OwnerDiscipline);
 
         builder.HasIndex(x => x.EquipmentClassId).HasDatabaseName("IX_MaintenanceStrategies_EquipmentClassId");
         builder.HasIndex(x => x.FamilyId).HasDatabaseName("IX_MaintenanceStrategies_FamilyId");
@@ -50,8 +43,7 @@ public class MaintenanceStrategyAssignmentConfiguration : IEntityTypeConfigurati
 
         builder.HasOne(x => x.MaintenanceStrategy).WithMany(x => x.Assignments)
             .HasForeignKey(x => x.MaintenanceStrategyId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.Equipment).WithMany()
-            .HasForeignKey(x => x.EquipmentId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Equipment);
 
         // یک تگ برای یک نسخه‌ی استراتژی فقط یک تخصیص فعال دارد
         builder.HasIndex(x => new { x.MaintenanceStrategyId, x.EquipmentId })
@@ -66,8 +58,7 @@ public class MaintenanceStrategyHistoryConfiguration : IEntityTypeConfiguration<
 {
     public void Configure(EntityTypeBuilder<MaintenanceStrategyHistory> builder)
     {
-        builder.HasOne(x => x.MaintenanceStrategy).WithMany()
-            .HasForeignKey(x => x.MaintenanceStrategyId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaintenanceStrategy);
         builder.HasIndex(x => new { x.MaintenanceStrategyId, x.Timestamp })
             .HasDatabaseName("IX_MaintenanceStrategyHistories_Strategy_Timestamp");
     }
@@ -79,8 +70,7 @@ public class MaintenancePlanRcmConfiguration : IEntityTypeConfiguration<Maintena
     {
         builder.Property(x => x.ScheduleMode).HasMaxLength(10).HasDefaultValue("Fixed");
 
-        builder.HasOne(x => x.MaintenanceStrategyAssignment).WithMany()
-            .HasForeignKey(x => x.MaintenanceStrategyAssignmentId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaintenanceStrategyAssignment);
         builder.HasIndex(x => x.MaintenanceStrategyAssignmentId)
             .HasDatabaseName("IX_MaintenancePlans_MaintenanceStrategyAssignmentId");
     }

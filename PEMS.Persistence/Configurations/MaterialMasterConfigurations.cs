@@ -60,24 +60,6 @@ public class MaterialItemConfiguration : IEntityTypeConfiguration<MaterialItem>
 
         builder.HasIndex(x => x.MaterialCode).IsUnique();
 
-        builder.HasOne(x => x.Category)
-            .WithMany()
-            .HasForeignKey(x => x.CategoryId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Discipline)
-            .WithMany()
-            .HasForeignKey(x => x.DisciplineId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Uom)
-            .WithMany()
-            .HasForeignKey(x => x.UomId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Vendor)
-            .WithMany()
-            .HasForeignKey(x => x.VendorId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Category, x => x.Discipline, x => x.Uom, x => x.Vendor);
     }
 }

@@ -31,25 +31,7 @@ public class InspectionTestPlanConfiguration : IEntityTypeConfiguration<Inspecti
 
         builder.HasIndex(x => new { x.ProjectId, x.ITPNumber, x.Revision }).IsUnique();
 
-        builder.HasOne(x => x.QCDiscipline)
-            .WithMany()
-            .HasForeignKey(x => x.QCDisciplineId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Equipment)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.ProcurementPackage)
-            .WithMany()
-            .HasForeignKey(x => x.ProcurementPackageId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Contract)
-            .WithMany()
-            .HasForeignKey(x => x.ContractId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.QCDiscipline, x => x.Equipment, x => x.ProcurementPackage, x => x.Contract);
 
         builder.HasMany(x => x.LineItems)
             .WithOne(x => x.InspectionTestPlan)
@@ -69,10 +51,7 @@ public class ITPLineItemConfiguration : IEntityTypeConfiguration<ITPLineItem>
         builder.Property(x => x.InspectionCategory).HasMaxLength(5).IsRequired();
         builder.Property(x => x.Status).HasMaxLength(30).IsRequired();
 
-        builder.HasOne(x => x.QCDiscipline)
-            .WithMany()
-            .HasForeignKey(x => x.QCDisciplineId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.QCDiscipline);
 
         builder.HasIndex(x => new { x.InspectionTestPlanId, x.SequenceNo });
     }
@@ -91,24 +70,6 @@ public class NonConformanceReportConfiguration : IEntityTypeConfiguration<NonCon
 
         builder.HasIndex(x => new { x.ProjectId, x.NCRNumber }).IsUnique();
 
-        builder.HasOne(x => x.QCDiscipline)
-            .WithMany()
-            .HasForeignKey(x => x.QCDisciplineId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Equipment)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.ITPLineItem)
-            .WithMany()
-            .HasForeignKey(x => x.ITPLineItemId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.InspectionRecord)
-            .WithMany()
-            .HasForeignKey(x => x.InspectionRecordId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.QCDiscipline, x => x.Equipment, x => x.ITPLineItem, x => x.InspectionRecord);
     }
 }
