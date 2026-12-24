@@ -208,6 +208,6 @@ public sealed class MenuVisibilityTests
     {
         NavigationMenuItemDto Link(string k, string at) => new() { Key = k, Kind = NavigationMenuItemKinds.Link, ExternalPath = at };
         var links = new[] { Link("list", "/shop/order"), Link("board", "/p/shop.order.board"), Link("home", "/p/home") };
-        Assert.Equal(key is null ? [] : new[] { key }, DynamicSidebarBuilder.ActiveLinkKeys(links, new SidebarRouteContext(null, "PageHost", "Index", path)));
+        Assert.Equal(key ?? "", string.Join(' ', DynamicSidebarBuilder.ActiveLinkKeys(links, new SidebarRouteContext(null, "PageHost", "Index", path))));
     }
 }

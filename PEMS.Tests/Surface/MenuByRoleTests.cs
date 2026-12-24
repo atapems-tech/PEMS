@@ -66,5 +66,5 @@ public sealed class MenuByRoleTests(SurfaceFixture fixture)
 
     [Fact]
     public async Task A_user_without_a_role_sees_the_home_page_and_the_own_work_only()
-        => Assert.Equal(["home", "mywork"], (await World.MenuVisibility.KeysAsync(await MenuAsync(), [])).Order(StringComparer.Ordinal));
+        => Assert.Equal("home mywork", string.Join(' ', (await World.MenuVisibility.KeysAsync(await MenuAsync(), [])).Order(StringComparer.Ordinal)));
 }
