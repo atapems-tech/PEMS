@@ -80,7 +80,7 @@ internal sealed class RecordGridRead
         if (RecordFields.Unknown(_type, _fields.Concat(_searched.Where(n => !n.Contains('.')))) is { } unknown) throw new GridQueryException($"'{unknown}' is not a field of {_type.Key}.");
         await FixedAsync();
         var fixedSql = _filter.Sql;
-        if (_cap is not null) _filter = new RecordFilter(_type, _parameters) { Targets = _filter.Targets };
+        if (_cap is not null) _filter = new RecordFilter(_type, _parameters) { Targets = _filter.Targets, RowsIn = _filter.RowsIn };
         var filters = _request.Grid.Filters.Where(f => !(f.Op is "eq" or "" && _consumed.Contains(f.Field))).ToList();
         var worked = await WorkedAsync(filters);
         if (worked.Count > 0) return await WholeListAsync(worked);
@@ -308,13 +308,12 @@ internal sealed class RecordGridRead
         var withChildren = new HashSet<int?>();
         if (ids.Count > 0)
         {
-            var parameters = new List<object?>();
-            var filter = new RecordFilter(_type, parameters) { Targets = _filter.Targets };
+            var filter = new RecordFilter(_type, _parameters) { Targets = _filter.Targets, RowsIn = _filter.RowsIn };   // over the parameters of the page: an inRows of the where was looked up with them
             RecordRowAccess.Apply(filter, _type, _request.Roles, _request.UserName);
             filter.Fixed(_where, _request.UserName);   // SCRUM-1250 (P8): the where the page was read with (its parameters bound)
             var column = RecordSql.Column(_type, parent);
             filter.Among(column, ids);
-            var parents = await RecordDb.RowsAsync(_db, $"SELECT DISTINCT {column} FROM {RecordSql.Quoted(_type.Key)}{filter.Sql};", parameters, ["parent"], _ct);
+            var parents = await RecordDb.RowsAsync(_db, $"SELECT DISTINCT {column} FROM {RecordSql.Quoted(_type.Key)}{filter.Sql};", _parameters, ["parent"], _ct);
             withChildren = parents.Select(p => RecordLookups.Id(p["parent"])).ToHashSet();
         }
         foreach (var row in rows)
