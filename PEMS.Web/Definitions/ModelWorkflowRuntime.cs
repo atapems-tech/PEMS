@@ -457,8 +457,10 @@ public static class ModelFlows
     }
 
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-    private static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
-    private static FlowCheck NotSetUpCheck() => new(false, true, Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
+    internal static readonly TranslatableText NotSetUpText = TranslatableText.Of(("en", "The workflow is not set up."), ("fa", "گردش‌کار درست تنظیم نشده است."));
+
+    private static ActionOutcome NotSetUp() => ActionOutcome.Refused(NotSetUpText);
+    private static FlowCheck NotSetUpCheck() => new(false, true, NotSetUpText);
 
     /// <summary>The workflow that drives <paramref name="type"/>: its published redesign workflow <c>m.x</c>, when the model has a status field; null for a record type or a model without one.</summary>
     public static async Task<ModelFlow?> ForAsync(IServiceProvider services, RecordType type, CancellationToken ct)
@@ -1044,7 +1046,7 @@ public static class ModelFlows
             record = labelled[0];
         }
         var (row, problem) = NewRow(type, id, record, target, effect, invocation.UserName, invocation.Roles, await EffectUserAsync(db, effect, invocation, ct), invocation.Values, step, matched);
-        if (row is null) return ActionOutcome.Refused(problem ?? Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
+        if (row is null) return ActionOutcome.Refused(problem ?? NotSetUpText);
         if (effect.Key.Count > 0 && await KeyedRowAsync(db, target, effect, row, ct) is { } held)   // SCRUM-1069
             return effect.KeepExisting ? null : await RecordWrites.UpdateAsync(services, db, target, Convert.ToInt32(held["id"], CultureInfo.InvariantCulture), held,
                 row.Where(v => v.Key != "id" && target.Field(v.Key) is not null).ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal), invocation.UserName, ct);
@@ -1222,7 +1224,7 @@ public static class ModelFlows
         }, DateTime.Now);
         foreach (var (slug, node) in values)
         {
-            if (target.Field(slug) is not { } field || KindChecks.Str(node) is not { } expression) return Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است.");
+            if (target.Field(slug) is not { } field || KindChecks.Str(node) is not { } expression) return NotSetUpText;
             if (expression.StartsWith(PostedPrefix, StringComparison.Ordinal))   // SCRUM-1250 (wave 2b): "param:name" = the value the step's request posted under that name (blank = none)
             {
                 var given = posted?.GetValueOrDefault(expression[PostedPrefix.Length..]);

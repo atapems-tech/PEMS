@@ -132,7 +132,7 @@ public static class ModelFlowAuthority
         catch (Exception e) when (e is not OperationCanceledException)
         {
             services.GetService<ILoggerFactory>()?.CreateLogger("PEMS.Web.Definitions.ModelFlowAuthority").LogError(e, "The rule rows of {Model} could not be read; the step is refused.", authority.Model);
-            return new(false, true, TranslatableText.Of(("en", "The workflow is not set up."), ("fa", "گردش‌کار درست تنظیم نشده است.")));
+            return new(false, true, ModelFlows.NotSetUpText);
         }
         var (refused, role, noMatch) = Decide(authority, rules.Cast<IReadOnlyDictionary<string, object?>>().ToList(), row, roles);
         if (!refused) return null;
