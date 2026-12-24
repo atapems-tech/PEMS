@@ -29,14 +29,14 @@ public static class StagedImportTextRows
     public static void Validate(JsonNode? node, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonObject o) { errors.Add(new("/textRows", "wrong-type", "Def_Err_Type", "textRows is { field, pattern, upper, include }.")); return; }
-        foreach (var x in o) if (!Allowed.Contains(x.Key)) errors.Add(new("/textRows/" + x.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of textRows."));
-        if (EntityJson.Str(o["field"]) is not { } field) errors.Add(new("/textRows/field", "required", "Def_Err_Required", "textRows names the field a found text fills."));
+        if (node is not JsonObject o) { errors.WrongType("/textRows", "textRows is { field, pattern, upper, include }."); return; }
+        foreach (var x in o) if (!Allowed.Contains(x.Key)) errors.Unknown("/textRows/" + x.Key, $"'{x.Key}' is not a property of textRows.");
+        if (EntityJson.Str(o["field"]) is not { } field) errors.Required("/textRows/field", "textRows names the field a found text fills.");
         else RecordFields.CheckNames([field], "/textRows/field", errors);
         if (EntityJson.Str(o["pattern"]) is not { Length: > 0 and <= 300 } pattern || !Compiles(pattern))
-            errors.Add(new("/textRows/pattern", "wrong-type", "Def_Err_Type", "pattern is a regular expression (at most 300 characters) without look-around or back references."));
+            errors.WrongType("/textRows/pattern", "pattern is a regular expression (at most 300 characters) without look-around or back references.");
         foreach (var flag in new[] { "upper", "include" })
-            if (o[flag] is { } given && !(given is JsonValue v && v.TryGetValue<bool>(out _))) errors.Add(new("/textRows/" + flag, "wrong-type", "Def_Err_Type", flag + " is true or false."));
+            errors.Expect(o[flag], IsYesNo, "/textRows/" + flag, flag + " is true or false.");
     }
 
     /// <summary>The rows of the text: the different matches in order; a pattern without matches gives none.</summary>

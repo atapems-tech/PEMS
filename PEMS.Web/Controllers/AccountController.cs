@@ -5,7 +5,8 @@ using PEMS.Application.Common;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Identity;
 using Microsoft.Extensions.Localization;
-using PEMS.Web.Models.Account;
+using PEMS.UI;
+using PEMS.Web.Definitions;
 using PEMS.Web.Resources;
 
 namespace PEMS.Web.Controllers;
@@ -21,16 +22,18 @@ public class AccountController : Controller
     private readonly ILogger<AccountController> _logger;
     private readonly IWebAuthnService _webAuthnService;
     private readonly IStringLocalizer<SharedResource> _t;
-
+    private readonly CodePages _pages;   // SCRUM-1370: the pages are definitions that ship with the program (AcceptedPages/account.json)
 
     public AccountController(
         SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser> userManager,
         ILogger<AccountController> logger,
         IWebAuthnService webAuthnService,
-        IStringLocalizer<SharedResource> localizer)
+        IStringLocalizer<SharedResource> localizer,
+        CodePages pages)
     {
         _t = localizer;
+        _pages = pages;
         _signInManager = signInManager;
         _userManager = userManager;
         _logger = logger;
@@ -47,19 +50,39 @@ public class AccountController : Controller
         if (user == null) return RedirectToAction(nameof(Login));
 
         var credentials = await _webAuthnService.GetCredentialsAsync(user.Id);
-        return View(credentials);
+        var rows = credentials.Select(c => new Dictionary<string, string?>
+        {
+            ["name"] = c.Nickname ?? "-",
+            ["registered"] = PemsDates.DateTime(c.CreatedDate),
+            ["used"] = PemsDates.DateTime(c.LastUsedDate) ?? _t["Never"]
+        });
+        return await _pages.ShowAsync(this, "passkeys", new CodePageData { Parts = new Dictionary<string, object> { ["keys"] = new { rows } } });
     }
 
 
 
     [HttpGet]
     [AllowAnonymous]
-    public IActionResult Login(string? returnUrl = null)
+    public async Task<IActionResult> Login(string? returnUrl = null)
     {
         if (User.Identity?.IsAuthenticated == true)
             return RedirectToAction("Index", "Home");
 
-        return View(new LoginViewModel { ReturnUrl = returnUrl });
+        return await SignInPage(new Dictionary<string, string?> { ["ReturnUrl"] = returnUrl });
+    }
+
+    // the name, the remembered choice and the return address come back after a refusal; the password never does (CodePages)
+    private Task<ViewResult> SignInPage(IReadOnlyDictionary<string, string?> posted) => _pages.ShowAsync(this, "sign-in", new CodePageData
+    {
+        Fields = posted,
+        Values = new Dictionary<string, string?> { ["here"] = Url.Action(nameof(Login), new { returnUrl = posted.GetValueOrDefault("ReturnUrl") }) }
+    });
+
+    // one text for every reason, so nobody learns whether the name, the password or the account was the wrong part
+    private Task<ViewResult> InvalidSignIn(IReadOnlyDictionary<string, string?> posted)
+    {
+        ModelState.AddModelError(string.Empty, _t["Login_Err_Invalid"]);
+        return SignInPage(posted);
     }
 
 
@@ -67,17 +90,17 @@ public class AccountController : Controller
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Login(LoginViewModel model)
+    public async Task<IActionResult> Login(IFormCollection form)
     {
+        var posted = await _pages.ReadAsync("sign-in", form, ModelState);
         if (!ModelState.IsValid)
-            return View(model);
+            return await SignInPage(posted);
 
-        var normalizedUserName = model.UserName?.Trim();
+        var normalizedUserName = posted["UserName"]?.Trim();
         if (string.IsNullOrWhiteSpace(normalizedUserName))
         {
             _logger.LogWarning("Failed login attempt with empty username.");
-            ModelState.AddModelError(string.Empty, _t["Login_Err_Invalid"]);
-            return View(model);
+            return await InvalidSignIn(posted);
         }
 
         var user = await _userManager.FindByNameAsync(normalizedUserName)
@@ -89,11 +112,7 @@ public class AccountController : Controller
                 "Failed login attempt for unknown or inactive user name {UserName}",
                 normalizedUserName);
 
-            ModelState.AddModelError(
-                string.Empty,
-                _t["Login_Err_Invalid"]);
-
-            return View(model);
+            return await InvalidSignIn(posted);
         }
 
         // SCRUM-354: رمز موقتِ ریست حساب مدیر ۲۴ ساعت اعتبار دارد. بعد از آن ورود با همان پیام عمومی رد می‌شود
@@ -102,15 +121,13 @@ public class AccountController : Controller
         {
             _logger.LogWarning("Login refused for {UserName}: temporary password expired.", user.UserName);
 
-            ModelState.AddModelError(string.Empty, _t["Login_Err_Invalid"]);
-
-            return View(model);
+            return await InvalidSignIn(posted);
         }
 
         var result = await _signInManager.PasswordSignInAsync(
             user.UserName!,
-            model.Password,
-            model.RememberMe,
+            posted["Password"]!,
+            posted["RememberMe"] == "true",
             lockoutOnFailure: true);
 
         if (result.IsLockedOut)
@@ -131,7 +148,7 @@ public class AccountController : Controller
                     ? _t["Login_Err_LockedMinutes", minutesRemaining]
                     : _t["Login_Err_Locked"]);
 
-            return View(model);
+            return await SignInPage(posted);
         }
 
         if (!result.Succeeded)
@@ -142,11 +159,7 @@ public class AccountController : Controller
                 user.UserName,
                 failedCount);
 
-            ModelState.AddModelError(
-                string.Empty,
-                _t["Login_Err_Invalid"]);
-
-            return View(model);
+            return await InvalidSignIn(posted);
         }
 
         user.LastLoginDate = DateTime.Now;
@@ -162,8 +175,8 @@ public class AccountController : Controller
             return RedirectToAction(nameof(ChangePassword));
 
 
-        if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
-            return Redirect(model.ReturnUrl);
+        if (posted["ReturnUrl"] is { } returnUrl && Url.IsLocalUrl(returnUrl))
+            return Redirect(returnUrl);
 
 
         return RedirectToAction("Index", "Home");
@@ -173,32 +186,36 @@ public class AccountController : Controller
 
     [HttpGet]
     [Authorize]
-    public IActionResult ChangePassword()
+    public async Task<IActionResult> ChangePassword()
     {
-        return View(new PEMS.Web.Models.Account.ChangePasswordViewModel());
+        return await ChangePasswordPage();
     }
+
+    private Task<ViewResult> ChangePasswordPage()
+        => _pages.ShowAsync(this, "change-password", new CodePageData { Values = new Dictionary<string, string?> { ["message"] = TempData["Message"]?.ToString() } });
 
 
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ChangePassword(PEMS.Web.Models.Account.ChangePasswordViewModel model)
+    public async Task<IActionResult> ChangePassword(IFormCollection form)
     {
-        if (!ModelState.IsValid) return View(model);
+        var posted = await _pages.ReadAsync("change-password", form, ModelState);
+        if (!ModelState.IsValid) return await ChangePasswordPage();
 
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return RedirectToAction(nameof(Login));
 
         // اگه مجبور به تغییر رمز هست (رمز پیش‌فرض)، رمز فعلی رو نمی‌دونه لازم باشه بپرسیم؟
         // چرا، هنوز باید رمز فعلی (همون پیش‌فرض) رو وارد کنه - امنیتی درسته حتی برای رمز پیش‌فرض
-        var result = await _userManager.ChangePasswordAsync(user, model.CurrentPassword, model.NewPassword);
+        var result = await _userManager.ChangePasswordAsync(user, posted["CurrentPassword"]!, posted["NewPassword"]!);
 
         if (!result.Succeeded)
         {
             foreach (var error in result.Errors)
                 ModelState.AddModelError(string.Empty, error.Description);
 
-            return View(model);
+            return await ChangePasswordPage();
         }
 
         user.MustChangePassword = false;
@@ -227,33 +244,34 @@ public class AccountController : Controller
 
     [HttpGet]
     [AllowAnonymous]
-    public IActionResult AccessDenied()
+    public async Task<IActionResult> AccessDenied()
     {
-        return View();
+        return await _pages.ShowAsync(this, "access-denied", new CodePageData { Values = new Dictionary<string, string?> { ["reason"] = TempData["Error"]?.ToString() } });
     }
 
 
 
     [HttpGet]
     [AllowAnonymous]
-    public IActionResult ForgotPassword()
+    public async Task<IActionResult> ForgotPassword()
     {
-        return View(new ForgotPasswordViewModel());
+        return await ForgotPasswordPage(sent: false);
     }
+
+    private Task<ViewResult> ForgotPasswordPage(bool sent)
+        => _pages.ShowAsync(this, "forgot-password", new CodePageData { Values = new Dictionary<string, string?> { ["sent"] = sent ? "yes" : "no" } });
 
 
 
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
-    public IActionResult ForgotPassword(ForgotPasswordViewModel model)
+    public async Task<IActionResult> ForgotPassword(IFormCollection form)
     {
         // در فاز فعلی (Framework)، ارسال ایمیل واقعی پیاده‌سازی نشده است.
         // پیام عمومی نمایش داده می‌شود تا کاربر بداند باید با مدیر سیستم تماس بگیرد؛
         // در فاز بعدی می‌توان سرویس ارسال ایمیل واقعی (SMTP/SendGrid و ...) اضافه کرد.
 
-        ViewBag.Submitted = true;
-
-        return View(model);
+        return await ForgotPasswordPage(sent: true);
     }
 }

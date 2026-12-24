@@ -1,11 +1,15 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Localization;
 using PEMS.Application.Common;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Identity;
-using PEMS.Web.Models.Account;
+using PEMS.UI.Components;
+using PEMS.UI;
+using PEMS.Web.Definitions;
 using PEMS.Web.Resources;
 
 namespace PEMS.Web.Controllers;
@@ -20,9 +24,11 @@ public class RecoveryCodesController : Controller
     private readonly IAdminRecoveryCodeService _codes;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IStringLocalizer<SharedResource> _localizer;
+    private readonly CodePages _pages;   // SCRUM-1370: AcceptedPages/account-recovery.json
 
-    public RecoveryCodesController(IAdminRecoveryCodeService codes, UserManager<ApplicationUser> userManager, IStringLocalizer<SharedResource> localizer)
+    public RecoveryCodesController(IAdminRecoveryCodeService codes, UserManager<ApplicationUser> userManager, IStringLocalizer<SharedResource> localizer, CodePages pages)
     {
+        _pages = pages;
         _codes = codes;
         _userManager = userManager;
         _localizer = localizer;
@@ -32,23 +38,28 @@ public class RecoveryCodesController : Controller
     public async Task<IActionResult> Index(CancellationToken ct)
     {
         if (!int.TryParse(_userManager.GetUserId(User), out var userId)) return Forbid();
-        ViewData["Title"] = "Recovery codes";
-        return View(new RecoveryCodesViewModel { Remaining = await _codes.GetRemainingCountAsync(userId, ct) });
+        return await Page(userId, ct);
+    }
+
+    private async Task<ViewResult> Page(int userId, CancellationToken ct)
+    {
+        var left = await _codes.GetRemainingCountAsync(userId, ct);
+        return await _pages.ShowAsync(this, "recovery-codes", new CodePageData { Values = new Dictionary<string, string?> { ["left"] = left.ToString(CultureInfo.InvariantCulture) } });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Generate(RecoveryCodesViewModel model, CancellationToken ct)
+    public async Task<IActionResult> Generate(IFormCollection form, CancellationToken ct)
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Forbid();
-        ViewData["Title"] = "Recovery codes";
+        var posted = await _pages.ReadAsync("recovery-codes", form, new ModelStateDictionary());   // empty or wrong: the one answer below
 
         // تولید مجموعه‌ی جدید کدهای قبلی را باطل می‌کند؛ با نشست رهاشده نباید ممکن باشد
-        if (!ModelState.IsValid || !await _userManager.CheckPasswordAsync(user, model.CurrentPassword))
+        if (posted["CurrentPassword"] is not { } currentPassword || !await _userManager.CheckPasswordAsync(user, currentPassword))
         {
-            ModelState.AddModelError(nameof(model.CurrentPassword), _localizer["The current password is not correct."]);
-            return View("Index", new RecoveryCodesViewModel { Remaining = await _codes.GetRemainingCountAsync(user.Id, ct) });
+            ModelState.AddModelError("CurrentPassword", _localizer["The current password is not correct."]);
+            return await Page(user.Id, ct);
         }
 
         var result = await _codes.GenerateAsync(user.Id, ct);
@@ -56,6 +67,9 @@ public class RecoveryCodesController : Controller
 
         Response.Headers.CacheControl = "no-store";
         Response.Headers.Pragma = "no-cache";
-        return View("Codes", result);
+        SecretRevealItem[] items = [new() { Value = string.Join("\n", result.Codes) }];
+        var shown = new Dictionary<string, string?> { ["user"] = result.UserName, ["at"] = PemsDates.DateTime(result.GeneratedAtUtc) + " UTC" };
+        var codes = new { items, download = $"pems-recovery-codes-{result.UserName}.txt" };
+        return await _pages.ShowAsync(this, "new-recovery-codes", new CodePageData { Values = shown, Parts = new Dictionary<string, object> { ["codes"] = codes } });
     }
 }

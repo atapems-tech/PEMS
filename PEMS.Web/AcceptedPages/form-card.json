@@ -1,0 +1,30 @@
+{
+  "kind": "layout",
+  "key": "form-card",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "A form on a card with links under it",
+    "fa": "فرمی روی کارت با پیوندهایی زیر آن"
+  },
+  "payload": {
+    "root": {
+      "tag": "div",
+      "children": [
+        {
+          "region": "main",
+          "required": true
+        },
+        {
+          "tag": "div",
+          "css": "auth-links",
+          "children": [
+            {
+              "region": "links"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

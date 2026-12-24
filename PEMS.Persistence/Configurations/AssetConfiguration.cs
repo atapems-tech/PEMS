@@ -8,10 +8,7 @@ public class AssetConfiguration : IEntityTypeConfiguration<Asset>
 {
     public void Configure(EntityTypeBuilder<Asset> builder)
     {
-        builder.HasOne(x => x.Equipment)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Equipment);
 
         builder.HasIndex(x => x.AssetNumber).IsUnique();
         builder.HasIndex(x => x.EquipmentId);

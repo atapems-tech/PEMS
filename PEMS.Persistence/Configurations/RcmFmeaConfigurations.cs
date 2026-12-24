@@ -25,10 +25,7 @@ public class FunctionalRequirementConfiguration : IEntityTypeConfiguration<Funct
 
         builder.HasIndex(x => new { x.EquipmentClassId, x.Code }).IsUnique();
 
-        builder.HasOne(x => x.EquipmentClass)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentClassId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.EquipmentClass);
     }
 }
 
@@ -66,15 +63,7 @@ public class FMEAAnalysisConfiguration : IEntityTypeConfiguration<FMEAAnalysis>
 
         builder.HasIndex(x => new { x.EquipmentClassId, x.Status });
 
-        builder.HasOne(x => x.EquipmentClass)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentClassId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.SupersededByAnalysis)
-            .WithMany()
-            .HasForeignKey(x => x.SupersededByAnalysisId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.EquipmentClass, x => x.SupersededByAnalysis);
     }
 }
 
@@ -92,45 +81,8 @@ public class FMEAItemConfiguration : IEntityTypeConfiguration<FMEAItem>
             .HasForeignKey(x => x.FMEAAnalysisId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(x => x.FunctionalFailure)
-            .WithMany()
-            .HasForeignKey(x => x.FunctionalFailureId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.FailureMode)
-            .WithMany()
-            .HasForeignKey(x => x.FailureModeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.FailureCause)
-            .WithMany()
-            .HasForeignKey(x => x.FailureCauseId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.FailureMechanism)
-            .WithMany()
-            .HasForeignKey(x => x.FailureMechanismId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.FailureEffect)
-            .WithMany()
-            .HasForeignKey(x => x.FailureEffectId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.FailureConsequence)
-            .WithMany()
-            .HasForeignKey(x => x.FailureConsequenceId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.MaintenanceStrategyType)
-            .WithMany()
-            .HasForeignKey(x => x.MaintenanceStrategyTypeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.StandardReference)
-            .WithMany()
-            .HasForeignKey(x => x.StandardReferenceId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.FunctionalFailure, x => x.FailureMode, x => x.FailureCause, x => x.FailureMechanism, x => x.FailureEffect, x => x.FailureConsequence,
+            x => x.MaintenanceStrategyType, x => x.StandardReference);
     }
 }
 
@@ -148,15 +100,7 @@ public class RCMAnalysisConfiguration : IEntityTypeConfiguration<RCMAnalysis>
 
         builder.HasIndex(x => new { x.EquipmentClassId, x.Status });
 
-        builder.HasOne(x => x.EquipmentClass)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentClassId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.FMEAAnalysis)
-            .WithMany()
-            .HasForeignKey(x => x.FMEAAnalysisId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.EquipmentClass, x => x.FMEAAnalysis);
     }
 }
 
@@ -177,19 +121,6 @@ public class RCMDecisionConfiguration : IEntityTypeConfiguration<RCMDecision>
             .HasForeignKey(x => x.RCMAnalysisId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(x => x.FMEAItem)
-            .WithMany()
-            .HasForeignKey(x => x.FMEAItemId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.MaintenanceStrategyType)
-            .WithMany()
-            .HasForeignKey(x => x.MaintenanceStrategyTypeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.RecommendedPMTemplate)
-            .WithMany()
-            .HasForeignKey(x => x.RecommendedPMTemplateId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.FMEAItem, x => x.MaintenanceStrategyType, x => x.RecommendedPMTemplate);
     }
 }

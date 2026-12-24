@@ -15,35 +15,7 @@ public class FindingConfiguration : IEntityTypeConfiguration<Finding>
 {
     public void Configure(EntityTypeBuilder<Finding> builder)
     {
-        builder.HasOne(x => x.Equipment)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.ConditionReading)
-            .WithMany()
-            .HasForeignKey(x => x.ConditionReadingId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.InspectionRecord)
-            .WithMany()
-            .HasForeignKey(x => x.InspectionRecordId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.FailureMode)
-            .WithMany()
-            .HasForeignKey(x => x.FailureModeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.FailureCause)
-            .WithMany()
-            .HasForeignKey(x => x.FailureCauseId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.WorkRequest)
-            .WithMany()
-            .HasForeignKey(x => x.WorkRequestId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Equipment, x => x.ConditionReading, x => x.InspectionRecord, x => x.FailureMode, x => x.FailureCause, x => x.WorkRequest);
 
         builder.HasIndex(x => x.EquipmentId)
             .HasDatabaseName("IX_Findings_EquipmentId");

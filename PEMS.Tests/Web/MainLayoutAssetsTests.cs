@@ -44,13 +44,14 @@ public class MainLayoutAssetsTests
     }
 
     [Fact]
-    public void AuthLayout_LoadsTheTemplateHelper_BeforeThePageScripts()
+    public void Both_frames_load_the_scripts_and_styles_a_defined_page_needs()
     {
-        // SCRUM-536: account-login.js calls PemsTemplate.clone('login-busy'); _AuthLayout did not load pems-template.js
-        var text = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Views", "Shared", "_AuthLayout.cshtml"));
-        var helper = text.IndexOf("~/js/pems-template.js", StringComparison.Ordinal);
-        Assert.True(helper > 0);
-        Assert.True(helper < text.IndexOf("RenderSectionAsync(\"Scripts\"", StringComparison.Ordinal));
+        // SCRUM-1370: a page the engines draw brings no script section of its own
+        foreach (var layout in new[] { "_AuthLayout.cshtml", "_Layout.cshtml" })
+        {
+            var text = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Views", "Shared", layout));
+            foreach (var asset in new[] { "pems-ui.css", "pems-views.css", "pems-form.js", "pems-secret-reveal.js" }) Assert.Contains(asset, text);
+        }
     }
 
     private static string RepoRoot()

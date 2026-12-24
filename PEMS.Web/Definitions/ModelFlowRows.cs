@@ -186,9 +186,9 @@ public static class ModelFlowRows
     public static async Task<ActionOutcome?> SetInitialAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct)
     {
         if (Of(flow, row) is not { } rows) return null;
-        if (await ResolveAsync(services, db, flow, rows, row, ct) is not { } resolved) return ActionOutcome.Refused(Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
+        if (await ResolveAsync(services, db, flow, rows, row, ct) is not { } resolved) return ActionOutcome.Refused(ModelFlows.NotSetUpText);
         if (StatusId(resolved.Flow.Initial is { Initial: true } initial ? initial.Slug : null) is not { } id) return ActionOutcome.Refused(NoInitial);
-        if (Changes(type, rows, resolved.Flow, null, resolved.Statuses[id], userName) is not { } changes) return ActionOutcome.Refused(Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
+        if (Changes(type, rows, resolved.Flow, null, resolved.Statuses[id], userName) is not { } changes) return ActionOutcome.Refused(ModelFlows.NotSetUpText);
         foreach (var (name, value) in changes) row[name] = value;
         return null;
     }
@@ -200,7 +200,7 @@ public static class ModelFlowRows
     public static async Task<ActionOutcome> MoveAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, JsonObject rows, RecordType type, int id, Dictionary<string, object?> row,
         string? target, string? comment, ActionInvocation invocation, CancellationToken ct)
     {
-        var notSetUp = ActionOutcome.Refused(Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
+        var notSetUp = ActionOutcome.Refused(ModelFlows.NotSetUpText);
         if (EntityJson.Str(rows["gate"]) is { } gate && !await RecordGates.AllowsAsync(services, db, type, gate, id, invocation.Roles, invocation.UserName, ct))
             return ActionOutcome.Refused(RecordGates.MessageOf(type, gate));
         if (await ResolveAsync(services, db, flow, rows, row, ct) is not { } resolved || type.Field(EntityJson.Str(rows["field"])) is not { } field) return notSetUp;

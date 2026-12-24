@@ -212,13 +212,6 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
             foreach (var (name, value) in returned) redirect = redirect.Replace("{" + name + "}", Uri.EscapeDataString(value ?? ""), StringComparison.Ordinal);
         return ActionOutcome.Done(null, redirect, returned);
     }
-
-    /// <summary>
-    /// Inserts one row and writes its new id (and the number of a numbered field left empty) back into <paramref name="row"/>. SCRUM-1004: shared by record.create and record.createFrom.
-    /// SCRUM-1302 (E1-A5): a forwarder into <see cref="RecordWrites.InsertAsync"/>, kept with its signature for the callers outside the record actions (the flow effect, the staged import).
-    /// </summary>
-    internal static Task InsertAsync(PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct, bool audit = true)
-        => RecordWrites.InsertAsync(db, type, row, userName, ct, audit: audit);
 }
 
 /// <summary>

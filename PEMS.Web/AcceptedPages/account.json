@@ -1,0 +1,681 @@
+{
+  "kind": "screen",
+  "key": "core.account",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "The user's own account",
+    "fa": "حساب خود کاربر"
+  },
+  "description": {
+    "en": "Sign-in, password and security keys: pages that open without the definition store",
+    "fa": "ورود، رمز و کلیدهای امنیتی: صفحه‌هایی که بدون مخزن تعریف‌ها باز می‌شوند"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "account",
+      "origin": {
+        "kind": "page",
+        "key": "sign-in"
+      }
+    },
+    "pages": {
+      "sign-in": {
+        "version": 1,
+        "title": {
+          "en": "Sign in",
+          "fa": "ورود"
+        },
+        "description": {
+          "en": "The sign-in page",
+          "fa": "صفحه‌ی ورود"
+        },
+        "payload": {
+          "layout": "form-showcase",
+          "frame": "showcase",
+          "regions": {
+            "main": [
+              {
+                "id": "emblem",
+                "component": "image",
+                "settings": {
+                  "css": "pems-emblem"
+                },
+                "inputs": {
+                  "src": "/images/pems-icon-512.png",
+                  "alt": {
+                    "en": "PEMS",
+                    "fa": "PEMS"
+                  }
+                }
+              },
+              {
+                "id": "title",
+                "component": "heading",
+                "settings": {
+                  "level": 2
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Sign in to PEMS",
+                    "fa": "ورود به سامانه PEMS"
+                  }
+                }
+              },
+              {
+                "id": "subtitle",
+                "component": "text",
+                "settings": {
+                  "css": "subtitle"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Please sign in to access the system.",
+                    "fa": "لطفاً برای دسترسی به سامانه وارد شوید."
+                  }
+                }
+              },
+              {
+                "id": "sign-in-form",
+                "component": "form",
+                "inputs": {
+                  "definition": {
+                    "id": "sign-in-form",
+                    "title": {
+                      "en": "Sign in",
+                      "fa": "ورود"
+                    },
+                    "titleHidden": true,
+                    "action": "/Account/Login",
+                    "submitLabel": {
+                      "en": "Sign in",
+                      "fa": "ورود به سامانه"
+                    },
+                    "submit": {
+                      "css": "btn-pems",
+                      "icon": "bi-box-arrow-in-right",
+                      "busy": {
+                        "en": "Signing in…",
+                        "fa": "در حال ورود…"
+                      }
+                    },
+                    "fields": [
+                      {
+                        "name": "ReturnUrl",
+                        "label": {
+                          "en": "Return address",
+                          "fa": "نشانی بازگشت"
+                        },
+                        "hidden": true
+                      },
+                      {
+                        "name": "UserName",
+                        "label": {
+                          "en": "Username",
+                          "fa": "نام کاربری"
+                        },
+                        "labelHidden": true,
+                        "required": true,
+                        "placeholder": {
+                          "en": "Username or email",
+                          "fa": "نام کاربری یا ایمیل"
+                        },
+                        "messages": {
+                          "required": {
+                            "en": "Username is required.",
+                            "fa": "نام کاربری الزامی است."
+                          }
+                        },
+                        "icon": "bi-person",
+                        "autoComplete": "username",
+                        "autoFocus": true
+                      },
+                      {
+                        "name": "Password",
+                        "label": {
+                          "en": "Password",
+                          "fa": "رمز عبور"
+                        },
+                        "kind": "password",
+                        "labelHidden": true,
+                        "required": true,
+                        "placeholder": {
+                          "en": "Password",
+                          "fa": "رمز عبور"
+                        },
+                        "messages": {
+                          "required": {
+                            "en": "Password is required.",
+                            "fa": "رمز عبور الزامی است."
+                          }
+                        },
+                        "icon": "bi-lock",
+                        "reveal": true,
+                        "autoComplete": "current-password"
+                      },
+                      {
+                        "name": "RememberMe",
+                        "label": {
+                          "en": "Remember me",
+                          "fa": "مرا به خاطر بسپار"
+                        },
+                        "kind": "checkbox",
+                        "link": {
+                          "label": {
+                            "en": "Forgot password?",
+                            "fa": "فراموشی رمز عبور؟"
+                          },
+                          "href": "/Account/ForgotPassword"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "language",
+                "component": "language-switch",
+                "inputs": {
+                  "label": {
+                    "en": "Language / زبان",
+                    "fa": "Language / زبان"
+                  },
+                  "returnUrl": "{{params.here}}",
+                  "languages": [
+                    {
+                      "culture": "fa",
+                      "text": "FA",
+                      "label": {
+                        "en": "Switch to Persian",
+                        "fa": "تغییر زبان به فارسی"
+                      }
+                    },
+                    {
+                      "culture": "en",
+                      "text": "EN",
+                      "label": {
+                        "en": "Switch to English",
+                        "fa": "تغییر زبان به انگلیسی"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "notes",
+                "component": "icon-notes",
+                "inputs": {
+                  "items": [
+                    {
+                      "icon": "bi-shield-check",
+                      "title": {
+                        "en": "Secure & Encrypted Connection (SSL)",
+                        "fa": "اتصال امن و رمزنگاری‌شده (SSL)"
+                      },
+                      "text": "Secure & Encrypted Connection (SSL)"
+                    },
+                    {
+                      "icon": "bi-headset",
+                      "title": {
+                        "en": "System Support",
+                        "fa": "پشتیبانی سامانه"
+                      },
+                      "text": "System Support"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "recovery",
+                "component": "link",
+                "settings": {
+                  "css": "auth-card-foot"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Use a recovery code",
+                    "fa": "استفاده از کد بازیابی"
+                  },
+                  "href": "/AccountRecovery"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "access-denied": {
+        "version": 1,
+        "title": {
+          "en": "Access Denied",
+          "fa": "دسترسی مجاز نیست"
+        },
+        "description": {
+          "en": "What a user sees who may not open a page",
+          "fa": "آنچه کاربر بدون دسترسی به یک صفحه می‌بیند"
+        },
+        "payload": {
+          "layout": "message-card",
+          "frame": "card",
+          "regions": {
+            "main": [
+              {
+                "id": "sign",
+                "component": "icon",
+                "settings": {
+                  "css": "pems-s-73ec564c"
+                },
+                "inputs": {
+                  "name": "bi-shield-lock-fill"
+                }
+              },
+              {
+                "id": "title",
+                "component": "heading",
+                "settings": {
+                  "level": 2,
+                  "css": "mt-2"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Access Denied",
+                    "fa": "دسترسی مجاز نیست"
+                  }
+                }
+              },
+              {
+                "id": "reason",
+                "component": "alert",
+                "settings": {
+                  "tone": "warning",
+                  "css": "py-2 px-3 small"
+                },
+                "inputs": {
+                  "message": "{{params.reason}}"
+                },
+                "visible": "params.reason != ''"
+              },
+              {
+                "id": "subtitle",
+                "component": "text",
+                "settings": {
+                  "css": "subtitle"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "You don't have permission to view this page. If you believe this is a mistake, contact your System Administrator.",
+                    "fa": "اجازه‌ی دیدن این صفحه را ندارید. اگر فکر می‌کنید اشتباهی رخ داده است، با مدیر سامانه تماس بگیرید."
+                  }
+                }
+              },
+              {
+                "id": "home",
+                "component": "button",
+                "settings": {
+                  "tone": "none",
+                  "css": "btn-pems"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Back to Dashboard",
+                    "fa": "بازگشت به داشبورد"
+                  },
+                  "href": "/"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "change-password": {
+        "version": 1,
+        "title": {
+          "en": "Change Password",
+          "fa": "تغییر گذرواژه"
+        },
+        "description": {
+          "en": "A signed-in user sets a new password",
+          "fa": "کاربر واردشده رمز جدید می‌گذارد"
+        },
+        "payload": {
+          "layout": "form-card",
+          "frame": "card",
+          "regions": {
+            "main": [
+              {
+                "id": "title",
+                "component": "heading",
+                "settings": {
+                  "level": 2
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Change password",
+                    "fa": "تغییر رمز عبور"
+                  }
+                }
+              },
+              {
+                "id": "subtitle",
+                "component": "text",
+                "settings": {
+                  "css": "subtitle"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Your password is temporary. Set a new password before continuing.",
+                    "fa": "رمز عبور شما موقت است. قبل از ادامه یک رمز جدید تنظیم کنید."
+                  }
+                }
+              },
+              {
+                "id": "message",
+                "component": "alert",
+                "settings": {
+                  "tone": "success",
+                  "css": "py-2 px-3 small"
+                },
+                "inputs": {
+                  "message": "{{params.message}}"
+                },
+                "visible": "params.message != ''"
+              },
+              {
+                "id": "change-password-form",
+                "component": "form",
+                "inputs": {
+                  "definition": {
+                    "id": "change-password-form",
+                    "title": {
+                      "en": "Change password",
+                      "fa": "تغییر رمز عبور"
+                    },
+                    "titleHidden": true,
+                    "action": "/Account/ChangePassword",
+                    "rules": [
+                      {
+                        "expression": "values.ConfirmPassword == values.NewPassword",
+                        "message": {
+                          "en": "The new password and its confirmation do not match.",
+                          "fa": "رمز جدید و تکرار آن یکسان نیستند."
+                        },
+                        "field": "ConfirmPassword"
+                      }
+                    ],
+                    "submitLabel": {
+                      "en": "Change password",
+                      "fa": "تغییر رمز"
+                    },
+                    "submit": {
+                      "css": "btn-pems"
+                    },
+                    "fields": [
+                      {
+                        "name": "CurrentPassword",
+                        "label": {
+                          "en": "Current password",
+                          "fa": "رمز فعلی"
+                        },
+                        "kind": "password",
+                        "required": true,
+                        "autoComplete": "current-password"
+                      },
+                      {
+                        "name": "NewPassword",
+                        "label": {
+                          "en": "New password",
+                          "fa": "رمز جدید"
+                        },
+                        "kind": "password",
+                        "required": true,
+                        "minLength": 6,
+                        "autoComplete": "new-password"
+                      },
+                      {
+                        "name": "ConfirmPassword",
+                        "label": {
+                          "en": "Repeat new password",
+                          "fa": "تکرار رمز جدید"
+                        },
+                        "kind": "password",
+                        "required": true,
+                        "autoComplete": "new-password"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "forgot-password": {
+        "version": 1,
+        "title": {
+          "en": "Forgot Password",
+          "fa": "فراموشی گذرواژه"
+        },
+        "description": {
+          "en": "Asks the administrator for help with a forgotten password",
+          "fa": "درخواست کمک از مدیر برای رمز فراموش‌شده"
+        },
+        "payload": {
+          "layout": "form-card",
+          "frame": "card",
+          "regions": {
+            "main": [
+              {
+                "id": "title",
+                "component": "heading",
+                "settings": {
+                  "level": 2
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Forgot Password",
+                    "fa": "فراموشی گذرواژه"
+                  }
+                }
+              },
+              {
+                "id": "subtitle",
+                "component": "text",
+                "settings": {
+                  "css": "subtitle"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Enter your email and the System Administrator will assist you",
+                    "fa": "ایمیل خود را وارد کنید تا مدیر سامانه به شما کمک کند"
+                  }
+                }
+              },
+              {
+                "id": "sent",
+                "component": "alert",
+                "settings": {
+                  "tone": "success",
+                  "css": "small"
+                },
+                "inputs": {
+                  "message": {
+                    "en": "If this email exists in our system, a system administrator has been notified. Please contact your System Admin to reset your password.",
+                    "fa": "اگر این ایمیل در سامانه باشد، به مدیر سامانه اطلاع داده شده است. برای تنظیم دوباره‌ی رمز با مدیر سامانه تماس بگیرید."
+                  }
+                },
+                "visible": "params.sent == 'yes'"
+              },
+              {
+                "id": "forgot-password-form",
+                "component": "form",
+                "inputs": {
+                  "definition": {
+                    "id": "forgot-password-form",
+                    "title": {
+                      "en": "Forgot Password",
+                      "fa": "فراموشی گذرواژه"
+                    },
+                    "titleHidden": true,
+                    "action": "/Account/ForgotPassword",
+                    "submitLabel": {
+                      "en": "Send Request",
+                      "fa": "ارسال درخواست"
+                    },
+                    "submit": {
+                      "css": "btn-pems"
+                    },
+                    "fields": [
+                      {
+                        "name": "Email",
+                        "label": {
+                          "en": "Email",
+                          "fa": "ایمیل"
+                        },
+                        "required": true,
+                        "placeholder": {
+                          "en": "you@company.com",
+                          "fa": "you@company.com"
+                        },
+                        "inputMode": "email",
+                        "autoComplete": "email",
+                        "autoFocus": true,
+                        "dir": "ltr"
+                      }
+                    ]
+                  }
+                },
+                "visible": "params.sent != 'yes'"
+              }
+            ],
+            "links": [
+              {
+                "id": "back",
+                "component": "link",
+                "inputs": {
+                  "text": {
+                    "en": "← Back to sign in",
+                    "fa": "← بازگشت به ورود"
+                  },
+                  "href": "/Account/Login"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "passkeys": {
+        "version": 1,
+        "title": {
+          "en": "Manage Passkeys",
+          "fa": "مدیریت پس‌کی‌ها"
+        },
+        "description": {
+          "en": "The security keys of the signed-in user",
+          "fa": "کلیدهای امنیتی کاربر واردشده"
+        },
+        "payload": {
+          "layout": "two-panels",
+          "regions": {
+            "intro": [
+              {
+                "id": "why",
+                "component": "text",
+                "settings": {
+                  "css": "text-muted small"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "According to PEMS-SEC-PERMIT-AUTH-001, approving or rejecting a permit, confirming isolation, SIMOPS actions and the Execution Gate need step-up authentication with a passkey (fingerprint, Face ID or PIN of the device). Without at least one registered passkey these actions are blocked. PEMS never sees or stores your biometric data; only your device confirms it.",
+                    "fa": "طبق سند PEMS-SEC-PERMIT-AUTH-001: تایید/رد Permit، تایید ایزوله‌سازی، اقدامات SIMOPS، و Execution Gate نیازمند Step-up Authentication با Passkey (اثر انگشت/Face ID/PIN دستگاه) هستند. بدون حداقل یک Passkey ثبت‌شده، این اقدامات مسدود می‌شوند. PEMS هرگز داده‌ی بیومتریک شما را نمی‌بیند یا ذخیره نمی‌کند - فقط دستگاه شما آن را تایید می‌کند."
+                  }
+                }
+              }
+            ],
+            "first": [
+              {
+                "id": "new",
+                "component": "heading",
+                "settings": {
+                  "level": 6,
+                  "css": "mb-3"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Register New Passkey",
+                    "fa": "ثبت پس‌کی جدید"
+                  }
+                }
+              },
+              {
+                "id": "key",
+                "component": "security-key-form",
+                "inputs": {
+                  "id": "security-key",
+                  "nameLabel": {
+                    "en": "Nickname (optional)",
+                    "fa": "نام مستعار (اختیاری)"
+                  },
+                  "namePlaceholder": {
+                    "en": "e.g. My Laptop Windows Hello",
+                    "fa": "مثلاً Windows Hello لپ‌تاپ من"
+                  },
+                  "submitLabel": {
+                    "en": "Register Passkey",
+                    "fa": "ثبت پس‌کی"
+                  },
+                  "failedText": {
+                    "en": "The registration failed.",
+                    "fa": "ثبت ناموفق بود."
+                  }
+                }
+              }
+            ],
+            "second": [
+              {
+                "id": "keys",
+                "component": "table",
+                "inputs": {
+                  "view": {
+                    "id": "security-keys",
+                    "title": {
+                      "en": "Registered Passkeys",
+                      "fa": "پس‌کی‌های ثبت‌شده"
+                    },
+                    "columns": [
+                      {
+                        "key": "name",
+                        "header": {
+                          "en": "Nickname",
+                          "fa": "نام مستعار"
+                        }
+                      },
+                      {
+                        "key": "registered",
+                        "header": {
+                          "en": "Registered",
+                          "fa": "ثبت‌شده"
+                        }
+                      },
+                      {
+                        "key": "used",
+                        "header": {
+                          "en": "Last Used",
+                          "fa": "آخرین استفاده"
+                        }
+                      }
+                    ],
+                    "emptyText": {
+                      "en": "No passkey registered yet.",
+                      "fa": "هنوز Passkey ای ثبت نشده."
+                    }
+                  },
+                  "rows": []
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

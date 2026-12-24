@@ -344,7 +344,7 @@ public sealed class StagedImportReaderTests
 
         foreach (var (ext, bytes) in new[] { (".xlsx", xlsx.ToArray()), (".csv", Encoding.UTF8.GetBytes(csv)) })
         {
-            var before = StagedImportParser.Read(new MemoryStream(bytes), ext, skipRows: 1, maxRows: StagedImportStageAction.DefaultMaxRows);
+            var before = FirstImportReader.Read(new MemoryStream(bytes), ext, skipRows: 1, maxRows: StagedImportStageAction.DefaultMaxRows);
             var after = StagedImportReader.Read(new MemoryStream(bytes), ext, options);
 
             Assert.False(after.Refused);

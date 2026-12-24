@@ -137,7 +137,7 @@ public class PartCatalogueSectionCommodityGroupConfiguration : IEntityTypeConfig
         b.ToTable("PartCatalogueSectionCommodityGroups");
         b.HasKey(x => x.SectionCommodityGroupId);
         b.HasOne(x => x.Section).WithMany().HasForeignKey(x => x.SectionId).OnDelete(DeleteBehavior.Cascade);
-        b.HasOne(x => x.CommodityGroup).WithMany().HasForeignKey(x => x.CommodityGroupId).OnDelete(DeleteBehavior.Restrict);
+        b.Restrict(x => x.CommodityGroup);
         b.HasIndex(x => new { x.SectionId, x.CommodityGroupId }).IsUnique();
     }
 }
@@ -149,7 +149,7 @@ public class PartCatalogueCommodityGroupChildConfiguration : IEntityTypeConfigur
         b.ToTable("PartCatalogueCommodityGroupChildren");
         b.HasKey(x => x.CommodityGroupChildId);
         b.HasOne(x => x.ParentGroup).WithMany().HasForeignKey(x => x.ParentGroupId).OnDelete(DeleteBehavior.Cascade);
-        b.HasOne(x => x.ChildGroup).WithMany().HasForeignKey(x => x.ChildGroupId).OnDelete(DeleteBehavior.Restrict);
+        b.Restrict(x => x.ChildGroup);
         b.HasIndex(x => new { x.ParentGroupId, x.ChildGroupId }).IsUnique();
     }
 }
@@ -178,7 +178,7 @@ public class PartCatalogueApproverAssignmentConfiguration : IEntityTypeConfigura
         b.ToTable("PartCatalogueApproverAssignments");
         b.HasKey(x => x.ApproverAssignmentId);
         b.Property(x => x.StepKey).HasMaxLength(50).IsRequired();
-        b.HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmployeeId).OnDelete(DeleteBehavior.Restrict);
+        b.Restrict(x => x.Employee);
         b.HasIndex(x => new { x.StepKey, x.EmployeeId }).IsUnique();
     }
 }
@@ -189,7 +189,7 @@ public class PartCatalogueOrgLinkConfiguration : IEntityTypeConfiguration<PartCa
     {
         b.ToTable("PartCatalogueOrgLinks");
         b.HasKey(x => x.OrgLinkId);
-        b.HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmployeeId).OnDelete(DeleteBehavior.Restrict);
+        b.Restrict(x => x.Employee);
         b.HasOne(x => x.Manager).WithMany().HasForeignKey(x => x.ManagerEmployeeId).OnDelete(DeleteBehavior.Restrict);
         b.HasIndex(x => x.EmployeeId).IsUnique();
     }
@@ -238,18 +238,8 @@ public class PartCatalogueRequestConfiguration : IEntityTypeConfiguration<PartCa
         b.HasIndex(x => x.ExistingPartNumber);
 
         b.HasOne(x => x.Requester).WithMany().HasForeignKey(x => x.RequesterEmployeeId).OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(x => x.Section).WithMany().HasForeignKey(x => x.SectionId).OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(x => x.TechnicalClass).WithMany().HasForeignKey(x => x.TechnicalClassId).OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(x => x.CommodityGroup1).WithMany().HasForeignKey(x => x.CommodityGroup1Id).OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(x => x.CommodityGroup2).WithMany().HasForeignKey(x => x.CommodityGroup2Id).OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(x => x.ProductFamily).WithMany().HasForeignKey(x => x.ProductFamilyId).OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(x => x.UnitOfMeasure).WithMany().HasForeignKey(x => x.UnitOfMeasureId).OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(x => x.Manufacturer).WithMany().HasForeignKey(x => x.ManufacturerId).OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(x => x.Supplier).WithMany().HasForeignKey(x => x.SupplierId).OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(x => x.Currency).WithMany().HasForeignKey(x => x.CurrencyId).OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(x => x.TypeDesignation).WithMany().HasForeignKey(x => x.TypeDesignationId).OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(x => x.PlanningMethod).WithMany().HasForeignKey(x => x.PlanningMethodId).OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(x => x.StockGrade).WithMany().HasForeignKey(x => x.StockGradeId).OnDelete(DeleteBehavior.Restrict);
+        b.Restrict(x => x.Section, x => x.TechnicalClass, x => x.CommodityGroup1, x => x.CommodityGroup2, x => x.ProductFamily, x => x.UnitOfMeasure, x => x.Manufacturer,
+            x => x.Supplier, x => x.Currency, x => x.TypeDesignation, x => x.PlanningMethod, x => x.StockGrade);
     }
 }
 
@@ -262,7 +252,7 @@ public class PartCatalogueRequestEquipmentConfiguration : IEntityTypeConfigurati
         b.Property(x => x.EquipmentText).HasMaxLength(300);
         b.Property(x => x.InstalledQuantity).HasColumnType("decimal(18,4)");
         b.HasOne(x => x.Request).WithMany(r => r.Equipment).HasForeignKey(x => x.PartCatalogueRequestId).OnDelete(DeleteBehavior.Cascade);
-        b.HasOne(x => x.Equipment).WithMany().HasForeignKey(x => x.EquipmentId).OnDelete(DeleteBehavior.Restrict);
+        b.Restrict(x => x.Equipment);
         b.HasIndex(x => x.PartCatalogueRequestId);
     }
 }
@@ -370,7 +360,7 @@ public class WorkflowActorResponsibilityPositionConfiguration : IEntityTypeConfi
         b.ToTable("WorkflowActorResponsibilityPositions");
         b.HasKey(x => x.WorkflowActorResponsibilityPositionId);
         b.HasOne(x => x.Responsibility).WithMany(x => x.Positions).HasForeignKey(x => x.WorkflowActorResponsibilityId).OnDelete(DeleteBehavior.Cascade);
-        b.HasOne(x => x.Position).WithMany().HasForeignKey(x => x.PositionId).OnDelete(DeleteBehavior.Restrict);
+        b.Restrict(x => x.Position);
         b.HasIndex(x => new { x.WorkflowActorResponsibilityId, x.PositionId }).IsUnique();
     }
 }
@@ -383,9 +373,7 @@ public class CommodityGroupResponsibleConfiguration : IEntityTypeConfiguration<C
         b.HasKey(x => x.CommodityGroupResponsibleId);
         b.Property(x => x.ResponsibilityKey).HasMaxLength(100).IsRequired();
         b.Property(x => x.Notes).HasMaxLength(500);
-        b.HasOne(x => x.CommodityGroup).WithMany().HasForeignKey(x => x.CommodityGroupId).OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(x => x.Position).WithMany().HasForeignKey(x => x.PositionId).OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmployeeId).OnDelete(DeleteBehavior.Restrict);
+        b.Restrict(x => x.CommodityGroup, x => x.Position, x => x.Employee);
         b.HasIndex(x => new { x.ResponsibilityKey, x.CommodityGroupId });
     }
 }

@@ -16,7 +16,7 @@ public class DefinitionConfiguration : IEntityTypeConfiguration<Definition>
         b.Property(x => x.Revision).IsConcurrencyToken();
         b.HasIndex(x => new { x.AppKey, x.Kind, x.Key }).IsUnique().HasDatabaseName("UX_Definitions_AppKey_Kind_Key");
         b.HasMany(x => x.Versions).WithOne(x => x.Definition).HasForeignKey(x => x.DefinitionId).OnDelete(DeleteBehavior.Restrict);
-        b.HasOne(x => x.PublishedVersion).WithMany().HasForeignKey(x => x.PublishedVersionId).OnDelete(DeleteBehavior.Restrict);
+        b.Restrict(x => x.PublishedVersion);
     }
 }
 

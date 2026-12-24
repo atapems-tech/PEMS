@@ -69,6 +69,11 @@
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
+  <!-- SCRUM-1370: the definitions that ship inside the program (CodeDefinitions.cs): resources of the assembly, never files beside it. -->
+  <ItemGroup>
+    <Content Remove="AcceptedPages\**" />
+    <EmbeddedResource Include="AcceptedPages\*.json" LogicalName="code-definitions/%(Filename)%(Extension)" />
+  </ItemGroup>
   <!-- Runtime user uploads are data, not part of a release: never ship whatever is in wwwroot/uploads on the build machine. -->
   <ItemGroup>
     <Content Update="wwwroot\uploads\**" CopyToPublishDirectory="Never" />

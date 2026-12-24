@@ -100,5 +100,13 @@ public sealed class ModelFlowTimerSqlTests
 
         Assert.True((await ModelFlows.MoveAsync(services, type, id, "close", null, new ActionInvocation(new Dictionary<string, string?>(), "en", ["Letters.Secretary"], "secretary.one"), default)).Ok);
         Assert.Equal(0, await ModelFlowTimers.RunAsync(services, now.AddHours(200), en, default));   // closed: the timer stops
+
+        // SCRUM-1384: a run reaches every record, however many wait before the last one
+        await db.Database.ExecuteSqlRawAsync("""
+            INSERT INTO [admin].[workflow-task] ([module], [model], [record], [status], [entered-at])
+            SELECT TOP (1201) N'mail', N'letter', 1000 + ROW_NUMBER() OVER (ORDER BY (SELECT NULL)), N'sent', SYSUTCDATETIME() FROM sys.all_objects a CROSS JOIN sys.all_objects b;
+            """);
+        Assert.Equal(1201, await ModelFlowTimers.RunAsync(services, now.AddHours(73), en, default));
+        Assert.Equal(0, await ModelFlowTimers.RunAsync(services, now.AddHours(73), en, default));   // each told once
     }
 }

@@ -99,15 +99,7 @@ public class MaintenanceActivityConfiguration : IEntityTypeConfiguration<Mainten
         builder.HasIndex(x => x.Code).IsUnique();
 
         // طبق بند ۱۹: «orphan Maintenance Activities are prohibited» - Group همیشه اجباری است
-        builder.HasOne(x => x.MaintenanceGroup)
-            .WithMany()
-            .HasForeignKey(x => x.MaintenanceGroupId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.MaintenanceType)
-            .WithMany()
-            .HasForeignKey(x => x.MaintenanceTypeId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaintenanceGroup, x => x.MaintenanceType);
     }
 }
 
@@ -123,10 +115,7 @@ public class MaintenanceActivityEquipmentClassConfiguration : IEntityTypeConfigu
             .HasForeignKey(x => x.MaintenanceActivityId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(x => x.EquipmentClass)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentClassId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.EquipmentClass);
     }
 }
 
@@ -142,10 +131,7 @@ public class MaintenanceActivityStrategyTypeConfiguration : IEntityTypeConfigura
             .HasForeignKey(x => x.MaintenanceActivityId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(x => x.MaintenanceStrategyType)
-            .WithMany()
-            .HasForeignKey(x => x.MaintenanceStrategyTypeId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaintenanceStrategyType);
     }
 }
 
@@ -161,10 +147,7 @@ public class MaintenanceActivityStandardReferenceConfiguration : IEntityTypeConf
             .HasForeignKey(x => x.MaintenanceActivityId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(x => x.StandardReference)
-            .WithMany()
-            .HasForeignKey(x => x.StandardReferenceId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.StandardReference);
     }
 }
 

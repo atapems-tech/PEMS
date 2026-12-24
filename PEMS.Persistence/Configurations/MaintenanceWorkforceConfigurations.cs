@@ -16,10 +16,7 @@ public class MaintenanceRoleConfiguration : IEntityTypeConfiguration<Maintenance
 
         builder.HasIndex(x => new { x.DisciplineId, x.Name }).IsUnique();
 
-        builder.HasOne(x => x.Discipline)
-            .WithMany()
-            .HasForeignKey(x => x.DisciplineId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Discipline);
     }
 }
 
@@ -38,10 +35,7 @@ public class MaintenanceGroupConfiguration : IEntityTypeConfiguration<Maintenanc
         builder.HasIndex(x => x.Code).IsUnique();
         builder.HasIndex(x => x.Name).IsUnique();
 
-        builder.HasOne(x => x.Discipline)
-            .WithMany()
-            .HasForeignKey(x => x.DisciplineId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Discipline);
 
         // طبق «PEMS Dynamic Maintenance Organization» بخش ۵/۹: تودرتویی دلخواه گروه‌های
         // تعمیراتی (مثلاً Mechanical Maintenance ⊃ Rotating Equipment) - خودارجاع، هم‌الگوی
@@ -72,15 +66,7 @@ public class TeamConfiguration : IEntityTypeConfiguration<Team>
         builder.HasIndex(x => x.Code).IsUnique();
         builder.HasIndex(x => x.Name).IsUnique();
 
-        builder.HasOne(x => x.MaintenanceGroup)
-            .WithMany()
-            .HasForeignKey(x => x.MaintenanceGroupId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.SupervisorEmployee)
-            .WithMany()
-            .HasForeignKey(x => x.SupervisorEmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaintenanceGroup, x => x.SupervisorEmployee);
 
         builder.HasMany(x => x.Members)
             .WithOne(x => x.Team)
@@ -111,15 +97,7 @@ public class TeamMemberConfiguration : IEntityTypeConfiguration<TeamMember>
             .IsUnique()
             .HasFilter("[IsActive] = 1");
 
-        builder.HasOne(x => x.Employee)
-            .WithMany()
-            .HasForeignKey(x => x.EmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Role)
-            .WithMany()
-            .HasForeignKey(x => x.RoleId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Employee, x => x.Role);
     }
 }
 
@@ -135,10 +113,7 @@ public class EmployeeLaborRateConfiguration : IEntityTypeConfiguration<EmployeeL
         builder.Property(x => x.Currency).HasMaxLength(10).IsRequired();
         builder.Property(x => x.Rate).HasColumnType("decimal(18,2)");
 
-        builder.HasOne(x => x.Employee)
-            .WithMany()
-            .HasForeignKey(x => x.EmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Employee);
     }
 }
 
@@ -161,15 +136,7 @@ public class WorkOrderLaborConfiguration : IEntityTypeConfiguration<WorkOrderLab
             .HasForeignKey(x => x.WorkOrderId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.Employee)
-            .WithMany()
-            .HasForeignKey(x => x.EmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Team)
-            .WithMany()
-            .HasForeignKey(x => x.TeamId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Employee, x => x.Team);
     }
 }
 
@@ -179,24 +146,6 @@ public class WorkOrderAssignmentConfiguration : IEntityTypeConfiguration<WorkOrd
     {
         builder.HasIndex(x => x.WorkOrderNumber).IsUnique();
 
-        builder.HasOne(x => x.Equipment)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.MaintenancePlan)
-            .WithMany()
-            .HasForeignKey(x => x.MaintenancePlanId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.AssignedTeam)
-            .WithMany()
-            .HasForeignKey(x => x.AssignedTeamId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.AssignedEmployee)
-            .WithMany()
-            .HasForeignKey(x => x.AssignedEmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Equipment, x => x.MaintenancePlan, x => x.AssignedTeam, x => x.AssignedEmployee);
     }
 }

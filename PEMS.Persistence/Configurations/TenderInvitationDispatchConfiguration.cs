@@ -21,8 +21,7 @@ public class TenderInvitationDispatchConfiguration : IEntityTypeConfiguration<Te
         builder.Property(x => x.CreatedBy).HasMaxLength(256);
         builder.Property(x => x.ModifiedBy).HasMaxLength(256);
 
-        builder.HasOne(x => x.Tender).WithMany().HasForeignKey(x => x.TenderId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.Vendor).WithMany().HasForeignKey(x => x.VendorId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Tender, x => x.Vendor);
 
         builder.HasIndex(x => new { x.TenderId, x.VendorId });
     }

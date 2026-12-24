@@ -1,0 +1,22 @@
+{
+  "kind": "layout",
+  "key": "form-showcase",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "A form on the wide card",
+    "fa": "فرمی روی کارت پهن"
+  },
+  "payload": {
+    "root": {
+      "tag": "div",
+      "css": "auth-card-content",
+      "children": [
+        {
+          "region": "main",
+          "required": true
+        }
+      ]
+    }
+  }
+}

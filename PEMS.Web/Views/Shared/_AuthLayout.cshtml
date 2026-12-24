@@ -10,7 +10,7 @@
     // ثابت (گرادیان navy) داشت. همان Cookie/منطق ThemeController موجود این‌جا هم خوانده می‌شود -
     // بدون مکانیزم موازی تازه.
     var currentTheme = PEMS.Web.Controllers.ThemeController.Normalize(Context.Request.Cookies[PEMS.Web.Controllers.ThemeController.CookieName]);
-    var isLoginPage = ViewData["AuthPage"] as string == "login";
+    var showcase = ViewData["Frame"] as string == "showcase";   // SCRUM-1370: the wide frame a page definition asks for ("frame"); "card" is the small one
 }
 <!DOCTYPE html>
 <html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(isRtl ? "rtl" : "ltr")" data-theme="@currentTheme" data-bs-theme="@(currentTheme is "turquoise" or "dark" ? "dark" : null)">
@@ -37,17 +37,18 @@
        از این‌ها بارگذاری می‌شود تا سبک‌های اختصاصی خودش (قاب برند) برنده بمانند. *@
     <link rel="stylesheet" href="~/_content/PEMS.UI/tokens.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-ui.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-views.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/pems-inline-styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/pems-glass.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
 </head>
-<body class="auth-body @(isLoginPage ? "auth-body-login" : "")">
+<body class="auth-body @(showcase ? "auth-body-login" : "")">
 
-    <div class="auth-wrapper @(isLoginPage ? "auth-wrapper-login" : "")">
+    <div class="auth-wrapper @(showcase ? "auth-wrapper-login" : "")">
 
-        <div class="auth-brand @(isLoginPage ? "auth-brand-login" : "")">
-            @if (isLoginPage)
+        <div class="auth-brand @(showcase ? "auth-brand-login" : "")">
+            @if (showcase)
             {
                 <div class="auth-hero-header">
                     <div class="auth-brand-logo-wrap">
@@ -113,11 +114,11 @@
             }
         </div>
 
-        <div class="auth-card @(isLoginPage ? "auth-card-login" : "")">
+        <div class="auth-card @(showcase ? "auth-card-login" : "")">
             @RenderBody()
         </div>
 
-        <div class="auth-footer @(isLoginPage ? "auth-footer-login" : "")">
+        <div class="auth-footer @(showcase ? "auth-footer-login" : "")">
             &copy; @DateTime.Now.Year PEMS &mdash; @Localizer["Auth_Footer"]
         </div>
 
@@ -127,7 +128,7 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/_content/PEMS.UI/pems-form.js" asp-append-version="true"></script>
     <script src="~/js/pems-actions.js" asp-append-version="true"></script>
-    <script src="~/js/pems-template.js" asp-append-version="true"></script>   @* SCRUM-536: account-login.js clones the login-busy template *@
+    <script src="~/js/pems-secret-reveal.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -1,0 +1,75 @@
+{
+  "kind": "screen",
+  "key": "core.values-shown-once",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Values shown once",
+    "fa": "مقدارهای یک‌بارنمایش"
+  },
+  "description": {
+    "en": "The answer of an action that gives a value only once (a temporary password)",
+    "fa": "پاسخ کنشی که مقداری را فقط یک بار می‌دهد (رمز موقت)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "values-shown-once",
+      "origin": {
+        "kind": "page",
+        "key": "values-shown-once"
+      }
+    },
+    "pages": {
+      "values-shown-once": {
+        "version": 1,
+        "title": {
+          "en": "Shown once",
+          "fa": "نمایش یک‌باره"
+        },
+        "description": {
+          "en": "The values an action shows once",
+          "fa": "مقدارهایی که یک کنش فقط یک بار نشان می‌دهد"
+        },
+        "payload": {
+          "layout": "hero-panel",
+          "regions": {
+            "hero": [
+              {
+                "id": "title",
+                "component": "text",
+                "inputs": {
+                  "text": "{{params.title}}"
+                }
+              }
+            ],
+            "main": [
+              {
+                "id": "values",
+                "component": "secret-reveal",
+                "inputs": {
+                  "items": []
+                }
+              },
+              {
+                "id": "back",
+                "component": "button",
+                "settings": {
+                  "css": "mt-3"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Back",
+                    "fa": "بازگشت"
+                  },
+                  "href": "/"
+                },
+                "visible": "params.back == 'yes'"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

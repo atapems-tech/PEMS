@@ -21,20 +21,7 @@ public class FailureModeConfiguration : IEntityTypeConfiguration<FailureMode>
 
         builder.HasIndex(x => x.Code).IsUnique();
 
-        builder.HasOne(x => x.EquipmentClass)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentClassId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.FailureEffect)
-            .WithMany()
-            .HasForeignKey(x => x.FailureEffectId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.FailureConsequence)
-            .WithMany()
-            .HasForeignKey(x => x.FailureConsequenceId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.EquipmentClass, x => x.FailureEffect, x => x.FailureConsequence);
     }
 }
 
@@ -198,30 +185,7 @@ public class PMTemplateConfiguration : IEntityTypeConfiguration<PMTemplate>
 
         builder.HasIndex(x => x.Code).IsUnique();
 
-        builder.HasOne(x => x.EquipmentClass)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentClassId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.MaintenanceStrategyType)
-            .WithMany()
-            .HasForeignKey(x => x.MaintenanceStrategyTypeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.MaintenanceType)
-            .WithMany()
-            .HasForeignKey(x => x.MaintenanceTypeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.JobPlan)
-            .WithMany()
-            .HasForeignKey(x => x.JobPlanId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.StandardReference)
-            .WithMany()
-            .HasForeignKey(x => x.StandardReferenceId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.EquipmentClass, x => x.MaintenanceStrategyType, x => x.MaintenanceType, x => x.JobPlan, x => x.StandardReference);
     }
 }
 
@@ -230,19 +194,6 @@ public class JobPlanMasterDataLinkConfiguration : IEntityTypeConfiguration<JobPl
 {
     public void Configure(EntityTypeBuilder<JobPlan> builder)
     {
-        builder.HasOne(x => x.EquipmentClass)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentClassId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.MaintenanceActivity)
-            .WithMany()
-            .HasForeignKey(x => x.MaintenanceActivityId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.StandardReference)
-            .WithMany()
-            .HasForeignKey(x => x.StandardReferenceId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.EquipmentClass, x => x.MaintenanceActivity, x => x.StandardReference);
     }
 }

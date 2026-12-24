@@ -63,7 +63,7 @@ public static class StagedImportGroups
             var fallback = (g["fallback"] as JsonObject ?? []).Where(x => EntityJson.Str(x.Value) is not null).ToDictionary(x => x.Key, x => EntityJson.Str(x.Value)!, StringComparer.Ordinal);
             var unique = g["unique"] as JsonObject;
             list.Add(new Spec(name, StagedImportReader.NormaliseHeader(word), EntityJson.Str(start["match"]) ?? "starts-with",
-                start["skip"] is JsonValue sv && sv.TryGetValue<int>(out var skip) ? skip : 0, fields, EntityJson.Names(g["emptyWhen"]), EntityJson.Str(g["indexField"]), fallback,
+                WholeNumber(start["skip"]) ?? 0, fields, EntityJson.Names(g["emptyWhen"]), EntityJson.Str(g["indexField"]), fallback,
                 EntityJson.Str(unique?["field"]), EntityJson.Names(unique?["prefer"]), EntityJson.Str(g["lead"]),
                 startWords, EntityJson.Str(g["bounds"]), EntityJson.Str(g["pick"]), dropWhen));
         }
@@ -106,46 +106,31 @@ public static class StagedImportGroups
         for (var b = 0; b < blocks.Count; b++)
         {
             var values = new Dictionary<string, string>(StringComparer.Ordinal);
-            var taken = new HashSet<string>(StringComparer.Ordinal);
-            if (spec.Pick == "nearest")
+            // the cell of a column goes to the field, normalised; a cell that is no date or number is left out
+            bool Put(Field field, int column)
             {
-                // each field takes the filled cell of the nearest column of the block (to its anchor) whose header it names (SCRUM-1250, MDR); a cell that is no date or number leaves the field empty
-                foreach (var field in spec.Fields)
+                var value = field.Kind switch
                 {
-                    var column = Enumerable.Range(blocks[b].Start, Math.Max(0, Math.Min(blocks[b].End, headers.Count - 1) - blocks[b].Start + 1))
-                        .Where(c => field.Matches(headers[c]) && text(c).Length > 0).OrderBy(c => Math.Abs(c - blocks[b].Centre)).ThenBy(c => c).Cast<int?>().FirstOrDefault();
-                    if (column is not { } at) continue;
-                    var raw = text(at);
-                    string? value = field.Kind switch
-                    {
-                        "date" => date(at),
-                        "int" => int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n.ToString(CultureInfo.InvariantCulture) : null,
-                        _ => raw,
-                    };
-                    if (value is null) continue;
-                    if (field.Normalize is not null) value = StagedImportParser.Normalize(value, field.Normalize);
-                    values[field.Name] = value;
-                    foreach (var other in field.Also) values[other] = value;
-                }
+                    "date" => date(column),
+                    "int" => int.TryParse(text(column), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n.ToString(CultureInfo.InvariantCulture) : null,
+                    _ => text(column),
+                };
+                if (value is null) return false;
+                if (field.Normalize is not null) value = StagedImportParser.Normalize(value, field.Normalize);
+                foreach (var name in field.Also.Prepend(field.Name)) values[name] = value;
+                return true;
+            }
+            var columns = Enumerable.Range(blocks[b].Start, Math.Max(0, Math.Min(blocks[b].End, headers.Count - 1) - blocks[b].Start + 1)).Where(c => text(c).Length > 0).ToList();
+            if (spec.Pick == "nearest")   // each field takes the filled cell of the nearest column of the block (to its anchor) whose header it names (SCRUM-1250, MDR)
+            {
+                foreach (var field in spec.Fields)
+                    if (columns.Where(c => field.Matches(headers[c])).OrderBy(c => Math.Abs(c - blocks[b].Centre)).ThenBy(c => c).Cast<int?>().FirstOrDefault() is { } nearest) Put(field, nearest);
             }
             else
-            for (var c = blocks[b].Start; c <= blocks[b].End && c < headers.Count; c++)
             {
-                var raw = text(c);
-                if (raw.Length == 0) continue;
-                var field = spec.Fields.FirstOrDefault(f => !taken.Contains(f.Name) && f.Matches(headers[c]));
-                if (field is null) continue;
-                string? value = field.Kind switch
-                {
-                    "date" => date(c),
-                    "int" => int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n.ToString(CultureInfo.InvariantCulture) : null,
-                    _ => raw,
-                };
-                if (value is null) continue;   // a cell that is no date or number is read and left out; its field stays free for no other column of the block
-                if (field.Normalize is not null) value = StagedImportParser.Normalize(value, field.Normalize);
-                values[field.Name] = value;
-                taken.Add(field.Name);
-                foreach (var other in field.Also) values[other] = value;
+                var free = spec.Fields.ToList();
+                foreach (var c in columns)
+                    if (free.FirstOrDefault(f => f.Matches(headers[c])) is { } field && Put(field, c)) free.RemoveAll(f => f.Name == field.Name);
             }
             if (spec.EmptyWhen.Count > 0 && spec.EmptyWhen.All(f => !values.TryGetValue(f, out var v) || v.Length == 0)) continue;
             if (spec.DropWhen is { Count: > 0 } drop && drop.Any(d => values.TryGetValue(d.Key, out var v) && d.Value.Any(w => string.Equals(w, v, StringComparison.OrdinalIgnoreCase)))) continue;   // a placeholder in the key column (W.F.C) is no block
@@ -164,25 +149,25 @@ public static class StagedImportGroups
     public static void Validate(JsonNode? node, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonObject groups) { errors.Add(new("/groups", "wrong-type", "Def_Err_Type", "groups maps a group name to its block rules.")); return; }
+        if (node is not JsonObject groups) { errors.WrongType("/groups", "groups maps a group name to its block rules."); return; }
         foreach (var (name, spec) in groups)
         {
             var at = "/groups/" + name;
             if (!StagedImportProfile.KeyRule.IsMatch(name)) errors.Add(new(at, "invalid-name", "Def_Err_Key", "A group name is lower-case letters, digits and hyphens."));
-            if (spec is not JsonObject g) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A group is an object.")); continue; }
-            if (g["bounds"] is { } bounds && EntityJson.Str(bounds) is not "midpoint") errors.Add(new(at + "/bounds", "wrong-type", "Def_Err_Type", "bounds is midpoint."));
-            if (g["pick"] is { } pick && EntityJson.Str(pick) is not "nearest") errors.Add(new(at + "/pick", "wrong-type", "Def_Err_Type", "pick is nearest."));
+            if (spec is not JsonObject g) { errors.WrongType(at, "A group is an object."); continue; }
+            if (g["bounds"] is { } bounds && EntityJson.Str(bounds) is not "midpoint") errors.WrongType(at + "/bounds", "bounds is midpoint.");
+            if (g["pick"] is { } pick && EntityJson.Str(pick) is not "nearest") errors.WrongType(at + "/pick", "pick is nearest.");
             if (g["cells"] is not null) continue;   // SCRUM-1111: a child of the line's own cells has no block (StagedImportRelations.Validate)
             if (g["start"] is not JsonObject start || (start["header"] is JsonArray { Count: > 0 } ? Words(start["header"]).Count == 0 : string.IsNullOrWhiteSpace(EntityJson.Str(start["header"]))))
-                errors.Add(new(at + "/start/header", "required", "Def_Err_Required", "start.header is the word the header of the first column of a block starts with."));
+                errors.Required(at + "/start/header", "start.header is the word the header of the first column of a block starts with.");
             else if (start["match"] is { } match && EntityJson.Str(match) is not ("starts-with" or "equals" or "contains"))
-                errors.Add(new(at + "/start/match", "wrong-type", "Def_Err_Type", "start.match is starts-with, equals or contains."));
-            if (g["fields"] is not JsonArray { Count: > 0 } fields) { errors.Add(new(at + "/fields", "required", "Def_Err_Required", "A group lists the fields of its block.")); continue; }
+                errors.WrongType(at + "/start/match", "start.match is starts-with, equals or contains.");
+            if (g["fields"] is not JsonArray { Count: > 0 } fields) { errors.Required(at + "/fields", "A group lists the fields of its block."); continue; }
             for (var i = 0; i < fields.Count; i++)
             {
                 if (fields[i] is not JsonObject f || string.IsNullOrWhiteSpace(EntityJson.Str(f["field"])) || f["header"] is not JsonObject)
-                { errors.Add(new($"{at}/fields/{i}", "wrong-type", "Def_Err_Type", "A group field is { field, header: { is | startsWith | contains | all, not }, type, normalize, also }.")); continue; }
-                if (f["type"] is { } type && EntityJson.Str(type) is not ("text" or "date" or "int")) errors.Add(new($"{at}/fields/{i}/type", "wrong-type", "Def_Err_Type", "type is text, date or int."));
+                { errors.WrongType($"{at}/fields/{i}", "A group field is { field, header: { is | startsWith | contains | all, not }, type, normalize, also }."); continue; }
+                if (f["type"] is { } type && EntityJson.Str(type) is not ("text" or "date" or "int")) errors.WrongType($"{at}/fields/{i}/type", "type is text, date or int.");
             }
         }
     }

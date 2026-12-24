@@ -137,6 +137,16 @@ public sealed class ContractOnDefinitionsShippedTests
         Assert.True(decision.NoMatch);
     }
 
+    /// <summary>SCRUM-1384: rule rows after the limit are not asked, and the refusal says so.</summary>
+    [Fact]
+    public void Authority_names_the_limit_when_there_are_more_rules_than_it_asks()
+    {
+        var authority = Authority() with { NoMatch = new JsonObject { ["en"] = "No rule fits." } };
+
+        Assert.Equal("No rule fits.", ModelFlowAuthority.NoMatch(authority, ModelFlowAuthority.MaxRules).Texts["en"]);
+        Assert.Contains("first 500", ModelFlowAuthority.NoMatch(authority, ModelFlowAuthority.MaxRules + 1).Texts["en"]);
+    }
+
     [Fact]
     public void The_contract_actions_are_steps_over_the_models_and_the_approvals_ask_the_access_decision_first()
     {

@@ -29,30 +29,7 @@ public class ProductionTargetConfiguration : IEntityTypeConfiguration<Production
         // سطح سرویس، نه فقط یکی).
         builder.HasIndex(x => new { x.TargetDate, x.ProductionWorkCenterId, x.MaterialItemId, x.ShiftDefinitionId }).IsUnique();
 
-        builder.HasOne(x => x.ProductionOrder)
-            .WithMany()
-            .HasForeignKey(x => x.ProductionOrderId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.MaterialItem)
-            .WithMany()
-            .HasForeignKey(x => x.MaterialItemId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.ProductionWorkCenter)
-            .WithMany()
-            .HasForeignKey(x => x.ProductionWorkCenterId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.ShiftDefinition)
-            .WithMany()
-            .HasForeignKey(x => x.ShiftDefinitionId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Uom)
-            .WithMany()
-            .HasForeignKey(x => x.UomId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.ProductionOrder, x => x.MaterialItem, x => x.ProductionWorkCenter, x => x.ShiftDefinition, x => x.Uom);
     }
 }
 
@@ -69,29 +46,6 @@ public class ProductionDowntimeEventConfiguration : IEntityTypeConfiguration<Pro
         builder.HasIndex(x => x.ProductionWorkCenterId);
         builder.HasIndex(x => x.StartTime);
 
-        builder.HasOne(x => x.ProductionRun)
-            .WithMany()
-            .HasForeignKey(x => x.ProductionRunId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.ProductionWorkCenter)
-            .WithMany()
-            .HasForeignKey(x => x.ProductionWorkCenterId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Equipment)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.SourceWorkRequest)
-            .WithMany()
-            .HasForeignKey(x => x.SourceWorkRequestId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.SourceWorkOrder)
-            .WithMany()
-            .HasForeignKey(x => x.SourceWorkOrderId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.ProductionRun, x => x.ProductionWorkCenter, x => x.Equipment, x => x.SourceWorkRequest, x => x.SourceWorkOrder);
     }
 }

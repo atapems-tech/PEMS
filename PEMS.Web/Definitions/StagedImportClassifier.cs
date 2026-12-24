@@ -8,7 +8,7 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1289 (E2-IA2, redesign SCRUM-1250; spec reports/e2-slice-specs-2026-12-11.md §3, parity items 8-16): the staged-import classifier v2, pure (no SQL, no services).
 // It takes its own input record SourceRow (sheet, row number, text by target field), the stage action's parameters (the import profile) and the data the stage loads
 // (context values, lookup candidates, existing target rows by identity key), and decides per row: the converted values, lookups by text, legacy value maps, split rows,
-// the identity key, in-file repeats, the existing-row mode, and the old status text of each pipeline. IA3 wires it into record.import.stage; nothing calls it yet.
+// the identity key, in-file repeats, the existing-row mode, and the old status text of each pipeline. The rows are worked out in StagedImportClassifierLine.cs.
 // Reused: StagedImportParser.Normalize, BuildIdentityKey and FormatTemplate, RecordFields.Of, RecordValues.Convert and Default, StagedImportStageAction.IdentityField.
 
 /// <summary>The pure staged-import classifier v2 (SCRUM-1289): see <see cref="Classify"/>.</summary>
@@ -100,6 +100,9 @@ public static partial class StagedImportClassifier
     /// <summary>SCRUM-1250 (wave 2, MDR): a group without a record type (<c>Type</c> null) is a bag of texts: its blocks are worked out by its own <c>derive</c> rules and written by the profile's <c>links</c>.</summary>
     private sealed record GroupSpec(string Name, RecordType? Type, string? Link, bool Replace, IReadOnlyList<LookupSpec> Lookups, IReadOnlySet<string> Lenient, IReadOnlyList<JsonObject> Derive, bool Keyed, bool FromRepeat, JsonObject Spec);
 
+    /// <summary>Adds a message in both languages.</summary>
+    private static void Say(this List<Message> messages, string? field, string code, string level, string en, string fa) => messages.Add(new(field, code, level, Msg(en, fa)));
+
     private sealed record KeyPart(string? Field, string? Date, IReadOnlyList<string>? Coalesce);
 
     private sealed record SplitSpec(string Field, IReadOnlyList<string> Separators, JsonObject? Parent, string? Link);
@@ -115,244 +118,15 @@ public static partial class StagedImportClassifier
     /// </summary>
     public static Result Classify(RecordType target, JsonObject parameters, IEnumerable<SourceRow> rows, Data? data = null)
     {
-        data ??= new Data();
-        var p = parameters;
-        var normalizers = p["normalizers"] as JsonObject;
-        var legacy = p["values"] as JsonObject;
-        var defaults = p["defaults"] as JsonObject;
-        var required = target.Fields.Where(f => f.Required && f.Numbering is null).Select(f => f.Name).Concat(EntityJson.Names(p["required"])).ToHashSet(StringComparer.Ordinal);
-        var lookups = Lookups(p["lookups"]);
-        var keyParts = KeyParts(p["identityKey"]);
-        var keyNames = keyParts.Select((_, i) => "k" + i.ToString(CultureInfo.InvariantCulture)).ToList();
-        var (mode, keepWhenBlank) = Existing(p["existing"]);
-        var inFileLevel = EntityJson.Str(p["inFileDuplicate"]) == "error" ? Levels.Error : Levels.Warning;
-        var inFileUse = EntityJson.Str(p["inFileDuplicate"]) == StagedImportUse.Mode;   // SCRUM-1250 (ERP round 1): a repeat is committed against the record the first row made
-        var matchPool = new StagedImportUse.Pool(p["existing"], data.Existing?.Values);   // existing.match: the existing record by a field's text, before the identity key
-        var conflictOn = EntityJson.Names(p["conflictOn"]);
-        var existingFirst = p["existingFirst"] is JsonValue ef && ef.TryGetValue<bool>(out var first) && first;
-        var invalidFirst = p["invalidFirst"] is JsonValue inf && inf.TryGetValue<bool>(out var fieldErrorFirst) && fieldErrorFirst;   // SCRUM-1350 (ERP round 1): a field error (invalid, required) names the outcome even when a lookup failed too
-        var statuses = p["statuses"] as JsonObject;
-        var actions = p["actions"] as JsonObject;
-        var split = Split(p["split"]);
-        var lenient = EntityJson.Names(p["lenient"]).ToHashSet(StringComparer.Ordinal);   // SCRUM-1250 (wave 2, E1-a): a value that does not fit is left empty with a warning
-        var groups = GroupSpecs(p["groups"], data.GroupTypes);
-        var replaces = groups.Any(g => g.Replace || g.Keyed);   // a group that replaces its child rows (E1-a), or keeps its own key (MDR), is always written
-        var derive = (p["derive"] as JsonArray ?? []).OfType<JsonObject>().ToList();
-        var transient = EntityJson.Names(p["transient"]).ToHashSet(StringComparer.Ordinal);   // SCRUM-1250 (wave 2, MDR): texts the rules and links read that no field of the target keeps
-        var onCreate = p["onCreate"] as JsonObject;   // values a NEW row takes when it has none (an existing row keeps its own)
-        var warnWhen = (p["warnWhen"] as JsonArray ?? []).OfType<JsonObject>().ToList();
-        var skipExistingWhen = (p["existing"] as JsonObject)?["skipWhen"] as JsonObject;   // an existing row with these values is left as it is
-        var idField = StagedImportStageAction.IdentityField(target);
-        var seen = new Dictionary<string, (int Row, ChildRow Line, Dictionary<string, IReadOnlyList<ChildRow>>? Groups)>(StringComparer.Ordinal);
-        var output = new List<ClassifiedRow>();
-
-        foreach (var source in rows)
-            foreach (var piece in Pieces(source, split))
-            {
-                var messages = new List<Message>();
-                var mapped = new Dictionary<string, object?>(StringComparer.Ordinal);
-                foreach (var (k, v) in data.Context ?? new Dictionary<string, object?>()) mapped[k] = v;
-
-                // the source text of each field: normalised, mapped through the legacy values, converted (or kept for its lookup)
-                var written = new List<string>();
-                var creates = new Dictionary<string, string>(StringComparer.Ordinal);
-                var lookupText = new Dictionary<string, string>(StringComparer.Ordinal);
-                foreach (var (name, text) in piece.Values)
-                {
-                    var field = RecordFields.Of(target, name);
-                    if (field is null)
-                    {
-                        if (transient.Contains(name) && !string.IsNullOrWhiteSpace(text)) mapped[name] = StagedImportParser.Normalize(text, EntityJson.Str(normalizers?[name]));
-                        continue;
-                    }
-                    written.Add(field.Name);
-                    var normalized = Legacy(legacy, field.Name, StagedImportParser.Normalize(text ?? "", EntityJson.Str(normalizers?[field.Name])));
-                    mapped[field.Name] = null;
-                    if (normalized.Length == 0) continue;
-                    if (lookups.Any(l => l.Field == field.Name)) { lookupText[field.Name] = normalized; continue; }
-                    var converted = RecordValues.Convert(field, normalized, data.UserName);
-                    if (converted is EntityJson.NotConvertible)
-                    {
-                        var soft = lenient.Contains(field.Name);
-                        messages.Add(new(field.Name, "invalid", soft ? Levels.Warning : Levels.Error,
-                            TranslatableText.Of(("en", $"{field.Name}: invalid value '{normalized}'" + (soft ? "; the field is left empty." : "")), ("fa", $"{field.Name}: مقدار «{normalized}» معتبر نیست" + (soft ? "؛ این فیلد خالی می‌ماند." : "")))));
-                    }
-                    else
-                        mapped[field.Name] = converted;
-                }
-
-                foreach (var synthetic in lookups.Where(l => l.Synthetic))   // a lookup the profile names without a field of the target: its text is the cell of its source field
-                {
-                    var sourceName = synthetic.Source ?? synthetic.Field;
-                    var sourceText = Legacy(legacy, synthetic.Field, StagedImportParser.Normalize(piece.Values.GetValueOrDefault(sourceName) ?? "", EntityJson.Str(normalizers?[sourceName])));
-                    if (sourceText.Length > 0) lookupText[synthetic.Field] = sourceText;
-                }
-
-                // lookups by text, in declaration order (a lookup within a parent comes after it)
-                var fallbacks = new HashSet<string>(StringComparer.Ordinal);   // the fields whose value is only the first row of `else: first` (the file named none that was found)
-                var lookupFailure = ResolveLookups(lookups, lookupText, mapped, creates, messages, name => data.Lookups?.GetValueOrDefault(name) ?? [], name => name, fallbacks);
-                foreach (var checkedLookup in lookups.Where(l => l.Agree is not null))   // SCRUM-1086: cells that must say the same as the row the lookup found
-                    if (mapped.GetValueOrDefault(checkedLookup.Field) is int foundId && data.Lookups?.GetValueOrDefault(checkedLookup.Field)?.FirstOrDefault(c => c.Id == foundId) is { } found)
-                        messages.AddRange(StagedImportConfirm.Disagreements(checkedLookup.Field, checkedLookup.Agree!, found, piece.Values));
-
-                // the child rows of the repeated column blocks (E1-a): converted by the group's record type, their lookups resolved, the profile's derived fields worked out from them
-                Dictionary<string, IReadOnlyList<ChildRow>>? childRows = null;
-                if (groups.Count > 0)
-                {
-                    childRows = new Dictionary<string, IReadOnlyList<ChildRow>>(StringComparer.Ordinal);
-                    foreach (var group in groups)
-                    {
-                        var sources = group.Spec["cells"] is JsonObject ? StagedImportRelations.Cells(group.Spec, piece.Values) : source.Groups?.GetValueOrDefault(group.Name) ?? [];   // SCRUM-1111: a child of the line's own cells
-                        childRows[group.Name] = sources.Select((s, i) => Child(group, s, i + 1, sources.Count, data, messages)).ToList();
-                    }
-                    if (messages.All(m => m.Level != Levels.Error))
-                        foreach (var rule in derive) Derive(target, rule, mapped, childRows, written, messages, data.UserName, source.Sheet);
-                }
-
-                foreach (var rule in warnWhen)   // a row the profile warns about: a text of the row and, perhaps, the count of a group's blocks (MDR: issued, but no revision found)
-                {
-                    var text = StagedImportParser.Normalize(source.Values.GetValueOrDefault(EntityJson.Str(rule["field"]) ?? "") ?? "", null);
-                    if (rule["ignoreSpaces"] is JsonValue ig && ig.TryGetValue<bool>(out var spaces) && spaces) text = text.Replace(" ", "", StringComparison.Ordinal);
-                    if (!string.Equals(text, EntityJson.Str(rule["equals"]) ?? "\u0000", StringComparison.OrdinalIgnoreCase)) continue;
-                    if (EntityJson.Str(rule["group"]) is { } warnGroup && rule["count"] is JsonValue cv && cv.TryGetValue<int>(out var count) && (childRows?.GetValueOrDefault(warnGroup)?.Count ?? 0) != count) continue;
-                    var warning = rule["message"] as JsonObject;
-                    messages.Add(new(null, "warn-when", Levels.Warning, TranslatableText.Of(("en", EntityJson.Str(warning?["en"]) ?? "Check this row."), ("fa", EntityJson.Str(warning?["fa"]) ?? "این ردیف را بررسی کنید."))));
-                }
-
-                // defaults and required: the stage's rules of today
-                if (defaults is not null)
-                    foreach (var (name, v) in defaults)
-                        if (mapped.GetValueOrDefault(name) is null or "" && RecordFields.Of(target, name) is { } df && RecordValues.Default(df, v, data.UserName) is var dv and not EntityJson.NotConvertible)
-                            mapped[name] = dv;
-                foreach (var f in target.Fields.Where(f => f.Default is not null))
-                    if (mapped.GetValueOrDefault(f.Name) is null or "" && RecordValues.Default(f, f.Default, data.UserName) is var fv and not EntityJson.NotConvertible)
-                        mapped[f.Name] = fv;
-
-                var idKey = StagedImportParser.BuildIdentityKey(KeyRow(keyParts, keyNames, mapped), keyNames);
-                // the record that already holds the key: a row with none is a new record and takes the profile's onCreate values before the required fields are asked;
-                // a row with one may leave a required field empty when the update keeps the record's own value (keepWhenBlank, fill-blanks)
-                var held = string.IsNullOrEmpty(idKey) ? null : data.Existing?.GetValueOrDefault(idKey);
-                if (held is null && onCreate is not null)
-                    foreach (var (name, v) in onCreate)
-                        if (mapped.GetValueOrDefault(name) is null or "" && RecordFields.Of(target, name) is { } cf && RecordValues.Default(cf, v is JsonValue tv && tv.TryGetValue<string>(out var template) && StagedImportTemplates.Expand(template, n => mapped.GetValueOrDefault(n)) is { } expanded ? JsonValue.Create(EntityJson.Show(expanded)) : v, data.UserName) is var cv2 and not EntityJson.NotConvertible)
-                            mapped[name] = cv2;
-                bool Kept(string name) => held is not null && (mode is Modes.Confirm or Modes.Skip && !written.Contains(name)   // SCRUM-1086: a sheet that only sets some fields never asks for another one, also when the record has none; a skipped record is not written at all
-                    || !Blank(held.Values.GetValueOrDefault(name)) && (mode == Modes.FillBlanks || mode == Modes.Update && keepWhenBlank.Contains(name)));
-                foreach (var req in required)
-                    if (mapped.GetValueOrDefault(req) is null or "" && !creates.ContainsKey(req) && !Kept(req) && !messages.Any(m => m.Field == req && m.Level == Levels.Error))
-                        messages.Add(new(req, "required", Levels.Error, TranslatableText.Of(("en", $"{req}: required"), ("fa", $"{req}: الزامی است"))));
-
-                // SCRUM-1111 (ERP finish B3): the profile's own refusals of a line, over the line and the record it would change
-                if (messages.All(m => m.Level != Levels.Error) && StagedImportRelations.Refused(p["refuse"], ("values", mapped), ("existing", held?.Values)) is { } lineRefused)
-                    messages.Add(new(null, "refused", Levels.Error, lineRefused));
-
-                if (idField is not null && !string.IsNullOrEmpty(idKey)) mapped[idField] = idKey;
-
-                // the outcome: errors first, then the in-file repeat and the existing row (in the profile's order)
-                string outcome;
-                string? statusField = null;
-                ExistingTarget? existing = null;
-                Dictionary<string, object?>? changes = null;
-                var dupLevel = Levels.Warning;
-                if (messages.Any(m => m.Level == Levels.Error))
-                    (outcome, statusField) = lookupFailure is { } lf && !(invalidFirst && messages.Any(m => m.Level == Levels.Error && m.Code is "invalid" or "required")) ? (lf.Outcome, lf.Field) : (Outcomes.Invalid, null);
-                else
-                {
-                    string? decided = null;
-                    if (existingFirst) decided = AgainstExisting();
-                    decided ??= InFile();
-                    if (!existingFirst) decided ??= AgainstExisting();
-                    outcome = decided ?? Outcomes.New;
-                }
-
-                string? InFile()
-                {
-                    if (string.IsNullOrEmpty(idKey)) return null;
-                    if (!seen.TryGetValue(idKey, out var firstSeen)) { seen[idKey] = (source.RowNumber, new ChildRow(mapped, creates), childRows); return null; }
-                    foreach (var group in groups.Where(g => g.FromRepeat && childRows?.GetValueOrDefault(g.Name) is { Count: > 0 } && firstSeen.Groups?.GetValueOrDefault(g.Name) is { Count: 0 }))
-                        firstSeen.Groups![group.Name] = childRows![group.Name];   // SCRUM-1385: the line that is written takes the child a later line of the same key names
-                    var n = firstSeen.Row.ToString(CultureInfo.InvariantCulture);
-                    if (conflictOn.Any(f => Conflicts(f, firstSeen.Line, firstSeen.Groups, new ChildRow(mapped, creates), childRows)))
-                    {
-                        messages.Add(new(null, "contradiction", Levels.Error, TranslatableText.Of(("en", $"Row {n} of the file has the same key with other data."), ("fa", $"ردیف {n} فایل همین کلید را با داده‌ی دیگری دارد."))));
-                        dupLevel = Levels.Error;
-                        return Outcomes.Contradiction;
-                    }
-                    messages.Add(new(null, "duplicate-in-file", inFileLevel, TranslatableText.Of(("en", $"This row repeats row {n} of the file."), ("fa", $"این ردیف تکرار ردیف {n} فایل است."))));
-                    dupLevel = inFileLevel;
-                    return Outcomes.DuplicateInFile;
-                }
-
-                string? AgainstExisting()
-                {
-                    var old = matchPool.Any ? matchPool.Find(mapped) : null;
-                    if (old is null && !string.IsNullOrEmpty(idKey)) old = data.Existing?.GetValueOrDefault(idKey);
-                    if (old is null) return null;
-                    existing = old;
-                    if (skipExistingWhen is { Count: > 0 } && skipExistingWhen.All(w => string.Equals(EntityJson.Show(old.Values.GetValueOrDefault(w.Key)), w.Value?.ToString(), StringComparison.OrdinalIgnoreCase)))
-                    {
-                        messages.Add(new(null, "skipped", Levels.Warning, TranslatableText.Of(("en", "The existing record is left as it is."), ("fa", "رکورد موجود بدون تغییر می‌ماند."))));
-                        return Outcomes.Existing;
-                    }
-                    var compared = conflictOn.Count > 0 ? conflictOn : written;
-                    switch (mode)
-                    {
-                        case Modes.Skip:
-                            if (!compared.Any(f => !Same(old.Values.GetValueOrDefault(f), mapped.GetValueOrDefault(f)))) return Outcomes.Existing;
-                            messages.Add(new(null, "conflict", Levels.Warning, TranslatableText.Of(("en", "The record already exists with other data."), ("fa", "این رکورد از قبل با داده‌ی دیگری وجود دارد."))));
-                            return Outcomes.Conflict;
-                        case Modes.Confirm:
-                            changes = compared.Where(f => !Same(old.Values.GetValueOrDefault(f), mapped.GetValueOrDefault(f))).Distinct().ToDictionary(f => f, f => mapped.GetValueOrDefault(f), StringComparer.Ordinal);
-                            if (changes.Count == 0) { changes = null; return Outcomes.NoChange; }
-                            if (StagedImportConfirm.Fills(changes.Keys, old.Values)) return Outcomes.Update;   // SCRUM-1086: nothing is overwritten
-                            messages.Add(new(null, "already-assigned", Levels.Warning, TranslatableText.Of(("en", "The record already has another value; set replace to change it."), ("fa", "این رکورد مقدار دیگری دارد؛ برای تغییر، جایگزینی را بزنید."))));
-                            return Outcomes.AlreadyAssigned;
-                        case Modes.Use:   // nothing of the record changes: the row is committed against it (its postings and links run)
-                            return Outcomes.Update;
-                        case Modes.Update:
-                        case Modes.FillBlanks:
-                            changes = new Dictionary<string, object?>(StringComparer.Ordinal);
-                            foreach (var f in written.Distinct().Where(f => f != idField && !creates.ContainsKey(f)))   // a field whose row the commit creates is set by the commit
-                            {
-                                var before = old.Values.GetValueOrDefault(f);
-                                var after = mapped.GetValueOrDefault(f);
-                                if (mode == Modes.FillBlanks) { if (Blank(before) && !Blank(after)) changes[f] = after; continue; }
-                                if (fallbacks.Contains(f) && keepWhenBlank.Contains(f) && !Blank(before)) continue;   // the first row of `else: first` is not what the file said: a kept field keeps the record's own value
-                                if (Blank(after)) { if (!keepWhenBlank.Contains(f) && !Blank(before)) changes[f] = null; }
-                                else if (!Same(before, after)) changes[f] = after;
-                            }
-                            if (changes.Count == 0 && creates.Count == 0 && !replaces) { changes = null; return Outcomes.NoChange; }   // a group that replaces its child rows (E1-a) is always written
-                            return Outcomes.Update;
-                        default:
-                            messages.Add(new(null, "duplicate-existing", Levels.Warning, TranslatableText.Of(("en", "A record with this key already exists."), ("fa", "رکوردی با همین کلید از قبل وجود دارد."))));
-                            return Outcomes.DuplicateExisting;
-                    }
-                }
-
-                var usesFirst = inFileUse && outcome == Outcomes.DuplicateInFile;
-                var level = outcome switch
-                {
-                    Outcomes.Invalid or Outcomes.Unresolved or Outcomes.Ambiguous or Outcomes.Contradiction => Levels.Error,
-                    Outcomes.DuplicateInFile => dupLevel,
-                    Outcomes.DuplicateExisting or Outcomes.Conflict or Outcomes.AlreadyAssigned => Levels.Warning,
-                    _ => messages.Any(m => m.Level == Levels.Warning) ? Levels.Warning : Levels.Valid,
-                };
-                output.Add(new ClassifiedRow(source.Sheet, source.RowNumber, outcome, Text(statuses, DefaultStatus, outcome, statusField), Text(actions, DefaultAction, outcome, statusField), level,
-                    outcome is Outcomes.New or Outcomes.Update || usesFirst, idKey, mapped, changes, existing?.Id, messages, piece.IsParent, piece.ParentKey, childRows, creates.Count > 0 ? creates : null, usesFirst));
-            }
-        return new Result(output);
+        var run = new Run(target, parameters, data ?? new Data());
+        return new Result(rows.SelectMany(source => Pieces(source, run.SplitRule).Select(piece => new Line(run, source, piece).Classify())).ToList());
     }
 
     /// <summary>
     /// SCRUM-1305 (IA3): the identity key of a row by the profile's <c>identityKey</c> (field names, <c>{ date }</c>, <c>{ coalesce }</c>), the key <see cref="Classify"/> gives a staged row, so the stage
     /// can key the existing target rows the same way; "" when the profile has none.
     /// </summary>
-    public static string IdentityKeyOf(JsonObject parameters, IReadOnlyDictionary<string, object?> row)
-    {
-        var parts = KeyParts(parameters["identityKey"]);
-        var names = parts.Select((_, i) => "k" + i.ToString(CultureInfo.InvariantCulture)).ToList();
-        return StagedImportParser.BuildIdentityKey(KeyRow(parts, names, row), names);
-    }
+    public static string IdentityKeyOf(JsonObject parameters, IReadOnlyDictionary<string, object?> row) => KeyOf(KeyParts(parameters["identityKey"]), row);
 
     /// <summary>The profile's text for an outcome (<c>statuses</c> or <c>actions</c>, keyed by the camel-case outcome), else the default; <c>{Field}</c> is the Pascal-case field.</summary>
     private static string Text(JsonObject? map, IReadOnlyDictionary<string, string> defaults, string outcome, string? field)
@@ -421,21 +195,16 @@ public static partial class StagedImportClassifier
         return Key(ta) == Key(tb);
     }
 
-    private static Dictionary<string, object?> KeyRow(IReadOnlyList<KeyPart> parts, IReadOnlyList<string> names, IReadOnlyDictionary<string, object?> row)
+    private static string KeyOf(IReadOnlyList<KeyPart> parts, IReadOnlyDictionary<string, object?> row)
     {
-        var keyRow = new Dictionary<string, object?>(StringComparer.Ordinal);
-        for (var i = 0; i < parts.Count; i++)
+        var values = parts.Select((part, i) => (Name: "k" + i.ToString(CultureInfo.InvariantCulture), Value: part switch
         {
-            var part = parts[i];
-            keyRow[names[i]] = part switch
-            {
-                { Field: { } f } => row.GetValueOrDefault(f),
-                { Date: { } d } => row.GetValueOrDefault(d) is DateTime dt ? dt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : row.GetValueOrDefault(d),
-                { Coalesce: { } c } => c.Select(k => row.GetValueOrDefault(k)).FirstOrDefault(v => !Blank(v)),
-                _ => null,
-            };
-        }
-        return keyRow;
+            { Field: { } field } => row.GetValueOrDefault(field),
+            { Date: { } date } => row.GetValueOrDefault(date) is DateTime day ? day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : row.GetValueOrDefault(date),
+            { Coalesce: { } names } => names.Select(n => row.GetValueOrDefault(n)).FirstOrDefault(v => !Blank(v)),
+            _ => null,
+        })).ToDictionary(x => x.Name, x => x.Value, StringComparer.Ordinal);
+        return StagedImportParser.BuildIdentityKey(values, [.. values.Keys]);
     }
 
     private static IEnumerable<Piece> Pieces(SourceRow source, SplitSpec? split)
@@ -478,136 +247,21 @@ public static partial class StagedImportClassifier
             var missing = EntityJson.Str(spec["missing"]);
             return new LookupSpec(x.Key, match.Count > 0 ? match : ["code", "name"], missing is "warn" or "ignore", EntityJson.Str(spec["within"]),
                 missing is "create" or StagedImportRelations.File, EntityJson.Str(spec["whenBlank"]), EntityJson.Str(spec["else"]) == "first",
-                EntityJson.Str(spec["source"]), EntityJson.Str(spec["entity"]) is not null, missing == "ignore", spec["warnWhenBlank"] is JsonValue wb && wb.TryGetValue<bool>(out var warnBlank) && warnBlank,
+                EntityJson.Str(spec["source"]), EntityJson.Str(spec["entity"]) is not null, missing == "ignore", On(spec["warnWhenBlank"]),
                 EntityJson.Str((spec["parentCode"] as JsonObject)?["source"]),   // SCRUM-1350: the column that holds the text of the parent row
                 (spec["agree"] as JsonObject)?.Where(a => EntityJson.Str(a.Value) is not null).ToDictionary(a => a.Key, a => EntityJson.Str(a.Value)!, StringComparer.Ordinal));
         }).ToList();
     }
 
     private static List<GroupSpec> GroupSpecs(JsonNode? node, IReadOnlyDictionary<string, RecordType>? types)
-    {
-        var list = new List<GroupSpec>();
-        if (node is not JsonObject o) return list;
-        foreach (var (name, spec) in o)
-            if (spec is JsonObject g && (g["recordType"] is null || types?.GetValueOrDefault(name) is not null))
-                list.Add(new GroupSpec(name, types?.GetValueOrDefault(name), EntityJson.Str(g["link"]), g["replace"] is JsonValue r && r.TryGetValue<bool>(out var replace) && replace, Lookups(g["lookups"]),
-                    EntityJson.Names(g["lenient"]).ToHashSet(StringComparer.Ordinal), (g["derive"] as JsonArray ?? []).OfType<JsonObject>().ToList(), g["recordType"] is null || g["key"] is not null || g["existing"] is not null, g["fromRepeat"] is JsonValue f && f.TryGetValue<bool>(out var fromRepeat) && fromRepeat, g));
-        return list;
-    }
+        => (from entry in node as JsonObject ?? []
+            let type = types?.GetValueOrDefault(entry.Key)
+            where entry.Value is JsonObject spec && (spec["recordType"] is null || type is not null)
+            let g = (JsonObject)entry.Value!
+            select new GroupSpec(entry.Key, type, EntityJson.Str(g["link"]), On(g["replace"]), Lookups(g["lookups"]), EntityJson.Names(g["lenient"]).ToHashSet(StringComparer.Ordinal),
+                Objects(g["derive"]), g["recordType"] is null || g["key"] is not null || g["existing"] is not null, On(g["fromRepeat"]), g)).ToList();
 
-    /// <summary>
-    /// SCRUM-1250 (wave 2, E1-a): the lookups of one row by text. A text matches the pool of its field by the spec's ways in order: one hit is its id, several are ambiguous (an error), none is
-    /// <c>missing</c> (error, warn, or <c>create</c>: the text is kept for the commit to create a row). <c>whenBlank</c> is the text used when the cell is empty (with a warning), <c>else: first</c>
-    /// takes the first active row when there is no text or no hit. <paramref name="poolOf"/> gives the candidates of a field, <paramref name="label"/> its name in a message.
-    /// </summary>
-    private static (string Outcome, string Field)? ResolveLookups(IReadOnlyList<LookupSpec> specs, Dictionary<string, string> lookupText, Dictionary<string, object?> mapped, Dictionary<string, string> creates,
-        List<Message> messages, Func<string, IReadOnlyList<LookupCandidate>> poolOf, Func<string, string> label, ISet<string>? fallbacks = null)
-    {
-        (string Outcome, string Field)? failure = null;
-        foreach (var spec in specs)
-        {
-            var pool = poolOf(spec.Field).Where(c => c.Active).ToList();
-            var shown = label(spec.Field);
-            if (!lookupText.TryGetValue(spec.Field, out var text))
-            {
-                if (spec.WarnBlank && spec.WhenBlank is null)
-                    messages.Add(new(spec.Field, "blank", Levels.Warning, TranslatableText.Of(("en", $"{shown}: not given."), ("fa", $"{shown}: مشخص نشده است."))));
-                if (spec.WhenBlank is { } blank)
-                {
-                    text = blank;
-                    messages.Add(new(spec.Field, "blank", Levels.Warning, TranslatableText.Of(("en", $"{shown}: empty; '{blank}' is used."), ("fa", $"{shown}: خالی است؛ «{blank}» استفاده می‌شود."))));
-                }
-                else
-                {
-                    if (spec.First && pool.OrderBy(c => c.Id).FirstOrDefault() is { } fallback) { mapped[spec.Field] = fallback.Id; fallbacks?.Add(spec.Field); }
-                    continue;
-                }
-            }
-            int? parent = null;
-            if (spec.Within is { } within)
-            {
-                if (mapped.GetValueOrDefault(within) is int pid) parent = pid;
-                else if (lookupText.ContainsKey(within)) continue;   // the parent itself failed and is reported
-            }
-            var scoped = pool.Where(c => spec.Within is null || c.ParentId == parent).ToList();
-            if (spec.ParentSource is { } parentSource)   // SCRUM-1350 (ERP round 1): parentCode: only the rows whose parent row holds the text of that column; no text there, no lookup (its required rule reports it)
-            {
-                if (mapped.GetValueOrDefault(parentSource) is not string parentText || string.IsNullOrWhiteSpace(parentText)) continue;
-                scoped = scoped.Where(c => SameText(c.ParentCode, parentText)).ToList();
-            }
-            var hits = new List<LookupCandidate>();
-            foreach (var how in spec.Match)
-            {
-                hits = scoped.Where(c => Matches(c, how, text)).ToList();
-                if (how == "loose") hits = hits.Take(1).ToList();
-                if (hits.Count > 0) break;
-            }
-            if (hits.Count == 1) { mapped[spec.Field] = hits[0].Id; continue; }
-            if (hits.Count > 1)
-            {
-                messages.Add(new(spec.Field, "ambiguous", Levels.Error, TranslatableText.Of(("en", $"{shown}: '{text}' matches more than one row."), ("fa", $"{shown}: «{text}» با بیش از یک ردیف جور است."))));
-                failure ??= (Outcomes.Ambiguous, spec.Field);
-            }
-            else if (spec.First && pool.OrderBy(c => c.Id).FirstOrDefault() is { } first) { mapped[spec.Field] = first.Id; fallbacks?.Add(spec.Field); }
-            else if (spec.Create) creates[spec.Field] = MultiSpace.Replace(text.Trim(), " ");
-            else if (spec.Ignore) { }   // missing: ignore, the field stays empty without a word (the old matchers answered null)
-            else if (spec.Soft)
-                messages.Add(new(spec.Field, "not-found", Levels.Warning, TranslatableText.Of(("en", $"{shown}: '{text}' was not found; the field is left empty."), ("fa", $"{shown}: «{text}» پیدا نشد؛ این فیلد خالی می‌ماند."))));
-            else
-            {
-                messages.Add(new(spec.Field, "not-found", Levels.Error, TranslatableText.Of(("en", $"{shown}: '{text}' was not found."), ("fa", $"{shown}: «{text}» پیدا نشد."))));
-                failure ??= (Outcomes.Unresolved, spec.Field);
-            }
-        }
-        return failure;
-    }
-
-    /// <summary>One child row: its texts converted by the group's record type, its lookups resolved, its required fields (but the link to the parent) checked; its messages join the row's.</summary>
-    private static ChildRow Child(GroupSpec group, IReadOnlyDictionary<string, string> values, int number, int total, Data data, List<Message> messages)
-    {
-        if (group.Type is not { } groupType)
-        {
-            // a group without a record type (SCRUM-1250, wave 2, MDR): the block stays a bag of texts, worked out by the group's own rules; the last block says so (the links read it)
-            var bag = values.ToDictionary(x => x.Key, x => (object?)x.Value, StringComparer.Ordinal);
-            foreach (var rule in group.Derive) ChildDerive(rule, bag);
-            bag["$last"] = number == total;
-            return new ChildRow(bag, new Dictionary<string, string>());
-        }
-        var mapped = new Dictionary<string, object?>(StringComparer.Ordinal);
-        var creates = new Dictionary<string, string>(StringComparer.Ordinal);
-        var lookupText = new Dictionary<string, string>(StringComparer.Ordinal);
-        string Label(string field) => $"{group.Name}[{number}].{field}";
-        if (group.Spec["cells"] is JsonObject && group.Derive.Count > 0)   // SCRUM-1111: the texts of a child of the line's cells are worked out before they are converted
-        {
-            var texts = values.ToDictionary(x => x.Key, x => (object?)x.Value, StringComparer.Ordinal);
-            foreach (var rule in group.Derive) ChildDerive(rule, texts);
-            values = texts.ToDictionary(x => x.Key, x => EntityJson.Show(x.Value), StringComparer.Ordinal);
-        }
-        var before = messages.Count(m => m.Level == Levels.Error);
-        foreach (var (name, text) in values)
-        {
-            if (RecordFields.Of(groupType, name) is not { } field) continue;
-            mapped[field.Name] = null;
-            if (string.IsNullOrEmpty(text)) continue;
-            if (group.Lookups.Any(l => l.Field == field.Name)) { lookupText[field.Name] = text; continue; }
-            var converted = RecordValues.Convert(field, text, data.UserName);
-            if (converted is EntityJson.NotConvertible)
-            {
-                var soft = group.Lenient.Contains(field.Name);
-                messages.Add(new(Label(field.Name), "invalid", soft ? Levels.Warning : Levels.Error,
-                    TranslatableText.Of(("en", $"{Label(field.Name)}: invalid value '{text}'" + (soft ? "; the field is left empty." : "")), ("fa", $"{Label(field.Name)}: مقدار «{text}» معتبر نیست" + (soft ? "؛ این فیلد خالی می‌ماند." : "")))));
-            }
-            else mapped[field.Name] = converted;
-        }
-        ResolveLookups(group.Lookups, lookupText, mapped, creates, messages, key => data.Lookups?.GetValueOrDefault(group.Name + "." + key) ?? [], Label);
-        foreach (var req in groupType.Fields.Where(f => f.Required && f.Numbering is null && f.Name != group.Link).Select(f => f.Name))
-            if (mapped.GetValueOrDefault(req) is null or "" && !creates.ContainsKey(req) && (group.Spec["onCreate"] as JsonObject)?.ContainsKey(req) != true)
-                messages.Add(new(Label(req), "required", Levels.Error, TranslatableText.Of(("en", $"{Label(req)}: required"), ("fa", $"{Label(req)}: الزامی است"))));
-        if (messages.Count(m => m.Level == Levels.Error) == before   // SCRUM-1111: the group's own refusals of a child, over its values and its texts
-            && StagedImportRelations.Refused(group.Spec["refuse"], ("values", mapped), ("cells", values.ToDictionary(x => x.Key, x => (object?)x.Value, StringComparer.Ordinal))) is { } refused)
-            messages.Add(new(group.Name, "refused", Levels.Error, refused));
-        return new ChildRow(mapped, creates);
-    }
+    private static List<JsonObject> Objects(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>().ToList();
 
     private static List<KeyPart> KeyParts(JsonNode? node)
         => node is not JsonArray a ? [] : a.Select(x => x switch

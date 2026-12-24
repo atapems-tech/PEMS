@@ -4,12 +4,34 @@
 @{ var state = ButtonState.From(Options); var label = Locale.Text(Options.Label); var confirm = Options.Confirm is null ? null : Locale.Text(Options.Confirm); }
 @if (state.AsLink)
 {
-    <a class="@state.Css" href="@Options.Href" data-pems-confirm="@confirm">@label</a>
+    <a class="@state.Css" href="@Options.Href" data-pems-confirm="@confirm">@Face(label)</a>
 }
 else
 {
-    <button type="@Options.Type" name="@Options.Name" value="@Options.Value" class="@state.Css" disabled="@Options.Disabled" data-pems-open="@(Options.Opens is null ? null : "#" + Options.Opens)" data-pems-row-key="@Options.RowKey" aria-haspopup="@(Options.Opens is null ? null : "dialog")" data-pems-confirm="@confirm">@label</button>
+    <button type="@Options.Type" name="@Options.Name" value="@Options.Value" class="@state.Css" disabled="@Options.Disabled" data-pems-open="@(Options.Opens is null ? null : "#" + Options.Opens)" data-pems-row-key="@Options.RowKey" aria-haspopup="@(Options.Opens is null ? null : "dialog")" data-pems-confirm="@confirm">@Face(label)</button>
 }
 @code {
     [Parameter, EditorRequired] public ButtonOptions Options { get; set; } = default!;
+
+    /// <summary>SCRUM-1370: the label with its icon; a button with a busy text also holds what stands in their place while the form is on its way (pems-form.js).</summary>
+    private RenderFragment Face(string label) => Options.Busy is not { } busy ? Labelled(label) : b =>
+    {
+        b.OpenElement(0, "span");
+        b.AddAttribute(1, "class", "pems-btn__face");
+        b.AddContent(2, Labelled(label));
+        b.CloseElement();
+        b.OpenElement(3, "span");
+        b.AddAttribute(4, "class", "pems-inline-progress");
+        b.AddAttribute(5, "data-pems-busy", "");
+        b.AddAttribute(6, "hidden", true);
+        b.AddMarkupContent(7, "<span class=\"pems-dot\"></span><span class=\"pems-dot\"></span><span class=\"pems-dot\"></span> ");
+        b.AddContent(8, Locale.Text(busy));
+        b.CloseElement();
+    };
+
+    private RenderFragment Labelled(string label) => b =>
+    {
+        if (PemsContentBlocks.SafeIcon(Options.Icon) is { } icon) b.AddMarkupContent(0, "<i class=\"bi " + icon + " me-1\" aria-hidden=\"true\"></i> ");
+        b.AddContent(1, label);
+    };
 }

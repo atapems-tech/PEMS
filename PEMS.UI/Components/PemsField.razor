@@ -45,7 +45,7 @@
 }
 else
 {
-<div class="pems-field">
+<div class="@(Descriptor.Link is null ? "pems-field" : "pems-field pems-field--linked")">
     @if (Descriptor.Kind is FieldKind.Checkbox or FieldKind.Switch)
     {
         <label class="pems-field__check">
@@ -53,6 +53,10 @@ else
                    disabled="@Descriptor.ReadOnly" aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)" />
             @label
         </label>
+        @if (PemsContentBlocks.SafeHref(Descriptor.Link?.Href) is { } linked)
+        {
+            <a class="pems-field__link" href="@linked">@Locale.Text(Descriptor.Link!.Label)</a>
+        }
         @* SCRUM-1270: an unchecked box is not posted; the form says it carries the field, so a direct action post clears it (a read-only box carries nothing) *@
         @if (!Descriptor.ReadOnly)
         {
@@ -189,7 +193,7 @@ else
                 <textarea id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" maxlength="@Descriptor.MaxLength" data-pems-item-rows="@itemRowsAttr" data-pems-watch="@watchAttr"
                           rows="@Descriptor.Rows" dir="@Descriptor.Dir" autocomplete="@Descriptor.AutoComplete" autofocus="@Descriptor.AutoFocus" spellcheck="@SpellCheckAttr"
                           placeholder="@placeholderAttr" required="@Descriptor.Required" readonly="@Descriptor.ReadOnly"
-                          aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">@Value</textarea>
+                          aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">@Written</textarea>
                 break;
             case FieldKind.RichText:
                 @* The textarea is the form value and the no-script fallback; pems-rte.js puts the editor next to it. No maxlength: the limit applies to text, not to HTML. *@
@@ -285,6 +289,9 @@ else
     /// <summary>The selected "row|column" pairs of a checkbox matrix.</summary>
     [Parameter] public IReadOnlyList<string>? Values { get; set; }
 
+    /// <summary>What goes back into the page: never a password, never a value the definition calls secret.</summary>
+    private string? Written => Descriptor.Kind == FieldKind.Password || Descriptor.Secret ? null : Value;
+
     private bool IsChosen(string option) => (Value ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Contains(option);
 
     private IEnumerable<FieldOption> OrderedOptions()
@@ -349,7 +356,7 @@ else
 
     /// <summary>The default input (text, number, date, time, password, money, tags); a method so the icon and show/hide wrapper reuse it.</summary>
     private RenderFragment DefaultInput(FieldState state, string? placeholderAttr, string? watchAttr, string? slugAttr) =>
-        @<input type="@InputType" id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" value="@(Descriptor.Kind == FieldKind.Password ? null : Value)"
+        @<input type="@InputType" id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" value="@Written"
                inputmode="@(Descriptor.InputMode ?? (Descriptor.Kind == FieldKind.Money ? "decimal" : (Descriptor.Mask is not null && FieldMask.IsAllDigits(Descriptor.Mask) ? "numeric" : null)))" data-pems-mask="@Descriptor.Mask" dir="@(Descriptor.Dir ?? (Descriptor.Kind == FieldKind.Money || Descriptor.Mask is not null || IsSlug ? "ltr" : null))" autocomplete="@(Descriptor.AutoComplete ?? (Descriptor.Kind == FieldKind.Password ? "new-password" : null))" autofocus="@Descriptor.AutoFocus" spellcheck="@SpellCheckAttr" data-pems-tags="@(Descriptor.Kind == FieldKind.Tags ? "," : null)" data-pems-watch="@watchAttr" data-pems-slug="@slugAttr"
                maxlength="@Descriptor.MaxLength" step="@Descriptor.Step" placeholder="@placeholderAttr" required="@Descriptor.Required" readonly="@(Descriptor.ReadOnly || IsSlug)"
                aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)" />;
@@ -409,6 +416,7 @@ else
         FieldKind.Date => "date",
         FieldKind.Time => "time",
         FieldKind.Password => "password",
+        FieldKind.Text when Descriptor.InputMode == "email" => "email",   // the browser checks the shape of the address
         _ => "text"
     };
 }

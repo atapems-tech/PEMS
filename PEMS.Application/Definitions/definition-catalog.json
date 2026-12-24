@@ -480,7 +480,8 @@
       "public": { "description": { "en": "A public page opens without signing in.", "fa": "صفحه عمومی بدون ورود باز می‌شود." } },
       "context": { "description": { "en": "The context read for the part: where its extra data comes from.", "fa": "زمینه‌ای که برای این بخش خوانده می‌شود: جایی که داده تکمیلی از آن می‌آید." } },
       "details": { "$ref": "#/inputs/page.details", "description": { "en": "The details block of the page: title, description, payload.", "fa": "بلوک جزئیات صفحه: title، description و payload." } },
-      "grant": { "description": { "en": "A row grant: who gets access through a value of the row.", "fa": "اعطای ردیفی: چه کسی از راه مقداری در ردیف دسترسی می‌گیرد." } }
+      "grant": { "description": { "en": "A row grant: who gets access through a value of the row.", "fa": "اعطای ردیفی: چه کسی از راه مقداری در ردیف دسترسی می‌گیرد." } },
+      "frame": { "enum": ["card", "showcase"], "description": { "en": "The frame around the page: card (a small card alone on the screen) or showcase (the card beside the name and features of the product); left out, the main frame with the menu.", "fa": "قاب صفحه: card (یک کارت کوچک تنها روی صفحه) یا showcase (کارت در کنار نام و ویژگی‌های محصول)؛ بدون آن، قاب اصلی با منو." } }
     } },
     "page.instance": { "type": "object", "description": { "en": "The inputs of page.instance.", "fa": "ورودی‌های page.instance." }, "properties": {
       "id": { "description": { "en": "The id of the row or of the instance; often a value such as {{params.id}}.", "fa": "شناسه ردیف یا نمونه؛ اغلب مقداری مانند {{params.id}}." } },

@@ -118,6 +118,10 @@ public sealed class PemsComponentRegistry : IPemsComponentRegistry
         Register(UiKeys.ContextDrawer, typeof(PemsContextDrawer));
         Register(UiKeys.Image, typeof(PemsImage));
         Register(UiKeys.ScriptIsland, typeof(PemsScriptIsland));
+        Register(UiKeys.SecretReveal, typeof(PemsSecretReveal));
+        Register(UiKeys.LanguageSwitch, typeof(PemsLanguageSwitch));
+        Register(UiKeys.IconNotes, typeof(PemsIconNotes));
+        Register(UiKeys.SecurityKeyForm, typeof(PemsSecurityKeyForm));
         Register(UiKeys.WorkflowActionBar, typeof(PemsWorkflowActionBar));
         Register(UiKeys.Pager, typeof(PemsPager));
         Register(UiKeys.ContentCard, typeof(PemsContentCard));

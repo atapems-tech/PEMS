@@ -22,6 +22,38 @@
           "null"
         ]
       },
+      "text": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "icon": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "iconClass": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "value": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
       "attributes": {
         "type": [
           "object",
@@ -67,10 +99,14 @@
   "settings": [
     "level",
     "css",
+    "iconClass",
     "variant",
     "size"
   ],
   "inputs": [
+    "text",
+    "icon",
+    "value",
     "attributes"
   ]
 }

@@ -22,10 +22,7 @@ public class PredictiveMaintenanceResultConfiguration : IEntityTypeConfiguration
             .OnDelete(DeleteBehavior.Cascade);
 
         // طبق همان استدلال CriticalityAssessmentConfiguration - Restrict روی Equipment
-        builder.HasOne(x => x.Equipment)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Equipment);
 
         builder.HasIndex(x => new { x.EquipmentId, x.GeneratedDate })
             .HasDatabaseName("IX_PredictiveMaintenanceResults_EquipmentId_GeneratedDate");

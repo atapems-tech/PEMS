@@ -1,0 +1,271 @@
+{
+  "kind": "screen",
+  "key": "core.account-reset",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Emergency reset of an administrator account",
+    "fa": "ریست اضطراری حساب مدیر"
+  },
+  "description": {
+    "en": "Opens only on the server or its management network while a request is present",
+    "fa": "فقط روی سرور یا شبکه‌ی مدیریتی و هنگام وجود درخواست باز می‌شود"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "account-reset",
+      "origin": {
+        "kind": "page",
+        "key": "account-reset"
+      }
+    },
+    "pages": {
+      "account-reset": {
+        "version": 1,
+        "title": {
+          "en": "Break-glass recovery",
+          "fa": "بازیابی اضطراری (break-glass)"
+        },
+        "description": {
+          "en": "Resets an administrator account on the server itself",
+          "fa": "ریست حساب مدیر روی خود سرور"
+        },
+        "payload": {
+          "layout": "form-card",
+          "frame": "card",
+          "regions": {
+            "main": [
+              {
+                "id": "title",
+                "component": "heading",
+                "settings": {
+                  "level": 2
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Break-glass recovery",
+                    "fa": "بازیابی اضطراری (break-glass)"
+                  }
+                }
+              },
+              {
+                "id": "open",
+                "component": "text",
+                "settings": {
+                  "css": "subtitle"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "A recovery request file is present on the server. This page closes at",
+                    "fa": "فایل درخواست بازیابی روی سرور قرار دارد. این صفحه بسته می‌شود در ساعت"
+                  },
+                  "value": "{{params.until}}"
+                },
+                "visible": "params.until != ''"
+              },
+              {
+                "id": "closed",
+                "component": "text",
+                "settings": {
+                  "css": "subtitle"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "No recovery request file is present. Paste a vendor recovery token issued for this server.",
+                    "fa": "فایل درخواست بازیابی وجود ندارد. توکن بازیابی فروشنده که برای این سرور صادر شده را وارد کنید."
+                  }
+                },
+                "visible": "params.until == ''"
+              },
+              {
+                "id": "refused",
+                "component": "alert",
+                "settings": {
+                  "tone": "danger",
+                  "css": "py-2 px-3 small"
+                },
+                "inputs": {
+                  "message": "{{params.error}}"
+                },
+                "visible": "params.error != ''"
+              },
+              {
+                "id": "nobody",
+                "component": "alert",
+                "settings": {
+                  "tone": "warning",
+                  "css": "small"
+                },
+                "inputs": {
+                  "message": {
+                    "en": "There is no active administrator account to reset.",
+                    "fa": "هیچ حساب مدیر فعالی برای ریست وجود ندارد."
+                  }
+                },
+                "visible": "params.accounts == '0'"
+              },
+              {
+                "id": "account-reset-form",
+                "component": "form",
+                "inputs": {
+                  "definition": {
+                    "id": "account-reset-form",
+                    "title": {
+                      "en": "Break-glass recovery",
+                      "fa": "بازیابی اضطراری (break-glass)"
+                    },
+                    "titleHidden": true,
+                    "action": "/break-glass",
+                    "submitLabel": {
+                      "en": "Reset account",
+                      "fa": "ریست حساب"
+                    },
+                    "submit": {
+                      "css": "btn-danger"
+                    },
+                    "fields": [
+                      {
+                        "name": "TargetUserId",
+                        "label": {
+                          "en": "Administrator account",
+                          "fa": "حساب مدیر"
+                        },
+                        "kind": "select",
+                        "options": []
+                      },
+                      {
+                        "name": "VendorToken",
+                        "label": {
+                          "en": "Vendor recovery token",
+                          "fa": "توکن بازیابی فروشنده"
+                        },
+                        "kind": "textArea",
+                        "required": true,
+                        "secret": true,
+                        "dir": "ltr",
+                        "rows": 4,
+                        "spellCheck": false
+                      }
+                    ]
+                  }
+                },
+                "visible": "params.accounts != '0'"
+              },
+              {
+                "id": "after",
+                "component": "text",
+                "settings": {
+                  "css": "small text-muted mt-3"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "The reset issues a temporary password shown once, forces a password change, resets MFA, signs the account out everywhere and notifies every administrator. The request can be used only once.",
+                    "fa": "ریست یک رمز موقت یک‌بارنمایش صادر می‌کند، تغییر رمز را اجباری و MFA را ریست می‌کند، حساب را از همه‌جا خارج می‌کند و همه‌ی مدیران را مطلع می‌کند. درخواست فقط یک بار قابل استفاده است."
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "account-reset-done": {
+        "version": 1,
+        "title": {
+          "en": "Break-glass recovery",
+          "fa": "بازیابی اضطراری (break-glass)"
+        },
+        "description": {
+          "en": "The temporary password, shown once",
+          "fa": "رمز موقت، فقط یک بار"
+        },
+        "payload": {
+          "layout": "form-card",
+          "frame": "card",
+          "regions": {
+            "main": [
+              {
+                "id": "title",
+                "component": "heading",
+                "settings": {
+                  "level": 2
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Account reset:",
+                    "fa": "حساب ریست شد:"
+                  },
+                  "value": "{{params.user}}"
+                }
+              },
+              {
+                "id": "password",
+                "component": "secret-reveal",
+                "inputs": {
+                  "note": {
+                    "en": "Copy or print this password now. It cannot be shown again; if it is lost, reset the account again.",
+                    "fa": "همین حالا این رمز را کپی یا چاپ کنید. دوباره نمایش داده نمی‌شود؛ اگر گم شد حساب را دوباره ریست کنید."
+                  },
+                  "items": []
+                }
+              },
+              {
+                "id": "expires",
+                "component": "text",
+                "settings": {
+                  "css": "small mb-1"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Expires:",
+                    "fa": "انقضا:"
+                  },
+                  "value": "{{params.until}}"
+                }
+              },
+              {
+                "id": "next",
+                "component": "text",
+                "settings": {
+                  "css": "small text-muted"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "The administrator must change it at the first sign-in and enroll MFA again. All of their sessions were signed out, and every active administrator was notified.",
+                    "fa": "مدیر باید در اولین ورود آن را عوض کند و MFA را دوباره ثبت کند. همه‌ی نشست‌های او بسته شد و همه‌ی مدیران فعال مطلع شدند."
+                  }
+                }
+              },
+              {
+                "id": "used",
+                "component": "text",
+                "settings": {
+                  "css": "small text-muted"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "The request was used up and the recovery page is closed.",
+                    "fa": "درخواست مصرف شد و صفحه‌ی بازیابی بسته است."
+                  }
+                }
+              }
+            ],
+            "links": [
+              {
+                "id": "sign-in",
+                "component": "link",
+                "inputs": {
+                  "text": {
+                    "en": "Sign in →",
+                    "fa": "ورود →"
+                  },
+                  "href": "/Account/Login"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

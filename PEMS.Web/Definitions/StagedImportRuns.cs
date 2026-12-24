@@ -38,8 +38,6 @@ public static class StagedImportRuns
 
     private static readonly Regex Spaces = new(@"\s+", RegexOptions.Compiled);
 
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-
     private static string Key(object? value) => value is null ? "" : Spaces.Replace(EntityJson.Show(RecordValues.Shown(value)).Trim(), " ").ToLowerInvariant();
 
     private static bool IsText(JsonNode? node) => node is JsonObject o && !string.IsNullOrWhiteSpace(EntityJson.Str(o["en"])) && !string.IsNullOrWhiteSpace(EntityJson.Str(o["fa"]));
@@ -51,10 +49,9 @@ public static class StagedImportRuns
     /// <summary>Checks <c>find</c>, <c>rules</c>, <c>check</c> and <c>commit.action</c> of a profile, each problem at its pointer.</summary>
     public static void Validate(JsonObject p, List<DefinitionFieldError> errors)
     {
-        void Bad(string at, string message) => errors.Add(new(at, "wrong-type", "Def_Err_Type", message));
         void Unknown(JsonObject part, CatalogInputs inputs, string at)
         {
-            foreach (var x in part) if (!inputs.Contains(x.Key)) errors.Add(new(at + "/" + x.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property here."));
+            foreach (var x in part) if (!inputs.Contains(x.Key)) errors.Unknown(at + "/" + x.Key, $"'{x.Key}' is not a property here.");
         }
         void Source(JsonObject part, string at)
         {
@@ -67,52 +64,52 @@ public static class StagedImportRuns
         RecordRules.CheckSetParameter(p, errors);
         if (p[Find] is { } find)
         {
-            if (find is not JsonObject fields) Bad("/find", "find maps a lookup field to { source, by }.");
+            if (find is not JsonObject fields) errors.WrongType("/find", "find maps a lookup field to { source, by }.");
             else
                 foreach (var (field, node) in fields)
                 {
                     var at = "/find/" + field;
                     RecordFields.CheckNames([field], at, errors);
-                    if (node is not JsonObject spec) { Bad(at, "A field is found by { source, by }."); continue; }
+                    if (node is not JsonObject spec) { errors.WrongType(at, "A field is found by { source, by }."); continue; }
                     Unknown(spec, FindInputs, at);
                     Source(spec, at);
                     if (p["lookups"] is JsonObject lookups && lookups.ContainsKey(field)) errors.Add(new(at, "overlap", "Def_Err_Overlap", "A field is found by find or by lookups, not by both."));
-                    if (spec["by"] is not JsonArray { Count: > 0 and <= MaxWays } ways || ways.Any(w => !Names(w))) Bad(at + "/by", $"by lists 1 to {MaxWays} ways, each a map of a column of the file to a column of the source.");
-                    if (spec["value"] is { } value && string.IsNullOrWhiteSpace(EntityJson.Str(value))) Bad(at + "/value", "value names a column of the source.");
-                    if (spec["messages"] is { } messages && (messages is not JsonObject texts || texts.Any(t => !FoundTexts.Contains(t.Key) || !IsText(t.Value)))) Bad(at + "/messages", "messages is { blank, none, many }, each { fa, en }.");
+                    if (spec["by"] is not JsonArray { Count: > 0 and <= MaxWays } ways || ways.Any(w => !Names(w))) errors.WrongType(at + "/by", $"by lists 1 to {MaxWays} ways, each a map of a column of the file to a column of the source.");
+                    if (spec["value"] is { } value && string.IsNullOrWhiteSpace(EntityJson.Str(value))) errors.WrongType(at + "/value", "value names a column of the source.");
+                    if (spec["messages"] is { } messages && (messages is not JsonObject texts || texts.Any(t => !FoundTexts.Contains(t.Key) || !IsText(t.Value)))) errors.WrongType(at + "/messages", "messages is { blank, none, many }, each { fa, en }.");
                     else foreach (var text in spec["messages"] as JsonObject ?? []) RefusalTexts.Check(text.Value, at + "/messages/" + text.Key, ["values"], errors);
                 }
         }
         if (p[Check] is { } check)
         {
-            if (check is not JsonArray { Count: > 0 and <= MaxChecks } checks) Bad("/check", $"check lists 1 to {MaxChecks} data sources to ask.");
+            if (check is not JsonArray { Count: > 0 and <= MaxChecks } checks) errors.WrongType("/check", $"check lists 1 to {MaxChecks} data sources to ask.");
             else
                 for (var i = 0; i < checks.Count; i++)
                 {
                     var at = $"/check/{i}";
-                    if (checks[i] is not JsonObject one) { Bad(at, "A check is { source, args, match, refuse }."); continue; }
+                    if (checks[i] is not JsonObject one) { errors.WrongType(at, "A check is { source, args, match, refuse }."); continue; }
                     Unknown(one, CheckInputs, at);
                     Source(one, at);
-                    if (!Names(one["match"])) Bad(at + "/match", "match maps a column of the source to a field of the row.");
-                    if (one["refuse"] is not JsonArray { Count: > 0 and <= MaxRefusals } refusals) { Bad(at + "/refuse", $"refuse lists 1 to {MaxRefusals} of {{ when, message }}."); continue; }
+                    if (!Names(one["match"])) errors.WrongType(at + "/match", "match maps a column of the source to a field of the row.");
+                    if (one["refuse"] is not JsonArray { Count: > 0 and <= MaxRefusals } refusals) { errors.WrongType(at + "/refuse", $"refuse lists 1 to {MaxRefusals} of {{ when, message }}."); continue; }
                     for (var r = 0; r < refusals.Count; r++)
                     {
                         var into = $"{at}/refuse/{r}";
-                        if (EntityJson.Str(refusals[r]?["when"]) is not { Length: > 0 } when) errors.Add(new(into + "/when", "required", "Def_Err_Required", "when is an expression over row and values."));
+                        if (EntityJson.Str(refusals[r]?["when"]) is not { Length: > 0 } when) errors.Required(into + "/when", "when is an expression over row and values.");
                         else if (!ExpressionCompiler.TryCompile(when, out _, out var problem, CheckRoots)) errors.Add(new(into + "/when", problem!.Code, "Def_Err_Expression", problem.Message));
-                        if (!IsText(refusals[r]?["message"])) errors.Add(new(into + "/message", "required", "Def_Err_Required", "message is { fa, en }."));
+                        if (!IsText(refusals[r]?["message"])) errors.Required(into + "/message", "message is { fa, en }.");
                     }
                 }
         }
         if ((p["commit"] as JsonObject)?[Action] is { } action)
         {
             const string at = "/commit/action";
-            if (action is not JsonObject run) { Bad(at, "commit.action is { key, values, id, done }."); return; }
+            if (action is not JsonObject run) { errors.WrongType(at, "commit.action is { key, values, id, done }."); return; }
             Unknown(run, ActionInputs, at);
-            if (!Slug.IsValid(EntityJson.Str(run["key"]))) errors.Add(new(at + "/key", "required", "Def_Err_Required", "key is the key of an action."));
-            if (!Names(run["values"])) errors.Add(new(at + "/values", "required", "Def_Err_Required", "values maps a posted name to a field of the row."));
-            foreach (var name in new[] { "id", "done" }) if (run[name] is { } given && string.IsNullOrWhiteSpace(EntityJson.Str(given))) Bad(at + "/" + name, name + " names a value the action returns.");
-            if (run["id"] is null && EntityJson.Str(p["commit"]!["mode"]) != StagedImportCommit.Group) errors.Add(new(at + "/id", "required", "Def_Err_Required", "id names the returned value that is the record a row made."));
+            if (!Slug.IsValid(EntityJson.Str(run["key"]))) errors.Required(at + "/key", "key is the key of an action.");
+            if (!Names(run["values"])) errors.Required(at + "/values", "values maps a posted name to a field of the row.");
+            foreach (var name in new[] { "id", "done" }) if (run[name] is { } given && string.IsNullOrWhiteSpace(EntityJson.Str(given))) errors.WrongType(at + "/" + name, name + " names a value the action returns.");
+            if (run["id"] is null && EntityJson.Str(p["commit"]!["mode"]) != StagedImportCommit.Group) errors.Required(at + "/id", "id names the returned value that is the record a row made.");
             foreach (var other in new[] { "groups", "links", "post", "taken", "fill", "split", "existing" })
                 if (p[other] is not null) errors.Add(new("/" + other, "overlap", "Def_Err_Overlap", $"'{other}' is work of the engine's own write; an import that runs an action leaves it to the action."));
         }

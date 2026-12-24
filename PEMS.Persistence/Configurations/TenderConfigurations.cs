@@ -8,25 +8,7 @@ public class TenderConfiguration : IEntityTypeConfiguration<Tender>
 {
     public void Configure(EntityTypeBuilder<Tender> builder)
     {
-        builder.HasOne(x => x.ProcurementPackage)
-            .WithMany()
-            .HasForeignKey(x => x.ProcurementPackageId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.AwardedBid)
-            .WithMany()
-            .HasForeignKey(x => x.AwardedBidId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.AwardedBy)
-            .WithMany()
-            .HasForeignKey(x => x.AwardedById)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Contract)
-            .WithMany()
-            .HasForeignKey(x => x.ContractId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.ProcurementPackage, x => x.AwardedBid, x => x.AwardedBy, x => x.Contract);
 
         builder.HasIndex(x => x.TenderNumber).IsUnique();
     }
@@ -41,10 +23,7 @@ public class TenderInvitedVendorConfiguration : IEntityTypeConfiguration<TenderI
             .HasForeignKey(x => x.TenderId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(x => x.Vendor)
-            .WithMany()
-            .HasForeignKey(x => x.VendorId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Vendor);
 
         builder.HasIndex(x => new { x.TenderId, x.VendorId }).IsUnique();
     }
@@ -59,10 +38,7 @@ public class BidConfiguration : IEntityTypeConfiguration<Bid>
             .HasForeignKey(x => x.TenderId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.Vendor)
-            .WithMany()
-            .HasForeignKey(x => x.VendorId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Vendor);
 
         builder.Property(x => x.OriginalValue).HasPrecision(18, 2);
         builder.Property(x => x.NegotiatedValue).HasPrecision(18, 2);
@@ -82,10 +58,7 @@ public class BidEvaluationConfiguration : IEntityTypeConfiguration<BidEvaluation
             .HasForeignKey(x => x.BidId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(x => x.Evaluator)
-            .WithMany()
-            .HasForeignKey(x => x.EvaluatorId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Evaluator);
     }
 }
 
@@ -98,10 +71,7 @@ public class BidNegotiationConfiguration : IEntityTypeConfiguration<BidNegotiati
             .HasForeignKey(x => x.BidId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(x => x.ApprovedBy)
-            .WithMany()
-            .HasForeignKey(x => x.ApprovedById)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.ApprovedBy);
 
         builder.Property(x => x.PreviousValue).HasPrecision(18, 2);
         builder.Property(x => x.NegotiatedValue).HasPrecision(18, 2);
@@ -114,20 +84,7 @@ public class ContractNTPConfiguration : IEntityTypeConfiguration<ContractNTP>
 {
     public void Configure(EntityTypeBuilder<ContractNTP> builder)
     {
-        builder.HasOne(x => x.Contract)
-            .WithMany()
-            .HasForeignKey(x => x.ContractId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.IssuedBy)
-            .WithMany()
-            .HasForeignKey(x => x.IssuedById)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Attachment)
-            .WithMany()
-            .HasForeignKey(x => x.AttachmentId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Contract, x => x.IssuedBy, x => x.Attachment);
 
         builder.HasIndex(x => x.NTPNumber).IsUnique();
     }

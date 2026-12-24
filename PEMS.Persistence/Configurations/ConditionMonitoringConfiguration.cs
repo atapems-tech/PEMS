@@ -14,16 +14,10 @@ public class ConditionMonitoringPointConfiguration : IEntityTypeConfiguration<Co
 {
     public void Configure(EntityTypeBuilder<ConditionMonitoringPoint> builder)
     {
-        builder.HasOne(x => x.Equipment)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Equipment);
 
         // طبق فاز ۱ سند CM: پیوند اختیاری به پروفایل ارزیابی - Restrict، مثل Equipment بالا
-        builder.HasOne(x => x.EvaluationProfile)
-            .WithMany()
-            .HasForeignKey(x => x.EvaluationProfileId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.EvaluationProfile);
 
         builder.HasIndex(x => x.EquipmentId)
             .HasDatabaseName("IX_ConditionMonitoringPoints_EquipmentId");
@@ -48,9 +42,6 @@ public class ConditionReadingConfiguration : IEntityTypeConfiguration<ConditionR
 
         // طبق «PEMS — Equipment Passport Audit & CBM» فاز ۱ ممیزی §3.3: پیوند اختیاری - حذف یک
         // Instrument نباید هیچ قرائت تاریخی را پاک کند (Append-only).
-        builder.HasOne(x => x.Instrument)
-            .WithMany()
-            .HasForeignKey(x => x.InstrumentId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Instrument);
     }
 }

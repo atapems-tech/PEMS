@@ -34,8 +34,7 @@ public static partial class RegisteredDefinitions
                 },
                 "top": {
                   "type": "number",
-                  "default": 50,
-                  "description": "At most this many rows (200)"
+                  "description": "Only the first rows (1 to 200); every row when left out"
                 },
                 "sort": {
                   "type": "string",

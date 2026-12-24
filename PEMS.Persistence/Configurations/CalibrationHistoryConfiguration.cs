@@ -8,10 +8,7 @@ public class CalibrationHistoryConfiguration : IEntityTypeConfiguration<Calibrat
 {
     public void Configure(EntityTypeBuilder<CalibrationHistory> builder)
     {
-        builder.HasOne(x => x.Instrument)
-            .WithMany()
-            .HasForeignKey(x => x.InstrumentId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Instrument);
 
         builder.HasOne(x => x.Technician)
             .WithMany()
