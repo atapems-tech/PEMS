@@ -4,7 +4,6 @@ using PEMS.Application.Numbering;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
-using PEMS.Web.Functions.Supply;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Procurement;
