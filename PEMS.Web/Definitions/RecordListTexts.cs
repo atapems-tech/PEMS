@@ -11,7 +11,8 @@ namespace PEMS.Web.Definitions;
 // row is trimmed. SCRUM-1070: a third name follows a key property of that entity to the row it points to ({post.TeamId.Name}), and a part in square brackets is left out when none of
 // its placeholders has a value ("{post.Title}[ ({post.TeamId.Name})]"). The texts come in the order of "order" (when given), then of the child rows. It is read in the one grouped read of the count, under the child's read right, row access
 // (SCRUM-1111: the second name may also be a reference of that entity by its name, {buyer.Department.Name})
-// and where, as every count. Without "text" a list is the comma list of the values of "field", as before.
+// and where, as every count. SCRUM-1364: a date or a date-time of the child is shown as yyyy-MM-dd, a long text field of the child whole, and a reader without the read right of a field
+// the text names gets no texts, as with "field". Without "text" a list is the comma list of the values of "field", as before.
 public static partial class RecordListTexts
 {
     public const int MaxText = 300;
@@ -33,6 +34,23 @@ public static partial class RecordListTexts
         return RecordEntityLookups.EntityName(child.Field(name)?.Target) is { } entity && RecordWhere.PointedTable(entity, part.Groups[2].Value) is { } next && next.Columns.TryGetValue(part.Groups[3].Value, out var column)
             ? $"(SELECT TOP (1) n_s.{column} FROM {next.Table} n_s WHERE n_s.{next.Key} = {first})" : null;
     }
+
+    /// <summary>SCRUM-1364: the placeholder as a text, empty for nothing. A date of the child as yyyy-MM-dd; its long texts (no length, or one above 400) whole, everything else in 400 characters.</summary>
+    private static string Shown(RecordType child, Match part)
+    {
+        var value = Value(child, part) ?? "NULL";
+        var own = part.Groups[2].Success ? null : RecordFields.Of(child, part.Groups[1].Value);
+        var text = own switch
+        {
+            { Type: "date" or "datetime" } => $"CONVERT(nvarchar(10), {value}, 23)",
+            { Type: "text", MaxLength: > 400 } or { Type: "text", MaxLength: null, Multiline: true } => $"CONVERT(nvarchar(max), {value})",
+            _ => $"CONVERT(nvarchar(400), {value})",
+        };
+        return $"COALESCE({text}, N'')";
+    }
+
+    /// <summary>SCRUM-1364: the child fields the placeholders start from (none without a text).</summary>
+    public static IReadOnlyList<string> Fields(string? text) => text is null ? [] : Part().Matches(text).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
 
     public static void Check(JsonObject count, string at, List<DefinitionFieldError> errors)
     {
@@ -64,7 +82,7 @@ public static partial class RecordListTexts
         foreach (Match group in Group().Matches(text))   // a bracketed part shows only with a value in it
         {
             whole.Add(Joined(child, text[at..group.Index], param));
-            var values = Part().Matches(group.Groups[1].Value).Select(m => $"COALESCE(CONVERT(nvarchar(400), {Value(child, m) ?? "NULL"}), N'')").ToList();
+            var values = Part().Matches(group.Groups[1].Value).Select(m => Shown(child, m)).ToList();
             whole.Add($"CASE WHEN CONCAT(N'', {string.Join(", ", values.DefaultIfEmpty("N''"))}) = N'' THEN N'' ELSE {Joined(child, group.Groups[1].Value, param)} END");
             at = group.Index + group.Length;
         }
@@ -79,7 +97,7 @@ public static partial class RecordListTexts
         foreach (Match m in Part().Matches(text))
         {
             if (m.Index > at) parts.Add(param(text[at..m.Index]));
-            parts.Add($"COALESCE(CONVERT(nvarchar(400), {Value(child, m) ?? "NULL"}), N'')");
+            parts.Add(Shown(child, m));
             at = m.Index + m.Length;
         }
         if (at < text.Length) parts.Add(param(text[at..]));

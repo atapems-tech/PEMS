@@ -185,7 +185,7 @@ public sealed class TenderInvitationOutboxTests
         Assert.Equal("row['dispatch-status'] == 'Sent' or row['dispatch-status'] == 'Queued'", all["notExists"]!["expr"]!.GetValue<string>());
         // a vendor skipped before comes back only when it has an address now
         Assert.Equal("Skipped", all["$or"]![0]!["notExists"]!["where"]!["dispatch-status"]!.GetValue<string>());
-        Assert.Equal("!isEmpty(row['contact-email'])", all["$or"]![1]!["$expr"]!.GetValue<string>());
+        Assert.Contains("contains(after(trim(row['contact-email']), '@'), '.')", all["$or"]![1]!["$expr"]!.GetValue<string>());   // SCRUM-1364: the whole rule in SupplyDifferencesTests
         // nothing left is a refusal, and the resend button shows for failed and skipped rows
         Assert.Equal("values.count == '0'", Step("n")["parameters"]!["refuse"]![0]!["when"]!.GetValue<string>());
         Assert.Contains("row['dispatch-status'] == 'Failed' or row['dispatch-status'] == 'Skipped'", ShippedDefinitions.Payload("data-source", "tender-invitation-log")["parameters"]!["computed"]![0]!["expression"]!.GetValue<string>());

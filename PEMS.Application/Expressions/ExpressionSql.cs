@@ -59,6 +59,11 @@ public static partial class ExpressionCompiler
             throw No($"The operator {b.Op}");
         }
 
+        // SCRUM-1364: the place of the fixed text (the second argument) in the text of the first
+        private static string FixedText(Call c) => c.Args[1] is Literal { Value: string { Length: > 0 } text } ? text : throw No($"The second text of {c.Name} when it is not a fixed text");
+        private static string FixedLength(Call c) => FixedText(c).Length.ToString(CultureInfo.InvariantCulture);
+        private static string At(Call c, List<Part> a) => $"CHARINDEX({Text(FixedText(c))} COLLATE Latin1_General_BIN2, {Value(a[0])})";
+
         private static Part OfCall(Call c, Func<Node, Part> sub, DateTime now)
         {
             var a = c.Args.Select(sub).ToList();
@@ -70,6 +75,12 @@ public static partial class ExpressionCompiler
                 case "len": return V($"ISNULL(LEN({Value(a[0])}), 0)");
                 case "lower": return V($"LOWER({Value(a[0])})");
                 case "upper": return V($"UPPER({Value(a[0])})");
+                // SCRUM-1364: the text functions over a fixed text (case counts, as in Evaluate; the text itself may be empty)
+                case "trim": return V($"LTRIM(RTRIM({Value(a[0])}))");
+                case "contains": return C($"ISNULL({At(c, a)}, 0) > 0");
+                case "startsWith": return C($"ISNULL({At(c, a)}, 0) = 1");
+                case "before": return V($"(CASE WHEN {At(c, a)} > 0 THEN LEFT({Value(a[0])}, {At(c, a)} - 1) ELSE {Value(a[0])} END)");
+                case "after": return V($"(CASE WHEN {At(c, a)} > 0 THEN SUBSTRING({Value(a[0])}, {At(c, a)} + {FixedLength(c)}, LEN({Value(a[0])})) WHEN {Value(a[0])} IS NOT NULL THEN N'' END)");
                 case "abs": return V($"ABS({Value(a[0])})");
                 case "year": return V($"YEAR({Value(a[0])})");
                 case "month": return V($"MONTH({Value(a[0])})");

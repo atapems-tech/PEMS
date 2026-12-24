@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
+using PEMS.Application.Interfaces;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
@@ -22,9 +23,9 @@ namespace PEMS.Web.Definitions;
 // step fills and stores; a refusal text kept on a row):
 //   "texts": { "subject": { "fa": "دعوت به {Number}", "en": "Invitation to {Number}" } }
 // With texts, values may be left out. The third root is site: the organisation that runs this installation (name, address, phone, website; the letterhead settings of the server), so a
-// text may carry its name: "values": { "company": "site.name" }. A setting that is not made reads as an empty text.
+// text may carry its name: "values": { "company": "site.name" }. A setting that is not made reads as an empty text. SCRUM-1364: site.mail is true while the mail sender of the server is on.
 
-public sealed class ValuesComputeStep(IConfiguration? configuration = null) : IActionHandler, IStepResultKeys
+public sealed class ValuesComputeStep(IConfiguration? configuration = null, IEmailSender? mail = null) : IActionHandler, IStepResultKeys
 {
     public const string HandlerKey = "values.compute";
     public const int MaxValues = 20, MaxRefusals = 8, MaxExpression = 2000;
@@ -32,12 +33,13 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null) : IA
     public const string SiteSection = "Letterhead";
 
     /// <summary>SCRUM-1350: the <c>site</c> root: the organisation that runs the installation, from the letterhead settings of the server; a setting that is not made is an empty text.</summary>
-    public static Dictionary<string, object?> Site(IConfiguration? configuration)
+    public static Dictionary<string, object?> Site(IConfiguration? configuration, IEmailSender? mail = null)
     {
         var section = configuration?.GetSection(SiteSection);
         return new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["name"] = section?["CompanyName"] ?? "", ["address"] = section?["Address"] ?? "", ["phone"] = section?["Phone"] ?? "", ["website"] = section?["Website"] ?? "",
+            ["mail"] = mail is { IsEnabled: true },   // SCRUM-1364: whether the mail sender of the server is switched on (what mail.check asks)
         };
     }
 
@@ -111,7 +113,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null) : IA
     {
         var notWorkedOut = ActionOutcome.Refused(TranslatableText.Of(("en", "The value could not be worked out."), ("fa", "مقدار محاسبه نشد.")));
         var context = new ExpressionContext(new Dictionary<string, object?>
-            { ["values"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["user"] = FlowUser.Of(invocation.UserName, invocation.Roles).Root(), ["site"] = Site(configuration) }, DateTime.Now);
+            { ["values"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["user"] = FlowUser.Of(invocation.UserName, invocation.Roles).Root(), ["site"] = Site(configuration, mail) }, DateTime.Now);
         try
         {
             foreach (var rule in (invocation.Parameters?["refuse"] as JsonArray ?? []).OfType<JsonObject>())

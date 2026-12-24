@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Application.Grids;
+using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
@@ -15,7 +16,7 @@ namespace PEMS.Web.Definitions;
 /// (a child the reader may not read gives 0 for a count and nothing for the others); a model on an adopted table has no column to keep a stored rollup in.
 /// <c>"labels": [ { "name": "assigneeName", "template": "{assigneeFirst} {assigneeLast}" } ]</c>: a text composed from the row's own columns (fields, lookup columns, counts).
 /// <c>"computed": [ { "name": "isOverdue", "expression": "row['due-date'] != null &amp;&amp; row['due-date'] &lt; today() &amp;&amp; row['is-active']" } ]</c>: an expression over <c>row</c> (every column so far)
-/// and <c>user</c> (name, roles, employee, department, discipline, id); an expression that fails on a row leaves that cell empty. A column made here is not sorted or filtered by
+/// , <c>user</c> (name, roles, employee, department, discipline, id) and <c>site</c> (name, mail); an expression that fails on a row leaves that cell empty. A column made here is not sorted or filtered by
 /// (<c>sortable</c> is refused: a record read has no database form of an expression).
 /// SCRUM-1250 (wave 2g): <c>"on"</c> totals the child rows whose <c>parent</c> field (a lookup, or a number field) holds the value of the row's field <c>on</c> (the id when it is "id"), so a count may follow a number
 /// that names a record by its id with the kind of record in <c>where</c>.
@@ -28,7 +29,8 @@ public static class RecordReadColumns
 {
     public const int MaxColumns = 20, MaxLimit = 5000;
     public static readonly IReadOnlySet<string> Measures = new HashSet<string>(StringComparer.Ordinal) { "count", "sum", "min", "max", "latest", "list", Running };
-    public static readonly string[] Roots = ["row", "user"];
+    /// <summary>SCRUM-1364: <c>site</c> is the installation, as in <c>values.compute</c> (<see cref="ValuesComputeStep.Site"/>): its name, and <c>site.mail</c>, whether e-mail is switched on.</summary>
+    public static readonly string[] Roots = ["row", "user", "site"];
     /// <summary>SCRUM-1350 (ERP round 1): <c>"measure": "running"</c>, on a source of the same record type and with <c>on</c> = the field of <c>parent</c>: for each row, the sum of <c>field</c> over
     /// the rows before it (by id) that hold the same value there, under the where (what the earlier lines of a delivery already used of an ordered line).</summary>
     public const string Running = "running";
@@ -83,7 +85,7 @@ public static class RecordReadColumns
             if (c["tree"] is { } tree && (measure != "count" || c["on"] is not null || !RecordSql.IsName(EntityJson.Str(tree))))   // SCRUM-1080
                 errors.Add(new(at + "/tree", "wrong-type", "Def_Err_Type", "tree is the lookup of the rows to their own type, on a count without on: the child rows of the row and of every row below it."));
             if (c["order"] is { } order && (measure is not ("latest" or "list") || !RecordSql.IsName(EntityJson.Str(order))))
-                errors.Add(new(at + "/order", "wrong-type", "Def_Err_Type", "order names the child field that picks the newest row, and only a latest has it."));
+                errors.Add(new(at + "/order", "wrong-type", "Def_Err_Type", "order names the child field that picks the newest row of a latest, or sorts a list."));
             if (!(measure == "list" && c["text"] is not null) && (c["text"] is not null || c["separator"] is not null)) errors.Add(new(at + "/text", "wrong-type", "Def_Err_Type", "text and separator belong to a list."));
             if (c["where"] is { } where && !RecordFilter.IsWhere(where)) errors.Add(new(at + "/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
             if (c["everyRow"] is { } every && !(every is JsonValue ev && ev.TryGetValue<bool>(out _))) errors.Add(new(at + "/everyRow", "wrong-type", "Def_Err_Type", "everyRow is true or false: the total is of every child row, also of the rows the reader may not see (the reader still needs the child's read right)."));
@@ -252,8 +254,10 @@ public static class RecordReadColumns
     /// Writes the computed columns into the rows, in order (a later one may read an earlier one). <paramref name="user"/> is the <c>user</c> root, <paramref name="permissions"/> the permissions
     /// the caller resolved for the names the expressions ask. An expression that does not compile or fails on a row leaves the cell empty.
     /// </summary>
-    public static void FillComputed(IReadOnlyList<Dictionary<string, object?>> rows, JsonArray? computed, IReadOnlyDictionary<string, object?> user, IReadOnlyCollection<string> permissions, DateTime now, string? culture = null)
+    public static void FillComputed(IReadOnlyList<Dictionary<string, object?>> rows, JsonArray? computed, IReadOnlyDictionary<string, object?> user, IReadOnlyCollection<string> permissions, DateTime now, string? culture = null,
+        IReadOnlyDictionary<string, object?>? site = null)
     {
+        site ??= ValuesComputeStep.Site(null);   // SCRUM-1364
         foreach (var c in (computed ?? []).OfType<JsonObject>())
         {
             if (EntityJson.Str(c["name"]) is not { } name) continue;
@@ -264,7 +268,7 @@ public static class RecordReadColumns
                 if (compiled is not null)
                     try
                     {
-                        value = compiled.Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["row"] = new Dictionary<string, object?>(row, StringComparer.Ordinal), ["user"] = user }, now) { Permissions = permissions }) switch
+                        value = compiled.Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["row"] = new Dictionary<string, object?>(row, StringComparer.Ordinal), ["user"] = user, ["site"] = site }, now) { Permissions = permissions }) switch
                         {
                             double n when double.IsFinite(n) => n == Math.Floor(n) && Math.Abs(n) < 1e15 ? (object)(long)n : Math.Round((decimal)n, 6),
                             bool b => b,
@@ -311,7 +315,8 @@ public static class RecordReadColumns
             Dictionary<int, object?>? values = null;
             // the child's own read right, row grant and field rights: a reader without them sees no total of it
             // SCRUM-1364: or the permission the count names
-            if (await RecordAccess.ReaderAsync(services, child, EntityJson.Str(c[RecordAccess.Permission]), roles, ct) is { } seen && (EntityJson.Str(c["field"]) is not { } field || child.Field(field)?.CanRead(roles) != false))
+            if (await RecordAccess.ReaderAsync(services, child, EntityJson.Str(c[RecordAccess.Permission]), roles, ct) is { } seen && (EntityJson.Str(c["field"]) is not { } field || child.Field(field)?.CanRead(roles) != false)
+                && RecordListTexts.Fields(EntityJson.Str(c["text"])).All(n => child.Field(n)?.CanRead(roles) != false))
             {
                 child = seen;
                 values = [];
@@ -353,8 +358,11 @@ public static class RecordReadColumns
         var access = asked.Count == 0 ? null : services.GetRequiredService<IDefinitionAccess>();
         var permissions = new List<string>();
         foreach (var permission in asked) if (await access!.CanOpenAsync(permission, roles, ct)) permissions.Add(permission);
-        FillComputed(rows, computed, await UserAsync(db, userName, roles, expressions, ct), permissions, DateTime.Now, CultureInfo.CurrentUICulture.Name);
+        FillComputed(rows, computed, await UserAsync(db, userName, roles, expressions, ct), permissions, DateTime.Now, CultureInfo.CurrentUICulture.Name, SiteOf(services));
     }
+
+    /// <summary>SCRUM-1364: the <c>site</c> root of a computed column, from the settings and the mail sender of the server.</summary>
+    internal static Dictionary<string, object?> SiteOf(IServiceProvider services) => ValuesComputeStep.Site(services.GetService<IConfiguration>(), services.GetService<IEmailSender>());
 
     /// <summary>The <c>user</c> root of a computed column: name and roles, and the user's id, employee, department and discipline when an expression names one of them (one read).</summary>
     internal static async Task<Dictionary<string, object?>> UserAsync(PEMSDbContext db, string? userName, IReadOnlyCollection<string> roles, IReadOnlyList<string> expressions, CancellationToken ct)

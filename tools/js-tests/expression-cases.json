@@ -378,6 +378,26 @@
    "expect": null
   },
   {
+   "expr": "grouped(1234567.5)",
+   "expect": "1,234,568"
+  },
+  {
+   "expr": "grouped(-1234.5, 2)",
+   "expect": "-1,234.50"
+  },
+  {
+   "expr": "grouped(999)",
+   "expect": "999"
+  },
+  {
+   "expr": "grouped(-0.2)",
+   "expect": "0"
+  },
+  {
+   "expr": "grouped(null)",
+   "expect": null
+  },
+  {
    "expr": "abs(-4)",
    "expect": 4
   },

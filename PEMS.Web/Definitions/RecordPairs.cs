@@ -132,7 +132,7 @@ public sealed class UserRowProvider(IServiceScopeFactory scopes) : IGridDataProv
         var permissions = new List<string>();
         foreach (var permission in asked) if (await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, request.Roles, ct)) permissions.Add(permission);
         var user = await RecordReadColumns.UserAsync(services.GetRequiredService<PEMSDbContext>(), request.UserName, request.Roles, expressions, ct);
-        RecordReadColumns.FillComputed([row], computed, user, permissions, DateTime.Now, request.Culture);
+        RecordReadColumns.FillComputed([row], computed, user, permissions, DateTime.Now, request.Culture, RecordReadColumns.SiteOf(services));
         return ([row], 1);
     }
 }
