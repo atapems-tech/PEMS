@@ -20,15 +20,15 @@ public static class RecordCountThrough
         => Of(parent) is { } path && child.Field(path.Lookup) is { Type: "lookup", Target: { } target } && RecordSql.IsModelKey(target, out _, out _) ? await type(target) : null;
 
     /// <summary>
-    /// The read of the count: a row per id of <paramref name="ids"/> with child rows (<c>k</c> the id, <c>v</c> the value). <paramref name="childFilter"/> is the where of the child rows with its
+    /// The read of the count: a row per id of <paramref name="ids"/> (every id without them) with child rows (<c>k</c> the id, <c>v</c> the value). <paramref name="childFilter"/> is the where of the child rows with its
     /// leading word. The two tables are read as sub-selects, so a column of one never answers for a column of the same name of the other.
     /// </summary>
-    public static string Sql(RecordType child, RecordType between, string parent, string measure, string? field, string childFilter, IReadOnlyCollection<int> ids, Func<object?, string> param)
+    public static string Sql(RecordType child, RecordType between, string parent, string measure, string? field, string childFilter, IReadOnlyCollection<int>? ids, Func<object?, string> param)
     {
         var (lookup, key) = Of(parent)!.Value;
         var aggregate = measure switch { "count" => "COUNT(*)", "sum" => "COALESCE(SUM(c.[v]), 0)", "min" => "MIN(c.[v])", _ => "MAX(c.[v])" };
         var keyColumn = RecordSql.Column(between, key);
         return $"SELECT m.[k], {aggregate} AS [v] FROM (SELECT {RecordSql.Column(child, lookup)} AS [l], {(field is null ? "1" : RecordSql.Column(child, field))} AS [v] FROM {RecordSql.Quoted(child.Key)}{childFilter}) c"
-            + $" JOIN (SELECT {RecordSql.Sys(between, "id")} AS [i], {keyColumn} AS [k] FROM {RecordSql.Quoted(between.Key)} WHERE {keyColumn} IN ({string.Join(", ", ids.Select(id => param(id)))})) m ON m.[i] = c.[l] GROUP BY m.[k];";
+            + $" JOIN (SELECT {RecordSql.Sys(between, "id")} AS [i], {keyColumn} AS [k] FROM {RecordSql.Quoted(between.Key)} WHERE {keyColumn} {(ids is null ? "IS NOT NULL" : $"IN ({string.Join(", ", ids.Select(id => param(id)))})")}) m ON m.[i] = c.[l] GROUP BY m.[k];";
     }
 }

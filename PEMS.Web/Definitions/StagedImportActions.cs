@@ -368,6 +368,10 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
             if (validateRefusal is not null) return ActionOutcome.Refused(fileField, validateRefusal);
             classified = classified.Select((r, i) => WithErrors(r, validated!.Errors.Where(e => e.StagedRowId == i + 1), p)).ToList();
         }
+        // SCRUM-1111 (ERP finish B3): what the commit would refuse or write about the saved child of a line is told now
+        var children = await StagedImportChildren.ReadAsync(services, db, p, groupTypes, classified, invocation.UserName, ct);
+        if (children is not null)
+            classified = classified.Select((r, i) => StagedImportChildren.Written(WithErrors(r, children.Errors.Where(e => e.StagedRowId == i + 1), p), i, children, p)).ToList();
 
         // Store immutable evidence copy of the uploaded file.
         var storage = services.GetRequiredService<IFileStorageService>();
@@ -413,8 +417,10 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         var splitField = EntityJson.Str((p["split"] as JsonObject)?["field"]);
         var english = CultureInfo.GetCultureInfo("en");
         var kept = StagedImportUse.Kept.From(p["cells"] as JsonObject, read);   // SCRUM-1250 (ERP round 1): the filled cells of each line, when the profile keeps them
-        foreach (var row in classified)
+        var tally = StagedImportChildren.TallyOf(p);
+        for (var index = 0; index < classified.Count; index++)
         {
+            var row = classified[index];
             var payloadOfRow = StagedImportCommit.PayloadOf(row);
             if (kept?.Of(row.Sheet, row.SourceRowNumber) is { } keptCells) payloadOfRow[StagedImportUse.CellsKey] = keptCells;
             var stagedPayload = JsonSerializer.Serialize(payloadOfRow, PemsJson.Options);
@@ -437,7 +443,8 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
                 ["sheetName"] = Cut(row.Sheet, 100),
                 ["targetRecordId"] = row.TargetRecordId,
                 ["replaceExisting"] = false,
-                ["groupKey"] = options.GroupBy is { } groupBy && row.Values.GetValueOrDefault(groupBy) is { } g ? Cut(EntityJson.Show(RecordValues.Shown(g)), 200) : null,
+                ["groupKey"] = options.GroupBy is { } groupBy && row.Values.GetValueOrDefault(groupBy) is { } g ? Cut(EntityJson.Show(RecordValues.Shown(g)), 200)
+                    : tally is not null && row.Level != StagedImportClassifier.Levels.Error ? children?.Effects.GetValueOrDefault((index, tally)) : null,
                 ["resolvedJson"] = StagedImportCommit.ResolvedJson(row, splitField),
             };
             await RecordCreateAction.InsertAsync(db, rowType, stagedRow, invocation.UserName, ct, audit: false);   // SCRUM-1250: a staged line is a working copy; its batch and the record it writes are audited

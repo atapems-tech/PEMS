@@ -196,9 +196,7 @@
                         "en": "Criticality",
                         "fa": "بحرانی‌بودن"
                       },
-                      "width": 100,
-                      "sortable": false,
-                      "filterable": false
+                      "width": 100
                     },
                     {
                       "key": "documentsCount",
@@ -207,9 +205,7 @@
                         "fa": "مدارک"
                       },
                       "width": 90,
-                      "type": "number",
-                      "sortable": false,
-                      "filterable": false
+                      "type": "number"
                     },
                     {
                       "key": "vdrItemsCount",
@@ -218,9 +214,7 @@
                         "fa": "اقلام VDR"
                       },
                       "width": 100,
-                      "type": "number",
-                      "sortable": false,
-                      "filterable": false
+                      "type": "number"
                     },
                     {
                       "key": "workOrdersCount",
@@ -229,9 +223,7 @@
                         "fa": "دستور کار"
                       },
                       "width": 100,
-                      "type": "number",
-                      "sortable": false,
-                      "filterable": false
+                      "type": "number"
                     },
                     {
                       "key": "functionalLocationBreadcrumb",
@@ -239,9 +231,7 @@
                         "en": "Functional location",
                         "fa": "محل عملکردی"
                       },
-                      "width": 240,
-                      "sortable": false,
-                      "filterable": false
+                      "width": 240
                     },
                     {
                       "key": "_actions",
