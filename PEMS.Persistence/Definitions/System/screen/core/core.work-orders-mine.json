@@ -38,6 +38,34 @@
           "regions": {
             "content": [
               {
+                "id": "work-orders-mine-notice",
+                "component": "record-view",
+                "settings": {
+                  "variant": "minimal"
+                },
+                "inputs": {
+                  "id": "work-orders-mine-notice",
+                  "fields": [],
+                  "notices": [
+                    {
+                      "when": "unlinked",
+                      "tone": "warning",
+                      "icon": "bi-person-exclamation",
+                      "text": {
+                        "en": "Your user account is not linked to an employee record, so no work order can be assigned to you. Ask an administrator to link it.",
+                        "fa": "حساب کاربری شما به پرونده‌ی کارمند متصل نیست؛ بنابراین دستورکاری به شما تخصیص نمی‌یابد. از مدیر سیستم بخواهید آن را متصل کند."
+                      }
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/work-orders-mine-account",
+                    "first": true
+                  }
+                }
+              },
+              {
                 "id": "filters",
                 "component": "page-filters",
                 "inputs": {
@@ -376,6 +404,30 @@
               "assignedTo": "assigned-to",
               "createdDate": "created-at"
             }
+          }
+        }
+      },
+      "work-orders-mine-account": {
+        "version": 1,
+        "title": {
+          "en": "My employee record",
+          "fa": "رکورد کارمندی من"
+        },
+        "description": {
+          "en": "Whether the account of the signed-in user is linked to an employee",
+          "fa": "آیا حساب کاربر به کارمندی وصل است"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "user-row",
+          "permission": "WorkOrder.View",
+          "parameters": {
+            "computed": [
+              {
+                "name": "unlinked",
+                "expression": "user.employee == null"
+              }
+            ]
           }
         }
       }
