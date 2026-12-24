@@ -113,7 +113,7 @@ public sealed class AssetsLocationShippedTests
     [InlineData("MechanicalEquipment", "mechanical-equipment-edit", null)]
     public void The_model_writes_the_table_the_catalog_only_reads(string entity, string action, string? permission)
     {
-        var registered = EntityCatalog.Default.Get(entity)!;
+        var registered = EntityCatalog.Default().Get(entity)!;
         var payload = ShippedDefinitions.Payload("action", action);
 
         Assert.Empty(registered.Writable);
