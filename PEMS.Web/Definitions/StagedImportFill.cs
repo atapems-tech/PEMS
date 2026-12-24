@@ -30,8 +30,6 @@ public static class StagedImportFill
     private static readonly Regex PropertyName = new("^[A-Za-z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
     private static readonly string[] BandProperties = ["low", "high", "lowInclusive", "highInclusive", "by"];
 
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-
     private static decimal? Number(object? v) => v switch
     {
         null or DBNull => null,
@@ -170,72 +168,78 @@ public static class StagedImportFill
             && BandProperties.All(k => band[k] is null || EntityJson.Str(band[k]) is { } property && PropertyName.IsMatch(property))
             && (band["low"] is not null || band["high"] is not null) && (band["by"] is null) == (band["order"] is null)
             && (band["order"] is null || band["order"] is JsonArray { Count: > 0 } ranks && ranks.All(x => !string.IsNullOrWhiteSpace(EntityJson.Str(x))))) return true;
-        errors.Add(new(at, "wrong-type", "Def_Err_Type", "band is { value, low, high, lowInclusive, highInclusive, by, order }: low or high (or both), and by with order."));
+        errors.WrongType(at, "band is { value, low, high, lowInclusive, highInclusive, by, order }: low or high (or both), and by with order.");
         return false;
     }
 
     /// <summary>The check of <c>fill</c> and of the lookup property <c>parentCode</c> in a profile, each refused at its pointer.</summary>
     public static void Validate(JsonObject p, List<DefinitionFieldError> errors)
     {
-        void Bad(string at, string message) => errors.Add(new(at, "wrong-type", "Def_Err_Type", message));
-        void Expr(string? source, string at, IReadOnlyCollection<string> roots)
+        foreach (var (field, node) in p["lookups"] as JsonObject ?? [])
+            if (node is JsonObject lookup && lookup["parentCode"] is not null) CheckParentCode(lookup, "/lookups/" + field, errors);
+
+        if (p[Property] is null) return;
+        if (p[Property] is not JsonObject fill || CatalogInputs.Of("import.profile.fill").Unknown(fill).Any())
         {
-            if (string.IsNullOrWhiteSpace(source)) errors.Add(new(at, "required", "Def_Err_Required", "An expression is expected here."));
-            else if (!ExpressionCompiler.TryCompile(source, out _, out var error, roots)) errors.Add(new(at, error!.Code, "Def_Err_Expression", error.Message));
+            errors.WrongType("/fill", "fill is { read: [ { as, entity, id | where, band } ], set: { field: expression } }.");
+            return;
         }
-
-        if (p["lookups"] is JsonObject lookups)
-            foreach (var (field, lookup) in lookups)
-                if (lookup is JsonObject l && l["parentCode"] is { } parentCode)
-                {
-                    var at = $"/lookups/{field}/parentCode";
-                    if (parentCode is not JsonObject pc || CatalogInputs.Of("import.profile.parentCode").Unknown(pc).Any()
-                        || string.IsNullOrWhiteSpace(EntityJson.Str(pc["entity"])) || EntityJson.Str(pc["code"]) is not { } code || !PropertyName.IsMatch(code) || EntityJson.Str(pc["source"]) is not { } source)
-                        Bad(at, "parentCode is { entity, code, source }: the entity of the parent row, its code property and the column of the profile that holds the parent's text.");
-                    else
-                    {
-                        RecordFields.CheckNames([source], at + "/source", errors);
-                        if (string.IsNullOrWhiteSpace(EntityJson.Str(l["parent"]))) errors.Add(new($"/lookups/{field}/parent", "required", "Def_Err_Required", "A lookup with parentCode names the property that holds the parent's key (parent)."));
-                    }
-                }
-
-        if (p[Property] is not { } node) return;
-        if (node is not JsonObject fill || CatalogInputs.Of("import.profile.fill").Unknown(fill).Any()) { Bad("/fill", "fill is { read: [ { as, entity, id | where, band } ], set: { field: expression } }."); return; }
         var names = new List<string> { ValuesRoot };
-        if (fill["read"] is { } readNode)
+        errors.Expect(fill["read"], r => r is JsonArray { Count: <= MaxReads }, "/fill/read", $"read is a list of at most {MaxReads} rows to read.");
+        if (fill["read"] is JsonArray { Count: <= MaxReads } reads)
+            for (var i = 0; i < reads.Count; i++) CheckRead(reads[i], $"/fill/read/{i}", names, errors);
+        if (fill["set"] is not JsonObject { Count: > 0 } set)
         {
-            if (readNode is not JsonArray reads || reads.Count > MaxReads) Bad("/fill/read", $"read is a list of at most {MaxReads} rows to read.");
-            else
-                for (var i = 0; i < reads.Count; i++)
-                {
-                    var at = $"/fill/read/{i}";
-                    if (reads[i] is not JsonObject step || CatalogInputs.Of("import.profile.fill.read").Unknown(step).Any()) { Bad(at, "A read is { as, entity, id } or { as, entity, where, band }."); continue; }
-                    var name = EntityJson.Str(step["as"]);
-                    if (name is null || !ReadName.IsMatch(name) || names.Contains(name)) errors.Add(new(at + "/as", "invalid-name", "Def_Err_Key", "as is a new name that starts with a small letter and has letters and digits only."));
-                    if (string.IsNullOrWhiteSpace(EntityJson.Str(step["entity"]))) errors.Add(new(at + "/entity", "required", "Def_Err_Required", "A read names the catalog entity it reads."));
-                    if ((step["id"] is null) == (step["where"] is null)) Bad(at, "A read names the row by id or by where, one of the two.");
-                    if (step["id"] is { } id) Expr(EntityJson.Str(id), at + "/id", names);
-                    if (step["where"] is { } whereNode)
-                    {
-                        if (whereNode is not JsonObject where || where.Count == 0) Bad(at + "/where", "where maps a property of the entity to an expression or a literal.");
-                        else
-                            foreach (var (property, value) in where)
-                            {
-                                if (!PropertyName.IsMatch(property)) Bad($"{at}/where/{property}", "A where key is a property of the entity.");
-                                if (EntityJson.Str(value) is { } source) Expr(source, $"{at}/where/{property}", names);
-                                else if (value is not JsonValue) Bad($"{at}/where/{property}", "A where value is an expression (a text) or a literal (true, false, a number).");
-                            }
-                    }
-                    if (step["band"] is { } bandNode)
-                    {
-                        if (step["where"] is null) Bad(at + "/band", "band is on a read by where.");
-                        else if (CheckBand(bandNode as JsonObject, at + "/band", errors)) Expr(EntityJson.Str(bandNode["value"]), at + "/band/value", names);
-                    }
-                    if (name is not null && !names.Contains(name)) names.Add(name);
-                }
+            errors.Required("/fill/set", "set maps a field of the record to its expression.");
+            return;
         }
-        if (fill["set"] is not JsonObject { Count: > 0 } set) { errors.Add(new("/fill/set", "required", "Def_Err_Required", "set maps a field of the record to its expression.")); return; }
         RecordFields.CheckNames(set.Select(x => x.Key), "/fill/set", errors);
-        foreach (var (field, source) in set) Expr(EntityJson.Str(source), "/fill/set/" + field, names);
+        foreach (var (field, source) in set) CheckExpression(EntityJson.Str(source), "/fill/set/" + field, names, errors);
+    }
+
+    private static void CheckExpression(string? source, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
+    {
+        if (string.IsNullOrWhiteSpace(source)) errors.Required(at, "An expression is expected here.");
+        else if (!ExpressionCompiler.TryCompile(source, out _, out var error, roots)) errors.Add(new(at, error!.Code, "Def_Err_Expression", error.Message));
+    }
+
+    private static void CheckParentCode(JsonObject lookup, string at, List<DefinitionFieldError> errors)
+    {
+        if (lookup["parentCode"] is not JsonObject parent || CatalogInputs.Of("import.profile.parentCode").Unknown(parent).Any() || string.IsNullOrWhiteSpace(EntityJson.Str(parent["entity"]))
+            || EntityJson.Str(parent["code"]) is not { } code || !PropertyName.IsMatch(code) || EntityJson.Str(parent["source"]) is not { } source)
+        {
+            errors.WrongType(at + "/parentCode", "parentCode is { entity, code, source }: the entity of the parent row, its code property and the column of the profile that holds the parent's text.");
+            return;
+        }
+        RecordFields.CheckNames([source], at + "/parentCode/source", errors);
+        if (string.IsNullOrWhiteSpace(EntityJson.Str(lookup["parent"]))) errors.Required(at + "/parent", "A lookup with parentCode names the property that holds the parent's key (parent).");
+    }
+
+    /// <summary>One read; its name joins <paramref name="names"/>, the ones the expressions after it may use.</summary>
+    private static void CheckRead(JsonNode? node, string at, List<string> names, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonObject step || CatalogInputs.Of("import.profile.fill.read").Unknown(step).Any())
+        {
+            errors.WrongType(at, "A read is { as, entity, id } or { as, entity, where, band }.");
+            return;
+        }
+        var name = EntityJson.Str(step["as"]);
+        if (name is null || !ReadName.IsMatch(name) || names.Contains(name)) errors.Add(new(at + "/as", "invalid-name", "Def_Err_Key", "as is a new name that starts with a small letter and has letters and digits only."));
+        if (string.IsNullOrWhiteSpace(EntityJson.Str(step["entity"]))) errors.Required(at + "/entity", "A read names the catalog entity it reads.");
+        if ((step["id"] is null) == (step["where"] is null)) errors.WrongType(at, "A read names the row by id or by where, one of the two.");
+        if (step["id"] is { } id) CheckExpression(EntityJson.Str(id), at + "/id", names, errors);
+        errors.Expect(step["where"], w => w is JsonObject { Count: > 0 }, at + "/where", "where maps a property of the entity to an expression or a literal.");
+        foreach (var (property, value) in step["where"] as JsonObject ?? [])
+        {
+            if (!PropertyName.IsMatch(property)) errors.WrongType($"{at}/where/{property}", "A where key is a property of the entity.");
+            if (EntityJson.Str(value) is { } source) CheckExpression(source, $"{at}/where/{property}", names, errors);
+            else if (value is not JsonValue) errors.WrongType($"{at}/where/{property}", "A where value is an expression (a text) or a literal (true, false, a number).");
+        }
+        if (step["band"] is { } band)
+        {
+            if (step["where"] is null) errors.WrongType(at + "/band", "band is on a read by where.");
+            else if (CheckBand(band as JsonObject, at + "/band", errors)) CheckExpression(EntityJson.Str(band["value"]), at + "/band/value", names, errors);
+        }
+        if (name is not null && !names.Contains(name)) names.Add(name);
     }
 }

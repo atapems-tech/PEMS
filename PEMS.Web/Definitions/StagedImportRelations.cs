@@ -23,8 +23,6 @@ namespace PEMS.Web.Definitions;
 public static class StagedImportRelations
 {
     public const string File = "file";
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-
     // ---- a lookup to another line of the file
 
     public static bool InFile(JsonNode? lookup) => EntityJson.Str((lookup as JsonObject)?["missing"]) == File;
@@ -184,10 +182,10 @@ public static class StagedImportRelations
     private static void Rules(JsonNode? node, string at, List<DefinitionFieldError> errors, params string[] roots)
     {
         if (node is null) return;
-        if (node is not JsonArray { Count: > 0 } rules) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "refuse is a list of { when, message }.")); return; }
+        if (node is not JsonArray { Count: > 0 } rules) { errors.WrongType(at, "refuse is a list of { when, message }."); return; }
         for (var i = 0; i < rules.Count; i++)
         {
-            if (rules[i] is not JsonObject rule || EntityJson.Str(rule["when"]) is not { } when) { errors.Add(new($"{at}/{i}/when", "required", "Def_Err_Required", "A refusal needs a condition.")); continue; }
+            if (rules[i] is not JsonObject rule || EntityJson.Str(rule["when"]) is not { } when) { errors.Required($"{at}/{i}/when", "A refusal needs a condition."); continue; }
             if (!PEMS.Application.Expressions.ExpressionCompiler.TryCompile(when, out _, out var problem, roots)) errors.Add(new($"{at}/{i}/when", problem!.Code, "Def_Err_Expression", problem.Message));
             RefusalTexts.Check(rule["message"], $"{at}/{i}/message", roots.Where(r => r != "existing").ToList(), errors);   // SCRUM-1383: a text shows no value of the saved row
         }
@@ -201,26 +199,26 @@ public static class StagedImportRelations
             if (node is not JsonObject g) continue;
             var at = "/groups/" + name;
             Rules(g["refuse"], at + "/refuse", errors, "values", "cells");
-            if (g["cells"] is { } cells && (cells is not JsonObject { Count: > 0 } map || map.Any(c => string.IsNullOrWhiteSpace(EntityJson.Str(c.Value))))) errors.Add(new(at + "/cells", "wrong-type", "Def_Err_Type", "cells maps a field of the child to a cell of the line (a name of columns)."));
-            if (g["cells"] is not null && g["recordType"] is null) errors.Add(new(at + "/recordType", "required", "Def_Err_Required", "A child made of the line's cells names its record type."));
-            if (g["onCreate"] is { } onCreate && onCreate is not JsonObject) errors.Add(new(at + "/onCreate", "wrong-type", "Def_Err_Type", "onCreate maps a field of the child to its value."));
-            if (g["uniqueRows"] is { } unique && (unique is not JsonArray list || list.Any(u => u is not JsonObject rule || EntityJson.Names(rule["fields"]).Count == 0))) errors.Add(new(at + "/uniqueRows", "wrong-type", "Def_Err_Type", "uniqueRows is a list of { fields, where, message }."));
-            if (StagedImportChildren.Problem(p, g) is { } tallyProblem) errors.Add(new(at + "/" + StagedImportChildren.Tally, "wrong-type", "Def_Err_Type", tallyProblem));
+            if (g["cells"] is { } cells && (cells is not JsonObject { Count: > 0 } map || map.Any(c => string.IsNullOrWhiteSpace(EntityJson.Str(c.Value))))) errors.WrongType(at + "/cells", "cells maps a field of the child to a cell of the line (a name of columns).");
+            if (g["cells"] is not null && g["recordType"] is null) errors.Required(at + "/recordType", "A child made of the line's cells names its record type.");
+            errors.Expect(g["onCreate"], x => x is JsonObject, at + "/onCreate", "onCreate maps a field of the child to its value.");
+            if (g["uniqueRows"] is { } unique && (unique is not JsonArray list || list.Any(u => u is not JsonObject rule || EntityJson.Names(rule["fields"]).Count == 0))) errors.WrongType(at + "/uniqueRows", "uniqueRows is a list of { fields, where, message }.");
+            if (StagedImportChildren.Problem(p, g) is { } tallyProblem) errors.WrongType(at + "/" + StagedImportChildren.Tally, tallyProblem);
             if (g["existing"] is not { } existing) continue;
-            if (existing is not JsonObject e || EntityJson.Names(e["match"]).Count == 0) { errors.Add(new(at + "/existing", "wrong-type", "Def_Err_Type", "existing is { where, match, keepWhenBlank, message }.")); continue; }
-            foreach (var extra in ExistingProperties.Unknown(e)) errors.Add(new($"{at}/existing/{extra}", "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a part of existing."));
-            if (e["where"] is { } where && (where is not JsonObject || !RecordFilter.IsWhere(where))) errors.Add(new(at + "/existing/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
+            if (existing is not JsonObject e || EntityJson.Names(e["match"]).Count == 0) { errors.WrongType(at + "/existing", "existing is { where, match, keepWhenBlank, message }."); continue; }
+            foreach (var extra in ExistingProperties.Unknown(e)) errors.Unknown($"{at}/existing/{extra}", $"'{extra}' is not a part of existing.");
+            if (e["where"] is { } where && (where is not JsonObject || !RecordFilter.IsWhere(where))) errors.WrongType(at + "/existing/where", RecordFilter.WhereShape);
             DataSourceDefinitionKind.CheckLabel(e["message"], at + "/existing/message", errors);
         }
-        if ((p["permissions"] as JsonObject)?["roles"] is { } roles && (roles is not JsonArray || EntityJson.Names(roles).Count == 0)) errors.Add(new("/permissions/roles", "wrong-type", "Def_Err_Type", "roles is a list of role names."));
+        if ((p["permissions"] as JsonObject)?["roles"] is { } roles && (roles is not JsonArray || EntityJson.Names(roles).Count == 0)) errors.WrongType("/permissions/roles", "roles is a list of role names.");
         if ((p["template"] as JsonObject)?["references"] is not { } references) return;
-        if (references is not JsonArray sheets) { errors.Add(new("/template/references", "wrong-type", "Def_Err_Type", "references is a list of { name, source, columns }.")); return; }
+        if (references is not JsonArray sheets) { errors.WrongType("/template/references", "references is a list of { name, source, columns }."); return; }
         for (var i = 0; i < sheets.Count; i++)
         {
             if (sheets[i] is not JsonObject sheet || EntityJson.Str(sheet["name"]) is not { Length: > 0 } || EntityJson.Str(sheet["source"]) is not { Length: > 0 }
                 || sheet["columns"] is not JsonArray { Count: > 0 } columns || columns.Any(c => c is not JsonObject column || EntityJson.Str(column["field"]) is null || EntityJson.Str(column["header"]) is null))
-            { errors.Add(new($"/template/references/{i}", "wrong-type", "Def_Err_Type", "A reference is { name, source, columns: [{ field, header }] }.")); continue; }
-            foreach (var extra in ReferenceProperties.Unknown(sheet)) errors.Add(new($"/template/references/{i}/{extra}", "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a part of a reference."));
+            { errors.WrongType($"/template/references/{i}", "A reference is { name, source, columns: [{ field, header }] }."); continue; }
+            foreach (var extra in ReferenceProperties.Unknown(sheet)) errors.Unknown($"/template/references/{i}/{extra}", $"'{extra}' is not a part of a reference.");
         }
     }
 }

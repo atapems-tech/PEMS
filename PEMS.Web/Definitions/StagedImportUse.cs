@@ -194,36 +194,32 @@ public static class StagedImportUse
     /// <summary>The check of these properties in a profile, each refused at its pointer.</summary>
     public static void Validate(JsonObject p, List<DefinitionFieldError> errors)
     {
-        void Bad(string at, string message) => errors.Add(new(at, "wrong-type", "Def_Err_Type", message));
         static bool TextMap(JsonNode? n) => n is JsonObject o && o.All(x => !string.IsNullOrWhiteSpace(EntityJson.Str(x.Value)));
 
         if (p["existing"] is JsonObject existing && existing["match"] is { } match)
         {
-            if (match is not JsonArray rules || rules.Count == 0) Bad("/existing/match", "existing.match is a list of { field, how }.");
+            if (match is not JsonArray rules || rules.Count == 0) errors.WrongType("/existing/match", "existing.match is a list of { field, how }.");
             else
                 for (var i = 0; i < rules.Count; i++)
                 {
                     var at = $"/existing/match/{i}";
-                    if (rules[i] is not JsonObject rule || EntityJson.Str(rule["field"]) is not { } field) { Bad(at, "A match rule is { field, how }."); continue; }
+                    if (rules[i] is not JsonObject rule || EntityJson.Str(rule["field"]) is not { } field) { errors.WrongType(at, "A match rule is { field, how }."); continue; }
                     RecordFields.CheckNames([field], at + "/field", errors);
-                    if (rule["how"] is { } how && EntityJson.Str(how) is not ("same" or "near")) Bad(at + "/how", "how is same or near.");
-                    foreach (var x in rule) if (!CatalogInputs.Of("import.profile.matchRule").Contains(x.Key)) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a match rule."));
+                    if (rule["how"] is { } how && EntityJson.Str(how) is not ("same" or "near")) errors.WrongType(at + "/how", "how is same or near.");
+                    foreach (var x in rule) if (!CatalogInputs.Of("import.profile.matchRule").Contains(x.Key)) errors.Unknown($"{at}/{x.Key}", $"'{x.Key}' is not a property of a match rule.");
                 }
         }
         if (p["post"] is { } post) RecordPosting.Check(post, "/post", errors, action: false);
         if (p["taken"] is { } taken)
         {
-            if (!TextMap(taken)) Bad("/taken", "taken maps a field to the template it takes when its value is empty or already held.");
+            if (!TextMap(taken)) errors.WrongType("/taken", "taken maps a field to the template it takes when its value is empty or already held.");
             else RecordFields.CheckNames(((JsonObject)taken).Select(x => x.Key), "/taken", errors);
         }
-        if (p["cells"] is { } cells)
-        {
-            if (cells is not JsonObject c || c.Any(x => !CatalogInputs.Of("import.profile.cells").Contains(x.Key) || (x.Key == "ignore" ? EntityJson.Str(x.Value) is null : !TextMap(x.Value))))
-                Bad("/cells", "cells is { exact: { header: name }, names: { normalised header: name }, ignore: characters }.");
-        }
-        if (p["sheets"] is JsonObject sheets && sheets["nameFrom"] is { } nameFrom && string.IsNullOrWhiteSpace(EntityJson.Str(nameFrom))) Bad("/sheets/nameFrom", "sheets.nameFrom is the form field that names the sheet.");
+        if (p["cells"] is { } cells && (cells is not JsonObject c || c.Any(x => !CatalogInputs.Of("import.profile.cells").Contains(x.Key) || (x.Key == "ignore" ? EntityJson.Str(x.Value) is null : !TextMap(x.Value)))))
+            errors.WrongType("/cells", "cells is { exact: { header: name }, names: { normalised header: name }, ignore: characters }.");
+        if (p["sheets"] is JsonObject sheets && sheets["nameFrom"] is { } nameFrom && string.IsNullOrWhiteSpace(EntityJson.Str(nameFrom))) errors.WrongType("/sheets/nameFrom", "sheets.nameFrom is the form field that names the sheet.");
         if (p["lookups"] is JsonObject lookups)
             foreach (var (field, spec) in lookups)
-                if (spec is JsonObject l && l["codeNormalizer"] is { } normalizer && string.IsNullOrWhiteSpace(EntityJson.Str(normalizer))) Bad($"/lookups/{field}/codeNormalizer", "codeNormalizer is a normalizer (trim, upper, capture:...).");
+                if (spec is JsonObject l && l["codeNormalizer"] is { } normalizer && string.IsNullOrWhiteSpace(EntityJson.Str(normalizer))) errors.WrongType($"/lookups/{field}/codeNormalizer", "codeNormalizer is a normalizer (trim, upper, capture:...).");
     }
 }

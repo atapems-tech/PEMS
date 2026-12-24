@@ -185,7 +185,8 @@ public static class RowsPipelineStages
         var of = EntityJson.Str(measure["of"])!;
         if (fn is "slope" or "intercept")   // least squares of the column "of" over the column "over"
         {
-            var points = rows.Select(r => (X: Number(r.GetValueOrDefault(EntityJson.Str(measure["over"])!)), Y: Number(r.GetValueOrDefault(of)))).Where(p => p.X is not null && p.Y is not null).Select(p => (X: p.X!.Value, Y: p.Y!.Value)).ToList();
+            var over = EntityJson.Str(measure["over"])!;
+            var points = rows.Select(r => (X: Number(r.GetValueOrDefault(over)), Y: Number(r.GetValueOrDefault(of)))).Where(p => p.X is not null && p.Y is not null).Select(p => (X: p.X!.Value, Y: p.Y!.Value)).ToList();
             if (points.Count < 2) return null;
             double mx = points.Average(p => p.X), my = points.Average(p => p.Y), spread = points.Sum(p => (p.X - mx) * (p.X - mx));
             if (spread == 0) return null;

@@ -25,8 +25,6 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     private readonly Dictionary<string, Dictionary<string, int>> _cache = new(StringComparer.Ordinal);   // "entity|scope" to the normalised key text to the row's key
     private readonly List<(string Cache, string Key)> _made = [];
 
-    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-
     public static string Normal(string? text) => Spaces.Replace((text ?? "").Trim(), " ").ToLowerInvariant();
 
     private static bool Blank(object? v) => v is null or DBNull || v is string s && string.IsNullOrWhiteSpace(s);
