@@ -17,10 +17,6 @@ A user can see each of these. **Improvement**: better or safer than before. **Li
 | S4 | Improvement | A buyer without the stage role got an unhandled error | a clear refusal text | - |
 | S5 | Improvement | Tender invitations also went to a switched-off vendor | they do not | - |
 | S6 | Improvement | Tender refusals were partly in one language | all in fa and en | - |
-| S7 | Limitation | "Awarded to" showed vendor, value and currency | bid number, value and currency | removed by the next train |
-| S8 | Limitation | Clarification answers showed date, name and the whole text, oldest first | the texts only, each cut at 60 characters, in alphabetic order | removed by the next train |
-| S9 | Limitation | A vendor without a usable address was skipped once | the same for an empty address; a wrong one (such as "a@b") got a new Skipped row at every send | removed by the next train |
-| S10 | Limitation | The page said "e-mail is off"; without e-mail or the Edit right there were no send buttons | no notice, the buttons showed and the send action refused | removed by the next train |
 | S11 | Limitation | Buyer's queue: Open first, then all decided together, newest first | Open, Dismissed, Converted, Accepted, each newest first | accept? |
 | S12 | Limitation | The accepted, rejected and held quantities were sent in one form | recorded per line, then sent: one more step | accept? |
 | S13 | Limitation | Refusals named the status, line or quantity | the general text of the engine | accept? |
@@ -51,6 +47,8 @@ A user can see each of these. **Improvement**: better or safer than before. **Li
 | A4 | Improvement | An organization file without the parent column cleared the parents | it keeps them | - |
 | A5 | Improvement | An unreviewed tag scan was lost | it stays as a batch | - |
 | A11 | Limitation | Old uploads of the equipment, location and assignment imports stayed as history, and an upload waiting for review could be reviewed | the update removes the old import tables: a waiting upload is kept as a discarded batch with the note to upload the file again, and the history of finished old uploads is gone; the imported equipment and locations stay | accept? |
+| A12 | Improvement | The requisition list of the equipment page always showed 0 quotations | it shows their number (0 for a reader without the requisition right) | - |
+| A13 | Improvement | The changes list of the equipment page showed risk and status as stored English codes | their names in the reader's language | - |
 | A15 | Limitation | A PDF tag scan was reviewed on its own page and listed with the equipment imports | it is reviewed on the general import page: tags start unchosen, the discipline is chosen at upload, and it is not in the equipment imports list | accept? |
 | A17 | Limitation | The list of tag patterns without a class (equipment classification) had a group for equipment with a blank tag and read letters of any alphabet in the second part of a tag | blank tags are left out; only the letters A to Z count as a pattern | accept? |
 | A18 | Limitation | A location whose parents form a loop, or an invalid parent, was refused with its own text for each case | one general text for each engine rule; the tree is at most 20 levels deep | accept? |
@@ -61,11 +59,8 @@ A user can see each of these. **Improvement**: better or safer than before. **Li
 | Id | Type | Before | Now | Next |
 |---|---|---|---|---|
 | C1 | Improvement | Only administrators could register incoming letters (fault since the conversion) | everyone with the create right | - |
-| C2 | Limitation | A reminder was hidden when its letter became closed to you | it stays, without number and subject | removed by the next part: the row rule follows the letter |
-| C3 | Limitation | The edit form of a shared tag or group opened only with the right | it opens, the save is refused | removed by the next part: input `gate` of a one-row source |
 | C4 | Improvement | 200 members for employees and parties together | 200 for each list | - |
 | C5 | Limitation | Reminders up to two calendar years ahead | 730 days | accept? |
-| C6 | Limitation | Delegates sorted by organization relation | by name | removed by the next part: input `byRelation` |
 | C7 | Limitation | An unknown colour became grey | it is refused | accept? |
 
 ## Correspondence, part 2 (B4: SCRUM-1080, 1082; cartable settings, personal rules, lists of the letter page)
@@ -74,5 +69,22 @@ A user can see each of these. **Improvement**: better or safer than before. **Li
 | C8 | Improvement | Lists sorted by their number column failed with a database error (ten lists: transmittals, IRN, stock, store requisitions, item imports) | they open; no lost right or row | - |
 | C9 | Improvement | The compact row height of the letter list was shown in the settings but not kept | it is kept | - |
 | C10 | Limitation | A page size outside 20-100 became 50 | it becomes the nearest limit | accept? |
+
+## Correspondence, part 3 (B4: SCRUM-1080, 1082, 1130; letters, compose, register, reminders)
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| C11 | Improvement | Registering an incoming letter was always refused: the scan was not marked as the original | the scan has a field of its own and the letter is registered | - |
+| C12 | Improvement | The conversation of a letter was not shown when its other letters were closed to you | the one letter you may see is shown | - |
+| C13 | Improvement | The previous messages of a reply also held letters you may not see | only those you may see | - |
+| C14 | Improvement | The PDF of a letter lost the bullets of lists | it shows them | - |
+| C15 | Improvement | "Awaiting approval" on the dashboard and its list could differ | both read the same rows | - |
+| C16 | Improvement | A refused submit left a half-saved draft behind | nothing is saved; the form keeps what you typed | - |
+| C17 | Improvement | The conversation showed no receiver for an outgoing letter | it shows the receiver | - |
+| C18 | Limitation | An export above 5,000 letters was cut without a word | it is refused; narrow the filters | accept? |
+| C19 | Limitation | An old bookmark /Letter/Export kept its filters | it exports without them | accept? |
+| C20 | Limitation | The text below several quotes of a referral letter was found | below one quote only | accept? |
+| C22 | Limitation | "Send reminders" counted referrals and answers apart | one total | accept? |
+| C23 | Limitation | With reminders switched on: sent at 07:30 | sent at the time of all reminders (07:00) | accept? |
+| C24 | Limitation | A refused status change of a letter had a sentence per case | the general text of the engine | accept? |
 
 ## Production and quality (SCRUM-1363): the job noted no visible difference; not checked line by line.
