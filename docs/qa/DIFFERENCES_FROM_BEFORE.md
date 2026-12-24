@@ -320,3 +320,10 @@ Entries, places, order, titles fa and en, icons and targets are the same (316 be
 | MN8 | Limitation | The Navigation Menu page offered the "my work" badges of work orders, work requests, contracts and IRN for any entry | Offered only while an entry uses it, because no engine names a module any more; the total and overdue badges are always offered | accept? |
 | MN9 | Limitation | An administrator who had saved the shipped menu definition itself (sidebar-menu, not the Navigation Menu page) kept its rules by module name | Links to a plain address with such a rule are hidden (a rule by module name says nothing any more); links to pages follow the page | accept? |
 | MN10 | Limitation | "Show" for a role on Navigation Visibility showed a link also when the page refuses | It lifts only the own condition of the entry; the page decides | accept? |
+
+## What is left of the freed limits (SCRUM-1384, SCRUM-1385; train 8)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| FL1 | Limitation | A list sorted by a column the database cannot work out read every row | With more than 5,000 rows it asks for a filter first; up to 5,000 it sorts as before | accept? |
+| FL2 | Limitation | The document history showed the full name of who answered | It shows the user name | accept? |

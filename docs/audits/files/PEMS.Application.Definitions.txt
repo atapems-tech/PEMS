@@ -18,7 +18,7 @@ PEMS.Application/Definitions/DraftedDefinitions.cs | clean | a035a68480 |  |
 PEMS.Application/Definitions/FormModes.cs | clean | 7ab178f0ca |  | 
 PEMS.Application/Definitions/FormOwnership.cs | clean | dcf3a015bf |  | 
 PEMS.Application/Definitions/MenuSection.cs | ok | e9457fe80d |  | SCRUM-1387
-PEMS.Application/Definitions/ModelImportSection.cs | clean | 253d343afa |  | 
+PEMS.Application/Definitions/ModelImportSection.cs | clean | 96b579f7aa |  | 
 PEMS.Application/Definitions/ModuleSettings.cs | clean | db8b67a047 |  | 
 PEMS.Application/Definitions/ModuleSwitch.cs | clean | a6555d9f2d |  | 
 PEMS.Application/Definitions/PageDetails.cs | clean | f29321ed7e |  | 
