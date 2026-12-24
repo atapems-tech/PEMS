@@ -29,9 +29,14 @@ public static class RecordEntityLookups
         var key = entity.ClrType.GetProperty(entity.KeyProperty)?.PropertyType;
         if (key != typeof(int)) return $"the key of {entityName} is not a whole number, so a lookup cannot store it.";
         // SCRUM-1250 (wave 2, P6): a template label reads each property it names
-        if (label is not null && RecordLookups.Names(label).FirstOrDefault(n => !entity.Readable.Contains(n)) is { } unreadable) return $"'{unreadable}' is not a readable property of {entityName}.";
+        if (label is not null && RecordLookups.Names(label).FirstOrDefault(n => !Readable(catalog, entity, n)) is { } unreadable) return $"'{unreadable}' is not a readable property of {entityName}.";
         return null;
     }
+
+    /// <summary>SCRUM-1080: a readable property, or a path of one step (<c>EmployeeId.Position</c>): the key property is readable and names an entity of the catalog (the name without Id) whose property is readable.</summary>
+    private static bool Readable(EntityCatalog catalog, EntityRegistration entity, string name)
+        => !RecordLookups.IsPath(name) ? entity.Readable.Contains(name)
+            : name.Split('.') is [var key, var property] && entity.Readable.Contains(key) && catalog.Get(key[..^2])?.Readable.Contains(property) == true;
 
     /// <summary>
     /// The start check of the lookups of <paramref name="type"/> to platform entities: each names an entity of the catalog with a whole-number key; SCRUM-1302 (E1-A9 part a): a model's names a
@@ -73,6 +78,19 @@ public static class RecordEntityLookups
         var entity = catalog.Get(entityName) ?? throw new GridQueryException($"The lookup to {entityName} is not set up.");
         if (!byModel && (await EntityAccess.ReadableAsync(scope, entity, roles, ct) is not { } readable || !EntityAccess.Covers(readable, entity, properties))) return null;
         if (ids.Count == 0) return [];
+        if (properties.Where(RecordLookups.IsPath).ToList() is { Count: > 0 } paths)   // SCRUM-1080: the keys first, then the rows they point to
+        {
+            var keys = paths.ToDictionary(p => p, p => p.Split('.')[0], StringComparer.Ordinal);
+            var own = await ValuesAsync(scope, entityName, properties.Except(paths).Concat(keys.Values).Distinct(StringComparer.Ordinal).ToList(), ids, roles, ct, byModel);
+            foreach (var path in paths)
+            {
+                var property = path.Split('.')[1];
+                var pointed = own is null ? null : await ValuesAsync(scope, keys[path][..^2], [property], own.Values.Select(v => RecordLookups.Id(v[keys[path]])).OfType<int>().Distinct().ToList(), roles, ct, byModel);
+                if (own is null || pointed is null) return null;
+                foreach (var values in own.Values) values[path] = RecordLookups.Id(values[keys[path]]) is { } to ? pointed.GetValueOrDefault(to)?.GetValueOrDefault(property) : null;
+            }
+            return own;
+        }
         var db = scope.GetRequiredService<PEMSDbContext>();
         var method = typeof(RecordEntityLookups).GetMethod(nameof(ReadMany), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
         return await (Task<Dictionary<int, Dictionary<string, object?>>>)method.Invoke(null, [db, entity.KeyProperty, properties, ids, ct])!;
@@ -103,7 +121,8 @@ public static class RecordEntityLookups
 
 /// <summary>
 /// The options of a <c>user</c> field (SCRUM-1006): <c>{ "kind": "provider", "provider": "user-options", "parameters": { "activeOnly": true } }</c>. The value is the user name a user field stores,
-/// the label the user's full name (the user name when it is empty); inactive users are left out unless <c>activeOnly</c> is false. Any signed-in user may read it, as an assignment picker needs.
+/// the label the user's full name (the user name when it is empty). SCRUM-1080: <c>"value": "id"</c> gives the user id (for a field that stores one), <c>"exceptSelf": true</c> leaves the signed-in user out,
+/// <c>"withEmployee": true</c> keeps only the users with an active employee; inactive users are left out unless <c>activeOnly</c> is false. Any signed-in user may read it, as an assignment picker needs.
 /// </summary>
 public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : IDataSourceProvider
 {
@@ -114,7 +133,9 @@ public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : IDataSour
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(System.Text.Json.Nodes.JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        if (parameters?["activeOnly"] is { } a && !(a is System.Text.Json.Nodes.JsonValue av && av.TryGetValue<bool>(out _))) errors.Add(new("/activeOnly", "wrong-type", "Def_Err_Type", "activeOnly is true or false."));
+        foreach (var flag in new[] { "activeOnly", "exceptSelf", "withEmployee" })
+            if (parameters?[flag] is { } a && !(a is System.Text.Json.Nodes.JsonValue av && av.TryGetValue<bool>(out _))) errors.Add(new("/" + flag, "wrong-type", "Def_Err_Type", flag + " is true or false."));
+        if (parameters?["value"] is { } value && EntityJson.Str(value) is not ("id" or "userName")) errors.Add(new("/value", "wrong-type", "Def_Err_Type", "value is userName (the default, what a user field stores) or id (what a field with a user id stores)."));
         return errors;
     }
 
@@ -124,8 +145,11 @@ public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : IDataSour
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var users = db.Users.AsNoTracking();
         if (request.Parameters.GetValueOrDefault("activeOnly") is not "false") users = users.Where(u => u.IsActive);
-        var rows = await users.OrderBy(u => u.FullName).ThenBy(u => u.UserName).Take(MaxOptions).Select(u => new { u.UserName, u.FullName }).ToListAsync(ct);
+        if (request.Parameters.GetValueOrDefault("withEmployee") is "true") users = users.Where(u => db.Employees.Any(e => e.EmployeeId == u.EmployeeId && e.IsActive));   // SCRUM-1080
+        if (request.Parameters.GetValueOrDefault("exceptSelf") is "true") users = users.Where(u => u.UserName != request.UserName);
+        var byId = request.Parameters.GetValueOrDefault("value") is "id";
+        var rows = await users.OrderBy(u => u.FullName).ThenBy(u => u.UserName).Take(MaxOptions).Select(u => new { u.Id, u.UserName, u.FullName }).ToListAsync(ct);
         return rows.Where(r => !string.IsNullOrEmpty(r.UserName))
-            .Select(r => new FieldOption { Value = r.UserName!, Label = TranslatableText.Literal(string.IsNullOrWhiteSpace(r.FullName) ? r.UserName! : r.FullName) }).ToList();
+            .Select(r => new FieldOption { Value = byId ? r.Id.ToString(CultureInfo.InvariantCulture) : r.UserName!, Label = TranslatableText.Literal(string.IsNullOrWhiteSpace(r.FullName) ? r.UserName! : r.FullName) }).ToList();
     }
 }

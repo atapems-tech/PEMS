@@ -14,7 +14,7 @@ namespace PEMS.Web.Functions.Correspondence;
 
 /// <summary>SCRUM-840: what LetterComposeController did (see <c>ILetterComposeFormOperations</c> (removed, SCRUM-1324)): the same services, the same rules and the same refusals; the page is the form definition <c>letter-compose</c>.</summary>
 public sealed class LetterComposeFormFunctions(ILetterComposeService compose, ILetterService letters, ILetterComplianceService compliance, IPermissionService permissions, ICurrentUserService currentUser,
-    PEMSDbContext context, IStringLocalizer<SharedResource> localizer, PEMS.Application.Uploads.IProtectedImageStore images, ILetterTemplateService? templates = null, IFileStorageService? storage = null, LetterCartableFunctions? cartableOperations = null)
+    PEMSDbContext context, IStringLocalizer<SharedResource> localizer, PEMS.Application.Uploads.IProtectedImageStore images, ILetterTemplateService? templates = null, IFileStorageService? storage = null)
 {
     private bool IsAdmin => currentUser.Roles.Contains("SystemAdmin");
     private async Task<bool> CanSeeAllAsync() => IsAdmin || await permissions.HasPermissionAsync(currentUser.Roles, "Correspondence", "Approve");
@@ -174,10 +174,11 @@ public sealed class LetterComposeFormFunctions(ILetterComposeService compose, IL
         var ids = Ids(to);
         if (contactGroupId.HasValue)
         {
-            if (cartableOperations is null) throw new InvalidOperationException("The contact groups are not available.");
-            var group = (await cartableOperations.GroupsAsync()).FirstOrDefault(g => g.LetterContactGroupId == contactGroupId.Value);
-            if (group is null) return (null, "The contact group was not found.");
-            ids.AddRange(group.Members.Where(m => m.EmployeeId.HasValue).Select(m => m.EmployeeId!.Value));
+            var userId = currentUser.UserId ?? 0;
+            if (!await context.LetterContactGroups.AnyAsync(g => g.LetterContactGroupId == contactGroupId.Value && g.IsActive && (g.OwnerUserId == null || g.OwnerUserId == userId)))
+                return (null, "The contact group was not found.");
+            ids.AddRange(await context.Employees.Where(e => context.LetterContactGroupMembers.Any(m => m.LetterContactGroupId == contactGroupId.Value && m.EmployeeId == e.EmployeeId))
+                .OrderBy(e => e.FirstName).ThenBy(e => e.LastName).Select(e => e.EmployeeId).ToListAsync());
         }
         if (recipientList is { Bytes.Length: > 0 })
         {

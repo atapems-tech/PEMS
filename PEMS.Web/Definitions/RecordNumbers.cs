@@ -210,7 +210,7 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;
         if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return NotFound();
         if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return NotFound();
-        if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
+        if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, await FlowUser.ForDenyAsync(services, db, p["deny"], invocation.UserName, invocation.Roles, ct)) is { } denied) return ActionOutcome.Refused(denied);
         current["id"] = id;
         // the counter and the write are one unit: a number that is not written uses no counter value
         return await RecordTransaction.RunAsync(db, async () =>

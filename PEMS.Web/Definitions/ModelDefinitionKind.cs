@@ -94,7 +94,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
             else if (f["targetLabel"] is { } targetLabel && (!(entityTarget || ModelReferences.TargetsOf(f)?.Any(t => RecordEntityLookups.EntityName(t) is not null) == true)   // SCRUM-1302 (A8): or a reference with an entity target
                          || !(RecordLookups.Label.IsMatch(KindChecks.Str(targetLabel) ?? "")
                               // SCRUM-1250 (wave 2, P6): or a template of property names ("{FirstName} {LastName}"), on a lookup
-                              || type == "lookup" && EntityLabel.IsTemplate(KindChecks.Str(targetLabel)) && RecordLookups.IsLabel(KindChecks.Str(targetLabel)) && RecordLookups.Names(KindChecks.Str(targetLabel)!).All(RecordLookups.Label.IsMatch))))
+                              || type == "lookup" && EntityLabel.IsTemplate(KindChecks.Str(targetLabel)) && RecordLookups.IsLabel(KindChecks.Str(targetLabel)) && RecordLookups.Names(KindChecks.Str(targetLabel)!).All(n => RecordLookups.Label.IsMatch(n) || RecordLookups.IsPath(n)))))
                 errors.Add(new(at + "/targetLabel", "wrong-type", "Def_Err_Type", Both("targetLabel is a property name of the platform entity a lookup points to (entity:{Name}), or a template of property names such as \"{FirstName} {LastName}\".", "targetLabel نام ویژگی موجودیت سامانه‌ای است که فیلد ارجاعی به آن اشاره می‌کند، یا الگویی از نام ویژگی‌ها مانند \"{FirstName} {LastName}\".")));
             // SCRUM-1250 (wave 2, P6): the Persian twin of a text field: another text field of the model, shown to a Persian reader when it is not empty
             if (f["twin"] is { } twin && (type != "text" || !Slug.IsValid(KindChecks.Str(twin)) || KindChecks.Str(twin) == slug
