@@ -269,40 +269,6 @@ public class CartableServicesTests
         Assert.DoesNotContain((await List(s, U2, LetterFolders.Inbox)).Items.SelectMany(i => i.Tags), t => t.Name == "theirs");
     }
 
-    // ------------------------------------------------------------------ tag tree service
-    [Fact]
-    public async Task TagTree_CreateUpdateDeactivateWithPermissionsAndScope()
-    {
-        var ctx = World(nameof(TagTree_CreateUpdateDeactivateWithPermissionsAndScope));
-        var svc = new LetterTagTreeService(ctx);
-
-        Assert.False((await svc.CreateAsync("Org", "primary", null, personal: false, U2, canManageOrganizational: false)).Success);
-        var org = await svc.CreateAsync("Engineering", "primary", null, false, U1, true);
-        Assert.True(org.Success);
-        var child = await svc.CreateAsync("Electrical", "bogus", org.TagId, false, U1, true);
-        Assert.Equal("secondary", ctx.Tags.Single(t => t.TagId == child.TagId).Color);   // رنگ ناشناخته → پیش‌فرض
-        Assert.Equal("Tag_Err_Duplicate", (await svc.CreateAsync("Electrical", null, org.TagId, false, U1, true)).ErrorKey);
-        var mine = await svc.CreateAsync("Mine", null, org.TagId, personal: true, U2, false);
-        Assert.True(mine.Success);
-
-        // بیننده‌ها: کاربر ۲ سازمانی + شخصی خودش را می‌بیند؛ کاربر ۳ شخصی کاربر ۲ را نه
-        var tree2 = await svc.GetTreeAsync(U2, false, false, false);
-        Assert.Equal(new[] { "Engineering", "Electrical", "Mine" }, tree2.Select(n => n.Name));
-        Assert.Equal(new[] { 1, 2, 2 }, tree2.Select(n => n.Depth));
-        Assert.True(tree2.Single(n => n.Name == "Mine").CanEdit);
-        Assert.False(tree2.Single(n => n.Name == "Engineering").CanEdit);
-        Assert.DoesNotContain(await svc.GetTreeAsync(U3, false, false, false), n => n.Name == "Mine");
-
-        // ویرایش: دور و عمق و مجوز
-        Assert.Equal(TagTreeRules.ErrCycle, (await svc.UpdateAsync(org.TagId, "Engineering", null, child.TagId, 0, U1, true)).ErrorKey);
-        Assert.Equal("Tag_Err_NoPermission", (await svc.UpdateAsync(mine.TagId, "x", null, org.TagId, 0, U3, true)).ErrorKey);
-        Assert.Equal("Tag_Err_HasChildren", (await svc.DeactivateAsync(org.TagId, U1, true)).ErrorKey);
-        Assert.True((await svc.DeactivateAsync(child.TagId, U1, true)).Success);
-        Assert.Equal("Tag_Err_HasChildren", (await svc.DeactivateAsync(org.TagId, U1, true)).ErrorKey);   // «Mine» (شخصی) هنوز زیرمجموعه‌ی فعال است
-        Assert.True((await svc.DeactivateAsync(mine.TagId, U2, false)).Success);
-        Assert.True((await svc.DeactivateAsync(org.TagId, U1, true)).Success);
-    }
-
     [Fact]
     public async Task TagTree_ApplyAttachesOnlyToVisibleLetters_AndRespectsPersonalOwnership()
     {

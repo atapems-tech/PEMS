@@ -41,7 +41,7 @@ public static class RecordNotify
             {
                 var ok = list[i] is JsonObject { Count: 1 } target && target.First() switch
                 {
-                    { Key: "employee", Value: var field } => RecordSql.IsName(EntityJson.Str(field)),
+                    { Key: "employee" or "user", Value: var field } => RecordSql.IsName(EntityJson.Str(field)),   // SCRUM-1080: user, a field that holds a user id
                     { Key: "roles", Value: JsonArray { Count: > 0 } roles } => roles.All(r => EntityJson.Str(r) is { Length: > 0 }),
                     { Key: "department" or "discipline", Value: var named } => EntityJson.Str(named) is { Length: > 0 and <= 100 },
                     { Key: "members", Value: JsonObject m } => RecordSql.IsTypeKey(EntityJson.Str(m["model"])) && RecordSql.IsName(EntityJson.Str(m["employee"]))
@@ -49,7 +49,7 @@ public static class RecordNotify
                         && (m["where"] is null or JsonObject) && m.All(x => x.Key is "model" or "match" or "employee" or "where"),
                     _ => false,
                 };
-                if (!ok) errors.Add(new($"{at}/to/{i}", "wrong-type", "Def_Err_Type", "A target is { employee: field }, { members: { model, match, employee, where } }, { roles: [...] }, { department: name } or { discipline: code }."));
+                if (!ok) errors.Add(new($"{at}/to/{i}", "wrong-type", "Def_Err_Type", "A target is { employee: field }, { user: field }, { members: { model, match, employee, where } }, { roles: [...] }, { department: name } or { discipline: code }."));
             }
         }
         if (effect["exceptActor"] is { } ea && !(ea is JsonValue eav && eav.TryGetValue<bool>(out _))) errors.Add(new(at + "/exceptActor", "wrong-type", "Def_Err_Type", "exceptActor is true or false."));
@@ -74,7 +74,8 @@ public static class RecordNotify
     /// <summary>A text of the effect with <c>{id}</c> and <c>{field}</c> of the record filled in.</summary>
     public static string Fill(string template, int id, IReadOnlyDictionary<string, object?> record, bool escape = false)
     {
-        string Of(object? value) { var text = EntityJson.Show(RecordValues.Shown(value)) ?? ""; return escape ? Uri.EscapeDataString(text) : text; }
+        string Of(object? value) { var text = value is DateTime { TimeOfDay.Ticks: 0 } day ? day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : EntityJson.Show(RecordValues.Shown(value)) ?? "";   // SCRUM-1080: a day without its midnight
+            return escape ? Uri.EscapeDataString(text) : text; }
         template = template.Replace("{id}", id.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         foreach (var (name, value) in record) if (template.Contains('{')) template = template.Replace("{" + name + "}", Of(value), StringComparison.Ordinal);
         return template;
@@ -83,6 +84,10 @@ public static class RecordNotify
     /// <summary>The employee ids the record's own fields name (the <c>employee</c> targets).</summary>
     public static IReadOnlyList<int> Employees(JsonObject effect, IReadOnlyDictionary<string, object?> record)
         => (effect["to"] as JsonArray ?? []).OfType<JsonObject>().Select(t => EntityJson.Str(t["employee"])).OfType<string>().Select(f => RecordLookups.Id(record.GetValueOrDefault(f))).OfType<int>().Distinct().ToList();
+
+    /// <summary>SCRUM-1080: the user ids the record's own fields name (the <c>user</c> targets).</summary>
+    public static IReadOnlyList<int> UserIds(JsonObject effect, IReadOnlyDictionary<string, object?> record)
+        => (effect["to"] as JsonArray ?? []).OfType<JsonObject>().Select(t => EntityJson.Str(t["user"])).OfType<string>().Select(f => RecordLookups.Id(record.GetValueOrDefault(f))).OfType<int>().Distinct().ToList();
 
     /// <summary>The read of the employees a <c>members</c> target names for the record: the member rows that match the record's values and hold the where; null when it is not set up or a matched value is empty.</summary>
     public static (string Sql, List<object?> Parameters)? MembersSql(RecordType member, JsonObject target, int id, IReadOnlyDictionary<string, object?> record)
@@ -138,6 +143,8 @@ public static class RecordNotify
         var found = new List<(int Id, string? UserName)>();
         if (employees.Count > 0)
             found.AddRange((await db.Users.Where(u => u.IsActive && u.EmployeeId != null && employees.Contains(u.EmployeeId.Value)).Select(u => new { u.Id, u.UserName }).ToListAsync(ct)).Select(u => (u.Id, u.UserName)));
+        if (UserIds(effect, after) is { Count: > 0 } userIds)   // SCRUM-1080
+            found.AddRange((await db.Users.Where(u => u.IsActive && userIds.Contains(u.Id)).Select(u => new { u.Id, u.UserName }).ToListAsync(ct)).Select(u => (u.Id, u.UserName)));
         if (departments.Count > 0 || disciplines.Count > 0)   // SCRUM-1250 (wave 3): the users of the employees of a department (by name) or a discipline (by code)
             found.AddRange((await (from u in db.Users
                                    join e in db.Employees on u.EmployeeId equals (int?)e.EmployeeId
@@ -155,6 +162,12 @@ public static class RecordNotify
 
         var fa = invocation.Culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         string? Text(JsonNode? node) => node is JsonObject o ? EntityJson.Str(o[fa ? "fa" : "en"]) ?? EntityJson.Str(o[fa ? "en" : "fa"]) : null;
+        // SCRUM-1080: {actor} is the full name of who did it (the user name when there is none), unless the record has a field of that name
+        if (new[] { Text(effect["title"]), Text(effect["text"]) }.Any(x => x?.Contains("{actor}", StringComparison.Ordinal) == true) && !after.ContainsKey("actor"))
+        {
+            var actor = await db.Users.AsNoTracking().Where(u => u.UserName == invocation.UserName).Select(u => u.FullName).FirstOrDefaultAsync(ct);
+            after = new Dictionary<string, object?>(after, StringComparer.Ordinal) { ["actor"] = string.IsNullOrWhiteSpace(actor) ? invocation.UserName : actor };
+        }
         var title = Text(effect["title"]) is { } t ? Fill(t, id, after) : defaultTitle;
         var message = Text(effect["text"]) is { } m ? Fill(m, id, after) : fa ? $"رکورد {id} از {type.Key}: {title}" : $"{type.Key} record {id}: {title}";
         RecordSql.IsModelKey(type.Key, out var module, out var model);
