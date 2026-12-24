@@ -48,7 +48,7 @@ PEMS.Persistence/Configurations/NavigationMenuItemConfiguration.cs | clean | 039
 PEMS.Persistence/Configurations/NavigationVisibilityConfigurations.cs | clean | 9303e56ffa |  | 
 PEMS.Persistence/Configurations/NumberingSchemeConfiguration.cs | clean | 7834f4f9ff |  | 
 PEMS.Persistence/Configurations/NumberingSequenceConfiguration.cs | clean | 0fba225495 |  | 
-PEMS.Persistence/Configurations/OperationsFoundationConfigurations.cs | clean | 244e04d0a4 |  | 
+PEMS.Persistence/Configurations/OperationsFoundationConfigurations.cs | clean | bfe0e9c7f1 |  | 
 PEMS.Persistence/Configurations/OrganizationStructureConfigurations.cs | clean | 248d3fdc4b |  | 
 PEMS.Persistence/Configurations/PartCatalogueConfigurations.cs | clean | e55673dfad |  | 
 PEMS.Persistence/Configurations/PasswordHistoryEntryConfiguration.cs | clean | 3518ec01f7 |  | 

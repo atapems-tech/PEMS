@@ -1,0 +1,220 @@
+{
+  "kind": "flow",
+  "key": "permits.isolation-point",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چرخه‌ی نقطه‌ی ایزوله‌سازی",
+    "en": "Isolation point lifecycle"
+  },
+  "description": {
+    "fa": "درخواست، ایزوله، تأیید و برداشتن ایزوله؛ لغو فقط پیش از ایزوله.",
+    "en": "Requested, isolated, verified and de-isolated; cancelled only before it is isolated."
+  },
+  "payload": {
+    "flow": {
+      "slug": "isolation-point",
+      "model": "isolation-point",
+      "origin": {
+        "kind": "workflow",
+        "key": "permits.isolation-point",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "requested",
+        "title": {
+          "fa": "درخواست‌شده",
+          "en": "Requested"
+        },
+        "initial": true
+      },
+      {
+        "slug": "isolated",
+        "title": {
+          "fa": "ایزوله‌شده",
+          "en": "Isolated"
+        }
+      },
+      {
+        "slug": "verified",
+        "title": {
+          "fa": "تأییدشده",
+          "en": "Verified"
+        }
+      },
+      {
+        "slug": "deisolated",
+        "title": {
+          "fa": "ایزوله برداشته‌شده",
+          "en": "De-isolated"
+        },
+        "final": true
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "fa": "لغوشده",
+          "en": "Cancelled"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "isolate",
+        "title": {
+          "fa": "ایزوله‌کردن",
+          "en": "Isolate"
+        },
+        "from": [
+          "requested"
+        ],
+        "to": "isolated",
+        "gate": "isolate",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "isolated-by",
+            "value": "employee"
+          },
+          {
+            "kind": "set-field",
+            "field": "isolated-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "lock-number",
+            "value": "param:lock"
+          },
+          {
+            "kind": "set-field",
+            "field": "tag-number",
+            "value": "param:tag"
+          },
+          {
+            "kind": "create-record",
+            "model": "permits.isolation-history",
+            "field": "isolation-point",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "changed-by": "user.employee",
+              "changed-date": "now()",
+              "reason": "posted.reason"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "verify",
+        "title": {
+          "fa": "تأیید ایزوله‌سازی",
+          "en": "Verify"
+        },
+        "from": [
+          "isolated"
+        ],
+        "to": "verified",
+        "gate": "verify",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "verified-by",
+            "value": "employee"
+          },
+          {
+            "kind": "set-field",
+            "field": "verified-date",
+            "value": "now"
+          },
+          {
+            "kind": "create-record",
+            "model": "permits.isolation-history",
+            "field": "isolation-point",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "changed-by": "user.employee",
+              "changed-date": "now()",
+              "reason": "posted.reason"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "deisolate",
+        "title": {
+          "fa": "برداشتن ایزوله",
+          "en": "De-isolate"
+        },
+        "from": [
+          "verified"
+        ],
+        "to": "deisolated",
+        "gate": "deisolate",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "deisolated-by",
+            "value": "employee"
+          },
+          {
+            "kind": "set-field",
+            "field": "deisolated-date",
+            "value": "now"
+          },
+          {
+            "kind": "create-record",
+            "model": "permits.isolation-history",
+            "field": "isolation-point",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "changed-by": "user.employee",
+              "changed-date": "now()",
+              "reason": "posted.reason"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "cancel",
+        "title": {
+          "fa": "لغو",
+          "en": "Cancel"
+        },
+        "from": [
+          "requested"
+        ],
+        "to": "cancelled",
+        "gate": "cancel",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "permits.isolation-history",
+            "field": "isolation-point",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "changed-by": "user.employee",
+              "changed-date": "now()",
+              "reason": "posted.reason"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

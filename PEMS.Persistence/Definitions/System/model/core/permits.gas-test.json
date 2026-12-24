@@ -1,0 +1,1124 @@
+{
+  "kind": "model",
+  "key": "permits.gas-test",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تست گاز",
+    "en": "Gas test"
+  },
+  "description": {
+    "fa": "تست گاز یک مجوز با قرائت‌ها، نتیجه و مدت اعتبار.",
+    "en": "A gas test of a permit with its readings, result and validity."
+  },
+  "payload": {
+    "model": {
+      "module": "permits",
+      "slug": "gas-test",
+      "titleField": "location",
+      "workflow": "gas-test"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "GasTest",
+        "table": {
+          "name": "GasTests",
+          "key": "GasTestId"
+        },
+        "write": true,
+        "columns": {
+          "permit": "PermitId",
+          "equipment": "EquipmentId",
+          "functional-location": "FunctionalLocationId",
+          "location": "Location",
+          "tested-at": "TestedAt",
+          "tester": "TesterEmployeeId",
+          "instrument-tag": "InstrumentTag",
+          "instrument-calibration-due": "InstrumentCalibrationDueDate",
+          "state": {
+            "column": "Status",
+            "values": {
+              "recorded": "Recorded",
+              "passed": "Passed",
+              "failed": "Failed",
+              "invalidated": "Invalidated"
+            }
+          },
+          "valid-until": "ValidUntil",
+          "invalidation-reason": "InvalidationReason"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "permit",
+        "type": "lookup",
+        "title": {
+          "fa": "مجوز کار",
+          "en": "Permit"
+        },
+        "target": "permits.permit",
+        "required": true
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز",
+          "en": "Equipment"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "functional-location",
+        "type": "lookup",
+        "title": {
+          "fa": "محل عملیاتی",
+          "en": "Functional location"
+        },
+        "target": "assets.functional-location"
+      },
+      {
+        "slug": "location",
+        "type": "text",
+        "title": {
+          "fa": "محل تست",
+          "en": "Location"
+        },
+        "required": true
+      },
+      {
+        "slug": "tested-at",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان تست",
+          "en": "Tested at"
+        },
+        "required": true
+      },
+      {
+        "slug": "tester",
+        "type": "lookup",
+        "title": {
+          "fa": "تست‌کننده",
+          "en": "Tester"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model",
+        "required": true,
+        "default": "$employee"
+      },
+      {
+        "slug": "instrument-tag",
+        "type": "text",
+        "title": {
+          "fa": "شماره دستگاه",
+          "en": "Instrument tag"
+        }
+      },
+      {
+        "slug": "instrument-calibration-due",
+        "type": "datetime",
+        "title": {
+          "fa": "سررسید کالیبراسیون دستگاه",
+          "en": "Instrument calibration due"
+        }
+      },
+      {
+        "slug": "state",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      },
+      {
+        "slug": "valid-until",
+        "type": "datetime",
+        "title": {
+          "fa": "معتبر تا",
+          "en": "Valid until"
+        }
+      },
+      {
+        "slug": "invalidation-reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل ابطال",
+          "en": "Invalidation reason"
+        },
+        "multiline": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Permit.View"
+          }
+        ]
+      },
+      "gates": {
+        "create": {
+          "permission": "GasTest.Create"
+        },
+        "evaluate": {
+          "permission": "GasTest.Create"
+        },
+        "invalidate": {
+          "permission": "GasTest.Invalidate"
+        }
+      }
+    },
+    "sources": {
+      "permit-gas-tests": {
+        "version": 1,
+        "title": {
+          "fa": "تست‌های گاز مجوز",
+          "en": "Gas tests of a permit"
+        },
+        "description": {
+          "fa": "تست‌های گاز مجوز",
+          "en": "Gas tests of a permit"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Permit.View",
+          "parameters": {
+            "recordType": "permits.gas-test",
+            "fields": [
+              "id",
+              "permit",
+              "location",
+              "tested-at",
+              "instrument-tag",
+              "valid-until",
+              "invalidation-reason",
+              {
+                "name": "state",
+                "hidden": true
+              },
+              {
+                "name": "tester",
+                "hidden": true
+              },
+              {
+                "name": "instrument-calibration-due",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "permit": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "-tested-at",
+              "-id"
+            ],
+            "lookups": [
+              {
+                "name": "testerName",
+                "field": "tester",
+                "label": "{FirstName} {LastName}",
+                "labelAccess": "grid"
+              }
+            ],
+            "counts": [
+              {
+                "name": "readings",
+                "recordType": "permits.gas-reading",
+                "parent": "gas-test",
+                "measure": "list",
+                "text": "{parameter} {value} {unit} ({result})",
+                "separator": "; ",
+                "order": "id",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "computed": [
+              {
+                "name": "statusText",
+                "expression": "row.state",
+                "texts": {
+                  "recorded": {
+                    "fa": "Recorded",
+                    "en": "Recorded"
+                  },
+                  "passed": {
+                    "fa": "Passed",
+                    "en": "Passed"
+                  },
+                  "failed": {
+                    "fa": "Failed",
+                    "en": "Failed"
+                  },
+                  "invalidated": {
+                    "fa": "Invalidated",
+                    "en": "Invalidated"
+                  }
+                }
+              },
+              {
+                "name": "calibrationStatus",
+                "expression": "row['instrument-calibration-due'] == null ? 'Unknown' : row['instrument-calibration-due'] < now() ? 'Overdue' : row['instrument-calibration-due'] < addHours(now(), 720) ? 'DueSoon' : 'OK'"
+              },
+              {
+                "name": "isExpired",
+                "expression": "row.state in ['passed', 'failed'] && row['valid-until'] != null && row['valid-until'] < now()"
+              },
+              {
+                "name": "canInvalidate",
+                "expression": "row.state != 'invalidated'"
+              }
+            ],
+            "as": {
+              "permitId": "permit",
+              "testedAt": "tested-at",
+              "tester": "testerName",
+              "instrument": "instrument-tag",
+              "status": "statusText",
+              "validUntil": "valid-until",
+              "invalidationReason": "invalidation-reason"
+            }
+          }
+        }
+      },
+      "gas-limit-of": {
+        "version": 1,
+        "title": {
+          "fa": "حد مجاز یک گاز",
+          "en": "The limit of a gas"
+        },
+        "description": {
+          "fa": "حد ویژه‌ی نوع مجوز، وگرنه حد عمومی",
+          "en": "The limit of the permit type, else the general one"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "GasTest.Create",
+          "parameters": {
+            "recordType": "permits.gas-limit",
+            "fields": [
+              "id",
+              "min-value",
+              "max-value",
+              {
+                "name": "permit-type",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "parameter": "param:parameter",
+              "is-active": true,
+              "$or": [
+                {
+                  "permit-type": "param:type"
+                },
+                {
+                  "permit-type": {
+                    "null": true
+                  }
+                }
+              ]
+            },
+            "sort": [
+              "-permit-type"
+            ],
+            "limit": 1,
+            "as": {
+              "min": "min-value",
+              "max": "max-value"
+            },
+            "permission": "GasTest.Create"
+          }
+        }
+      },
+      "gas-reading-result": {
+        "version": 1,
+        "title": {
+          "fa": "نتیجه‌ی یک قرائت گاز",
+          "en": "The result of a gas reading"
+        },
+        "description": {
+          "fa": "نتیجه‌ی یک قرائت گاز",
+          "en": "The result of a gas reading"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "GasTest.Create",
+          "parameters": {
+            "source": "gas-limit-of",
+            "args": {
+              "parameter": "param:parameter",
+              "type": "param:type"
+            },
+            "stages": [
+              {
+                "compute": {
+                  "result": "number(param.value) != null && (row.min == null || number(param.value) >= row.min) && (row.max == null || number(param.value) <= row.max) ? 'Pass' : 'Fail'"
+                }
+              },
+              {
+                "select": {
+                  "id": "id",
+                  "result": "result"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "gas-test-create": {
+        "version": 1,
+        "title": {
+          "en": "Record a gas test",
+          "fa": "ثبت تست گاز"
+        },
+        "description": {
+          "en": "Record a gas test",
+          "fa": "ثبت تست گاز"
+        },
+        "payload": {
+          "id": "gas-test-create",
+          "title": {
+            "en": "Record a gas test",
+            "fa": "ثبت تست گاز"
+          },
+          "submitLabel": {
+            "en": "Record",
+            "fa": "ثبت"
+          },
+          "actionKey": "gas-test-create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "permitId",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "location",
+              "label": {
+                "en": "Location",
+                "fa": "مکان"
+              },
+              "kind": "text",
+              "maxLength": 300,
+              "required": true
+            },
+            {
+              "name": "testedAt",
+              "label": {
+                "en": "Tested at (yyyy-MM-dd HH:mm)",
+                "fa": "زمان تست (yyyy-MM-dd HH:mm)"
+              },
+              "kind": "text",
+              "maxLength": 20,
+              "required": true
+            },
+            {
+              "name": "instrumentTag",
+              "label": {
+                "en": "Instrument tag",
+                "fa": "تگ ابزار"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "instrumentCalibrationDueDate",
+              "label": {
+                "en": "Instrument calibration due",
+                "fa": "سررسید کالیبراسیون ابزار"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "o2",
+              "label": {
+                "en": "O2",
+                "fa": "O2"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "lel",
+              "label": {
+                "en": "LEL",
+                "fa": "LEL"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "h2s",
+              "label": {
+                "en": "H2S",
+                "fa": "H2S"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "co",
+              "label": {
+                "en": "CO",
+                "fa": "CO"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "otherValue",
+              "label": {
+                "en": "Other reading",
+                "fa": "قرائت دیگر"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "otherUnit",
+              "label": {
+                "en": "Unit of the other reading",
+                "fa": "واحد قرائت دیگر"
+              },
+              "kind": "text",
+              "maxLength": 20
+            }
+          ]
+        }
+      },
+      "gas-test-invalidate": {
+        "version": 1,
+        "title": {
+          "en": "Invalidate the gas test",
+          "fa": "ابطال تست گاز"
+        },
+        "description": {
+          "en": "Invalidate the gas test",
+          "fa": "ابطال تست گاز"
+        },
+        "payload": {
+          "id": "gas-test-invalidate",
+          "title": {
+            "en": "Invalidate the gas test",
+            "fa": "ابطال تست گاز"
+          },
+          "submitLabel": {
+            "en": "Invalidate",
+            "fa": "ابطال"
+          },
+          "actionKey": "gas-test-invalidate",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Gas test id",
+                "fa": "شناسه‌ی تست گاز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "permitId",
+              "label": {
+                "en": "Permit id",
+                "fa": "شناسه‌ی مجوز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 1000,
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    "actions": {
+      "gas-test-create": {
+        "version": 1,
+        "title": {
+          "en": "Record a gas test",
+          "fa": "ثبت تست گاز"
+        },
+        "description": {
+          "en": "Record a gas test",
+          "fa": "ثبت تست گاز"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "permit",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "permits.permit",
+                  "match": {
+                    "id": "rowId"
+                  },
+                  "where": {
+                    "is-active": true
+                  },
+                  "missing": {
+                    "fa": "Permit پیدا نشد.",
+                    "en": "The permit was not found."
+                  },
+                  "permission": "GasTest.Create"
+                },
+                "values": {
+                  "rowId": "field:permitId"
+                }
+              },
+              {
+                "as": "given",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "isEmpty(values.employee)",
+                      "message": {
+                        "fa": "کارمند مرتبط با این کاربر پیدا نشد.",
+                        "en": "No employee belongs to this user."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(trim(coalesce(values.location, '')))",
+                      "message": {
+                        "fa": "محل انجام تست الزامی است.",
+                        "en": "The place of the test is required."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(values.o2) && isEmpty(values.lel) && isEmpty(values.h2s) && isEmpty(values.co) && isEmpty(values.other)",
+                      "message": {
+                        "fa": "حداقل یک قرائت گاز الزامی است.",
+                        "en": "At least one gas reading is required."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "location": "trim(values.location)",
+                    "missing": "after((isEmpty(values.o2) ? ', O2' : '') + (isEmpty(values.lel) ? ', LEL' : '') + (isEmpty(values.h2s) ? ', H2S' : '') + (isEmpty(values.co) ? ', CO' : ''), ', ')"
+                  }
+                },
+                "values": {
+                  "employee": "context:employeeId",
+                  "location": "field:location",
+                  "other": "field:otherValue",
+                  "o2": "field:o2",
+                  "lel": "field:lel",
+                  "h2s": "field:h2s",
+                  "co": "field:co"
+                }
+              },
+              {
+                "as": "rule",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "permits.gas-validity",
+                  "match": {
+                    "is-active": "active"
+                  },
+                  "where": {
+                    "$or": [
+                      {
+                        "permit-type": "param:type"
+                      },
+                      {
+                        "permit-type": {
+                          "null": true
+                        }
+                      }
+                    ]
+                  },
+                  "order": "permit-type",
+                  "desc": true,
+                  "optional": true,
+                  "permission": "GasTest.Create"
+                },
+                "values": {
+                  "active": "literal:true",
+                  "type": "step:permit.permit-type"
+                }
+              },
+              {
+                "as": "valid",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "!isEmpty(values.missing)",
+                      "message": {
+                        "fa": "پارامترهای الزامی ثبت نشده‌اند: {missing}.",
+                        "en": "Required parameters are missing: {missing}."
+                      }
+                    },
+                    {
+                      "when": "values.found != 'true'",
+                      "message": {
+                        "fa": "دوره‌ی اعتبار تست گاز برای این نوع Permit پیکربندی نشده - با مدیر سیستم تماس بگیرید.",
+                        "en": "The validity period of gas tests is not set for this permit type: contact the administrator."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(addHours(replace(coalesce(values.tested, ''), ' ', 'T'), 0))",
+                      "message": {
+                        "fa": "زمان تست نامعتبره.",
+                        "en": "The time of the test is not valid."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "until": "addHours(replace(values.tested, ' ', 'T'), number(values.minutes) / 60)"
+                  }
+                },
+                "values": {
+                  "missing": "step:given.missing",
+                  "found": "step:rule.found",
+                  "minutes": "step:rule.validity-minutes",
+                  "tested": "field:testedAt"
+                }
+              },
+              {
+                "as": "o2",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "gas-reading-result",
+                  "args": {
+                    "parameter": "param:parameter",
+                    "type": "param:type",
+                    "value": "param:value"
+                  },
+                  "first": {
+                    "result": "result"
+                  }
+                },
+                "values": {
+                  "parameter": "literal:O2",
+                  "type": "step:permit.permit-type",
+                  "value": "field:o2"
+                }
+              },
+              {
+                "as": "lel",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "gas-reading-result",
+                  "args": {
+                    "parameter": "param:parameter",
+                    "type": "param:type",
+                    "value": "param:value"
+                  },
+                  "first": {
+                    "result": "result"
+                  }
+                },
+                "values": {
+                  "parameter": "literal:LEL",
+                  "type": "step:permit.permit-type",
+                  "value": "field:lel"
+                }
+              },
+              {
+                "as": "h2s",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "gas-reading-result",
+                  "args": {
+                    "parameter": "param:parameter",
+                    "type": "param:type",
+                    "value": "param:value"
+                  },
+                  "first": {
+                    "result": "result"
+                  }
+                },
+                "values": {
+                  "parameter": "literal:H2S",
+                  "type": "step:permit.permit-type",
+                  "value": "field:h2s"
+                }
+              },
+              {
+                "as": "co",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "gas-reading-result",
+                  "args": {
+                    "parameter": "param:parameter",
+                    "type": "param:type",
+                    "value": "param:value"
+                  },
+                  "first": {
+                    "result": "result"
+                  }
+                },
+                "values": {
+                  "parameter": "literal:CO",
+                  "type": "step:permit.permit-type",
+                  "value": "field:co"
+                }
+              },
+              {
+                "as": "otherValue",
+                "when": "!isEmpty(values.otherValue) && !isEmpty(values.otherUnit)",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "gas-reading-result",
+                  "args": {
+                    "parameter": "param:parameter",
+                    "type": "param:type",
+                    "value": "param:value"
+                  },
+                  "first": {
+                    "result": "result"
+                  }
+                },
+                "values": {
+                  "parameter": "literal:Other",
+                  "type": "step:permit.permit-type",
+                  "value": "field:otherValue"
+                }
+              },
+              {
+                "as": "made",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "permits.gas-test",
+                  "gate": "create",
+                  "map": {
+                    "permitId": "permit",
+                    "equipmentId": "equipment",
+                    "functionalLocationId": "functional-location",
+                    "location": "location",
+                    "testedAt": "tested-at",
+                    "instrumentTag": "instrument-tag",
+                    "calibrationDue": "instrument-calibration-due",
+                    "validUntil": "valid-until"
+                  }
+                },
+                "values": {
+                  "permitId": "field:permitId",
+                  "equipmentId": "field:equipmentId",
+                  "functionalLocationId": "field:functionalLocationId",
+                  "location": "step:given.location",
+                  "testedAt": "field:testedAt",
+                  "instrumentTag": "field:instrumentTag",
+                  "calibrationDue": "field:instrumentCalibrationDueDate",
+                  "validUntil": "step:valid.until"
+                }
+              },
+              {
+                "as": "o2Reading",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "permits.gas-reading",
+                  "gate": "create",
+                  "map": {
+                    "testId": "gas-test",
+                    "parameter": "parameter",
+                    "value": "value",
+                    "unit": "unit",
+                    "result": "result"
+                  },
+                  "defaults": {
+                    "result": "Unknown"
+                  }
+                },
+                "values": {
+                  "testId": "step:made.id",
+                  "parameter": "literal:O2",
+                  "value": "field:o2",
+                  "unit": "literal:%VOL",
+                  "result": "step:o2.result"
+                }
+              },
+              {
+                "as": "lelReading",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "permits.gas-reading",
+                  "gate": "create",
+                  "map": {
+                    "testId": "gas-test",
+                    "parameter": "parameter",
+                    "value": "value",
+                    "unit": "unit",
+                    "result": "result"
+                  },
+                  "defaults": {
+                    "result": "Unknown"
+                  }
+                },
+                "values": {
+                  "testId": "step:made.id",
+                  "parameter": "literal:LEL",
+                  "value": "field:lel",
+                  "unit": "literal:%LEL",
+                  "result": "step:lel.result"
+                }
+              },
+              {
+                "as": "h2sReading",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "permits.gas-reading",
+                  "gate": "create",
+                  "map": {
+                    "testId": "gas-test",
+                    "parameter": "parameter",
+                    "value": "value",
+                    "unit": "unit",
+                    "result": "result"
+                  },
+                  "defaults": {
+                    "result": "Unknown"
+                  }
+                },
+                "values": {
+                  "testId": "step:made.id",
+                  "parameter": "literal:H2S",
+                  "value": "field:h2s",
+                  "unit": "literal:PPM",
+                  "result": "step:h2s.result"
+                }
+              },
+              {
+                "as": "coReading",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "permits.gas-reading",
+                  "gate": "create",
+                  "map": {
+                    "testId": "gas-test",
+                    "parameter": "parameter",
+                    "value": "value",
+                    "unit": "unit",
+                    "result": "result"
+                  },
+                  "defaults": {
+                    "result": "Unknown"
+                  }
+                },
+                "values": {
+                  "testId": "step:made.id",
+                  "parameter": "literal:CO",
+                  "value": "field:co",
+                  "unit": "literal:PPM",
+                  "result": "step:co.result"
+                }
+              },
+              {
+                "as": "otherValueReading",
+                "when": "!isEmpty(values.otherValue) && !isEmpty(values.otherUnit)",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "permits.gas-reading",
+                  "gate": "create",
+                  "map": {
+                    "testId": "gas-test",
+                    "parameter": "parameter",
+                    "value": "value",
+                    "unit": "unit",
+                    "result": "result"
+                  },
+                  "defaults": {
+                    "result": "Unknown"
+                  }
+                },
+                "values": {
+                  "testId": "step:made.id",
+                  "parameter": "literal:Other",
+                  "value": "field:otherValue",
+                  "unit": "field:otherUnit",
+                  "result": "step:otherValue.result"
+                }
+              },
+              {
+                "as": "pass",
+                "when": "steps.o2.result == 'Pass' && steps.lel.result == 'Pass' && steps.h2s.result == 'Pass' && steps.co.result == 'Pass' && (isEmpty(values.otherValue) || isEmpty(values.otherUnit) || steps.otherValue.result == 'Pass')",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "permits.gas-test",
+                  "permission": "GasTest.Create"
+                },
+                "values": {
+                  "id": "step:made.id",
+                  "transition": "literal:pass"
+                }
+              },
+              {
+                "as": "fail",
+                "when": "not (steps.o2.result == 'Pass' && steps.lel.result == 'Pass' && steps.h2s.result == 'Pass' && steps.co.result == 'Pass' && (isEmpty(values.otherValue) || isEmpty(values.otherUnit) || steps.otherValue.result == 'Pass'))",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "permits.gas-test",
+                  "permission": "GasTest.Create"
+                },
+                "values": {
+                  "id": "step:made.id",
+                  "transition": "literal:fail"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The gas test was recorded.",
+            "fa": "تست گاز ثبت شد."
+          },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "GasTest.Create"
+        }
+      },
+      "gas-test-invalidate": {
+        "version": 1,
+        "title": {
+          "en": "Invalidate a gas test",
+          "fa": "ابطال تست گاز"
+        },
+        "description": {
+          "en": "Invalidate a gas test",
+          "fa": "ابطال تست گاز"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "given",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "isEmpty(trim(coalesce(values.reason, '')))",
+                      "message": {
+                        "fa": "دلیل ابطال الزامی است.",
+                        "en": "The reason of the invalidation is required."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "ok": "true"
+                  }
+                },
+                "values": {
+                  "reason": "field:reason"
+                }
+              },
+              {
+                "as": "test",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "permits.gas-test",
+                  "match": {
+                    "id": "rowId"
+                  },
+                  "missing": {
+                    "fa": "تست گاز پیدا نشد.",
+                    "en": "The gas test was not found."
+                  },
+                  "permission": "GasTest.Invalidate"
+                },
+                "values": {
+                  "rowId": "field:id"
+                }
+              },
+              {
+                "as": "own",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "number(values.permit) != number(values.posted)",
+                      "message": {
+                        "fa": "این تست گاز متعلق به این Permit نیست.",
+                        "en": "This gas test does not belong to this permit."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "ok": "true"
+                  }
+                },
+                "values": {
+                  "permit": "step:test.permit",
+                  "posted": "field:permitId"
+                }
+              },
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "permits.gas-test",
+                  "permission": "GasTest.Invalidate"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:invalidate",
+                  "reason": "field:reason"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The gas test was invalidated.",
+            "fa": "تست گاز باطل شد."
+          },
+          "redirect": "/Permit/Details/{permitId}",
+          "permission": "GasTest.Invalidate"
+        }
+      }
+    }
+  }
+}

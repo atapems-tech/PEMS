@@ -1,0 +1,111 @@
+{
+  "kind": "model",
+  "key": "work.shift-handover-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مورد تحویل شیفت",
+    "en": "Item of a shift handover"
+  },
+  "description": {
+    "fa": "بخش خواندنی موارد تحویل شیفت: آنچه هر مورد به آن اشاره می‌کند.",
+    "en": "The read side of the items of a handover: what each one points to."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "shift-handover-item",
+      "titleField": "description"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "ShiftHandoverItem",
+        "table": {
+          "name": "ShiftHandoverItems",
+          "key": "ShiftHandoverItemId"
+        },
+        "write": false,
+        "columns": {
+          "handover": "ShiftHandoverId",
+          "item-type": "ItemType",
+          "reference-type": "ReferenceType",
+          "reference": "ReferenceId",
+          "description": "Description"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "handover",
+        "type": "lookup",
+        "title": {
+          "fa": "تحویل شیفت",
+          "en": "Handover"
+        },
+        "target": "work.shift-handover",
+        "required": true
+      },
+      {
+        "slug": "item-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        }
+      },
+      {
+        "slug": "reference-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع مرجع",
+          "en": "Reference type"
+        }
+      },
+      {
+        "slug": "reference",
+        "type": "number",
+        "title": {
+          "fa": "مرجع",
+          "en": "Reference"
+        }
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "multiline": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "ShiftHandover.View"
+          }
+        ]
+      }
+    }
+  }
+}

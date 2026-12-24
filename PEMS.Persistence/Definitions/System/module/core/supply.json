@@ -19,7 +19,8 @@
         "kind": "module",
         "key": "supply",
         "props": [
-          "enabled"
+          "enabled",
+          "settings"
         ]
       }
     },

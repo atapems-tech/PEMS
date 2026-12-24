@@ -4,7 +4,7 @@ PEMS.Web/Functions/Documents/DisciplineWorkspace.cs | fix | 39acd3014f | module-
 PEMS.Web/Functions/Documents/DocumentFlow.cs | fix | f21c0c0de7 | module-code 108 | 
 PEMS.Web/Functions/Documents/DocumentNumberingService.cs | fix | 773a6961b2 | module-code 38 | 
 PEMS.Web/Functions/Documents/DocumentPages.cs | fix | a4bf636210 | module-code 171 | 
-PEMS.Web/Functions/Documents/DocumentWorkflowService.cs | fix | fa44cad015 | module-code 422 | 
+PEMS.Web/Functions/Documents/DocumentWorkflowService.cs | fix | 372b70047c | module-code 422 | 
 PEMS.Web/Functions/Documents/EngDocDetails.cs | fix | dafaa8b1a3 | module-code 108 | 
 PEMS.Web/Functions/Documents/EngineeringDashboard.cs | fix | 5580b31652 | module-code 74 | 
 PEMS.Web/Functions/Documents/EngineeringDocument.cs | fix | d2600863c2 | module-code 156 | 
@@ -17,17 +17,4 @@ PEMS.Web/Functions/Documents/MdbOptions.cs | fix | 526eee6b5e | module-code 35 |
 PEMS.Web/Functions/Documents/TechnicalQuery.cs | fix | 1059a98d7b | module-code 105 | 
 PEMS.Web/Functions/Documents/TransmittalService.cs | fix | e13e8d0fb2 | module-code 102 | 
 PEMS.Web/Functions/EngineRegistrations.Functions.cs | clean | a10c31ae27 |  | 
-PEMS.Web/Functions/Permits/ExecutionGateService.cs | fix | 7bd4064fd4 | module-code 199 | 
-PEMS.Web/Functions/Permits/GasTestService.cs | fix | 681915c5a2 | module-code 192 | 
-PEMS.Web/Functions/Permits/IsolationService.cs | fix | 42f552e726 | module-code 140 | 
-PEMS.Web/Functions/Permits/Permit.cs | fix | 19396a7bab | module-code 71 | 
-PEMS.Web/Functions/Permits/PermitAuthority.cs | fix | 4a4f444563 | module-code 22 | 
-PEMS.Web/Functions/Permits/PermitAuthorityService.cs | fix | 4df3d8368d | module-code 192 | 
-PEMS.Web/Functions/Permits/PermitDetails.cs | fix | c8394d462d | module-code 148 | 
-PEMS.Web/Functions/Permits/PermitSafety.cs | fix | 45cb867c4f | module-code 56 | 
-PEMS.Web/Functions/Permits/PermitService.cs | fix | 71385e2c78 | module-code 291 | 
-PEMS.Web/Functions/Permits/SimopsService.cs | fix | a8ad4c6d80 | module-code 242 | 
-PEMS.Web/Functions/Production/ProductionPlanningService.cs | fix | 8cab21ee63 | module-code 248 | 
-PEMS.Web/Functions/Production/ProductionReads.cs | fix | c86560bccf | module-code 93 | 
-PEMS.Web/Functions/Production/ProductionRecipeService.cs | fix | 7f1a91f2e0 | module-code 40 | 
 PEMS.Web/Functions/Supply/PreProcurementService.cs | fix | 1cc6a6086e | module-code 97 | 

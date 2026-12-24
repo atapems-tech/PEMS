@@ -653,6 +653,22 @@
    "expect": null
   },
   {
+   "expr": "diffHours('2026-01-02T10:30:00', '2026-01-01T08:00:00')",
+   "expect": 26.5
+  },
+  {
+   "expr": "diffHours('2026-01-01', '2026-01-01T06:00:00')",
+   "expect": -6
+  },
+  {
+   "expr": "diffHours(null, '2026-01-01')",
+   "expect": null
+  },
+  {
+   "expr": "diffHours('garbage 123', '2026-01-01')",
+   "expect": null
+  },
+  {
    "expr": "now() > values.date",
    "expect": true
   },

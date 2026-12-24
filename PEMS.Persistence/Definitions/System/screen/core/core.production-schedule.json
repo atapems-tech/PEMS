@@ -334,55 +334,6 @@
           "permission": "Production.View"
         }
       }
-    },
-    "sources": {
-      "production-schedule": {
-        "version": 1,
-        "title": {
-          "en": "Master production schedule",
-          "fa": "برنامه زمان‌بندی تولید (MPS)"
-        },
-        "description": {
-          "en": "Active production orders ordered by planned schedule",
-          "fa": "سفارش‌های تولید فعال به ترتیب برنامه زمان‌بندی"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Production",
-            "action": "Schedule",
-            "args": {
-              "from": "param:from",
-              "to": "param:to",
-              "workCenterId": "param:workCenterId"
-            }
-          }
-        }
-      },
-      "production-work-center-load": {
-        "version": 1,
-        "title": {
-          "en": "Work-center capacity & load",
-          "fa": "ظرفیت و بار مراکز کار"
-        },
-        "description": {
-          "en": "Work-center utilization and overload profile over the selected planning horizon",
-          "fa": "درصد اشغال و پروفایل بار مراکز کار در افق برنامه‌ریزی"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Production",
-            "action": "WorkCenterLoad",
-            "args": {
-              "from": "param:from",
-              "to": "param:to"
-            }
-          }
-        }
-      }
     }
   }
 }

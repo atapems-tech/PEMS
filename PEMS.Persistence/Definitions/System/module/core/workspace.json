@@ -13,7 +13,8 @@
   },
   "payload": {
     "module": {
-      "slug": "workspace"
+      "slug": "workspace",
+      "enabled": true
     },
     "sources": {
       "executive-dashboard-data": {

@@ -13,7 +13,8 @@
   },
   "payload": {
     "module": {
-      "slug": "correspondence"
+      "slug": "correspondence",
+      "enabled": true
     },
     "forms": {
       "letter-compose": {

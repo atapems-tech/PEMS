@@ -1,0 +1,91 @@
+{
+  "kind": "model",
+  "key": "permits.execution-requirement",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "الزام شروع کار",
+    "en": "Execution requirement"
+  },
+  "description": {
+    "fa": "آنچه یک نوع مجوز پیش از شروع کار لازم دارد.",
+    "en": "What a permit type needs before the work starts."
+  },
+  "payload": {
+    "model": {
+      "module": "permits",
+      "slug": "execution-requirement",
+      "titleField": "permit-type"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PermitExecutionRequirement",
+        "table": {
+          "name": "PermitExecutionRequirements",
+          "key": "PermitExecutionRequirementId"
+        },
+        "write": true,
+        "columns": {
+          "permit-type": "PermitType",
+          "require-isolation": "RequireIsolationVerified",
+          "require-gas-test": "RequireValidGasTest"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "permit-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع مجوز",
+          "en": "Permit type"
+        },
+        "required": true
+      },
+      {
+        "slug": "require-isolation",
+        "type": "bool",
+        "title": {
+          "fa": "ایزوله‌سازی تأییدشده لازم است",
+          "en": "Verified isolation is required"
+        }
+      },
+      {
+        "slug": "require-gas-test",
+        "type": "bool",
+        "title": {
+          "fa": "تست گاز معتبر لازم است",
+          "en": "A valid gas test is required"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Permit.View"
+          }
+        ]
+      }
+    }
+  }
+}

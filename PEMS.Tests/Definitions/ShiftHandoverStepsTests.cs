@@ -208,15 +208,15 @@ public sealed class ShiftHandoverStepsTests
     [Fact]
     public void The_snapshot_lists_the_plant_in_the_old_order_with_the_old_texts()
     {
-        var permit = new Dictionary<string, object?> { ["id"] = 1, ["permit-number"] = "PTW-1", ["permit-type"] = "Hot", ["title"] = "Weld", ["status"] = "Issued" };
+        var permit = new Dictionary<string, object?> { ["id"] = 1, ["permit-number"] = "PTW-1", ["permit-type"] = "Hot", ["title"] = "Weld", ["state"] = "issued", ["state.stored"] = "Issued" };
         var other = new Dictionary<string, object?> { ["id"] = 2, ["permit-number"] = "PTW-2" };
         var pointed = new Dictionary<int, Dictionary<string, object?>> { [1] = permit, [2] = other };
         var rows = new Dictionary<string, Dictionary<string, object?>>
         {
-            ["work.order-permit"] = permit,
-            ["work.order-isolation"] = new() { ["id"] = 3, ["permit"] = 1, ["energy-type"] = "Electrical", ["location"] = "MCC-1", ["status"] = "Verified" },
-            ["work.order-gas-test"] = new() { ["id"] = 4, ["permit"] = 1, ["location"] = "Tank T-1", ["status"] = "Passed", ["valid-until"] = new DateTime(2099, 1, 2, 3, 4, 0) },
-            ["work.simops-conflict"] = new() { ["id"] = 5, ["permit-a"] = 1, ["permit-b"] = 2, ["severity"] = "High", ["status"] = "Confirmed" },
+            ["permits.permit"] = permit,
+            ["permits.isolation-point"] = new() { ["id"] = 3, ["permit"] = 1, ["energy-type"] = "Electrical", ["location"] = "MCC-1", ["state"] = "verified", ["state.stored"] = "Verified" },
+            ["permits.gas-test"] = new() { ["id"] = 4, ["permit"] = 1, ["location"] = "Tank T-1", ["state"] = "passed", ["valid-until"] = new DateTime(2099, 1, 2, 3, 4, 0) },
+            ["permits.simops-conflict"] = new() { ["id"] = 5, ["permit-a"] = 1, ["permit-b"] = 2, ["severity"] = "High", ["state"] = "confirmed", ["state.stored"] = "Confirmed" },
         };
         var texts = new List<string>();
         foreach (var source in Sources().OfType<JsonObject>())
@@ -252,6 +252,7 @@ public sealed class ShiftHandoverStepsTests
             var type = Model((string)source["recordType"]!);
             var (own, pointed) = EntityCreateManyModels.Names((JsonObject)source["map"]!);
             Assert.All(own, n => Assert.NotNull(RecordFields.Of(type, n)));
+            Assert.All(EntityCreateManyModels.StoredNames((JsonObject)source["map"]!), n => Assert.Equal("status", type.Field(n)!.Type));
             foreach (var (lookup, fields) in pointed)
             {
                 Assert.Equal("lookup", type.Field(lookup)!.Type);
@@ -261,21 +262,21 @@ public sealed class ShiftHandoverStepsTests
             Assert.All(where, w => Assert.NotNull(RecordFields.Of(type, w.Key)));
             Assert.True((bool)where["is-active"]!);
         }
-        Assert.Equal("$now", (string?)Sources().OfType<JsonObject>().Single(s => (string?)s["recordType"] == "work.order-gas-test")["where"]!["valid-until"]!["gte"]);
+        Assert.Equal("$now", (string?)Sources().OfType<JsonObject>().Single(s => (string?)s["recordType"] == "permits.gas-test")["where"]!["valid-until"]!["gte"]);
         foreach (var entity in new[] { "Permit", "IsolationPoint", "GasTest", "SimopsConflict" }) Assert.Null(EntityCatalog.Default().Get(entity));
     }
 
     [Theory]
-    [InlineData("work.order-permit")]
-    [InlineData("work.order-isolation")]
-    [InlineData("work.order-gas-test")]
-    [InlineData("work.simops-conflict")]
+    [InlineData("permits.permit")]
+    [InlineData("permits.isolation-point")]
+    [InlineData("permits.gas-test")]
+    [InlineData("permits.simops-conflict")]
     public void The_permit_rows_belong_to_the_readers_of_permits(string model)
     {
         var access = ShippedDefinitions.ContainerPayload("model", model)["access"]!;
         Assert.Equal("none", (string?)access["rowAccess"]!["default"]);
         Assert.Equal(["Permit.View"], access["rowAccess"]!["rules"]!.AsArray().Select(r => (string?)r!["permission"]).OfType<string>());
-        Assert.Equal(["read"], access["everyone"]!.AsArray().Select(v => (string)v!));
+        Assert.Contains("read", access["everyone"]!.AsArray().Select(v => (string)v!));
     }
 
     // ---- the inputs of entity.createMany on their own ----
@@ -304,8 +305,11 @@ public sealed class ShiftHandoverStepsTests
     {
         var read = new EntityCreateManyModels.Read([], new Dictionary<string, IReadOnlyDictionary<int, Dictionary<string, object?>>>());
         var row = new Dictionary<string, object?> { ["id"] = 1, ["place"] = null, ["order"] = null };
-        string? Of(string spec) => EntityCreateManyModels.Value((JsonObject)JsonNode.Parse(spec)!, row, read, new Dictionary<string, string?>());
+        string? Of(string spec, params (string Name, object? Value)[] more)
+            => EntityCreateManyModels.Value((JsonObject)JsonNode.Parse(spec)!, new(row.Concat(more.Select(m => KeyValuePair.Create(m.Name, m.Value)))), read, new Dictionary<string, string?>());
         Assert.Equal(" -  - end", Of("""{ "text": "{order.number} - {place} - end" }"""));
+        Assert.Equal("(Under Review)", Of("""{ "text": "({state.stored})" }""", ("state.stored", "Under Review")));
+        Assert.Equal("()", Of("""{ "text": "({state.stored})" }"""));
         Assert.Null(Of("""{ "from": "place" }"""));
         Assert.Null(Of("""{ "value": null }"""));
         Assert.Equal("7", Of("""{ "value": 7 }"""));

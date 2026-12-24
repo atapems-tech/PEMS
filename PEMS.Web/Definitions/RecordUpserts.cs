@@ -333,6 +333,9 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         if (await RecordGates.RefusalAsync(services, db, type, p, found, invocation, ct) is { } gated) return gated;   // found first, then the gate (not found before not allowed)
         var hidden = type.HiddenFrom(invocation.Roles);
         var returned = row.Where(r => !hidden.Contains(r.Key)).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(RecordValues.Shown(r.Value)), StringComparer.Ordinal);
+        // SCRUM-1120: a status or choice of an adopted table also as the table keeps it: step:name.state.stored
+        foreach (var (name, map) in ModelAdoptions.TableOf(type.Key)?.Values ?? new Dictionary<string, AdoptedValues>())
+            if (row.ContainsKey(name) && !hidden.Contains(name)) returned[name + ".stored"] = EntityJson.Show(map.Stored(row[name]));
         returned["id"] = found.ToString(CultureInfo.InvariantCulture);
         returned[Found] = "true";
         return ActionOutcome.Done(null, null, returned);
