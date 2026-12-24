@@ -3886,9 +3886,12 @@
                   "orderExpr": "row['on-hand-quantity'] - row['reserved-quantity']",
                   "desc": true,
                   "missing": {
-                    "en": "Not enough stock: no warehouse holds this material.",
-                    "fa": "موجودی کافی نیست - موجودی قابل‌مصرف این متریال: 0."
+                    "en": "Not enough stock - available quantity of \"{description}\": 0.",
+                    "fa": "موجودی کافی نیست - موجودی قابل‌مصرف «{description}»: 0."
                   }
+                },
+                "values": {
+                  "description": "step:item.Description"
                 }
               },
               {

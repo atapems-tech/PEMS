@@ -249,8 +249,6 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
             errors.Add(new("/" + Optional, "wrong-type", "Def_Err_Type", "optional is true or false, on a read with match and without missing: no row is then not a refusal."));
         // SCRUM-1250 (ERP round 1): and without a match, what the step answers when the posted id names no row the user sees (in place of "The record no longer exists.")
         if (parameters["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, "/missing", errors);
-        if (parameters[Optional] is { } optional && (parameters["match"] is null || parameters["missing"] is not null || !(optional is JsonValue ov && ov.TryGetValue<bool>(out _))))
-            errors.Add(new("/" + Optional, "wrong-type", "Def_Err_Type", "optional is true or false, on a read with match and without missing: no row is then not a refusal."));
         return errors;
     }
 
@@ -315,7 +313,8 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         {
             if (await PickSqlAsync(services, type, p, invocation.Values, invocation.Roles, invocation.UserName, ct) is not { } pick) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
             id = RecordLookups.Id(await RecordDb.ScalarAsync(db, pick.Sql, pick.Parameters, ct));
-            if (id is null && p["missing"] is JsonObject text && EntityJson.Str(text["en"]) is { } en && EntityJson.Str(text["fa"]) is { } fa) return ActionOutcome.Refused(Msg(en, fa));   // SCRUM-1250 (wave 2)
+            if (id is null && p["missing"] is JsonObject text && EntityJson.Str(text["en"]) is { } en && EntityJson.Str(text["fa"]) is { } fa)
+                return ActionOutcome.Refused(RecordWrites.Fill(Msg(en, fa), invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal)));   // SCRUM-1250 (wave 2); SCRUM-1350: {name} shows a value of the step
         }
         else
         {
