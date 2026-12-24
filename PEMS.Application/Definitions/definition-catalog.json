@@ -1576,6 +1576,7 @@
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } }
     } },
     "source:user-options": { "type": "object", "description": { "en": "The parameters of the data provider user-options.", "fa": "پارامترهای فراهم‌کننده داده user-options." }, "properties": {
+      "readers": { "type": "array", "description": { "en": "Role names: a user without one of them gets no options.", "fa": "نام نقش‌ها: کاربری که هیچ‌کدام را ندارد گزینه‌ای نمی‌گیرد." } },
       "activeOnly": { "type": "boolean", "description": { "en": "Only active rows.", "fa": "فقط ردیف‌های فعال." } },
       "value": { "type": "string", "description": { "en": "What an option stores: userName (the default) or id.", "fa": "آنچه هر گزینه ذخیره می‌کند: userName (پیش‌فرض) یا id." } },
       "firstWithPermission": { "type": "string", "description": { "en": "A permission name (Module.Action): the users whose role holds it come first, also without an active employee.", "fa": "نام یک مجوز (Module.Action): کاربرانی که نقششان آن را دارد اول می‌آیند، حتی بدون کارمند فعال." } },

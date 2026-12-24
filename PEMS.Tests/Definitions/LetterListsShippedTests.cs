@@ -111,6 +111,12 @@ public sealed class LetterListsShippedTests
         var users = new UserOptionsProvider(null!);
         Assert.Empty(users.ValidateParameters(parameters));
         Assert.Contains(users.ValidateParameters((JsonObject)JsonNode.Parse("""{ "firstWithPermission": "Approve" }""")!), e => e.Pointer == "/firstWithPermission");
+        Assert.Contains(users.ValidateParameters((JsonObject)JsonNode.Parse("""{ "readers": [] }""")!), e => e.Pointer == "/readers");
+        // only an administrator chooses another approver, so nobody else is given the names
+        var readers = parameters["readers"]!.ToJsonString();
+        Assert.True(UserOptionsProvider.MayRead(readers, ["SystemAdmin"]));
+        Assert.False(UserOptionsProvider.MayRead(readers, ["Engineer"]));
+        Assert.True(UserOptionsProvider.MayRead(null, ["Engineer"]));
     }
 
     [Fact]
