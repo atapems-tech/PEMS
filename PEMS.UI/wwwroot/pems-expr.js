@@ -28,7 +28,8 @@
         addWorkingDays: [2, 3], now: [0, 0], left: [2, 2], right: [2, 2], padLeft: [2, 3], digits: [1, 1], collapse: [1, 1],
         before: [2, 2], after: [2, 2], matches: [2, 2], isUrl: [1, 1], hasRole: [1, 1], hasPermission: [1, 1],
         addHours: [2, 2],   // SCRUM-1250 (wave 3)
-        replace: [3, 3]   // SCRUM-1350
+        replace: [3, 3],   // SCRUM-1350
+        grouped: [1, 2]   // SCRUM-1364
     };
     var WEEK = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
@@ -354,6 +355,15 @@
                     if (digits < 0 || digits > 6) throw ExprError('type', 'round takes 0 to 6 digits.');
                     var f = Math.pow(10, digits), x = num(a[0], 'round');
                     return Math.sign(x) * Math.floor(Math.abs(x) * f + 0.5) / f;
+                }
+                case 'grouped': {   // SCRUM-1364: a number as a text with thousands commas
+                    if (a[0] === null) return null;
+                    var places = a.length > 1 ? Math.trunc(num(a[1], 'grouped')) : 0;
+                    if (places < 0 || places > 6) throw ExprError('type', 'grouped takes 0 to 6 digits.');
+                    var scale = Math.pow(10, places), amount = num(a[0], 'grouped');
+                    if (Math.abs(amount) >= 1e15) throw ExprError('type', 'grouped takes a number below 1e15.');
+                    var parts = (Math.sign(amount) * Math.floor(Math.abs(amount) * scale + 0.5) / scale + 0).toFixed(places).split('.');
+                    return parts[0].replace(/\B(?=(\d{3})+$)/g, ',') + (parts.length > 1 ? '.' + parts[1] : '');
                 }
                 case 'abs': return a[0] === null ? null : Math.abs(num(a[0], 'abs'));
                 case 'min': case 'max': {

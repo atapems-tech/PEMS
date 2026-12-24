@@ -365,7 +365,8 @@ public static partial class ExpressionCompiler
             ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["collapse"] = (1, 1),
             ["before"] = (2, 2), ["after"] = (2, 2), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1),
             ["addHours"] = (2, 2),   // SCRUM-1250 (wave 3): a date-time plus hours
-            ["replace"] = (3, 3)   // SCRUM-1350: every occurrence of a text in a text
+            ["replace"] = (3, 3),   // SCRUM-1350: every occurrence of a text in a text
+            ["grouped"] = (1, 2)   // SCRUM-1364: a number as a text with thousands commas
         };
     }
 
@@ -548,6 +549,15 @@ public static partial class ExpressionCompiler
                     if (digits is < 0 or > 6) throw new ExpressionException("type", "round takes 0 to 6 digits.");
                     var f = Math.Pow(10, digits); var x = Num(args[0], "round");
                     return Math.Sign(x) * Math.Floor(Math.Abs(x) * f + 0.5) / f;
+                case "grouped":   // SCRUM-1364: 1234567.5 -> "1,234,568"; the second argument is the number of decimals (0 to 6, none when left out), rounded as round does
+                {
+                    if (args[0] is null) return null;
+                    var places = args.Count > 1 ? (int)Num(args[1], "grouped") : 0;
+                    if (places is < 0 or > 6) throw new ExpressionException("type", "grouped takes 0 to 6 digits.");
+                    var scale = Math.Pow(10, places); var amount = Num(args[0], "grouped");
+                    if (Math.Abs(amount) >= 1e15) throw new ExpressionException("type", "grouped takes a number below 1e15.");
+                    return (Math.Sign(amount) * Math.Floor(Math.Abs(amount) * scale + 0.5) / scale + 0d).ToString("N" + places.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);   // + 0: no "-0"
+                }
                 case "abs": return args[0] is null ? null : Math.Abs(Num(args[0], "abs"));
                 case "min" or "max":
                     var nums = args.Where(a => a is not null).Select(a => Num(a, c.Name)).ToList();

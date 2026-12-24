@@ -818,6 +818,8 @@
       "measure": { "description": { "en": "What is computed: count, sum, min, max, latest, list, running.", "fa": "آنچه حساب می‌شود: count، sum، min، max، latest، list، running." } },
       "field": { "description": { "en": "The field this part reads or writes.", "fa": "فیلدی که این بخش می‌خواند یا می‌نویسد." } },
       "order": { "description": { "en": "The order: a number, or the field rows are ordered by.", "fa": "ترتیب: یک عدد، یا فیلدی که ردیف‌ها با آن مرتب می‌شوند." } },
+      "template": { "type": "string", "description": { "en": "On a list, in place of field: fields of the child in braces with text between them.", "fa": "روی list و به‌جای field: فیلدهای فرزند داخل آکولاد با متن بین آن‌ها." } },
+      "separator": { "type": "string", "description": { "en": "On a list: the text between two rows (a comma when left out).", "fa": "روی list: متن میان دو ردیف (اگر نوشته نشود، ویرگول)." } },
       "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
       "everyRow": { "description": { "en": "Counts every child row, also the ones the reader may not see.", "fa": "همه ردیف‌های فرزند را می‌شمارد، حتی آن‌هایی که خواننده نمی‌بیند." } },
       "on": { "description": { "en": "The field whose value the rows are matched on.", "fa": "فیلدی که ردیف‌ها بر پایه مقدار آن تطبیق می‌شوند." } },
