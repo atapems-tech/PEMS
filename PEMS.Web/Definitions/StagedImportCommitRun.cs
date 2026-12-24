@@ -74,8 +74,9 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
 
     private async Task<StagedImportCommit.Result> FollowAsync(StagedImportCommit.Selection? selection)
     {
-        // the batch is held first: a second commit of it waits here and then finds its rows written
-        await RecordDb.ScalarAsync(_db, $"SELECT [Id] FROM {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} WITH (UPDLOCK) WHERE [Id] = @p0;", [batchId], ct);
+        // the batch is held first: a second commit of it waits here and then reads that it is done
+        if (await RecordDb.ScalarAsync(_db, $"SELECT [Status] FROM {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} WITH (UPDLOCK) WHERE [Id] = @p0;", [batchId], ct) is "Committed" or "Discarded")
+            return StagedImportCommit.Result.Refused(Msg("This batch was closed by another request in the meantime; nothing was written.", "این دسته در همین فاصله با درخواست دیگری بسته شد؛ چیزی ثبت نشد."));
         var staged = await RecordDb.RowsAsync(_db,
             $"SELECT {string.Join(", ", StagedNames.Select(n => "[" + n + "]"))} FROM {Rows} WHERE [BatchId] = @p0 AND [CommittedRecordId] IS NULL ORDER BY [RowNumber], [Id];",
             [batchId], StagedNames, ct);
