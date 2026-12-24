@@ -161,7 +161,10 @@ public sealed partial class InMemoryRecordSteps
             else
             {
                 var instance = await runtime.GetInstanceAsync(type, record) ?? throw new InvalidOperationException("The workflow is not running.");
-                await runtime.ExecuteActionAsync(instance.WorkflowInstanceId, invocation.Values["actionType"]!, employee, invocation.Roles.ToList(), invocation.Values.GetValueOrDefault("comment"), null, null);
+                var roles = invocation.Roles.ToList();
+                if ((string?)p[WorkflowExecuteAction.ActAs] is { } template && WorkflowExecuteAction.Participant(template, await FlowUser.OfAsync(db, invocation.UserName, invocation.Roles, default, employee)) is { } participant) roles.Add(participant);
+                await runtime.ExecuteActionAsync(instance.WorkflowInstanceId, invocation.Values["actionType"]!, employee, roles, invocation.Values.GetValueOrDefault("comment"), null, null,
+                    WorkflowStartAction.ParticipantsOf(invocation.Values.GetValueOrDefault(WorkflowStartAction.Participants)));
             }
             return ActionOutcome.Done();
         }

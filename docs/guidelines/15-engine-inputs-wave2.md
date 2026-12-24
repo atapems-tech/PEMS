@@ -1591,3 +1591,8 @@ Used by the assistant, the insights, the semantic search page and the links prop
 ## Documents: a number with fallbacks (SCRUM-1118, SCRUM-1119, batch B8b, hamid; spec tests `PEMS.Tests/Definitions/RecordNumbersTests.cs`; written, waits for the train)
 - `{field:path:else:GEN}`: the text of the path as it is stored; `GEN` (1 to 10 letters or digits) when it is empty. Also in the scope of a counter: `{counter:Doc:{field:project}:{field:discipline:else:none}:4}`. Unlike `:code:` it drops no character.
 - `{code:document-type:document-type:letters:3:DOC}`: the code of the list that fits; when none fits the first 3 letters of the text, upper-cased, and `DOC` when it has no letter. Without `letters` a text no code fits still refuses the number.
+
+## Technical queries: who takes part in the next stage (SCRUM-1118, batch B8b, hamid; spec tests `GridAndWorkflowActionTests.cs`, `TechnicalQueryShippedTests.cs`; written, waits for the train)
+- **Value `participants` of `workflow.execute`** (`WorkflowAndGridHandlers.cs`): role names separated by commas, the participants of the next stage when the flow leaves them to the run, as `participants` of `workflow.start` does for the first stage. None: the stage's own setting. `"participants": "step:answer.participants"` with `'Discipline:' + values.discipline` worked out before it.
+- Pattern "the answer goes back to the person who asked": `record.read` of the record, `person.read` of its `raised-by`, `values.compute` of the participant name, `workflow.execute` with `actAs` for the person who answers, `record.update` of the answer.
+- The files of a query are `storage.attachments` of its model, the running stage of its head is a `join` of a `workflow-rows` source. No other input.

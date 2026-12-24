@@ -479,7 +479,6 @@ builder.Services.AddScoped<IWorkflowDefinitionService, WorkflowDefinitionService
 builder.Services.AddScoped<PEMS.Application.Interfaces.IWorkflowAdministrationService, PEMS.Persistence.Services.WorkflowAdministrationService>();
 builder.Services.AddScoped<IWorkflowReadModelService, WorkflowReadModelService>();
 
-builder.Services.AddScoped<ITechnicalQueryService, TechnicalQueryService>();
 
 
 // طبق «PEMS Dynamic Maintenance Organization»
@@ -542,10 +541,6 @@ PEMS.Web.Definitions.EngineRegistrations.AddModelEngineSearch(builder.Services);
 
 builder.Services.AddScoped<ISavedFilterService, SavedFilterService>();
 
-
-// طبق «VENDOR DOCUMENTATION MANAGEMENT PROCEDURE» بخش ۳: شماره‌گذاری خودکار ترانسمیتال (TV-X-UU-AAAA-NNNN)
-
-// طبق بخش ۴.۳.۱ همان سند: شماره‌گذاری رسمی مدرک فروشنده به فرمت CONTRACTOR
 
 // طبق بخش ۵.۲ همان سند: آپلود واقعی مدارک فروشنده روی FTP Server (بدون بخش ایمیل - طبق تصمیم کاربر، اپلیکیشن آفلاین است)
 builder.Services.AddScoped<IFtpUploadService, FtpUploadService>();
