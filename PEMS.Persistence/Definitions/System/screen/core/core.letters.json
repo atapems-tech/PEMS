@@ -1541,8 +1541,7 @@
             }
           ],
           "load": {
-            "model": "LetterCompose",
-            "action": "IncomingRecord",
+            "source": "letter-incoming-form",
             "args": {
               "templateId": "param:templateId"
             }
@@ -1773,13 +1772,16 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "entity-options",
           "parameters": {
-            "model": "LetterCompose",
-            "action": "Documents",
-            "value": "value",
-            "label": "label"
-          }
+            "entity": "Document",
+            "value": "DocumentId",
+            "label": "{DocumentNo} - {Title}",
+            "active": "IsActive",
+            "orderBy": "-CreatedDate",
+            "limit": 200
+          },
+          "permission": "Correspondence.Create"
         }
       },
       "letter-compose-requisitions-opts": {
@@ -1801,38 +1803,6 @@
             "label": "MRNumber",
             "orderBy": "-CreatedDate",
             "limit": 200
-          }
-        }
-      }
-    },
-    "actions": {
-      "letter-editor-image": {
-        "version": 1,
-        "title": {
-          "en": "Letter editor picture",
-          "fa": "تصویر ویرایشگر نامه"
-        },
-        "description": {
-          "en": "Stores a picture chosen in the rich text editor of a letter",
-          "fa": "ذخیره‌ی تصویر انتخاب‌شده در ویرایشگر متن نامه"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "LetterCompose",
-            "action": "EditorImage",
-            "args": {
-              "file": "file:file"
-            },
-            "upload": {
-              "profile": "image",
-              "maxFileMb": 10
-            }
-          },
-          "success": {
-            "en": "The picture was stored.",
-            "fa": "تصویر ذخیره شد."
           }
         }
       }

@@ -20,7 +20,8 @@ public sealed record NumberPart(string Kind, string Text, int Width = 0, string?
 /// that has a value, up to four) and, only at the end,
 /// <c>{seq:N}</c> (the next number among the rows of the same prefix) and, SCRUM-1250 (wave 2f), <c>{user:department.Code}</c> or <c>{user:department.Code:GEN}</c> (a code of the department of the
 /// signed-in user's employee: the readable property of the department, made a code of upper-case letters and digits, at most <see cref="UserCodeLength"/> long; none gives the fallback, else
-/// the number is refused; the counter's scope may hold it, with the date parts). Pure: it parses and composes; the engine gives the values.
+/// the number is refused; the counter's scope may hold it, with the date parts; SCRUM-1080: <c>{user:department.Code@sender-department:GEN}</c> takes the department the record names in that
+/// field, when it names one). Pure: it parses and composes; the engine gives the values.
 /// </summary>
 public static class NumberTokens
 {
@@ -109,7 +110,10 @@ public static class NumberTokens
     }
 
     /// <summary>SCRUM-1250 (wave 2f): the path of a user part: the user's own <c>department</c> and one property of it (<c>department.Code</c>).</summary>
-    public static bool IsUserPath(string? path) => path is not null && path.Split('.') is ["department", var property] && IsSegment(property);
+    public static bool IsUserPath(string? path) => path is not null && path.Split('@') is { Length: 1 or 2 } sides && (sides.Length == 1 || IsSegment(sides[1])) && sides[0].Split('.') is ["department", var property] && IsSegment(property);
+
+    /// <summary>SCRUM-1080: the two sides of a user part's path: the property of the department, and the record's own field that names the department when it holds one (<c>department.Code@sender-department</c>; null for none).</summary>
+    public static (string Property, string? Field) UserPath(string path) => path.Split('@') is [var left, .. var rest] ? (left.Split('.')[1], rest.FirstOrDefault()) : (path, null);
     private static bool IsFallback(string text) => text.Length is > 0 and <= UserCodeLength && text.All(char.IsAsciiLetterOrDigit);
 
     /// <summary>The code of a user part's raw text: upper-case letters and digits only, at most <see cref="UserCodeLength"/>; the fallback (null when there is none) for an empty result.</summary>

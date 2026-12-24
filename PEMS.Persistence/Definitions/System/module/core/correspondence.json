@@ -214,8 +214,7 @@
           ],
           "permission": "Correspondence.Create",
           "load": {
-            "model": "LetterCompose",
-            "action": "Record",
+            "source": "letter-compose-form",
             "args": {
               "id": "param:id",
               "letterType": "param:letterType",
@@ -998,12 +997,13 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "user-options",
+          "permission": "Correspondence.Create",
           "parameters": {
-            "model": "LetterCompose",
-            "action": "Approvers",
-            "value": "value",
-            "label": "label"
+            "value": "id",
+            "exceptSelf": true,
+            "withEmployee": true,
+            "firstWithPermission": "Correspondence.Approve"
           }
         }
       },
@@ -1096,26 +1096,6 @@
             "label": "ProjectName",
             "active": "IsActive",
             "orderBy": "ProjectName"
-          }
-        }
-      },
-      "letter-employee-picker": {
-        "version": 1,
-        "title": {
-          "en": "Letter employee picker",
-          "fa": "انتخاب‌گر کارکنان نامه"
-        },
-        "description": {
-          "en": "Letter employee picker",
-          "fa": "انتخاب‌گر کارکنان نامه"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "Letter",
-            "action": "EmployeePicker",
-            "disposition": "inline"
           }
         }
       },
@@ -1331,29 +1311,6 @@
             "disposition": "attachment"
           }
         }
-      },
-      "letter-thread-members": {
-        "version": 1,
-        "title": {
-          "en": "Letter thread members",
-          "fa": "اعضای رشته‌ی نامه"
-        },
-        "description": {
-          "en": "Letter thread members",
-          "fa": "اعضای رشته‌ی نامه"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "Letter",
-            "action": "ThreadMembers",
-            "args": {
-              "id": "param:id"
-            },
-            "disposition": "inline"
-          }
-        }
       }
     },
     "actions": {
@@ -1369,20 +1326,19 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
+          "handler": "record.toggle",
           "parameters": {
-            "entity": "LetterRoutingRule",
-            "property": "IsActive",
+            "recordType": "correspondence.routing-rule",
             "deny": [
               {
-                "when": "values.active in ['true', 'True'] and row.IsActive == true",
+                "when": "values.active in ['true', 'True'] and row['is-active'] == true",
                 "message": {
                   "en": "The rule is already on.",
                   "fa": "قانون از قبل فعال است."
                 }
               },
               {
-                "when": "values.active in ['false', 'False'] and row.IsActive == false",
+                "when": "values.active in ['false', 'False'] and row['is-active'] == false",
                 "message": {
                   "en": "The rule is already off.",
                   "fa": "قانون از قبل غیرفعال است."
@@ -1401,190 +1357,6 @@
             "en": "Saved.",
             "fa": "ذخیره شد."
           }
-        }
-      },
-      "letter-compose-preview": {
-        "version": 1,
-        "title": {
-          "en": "Preview the letter",
-          "fa": "پیش‌نمایش نامه"
-        },
-        "description": {
-          "en": "Save the draft and open its PDF preview",
-          "fa": "ذخیره پیش‌نویس و نمایش پیش‌نمایش PDF"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "LetterCompose",
-            "action": "Save",
-            "args": {
-              "letterId": "field:letterId",
-              "rowVersion": "field:rowVersion",
-              "parentLetterId": "field:parentLetterId",
-              "isReferral": "field:isReferral",
-              "letterType": "field:letterType",
-              "category": "field:category",
-              "subject": "field:subject",
-              "body": "field:body",
-              "priority": "field:priority",
-              "confidentialityLevel": "field:confidentialityLevel",
-              "letterDate": "field:letterDate",
-              "referenceNumber": "field:referenceNumber",
-              "projectId": "field:projectId",
-              "disciplineId": "field:disciplineId",
-              "relatedDepartmentId": "field:relatedDepartmentId",
-              "senderDepartmentId": "field:senderDepartmentId",
-              "toEmployeeIds": "field:toEmployeeIds",
-              "ccEmployeeIds": "field:ccEmployeeIds",
-              "bccEmployeeIds": "field:bccEmployeeIds",
-              "externalReceiver": "field:externalReceiver",
-              "correspondentPartyId": "field:correspondentPartyId",
-              "responseRequired": "field:responseRequired",
-              "responseDueDate": "field:responseDueDate",
-              "approvalRequired": "field:approvalRequired",
-              "approverUserIds": "field:approverUserIds",
-              "manualNumber": "field:manualNumber",
-              "attachments": "file:attachments",
-              "contactGroupId": "field:contactGroupId",
-              "recipientList": "file:recipientList"
-            },
-            "upload": {
-              "profile": "attachment",
-              "maxFileMb": 25
-            }
-          },
-          "success": {
-            "en": "The preview is ready.",
-            "fa": "پیش‌نمایش آماده است."
-          },
-          "redirect": "/x/letter-pdf?id={result}"
-        }
-      },
-      "letter-compose-save": {
-        "version": 1,
-        "title": {
-          "en": "Save the letter draft",
-          "fa": "ذخیره‌ی پیش‌نویس نامه"
-        },
-        "description": {
-          "en": "Save the letter draft",
-          "fa": "ذخیره‌ی پیش‌نویس نامه"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "LetterCompose",
-            "action": "Save",
-            "args": {
-              "letterId": "field:letterId",
-              "rowVersion": "field:rowVersion",
-              "parentLetterId": "field:parentLetterId",
-              "isReferral": "field:isReferral",
-              "letterType": "field:letterType",
-              "category": "field:category",
-              "subject": "field:subject",
-              "body": "field:body",
-              "priority": "field:priority",
-              "confidentialityLevel": "field:confidentialityLevel",
-              "letterDate": "field:letterDate",
-              "referenceNumber": "field:referenceNumber",
-              "projectId": "field:projectId",
-              "disciplineId": "field:disciplineId",
-              "relatedDepartmentId": "field:relatedDepartmentId",
-              "senderDepartmentId": "field:senderDepartmentId",
-              "toEmployeeIds": "field:toEmployeeIds",
-              "ccEmployeeIds": "field:ccEmployeeIds",
-              "bccEmployeeIds": "field:bccEmployeeIds",
-              "externalReceiver": "field:externalReceiver",
-              "correspondentPartyId": "field:correspondentPartyId",
-              "responseRequired": "field:responseRequired",
-              "responseDueDate": "field:responseDueDate",
-              "approvalRequired": "field:approvalRequired",
-              "approverUserIds": "field:approverUserIds",
-              "manualNumber": "field:manualNumber",
-              "attachments": "file:attachments",
-              "contactGroupId": "field:contactGroupId",
-              "recipientList": "file:recipientList",
-              "autoSave": "field:autoSave",
-              "relatedDocumentId": "field:relatedDocumentId",
-              "relatedMRId": "field:relatedMRId",
-              "contractId": "field:contractId"
-            },
-            "upload": {
-              "profile": "attachment",
-              "maxFileMb": 25
-            }
-          },
-          "success": {
-            "en": "The draft was saved.",
-            "fa": "پیش‌نویس ذخیره شد."
-          },
-          "redirect": "/f/letter-compose/{result}"
-        }
-      },
-      "letter-compose-submit": {
-        "version": 1,
-        "title": {
-          "en": "Submit the letter",
-          "fa": "ارسال نامه"
-        },
-        "description": {
-          "en": "Submit the letter",
-          "fa": "ارسال نامه"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "LetterCompose",
-            "action": "Submit",
-            "args": {
-              "letterId": "field:letterId",
-              "rowVersion": "field:rowVersion",
-              "parentLetterId": "field:parentLetterId",
-              "isReferral": "field:isReferral",
-              "letterType": "field:letterType",
-              "category": "field:category",
-              "subject": "field:subject",
-              "body": "field:body",
-              "priority": "field:priority",
-              "confidentialityLevel": "field:confidentialityLevel",
-              "letterDate": "field:letterDate",
-              "referenceNumber": "field:referenceNumber",
-              "projectId": "field:projectId",
-              "disciplineId": "field:disciplineId",
-              "relatedDepartmentId": "field:relatedDepartmentId",
-              "senderDepartmentId": "field:senderDepartmentId",
-              "toEmployeeIds": "field:toEmployeeIds",
-              "ccEmployeeIds": "field:ccEmployeeIds",
-              "bccEmployeeIds": "field:bccEmployeeIds",
-              "externalReceiver": "field:externalReceiver",
-              "correspondentPartyId": "field:correspondentPartyId",
-              "responseRequired": "field:responseRequired",
-              "responseDueDate": "field:responseDueDate",
-              "approvalRequired": "field:approvalRequired",
-              "approverUserIds": "field:approverUserIds",
-              "manualNumber": "field:manualNumber",
-              "attachments": "file:attachments",
-              "contactGroupId": "field:contactGroupId",
-              "recipientList": "file:recipientList",
-              "relatedDocumentId": "field:relatedDocumentId",
-              "relatedMRId": "field:relatedMRId",
-              "contractId": "field:contractId"
-            },
-            "upload": {
-              "profile": "attachment",
-              "maxFileMb": 25
-            }
-          },
-          "success": {
-            "en": "The letter was submitted.",
-            "fa": "نامه ارسال شد."
-          },
-          "redirect": "/p/letter-details?id={result}"
         }
       }
     }

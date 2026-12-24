@@ -59,6 +59,13 @@
         "title": {
           "fa": "شماره‌ی نسخه",
           "en": "Version"
+        },
+        "default": {
+          "next": {
+            "scope": [
+              "letter"
+            ]
+          }
         }
       },
       {
@@ -112,7 +119,8 @@
     "access": {
       "everyone": [
         "read",
-        "create"
+        "create",
+        "edit"
       ],
       "derivedOff": [
         "create",

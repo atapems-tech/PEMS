@@ -8,6 +8,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>
 /// SCRUM-1082: the whole thread of a record whose rows answer each other (a lookup to its own type names the row that is answered): up to the first row, then down to every answer.
 /// <para>In a where: <c>"id": { "thread": { "parent": "answers", "of": "param:id" } }</c> keeps the rows of the thread the row <c>of</c> is in. Top level of a where only.</para>
+/// <para>SCRUM-1080: with <c>"up": true</c> only the row <c>of</c> and the rows above it: what it answers, what that answers, and so on.</para>
 /// <para>In the counts of a record grid: <c>{ "name": "inThread", "recordType": "m.note", "parent": "answers", "thread": true }</c>: how many rows of its thread the reader may see (at least 1).</para>
 /// Inactive rows are not walked, a loop in the data ends the walk, and at most <see cref="MaxLevels"/> levels are read each way. The rows shown or counted are always those the row access keeps.
 /// </summary>
@@ -16,7 +17,7 @@ public static class RecordThreads
     public const string Key = "thread";
     public const int MaxLevels = 12;
 
-    public static bool IsShape(JsonNode? operand) => operand is JsonObject o && o.All(p => CatalogInputs.Of("where.thread").Contains(p.Key)) && RecordSql.IsName(EntityJson.Str(o["parent"])) && o["of"] is JsonValue;
+    public static bool IsShape(JsonNode? operand) => operand is JsonObject o && o.All(p => CatalogInputs.Of("where.thread").Contains(p.Key)) && RecordSql.IsName(EntityJson.Str(o["parent"])) && o["of"] is JsonValue && (o["up"] is null || o["up"] is JsonValue u && u.TryGetValue<bool>(out _));
 
     public static bool On(JsonObject count) => count[Key] is JsonValue v && v.TryGetValue<bool>(out var on) && on;
 
@@ -50,7 +51,20 @@ public static class RecordThreads
         return firstOf.ToDictionary(f => f.Key, f => (IReadOnlySet<int>)members[f.Value]);
     }
 
-    private static Task<Dictionary<int, IReadOnlySet<int>>> ReadAsync(PEMSDbContext db, RecordType type, string parent, IReadOnlyCollection<int> ids, CancellationToken ct)
+    /// <summary>SCRUM-1080: the row and the rows above it, at most <see cref="MaxLevels"/> of them; a loop in the data ends the walk. Pure over the read up.</summary>
+    public static async Task<IReadOnlySet<int>> UpAsync(int id, Func<IReadOnlyCollection<int>, Task<IReadOnlyDictionary<int, int?>>> parents)
+    {
+        var rows = new HashSet<int>();
+        for (int? at = id; at is { } row && rows.Count < MaxLevels && !rows.Contains(row);)
+        {
+            if (!(await parents([row])).TryGetValue(row, out var above)) break;
+            rows.Add(row);
+            at = above;
+        }
+        return rows;
+    }
+
+    private static Task<Dictionary<int, IReadOnlySet<int>>> ReadAsync(PEMSDbContext db, RecordType type, string parent, IReadOnlyCollection<int> ids, CancellationToken ct, bool upOnly = false)
     {
         var (table, id, up, active) = (RecordSql.Quoted(type.Key), RecordSql.Sys(type, "id"), RecordSql.Column(type, parent), RecordSql.Sys(type, "isActive"));
         async Task<List<Dictionary<string, object?>>> Rows(string column, IReadOnlyCollection<int> of)
@@ -58,8 +72,15 @@ public static class RecordThreads
             var parameters = of.Select(o => (object?)o).ToList();
             return await RecordDb.RowsAsync(db, $"SELECT {id} AS [k], {up} AS [p] FROM {table} WHERE {active} = 1 AND {column} IN ({string.Join(", ", of.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)))});", parameters, ["k", "p"], ct);
         }
-        return WalkAsync(ids,
-            async of => (await Rows(id, of)).ToDictionary(r => RecordLookups.Id(r["k"])!.Value, r => RecordLookups.Id(r["p"])),
+        async Task<IReadOnlyDictionary<int, int?>> Parents(IReadOnlyCollection<int> of) => (await Rows(id, of)).ToDictionary(r => RecordLookups.Id(r["k"])!.Value, r => RecordLookups.Id(r["p"]));
+        async Task<Dictionary<int, IReadOnlySet<int>>> Up()
+        {
+            var rows = new Dictionary<int, IReadOnlySet<int>>();
+            foreach (var one in ids) rows[one] = await UpAsync(one, Parents);
+            return rows;
+        }
+        return upOnly ? Up() : WalkAsync(ids,
+            Parents,
             async of => (await Rows(up, of)).Select(r => (RecordLookups.Id(r["k"])!.Value, RecordLookups.Id(r["p"])!.Value)).ToList());
     }
 
@@ -75,7 +96,7 @@ public static class RecordThreads
             if (of is not null && of.StartsWith(EntityFilters.ParamPrefix, StringComparison.Ordinal)) of = parameter?.Invoke(of[EntityFilters.ParamPrefix.Length..].TrimEnd('?'))?.Trim();
             IReadOnlyCollection<int> ids = [-1];   // no row has this id
             if (IsShape(thread) && EntityJson.Str(thread["parent"]) is { } parent && RecordFields.Of(type, parent) is not null && int.TryParse(of, NumberStyles.None, CultureInfo.InvariantCulture, out var row))
-                ids = (await ReadAsync(services.GetRequiredService<PEMSDbContext>(), type, parent, [row], ct))[row].Order().ToList();
+                ids = (await ReadAsync(services.GetRequiredService<PEMSDbContext>(), type, parent, [row], ct, thread["up"] is JsonValue up && up.TryGetValue<bool>(out var above) && above))[row].Order().ToList();
             resolved[name] = new JsonObject { ["in"] = new JsonArray(ids.Select(i => (JsonNode)JsonValue.Create(i)).ToArray()) };
         }
         return resolved;

@@ -48,6 +48,8 @@ public static class FieldNormalize
             errors.Add(new(at + "/normalize", "wrong-type", "Def_Err_Type", $"normalize is a list of 1 to {MaxSteps} steps on a text field: {string.Join(", ", Kinds)} or {{ \"cut\": 1..{MaxCut} }}."));
         if (f["sanitize"] is { } sanitize && (type != "text" || EntityJson.Str(sanitize) != RichText))
             errors.Add(new(at + "/sanitize", "wrong-type", "Def_Err_Type", $"sanitize is \"{RichText}\", on a text field."));
+        if (f["derived"] is { } derived && !(derived is JsonValue dv && dv.TryGetValue<bool>(out _)))   // SCRUM-1080
+            errors.Add(new(at + "/derived", "wrong-type", "Def_Err_Type", "derived is true or false: false leaves the field out of the model's derived pages, forms and exports."));
         if (f["clampInsteadOfRefuse"] is { } clamp && (type is not ("number" or "decimal") || clamp is not JsonValue cv || !cv.TryGetValue<bool>(out _) || f["min"] is null && f["max"] is null))
             errors.Add(new(at + "/clampInsteadOfRefuse", "wrong-type", "Def_Err_Type", "clampInsteadOfRefuse is true or false, on a number or decimal field with min or max."));
         if (f["numberingScope"] is { } numberingScope)

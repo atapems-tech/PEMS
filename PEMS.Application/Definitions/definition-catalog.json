@@ -369,8 +369,8 @@
       "rowKey": { "description": { "en": "The key column of the side row itself.", "fa": "ستون کلید خود ردیف جانبی." } },
       "new": { "description": { "en": "The fixed values of the other columns of a new side row.", "fa": "مقدارهای ثابت ستون‌های دیگر در ردیف جانبی جدید." } }
     } },
-    "model.adopt.linkList": { "type": "object", "description": { "en": "The inputs of model.adopt.linkList.", "fa": "ورودی‌های model.adopt.linkList." }, "properties": {      "where": { "type": "object", "description": { "en": "The fixed values of the rows that belong to this list, when several lists share the join table.", "fa": "مقدارهای ثابت ردیف‌های همین فهرست، وقتی چند فهرست یک جدول پیوند دارند." } },
-
+    "model.adopt.linkList": { "type": "object", "description": { "en": "The inputs of model.adopt.linkList.", "fa": "ورودی‌های model.adopt.linkList." }, "properties": {
+      "where": { "type": "object", "description": { "en": "The fixed values of the rows that belong to this list, when several lists share the join table.", "fa": "مقدارهای ثابت ردیف‌های همین فهرست، وقتی چند فهرست یک جدول پیوند دارند." } },
       "links": { "description": { "en": "The link rows: the entity or rows a value is linked through.", "fa": "ردیف‌های پیوند: موجودیت یا ردیف‌هایی که مقدار از راه آن‌ها پیوند می‌خورد." } },
       "key": { "description": { "en": "The key: the column, field or name that identifies the row or entry.", "fa": "کلید: ستون، فیلد یا نامی که ردیف یا مدخل را مشخص می‌کند." } },
       "value": { "description": { "en": "The value: a literal, a text or an expression.", "fa": "مقدار: یک مقدار ثابت، متن یا عبارت." } },
@@ -400,9 +400,9 @@
       "profile": { "type": "string", "description": { "en": "The named profile: an upload profile or an import profile.", "fa": "نمایه نام‌دار: نمایه بارگذاری یا نمایه ایمپورت." } },
       "maxFileMb": { "type": "number", "description": { "en": "The largest file, in megabytes.", "fa": "بیشترین اندازه فایل به مگابایت." } }
     } },
-    "action:record.attach": { "type": "object", "description": { "en": "The parameters of the action handler record.attach.", "fa": "پارامترهای هندلر کنش record.attach." }, "properties": {      "multiple": { "type": "boolean", "description": { "en": "Stores every file of the field.", "fa": "همه‌ی فایل‌های فیلد را ذخیره می‌کند." } },
+    "action:record.attach": { "type": "object", "description": { "en": "The parameters of the action handler record.attach.", "fa": "پارامترهای هندلر کنش record.attach." }, "properties": {
+      "multiple": { "type": "boolean", "description": { "en": "Stores every file of the field.", "fa": "همه‌ی فایل‌های فیلد را ذخیره می‌کند." } },
       "optional": { "type": "boolean", "description": { "en": "Does nothing when no file was posted.", "fa": "اگر فایلی ارسال نشده باشد کاری نمی‌کند." } },
-
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "id": { "type": "string", "description": { "en": "The id of the row or of the instance; often a value such as {{params.id}}.", "fa": "شناسه ردیف یا نمونه؛ اغلب مقداری مانند {{params.id}}." } },
       "file": { "type": "string", "description": { "en": "The posted file, by the name of its form field.", "fa": "فایل ارسالی، با نام فیلد فرم آن." } },
@@ -434,6 +434,7 @@
       "palette": { "type": "array", "items": { "$ref": "#/inputs/model.palette.action" }, "description": { "en": "The command palette actions of the model.", "fa": "کنش‌های پالت فرمان مدل." } }
     } },
     "model.field": { "type": "object", "description": { "en": "The inputs of model.field.", "fa": "ورودی‌های model.field." }, "properties": {
+      "derived": { "type": "boolean", "description": { "en": "False leaves the field out of the derived pages, forms and exports; the definitions that name it still read it.", "fa": "مقدار false فیلد را از صفحه‌ها، فرم‌ها و خروجی‌های خودکار کنار می‌گذارد؛ تعریف‌هایی که نامش را ببرند همچنان آن را می‌خوانند." } },
       "slug": { "type": "string", "description": { "en": "The field's slug (a model of the new shape).", "fa": "نامک فیلد (مدل با شکل جدید)." } },
       "type": { "type": "string", "description": { "en": "The value type: text, number, date, bool, choice, lookup and the others the model engine knows.", "fa": "نوع مقدار: text، number، date، bool، choice، lookup و انواع دیگری که موتور مدل می‌شناسد." } },
       "title": { "$ref": "#/definitions/texts", "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } },
@@ -989,6 +990,7 @@
       "max": { "type": "number", "description": { "en": "The longest period in days.", "fa": "بلندترین بازه به روز." } }
     } },
     "where.thread": { "type": "object", "description": { "en": "The inputs of thread of a where.", "fa": "ورودی‌های thread در where." }, "properties": {
+      "up": { "type": "boolean", "description": { "en": "Only the row and the rows above it.", "fa": "فقط خود ردیف و ردیف‌های بالای آن." } },
       "parent": { "description": { "en": "The field with the row that is answered.", "fa": "فیلد ردیفی که به آن پاسخ داده شده است." } },
       "of": { "description": { "en": "A row of the thread: an id or param:name.", "fa": "یک ردیف رشته: یک شناسه یا param:name." } }
     } },

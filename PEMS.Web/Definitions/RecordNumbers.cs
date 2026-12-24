@@ -78,14 +78,16 @@ public static class RecordNumbers
     /// SCRUM-1250 (wave 2f): the text of a <c>{user:department.Code}</c> part: the property of the department of the employee of <paramref name="userName"/>, made a code (<see cref="NumberTokens.UserCode"/>);
     /// the part's fallback when the user has no employee, no department or no text; null (the number is refused) when there is no fallback either.
     /// </summary>
-    internal static async Task<string?> UserCodeAsync(IServiceProvider services, PEMSDbContext db, NumberPart part, string? userName, CancellationToken ct)
+    internal static async Task<string?> UserCodeAsync(IServiceProvider services, PEMSDbContext db, NumberPart part, string? userName, CancellationToken ct, IReadOnlyDictionary<string, object?>? row = null)
     {
         string? raw = null;
-        if (await ModelFlowActors.EmployeeOfAsync(db, userName, ct) is { } employee
-            && await db.Employees.Where(e => e.EmployeeId == employee).Select(e => (int?)e.DepartmentId).FirstOrDefaultAsync(ct) is { } department)
+        var (property, named) = NumberTokens.UserPath(part.Text);
+        var department = named is null ? null : RecordLookups.Id(row?.GetValueOrDefault(named));   // SCRUM-1080: the record's own department first
+        if (department is null && await ModelFlowActors.EmployeeOfAsync(db, userName, ct) is { } employee)
+            department = await db.Employees.Where(e => e.EmployeeId == employee).Select(e => (int?)e.DepartmentId).FirstOrDefaultAsync(ct);
+        if (department is { } of)
         {
-            var property = part.Text.Split('.')[1];
-            raw = (await RecordEntityLookups.ValuesAsync(services, "Department", [property], [department], [], ct, byModel: true))?.GetValueOrDefault(department)?.GetValueOrDefault(property) is { } value ? EntityJson.Show(value) : null;
+            raw = (await RecordEntityLookups.ValuesAsync(services, "Department", [property], [of], [], ct, byModel: true))?.GetValueOrDefault(of)?.GetValueOrDefault(property) is { } value ? EntityJson.Show(value) : null;
         }
         return NumberTokens.UserCode(raw, part.Mode);
     }
@@ -113,7 +115,7 @@ public static class RecordNumbers
             resolved[part] = match.Code;
         }
         foreach (var part in NumberTokens.UserParts(parts))   // SCRUM-1250 (wave 2f): the code of the user's department, whole pattern and counter scopes
-            if (await UserCodeAsync(services, db, part, userName, ct) is { } userCode) resolved[part] = userCode;
+            if (await UserCodeAsync(services, db, part, userName, ct, row) is { } userCode) resolved[part] = userCode;
             else return (null, NotSetUp);
         var id = row.GetValueOrDefault("id") is { } rowId ? EntityJson.Show(rowId) : null;
         foreach (var part in parts.Where(p => p.Kind == "field" && p.Mode != "int"))   // a plain field part is never empty in a number (as the lookup tokens of an insert)
