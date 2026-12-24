@@ -128,14 +128,12 @@
     },
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "delete"
       ],
-      "permissions": {
-        "create": "PartCatalogue.Create",
-        "edit": "PartCatalogue.Create",
-        "delete": "PartCatalogue.Create"
-      },
       "derivedOff": [
+        "read",
         "create",
         "edit",
         "delete",

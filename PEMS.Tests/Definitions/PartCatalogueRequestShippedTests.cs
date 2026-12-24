@@ -159,8 +159,10 @@ public sealed partial class PartCatalogueRequestShippedTests
     {
         var access = Model["rowAccess"]!;
         Assert.Equal("none", access["default"]!.GetValue<string>());
-        Assert.Equal(["PartCatalogue.Admin", "PartCatalogue.Review", "PartCatalogue.Approve"], access["rules"]!.AsArray().Select(r => r!["permission"]?.GetValue<string>()).OfType<string>());
-        Assert.Contains(access["rules"]!.AsArray(), r => r!["where"]?["candidate"]?.GetValue<bool>() == true);
+        // who acts or acted on a step sees the request with the right to view, as the old service asked it; the requester needs none
+        Assert.Equal(["PartCatalogue.Admin", "PartCatalogue.Review", "PartCatalogue.Approve", "PartCatalogue.View", "PartCatalogue.View"], access["rules"]!.AsArray().Select(r => r!["permission"]?.GetValue<string>()).OfType<string>());
+        Assert.Contains(access["rules"]!.AsArray(), r => r!["where"]?["candidate"]?.GetValue<bool>() == true && r["permission"]!.GetValue<string>() == "PartCatalogue.View");
+        Assert.Equal("$userEmployee", Assert.Single(access["rules"]!.AsArray(), r => r!["everyone"] is not null)!["where"]!["requester"]!.GetValue<string>());
         Assert.Equal("PartCatalogue.Create", Model["gates"]!["edit"]!["permission"]!.GetValue<string>());
     }
 

@@ -127,13 +127,22 @@
       ]
     },
     "access": {
-      "permissions": {
-        "read": "PartCatalogue.Admin",
-        "create": "PartCatalogue.Admin",
-        "edit": "PartCatalogue.Admin",
-        "delete": "PartCatalogue.Admin"
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "delete"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "PartCatalogue.Admin"
+          }
+        ]
       },
       "derivedOff": [
+        "read",
         "create",
         "edit",
         "delete",

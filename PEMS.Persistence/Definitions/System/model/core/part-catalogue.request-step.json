@@ -124,12 +124,8 @@
       "everyone": [
         "read"
       ],
-      "permissions": {
-        "create": "PartCatalogue.Create",
-        "edit": "PartCatalogue.Create",
-        "delete": "PartCatalogue.Create"
-      },
       "derivedOff": [
+        "read",
         "create",
         "edit",
         "delete",

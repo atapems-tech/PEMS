@@ -630,13 +630,12 @@
     "access": {
       "everyone": [
         "read",
-        "transition"
+        "create",
+        "edit",
+        "steps"
       ],
-      "permissions": {
-        "create": "PartCatalogue.Create",
-        "edit": "PartCatalogue.Create"
-      },
       "derivedOff": [
+        "read",
         "create",
         "edit",
         "delete",
@@ -663,7 +662,7 @@
             }
           },
           {
-            "everyone": true,
+            "permission": "PartCatalogue.View",
             "where": {
               "exists": {
                 "model": "part-catalogue.request-step",
@@ -675,7 +674,7 @@
             }
           },
           {
-            "everyone": true,
+            "permission": "PartCatalogue.View",
             "where": {
               "candidate": true
             }
@@ -819,6 +818,9 @@
           "candidate": true
         }
       }
+    },
+    "detail": {
+      "page": "/p/pc-request-details?id={id}"
     },
     "rules": {
       "validation": [

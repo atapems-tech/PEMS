@@ -72,14 +72,12 @@
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "delete"
       ],
-      "permissions": {
-        "create": "PartCatalogue.Admin",
-        "edit": "PartCatalogue.Admin",
-        "delete": "PartCatalogue.Admin"
-      },
       "derivedOff": [
+        "read",
         "create",
         "edit",
         "delete",

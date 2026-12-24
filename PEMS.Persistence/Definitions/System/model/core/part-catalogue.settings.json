@@ -141,6 +141,7 @@
         }
       },
       "derivedOff": [
+        "read",
         "create",
         "edit",
         "delete",
@@ -273,6 +274,7 @@
         "payload": {
           "kind": "handler",
           "handler": "record.save",
+          "permission": "PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.settings",
             "gate": "admin",
