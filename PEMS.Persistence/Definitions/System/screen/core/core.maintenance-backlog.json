@@ -54,7 +54,9 @@
                   "en": "Equipment",
                   "fa": "تجهیز"
                 },
-                "width": 150
+                "width": 150,
+                "sortable": false,
+                "filterable": false
               },
               {
                 "key": "equipmentDescription",
@@ -62,7 +64,9 @@
                   "en": "Description",
                   "fa": "شرح"
                 },
-                "width": 240
+                "width": 240,
+                "sortable": false,
+                "filterable": false
               },
               {
                 "key": "workOrderType",
@@ -96,7 +100,9 @@
                   "fa": "عمر (روز)"
                 },
                 "width": 100,
-                "type": "number"
+                "type": "number",
+                "sortable": false,
+                "filterable": false
               },
               {
                 "key": "isOverdue",
@@ -105,7 +111,9 @@
                   "fa": "معوق"
                 },
                 "width": 100,
-                "type": "bool"
+                "type": "bool",
+                "sortable": false,
+                "filterable": false
               },
               {
                 "key": "assignedEmployeeName",
@@ -113,7 +121,9 @@
                   "en": "Assigned to",
                   "fa": "ارجاع به"
                 },
-                "width": 170
+                "width": 170,
+                "sortable": false,
+                "filterable": false
               },
               {
                 "key": "assignedTeamName",
@@ -121,7 +131,9 @@
                   "en": "Team",
                   "fa": "تیم"
                 },
-                "width": 150
+                "width": 150,
+                "sortable": false,
+                "filterable": false
               },
               {
                 "key": "_actions",
@@ -158,14 +170,111 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity",
           "parameters": {
-            "model": "CmmsOperations",
-            "action": "Backlog",
-            "args": {
-              "status": "param:status",
-              "priority": "param:priority"
-            }
+            "entity": "WorkOrder",
+            "fields": [
+              "WorkOrderNumber",
+              "EquipmentId",
+              "WorkOrderType",
+              "Priority",
+              "Status",
+              "DueDate",
+              "CreatedDate",
+              "AssignedEmployeeId",
+              "AssignedTeamId"
+            ],
+            "search": [
+              "WorkOrderNumber",
+              "WorkOrderType",
+              "Priority",
+              "Status"
+            ],
+            "where": {
+              "IsActive": true,
+              "Status": "param:status?",
+              "Priority": "param:priority?"
+            },
+            "whereUnless": {
+              "status": {
+                "Status": {
+                  "in": [
+                    "Open",
+                    "Assigned",
+                    "InProgress",
+                    "OnHold"
+                  ]
+                }
+              }
+            },
+            "computed": [
+              {
+                "name": "noDueDate",
+                "expression": "DueDate == null",
+                "sortable": true
+              },
+              {
+                "name": "criticalFirst",
+                "expression": "Priority == 'Critical'",
+                "sortable": true
+              },
+              {
+                "name": "isOverdue",
+                "expression": "overdueCount > 0"
+              },
+              {
+                "name": "ageDays",
+                "expression": "diffDays(today(), CreatedDate)"
+              }
+            ],
+            "sort": [
+              "noDueDate",
+              "DueDate",
+              "-criticalFirst",
+              "CreatedDate"
+            ],
+            "lookups": [
+              {
+                "name": "equipmentTagNumber",
+                "entity": "Equipment",
+                "foreignKey": "EquipmentId",
+                "label": "TagNumber",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "equipmentDescription",
+                "entity": "Equipment",
+                "foreignKey": "EquipmentId",
+                "label": "Description",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "assignedEmployeeName",
+                "entity": "Employee",
+                "foreignKey": "AssignedEmployeeId",
+                "label": "{FirstName} {LastName}",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "assignedTeamName",
+                "entity": "Team",
+                "foreignKey": "AssignedTeamId",
+                "label": "Name",
+                "labelAccess": "grid"
+              }
+            ],
+            "counts": [
+              {
+                "name": "overdueCount",
+                "entity": "WorkOrder",
+                "foreignKey": "WorkOrderId",
+                "where": {
+                  "DueDate": {
+                    "lt": "$now"
+                  }
+                }
+              }
+            ]
           }
         }
       }

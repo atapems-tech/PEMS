@@ -1,0 +1,136 @@
+{
+  "kind": "model",
+  "key": "maintenance.activity",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maintenance activity",
+    "fa": "فعالیت نگهداری"
+  },
+  "description": {
+    "en": "The maintenance activities on the MaintenanceActivities table with the equipment classes each applies to (read only).",
+    "fa": "فعالیت‌های نگهداری روی جدول MaintenanceActivities با کلاس‌های تجهیزی که هر یک به آن‌ها مربوط است (فقط خواندنی)."
+  },
+  "payload": {
+    "model": {
+      "module": "maintenance",
+      "slug": "activity",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "MaintenanceActivities",
+          "key": "MaintenanceActivityId"
+        },
+        "columns": {
+          "code": "Code",
+          "name": "Name",
+          "classes": {
+            "links": "MaintenanceActivityEquipmentClass",
+            "key": "MaintenanceActivityId",
+            "value": "EquipmentClassId",
+            "table": "MaintenanceActivityEquipmentClasses"
+          },
+          "standards": {
+            "links": "MaintenanceActivityStandardReference",
+            "key": "MaintenanceActivityId",
+            "value": "StandardReferenceId",
+            "table": "MaintenanceActivityStandardReferences"
+          },
+          "strategy-types": {
+            "links": "MaintenanceActivityStrategyType",
+            "key": "MaintenanceActivityId",
+            "value": "MaintenanceStrategyTypeId",
+            "table": "MaintenanceActivityStrategyTypes"
+          },
+          "group": "MaintenanceGroupId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate"
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "classes",
+        "type": "text",
+        "title": {
+          "en": "Equipment classes",
+          "fa": "کلاس‌های تجهیز"
+        },
+        "maxLength": 2000
+      },
+      {
+        "slug": "standards",
+        "type": "text",
+        "title": {
+          "en": "Standards",
+          "fa": "استانداردها"
+        },
+        "maxLength": 2000
+      },
+      {
+        "slug": "strategy-types",
+        "type": "text",
+        "title": {
+          "en": "Strategy types",
+          "fa": "نوع‌های استراتژی"
+        },
+        "maxLength": 2000
+      },
+      {
+        "slug": "group",
+        "type": "lookup",
+        "title": {
+          "en": "Group",
+          "fa": "گروه"
+        },
+        "target": "entity:MaintenanceGroup",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "MaintenanceMasterData.View"
+          }
+        ]
+      }
+    }
+  }
+}

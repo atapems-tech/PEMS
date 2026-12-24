@@ -8,7 +8,8 @@ namespace PEMS.Web.Definitions;
 //   { "slug": "order-no", "type": "text", "required": true, "numberingScheme": { "type": "Order", "project": "project", "discipline": "discipline" } }
 // On create the field's value is what INumberingService.ResolveNumberAsync answers for the typed value: without an active scheme of that type the typed number stays (an empty one is then
 // refused by `required`), with a scheme that allows manual entry a typed number stays, otherwise the next number of the scheme (its project and discipline tokens read from the two lookup
-// fields). It runs right after the defaults, before required, so a number the scheme gives satisfies `required`. A field has `numbering` (a pattern of the model) or `numberingScheme`, not both.
+// fields). It runs right after the defaults, before required, so a number the scheme gives satisfies `required`.
+// SCRUM-1350: with `numbering` (a pattern of the model) next to it the scheme goes first and the pattern numbers what it leaves empty: "the administrator's scheme, else WO-2026-0001".
 
 /// <summary>The <c>numberingScheme</c> of a field: the document type of the scheme and the lookup fields that give its project and discipline.</summary>
 public sealed record NumberScheme(string Type, string? Project, string? Discipline);
@@ -33,10 +34,10 @@ public static class RecordNumberScheme
     public static void Validate(JsonObject f, string? type, string at, JsonArray fields, List<DefinitionFieldError> errors)
     {
         if (f[Property] is not { } node) return;
-        if (type != "text" || f["numbering"] is not null || Parse(node) is not { } scheme)
+        if (type != "text" || Parse(node) is not { } scheme)
         {
             errors.Add(new($"{at}/{Property}", "wrong-type", "Def_Err_Type",
-                "numberingScheme is { \"type\": \"<document type of the numbering scheme>\", \"project\": \"<lookup field>\", \"discipline\": \"<lookup field>\" } on a text field without numbering."));
+                "numberingScheme is { \"type\": \"<document type of the numbering scheme>\", \"project\": \"<lookup field>\", \"discipline\": \"<lookup field>\" } on a text field."));
             return;
         }
         foreach (var name in new[] { scheme.Project, scheme.Discipline }.OfType<string>())

@@ -135,9 +135,6 @@
       }
     ],
     "access": {
-      "everyone": [
-        "read"
-      ],
       "derivedOff": [
         "create",
         "edit",
@@ -153,12 +150,14 @@
             "roles": [
               "SystemAdmin"
             ]
-          },
-          {
-            "permission": "MaintenanceHistoryImport.View"
           }
         ]
-      }
+      },
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ]
     },
     "import": {
       "history-import": {

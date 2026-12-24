@@ -154,8 +154,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         if (parameters["require"] is not null and not JsonObject) errors.Add(new("/require", "wrong-require", "Def_Err_Type", "require is an object: { fieldName: { en, fa } }."));
         if (parameters["precondition"] is JsonObject pre) errors.AddRange(ValidateParameters(pre).Select(e => e with { Pointer = "/precondition" + e.Pointer }));
         else if (parameters["precondition"] is not null) errors.Add(new("/precondition", "wrong-precondition", "Def_Err_Type", "precondition is an operation: { model, action, args }."));
-        errors.AddRange(OperationSectionGuard.Validate(parameters["sectionGuard"] as JsonObject, IsSource));
-        if (parameters["sectionGuard"] is not null and not JsonObject) errors.Add(new("/sectionGuard", "wrong-guard", "Def_Err_Type", "sectionGuard is an object: { section, action, workOrderId, reason, recordRef, audit }."));
+        errors.AddRange(PhaseGuard.Validate(parameters[PhaseGuard.Setting], IsSource));
         var args = parameters["args"] as JsonObject ?? [];
         var names = op.Method.GetParameters().Select(p => p.Name!).ToHashSet(StringComparer.Ordinal);
         foreach (var (name, source) in args)
@@ -347,13 +346,13 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         }
 
         string? Resolve(string? source) => source is null ? null : source.StartsWith("literal:") ? source[8..] : source.StartsWith("context:") ? EntityJson.Show(context[source[8..]]) : invocation.Values.GetValueOrDefault(source[6..]);
-        var caller = new PEMS.Application.Interfaces.WoCaller(identity?.Id, invocation.UserName, employeeId, invocation.Roles.ToList(), invocation.IpAddress);
-        SectionGuardPlan? sectionPlan = null;
-        if (invocation.Parameters?["sectionGuard"] is JsonObject sectionGuard)
+        var caller = new PhaseCaller(identity?.Id, invocation.UserName, employeeId, invocation.Roles.ToList(), invocation.IpAddress);
+        PhaseGuardPlan? phasePlan = null;
+        if (invocation.Parameters?[PhaseGuard.Setting] is JsonObject phaseGuard)
         {
-            var (refusal, plan) = await OperationSectionGuard.AuthorizeAsync(scope.ServiceProvider, sectionGuard, Resolve, invocation.Culture, caller);
+            var (refusal, plan) = await PhaseGuard.AuthorizeAsync(scope.ServiceProvider, phaseGuard, Resolve, caller);
             if (refusal is not null) return refusal;
-            sectionPlan = plan;
+            phasePlan = plan;
         }
 
         var values = new List<object?>();
@@ -485,10 +484,10 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
             _ when answer is not null && ResultOf(answer) is { } result => result.Success ? ActionOutcome.Done(result.Error is null ? null : WithFa(ResultMessage(scope.ServiceProvider, result), answer), returned: ReturnedOf(answer)) : ActionOutcome.Refused(WithFa(ResultMessage(scope.ServiceProvider, result), answer)),
             _ => ActionOutcome.Done()
         };
-        if (outcome.Ok && sectionPlan is not null)
+        if (outcome.Ok && phasePlan is not null)
         {
             var arguments = op.Method.GetParameters().Zip(values, (p, v) => (p.Name!, v)).ToDictionary(x => x.Item1, x => x.v, StringComparer.OrdinalIgnoreCase);
-            await OperationSectionGuard.RecordAsync(scope.ServiceProvider, sectionPlan, caller, arguments, answer);
+            await PhaseGuard.RecordAsync(scope.ServiceProvider, phasePlan, caller, arguments, answer);
         }
         return outcome;
     }

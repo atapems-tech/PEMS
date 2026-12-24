@@ -21,6 +21,8 @@ namespace PEMS.Web.Definitions;
 // settings row like any record, without a release.
 // SCRUM-1027: "lookups": { "group": "personGroupId" } gives lookups.group.*, the fields of the row a lookup field of this record points to (a per-group quota, a category's limit);
 // a rule whose looked-up row is missing (the field is empty, or the row is gone) does not apply.
+// SCRUM-1350: "set": "content" names a rule set. A rule of a set is asked only by a write that names the set ("rules": "content" on record.create and record.update), after the rules without a set, so the
+// full check of a form, of a later step (submit) and of an import is written once in the model while the other writers of the table keep their own checks. A write that names a set no rule has is refused.
 // SCRUM-1260: a model [m].[x] declares the same rules; its settings, counts and lookups may name models (m.y) and its names are slugs (values['due-date']).
 
 /// <summary>One named count of a rule.</summary>
@@ -60,6 +62,9 @@ public sealed record RecordRule(string When, JsonNode? Message, string? Field, s
 
     /// <summary>SCRUM-1250 (ERP round 1): the named role tests of the rule (root <c>holds</c>, <see cref="RecordRuleHolds"/>).</summary>
     public IReadOnlyList<RecordRuleHold> Holds { get; init; } = [];
+
+    /// <summary>SCRUM-1350: the rule set the rule belongs to: it is checked only by a write that names the set; null = checked by every write.</summary>
+    public string? Set { get; init; }
 }
 
 public static class RecordRules
@@ -69,7 +74,27 @@ public static class RecordRules
     public static readonly IReadOnlyCollection<string> Roots = ["values", "settings", "counts", "lookups", "row", RecordRuleHolds.Root];   // SCRUM-1250 (wave 2, P13): row, the stored record before the save (empty on create)
     private static readonly Regex EntityName = new("^[A-Za-z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
     private static readonly Regex CountName = new("^[a-z][A-Za-z0-9]{0,39}$", RegexOptions.Compiled);
+    /// <summary>SCRUM-1350: the parameter of a write that names the rule set it asks, and the property of a rule that names its set.</summary>
+    public const string SetParameter = "rules", SetProperty = "set";
+    private static readonly Regex SetName = new("^[a-z][a-z0-9-]{0,39}$", RegexOptions.Compiled);
     private static readonly CatalogInputs RuleProperties = CatalogInputs.Of("rule");
+
+    /// <summary>SCRUM-1350: whether <paramref name="name"/> can name a rule set: small letters, digits and -, a letter first.</summary>
+    public static bool IsSetName(string? name) => name is not null && SetName.IsMatch(name);
+
+    /// <summary>SCRUM-1350: the check of the parameter <see cref="SetParameter"/> of a write.</summary>
+    public static void CheckSetParameter(JsonObject parameters, List<DefinitionFieldError> errors)
+    {
+        if (parameters[SetParameter] is { } set && !IsSetName(EntityJson.Str(set))) errors.Add(new("/" + SetParameter, "invalid-name", "Def_Err_Key", "rules names a rule set of the model: small letters, digits and -."));
+    }
+
+    /// <summary>SCRUM-1350: the rules a write asks: those without a set, then those of the set it names (null = names none). Null when no rule has the named set.</summary>
+    public static IReadOnlyList<RecordRule>? Asked(IReadOnlyList<RecordRule>? rules, string? set, bool deleting)
+    {
+        var kind = (rules ?? []).Where(r => r.On == "delete" == deleting).ToList();
+        if (set is not null && kind.All(r => r.Set != set)) return null;
+        return [.. kind.Where(r => r.Set is null), .. kind.Where(r => r.Set is not null && r.Set == set)];
+    }
     private static readonly CatalogInputs CountProperties = CatalogInputs.Of("rule.count");
 
     public static IReadOnlyList<RecordRule>? Parse(JsonNode? node)
@@ -83,7 +108,7 @@ public static class RecordRules
                   Show = MessageValues.Parse(r[MessageValues.Property]),
                   Missing = r["missing"] is JsonValue mv && mv.TryGetValue<bool>(out var missing) && missing,
                   Together = r["together"] is JsonValue tv && tv.TryGetValue<bool>(out var together) && together,
-                  Holds = RecordRuleHolds.Parse(r[RecordRuleHolds.Root]) }).ToList()
+                  Holds = RecordRuleHolds.Parse(r[RecordRuleHolds.Root]), Set = EntityJson.Str(r[SetProperty]) }).ToList()
             : null;
 
     /// <summary>The definition check of <c>rules</c> (the names of other record types are checked at start, <see cref="Problems"/>).</summary>
@@ -106,6 +131,8 @@ public static class RecordRules
             if (r["missing"] is { } missingNode && !(missingNode is JsonValue missingValue && missingValue.TryGetValue<bool>(out _))) errors.Add(new($"{at}/missing", "wrong-type", "Def_Err_Type", "missing is true or false: the rule holds when a lookup it names has a value without a row."));   // SCRUM-1250
             if (r["together"] is { } togetherNode && !(togetherNode is JsonValue togetherValue && togetherValue.TryGetValue<bool>(out _))) errors.Add(new($"{at}/together", "wrong-type", "Def_Err_Type", "together is true or false: the messages of all the rules with it that hold are shown at once."));   // SCRUM-1069
             if (r["on"] is { } on && EntityJson.Str(on) is not ("create" or "update" or "delete")) errors.Add(new($"{at}/on", "wrong-type", "Def_Err_Type", "on is \"create\", \"update\" or \"delete\": the kind of write the rule is checked on."));   // SCRUM-1250 (wave 2, P13)
+            if (r[SetProperty] is { } set && (!IsSetName(EntityJson.Str(set)) || EntityJson.Str(r["on"]) == "delete"))
+                errors.Add(new($"{at}/{SetProperty}", "invalid-name", "Def_Err_Key", "set names the rule set a create or an update asks for: small letters, digits and -; a rule on delete has none."));   // SCRUM-1350
             if (r["field"] is { } f && RecordFields.Of(type, EntityJson.Str(f)) is null) errors.Add(new($"{at}/field", "unknown-field", "Def_Err_UnknownField", "field is a field of the record type."));
             if (r["settings"] is { } s && !RecordSql.IsTypeKey(EntityJson.Str(s))) errors.Add(new($"{at}/settings", "invalid-name", "Def_Err_Key", "settings is the key of the settings record type (or the address of a model, module.model)."));   // SCRUM-1260
             if (when is not null && when.Contains("settings.", StringComparison.Ordinal) && r["settings"] is null) errors.Add(new($"{at}/settings", "required", "Def_Err_Required", "The rule reads settings, so it names the settings record type."));
@@ -257,14 +284,16 @@ public static class RecordRules
 
     /// <summary>Reads the settings rows and counts the rules need and returns the first rule the row breaks, or null. <paramref name="id"/> is the record's id (null while it is new).</summary>
     internal static async Task<RecordRule?> CheckAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row, int? id, string? userName, CancellationToken ct,
-        IReadOnlyDictionary<string, object?>? stored = null, bool deleting = false)
+        IReadOnlyDictionary<string, object?>? stored = null, bool deleting = false, string? set = null)
     {
         // SCRUM-1302 (E1-A7, A11): a tree lookup's parent never sits under the record itself, and the chain stays within its depth
         foreach (var parent in type.Fields.Where(f => f.TreeDepth is not null && !deleting))
             if (await RecordTrees.CheckAsync(db, type, parent, row, id, ct) is { } broken) return broken;
         if (!deleting && await RecordLinkTargets.CheckAsync(services, db, type, row, stored, ct) is { } unknownLink) return unknownLink;   // SCRUM-1080: the ids of a link list with a target exist
         // SCRUM-1080: a rule "on": "delete" is asked by record.delete only, every other rule by the saves only
-        var rules = (type.Rules ?? []).Where(r => r.On == "delete" == deleting).ToList();
+        // SCRUM-1350: and a rule of a set only by a write that names the set; a set no rule has is a mistake of the definition, never a write without its checks
+        if (Asked(type.Rules, set, deleting) is not { } rules)
+            return new RecordRule("true", JsonSerializer.SerializeToNode(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")), PemsJson.Options), null, null, []);
         if (rules.Count == 0) return null;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         var settings = await SettingsAsync(services, db, rules.Select(r => r.Settings), ct);

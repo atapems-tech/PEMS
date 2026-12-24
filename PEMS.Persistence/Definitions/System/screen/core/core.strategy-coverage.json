@@ -69,7 +69,7 @@
                     },
                     {
                       "type": "link",
-                      "href": "/x/strategy-uncovered-csv",
+                      "href": "/a/strategy-uncovered-csv",
                       "text": {
                         "en": "Download the critical equipment without a strategy (CSV)",
                         "fa": "دریافت تجهیزات بحرانی بدون استراتژی (CSV)"
@@ -327,6 +327,75 @@
         }
       }
     },
+    "actions": {
+      "strategy-uncovered-csv": {
+        "version": 1,
+        "title": {
+          "en": "Critical equipment without a strategy (CSV)",
+          "fa": "تجهیزات بحرانی بدون استراتژی (CSV)"
+        },
+        "description": {
+          "en": "Critical equipment without a strategy (CSV)",
+          "fa": "تجهیزات بحرانی بدون استراتژی (CSV)"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "file.export",
+          "permission": "MaintenanceStrategy.View",
+          "parameters": {
+            "dataSource": "strategy-uncovered-rows",
+            "format": "csv",
+            "fileName": "critical-equipment-without-strategy",
+            "maxRows": 5000,
+            "get": true,
+            "columns": [
+              {
+                "field": "tag",
+                "header": {
+                  "en": "Tag",
+                  "fa": "Tag"
+                }
+              },
+              {
+                "field": "name",
+                "header": {
+                  "en": "Name",
+                  "fa": "Name"
+                }
+              },
+              {
+                "field": "equipmentClassName",
+                "header": {
+                  "en": "Class",
+                  "fa": "Class"
+                }
+              },
+              {
+                "field": "area",
+                "header": {
+                  "en": "Area",
+                  "fa": "Area"
+                }
+              },
+              {
+                "field": "unit",
+                "header": {
+                  "en": "Unit",
+                  "fa": "Unit"
+                }
+              },
+              {
+                "field": "criticalityClass",
+                "header": {
+                  "en": "Criticality",
+                  "fa": "Criticality"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
     "sources": {
       "strategy-coverage-by-class": {
         "version": 1,
@@ -340,10 +409,59 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceStrategy.View",
           "parameters": {
-            "model": "StrategyPage",
-            "action": "CoverageByClass"
+            "source": "strategy-coverage-rows",
+            "permission": "MaintenanceStrategy.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "key": "if(isEmpty(row.equipmentClassName), '', row.equipmentClassName)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "key"
+                  ],
+                  "measures": {
+                    "totalEquipment": {
+                      "calc": "count"
+                    },
+                    "withApprovedStrategy": {
+                      "calc": "count",
+                      "when": "row.covered"
+                    },
+                    "withoutStrategy": {
+                      "calc": "count",
+                      "when": "not row.covered"
+                    }
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "coveragePercent": "if(row.totalEquipment == 0, 0, round(row.withApprovedStrategy * 100 / row.totalEquipment, 1))"
+                }
+              },
+              {
+                "sort": [
+                  "-withoutStrategy",
+                  "key"
+                ]
+              },
+              {
+                "select": {
+                  "key": "key",
+                  "totalEquipment": "totalEquipment",
+                  "withApprovedStrategy": "withApprovedStrategy",
+                  "withoutStrategy": "withoutStrategy",
+                  "coveragePercent": "coveragePercent"
+                }
+              }
+            ]
           }
         }
       },
@@ -359,10 +477,55 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceStrategy.View",
           "parameters": {
-            "model": "StrategyPage",
-            "action": "CoverageByCriticality"
+            "source": "strategy-coverage-rows",
+            "permission": "MaintenanceStrategy.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [
+                    "criticalityClass"
+                  ],
+                  "measures": {
+                    "totalEquipment": {
+                      "calc": "count"
+                    },
+                    "withApprovedStrategy": {
+                      "calc": "count",
+                      "when": "row.covered"
+                    },
+                    "withoutStrategy": {
+                      "calc": "count",
+                      "when": "not row.covered"
+                    }
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "key": "row.criticalityClass",
+                  "place": "if(row.criticalityClass == 'Unrated', 'Z', row.criticalityClass)",
+                  "coveragePercent": "if(row.totalEquipment == 0, 0, round(row.withApprovedStrategy * 100 / row.totalEquipment, 1))"
+                }
+              },
+              {
+                "sort": [
+                  "place"
+                ]
+              },
+              {
+                "select": {
+                  "key": "key",
+                  "totalEquipment": "totalEquipment",
+                  "withApprovedStrategy": "withApprovedStrategy",
+                  "withoutStrategy": "withoutStrategy",
+                  "coveragePercent": "coveragePercent"
+                }
+              }
+            ]
           }
         }
       },
@@ -378,10 +541,47 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceStrategy.View",
           "parameters": {
-            "model": "StrategyPage",
-            "action": "CoverageSummary"
+            "source": "strategy-coverage-rows",
+            "permission": "MaintenanceStrategy.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "totalEquipment": {
+                      "calc": "count"
+                    },
+                    "coveredEquipment": {
+                      "calc": "count",
+                      "when": "row.covered"
+                    },
+                    "unratedEquipment": {
+                      "calc": "count",
+                      "when": "not row.rated"
+                    },
+                    "unclassifiedEquipment": {
+                      "calc": "count",
+                      "when": "isEmpty(row.equipmentClassId)"
+                    },
+                    "criticalWithoutStrategyTotal": {
+                      "calc": "count",
+                      "when": "row.criticalityClass == 'A' and not row.covered"
+                    }
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "id": "1",
+                  "coveredPercent": "if(row.totalEquipment == 0, 0, round(row.coveredEquipment * 100 / row.totalEquipment, 1))",
+                  "allUnrated": "row.totalEquipment > 0 and row.unratedEquipment == row.totalEquipment"
+                }
+              }
+            ]
           }
         }
       },
@@ -397,10 +597,309 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceStrategy.View",
           "parameters": {
-            "model": "StrategyPage",
-            "action": "UncoveredCritical"
+            "source": "strategy-uncovered-rows",
+            "permission": "MaintenanceStrategy.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "limit": 100
+              }
+            ]
+          }
+        }
+      },
+      "strategy-coverage-equipment": {
+        "version": 1,
+        "title": {
+          "en": "Active equipment for the coverage",
+          "fa": "تجهیزات فعال برای پوشش"
+        },
+        "description": {
+          "en": "Active equipment for the coverage",
+          "fa": "تجهیزات فعال برای پوشش"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "permission": "MaintenanceStrategy.View",
+          "parameters": {
+            "entity": "Equipment",
+            "permission": "MaintenanceStrategy.View",
+            "fields": [
+              "TagNumber",
+              "Name",
+              "EquipmentClassId",
+              "FunctionalLocationId",
+              "Area"
+            ],
+            "where": {
+              "IsActive": true
+            }
+          }
+        }
+      },
+      "strategy-coverage-places": {
+        "version": 1,
+        "title": {
+          "en": "Places of the equipment",
+          "fa": "محل‌های تجهیزات"
+        },
+        "description": {
+          "en": "Places of the equipment",
+          "fa": "محل‌های تجهیزات"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "permission": "MaintenanceStrategy.View",
+          "parameters": {
+            "entity": "FunctionalLocation",
+            "permission": "MaintenanceStrategy.View",
+            "fields": [
+              "Area",
+              "Unit"
+            ]
+          }
+        }
+      },
+      "strategy-coverage-usable": {
+        "version": 1,
+        "title": {
+          "en": "Approved and active strategies",
+          "fa": "استراتژی‌های تأییدشده و فعال"
+        },
+        "description": {
+          "en": "Approved and active strategies",
+          "fa": "استراتژی‌های تأییدشده و فعال"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "MaintenanceStrategy.View",
+          "parameters": {
+            "recordType": "maintenance.strategy",
+            "permission": "MaintenanceStrategy.View",
+            "fields": [
+              "status"
+            ],
+            "where": {
+              "is-active": true,
+              "status": {
+                "in": [
+                  "Approved",
+                  "Active"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "strategy-coverage-assignments": {
+        "version": 1,
+        "title": {
+          "en": "Active assignments of tags",
+          "fa": "تخصیص‌های فعال تگ‌ها"
+        },
+        "description": {
+          "en": "Active assignments of tags",
+          "fa": "تخصیص‌های فعال تگ‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "MaintenanceStrategy.View",
+          "parameters": {
+            "recordType": "maintenance.strategy-assignment",
+            "permission": "MaintenanceStrategy.View",
+            "fields": [
+              "equipment",
+              "strategy"
+            ],
+            "where": {
+              "is-active": true,
+              "status": "Active"
+            },
+            "as": {
+              "equipmentId": "equipment",
+              "strategyId": "strategy"
+            }
+          }
+        }
+      },
+      "strategy-coverage-covered": {
+        "version": 1,
+        "title": {
+          "en": "Equipment with a usable strategy",
+          "fa": "تجهیزات دارای استراتژی قابل استفاده"
+        },
+        "description": {
+          "en": "Equipment with a usable strategy",
+          "fa": "تجهیزات دارای استراتژی قابل استفاده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceStrategy.View",
+          "parameters": {
+            "source": "strategy-coverage-assignments",
+            "permission": "MaintenanceStrategy.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "strategy-coverage-usable",
+                  "match": {
+                    "strategyId": "id"
+                  },
+                  "columns": {
+                    "usable": "id"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.usable)"
+              },
+              {
+                "group": {
+                  "by": [
+                    "equipmentId"
+                  ],
+                  "measures": {
+                    "strategies": {
+                      "calc": "count"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "strategy-coverage-rows": {
+        "version": 1,
+        "title": {
+          "en": "Each active equipment with its criticality and coverage",
+          "fa": "هر تجهیز فعال با بحرانیت و پوشش آن"
+        },
+        "description": {
+          "en": "Each active equipment with its criticality and coverage",
+          "fa": "هر تجهیز فعال با بحرانیت و پوشش آن"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceStrategy.View",
+          "parameters": {
+            "source": "strategy-coverage-equipment",
+            "permission": "MaintenanceStrategy.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "strategy-coverage-covered",
+                  "match": {
+                    "equipmentId": "equipmentId"
+                  },
+                  "columns": {
+                    "coveredBy": "equipmentId"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "equipment-published-criticality",
+                  "match": {
+                    "equipmentId": "equipmentId"
+                  },
+                  "columns": {
+                    "criticalityClass": "criticalityClass"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "class-all-rows",
+                  "match": {
+                    "equipmentClassId": "id"
+                  },
+                  "columns": {
+                    "equipmentClassName": "name"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "covered": "not isEmpty(row.coveredBy)",
+                  "rated": "not isEmpty(row.criticalityClass)",
+                  "criticalityClass": "if(isEmpty(row.criticalityClass), 'Unrated', row.criticalityClass)"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "strategy-uncovered-rows": {
+        "version": 1,
+        "title": {
+          "en": "Critical equipment without a strategy, all rows",
+          "fa": "تجهیزات بحرانی بدون استراتژی، همه‌ی ردیف‌ها"
+        },
+        "description": {
+          "en": "Critical equipment without a strategy, all rows",
+          "fa": "تجهیزات بحرانی بدون استراتژی، همه‌ی ردیف‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceStrategy.View",
+          "parameters": {
+            "source": "strategy-coverage-rows",
+            "permission": "MaintenanceStrategy.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "row.criticalityClass == 'A' and not row.covered"
+              },
+              {
+                "join": {
+                  "source": "strategy-coverage-places",
+                  "match": {
+                    "functionalLocationId": "functionalLocationId"
+                  },
+                  "columns": {
+                    "placeArea": "area",
+                    "unit": "unit"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "area": "if(isEmpty(row.placeArea), row.area, row.placeArea)"
+                }
+              },
+              {
+                "sort": [
+                  "tagNumber"
+                ]
+              },
+              {
+                "limit": 5000
+              },
+              {
+                "select": {
+                  "equipmentId": "equipmentId",
+                  "tag": "tagNumber",
+                  "name": "name",
+                  "equipmentClassName": "equipmentClassName",
+                  "area": "area",
+                  "unit": "unit",
+                  "criticalityClass": "criticalityClass"
+                }
+              }
+            ]
           }
         }
       }

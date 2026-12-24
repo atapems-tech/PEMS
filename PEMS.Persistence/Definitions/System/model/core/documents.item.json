@@ -43,6 +43,7 @@
               "IsOnHold",
               "ModifiedBy",
               "ModifiedDate",
+              "PlannedDate",
               "ProjectId",
               "RevisionNo",
               "Status",
@@ -64,12 +65,15 @@
           "issue-purpose": "IssuePurpose",
           "description": "Description",
           "actual-date": "ActualDate",
+          "planned-date": "PlannedDate",
           "frozen": "IsFrozen",
           "frozen-date": "FrozenDate",
           "on-hold": "IsOnHold",
           "document-kind": "DocumentKind",
           "ai-stage": "AIWorkflowStage",
           "related-mr": "RelatedMRId",
+          "vendor": "VendorId",
+          "contract": "ContractId",
           "equipment": "EquipmentId"
         },
         "system": {
@@ -197,6 +201,14 @@
         }
       },
       {
+        "slug": "planned-date",
+        "type": "datetime",
+        "title": {
+          "en": "Planned date",
+          "fa": "تاریخ برنامه‌ریزی‌شده"
+        }
+      },
+      {
         "slug": "frozen",
         "type": "bool",
         "title": {
@@ -247,6 +259,28 @@
         },
         "target": "entity:MaterialRequisition",
         "targetLabel": "MRNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "vendor",
+        "type": "lookup",
+        "title": {
+          "en": "Vendor",
+          "fa": "فروشنده"
+        },
+        "target": "entity:Vendor",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "contract",
+        "type": "lookup",
+        "title": {
+          "en": "Contract",
+          "fa": "قرارداد"
+        },
+        "target": "entity:Contract",
+        "targetLabel": "ContractNo",
         "labelWith": "model"
       },
       {

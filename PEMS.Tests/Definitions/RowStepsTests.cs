@@ -1,0 +1,140 @@
+using System.Text.Json.Nodes;
+using PEMS.Tests.TestSupport;
+using PEMS.Web.Definitions;
+using static PEMS.Tests.TestSupport.ShippedRows;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>
+/// SCRUM-1090: the engine parts that work on the rows of a source inside an action (rows.read, record.create-rows, text.generate, the band of entity.read) and the pipeline stages that make a
+/// series (ancestors, simulate, a join with many, union). Pure: no database, synthetic rows only.
+/// </summary>
+public sealed class RowStepsTests
+{
+    private static readonly DateTime Now = new(2026, 12, 23, 10, 0, 0);
+
+    private static JsonObject Obj(string json) => (JsonObject)JsonNode.Parse(json)!;
+
+    private static List<Dictionary<string, object?>> Run(string stages, List<Dictionary<string, object?>> rows, params (int At, List<Dictionary<string, object?>> Rows)[] joined)
+        => RowsPipelineStages.Run((JsonArray)JsonNode.Parse(stages)!, rows, joined.ToDictionary(j => j.At, j => j.Rows), new Dictionary<string, object?>(), Now);
+
+    [Fact]
+    public void Reading_rows_gives_their_number_a_value_of_the_first_and_one_text()
+    {
+        var parameters = Obj("""{ "source": "top-items", "first": { "best": "name" }, "texts": { "line": { "row": "{name}={count}", "separator": " | " } } }""");
+
+        var returned = RowsReadStep.Returned(parameters, [Row(("name", "A"), ("count", 3)), Row(("name", "B"), ("count", 1))]);
+        Assert.Equal("2", returned["count"]);
+        Assert.Equal("A", returned["best"]);
+        Assert.Equal("A=3 | B=1", returned["line"]);
+
+        var none = RowsReadStep.Returned(parameters, []);
+        Assert.Equal("0", none["count"]);
+        Assert.Null(none["best"]);
+    }
+
+    [Fact]
+    public void The_check_of_reading_rows_names_a_wrong_input()
+    {
+        var step = new RowsReadStep(null!);
+
+        Assert.Empty(step.ValidateParameters(Obj("""{ "source": "top-items", "args": { "id": "param:id?" }, "first": { "best": "name" } }""")));
+        Assert.NotEmpty(step.ValidateParameters(Obj("""{ "first": { "best": "name" } }""")));
+        Assert.NotEmpty(step.ValidateParameters(Obj("""{ "source": "top-items", "args": { "id": "row.id" } }""")));
+        Assert.NotEmpty(step.ValidateParameters(Obj("""{ "source": "top-items", "first": { "count": "name" } }""")));   // count is the number of rows
+    }
+
+    [Fact]
+    public void A_text_gives_a_row_for_each_line_that_is_not_blank()
+    {
+        var lines = RecordCreateRowsAction.Lines("one\n\n  two \r\nthree\nfour", 3);
+
+        Assert.Equal(["one", "two", "three"], lines.Select(l => l["text"]));
+        Assert.Equal([1, 2, 3], lines.Select(l => l["index"]));
+        Assert.Empty(RecordCreateRowsAction.Lines(null, 3));
+    }
+
+    [Fact]
+    public void A_record_is_made_for_each_row_the_condition_holds_for()
+    {
+        var type = ModelRecords.Parse("reliability", "ai-insight", ShippedDefinitions.Payload("model", "reliability.ai-insight"));
+        var parameters = Obj("""{ "where": "row.index < 3", "values": { "suggestion": "row.text", "facts": "values.facts", "status": "'Draft'" } }""");
+
+        var (records, problem) = RecordCreateRowsAction.Records(type, parameters, RecordCreateRowsAction.Lines("one\ntwo\nthree", 5), new Dictionary<string, string?> { ["facts"] = "f" }, "sara", Now);
+
+        Assert.Null(problem);
+        Assert.Equal(["one", "two"], records!.Select(r => r["suggestion"]));
+        Assert.All(records!, r => Assert.Equal("f", r["facts"]));
+        Assert.NotNull(RecordCreateRowsAction.Records(type, Obj("""{ "values": { "no-such-field": "row.text" } }"""), RecordCreateRowsAction.Lines("one", 5), new Dictionary<string, string?>(), "sara", Now).Problem);
+    }
+
+    [Fact]
+    public void The_wording_for_the_engine_takes_the_values_of_the_step()
+    {
+        Assert.Equal("Look at A, .", AiTextStep.Prompt("Look at {facts}, {missing}.", new Dictionary<string, string?> { ["facts"] = "A" }));
+        Assert.Empty(new AiTextStep(null!).ValidateParameters(Obj("""{ "part": "grounded-answer", "prompt": "{facts}", "temperature": 0.1 }""")));
+        Assert.NotEmpty(new AiTextStep(null!).ValidateParameters(Obj("""{ "part": "grounded-answer", "prompt": "{facts}", "temperature": 3 }""")));
+    }
+
+    [Theory]
+    [InlineData("5", "Normal")]
+    [InlineData("10", "Warning")]    // on the border of both: the first of the order
+    [InlineData("50", null)]
+    [InlineData(null, null)]
+    public void A_band_picks_the_row_whose_range_holds_the_value(string? value, string? status)
+    {
+        var step = ((JsonArray)ShippedDefinitions.Payload("action", "reliability-cm-reading-record")["parameters"]!["steps"]!).OfType<JsonObject>().Single(s => (string?)s["as"] == "l");
+        var entity = EntityCatalog.Default().Get("EvaluationLimit")!;
+        List<object> limits =
+        [
+            new PEMS.Domain.Entities.EvaluationLimit { EvaluationLimitId = 1, Status = "Normal", LowValue = 0, HighValue = 10, LowInclusive = true, HighInclusive = true },
+            new PEMS.Domain.Entities.EvaluationLimit { EvaluationLimitId = 2, Status = "Warning", LowValue = 10, HighValue = 20, LowInclusive = true, HighInclusive = false }
+        ];
+
+        var picked = EntityReadAction.InBand(entity, (JsonObject)step["parameters"]!["band"]!, limits, new Dictionary<string, string?> { ["value"] = value });
+
+        Assert.Equal(status, (picked as PEMS.Domain.Entities.EvaluationLimit)?.Status);
+    }
+
+    [Fact]
+    public void Ancestors_give_each_row_with_every_row_above_it_and_stop_at_a_circle()
+    {
+        var rows = Run("""[ { "ancestors": { "id": "id", "parent": "parent", "as": "over", "level": "level" } }, { "sort": ["id", "level"] } ]""",
+            [Row(("id", 1), ("parent", null)), Row(("id", 2), ("parent", 1)), Row(("id", 3), ("parent", 2)), Row(("id", 8), ("parent", 9)), Row(("id", 9), ("parent", 8))]);
+
+        Assert.Equal(["3", "2", "1"], rows.Where(r => Convert.ToInt32(r["id"]) == 3).Select(r => Convert.ToString(r["over"])));
+        Assert.Equal(2, rows.Count(r => Convert.ToInt32(r["id"]) == 8));
+    }
+
+    [Fact]
+    public void A_join_with_many_gives_a_row_for_each_match_and_drops_a_row_without_one()
+    {
+        var rows = Run("""[ { "join": { "source": "parts", "many": true, "match": { "id": "of" }, "columns": { "part": "name" } } } ]""",
+            [Row(("id", 1)), Row(("id", 2))], (0, [Row(("of", 1), ("name", "a")), Row(("of", 1), ("name", "b"))]));
+
+        Assert.Equal(["a", "b"], rows.Select(r => r["part"]));
+    }
+
+    [Fact]
+    public void A_union_adds_the_rows_of_another_source_under_the_names_of_this_one()
+    {
+        var rows = Run("""[ { "union": { "source": "others", "columns": { "id": "key", "kind": "sort" } } } ]""", [Row(("id", 1), ("kind", "x"))], (0, [Row(("key", 7), ("sort", "y"), ("more", 1))]));
+
+        Assert.Equal([1, 7], rows.Select(r => r["id"]));
+        Assert.False(rows[1].ContainsKey("more"));
+    }
+
+    [Fact]
+    public void A_simulated_unit_is_the_same_for_the_same_seed_and_empty_without_its_inputs()
+    {
+        const string stages = """[ { "simulate": { "shape": "s", "scale": "c", "repairMean": "r", "horizon": "h", "runs": "n", "seed": "seed", "columns": { "up": "availability", "stops": "stops" } } } ]""";
+        Dictionary<string, object?> Unit(object? shape, int seed) => Row(("s", shape), ("c", 100d), ("r", 10d), ("h", 10000d), ("n", 300), ("seed", seed));
+
+        var rows = Run(stages, [Unit(2d, 5), Unit(2d, 5), Unit(null, 5)]);
+
+        Assert.Equal(rows[0]["up"], rows[1]["up"]);
+        Assert.InRange(Convert.ToDouble(rows[0]["up"]), 85, 95);   // about 88.6 h of work for 10 h of repair
+        Assert.InRange(Convert.ToDouble(rows[0]["stops"]), 90, 115);
+        Assert.Null(rows[2]["up"]);
+    }
+}

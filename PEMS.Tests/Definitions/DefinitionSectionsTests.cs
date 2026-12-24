@@ -668,7 +668,7 @@ internal static class SpecSections
             ["index"] = ("index", null),   // row added by SCRUM-1250 (wave 2f): the knowledge-base entry of a record
             ["attachments"] = ("storage", "attachments"),   // guideline 14 row added by SCRUM-1250 E7 (storage.attachments)
             ["follows"] = ("storage", "follows"),   // guideline 14 row added by SCRUM-1130 (storage.follows)
-            ["everyone"] = ("access", "everyone"), ["derivedOff"] = ("access", "derivedOff"), ["gates"] = ("access", "gates"), ["conditions"] = ("access", "conditions"), ["detailPage"] = ("detail", "page"), ["link"] = ("link", null), ["palette"] = ("palette", null),   // rows added by SCRUM-1250 (wave 3, E6)
+            ["everyone"] = ("access", "everyone"), ["derivedOff"] = ("access", "derivedOff"), ["gates"] = ("access", "gates"), ["conditions"] = ("access", "conditions"), ["phaseAccess"] = ("access", "phaseAccess"), ["detailPage"] = ("detail", "page"), ["link"] = ("link", null), ["palette"] = ("palette", null),   // rows added by SCRUM-1250 (wave 3, E6)
                // rows added by SCRUM-1250 (MOC pilot, sections 12)
         },
         ["workflow"] = new()

@@ -21,9 +21,12 @@ namespace PEMS.Web.Definitions;
 //                                       SCRUM-1250 (ERP round 1): without "match" (then "where" is required) the existence does not depend on the row: any member row with those values
 //   "candidate": true                   the user is a selected candidate of the open flow task of the row, "waiting for me" (SCRUM-1069)
 //   "work-space.owner-department": 5    one level through a lookup to a model: the rows whose lookup points to a row of the target with that value (it filters, it shows nothing)
+//                                       SCRUM-1350: "order.exists": { ... } asks an existence of that row (match names the fields of the lookup's target), e.g. the lines of every order that
+//                                       shares the group of one order: { "model": "shop.order", "match": { "group": "group" }, "where": { "id": "param:id" } }
 // SCRUM-1250 (wave 2, P4), on the linked ids of a link-list field (ModelAdoption.Links):
 //   "id": { "linkedFrom": { "model": "m.x", "field": "related", "id": "param:id" } }   the rows the record m.x/id links to; "linkedTo": the rows that link to it;
 //   "id" may be { "match": { "code": "param:code" } }: the source row found by its fields
+// SCRUM-1250 (ERP round 1): "owner": { "inTree": { entity, parent, of, side, orEmpty } }: a node of a tree with its ancestors or descendants (RecordTreeWhere)
 
 public static class RecordWhere
 {
@@ -153,7 +156,9 @@ public static class RecordWhere
                 if (inOr || value is not JsonArray { Count: >= 2 and <= MaxOr } branches || branches.Any(b => !IsWhere(b, requireEntry: true, inOr: true))) return false;
                 continue;
             }
-            if (name is Exists or NotExists)
+            // SCRUM-1350: "<lookup>.exists" / "<lookup>.notExists": the membership sub-select asked of the row the lookup points to (Special reads it as any path)
+            var path = name.Split('.');
+            if (name is Exists or NotExists || path.Length == 2 && RecordSql.IsName(path[0]) && path[1] is Exists or NotExists)
             {
                 if (value is not JsonObject e) return false;
                 // SCRUM-1250 (ERP round 1): without "match" the member rows are not tied to the row: "a member row with these where values exists at all" (see ExistsSql)
@@ -170,7 +175,6 @@ public static class RecordWhere
                 if (e["where"] is { } inner && (inner is not JsonObject w || w.Any(p => !Member(p.Key) || !RecordWhereGroups.MemberShape(p.Value)))) return false;
                 continue;
             }
-            var path = name.Split('.');
             if (path.Length > 2 || path.Any(part => !RecordSql.IsName(part))) return false;
             if (value is null || Plain(value)) continue;
             if (value is JsonObject byEntry && byEntry.ContainsKey(ByParam)) { if (inOr || !ByParamShape(byEntry)) return false; continue; }   // SCRUM-1250 (wave 2c)
@@ -185,9 +189,10 @@ public static class RecordWhere
                     RecordDateRange.Key => !inOr && ops.Count == 1 && RecordDateRange.IsShape(operand),   // SCRUM-1082
                     LinkedFrom or LinkedTo => ops.Count == 1 && operand is JsonObject link && RecordSql.IsModelKey(EntityJson.Str(link["model"]), out _, out _) && Slug.IsValid(EntityJson.Str(link["field"]))
                         && link.Count == 3 && (Plain(link["id"]) || link["id"] is JsonObject { Count: 1 } by && by["match"] is JsonObject { Count: >= 1 and <= 3 } found && found.All(m => Slug.IsValid(m.Key) && Plain(m.Value))),
+                    RecordTreeWhere.Key => !inOr && ops.Count == 1 && RecordTreeWhere.IsShape(operand),   // SCRUM-1250 (ERP round 1): a node of a tree with its ancestors or descendants
                     _ => RecordFilter.WhereOperators.Contains(op) && Plain(operand)
                         || op == RecordEndlessWhere.Key && !inOr && ops.Count == 1 && RecordEndlessWhere.IsShape(operand)   // SCRUM-1111 (ERP finish B3): the rows in or under a loop of parents
-                        || op == RecordTreeWhere.Key && !inOr && ops.Count == 1 && RecordTreeWhere.IsShape(operand),   // SCRUM-1086 (ERP finish B3): the rows of the tree a row stands in
+                        || op == RecordOwnTreeWhere.Key && !inOr && ops.Count == 1 && RecordOwnTreeWhere.IsShape(operand),   // SCRUM-1086 (ERP finish B3): the rows of the tree a row stands in
                 };
                 if (!fits) return false;
             }
@@ -203,6 +208,7 @@ public static class RecordWhere
     {
         if (where is null) return null;
         where = RecordWhereWhen.Apply(where, parameter);   // SCRUM-1250 (ERP round 1): before the parameters are bound, the inner wheres may hold them
+        if (RecordTreeWhere.Has(where)) where = await RecordTreeWhere.ResolveAsync(services, where, parameter, ct);   // SCRUM-1250 (ERP round 1): before the parameters are bound, the entry carries its own
         where = ExpandByParam(where, parameter);   // SCRUM-1250 (wave 2c)
         where = RecordDateRange.Resolve(await RecordThreads.ResolveAsync(services, type, where, parameter, ct), parameter, DateTime.Today);   // SCRUM-1082
         if (EntityFilters.HasParam(where) && (where = EntityFilters.BindParams(where, parameter ?? (_ => null))) is null)
@@ -211,7 +217,7 @@ public static class RecordWhere
             return null;
         }
         if (RecordEndlessWhere.Has(where)) where = await RecordEndlessWhere.ResolveAsync(services, type, where, ct);   // SCRUM-1111 (ERP finish B3)
-        if (RecordTreeWhere.Has(where)) where = await RecordTreeWhere.ResolveAsync(services, type, where, ct);   // SCRUM-1086 (ERP finish B3)
+        if (RecordOwnTreeWhere.Has(where)) where = await RecordOwnTreeWhere.ResolveAsync(services, type, where, ct);   // SCRUM-1086 (ERP finish B3)
         static IEnumerable<string> Keys(JsonObject w) => w.Select(e => e.Key).Concat((w[EntityFilters.OrKey] as JsonArray ?? []).OfType<JsonObject>().SelectMany(b => b.Select(e => e.Key)));
         var paths = Keys(where).Concat(RecordWhereGroups.Groups(where[RecordWhereGroups.AllKey]).SelectMany(Keys)).Where(k => k.Contains('.')).ToList();   // SCRUM-1082: the groups of $all too
         if (paths.Count == 0) return where;
@@ -295,6 +301,12 @@ public static class RecordWhere
                 RecordRowAccess.UserId => $"{column} IN (SELECT u.[Id] FROM [AspNetUsers] u WHERE u.[UserName] = {filter.Param(userName)} AND u.[Id] IS NOT NULL)",
                 _ => $"{column} IN (SELECT u.[EmployeeId] FROM [AspNetUsers] u WHERE u.[UserName] = {filter.Param(userName)} AND u.[EmployeeId] IS NOT NULL)",
             });
+            return true;
+        }
+        if (value is JsonObject { Count: 1 } inTree && inTree[RecordTreeWhere.Key] is JsonObject tree)   // SCRUM-1250 (ERP round 1)
+        {
+            if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
+            filter.Add(RecordTreeWhere.Sql(RecordSql.Column(type, name), tree));
             return true;
         }
         if (value is JsonObject { Count: 1 } linked && (linked[LinkedFrom] ?? linked[LinkedTo]) is JsonObject link)

@@ -46,13 +46,7 @@ namespace PEMS.Tests.Definitions
         }
 
         [Theory]
-        [InlineData("FailureMode", "Create", "MaintenanceMasterData.Create")]
-        [InlineData("FailureModePage", "One", "MaintenanceMasterData.Edit")]
-        [InlineData("MaintenanceMasterData", "MoveGroup", "MaintenanceMasterData.Edit")]
-        [InlineData("MaintenanceStrategy", "Review", "MaintenanceStrategy.Approve")]
-        [InlineData("StrategyPage", "CoverageSummary", "MaintenanceStrategy.View")]
-        [InlineData("StrategyForm", "Candidates", "MaintenanceStrategy.Approve")]
-        [InlineData("StrategyImport", "ImportStrategies", "MaintenanceStrategy.Create")]
+        [InlineData("Kpi", "Dashboard", "Reliability.View")]
         public void SCRUM_1319_the_product_scan_runs_an_operation_of_the_home_on_its_class_with_the_permission_it_had(string model, string action, string permission)
         {
             var operation = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly).Get(model, action);
@@ -94,8 +88,6 @@ namespace PEMS.Tests.Definitions
                 foreach (var contract in EngineRegistrations.ModuleContracts(type))
                     Assert.Contains(services, d => d.ServiceType == contract && d.ImplementationFactory is not null && d.Lifetime == ServiceLifetime.Scoped);
             }
-            var kinds = services.Where(d => d.ServiceType == typeof(PEMS.Application.Imports.IImportPreviewKind)).ToList();
-            Assert.NotEmpty(kinds);                                           // the strategy workbooks
         }
     }
 }

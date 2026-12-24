@@ -25,6 +25,8 @@ namespace PEMS.Web.Definitions;
 // record.read (a step):   { "recordType": "shop.review", "match": { "order": "id" }, "where": { "is-active": true }, "order": "revision-no", "desc": true }
 //   Loads one row under the read right and row access and returns its readable fields, so a later step reads step:{as}.{field}. Without match the posted id names the row; with it
 //   the first row whose fields hold the named step values, in the order. No row refuses ("The record no longer exists."; the text of "missing": { fa, en } when given, with or without a match).
+//   "permission": "Module.Action" (ERP round 1; the word of entity.read): the step reads under that permission IN PLACE of the model's read right and row access, for an action of another module
+//   whose user may not open the model itself. The read roles of a field still count, and nothing else of the model opens.
 
 public static class RecordUpserts
 {
@@ -243,6 +245,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         if (parameters["where"] is { } w && !RecordFilter.IsWhere(w)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
         if (parameters["order"] is { } o && !RecordSql.IsName(EntityJson.Str(o))) errors.Add(new("/order", "invalid-name", "Def_Err_Key", "order is a field of the record."));
         if (parameters["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _))) errors.Add(new("/desc", "wrong-type", "Def_Err_Type", "desc is true or false."));
+        RecordReadPick.Check(parameters, errors);   // SCRUM-1350: orderExpr, agree
         RecordGates.CheckParameter(parameters, errors);   // SCRUM-1250 (ERP round 1): "gate" names a row gate of the model; the row read must pass it (a read that is a right check)
         // SCRUM-1250 (wave 2): "missing": { fa, en } - what the step answers when no row of the match fits the where (a read that is a check: "a review is running")
         // SCRUM-1250 (ERP round 1): and without a match, what the step answers when the posted id names no row the user sees (in place of "The record no longer exists.")
@@ -293,7 +296,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         }
         var id = RecordSql.Sys(type, "id");
         var desc = p["desc"] is JsonValue dv && dv.TryGetValue<bool>(out var down) && down ? " DESC" : "";
-        var order = EntityJson.Str(p["order"]) is { } o && RecordFields.Of(type, o) is not null ? $"{RecordSql.Column(type, o)}{desc}, {id}{desc}" : id + desc;
+        var order = RecordReadPick.Order(type, p, desc.Length > 0) is { } byExpression ? byExpression : EntityJson.Str(p["order"]) is { } o && RecordFields.Of(type, o) is not null ? $"{RecordSql.Column(type, o)}{desc}, {id}{desc}" : id + desc;
         return ($"SELECT TOP (1) {id} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {order};", parameters);
     }
 
@@ -315,7 +318,8 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         {
             if (await PickSqlAsync(services, type, p, invocation.Values, invocation.Roles, invocation.UserName, ct) is not { } pick) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
             id = RecordLookups.Id(await RecordDb.ScalarAsync(db, pick.Sql, pick.Parameters, ct));
-            if (id is null && p["missing"] is JsonObject text && EntityJson.Str(text["en"]) is { } en && EntityJson.Str(text["fa"]) is { } fa) return ActionOutcome.Refused(Msg(en, fa));   // SCRUM-1250 (wave 2)
+            if (id is null && p["missing"] is JsonObject text && EntityJson.Str(text["en"]) is { } en && EntityJson.Str(text["fa"]) is { } fa)
+                return ActionOutcome.Refused(RecordWrites.Fill(Msg(en, fa), invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal)));   // SCRUM-1250 (wave 2); SCRUM-1350: {name} shows a value of the step
         }
         else
         {
@@ -325,6 +329,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         if (id is null && p["match"] is JsonObject && p[Optional] is JsonValue optional && optional.TryGetValue<bool>(out var may) && may)
             return ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { [Found] = "false" });
         if (id is not { } found || await RecordFields.RowAsync(db, type, found, ct) is not { } row) return notFound;
+        if (await RecordReadPick.RefusalAsync(services, db, type, invocation, row, ct) is { } differs) return differs;   // SCRUM-1350: agree
         if (await RecordGates.RefusalAsync(services, db, type, p, found, invocation, ct) is { } gated) return gated;   // found first, then the gate (not found before not allowed)
         var hidden = type.HiddenFrom(invocation.Roles);
         var returned = row.Where(r => !hidden.Contains(r.Key)).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(RecordValues.Shown(r.Value)), StringComparer.Ordinal);

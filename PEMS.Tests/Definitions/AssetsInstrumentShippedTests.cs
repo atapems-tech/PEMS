@@ -90,10 +90,10 @@ public sealed class AssetsInstrumentShippedTests
         Assert.Null(web.GetType("PEMS.Web.Functions.Assets.InstrumentService"));
         Assert.Null(application.GetType("PEMS.Application.Interfaces.IInstrumentService"));
         Assert.Null(application.GetType("PEMS.Application.DTOs.InstrumentListDto"));
-        // the calibration work order is the one operation left (it waits for the work order model)
-        var left = web.GetType("PEMS.Web.Functions.Assets.InstrumentFunctions")!.GetMethods()
-            .SelectMany(m => m.GetCustomAttributes(typeof(PEMS.Application.Common.PemsOperationAttribute), false)).Count();
-        Assert.Equal(1, left);
+        // the calibration work order is steps that end in a record of the work order model
+        Assert.Null(web.GetType("PEMS.Web.Functions.Assets.InstrumentFunctions"));
+        var steps = ShippedDefinitions.Payload("action", "instrument-generate-calibration-work-order")["parameters"]!["steps"]!.AsArray();
+        Assert.Equal(("record.create", "work.work-order"), ((string)steps[^1]!["handler"]!, (string)steps[^1]!["parameters"]!["recordType"]!));
     }
 
     [Theory]

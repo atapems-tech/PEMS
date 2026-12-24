@@ -1,0 +1,371 @@
+{
+  "kind": "model",
+  "key": "reliability.condition-reading",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قرائت وضعیت",
+    "en": "Condition reading"
+  },
+  "description": {
+    "fa": "یک قرائت یک نقطه‌ی پایش وضعیت روی جدول ConditionReadings؛ ورود فایل اکسل قرائت‌ها (reading-import) روی ایمپورت مرحله‌ای عمومی اجرا می‌شود.",
+    "en": "One reading of a condition monitoring point, on the table ConditionReadings; the workbook import of readings (reading-import) runs on the generic staged import."
+  },
+  "payload": {
+    "model": {
+      "module": "reliability",
+      "slug": "condition-reading",
+      "titleField": "reading-date"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "ConditionReading",
+        "table": {
+          "name": "ConditionReadings",
+          "key": "ConditionReadingId"
+        },
+        "columns": {
+          "point": "ConditionMonitoringPointId",
+          "reading-date": "ReadingDate",
+          "value": "Value",
+          "source": "Source",
+          "provenance": "Provenance",
+          "is-alarm": "IsAlarm",
+          "evaluation-profile": "EvaluationProfileId",
+          "evaluation-profile-version": "EvaluationProfileVersion",
+          "evaluation-status": "EvaluationStatus",
+          "notes": "Notes",
+          "instrument": "InstrumentId",
+          "recorded-by": "RecordedBy"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "point",
+        "type": "lookup",
+        "title": {
+          "fa": "نقطه‌ی پایش",
+          "en": "Monitoring point"
+        },
+        "target": "entity:ConditionMonitoringPoint",
+        "targetLabel": "Tag",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "reading-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ قرائت",
+          "en": "Reading date"
+        },
+        "required": true
+      },
+      {
+        "slug": "value",
+        "type": "decimal",
+        "title": {
+          "fa": "مقدار",
+          "en": "Value"
+        },
+        "precision": 18,
+        "scale": 2,
+        "required": true
+      },
+      {
+        "slug": "source",
+        "type": "text",
+        "title": {
+          "fa": "منبع",
+          "en": "Source"
+        },
+        "default": "Manual"
+      },
+      {
+        "slug": "provenance",
+        "type": "text",
+        "title": {
+          "fa": "منشأ داده",
+          "en": "Provenance"
+        },
+        "default": "OBSERVED"
+      },
+      {
+        "slug": "is-alarm",
+        "type": "bool",
+        "title": {
+          "fa": "هشدار",
+          "en": "Alarm"
+        }
+      },
+      {
+        "slug": "evaluation-profile",
+        "type": "lookup",
+        "title": {
+          "fa": "پروفایل ارزیابی",
+          "en": "Evaluation profile"
+        },
+        "target": "entity:EvaluationProfile",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "evaluation-profile-version",
+        "type": "number",
+        "title": {
+          "fa": "نسخه‌ی پروفایل ارزیابی",
+          "en": "Evaluation profile version"
+        }
+      },
+      {
+        "slug": "evaluation-status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت ارزیابی",
+          "en": "Evaluation status"
+        },
+        "maxLength": 30,
+        "default": "NotEvaluated"
+      },
+      {
+        "slug": "notes",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت",
+          "en": "Notes"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "instrument",
+        "type": "lookup",
+        "title": {
+          "en": "Instrument",
+          "fa": "ابزار"
+        },
+        "target": "entity:Instrument",
+        "targetLabel": "LoopNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "recorded-by",
+        "type": "text",
+        "title": {
+          "en": "Recorded by",
+          "fa": "ثبت‌کننده"
+        },
+        "maxLength": 200
+      }
+    ],
+    "access": {
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "Reliability.View"
+          }
+        ]
+      },
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "gates": {
+        "record": {
+          "permission": "Reliability.Edit"
+        },
+        "markReview": {
+          "permission": "Reliability.Edit"
+        }
+      }
+    },
+    "import": {
+      "reading-import": {
+        "label": {
+          "fa": "قرائت‌های وضعیت",
+          "en": "condition reading"
+        },
+        "stage": {
+          "file": "file",
+          "folder": "reliability/reading-imports",
+          "maxRows": 5000,
+          "mappingVersion": "condition-reading-v1",
+          "sheets": {
+            "mode": "first"
+          },
+          "header": {
+            "detect": {
+              "scan": 6,
+              "keys": [
+                "tag",
+                "date",
+                "value",
+                "point"
+              ],
+              "match": "contains"
+            }
+          },
+          "columns": {
+            "equipment-tag": [
+              "equipmenttag",
+              "tag",
+              "tagnumber",
+              "equipment"
+            ],
+            "point": [
+              "pointtag",
+              "point",
+              "monitoringpoint",
+              "cmpoint"
+            ],
+            "reading-date": [
+              "readingdate",
+              "date",
+              "measurementdate"
+            ],
+            "value": [
+              "value",
+              "reading",
+              "measurementvalue"
+            ],
+            "source": [
+              "source"
+            ],
+            "notes": [
+              "notes",
+              "remarks",
+              "description"
+            ]
+          },
+          "transient": [
+            "equipment-tag"
+          ],
+          "skipRowWhen": {
+            "allBlank": [
+              "equipment-tag",
+              "point",
+              "reading-date"
+            ]
+          },
+          "required": [
+            "equipment-tag",
+            "point",
+            "reading-date",
+            "value"
+          ],
+          "normalizers": {
+            "value": "number",
+            "source": "trim",
+            "notes": "trim"
+          },
+          "invalidFirst": true,
+          "identityKey": [
+            "point",
+            "reading-date"
+          ],
+          "inFileDuplicate": "warn",
+          "lookups": {
+            "point": {
+              "match": [
+                "code"
+              ],
+              "code": "Tag",
+              "name": "Tag",
+              "parent": "EquipmentId",
+              "parentCode": {
+                "entity": "Equipment",
+                "code": "TagNumber",
+                "source": "equipment-tag"
+              }
+            }
+          },
+          "statuses": {
+            "new": "New",
+            "invalid": "ValidationError",
+            "unresolved": "UnresolvedPoint",
+            "ambiguous": "ConflictPoint",
+            "duplicateInFile": "Duplicate",
+            "duplicateExisting": "Duplicate"
+          },
+          "fill": {
+            "read": [
+              {
+                "as": "point",
+                "entity": "ConditionMonitoringPoint",
+                "id": "values.point"
+              },
+              {
+                "as": "profile",
+                "entity": "EvaluationProfile",
+                "id": "point.EvaluationProfileId"
+              },
+              {
+                "as": "limit",
+                "entity": "EvaluationLimit",
+                "where": {
+                  "EvaluationProfileId": "profile.EvaluationProfileId",
+                  "IsActive": true
+                },
+                "band": {
+                  "value": "values.value",
+                  "low": "LowValue",
+                  "high": "HighValue",
+                  "lowInclusive": "LowInclusive",
+                  "highInclusive": "HighInclusive",
+                  "by": "Status",
+                  "order": [
+                    "Critical",
+                    "Alarm",
+                    "Warning",
+                    "Normal"
+                  ]
+                }
+              }
+            ],
+            "set": {
+              "is-alarm": "values.value < point.AlarmThresholdLow or values.value > point.AlarmThresholdHigh",
+              "evaluation-profile": "profile.EvaluationProfileId",
+              "evaluation-profile-version": "profile.Version",
+              "evaluation-status": "coalesce(limit.Status, 'NotEvaluated')"
+            }
+          },
+          "permissions": {
+            "stage": "ConditionReadingImport.Create",
+            "commit": "ConditionReadingImport.Approve",
+            "discard": "ConditionReadingImport.Delete",
+            "reject": "ConditionReadingImport.Approve",
+            "read": "ConditionReadingImport.View"
+          }
+        },
+        "success": {
+          "fa": "فایل برای بازبینی مرحله‌بندی شد.",
+          "en": "The workbook was staged for review."
+        },
+        "back": "/p/reading-import"
+      }
+    }
+  }
+}

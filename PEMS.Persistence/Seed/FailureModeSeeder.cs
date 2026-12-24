@@ -13,8 +13,8 @@ namespace PEMS.Persistence.Seed;
 /// موجود توجیه دارند (Pump/Motor/Valve/Compressor/Fan/Gearbox/HeatExchanger/PressureVessel/
 /// StorageTank/Instrumentation) - طبق دستور صریح بند ۴۴ (Anti-Overengineering) از تولید
 /// Mode های فرضی برای خانواده‌های بدون‌کاربرد واقعی خودداری شد.
-/// باید بعد از EquipmentClassSeeder، FailureCauseSeeder و FailureEffectSeeder/
-/// FailureConsequenceSeeder اجرا شود.
+/// باید بعد از EquipmentClassSeeder و فهرست‌های seed علت، اثر و پیامد خرابی (ماژول maintenance)
+/// اجرا شود.
 /// </summary>
 public static class FailureModeSeeder
 {

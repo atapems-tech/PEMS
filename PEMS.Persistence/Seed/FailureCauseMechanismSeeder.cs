@@ -8,7 +8,7 @@ namespace PEMS.Persistence.Seed;
 /// <summary>
 /// طبق «PEMS Phase 2 — ISO 14224 Failure Taxonomy» بند ۱۲: پیوند Many-to-Many سراسری Cause↔
 /// Mechanism (نه مختص یک خانواده‌ی تجهیز) - چون یک Cause (مثلاً Corrosion) می‌تواند از چند
-/// Mechanism فیزیکی متفاوت ناشی شود و برعکس. باید بعد از FailureCauseSeeder و
+/// Mechanism فیزیکی متفاوت ناشی شود و برعکس. باید بعد از فهرست seed علل خرابی (ماژول maintenance) و
 /// FailureMechanismSeeder اجرا شود.
 /// </summary>
 public static class FailureCauseMechanismSeeder

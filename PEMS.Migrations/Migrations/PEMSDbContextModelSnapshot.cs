@@ -1560,86 +1560,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("ConditionReadings");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.ConditionReadingImportBatch", b =>
-                {
-                    b.Property<int>("ConditionReadingImportBatchId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ConditionReadingImportBatchId"));
-
-                    b.Property<string>("FileName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("ImportDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("ImportedById")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("ConditionReadingImportBatchId");
-
-                    b.HasIndex("ImportedById");
-
-                    b.ToTable("ConditionReadingImportBatches");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.ConditionReadingImportRow", b =>
-                {
-                    b.Property<int>("ConditionReadingImportRowId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ConditionReadingImportRowId"));
-
-                    b.Property<int?>("CommittedConditionReadingId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ConditionReadingImportBatchId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("DuplicateOfConditionReadingId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IncludeInCommit")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("PayloadJson")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("ResolvedConditionMonitoringPointId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("RowNumber")
-                        .HasColumnType("int");
-
-                    b.Property<int>("SourceRowNumber")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ValidationMessage")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ValidationStatus")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("ConditionReadingImportRowId");
-
-                    b.HasIndex("ConditionReadingImportBatchId");
-
-                    b.ToTable("ConditionReadingImportRows");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.Contract", b =>
                 {
                     b.Property<int>("ContractId")
@@ -8773,89 +8693,6 @@ namespace PEMS.Persistence.Migrations
                     b.HasIndex("WorkOrderId");
 
                     b.ToTable("MaintenanceHistories");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.MaintenanceHistoryImportBatch", b =>
-                {
-                    b.Property<int>("MaintenanceHistoryImportBatchId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MaintenanceHistoryImportBatchId"));
-
-                    b.Property<string>("FileName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("ImportDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("ImportedById")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("MaintenanceHistoryImportBatchId");
-
-                    b.HasIndex("ImportedById");
-
-                    b.ToTable("MaintenanceHistoryImportBatches");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.MaintenanceHistoryImportRow", b =>
-                {
-                    b.Property<int>("MaintenanceHistoryImportRowId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MaintenanceHistoryImportRowId"));
-
-                    b.Property<int?>("CommittedMaintenanceHistoryId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("DuplicateOfMaintenanceHistoryId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IncludeInCommit")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("MaintenanceHistoryImportBatchId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("PayloadJson")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("ResolvedEquipmentId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("ResolvedWorkOrderId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("RowNumber")
-                        .HasColumnType("int");
-
-                    b.Property<int>("SourceRowNumber")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ValidationMessage")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ValidationStatus")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("MaintenanceHistoryImportRowId");
-
-                    b.HasIndex("MaintenanceHistoryImportBatchId");
-
-                    b.ToTable("MaintenanceHistoryImportRows");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.MaintenancePlan", b =>
@@ -20829,27 +20666,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Instrument");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.ConditionReadingImportBatch", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Employee", "ImportedBy")
-                        .WithMany()
-                        .HasForeignKey("ImportedById")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("ImportedBy");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.ConditionReadingImportRow", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.ConditionReadingImportBatch", "Batch")
-                        .WithMany("Rows")
-                        .HasForeignKey("ConditionReadingImportBatchId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Batch");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.Contract", b =>
                 {
                     b.HasOne("PEMS.Domain.Entities.Employee", "ApprovedBy")
@@ -22771,27 +22587,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Equipment");
 
                     b.Navigation("WorkOrder");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.MaintenanceHistoryImportBatch", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Employee", "ImportedBy")
-                        .WithMany()
-                        .HasForeignKey("ImportedById")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("ImportedBy");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.MaintenanceHistoryImportRow", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.MaintenanceHistoryImportBatch", "Batch")
-                        .WithMany("Rows")
-                        .HasForeignKey("MaintenanceHistoryImportBatchId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Batch");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.MaintenancePlan", b =>
@@ -25683,11 +25478,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Readings");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.ConditionReadingImportBatch", b =>
-                {
-                    b.Navigation("Rows");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.Contract", b =>
                 {
                     b.Navigation("DisciplineReviews");
@@ -25842,11 +25632,6 @@ namespace PEMS.Persistence.Migrations
             modelBuilder.Entity("PEMS.Domain.Entities.MaintenanceGroup", b =>
                 {
                     b.Navigation("Children");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.MaintenanceHistoryImportBatch", b =>
-                {
-                    b.Navigation("Rows");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.MaintenanceStrategy", b =>

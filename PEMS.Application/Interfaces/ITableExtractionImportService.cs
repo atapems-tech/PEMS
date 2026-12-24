@@ -5,7 +5,7 @@ namespace PEMS.Application.Interfaces;
 /// <summary>
 /// Stage-سپس-تایید برای ردیف‌های استخراج‌شده از جدول: هیچ ردیفی مستقیم Equipment/Instrument
 /// نمی‌سازد. تطبیق با Equipment فقط یک پیشنهاد است؛ نوشتن واقعی فقط در ConfirmRowAsync و فقط
-/// با تایید صریح کاربر اتفاق می‌افتد (همان قاعده‌ی RelationshipService.ConfirmSuggestedLinkAsync).
+/// با تایید صریح کاربر اتفاق می‌افتد (همان قاعده‌ی کنش relationship-confirm-suggestion).
 /// </summary>
 public interface ITableExtractionImportService
 {
@@ -17,6 +17,6 @@ public interface ITableExtractionImportService
     Task RejectRowAsync(int rowId, int? reviewedById, string? comment);
 
     // برای ردیف‌هایی که از قبل با تطبیق خودکار یک Equipment پیدا کرده‌اند - طبق همان الگوی
-    // RelationshipService.BulkConfirmAsync (هر ردیف جدا Confirm می‌شود، خطای یکی مانع بقیه نمی‌شود)
+    // کنش record.bulk (هر ردیف جدا Confirm می‌شود، خطای یکی مانع بقیه نمی‌شود)
     Task<(int Confirmed, List<string> Errors)> BulkConfirmMatchedAsync(List<int> rowIds, int? reviewedById);
 }

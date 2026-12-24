@@ -21,6 +21,9 @@ public sealed class FakeDefinedReads : IDefinedReads, IDefinedCounts
         return Task.FromResult<IReadOnlyList<IReadOnlyDictionary<string, object?>>>(Rows.TryGetValue(key, out var r) ? r : []);
     }
 
+    /// <summary>The rows of <see cref="Rows"/> under the name of the role.</summary>
+    public Task<IReadOnlyList<IReadOnlyDictionary<string, object?>>> RowsOfRoleAsync(string role, IEnumerable<KeyValuePair<string, string?>>? query = null, int take = 200, CancellationToken ct = default) => RowsAsync(role, query, take, ct);
+
     public Task<List<T>> RowsAsync<T>(string key, object? filters = null, int take = 200, CancellationToken ct = default) => Task.FromResult(new List<T>());
 
     public Task<int> CountAsync(string key, CancellationToken ct = default) => Task.FromResult(Counts.TryGetValue(key, out var n) ? n : 0);

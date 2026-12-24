@@ -387,7 +387,7 @@ public static class RecordWrites
     /// <summary>SCRUM-1007: the first broken save rule, refused on the form field that carries the rule's field when the action maps it.</summary>
     private static async Task<ActionOutcome?> RulesAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters, IReadOnlyDictionary<string, object?> row, int? id, string? userName, CancellationToken ct,
         IReadOnlyDictionary<string, object?>? stored = null)
-        => await RecordRules.CheckAsync(services, db, type, row, id, userName, ct, stored) is { } broken ? Refusal(parameters, broken, row) : null;
+        => await RecordRules.CheckAsync(services, db, type, row, id, userName, ct, stored, set: EntityJson.Str(parameters?[RecordRules.SetParameter])) is { } broken ? Refusal(parameters, broken, row) : null;
 
     /// <summary>SCRUM-1007: the refusal of a broken record rule, on the form field that carries the rule's field when the form maps it.</summary>
     internal static ActionOutcome Refusal(JsonObject? parameters, RecordRule rule, IReadOnlyDictionary<string, object?>? row = null)
@@ -476,7 +476,10 @@ public static class RecordWrites
         var numbered = type.Fields.FirstOrDefault(f => f.Numbering is not null && row.GetValueOrDefault(f.Name) is null or "");
         foreach (var f in type.Fields.Where(f => f.Rollup is { Measure: "count" or "sum" }))
             row[f.Name] = f.Type == "decimal" ? 0m : 0;   // SCRUM-35: a new record has no children yet
-        var writable = row.Where(r => r.Key != "id" && r.Key != numbered?.Name).ToList();
+        // SCRUM-1350: two fields may read one column (the text of a status and the flow over it): the column is named once, by the flow's status field, else by the first field
+        var status = ModelFlow.StatusField(type)?.Name;
+        var writable = row.Where(r => r.Key != "id" && r.Key != numbered?.Name).OrderBy(r => r.Key == status ? 0 : 1).ToList();
+        var named = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(userName) };
         // SCRUM-1323 (G-WA): created-by only where the table has it (an adopted table may not)
         var columns = ModelAdoptions.HasSystem(type, "createdBy") ? new List<string> { RecordSql.Sys(type, "createdBy") } : new List<string>();
@@ -484,6 +487,7 @@ public static class RecordWrites
         foreach (var (name, value) in writable)
             foreach (var (column, stored) in ModelAdoptions.WriteColumns(type, name, value))   // SCRUM-1302 (A8): a reference on an adopted table fills two columns
             {
+                if (!named.Add(column)) continue;
                 parameters.Add(stored);
                 columns.Add(column);
                 values.Add("@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture));

@@ -21,7 +21,7 @@ public sealed record OrganizationalContext(
 
 /// <summary>
 /// مرز پایدار و نازک «حل سازمانی»؛ موتور دوم نیست و منطق را کپی نمی‌کند: به قطعات موجود
-/// (OrganizationManagerChain، WorkOrderWorkflow.ResolveDepartmentDomainAsync، EmployeeAssignment) تفویض می‌کند.
+/// (OrganizationManagerChain، سلسله‌مراتب Department، EmployeeAssignment) تفویض می‌کند.
 /// هیچ ماژولی نباید Employee→Manager / Department→Manager / Team→Manager را خودش پیاده‌سازی کند.
 /// </summary>
 public interface IOrganizationResolver

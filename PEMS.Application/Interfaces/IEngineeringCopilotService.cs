@@ -21,6 +21,6 @@ public interface IEngineeringCopilotService
     Task<DelayRootCauseAnalysisDto> GetDelayRootCauseAnalysisAsync(int? projectId = null);
 
     // کشف رابطه‌ی معنایی این مدرک با بقیه‌ی مدارک (نه فقط تطبیق متن دقیق شماره‌مدرک/تگ که
-    // در IntakeService از قبل هست) - نتیجه با AddAIProposedRelationshipAsync ثبت می‌شود
+    // در IntakeService از قبل هست) - نتیجه پیش‌نویسی از مدل ارتباط مهندسی است (role: ai-link)
     Task<int> AnalyzeDocumentRelationshipsAsync(int documentId);
 }

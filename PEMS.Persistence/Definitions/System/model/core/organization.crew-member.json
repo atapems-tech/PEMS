@@ -414,14 +414,15 @@
                 }
               },
               {
-                "handler": "section-guard.check",
+                "handler": "phase.check",
                 "parameters": {
-                  "section": "Crew",
+                  "recordType": "work.work-order",
+                  "part": "Crew",
                   "action": "Add",
                   "optional": true
                 },
                 "values": {
-                  "workOrderId": "step:crew.work-order",
+                  "recordId": "step:crew.work-order",
                   "recordRef": "field:crewId"
                 }
               },
@@ -510,15 +511,16 @@
                 }
               },
               {
-                "handler": "section-guard.record",
+                "handler": "phase.record",
                 "parameters": {
-                  "section": "Crew",
+                  "recordType": "work.work-order",
+                  "part": "Crew",
                   "action": "Add",
                   "optional": true,
                   "audit": "EmployeeId={employeeIdToAdd}; RoleId={roleId}"
                 },
                 "values": {
-                  "workOrderId": "step:crew.work-order",
+                  "recordId": "step:crew.work-order",
                   "recordRef": "field:crewId"
                 }
               }
@@ -569,14 +571,15 @@
                 }
               },
               {
-                "handler": "section-guard.check",
+                "handler": "phase.check",
                 "parameters": {
-                  "section": "Crew",
+                  "recordType": "work.work-order",
+                  "part": "Crew",
                   "action": "Remove",
                   "optional": true
                 },
                 "values": {
-                  "workOrderId": "step:crew.work-order",
+                  "recordId": "step:crew.work-order",
                   "recordRef": "field:crewMemberId"
                 }
               },
@@ -598,16 +601,17 @@
                 }
               },
               {
-                "handler": "section-guard.record",
+                "handler": "phase.record",
                 "parameters": {
-                  "section": "Crew",
+                  "recordType": "work.work-order",
+                  "part": "Crew",
                   "action": "Remove",
                   "optional": true,
                   "audit": "Active=false",
                   "before": "CrewMemberId={crewMemberId}; Active=true"
                 },
                 "values": {
-                  "workOrderId": "step:crew.work-order",
+                  "recordId": "step:crew.work-order",
                   "recordRef": "field:crewMemberId"
                 }
               }

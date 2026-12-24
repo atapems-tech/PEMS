@@ -311,7 +311,7 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
                 return new ActionResult(ActionStatus.Refused, ActionOutcome.Refused(TranslatableText.Of(("en", "The security key confirmation was refused."), ("fa", "تأیید با کلید امنیتی پذیرفته نشد."))), null, null);
         }
 
-        var outcome = await handler.ExecuteAsync(invocation with { Parameters = root["parameters"] as JsonObject }, ct);
+        var outcome = await WriteConflicts.GuardAsync(() => handler.ExecuteAsync(invocation with { Parameters = root["parameters"] as JsonObject }, ct));   // SCRUM-1090: a write that lost to a unique index is a refusal, not an error page
         if (!outcome.Ok)
         {
             // an error brings the user back to the address the action goes to, when every {name} of it is a value that was posted (the page the form came from), not to the home page
@@ -464,6 +464,9 @@ public enum OptionsAccess { Allowed, Missing, Forbidden, NotOptions, NoProvider,
 /// <summary>SCRUM-1302 (A13): <paramref name="HasMore"/> is true when rows follow the page (a tree picker asks the next page then).</summary>
 public sealed record DataResult(DataStatus Status, IReadOnlyList<object>? Items = null, int Total = 0, string? Error = null, bool HasMore = false, string? Opened = null);
 
+/// <summary>SCRUM-1090: a provider that asks the <c>permission</c> of its parameters itself (<see cref="RecordAccess.Permission"/>), so a source that reads it may hand its own on.</summary>
+public interface IReadsUnderPermission;
+
 /// <summary>Reads a grid data source definition: resolve, authorize (the definition's permission and the provider's roles), query with the standard grid request. Nothing is read for a user who may not.</summary>
 public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IGridDataProvider> providers)
 {
@@ -476,10 +479,21 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
             && (provider.AllowedRoles is null || provider.AllowedRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)));
 
     /// <summary>
+    /// The parameters of the definition. SCRUM-1090: <paramref name="under"/> is the permission of the source that reads this one (a rows-pipeline, never a request): a provider that asks the
+    /// permission itself reads under it when its own parameters name none. The permission of the definition is asked before, as always.
+    /// </summary>
+    private static Dictionary<string, string?> ParametersOf(JsonObject root, IGridDataProvider provider, string? under)
+    {
+        var parameters = (root["parameters"] as JsonObject)?.ToDictionary(p => p.Key, p => (string?)DataSourceDefinitionKind.Str(p.Value) ?? p.Value?.ToJsonString(), StringComparer.Ordinal) ?? new Dictionary<string, string?>();
+        if (!string.IsNullOrEmpty(under) && provider is IReadsUnderPermission) parameters.TryAdd(RecordAccess.Permission, under);
+        return parameters;
+    }
+
+    /// <summary>
     /// SCRUM-1283: whether these roles may read the grid data source, as <see cref="QueryAsync"/> decides it before a row is read: not found (no grid, no provider), forbidden by the executor
     /// (<see cref="AllowedAsync"/>) or by the provider's gate (<see cref="IAccessGate{TRequest}"/>, the check its query makes first, which the executor answers as forbidden), else ok.
     /// </summary>
-    public async Task<DataStatus> AccessAsync(string key, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core", CancellationToken ct = default)
+    public async Task<DataStatus> AccessAsync(string key, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core", CancellationToken ct = default, string? under = null)
     {
         var published = await store.GetPublishedAsync("data-source", key, appKey, ct);
         if (published is null || JsonNode.Parse(published.PayloadJson) is not JsonObject root || DataSourceDefinitionKind.Str(root["kind"]) != "grid") return DataStatus.NotFound;
@@ -487,13 +501,13 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         if (!await AllowedAsync(key, root, provider, roles, ct)) return DataStatus.Forbidden;
         if (provider is IAccessGate<GridDataRequest> gate)
         {
-            var parameters = (root["parameters"] as JsonObject)?.ToDictionary(p => p.Key, p => (string?)DataSourceDefinitionKind.Str(p.Value) ?? p.Value?.ToJsonString(), StringComparer.Ordinal) ?? new Dictionary<string, string?>();
+            var parameters = ParametersOf(root, provider, under);
             if (!await gate.MayAsync(new GridDataRequest(PEMS.Application.Grids.GridRequest.FromQuery([]), culture, roles, userName, parameters), ct)) return DataStatus.Forbidden;
         }
         return DataStatus.Ok;
     }
 
-    public async Task<DataResult> QueryAsync(string key, IEnumerable<KeyValuePair<string, string?>> query, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core", CancellationToken ct = default)
+    public async Task<DataResult> QueryAsync(string key, IEnumerable<KeyValuePair<string, string?>> query, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core", CancellationToken ct = default, string? under = null)
     {
         var published = await store.GetPublishedAsync("data-source", key, appKey, ct);
         if (published is null) return new DataResult(DataStatus.NotFound);
@@ -507,7 +521,7 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         PEMS.Application.Grids.GridRequest grid;
         try { grid = PEMS.Application.Grids.GridRequest.FromQuery(asked); }
         catch (PEMS.Application.Grids.GridQueryException ex) { return new DataResult(DataStatus.Invalid, Error: ex.Message); }
-        var parameters = (root["parameters"] as JsonObject)?.ToDictionary(p => p.Key, p => (string?)DataSourceDefinitionKind.Str(p.Value) ?? p.Value?.ToJsonString(), StringComparer.Ordinal) ?? new Dictionary<string, string?>();
+        var parameters = ParametersOf(root, provider, under);
         try
         {
             var values = asked.GroupBy(q => q.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Last().Value, StringComparer.OrdinalIgnoreCase);   // SCRUM-1302 (A13)

@@ -22,9 +22,27 @@ namespace PEMS.Web.Definitions;
 /// under, one of <c>objectTypes</c>) with the value <c>recordId</c> in place of <c>instanceId</c>; with <c>"idle": "skip"</c> a record without a running instance is left as it is (the step is done,
 /// nothing runs) in place of a refusal. <c>"unavailable": "skip"</c> does the same when the workflow does not offer the action to this user: the write before it stands, and the message says that the task
 /// stays open.
+/// SCRUM-1350: with <c>objectType</c>, a record without a running instance under that name is looked up under the other names of <c>objectTypes</c> (instances kept under an older name).
+/// <c>"actAs": "Unit:{discipline}"</c>: a participant name the start gave the stage (<c>workflow.start</c>, participants) that stands for a fact of the actor: {employee} or {discipline} of the
+/// signed-in user, never a posted value. <c>Comment</c> (an approval with a note) may be given wherever Approve is offered.
 /// </summary>
 public sealed class WorkflowExecuteAction(IServiceScopeFactory scopes) : IActionHandler
 {
+    /// <summary>SCRUM-1350: the parameter that names the participant the actor stands for.</summary>
+    public const string ActAs = "actAs";
+
+    /// <summary>The participant name of an <see cref="ActAs"/> template for this user; null when the user lacks a fact it names. Pure.</summary>
+    public static string? Participant(string template, FlowUser user)
+    {
+        if (template.Contains("{employee}", StringComparison.Ordinal) && user.Employee is null || template.Contains("{discipline}", StringComparison.Ordinal) && user.Discipline is null) return null;
+        return template.Replace("{employee}", user.Employee?.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("{discipline}", user.Discipline?.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    }
+
+    /// <summary>The offered action a decision is taken as: the action itself, and for Comment (an approval with a note) also Approve. Pure.</summary>
+    public static WorkflowAvailableAction? Offered(IReadOnlyList<WorkflowAvailableAction> actions, string actionType)
+        => actions.FirstOrDefault(a => a.ActionType == actionType) ?? (actionType == "Comment" ? actions.FirstOrDefault(a => a.ActionType == "Approve") : null);
+
     public string Key => "workflow.execute";
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
@@ -37,6 +55,8 @@ public sealed class WorkflowExecuteAction(IServiceScopeFactory scopes) : IAction
             errors.Add(new("/objectType", "wrong-type", "Def_Err_Type", "objectType is one of objectTypes: the name the runtime keeps the record of the value recordId under."));
         if (parameters["idle"] is { } idle && EntityJson.Str(idle) != "skip") errors.Add(new("/idle", "wrong-type", "Def_Err_Type", "idle is \"skip\": a record without a running instance is left as it is."));
         if (parameters["unavailable"] is { } unavailable && EntityJson.Str(unavailable) != "skip") errors.Add(new("/unavailable", "wrong-type", "Def_Err_Type", "unavailable is \"skip\": an action the workflow does not offer to this user is left out."));
+        if (parameters[ActAs] is { } actAs && (EntityJson.Str(actAs) is not { Length: > 0 and <= 100 } template || !template.Contains("{employee}", StringComparison.Ordinal) && !template.Contains("{discipline}", StringComparison.Ordinal)))
+            errors.Add(new("/" + ActAs, "wrong-type", "Def_Err_Type", "actAs is a participant name with {employee} or {discipline} of the signed-in user."));
         return errors;
     }
 
@@ -64,6 +84,9 @@ public sealed class WorkflowExecuteAction(IServiceScopeFactory scopes) : IAction
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
 
         var instance = byRecord is null ? await runtime.GetInstanceByIdAsync(instanceId) : await runtime.GetInstanceAsync(byRecord, recordId);
+        if (byRecord is not null && instance is not { Status: "Running" })
+            foreach (var older in (invocation.Parameters!["objectTypes"] as JsonArray ?? []).Select(t => (string?)t).OfType<string>().Where(t => t != byRecord))
+                if (await runtime.GetInstanceAsync(older, recordId) is { Status: "Running" } running) { instance = running; break; }
         if (skipIdle && instance is not { Status: "Running" }) return ActionOutcome.Done();
         if (instance is not null) instanceId = instance.WorkflowInstanceId;
         var allowedTypes = (invocation.Parameters?["objectTypes"] as JsonArray)?.Select(t => (string?)t).ToHashSet(StringComparer.Ordinal) ?? [];
@@ -72,8 +95,9 @@ public sealed class WorkflowExecuteAction(IServiceScopeFactory scopes) : IAction
 
         var employeeId = invocation.UserName is null ? null : await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
         var roles = invocation.Roles.ToList();
+        if (EntityJson.Str(invocation.Parameters?[ActAs]) is { } template && Participant(template, await FlowUser.OfAsync(db, invocation.UserName, invocation.Roles, ct, employeeId)) is { } participant) roles.Add(participant);
         var actions = await readModel.GetAvailableActionsAsync(instanceId, new WorkflowUserContext(employeeId, roles), ct);
-        var action = actions.FirstOrDefault(a => a.ActionType == actionType);
+        var action = Offered(actions, actionType);
         if (action is not { IsAllowed: true } && EntityJson.Str(invocation.Parameters?["unavailable"]) == "skip")
             return ActionOutcome.Done(Msg("Saved. The workflow task stays open: its action is not available to you.", "ثبت شد. کار گردش‌کار باز می‌ماند: اقدام آن در دسترس شما نیست."));
         if (action is null) return ActionOutcome.Refused(Msg($"The action \"{actionType}\" is not available to you at the current stage.", $"اقدام «{actionType}» در مرحله‌ی جاری برای شما در دسترس نیست."));

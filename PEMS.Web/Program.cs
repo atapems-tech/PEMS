@@ -489,7 +489,6 @@ builder.Services.AddScoped<IOrganizationStructureService, OrganizationStructureS
 builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationHierarchyService, OrganizationHierarchyService>();
 builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationResolver, OrganizationResolver>();
 
-builder.Services.AddScoped<IWorkOrderSectionGuard, WorkOrderSectionGuard>();
 // SCRUM-470: PO lines, submission and approval by the PO authority table; Procurement__* settings from env
 builder.Services.AddScoped<IAccessControlService, AccessControlService>();
 builder.Services.AddScoped<IUserRoleAssignmentSynchronizer, UserRoleAssignmentSynchronizer>();
@@ -602,14 +601,6 @@ builder.Services.AddScoped<PEMS.Web.Navigation.NavigationBadgeService>();
 
 
 // طبق CMMS Production Baseline v1 بند P0-05 (CMMS-03: Work Management)
-// A3: تفکیک وظایف Work Request - پیش‌فرض روشن؛ برای خاموش کردن: "Cmms": { "WorkRequest": { "EnforceSegregationOfDuties": false } } (SystemAdmin همیشه فقط با ممیزی Override می‌کند)
-builder.Services.AddSingleton(new PEMS.Application.Common.WorkRequestPolicyOptions
-{
-    EnforceSegregationOfDuties = PEMS.Web.Configuration.PemsConfigurationExtensions.RequiredBool(builder.Configuration, "Cmms:WorkRequest:EnforceSegregationOfDuties")
-});
-builder.Services.AddScoped<IWorkRequestService, WorkRequestService>();
-
-
 builder.Services.AddScoped<INotificationService, NotificationService>();
 // SCRUM-357: ممیزی + ابطال نشست + اعلان مشترک مسیرهای بازیابی حساب مدیر
 builder.Services.AddScoped<IRecoveryEventService, RecoveryEventService>();
@@ -679,9 +670,6 @@ builder.Services.AddScoped<ISparePartService, SparePartService>();
 
 
 // طبق «PEMS Phase 7.6 — Engineering Criticality Assessment & Controlled Maintenance Activation»
-
-// طبق «PEMS Phase 8 — Operational Maintenance & Reliability Data Activation» بند ۲۱/۲۲
-builder.Services.AddScoped<ICmmsOperationsService, CmmsOperationsService>();
 
 
 // طبق ممیزی امنیتی (P0 - Engineering File Security Containment): ریشه‌ی ذخیره‌سازی عمداً بیرون
@@ -876,8 +864,8 @@ using (var scope = app.Services.CreateScope())
     // طبق «PEMS — Enterprise Maintenance Master Data & Standards Implementation»: تاکسونومی
     // مرجع نگهداری - ترتیب مهم است (Type/StrategyType/EquipmentClass/StandardReference همه
     // قبل از Activity، چون Activity به کدهای آن‌ها ارجاع می‌دهد)
+    // SCRUM-1250 (ERP round 1): the strategy types and the failure causes, effects and consequences are seed lists of the module maintenance now, added above by ModuleDataAppliers.
     await PEMS.Persistence.Seed.MaintenanceTypeSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.MaintenanceStrategyTypeSeeder.SeedAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.EquipmentClassSeeder.SeedAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.StandardReferenceSeeder.SeedAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.ConditionPriorityMappingSeeder.SeedAsync(scope.ServiceProvider);
@@ -888,10 +876,7 @@ using (var scope = app.Services.CreateScope())
     // همه چون هم به EquipmentClass هم به Effect/Consequence/Cause ارجاع می‌دهد)، سپس PMTemplate
     // (به EquipmentClass/StrategyType/MaintenanceType/StandardReference نیاز دارد - همه قبلاً
     // Seed شده‌اند) و در نهایت Backfill غیرمخرب طبقه‌بندی Equipment های موجود.
-    await PEMS.Persistence.Seed.FailureCauseSeeder.SeedAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.FailureMechanismSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.FailureEffectSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.FailureConsequenceSeeder.SeedAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.FailureCauseMechanismSeeder.SeedAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.FailureModeSeeder.SeedAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.PMTemplateSeeder.SeedAsync(scope.ServiceProvider);
@@ -899,25 +884,10 @@ using (var scope = app.Services.CreateScope())
     // SCRUM-1086: the rule tables that run at the start (record.apply-rules with start), after the coded lists they give a row of
     await PEMS.Web.Definitions.RuleTableRun.StartAsync(scope.ServiceProvider, app.Logger);
 
-    // Phase 2 (Workflow Platform): گردش‌کار Work Request روی پلتفرم مرکزی + Binding صریح (Idempotent؛ Instance های موجود دست نمی‌خورند)
-    await PEMS.Persistence.Seed.WorkRequestWorkflowSeeder.SeedAsync(scope.ServiceProvider);
-
-    // Phase 3B (Work Order): پایه‌ی حاکمیت (نقش‌ها/مجوزها/دامنه‌ی سازمانی، یک‌بار) سپس تعریف چرخه‌عمر + Binding های صریح (Idempotent).
-    // Work Order های Legacy و Instance های موجود دست نمی‌خورند.
-    await PEMS.Persistence.Seed.WorkOrderGovernanceSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.WorkOrderLifecycleWorkflowSeeder.SeedAsync(scope.ServiceProvider);
-
     // طبق «PEMS — Work Order Governance Remediation» F1: ممیزی زنده نشان داد هیچ Department ای با
     // OrganizationDomain='Operations' وجود ندارد - بدون این، گذار Operations Issue/Release برای هیچ
     // کاربری قابل اجرا نیست. Idempotent؛ هیچ Employee واقعی تخصیص داده نمی‌شود.
     await PEMS.Persistence.Seed.OperationsOrganizationSeeder.SeedAsync(scope.ServiceProvider);
-
-    // طبق «PEMS — Work Order Governance Remediation» F2: نسخه‌ی دوم گردش‌کار Work Order که Issue/
-    // Release را از Start Work جدا می‌کند (Instance های در حال اجرا روی نسخه‌ی قبلی دست‌نخورده می‌مانند).
-    await PEMS.Persistence.Seed.WorkOrderLifecycleWorkflowV2Seeder.SeedAsync(scope.ServiceProvider);
-
-    // H28: مجوز جدای بازگشایی Work Order بسته‌شده (Idempotent، فقط افزایشی)
-    await PEMS.Persistence.Seed.WorkOrderReopenPermissionSeeder.SeedAsync(scope.ServiceProvider);
 
     // بخش QC/QA - دیسیپلین‌های استاندارد بازرسی
     await PEMS.Persistence.Seed.QCDisciplineSeeder.SeedAsync(scope.ServiceProvider);

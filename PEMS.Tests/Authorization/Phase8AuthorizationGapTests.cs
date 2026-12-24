@@ -18,7 +18,7 @@ public class Phase8AuthorizationGapTests
     {
         var steps = ShippedDefinitions.Payload("action", "work-order-create-crew")["parameters"]!["steps"]!.AsArray();
 
-        Assert.Equal(new[] { "section-guard.check", "record.create", "section-guard.record" }, steps.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
+        Assert.Equal(new[] { "phase.check", "record.create", "phase.record" }, steps.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
         Assert.Null(steps[0]!["parameters"]!["optional"]);   // on this page the work order is required: no work order is a refusal, not a pass
         Assert.Equal("organization.crew", steps[1]!["parameters"]!["recordType"]!.GetValue<string>());
         Assert.Equal("work-order", steps[1]!["parameters"]!["map"]!["workOrderId"]!.GetValue<string>());

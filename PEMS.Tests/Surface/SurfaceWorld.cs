@@ -131,10 +131,6 @@ internal sealed class SurfaceWorld : IDisposable
         ("RoleCatalogSeeder", null),
         ("ProcurementReadViewSeeder", null),
         ("AccessControlSeeder", null),
-        ("WorkRequestWorkflowSeeder", null),
-        ("WorkOrderGovernanceSeeder", null),
-        ("WorkOrderLifecycleWorkflowV2Seeder", null),
-        ("WorkOrderReopenPermissionSeeder", null),
         ("SidebarMenuSync", null),
     ];
 
@@ -170,10 +166,6 @@ internal sealed class SurfaceWorld : IDisposable
             await Step("RoleCatalogSeeder", () => PEMS.Persistence.Seed.RoleCatalogSeeder.SeedAsync(world.Db));
             await Step("ProcurementReadViewSeeder", () => PEMS.Persistence.Seed.ProcurementReadViewSeeder.SeedAsync(s));
             await Step("AccessControlSeeder", () => PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(s));
-            await Step("WorkRequestWorkflowSeeder", () => PEMS.Persistence.Seed.WorkRequestWorkflowSeeder.SeedAsync(s));
-            await Step("WorkOrderGovernanceSeeder", () => PEMS.Persistence.Seed.WorkOrderGovernanceSeeder.SeedAsync(s));
-            await Step("WorkOrderLifecycleWorkflowV2Seeder", () => PEMS.Persistence.Seed.WorkOrderLifecycleWorkflowV2Seeder.SeedAsync(s));
-            await Step("WorkOrderReopenPermissionSeeder", () => PEMS.Persistence.Seed.WorkOrderReopenPermissionSeeder.SeedAsync(s));
         }
         await Step("SidebarMenuSync", () => PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(s));
         world.Problems = problems.Distinct().ToList();

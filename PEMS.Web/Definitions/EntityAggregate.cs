@@ -34,6 +34,8 @@ public sealed record AggregateMeasure(string Name, string Function, int? ValueIn
 /// <c>{ "entity": "MaintenanceSpareUsage", "through": "WorkOrder", "where": { "IsActive": true }, "measures": [ { "name": "spareCost", "fn": "sum", "property": "TotalCost" } ] }</c>.</item>
 /// <item>SCRUM-1161: a measure reads the days between two readable date properties in place of <c>property</c>: <c>{ "name": "avgCompletionDays", "fn": "avg", "days": { "from": "CreatedDate",
 /// "to": "CompletionDate" } }</c> (to minus from, in days with the fraction; a row without either date is skipped; sum, avg, min and max).</item>
+/// <item>SCRUM-1250 (ERP round 1): a measure <c>{ "fn": "expr", "expr": "..." }</c> is worked out from the measures before it (<see cref="AggregateExpressions"/>), and <c>measureRows</c> gives
+/// the one row of totals as a row per measure, each with the <c>label</c> of its measure (<see cref="AggregateMeasureRows"/>).</item>
 /// </list>
 /// </summary>
 public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IGridDataProvider, IAccessGate<GridDataRequest>
@@ -44,7 +46,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
     /// </summary>
     private async Task<IReadOnlySet<string>?> GateAsync(IServiceProvider services, EntityRegistration entity, GridDataRequest request, CancellationToken ct)
     {
-        var readable = await EntityAccess.ReadableAsync(services, entity, request.Roles, ct);
+        var readable = await EntityAccess.ReadableAsync(services, entity, request.Parameters, request.Roles, ct);
         if (readable is null) return null;
         if (request.Parameters.GetValueOrDefault("through") is { Length: > 0 } throughName && EntityFilters.Reference(entity, throughName, catalog, out _, out _) is { } parent
             && !await EntityAccess.CanReadAsync(services, parent, request.Roles, ct)) return null;
@@ -99,6 +101,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         if (entity is null) return [new("/entity", "unknown-entity", "Def_Err_UnknownEntity", $"parameters.entity must be one of: {string.Join(", ", catalog.Names)}.")];
         var errors = new List<DefinitionFieldError>();
         if (EntityRows.CheckPurpose(entity, parameters!["rows"]) is { } wrongRows) errors.Add(wrongRows);   // SCRUM-1184
+        RecordAccess.CheckPermission(parameters!["permission"], "/permission", errors);   // SCRUM-1350
         var groupBy = EntityJson.Str(parameters!["groupBy"]);
         if (parameters["groupBy"] is not null && (groupBy is null || !entity.Readable.Contains(groupBy))) errors.Add(new("/groupBy", "not-readable", "Def_Err_NotReadable", $"groupBy must be a readable property of {entity.Name}."));
         if (parameters["bucket"] is { } bucket)
@@ -121,12 +124,13 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
                 var fn = EntityJson.Str(m["fn"]);
                 if (string.IsNullOrWhiteSpace(name)) errors.Add(new($"/measures/{i}/name", "required", "Def_Err_Required", "A measure needs a name (the column key)."));
                 else if (!names.Add(name) || (groupBy is not null && name == EntityCatalog.Camel(groupBy))) errors.Add(new($"/measures/{i}/name", "duplicate", "Def_Err_Duplicate", $"The column name '{name}' is used twice."));
+                if (AggregateExpressions.Is(m)) { if (AggregateExpressions.Check(m, i) is { } wrongExpression) errors.Add(wrongExpression); continue; }   // SCRUM-1250 (ERP round 1): a measure worked out from the measures before it
                 if (m["where"] is { } mw)
                 {
                     if (mw is JsonObject { Count: > 0 } measureWhere) errors.AddRange(EntityFilters.Validate(entity, measureWhere, $"/measures/{i}/where"));
                     else errors.Add(new($"/measures/{i}/where", "wrong-type", "Def_Err_Type", "A measure where is an object with at least one condition."));
                 }
-                if (fn is null || !Functions.Contains(fn)) { errors.Add(new($"/measures/{i}/fn", "unknown-function", "Def_Err_Type", "fn is count, sum, avg, min or max.")); continue; }
+                if (fn is null || !Functions.Contains(fn)) { errors.Add(new($"/measures/{i}/fn", "unknown-function", "Def_Err_Type", "fn is count, sum, avg, min, max or expr.")); continue; }
                 if (fn == "count") continue;
                 if (m["days"] is { } days)   // SCRUM-1161: the days between two dates
                 {
@@ -142,6 +146,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
             }
         }
         if (parameters["where"] is JsonObject where) errors.AddRange(EntityFilters.Validate(entity, where, "/where"));
+        errors.AddRange(AggregateMeasureRows.Validate(parameters));   // SCRUM-1250 (ERP round 1): the row of totals as a row per measure, and the labels of the measures
         // SCRUM-1158: the parent the page's filters apply to
         if (parameters["through"] is { } through && (EntityJson.Str(through) is not { Length: > 0 } navigation || EntityFilters.Reference(entity, navigation, catalog, out _, out _) is null))
             errors.Add(new("/through", "not-readable", "Def_Err_NotReadable", $"through is a reference of {entity.Name} to a registered entity whose key is readable here."));
@@ -179,13 +184,15 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         var (groupBy, measureNodes, valueProperties, whereObject, where) = reads;
         // a filtered measure reads one yes/no column after the value columns: the rows of the group it counts
         var measureFilters = measureNodes.Select(m => m["where"] as JsonObject).Where(w => w is not null).Select(w => w!.ToJsonString()).Distinct(StringComparer.Ordinal).ToList();
-        var measures = measureNodes.Select(m => new AggregateMeasure(EntityJson.Str(m["name"])!, EntityJson.Str(m["fn"])!,
+        var measures = measureNodes.Where(m => !AggregateExpressions.Is(m)).Select(m => new AggregateMeasure(EntityJson.Str(m["name"])!, EntityJson.Str(m["fn"])!,
             EntityJson.Str(m["fn"]) == "count" ? null : valueProperties.IndexOf(DaysEnd(m, "to") ?? EntityJson.Str(m["property"])!) + 1,
             m["where"] is JsonObject w ? 1 + valueProperties.Count + measureFilters.IndexOf(w.ToJsonString()) : null,
             EntityJson.Str(m["fn"]) != "count" && DaysEnd(m, "from") is { } start ? valueProperties.IndexOf(start) + 1 : null)).ToList();
         var user = SignedInUser.From(scope.ServiceProvider, request.UserName);   // SCRUM-1177: "$user.employeeId" and "$user.name" of the fixed where and the measure where, never from the address
         // SCRUM-1158: with "through" the page's filters are on the parent: the reader needs its full read, and its row scope keeps only the rows of parents the reader may see
-        IReadOnlyList<GridFilter> pageFilters = request.Grid.Filters;
+        // SCRUM-1250 (ERP round 1): with measureRows the grid's filters on the two columns of the rows are filters of those rows, not of the entity
+        var measureRows = groupBy is null ? AggregateMeasureRows.Of(request.Parameters) : null;
+        IReadOnlyList<GridFilter> pageFilters = measureRows is null ? request.Grid.Filters : request.Grid.Filters.Where(f => !AggregateMeasureRows.IsColumn(measureRows, f.Field)).ToList();
         PropertyInfo? throughNavigation = null;
         LambdaExpression? parentVisible = null;
         if (request.Parameters.GetValueOrDefault("through") is { Length: > 0 } throughName)
@@ -208,6 +215,8 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         else if (request.Parameters.GetValueOrDefault("bucket") == "month")
             grouped = Months(rows, EntityCatalog.Camel(groupBy), measures, int.TryParse(request.Parameters.GetValueOrDefault("months"), CultureInfo.InvariantCulture, out var window) ? Math.Clamp(window, 1, MaxMonths) : null, DateTime.Now);
         else grouped = Aggregate(rows, EntityCatalog.Camel(groupBy), measures);
+        AggregateExpressions.Apply(grouped, measureNodes, DateTime.Today);   // SCRUM-1250 (ERP round 1): the expr measures, over the values of each row
+        if (measureRows is not null) return AggregateMeasureRows.Page(AggregateMeasureRows.Rows(grouped[0], measureNodes, measureRows, request.Culture), measureRows, request.Grid);
         var (items, total) = Shape(grouped, request.Grid);
 
         // lookups: the label of the group key (a discipline name for a discipline id), one query per lookup for the groups of this page, as the entity grid does
@@ -256,7 +265,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
     // the properties a measure reads: none for count, the two dates of a days measure, else its property
     private static IEnumerable<string> ValueNames(JsonObject measure)
     {
-        if (EntityJson.Str(measure["fn"]) == "count") return [];
+        if (EntityJson.Str(measure["fn"]) == "count" || AggregateExpressions.Is(measure)) return [];
         if (measure["days"] is JsonObject) return [DaysEnd(measure, "from")!, DaysEnd(measure, "to")!];
         return [EntityJson.Str(measure["property"])!];
     }

@@ -10,7 +10,7 @@ using Xunit;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>SCRUM-1290 (E2 IA4a): the pure template and error-report builders of the staged import (parity item 26: the template with an example row of
-/// StrategyImportService.BuildTemplate, the error report of BuildErrorReport). Synthetic profiles only.</summary>
+/// old strategy import, the error report). Synthetic profiles only.</summary>
 public sealed partial class StagedImportFilesTests
 {
     private static XLWorkbook Open(byte[] bytes) => new(new MemoryStream(bytes));
@@ -283,26 +283,6 @@ public sealed partial class StagedImportFilesTests
         Assert.Contains(action.ValidateParameters(Profile("""{ "fileName": "rcm-template" }""")), e => e.Pointer == "/columns");
         Assert.Contains(action.ValidateParameters(Profile("""{ "columns": { "Tag": "tag" }, "fileName": "../x.xlsx" }""")), e => e.Pointer == "/fileName");
         Assert.Contains(action.ValidateParameters(Profile("""{ "profile": "desk-ticket-stage" }""")), e => e.Pointer == "/recordType");
-    }
-
-    [Theory]
-    [InlineData("strategy-import-strategies-template", "MaintenanceStrategy.Create", "rcm-strategies-template", "EquipmentClassCode", "ReviewDate", "PUMP_CENT")]
-    [InlineData("strategy-import-assignments-template", "MaintenanceStrategy.Approve", "rcm-assignments-template", "StrategyId", "Tag", "")]
-    public void The_strategy_import_templates_are_import_templates_under_the_permissions_of_the_old_operations(string key, string permission, string fileName, string first, string last, string firstExample)
-    {
-        var payload = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("action", key);
-        Assert.Equal(StagedImportTemplateAction.HandlerKey, (string?)payload["handler"]);
-        Assert.Equal(permission, (string?)payload["permission"]);
-        var p = payload["parameters"]!.AsObject();
-        Assert.Empty(new StagedImportTemplateAction(null!).ValidateParameters(p));
-        Assert.Equal(fileName, (string?)p["fileName"]);
-
-        using var wb = Open(StagedImportFiles.Template(p)!);
-        var ws = Assert.Single(wb.Worksheets);
-        Assert.Equal("Export", ws.Name);
-        Assert.Equal(first, ws.Cell(1, 1).GetString());
-        Assert.Equal(last, ws.Row(1).LastCellUsed()!.GetString());
-        Assert.Equal(firstExample, ws.Cell(2, 1).GetString());
     }
 
     // SCRUM-1250 (use train 1): a stored definition does not keep the order of the keys of columns; template.order fixes the order of the template

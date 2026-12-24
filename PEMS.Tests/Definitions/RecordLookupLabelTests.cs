@@ -76,6 +76,38 @@ public sealed class RecordLookupLabelTests
         Assert.Equal("", RecordLookups.LabelFor(null, "fa"));
     }
 
+    // ---------- SCRUM-1250 (ERP round 1): labelAccess, from and target ----------
+
+    private const string First = """{ "name": "assignee", "field": "assigned-to", "label": "FullName", "columns": { "departmentId": "DepartmentId" } }""";
+
+    [Theory]
+    [InlineData("""{ "name": "a", "field": "assigned-to", "label": "FullName", "labelAccess": "grid" }""", null)]
+    [InlineData("""{ "name": "d", "from": "departmentId", "target": "entity:Department", "label": "Name" }""", null)]                      // a column of an earlier lookup
+    [InlineData("""{ "name": "d", "from": "assignee", "target": "wq.group", "label": "title", "labelAccess": "grid" }""", null)]            // its label, of a model
+    [InlineData("""{ "name": "a", "field": "assigned-to", "label": "FullName", "labelAccess": "model" }""", "/lookups/1/labelAccess")]
+    [InlineData("""{ "name": "d", "from": "later", "target": "entity:Department", "label": "Name" }""", "/lookups/1/from")]
+    [InlineData("""{ "name": "d", "from": "d", "target": "entity:Department", "label": "Name" }""", "/lookups/1/from")]                    // not itself
+    [InlineData("""{ "name": "d", "from": "departmentId", "field": "assigned-to", "target": "entity:Department", "label": "Name" }""", "/lookups/1/from")]
+    [InlineData("""{ "name": "d", "from": "departmentId", "label": "Name" }""", "/lookups/1/target")]
+    [InlineData("""{ "name": "d", "from": "departmentId", "target": "Department", "label": "Name" }""", "/lookups/1/target")]
+    [InlineData("""{ "name": "a", "field": "assigned-to", "target": "entity:Department", "label": "Name" }""", "/lookups/1/target")]       // the field names its target itself
+    [InlineData("""{ "name": "d", "from": "departmentId", "target": "entity:Department" }""", "/lookups/1/label")]
+    [InlineData("""{ "name": "a", "field": "assigned-to", "label": "FullName", "labelacess": "grid" }""", "/lookups/1/labelacess")]        // a misspelled right is refused, not ignored
+    public void A_lookup_names_the_right_of_its_label_and_may_start_at_an_earlier_lookup(string lookup, string? pointer)
+        => Assert.Equal(pointer is null ? [] : new[] { pointer }, Checked($"[ {First}, {lookup} ]").Select(e => e.Pointer).ToArray());
+
+    [Fact]
+    public void A_chained_lookup_reads_its_id_from_the_column_of_the_earlier_one()
+    {
+        var type = ModelRecords.Parse("wq", "status", Status);
+        var chained = RecordLookups.SourceOf(type, (JsonObject)JsonNode.Parse("""{ "name": "d", "from": "departmentId", "target": "entity:Department", "label": "Name" }""")!)!;
+        Assert.Equal(("departmentId", "lookup", "entity:Department"), (chained.Name, chained.Type, chained.Target));
+        Assert.Same(type.Field("name"), RecordLookups.SourceOf(type, (JsonObject)JsonNode.Parse("""{ "name": "n", "field": "name" }""")!));
+        Assert.Equal(12, RecordLookups.Id("12"));   // a column gives its value as a number or as text
+        Assert.Equal(12, RecordLookups.Id(12L));
+        Assert.Null(RecordLookups.Id(null));
+    }
+
     private const string Status = """
         { "fields": [
             { "slug": "name", "type": "text", "twin": "name-fa", "title": { "fa": "نام", "en": "Name" } },

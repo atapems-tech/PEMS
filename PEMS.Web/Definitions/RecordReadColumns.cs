@@ -76,6 +76,7 @@ public static class RecordReadColumns
             // SCRUM-1350 (ERP round 1): a sum may total an expression over the child row instead of one field ("expr": "row.quantity * row['unit-price']", the words of record.measure)
             else if (measure == "sum" && c["expr"] is not null) { if (c["field"] is not null || RecordMeasureAction.SumNames(EntityJson.Str(c["expr"])) is null) errors.Add(new(at + "/expr", "wrong-type", "Def_Err_Type", "expr is a number expression over row that the database can work out, on a sum without field.")); }
             else if (c["expr"] is not null) errors.Add(new(at + "/expr", "wrong-type", "Def_Err_Type", "Only a sum has expr."));
+            else if (measure == "list" && c["text"] is not null) RecordListTexts.Check(c, at, errors);   // SCRUM-1250 (ERP round 1): a list of composed texts names no field
             else if (measure != "count" && !RecordSql.IsName(EntityJson.Str(c["field"]))) errors.Add(new(at + "/field", "required", "Def_Err_Required", $"A {measure} names the child's field (field)."));
             if (measure == Running && EntityJson.Str(c["on"]) != EntityJson.Str(c["parent"]))
                 errors.Add(new(at + "/on", "required", "Def_Err_Required", "A running total is over the rows of the source itself: on and parent name the same field, whose value groups the rows."));

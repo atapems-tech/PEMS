@@ -1,0 +1,112 @@
+{
+  "kind": "model",
+  "key": "work.job-plan-skill",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Required skill of a job plan",
+    "fa": "مهارت موردنیاز طرح کار"
+  },
+  "description": {
+    "en": "The skills of a job plan, read when a work order is generated from it.",
+    "fa": "مهارت‌های طرح کار که هنگام ساخت دستور کار از آن خوانده می‌شوند."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "job-plan-skill",
+      "titleField": "skill"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "JobPlanRequiredSkills",
+          "key": "JobPlanRequiredSkillId"
+        },
+        "columns": {
+          "job-plan": "JobPlanId",
+          "skill": "SkillId",
+          "minimum-level": "MinimumProficiencyLevel",
+          "planned-hours": "PlannedHours"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "job-plan",
+        "type": "lookup",
+        "title": {
+          "en": "Job plan",
+          "fa": "طرح کار"
+        },
+        "target": "work.job-plan",
+        "required": true
+      },
+      {
+        "slug": "skill",
+        "type": "lookup",
+        "title": {
+          "en": "Skill",
+          "fa": "مهارت"
+        },
+        "target": "entity:Skill",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "minimum-level",
+        "type": "text",
+        "title": {
+          "en": "Minimum level",
+          "fa": "حداقل سطح"
+        },
+        "maxLength": 4000
+      },
+      {
+        "slug": "planned-hours",
+        "type": "decimal",
+        "title": {
+          "en": "Planned hours",
+          "fa": "ساعت برنامه‌ریزی‌شده"
+        },
+        "precision": 18,
+        "scale": 2
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "JobPlan.View"
+          }
+        ]
+      }
+    }
+  }
+}

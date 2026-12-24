@@ -159,30 +159,6 @@
           "permission": "Reliability.View"
         }
       }
-    },
-    "sources": {
-      "rel-class-one": {
-        "version": 1,
-        "title": {
-          "en": "rel class one",
-          "fa": "rel class one"
-        },
-        "description": {
-          "en": "rel class one",
-          "fa": "rel class one"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "ClassReliabilityOne",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      }
     }
   }
 }

@@ -181,9 +181,8 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/relationship-head",
-                    "idField": "rootId",
-                    "id": "{{params.id}}"
+                    "source": "/d/relationship-head?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
+                    "first": true
                   }
                 }
               },
@@ -1964,544 +1963,4514 @@
       "relationship-bids": {
         "version": 1,
         "title": {
-          "en": "relationship bids",
-          "fa": "relationship bids"
+          "en": "The bids linked to the start point",
+          "fa": "پیشنهادهای مرتبط با نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship bids",
-          "fa": "relationship bids"
+          "en": "The bids linked to the start point",
+          "fa": "پیشنهادهای مرتبط با نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "Bids"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-bid-nodes",
+                  "args": {
+                    "vendor": "row:vendorId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "bid-number",
+                    "subLabel": "bid-status"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-bid-nodes",
+                  "args": {
+                    "package": "row:packageId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "bid-number",
+                    "subLabel": "bid-status"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-bid-nodes",
+                  "args": {
+                    "tender": "row:tenderId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "bid-number",
+                    "subLabel": "bid-status"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId)"
+              },
+              {
+                "compute": {
+                  "nodeType": "coalesce(row.nodeType, 'Bid')",
+                  "relationshipType": "'RelatesTo'",
+                  "isConfirmed": "true",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-contracts": {
         "version": 1,
         "title": {
-          "en": "relationship contracts",
-          "fa": "relationship contracts"
+          "en": "The contracts linked to the start point",
+          "fa": "قراردادهای مرتبط با نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship contracts",
-          "fa": "relationship contracts"
+          "en": "The contracts linked to the start point",
+          "fa": "قراردادهای مرتبط با نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "Contracts"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-equipment-orders",
+                  "args": {
+                    "equipment": "row:equipmentId"
+                  },
+                  "columns": {
+                    "linkedContract": "contract-id"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-order-nodes",
+                  "args": {
+                    "id": "row:vdrOrder"
+                  },
+                  "columns": {
+                    "linkedContract": "contract-id"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-tender-nodes",
+                  "args": {
+                    "package": "row:packageId"
+                  },
+                  "columns": {
+                    "linkedContract": "contract"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "linkedContract": "coalesce(row.linkedContract, row.documentContract)"
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-contract-nodes",
+                  "args": {
+                    "id": "row:linkedContract"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "contract-no",
+                    "subLabel": "statusText"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-contract-nodes",
+                  "args": {
+                    "vendor": "row:vendorId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "contract-no",
+                    "subLabel": "statusText"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId)"
+              },
+              {
+                "compute": {
+                  "nodeType": "coalesce(row.nodeType, 'Contract')",
+                  "relationshipType": "'RelatesTo'",
+                  "isConfirmed": "true",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-documents": {
         "version": 1,
         "title": {
-          "en": "relationship documents",
-          "fa": "relationship documents"
+          "en": "The engineering documents linked to the start point",
+          "fa": "مدارک مهندسی مرتبط با نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship documents",
-          "fa": "relationship documents"
+          "en": "The engineering documents linked to the start point",
+          "fa": "مدارک مهندسی مرتبط با نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "Documents"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-equipment-documents",
+                  "args": {
+                    "equipment": "row:equipmentId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "number": "document-no",
+                    "title": "title",
+                    "subLabel": "status",
+                    "plannedOrDueDate": "planned-date",
+                    "actualDate": "actual-date"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-ai-nodes",
+                  "args": {
+                    "sourceType": "literal:Equipment",
+                    "source": "row:equipmentId"
+                  },
+                  "columns": {
+                    "list": "list",
+                    "nodeType": "nodeType",
+                    "nodeId": "nodeId",
+                    "label": "label",
+                    "subLabel": "subLabel",
+                    "isAIProposed": "isAIProposed"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-document-nodes",
+                  "args": {
+                    "id": "row:documentId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "number": "document-no",
+                    "title": "title",
+                    "subLabel": "status"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-ai-nodes",
+                  "args": {
+                    "sourceType": "literal:Document",
+                    "source": "row:linkedDocument"
+                  },
+                  "columns": {
+                    "list": "list",
+                    "nodeType": "nodeType",
+                    "nodeId": "nodeId",
+                    "label": "label",
+                    "subLabel": "subLabel",
+                    "isAIProposed": "isAIProposed"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "until": "if(isEmpty(row.plannedOrDueDate), null, coalesce(row.actualDate, if(row.plannedOrDueDate < now(), now(), null)))",
+                  "days": {
+                    "calc": "days",
+                    "from": "plannedOrDueDate",
+                    "to": "until"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId) and (isEmpty(row.list) or row.list == 'documents')"
+              },
+              {
+                "compute": {
+                  "label": "coalesce(row.label, text(row.number) + ' - ' + text(row.title))",
+                  "delayDays": "if(isEmpty(row.days), null, if(abs(row.days) < 1, 0, if(row.days > 0, round(row.days - 0.5), round(row.days + 0.5))))",
+                  "nodeType": "coalesce(row.nodeType, 'Document')",
+                  "relationshipType": "'RelatesTo'",
+                  "isConfirmed": "true",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-equipment": {
         "version": 1,
         "title": {
-          "en": "relationship equipment",
-          "fa": "relationship equipment"
+          "en": "The equipment linked to the start point",
+          "fa": "تجهیزات مرتبط با نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship equipment",
-          "fa": "relationship equipment"
+          "en": "The equipment linked to the start point",
+          "fa": "تجهیزات مرتبط با نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "Equipment"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-equipment-nodes",
+                  "args": {
+                    "id": "row:equipmentId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "tag-number",
+                    "subLabel": "name"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-ai-nodes",
+                  "args": {
+                    "sourceType": "literal:Equipment",
+                    "source": "row:equipmentId"
+                  },
+                  "columns": {
+                    "list": "list",
+                    "nodeType": "nodeType",
+                    "nodeId": "nodeId",
+                    "label": "label",
+                    "subLabel": "subLabel",
+                    "isAIProposed": "isAIProposed"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-document-tags",
+                  "args": {
+                    "document": "row:documentId"
+                  },
+                  "columns": {
+                    "tagEquipment": "equipment"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-equipment-nodes",
+                  "args": {
+                    "id": "row:tagEquipment"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "tag-number",
+                    "subLabel": "name"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-ai-nodes",
+                  "args": {
+                    "sourceType": "literal:Document",
+                    "source": "row:linkedDocument"
+                  },
+                  "columns": {
+                    "list": "list",
+                    "nodeType": "nodeType",
+                    "nodeId": "nodeId",
+                    "label": "label",
+                    "subLabel": "subLabel",
+                    "isAIProposed": "isAIProposed"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-vendor-equipment",
+                  "args": {
+                    "vendor": "row:vendorId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "tag-number",
+                    "subLabel": "name"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId) and (isEmpty(row.list) or row.list == 'equipment')"
+              },
+              {
+                "compute": {
+                  "nodeType": "coalesce(row.nodeType, 'Equipment')",
+                  "relationshipType": "'RelatesTo'",
+                  "isConfirmed": "true",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-head": {
         "version": 1,
         "title": {
-          "en": "relationship head",
-          "fa": "relationship head"
+          "en": "The start point of the explorer",
+          "fa": "نقطه‌ی شروع کاوشگر"
         },
         "description": {
-          "en": "relationship head",
-          "fa": "relationship head"
+          "en": "The start point of the explorer",
+          "fa": "نقطه‌ی شروع کاوشگر"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
-            }
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "select": {
+                  "rootType": "rootType",
+                  "rootId": "rootId",
+                  "rootLabel": "rootLabel",
+                  "rootArea": "rootArea",
+                  "rootIsActive": "rootIsActive"
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-itps": {
         "version": 1,
         "title": {
-          "en": "relationship itps",
-          "fa": "relationship itps"
+          "en": "The inspection and test plans linked to the start point",
+          "fa": "برنامه‌های بازرسی و آزمون مرتبط با نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship itps",
-          "fa": "relationship itps"
+          "en": "The inspection and test plans linked to the start point",
+          "fa": "برنامه‌های بازرسی و آزمون مرتبط با نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "InspectionTestPlans"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-itp-nodes",
+                  "args": {
+                    "package": "row:packageId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "itp-number",
+                    "subLabel": "statusText"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-tender-nodes",
+                  "args": {
+                    "package": "row:packageId"
+                  },
+                  "columns": {
+                    "linkedContract": "contract"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "linkedContract": "coalesce(row.linkedContract, row.contractId)"
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-itp-nodes",
+                  "args": {
+                    "contract": "row:linkedContract"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "itp-number",
+                    "subLabel": "statusText"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId)"
+              },
+              {
+                "compute": {
+                  "nodeType": "coalesce(row.nodeType, 'InspectionTestPlan')",
+                  "relationshipType": "'RelatesTo'",
+                  "isConfirmed": "true",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-kickoffs": {
         "version": 1,
         "title": {
-          "en": "relationship kickoffs",
-          "fa": "relationship kickoffs"
+          "en": "The kick-off meetings linked to the start point",
+          "fa": "جلسه‌های آغاز به کار مرتبط با نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship kickoffs",
-          "fa": "relationship kickoffs"
+          "en": "The kick-off meetings linked to the start point",
+          "fa": "جلسه‌های آغاز به کار مرتبط با نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "KickoffMeetings"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-vendor-kickoffs",
+                  "args": {
+                    "vendor": "row:vendorId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "title",
+                    "subLabel": "status"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-tender-nodes",
+                  "args": {
+                    "package": "row:packageId"
+                  },
+                  "columns": {
+                    "linkedContract": "contract"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "linkedContract": "coalesce(row.linkedContract, row.contractId)"
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-kickoff-nodes",
+                  "args": {
+                    "contract": "row:linkedContract"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "title",
+                    "subLabel": "status"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId)"
+              },
+              {
+                "compute": {
+                  "nodeType": "coalesce(row.nodeType, 'Meeting')",
+                  "relationshipType": "'RelatesTo'",
+                  "isConfirmed": "true",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-mocs": {
         "version": 1,
         "title": {
-          "en": "relationship mocs",
-          "fa": "relationship mocs"
+          "en": "The changes of the start equipment",
+          "fa": "تغییرهای تجهیز نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship mocs",
-          "fa": "relationship mocs"
+          "en": "The changes of the start equipment",
+          "fa": "تغییرهای تجهیز نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "MOCs"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "equipment-mocs",
+                  "args": {
+                    "id": "row:equipmentId"
+                  },
+                  "columns": {
+                    "nodeId": "nodeId",
+                    "nodeType": "nodeType",
+                    "label": "label",
+                    "subLabel": "subLabel",
+                    "priority": "priority",
+                    "plannedOrDueDate": "plannedOrDueDate"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId)"
+              },
+              {
+                "compute": {
+                  "priority": "if(row.priority == 'Urgent', 'Urgent', null)",
+                  "nodeType": "coalesce(row.nodeType, 'MOC')",
+                  "relationshipType": "'RelatesTo'",
+                  "isConfirmed": "true",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-mrs": {
         "version": 1,
         "title": {
-          "en": "relationship mrs",
-          "fa": "relationship mrs"
+          "en": "The requisitions linked to the start point",
+          "fa": "درخواست‌های خرید مرتبط با نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship mrs",
-          "fa": "relationship mrs"
+          "en": "The requisitions linked to the start point",
+          "fa": "درخواست‌های خرید مرتبط با نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "MaterialRequisitions"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-requisition-nodes",
+                  "args": {
+                    "id": "row:relatedRequisition"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "mr-number",
+                    "subLabel": "statusText",
+                    "plannedOrDueDate": "required-date"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-requisition-nodes",
+                  "args": {
+                    "tag": "row:tagNumber",
+                    "project": "row:projectId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "mr-number",
+                    "tagStatus": "statusText",
+                    "plannedOrDueDate": "required-date"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-requisition-nodes",
+                  "args": {
+                    "id": "row:documentRequisition"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "mr-number",
+                    "subLabel": "statusText"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-requisition-nodes",
+                  "args": {
+                    "package": "row:packageId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "mr-number",
+                    "subLabel": "statusText"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId)"
+              },
+              {
+                "compute": {
+                  "subLabel": "if(isEmpty(row.tagStatus), row.subLabel, row.tagStatus + ' (احتمالی - فقط طبق تطبیق شماره‌تگ)')",
+                  "isConfirmed": "isEmpty(row.tagStatus)",
+                  "nodeType": "coalesce(row.nodeType, 'MR')",
+                  "relationshipType": "'RelatesTo'",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-ncrs": {
         "version": 1,
         "title": {
-          "en": "relationship ncrs",
-          "fa": "relationship ncrs"
+          "en": "The non-conformances of the start equipment",
+          "fa": "عدم انطباق‌های تجهیز نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship ncrs",
-          "fa": "relationship ncrs"
+          "en": "The non-conformances of the start equipment",
+          "fa": "عدم انطباق‌های تجهیز نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "NonConformanceReports"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "equipment-ncrs",
+                  "args": {
+                    "id": "row:equipmentId"
+                  },
+                  "columns": {
+                    "nodeId": "nodeId",
+                    "nodeType": "nodeType",
+                    "label": "label",
+                    "subLabel": "subLabel",
+                    "priority": "priority",
+                    "plannedOrDueDate": "plannedOrDueDate"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId)"
+              },
+              {
+                "compute": {
+                  "priority": "if(row.priority == 'Urgent', 'Urgent', null)",
+                  "nodeType": "coalesce(row.nodeType, 'NCR')",
+                  "relationshipType": "'RelatesTo'",
+                  "isConfirmed": "true",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-ntps": {
         "version": 1,
         "title": {
-          "en": "relationship ntps",
-          "fa": "relationship ntps"
+          "en": "The notices to proceed linked to the start point",
+          "fa": "ابلاغ‌های شروع به کار مرتبط با نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship ntps",
-          "fa": "relationship ntps"
+          "en": "The notices to proceed linked to the start point",
+          "fa": "ابلاغ‌های شروع به کار مرتبط با نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "ContractNTPs"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-ntp-nodes",
+                  "args": {
+                    "vendor": "row:vendorId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "ntp-number",
+                    "subLabel": "status"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-tender-nodes",
+                  "args": {
+                    "package": "row:packageId"
+                  },
+                  "columns": {
+                    "linkedContract": "contract"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "linkedContract": "coalesce(row.linkedContract, row.contractId)"
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-ntp-nodes",
+                  "args": {
+                    "contract": "row:linkedContract"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "ntp-number",
+                    "subLabel": "status"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId)"
+              },
+              {
+                "compute": {
+                  "nodeType": "coalesce(row.nodeType, 'ContractNTP')",
+                  "relationshipType": "'RelatesTo'",
+                  "isConfirmed": "true",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-packages": {
         "version": 1,
         "title": {
-          "en": "relationship packages",
-          "fa": "relationship packages"
+          "en": "The procurement package of the start contract",
+          "fa": "بسته‌ی تدارکاتی قرارداد نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship packages",
-          "fa": "relationship packages"
+          "en": "The procurement package of the start contract",
+          "fa": "بسته‌ی تدارکاتی قرارداد نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "ProcurementPackages"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-package-nodes",
+                  "args": {
+                    "id": "row:tenderPackage"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "package-number",
+                    "subLabel": "title"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId)"
+              },
+              {
+                "compute": {
+                  "nodeType": "coalesce(row.nodeType, 'ProcurementPackage')",
+                  "relationshipType": "'RelatesTo'",
+                  "isConfirmed": "true",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-pid": {
         "version": 1,
         "title": {
-          "en": "relationship pid",
-          "fa": "relationship pid"
+          "en": "The P&ID of the start equipment by its nearest number",
+          "fa": "P&ID تجهیز نقطه‌ی شروع با نزدیک‌ترین شماره"
         },
         "description": {
-          "en": "relationship pid",
-          "fa": "relationship pid"
+          "en": "The P&ID of the start equipment by its nearest number",
+          "fa": "P&ID تجهیز نقطه‌ی شروع با نزدیک‌ترین شماره"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "PIDDocument"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "relationship-pid-candidates",
+                  "args": {
+                    "id": "row:equipmentId"
+                  },
+                  "columns": {
+                    "ownDocument": "ownDocument",
+                    "projectDocument": "projectDocument",
+                    "documentCount": "documentCount"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "pid": "if(coalesce(row.documentCount, 0) > 0, row.ownDocument, row.projectDocument)"
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-document-nodes",
+                  "args": {
+                    "id": "row:pid"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "document-no",
+                    "subLabel": "title"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId)"
+              },
+              {
+                "compute": {
+                  "nodeType": "'Document'"
+                }
+              },
+              {
+                "select": {
+                  "nodeId": "nodeId",
+                  "nodeType": "nodeType",
+                  "label": "label",
+                  "subLabel": "subLabel"
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-purchase-orders": {
         "version": 1,
         "title": {
-          "en": "relationship purchase orders",
-          "fa": "relationship purchase orders"
+          "en": "The purchase orders linked to the start point",
+          "fa": "سفارش‌های خرید مرتبط با نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship purchase orders",
-          "fa": "relationship purchase orders"
+          "en": "The purchase orders linked to the start point",
+          "fa": "سفارش‌های خرید مرتبط با نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "PurchaseOrders"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-equipment-orders",
+                  "args": {
+                    "equipment": "row:equipmentId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "po-number",
+                    "subLabel": "statusText"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-order-nodes",
+                  "args": {
+                    "id": "row:vdrOrder"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "po-number",
+                    "subLabel": "statusText"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-order-nodes",
+                  "args": {
+                    "vendor": "row:vendorId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "po-number",
+                    "subLabel": "statusText"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-tender-nodes",
+                  "args": {
+                    "package": "row:packageId"
+                  },
+                  "columns": {
+                    "linkedContract": "contract"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "linkedContract": "coalesce(row.linkedContract, row.contractId)"
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-order-nodes",
+                  "args": {
+                    "contract": "row:linkedContract"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "po-number",
+                    "subLabel": "statusText"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId)"
+              },
+              {
+                "compute": {
+                  "nodeType": "coalesce(row.nodeType, 'PurchaseOrder')",
+                  "relationshipType": "'RelatesTo'",
+                  "isConfirmed": "true",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-quotations": {
         "version": 1,
         "title": {
-          "en": "relationship quotations",
-          "fa": "relationship quotations"
+          "en": "The quotations linked to the start point",
+          "fa": "استعلام‌های مرتبط با نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship quotations",
-          "fa": "relationship quotations"
+          "en": "The quotations linked to the start point",
+          "fa": "استعلام‌های مرتبط با نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "Quotations"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-requisition-nodes",
+                  "args": {
+                    "id": "row:relatedRequisition"
+                  },
+                  "columns": {
+                    "requisition": "id"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-requisition-nodes",
+                  "args": {
+                    "tag": "row:tagNumber",
+                    "project": "row:projectId"
+                  },
+                  "columns": {
+                    "requisition": "id"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-quotation-nodes",
+                  "args": {
+                    "requisition": "row:requisition"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "mrq-number",
+                    "subLabel": "quotation-status"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-quotation-nodes",
+                  "args": {
+                    "package": "row:packageId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "mrq-number",
+                    "subLabel": "quotation-status"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-quotation-nodes",
+                  "args": {
+                    "vendorName": "row:vendorName"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "mrq-number",
+                    "subLabel": "quotation-status"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId)"
+              },
+              {
+                "compute": {
+                  "nodeType": "coalesce(row.nodeType, 'MRQ')",
+                  "relationshipType": "'RelatesTo'",
+                  "isConfirmed": "true",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-suggested": {
         "version": 1,
         "title": {
-          "en": "relationship suggested",
-          "fa": "relationship suggested"
+          "en": "Suggested links of the explored equipment",
+          "fa": "اتصال‌های پیشنهادی تجهیز کاوش‌شده"
         },
         "description": {
-          "en": "relationship suggested",
-          "fa": "relationship suggested"
+          "en": "Suggested links of the explored equipment",
+          "fa": "اتصال‌های پیشنهادی تجهیز کاوش‌شده"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Suggested",
-            "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
-            }
+            "source": "relationship-suggestions",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "if((param.kind in ['equipment', 'document', 'vendor', 'package', 'contract'] and not isEmpty(param.id)), param.kind == 'equipment' and text(row.equipmentId) == param.id, not isEmpty(param.q) and contains(upper(text(param.q)), upper(row.equipmentTag)))"
+              },
+              {
+                "compute": {
+                  "link": "row.id",
+                  "tagLength": "len(row.equipmentTag)"
+                }
+              },
+              {
+                "window": {
+                  "order": [
+                    "-tagLength",
+                    "equipmentId"
+                  ],
+                  "columns": {
+                    "place": {
+                      "calc": "rank"
+                    }
+                  }
+                }
+              },
+              {
+                "window": {
+                  "by": [
+                    "equipmentId"
+                  ],
+                  "columns": {
+                    "first": {
+                      "calc": "min",
+                      "of": "place"
+                    }
+                  }
+                }
+              },
+              {
+                "where": "row.first == 1"
+              },
+              {
+                "sort": [
+                  "id"
+                ]
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-suggestion-choices": {
         "version": 1,
         "title": {
-          "en": "Suggested links",
-          "fa": "پیوندهای پیشنهادی"
+          "en": "Suggested links as choices",
+          "fa": "اتصال‌های پیشنهادی به شکل گزینه"
         },
         "description": {
-          "en": "Suggested links",
-          "fa": "پیوندهای پیشنهادی"
+          "en": "Suggested links as choices",
+          "fa": "اتصال‌های پیشنهادی به شکل گزینه"
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "rows-options",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "SuggestionChoices",
-            "value": "value",
-            "label": "label"
+            "source": "relationship-suggestions",
+            "args": {
+              "projectId": "param:projectId?"
+            },
+            "value": "id",
+            "label": "{equipmentTag} → {nodeType}: {label} ({rawValue})",
+            "maxRows": 5000
           }
         }
       },
       "relationship-tenders": {
         "version": 1,
         "title": {
-          "en": "relationship tenders",
-          "fa": "relationship tenders"
+          "en": "The tenders linked to the start point",
+          "fa": "مناقصه‌های مرتبط با نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship tenders",
-          "fa": "relationship tenders"
+          "en": "The tenders linked to the start point",
+          "fa": "مناقصه‌های مرتبط با نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "Tenders"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-invited-tenders",
+                  "args": {
+                    "vendor": "row:vendorId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "tender-number",
+                    "subLabel": "tender-status"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-tender-nodes",
+                  "args": {
+                    "package": "row:packageId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "tender-number",
+                    "subLabel": "tender-status"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-tender-nodes",
+                  "args": {
+                    "id": "row:tenderId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "tender-number",
+                    "subLabel": "tender-status"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId)"
+              },
+              {
+                "compute": {
+                  "nodeType": "coalesce(row.nodeType, 'Tender')",
+                  "relationshipType": "'RelatesTo'",
+                  "isConfirmed": "true",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-tqs": {
         "version": 1,
         "title": {
-          "en": "relationship tqs",
-          "fa": "relationship tqs"
+          "en": "The technical queries of the start equipment",
+          "fa": "پرسش‌های فنی تجهیز نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship tqs",
-          "fa": "relationship tqs"
+          "en": "The technical queries of the start equipment",
+          "fa": "پرسش‌های فنی تجهیز نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "TechnicalQueries"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "equipment-tqs",
+                  "args": {
+                    "id": "row:equipmentId"
+                  },
+                  "columns": {
+                    "nodeId": "nodeId",
+                    "nodeType": "nodeType",
+                    "label": "label",
+                    "subLabel": "subLabel",
+                    "priority": "priority",
+                    "plannedOrDueDate": "plannedOrDueDate"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId)"
+              },
+              {
+                "compute": {
+                  "priority": "if(row.priority == 'Urgent', 'Urgent', null)",
+                  "nodeType": "coalesce(row.nodeType, 'TechnicalQuery')",
+                  "relationshipType": "'RelatesTo'",
+                  "isConfirmed": "true",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-vendor-documents": {
         "version": 1,
         "title": {
-          "en": "relationship vendor documents",
-          "fa": "relationship vendor documents"
+          "en": "The vendor documents linked to the start point",
+          "fa": "مدارک فروشنده‌ی مرتبط با نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship vendor documents",
-          "fa": "relationship vendor documents"
+          "en": "The vendor documents linked to the start point",
+          "fa": "مدارک فروشنده‌ی مرتبط با نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "VendorDocuments"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-active-vdr",
+                  "args": {
+                    "equipment": "row:equipmentId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "document-number",
+                    "subLabel": "workflow-status",
+                    "plannedOrDueDate": "planned-date"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-ai-nodes",
+                  "args": {
+                    "sourceType": "literal:Equipment",
+                    "source": "row:equipmentId"
+                  },
+                  "columns": {
+                    "list": "list",
+                    "nodeType": "nodeType",
+                    "nodeId": "nodeId",
+                    "label": "label",
+                    "subLabel": "subLabel",
+                    "isAIProposed": "isAIProposed"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-vdr-nodes",
+                  "args": {
+                    "id": "row:vdrId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "document-number",
+                    "subLabel": "workflow-status"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-ai-nodes",
+                  "args": {
+                    "sourceType": "literal:Document",
+                    "source": "row:linkedDocument"
+                  },
+                  "columns": {
+                    "list": "list",
+                    "nodeType": "nodeType",
+                    "nodeId": "nodeId",
+                    "label": "label",
+                    "subLabel": "subLabel",
+                    "isAIProposed": "isAIProposed"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-active-vdr",
+                  "args": {
+                    "vendor": "row:vendorId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "document-number",
+                    "subLabel": "workflow-status"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId) and (isEmpty(row.list) or row.list == 'vendor-documents')"
+              },
+              {
+                "compute": {
+                  "nodeType": "coalesce(row.nodeType, 'VDR')",
+                  "relationshipType": "'RelatesTo'",
+                  "isConfirmed": "true",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-vendors": {
         "version": 1,
         "title": {
-          "en": "relationship vendors",
-          "fa": "relationship vendors"
+          "en": "The vendors linked to the start point",
+          "fa": "فروشندگان مرتبط با نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship vendors",
-          "fa": "relationship vendors"
+          "en": "The vendors linked to the start point",
+          "fa": "فروشندگان مرتبط با نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "Vendors"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-equipment-vendors",
+                  "args": {
+                    "equipment": "row:equipmentId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "name",
+                    "subLabel": "risk-level"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "linkedVendor": "coalesce(row.documentVendor, row.vdrVendor, row.vendorId, row.contractVendor)"
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-bid-nodes",
+                  "args": {
+                    "package": "row:packageId"
+                  },
+                  "columns": {
+                    "linkedVendor": "vendor"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-vendor-nodes",
+                  "args": {
+                    "id": "row:linkedVendor"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "name",
+                    "subLabel": "risk-level"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId)"
+              },
+              {
+                "compute": {
+                  "nodeType": "coalesce(row.nodeType, 'Vendor')",
+                  "relationshipType": "'RelatesTo'",
+                  "isConfirmed": "true",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       },
       "relationship-work-orders": {
         "version": 1,
         "title": {
-          "en": "relationship work orders",
-          "fa": "relationship work orders"
+          "en": "The work orders of the start equipment",
+          "fa": "دستورکارهای تجهیز نقطه‌ی شروع"
         },
         "description": {
-          "en": "relationship work orders",
-          "fa": "relationship work orders"
+          "en": "The work orders of the start equipment",
+          "fa": "دستورکارهای تجهیز نقطه‌ی شروع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "Explore",
+            "source": "relationship-start",
             "args": {
-              "kind": "param:kind",
-              "id": "param:id",
-              "q": "param:q"
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
             },
-            "path": "WorkOrders"
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-work-order-nodes",
+                  "args": {
+                    "equipment": "row:equipmentId"
+                  },
+                  "columns": {
+                    "nodeId": "id",
+                    "label": "work-order-number",
+                    "subLabel": "status",
+                    "plannedOrDueDate": "start-date",
+                    "priority": "priority"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId)"
+              },
+              {
+                "compute": {
+                  "label": "if(isEmpty(row.label), 'WO-' + text(row.nodeId), row.label)",
+                  "nodeType": "coalesce(row.nodeType, 'WorkOrder')",
+                  "relationshipType": "'RelatesTo'",
+                  "isConfirmed": "true",
+                  "isAIProposed": "coalesce(row.isAIProposed, false)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "nodeType",
+                    "nodeId"
+                  ],
+                  "measures": {
+                    "label": {
+                      "calc": "first",
+                      "of": "label"
+                    },
+                    "subLabel": {
+                      "calc": "first",
+                      "of": "subLabel"
+                    },
+                    "relationshipType": {
+                      "calc": "first",
+                      "of": "relationshipType"
+                    },
+                    "priority": {
+                      "calc": "first",
+                      "of": "priority"
+                    },
+                    "plannedOrDueDate": {
+                      "calc": "first",
+                      "of": "plannedOrDueDate"
+                    },
+                    "delayDays": {
+                      "calc": "first",
+                      "of": "delayDays"
+                    },
+                    "isConfirmed": {
+                      "calc": "first",
+                      "of": "isConfirmed"
+                    },
+                    "isAIProposed": {
+                      "calc": "first",
+                      "of": "isAIProposed"
+                    }
+                  }
+                }
+              }
+            ],
+            "permission": "Relationship.View"
+          }
+        }
+      },
+      "relationship-equipment-rows": {
+        "version": 1,
+        "title": {
+          "en": "Equipment with what the import wrote about its requisition and order",
+          "fa": "تجهیزها با آنچه ورود اطلاعات درباره‌ی درخواست و سفارششان نوشته"
+        },
+        "description": {
+          "en": "Equipment with what the import wrote about its requisition and order",
+          "fa": "تجهیزها با آنچه ورود اطلاعات درباره‌ی درخواست و سفارششان نوشته"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "Equipment",
+            "fields": [
+              "TagNumber",
+              "Name",
+              "Area",
+              "RelatedMRId",
+              "MRNumberRaw",
+              "PONumberRaw"
+            ],
+            "lookups": [
+              {
+                "name": "disciplineName",
+                "entity": "Discipline",
+                "foreignKey": "DisciplineId",
+                "label": "Name"
+              }
+            ],
+            "where": {
+              "IsActive": true,
+              "ProjectId": "param:projectId?",
+              "EquipmentId": "param:equipmentId?"
+            }
+          }
+        }
+      },
+      "relationship-requisition-rows": {
+        "version": 1,
+        "title": {
+          "en": "Numbers of the requisitions",
+          "fa": "شماره‌ی درخواست‌های خرید"
+        },
+        "description": {
+          "en": "Numbers of the requisitions",
+          "fa": "شماره‌ی درخواست‌های خرید"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "MaterialRequisition",
+            "fields": [
+              "MRNumber"
+            ]
+          }
+        }
+      },
+      "relationship-order-rows": {
+        "version": 1,
+        "title": {
+          "en": "Numbers of the purchase orders",
+          "fa": "شماره‌ی سفارش‌های خرید"
+        },
+        "description": {
+          "en": "Numbers of the purchase orders",
+          "fa": "شماره‌ی سفارش‌های خرید"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "PurchaseOrder",
+            "fields": [
+              "PoNumber"
+            ]
+          }
+        }
+      },
+      "relationship-free-document-rows": {
+        "version": 1,
+        "title": {
+          "en": "Vendor documents of an order without an equipment",
+          "fa": "مدارک فروشنده‌ی یک سفارش که به تجهیزی وصل نیستند"
+        },
+        "description": {
+          "en": "Vendor documents of an order without an equipment",
+          "fa": "مدارک فروشنده‌ی یک سفارش که به تجهیزی وصل نیستند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "vdr.item",
+            "fields": [
+              {
+                "name": "document-number",
+                "hidden": true
+              },
+              {
+                "name": "po",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "equipment": {
+                "null": true
+              },
+              "po": {
+                "null": false
+              }
+            },
+            "as": {
+              "documentNumber": "document-number",
+              "orderId": "po"
+            }
+          }
+        }
+      },
+      "relationship-requisition-keys": {
+        "version": 1,
+        "title": {
+          "en": "Requisitions by number",
+          "fa": "درخواست‌های خرید به تفکیک شماره"
+        },
+        "description": {
+          "en": "Requisitions by number",
+          "fa": "درخواست‌های خرید به تفکیک شماره"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "relationship-requisition-rows",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "numberKey": "lower(trim(row.mRNumber))"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "relationship-free-document-keys": {
+        "version": 1,
+        "title": {
+          "en": "Free vendor documents by order number",
+          "fa": "مدارک آزاد فروشنده به تفکیک شماره‌ی سفارش"
+        },
+        "description": {
+          "en": "Free vendor documents by order number",
+          "fa": "مدارک آزاد فروشنده به تفکیک شماره‌ی سفارش"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "relationship-free-document-rows",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "relationship-order-rows",
+                  "match": {
+                    "orderId": "id"
+                  },
+                  "columns": {
+                    "orderNumber": "poNumber"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.orderNumber)"
+              },
+              {
+                "compute": {
+                  "numberKey": "lower(trim(row.orderNumber))"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "relationship-suggested-requisitions": {
+        "version": 1,
+        "title": {
+          "en": "Requisitions suggested for an equipment",
+          "fa": "درخواست‌های خرید پیشنهادی برای تجهیز"
+        },
+        "description": {
+          "en": "Requisitions suggested for an equipment",
+          "fa": "درخواست‌های خرید پیشنهادی برای تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "relationship-equipment-rows",
+            "args": {
+              "projectId": "param:projectId?",
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "not isEmpty(row.mRNumberRaw) and isEmpty(row.relatedMRId)"
+              },
+              {
+                "compute": {
+                  "numberKey": "lower(trim(row.mRNumberRaw))"
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-requisition-keys",
+                  "match": {
+                    "numberKey": "numberKey"
+                  },
+                  "columns": {
+                    "targetId": "id",
+                    "label": "mRNumber"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.targetId)"
+              },
+              {
+                "compute": {
+                  "equipmentId": "row.id",
+                  "equipmentTag": "row.tagNumber",
+                  "nodeType": "'MR'",
+                  "rawValue": "row.mRNumberRaw",
+                  "subLabel": "'طبق شماره‌ی خام «' + text(row.mRNumberRaw) + '» - نیاز به تایید'",
+                  "id": "row.equipmentId * 2"
+                }
+              },
+              {
+                "select": {
+                  "id": "id",
+                  "equipmentId": "equipmentId",
+                  "equipmentTag": "equipmentTag",
+                  "nodeType": "nodeType",
+                  "targetId": "targetId",
+                  "label": "label",
+                  "rawValue": "rawValue",
+                  "subLabel": "subLabel"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "relationship-suggested-documents": {
+        "version": 1,
+        "title": {
+          "en": "Vendor documents suggested for an equipment",
+          "fa": "مدارک فروشنده‌ی پیشنهادی برای تجهیز"
+        },
+        "description": {
+          "en": "Vendor documents suggested for an equipment",
+          "fa": "مدارک فروشنده‌ی پیشنهادی برای تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "relationship-equipment-rows",
+            "args": {
+              "projectId": "param:projectId?",
+              "equipmentId": "param:equipmentId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "not isEmpty(row.pONumberRaw)"
+              },
+              {
+                "compute": {
+                  "numberKey": "lower(trim(row.pONumberRaw))"
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-free-document-keys",
+                  "match": {
+                    "numberKey": "numberKey"
+                  },
+                  "columns": {
+                    "targetId": "id",
+                    "label": "documentNumber"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.targetId)"
+              },
+              {
+                "compute": {
+                  "equipmentId": "row.id",
+                  "equipmentTag": "row.tagNumber",
+                  "nodeType": "'VDR'",
+                  "rawValue": "row.pONumberRaw",
+                  "subLabel": "'طبق شماره‌ی PO خام «' + text(row.pONumberRaw) + '» - نیاز به تایید'",
+                  "id": "row.equipmentId * 2 + 1"
+                }
+              },
+              {
+                "select": {
+                  "id": "id",
+                  "equipmentId": "equipmentId",
+                  "equipmentTag": "equipmentTag",
+                  "nodeType": "nodeType",
+                  "targetId": "targetId",
+                  "label": "label",
+                  "rawValue": "rawValue",
+                  "subLabel": "subLabel"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "relationship-suggestions": {
+        "version": 1,
+        "title": {
+          "en": "Suggested links that wait for a confirmation",
+          "fa": "اتصال‌های پیشنهادی در انتظار تأیید"
+        },
+        "description": {
+          "en": "Suggested links that wait for a confirmation",
+          "fa": "اتصال‌های پیشنهادی در انتظار تأیید"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
+          "parameters": {
+            "source": "relationship-suggested-requisitions",
+            "args": {
+              "projectId": "param:projectId?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-suggested-documents",
+                  "columns": {
+                    "id": "id",
+                    "equipmentId": "equipmentId",
+                    "equipmentTag": "equipmentTag",
+                    "nodeType": "nodeType",
+                    "targetId": "targetId",
+                    "label": "label",
+                    "rawValue": "rawValue",
+                    "subLabel": "subLabel"
+                  },
+                  "args": {
+                    "projectId": "param:projectId?"
+                  }
+                }
+              },
+              {
+                "where": "isEmpty(param.id) or text(row.id) == param.id"
+              },
+              {
+                "sort": [
+                  "equipmentTag",
+                  "id"
+                ]
+              }
+            ],
+            "permission": "Relationship.View"
+          }
+        }
+      },
+      "relationship-equipment-nodes": {
+        "version": 1,
+        "title": {
+          "en": "One equipment of the explorer, by id or tag",
+          "fa": "یک تجهیز کاوشگر، با شناسه یا تگ"
+        },
+        "description": {
+          "en": "One equipment of the explorer, by id or tag",
+          "fa": "یک تجهیز کاوشگر، با شناسه یا تگ"
+        },
+        "payload": {
+          "kind": "grid",
+          "permission": "Relationship.View",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "fields": [
+              "id",
+              "tag-number",
+              "name",
+              "area",
+              "project",
+              "related-mr",
+              "is-active"
+            ],
+            "where": {
+              "id": "param:id?",
+              "tag-number": "param:tag?"
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-document-nodes": {
+        "version": 1,
+        "title": {
+          "en": "One engineering document of the explorer, by id or number",
+          "fa": "یک مدرک مهندسی کاوشگر، با شناسه یا شماره"
+        },
+        "description": {
+          "en": "One engineering document of the explorer, by id or number",
+          "fa": "یک مدرک مهندسی کاوشگر، با شناسه یا شماره"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "documents.item",
+            "fields": [
+              "id",
+              "document-no",
+              "title",
+              "status",
+              "vendor",
+              "contract",
+              "related-mr",
+              "equipment"
+            ],
+            "where": {
+              "id": "param:id?",
+              "document-no": "param:number?"
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-equipment-documents": {
+        "version": 1,
+        "title": {
+          "en": "The active engineering documents of an equipment with their dates",
+          "fa": "مدارک مهندسی فعال یک تجهیز با تاریخ‌ها"
+        },
+        "description": {
+          "en": "The active engineering documents of an equipment with their dates",
+          "fa": "مدارک مهندسی فعال یک تجهیز با تاریخ‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "documents.item",
+            "fields": [
+              "id",
+              "document-no",
+              "title",
+              "status",
+              "planned-date",
+              "actual-date"
+            ],
+            "where": {
+              "equipment": "param:equipment",
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-vdr-nodes": {
+        "version": 1,
+        "title": {
+          "en": "One vendor document of the explorer",
+          "fa": "یک مدرک فروشنده در کاوشگر"
+        },
+        "description": {
+          "en": "One vendor document of the explorer",
+          "fa": "یک مدرک فروشنده در کاوشگر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "vdr.item",
+            "fields": [
+              "id",
+              "document-number",
+              "document-description",
+              "workflow-status",
+              "vendor",
+              "equipment",
+              "po"
+            ],
+            "where": {
+              "id": "param:id"
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-active-vdr": {
+        "version": 1,
+        "title": {
+          "en": "The active vendor documents of an equipment or a vendor",
+          "fa": "مدارک فعال فروشنده برای یک تجهیز یا یک فروشنده"
+        },
+        "description": {
+          "en": "The active vendor documents of an equipment or a vendor",
+          "fa": "مدارک فعال فروشنده برای یک تجهیز یا یک فروشنده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "vdr.item",
+            "fields": [
+              "id",
+              "document-number",
+              "workflow-status",
+              "planned-date"
+            ],
+            "where": {
+              "is-active": true,
+              "equipment": "param:equipment?",
+              "vendor": "param:vendor?"
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-vendor-nodes": {
+        "version": 1,
+        "title": {
+          "en": "One vendor of the explorer",
+          "fa": "یک فروشنده در کاوشگر"
+        },
+        "description": {
+          "en": "One vendor of the explorer",
+          "fa": "یک فروشنده در کاوشگر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "core.vendor",
+            "fields": [
+              "id",
+              "name",
+              "risk-level"
+            ],
+            "where": {
+              "id": "param:id"
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-vendor-by-word": {
+        "version": 1,
+        "title": {
+          "en": "The first vendor whose name has a word",
+          "fa": "نخستین فروشنده‌ای که نامش یک واژه را دارد"
+        },
+        "description": {
+          "en": "The first vendor whose name has a word",
+          "fa": "نخستین فروشنده‌ای که نامش یک واژه را دارد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "core.vendor",
+            "fields": [
+              "id",
+              "name"
+            ],
+            "sort": [
+              "id"
+            ],
+            "asStored": true,
+            "search": [
+              "name"
+            ],
+            "searchParam": "word",
+            "limit": 1
+          }
+        }
+      },
+      "relationship-equipment-vendors": {
+        "version": 1,
+        "title": {
+          "en": "The vendors of the active vendor documents of an equipment",
+          "fa": "فروشندگان مدارک فعال یک تجهیز"
+        },
+        "description": {
+          "en": "The vendors of the active vendor documents of an equipment",
+          "fa": "فروشندگان مدارک فعال یک تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "core.vendor",
+            "fields": [
+              "id",
+              "name",
+              "risk-level"
+            ],
+            "where": {
+              "exists": {
+                "model": "vdr.item",
+                "match": {
+                  "vendor": "id"
+                },
+                "where": {
+                  "equipment": "param:equipment",
+                  "is-active": true
+                }
+              }
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-vendor-equipment": {
+        "version": 1,
+        "title": {
+          "en": "The equipment of the active vendor documents of a vendor",
+          "fa": "تجهیزات مدارک فعال یک فروشنده"
+        },
+        "description": {
+          "en": "The equipment of the active vendor documents of a vendor",
+          "fa": "تجهیزات مدارک فعال یک فروشنده"
+        },
+        "payload": {
+          "kind": "grid",
+          "permission": "Relationship.View",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "fields": [
+              "id",
+              "tag-number",
+              "name"
+            ],
+            "where": {
+              "exists": {
+                "model": "vdr.item",
+                "match": {
+                  "equipment": "id"
+                },
+                "where": {
+                  "vendor": "param:vendor",
+                  "is-active": true
+                }
+              }
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-document-tags": {
+        "version": 1,
+        "title": {
+          "en": "The equipment tags a document is linked to",
+          "fa": "تگ‌های تجهیز پیوندخورده به یک مدرک"
+        },
+        "description": {
+          "en": "The equipment tags a document is linked to",
+          "fa": "تگ‌های تجهیز پیوندخورده به یک مدرک"
+        },
+        "payload": {
+          "kind": "grid",
+          "permission": "Relationship.View",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.equipment-tag",
+            "fields": [
+              "id",
+              "equipment"
+            ],
+            "where": {
+              "exists": {
+                "model": "documents.tag-link",
+                "match": {
+                  "tag": "id"
+                },
+                "where": {
+                  "document": "param:document",
+                  "review-status": "Approved"
+                }
+              }
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-contract-nodes": {
+        "version": 1,
+        "title": {
+          "en": "Contracts of the explorer, by id or vendor",
+          "fa": "قراردادهای کاوشگر، با شناسه یا فروشنده"
+        },
+        "description": {
+          "en": "Contracts of the explorer, by id or vendor",
+          "fa": "قراردادهای کاوشگر، با شناسه یا فروشنده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "supply.contract",
+            "fields": [
+              "id",
+              "contract-no",
+              "vendor",
+              "state"
+            ],
+            "where": {
+              "id": "param:id?",
+              "vendor": "param:vendor?"
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true,
+            "computed": [
+              {
+                "name": "statusText",
+                "expression": "row.state",
+                "texts": {
+                  "draft": {
+                    "en": "Draft",
+                    "fa": "Draft"
+                  },
+                  "under-review": {
+                    "en": "UnderReview",
+                    "fa": "UnderReview"
+                  },
+                  "approved": {
+                    "en": "Approved",
+                    "fa": "Approved"
+                  },
+                  "signed": {
+                    "en": "Signed",
+                    "fa": "Signed"
+                  },
+                  "effective": {
+                    "en": "Effective",
+                    "fa": "Effective"
+                  },
+                  "completed": {
+                    "en": "Completed",
+                    "fa": "Completed"
+                  },
+                  "terminated": {
+                    "en": "Terminated",
+                    "fa": "Terminated"
+                  },
+                  "rejected": {
+                    "en": "Rejected",
+                    "fa": "Rejected"
+                  },
+                  "active": {
+                    "en": "Active",
+                    "fa": "Active"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "relationship-order-nodes": {
+        "version": 1,
+        "title": {
+          "en": "Purchase orders of the explorer, by id, vendor or contract",
+          "fa": "سفارش‌های خرید کاوشگر، با شناسه، فروشنده یا قرارداد"
+        },
+        "description": {
+          "en": "Purchase orders of the explorer, by id, vendor or contract",
+          "fa": "سفارش‌های خرید کاوشگر، با شناسه، فروشنده یا قرارداد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "core.purchase-order",
+            "fields": [
+              "id",
+              "po-number",
+              "contract-id",
+              "state"
+            ],
+            "where": {
+              "id": "param:id?",
+              "vendor-id": "param:vendor?",
+              "contract-id": "param:contract?"
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true,
+            "computed": [
+              {
+                "name": "statusText",
+                "expression": "row.state",
+                "texts": {
+                  "draft": {
+                    "en": "Draft",
+                    "fa": "Draft"
+                  },
+                  "submitted": {
+                    "en": "Submitted",
+                    "fa": "Submitted"
+                  },
+                  "approved": {
+                    "en": "Approved",
+                    "fa": "Approved"
+                  },
+                  "issued": {
+                    "en": "Issued",
+                    "fa": "Issued"
+                  },
+                  "closed": {
+                    "en": "Closed",
+                    "fa": "Closed"
+                  },
+                  "cancelled": {
+                    "en": "Cancelled",
+                    "fa": "Cancelled"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "relationship-equipment-orders": {
+        "version": 1,
+        "title": {
+          "en": "The orders of the active vendor documents of an equipment",
+          "fa": "سفارش‌های مدارک فعال یک تجهیز"
+        },
+        "description": {
+          "en": "The orders of the active vendor documents of an equipment",
+          "fa": "سفارش‌های مدارک فعال یک تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "core.purchase-order",
+            "fields": [
+              "id",
+              "po-number",
+              "contract-id",
+              "state"
+            ],
+            "where": {
+              "exists": {
+                "model": "vdr.item",
+                "match": {
+                  "po": "id"
+                },
+                "where": {
+                  "equipment": "param:equipment",
+                  "is-active": true
+                }
+              }
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true,
+            "computed": [
+              {
+                "name": "statusText",
+                "expression": "row.state",
+                "texts": {
+                  "draft": {
+                    "en": "Draft",
+                    "fa": "Draft"
+                  },
+                  "submitted": {
+                    "en": "Submitted",
+                    "fa": "Submitted"
+                  },
+                  "approved": {
+                    "en": "Approved",
+                    "fa": "Approved"
+                  },
+                  "issued": {
+                    "en": "Issued",
+                    "fa": "Issued"
+                  },
+                  "closed": {
+                    "en": "Closed",
+                    "fa": "Closed"
+                  },
+                  "cancelled": {
+                    "en": "Cancelled",
+                    "fa": "Cancelled"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "relationship-requisition-nodes": {
+        "version": 1,
+        "title": {
+          "en": "Requisitions of the explorer, by id, tag in a project or package",
+          "fa": "درخواست‌های خرید کاوشگر، با شناسه، تگ در یک پروژه یا بسته"
+        },
+        "description": {
+          "en": "Requisitions of the explorer, by id, tag in a project or package",
+          "fa": "درخواست‌های خرید کاوشگر، با شناسه، تگ در یک پروژه یا بسته"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "supply.material-requisition",
+            "fields": [
+              "id",
+              "mr-number",
+              "required-date",
+              "state"
+            ],
+            "where": {
+              "id": "param:id?",
+              "equipment-tag": "param:tag?",
+              "project-id": "param:project?",
+              "package": "param:package?"
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true,
+            "computed": [
+              {
+                "name": "statusText",
+                "expression": "row.state",
+                "texts": {
+                  "draft": {
+                    "en": "Draft",
+                    "fa": "Draft"
+                  },
+                  "submitted": {
+                    "en": "Submitted",
+                    "fa": "Submitted"
+                  },
+                  "technical-review": {
+                    "en": "Under Technical Review",
+                    "fa": "Under Technical Review"
+                  },
+                  "approved": {
+                    "en": "Approved",
+                    "fa": "Approved"
+                  },
+                  "issued": {
+                    "en": "Issued to Procurement",
+                    "fa": "Issued to Procurement"
+                  },
+                  "closed": {
+                    "en": "Closed",
+                    "fa": "Closed"
+                  },
+                  "cancelled": {
+                    "en": "Cancelled",
+                    "fa": "Cancelled"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "relationship-quotation-nodes": {
+        "version": 1,
+        "title": {
+          "en": "Quotations of the explorer, by requisition, package or vendor name",
+          "fa": "استعلام‌های کاوشگر، با درخواست، بسته یا نام فروشنده"
+        },
+        "description": {
+          "en": "Quotations of the explorer, by requisition, package or vendor name",
+          "fa": "استعلام‌های کاوشگر، با درخواست، بسته یا نام فروشنده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "supply.mr-quotation",
+            "fields": [
+              "id",
+              "mrq-number",
+              "quotation-status"
+            ],
+            "where": {
+              "requisition": "param:requisition?",
+              "package": "param:package?",
+              "vendor-name": "param:vendorName?"
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-work-order-nodes": {
+        "version": 1,
+        "title": {
+          "en": "The work orders of an equipment with their start and priority",
+          "fa": "دستورکارهای یک تجهیز با شروع و اولویت"
+        },
+        "description": {
+          "en": "The work orders of an equipment with their start and priority",
+          "fa": "دستورکارهای یک تجهیز با شروع و اولویت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "work.work-order",
+            "fields": [
+              "id",
+              "work-order-number",
+              "status",
+              "start-date",
+              "priority"
+            ],
+            "where": {
+              "equipment": "param:equipment"
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-package-nodes": {
+        "version": 1,
+        "title": {
+          "en": "One procurement package of the explorer",
+          "fa": "یک بسته‌ی تدارکاتی در کاوشگر"
+        },
+        "description": {
+          "en": "One procurement package of the explorer",
+          "fa": "یک بسته‌ی تدارکاتی در کاوشگر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "core.procurement-package",
+            "fields": [
+              "id",
+              "package-number",
+              "title",
+              "is-active"
+            ],
+            "where": {
+              "id": "param:id"
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-tender-nodes": {
+        "version": 1,
+        "title": {
+          "en": "Tenders of the explorer, by id, package or contract",
+          "fa": "مناقصه‌های کاوشگر، با شناسه، بسته یا قرارداد"
+        },
+        "description": {
+          "en": "Tenders of the explorer, by id, package or contract",
+          "fa": "مناقصه‌های کاوشگر، با شناسه، بسته یا قرارداد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "core.tender",
+            "fields": [
+              "id",
+              "tender-number",
+              "tender-status",
+              "package",
+              "contract"
+            ],
+            "where": {
+              "id": "param:id?",
+              "package": "param:package?",
+              "contract": "param:contract?"
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-invited-tenders": {
+        "version": 1,
+        "title": {
+          "en": "The tenders a vendor is invited to",
+          "fa": "مناقصه‌هایی که یک فروشنده به آن‌ها دعوت شده"
+        },
+        "description": {
+          "en": "The tenders a vendor is invited to",
+          "fa": "مناقصه‌هایی که یک فروشنده به آن‌ها دعوت شده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "core.tender",
+            "fields": [
+              "id",
+              "tender-number",
+              "tender-status"
+            ],
+            "where": {
+              "exists": {
+                "model": "core.tender-invited-vendor",
+                "match": {
+                  "tender": "id"
+                },
+                "where": {
+                  "vendor": "param:vendor"
+                }
+              }
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-bid-nodes": {
+        "version": 1,
+        "title": {
+          "en": "Bids of the explorer, by vendor, tender or package",
+          "fa": "پیشنهادهای کاوشگر، با فروشنده، مناقصه یا بسته"
+        },
+        "description": {
+          "en": "Bids of the explorer, by vendor, tender or package",
+          "fa": "پیشنهادهای کاوشگر، با فروشنده، مناقصه یا بسته"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "core.bid",
+            "fields": [
+              "id",
+              "bid-number",
+              "bid-status",
+              "vendor"
+            ],
+            "where": {
+              "vendor": "param:vendor?",
+              "tender": "param:tender?",
+              "tender.package": "param:package?"
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-ntp-nodes": {
+        "version": 1,
+        "title": {
+          "en": "Notices to proceed of the explorer, by contract or vendor",
+          "fa": "ابلاغ‌های شروع به کار کاوشگر، با قرارداد یا فروشنده"
+        },
+        "description": {
+          "en": "Notices to proceed of the explorer, by contract or vendor",
+          "fa": "ابلاغ‌های شروع به کار کاوشگر، با قرارداد یا فروشنده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "supply.contract-ntp",
+            "fields": [
+              "id",
+              "ntp-number",
+              "status"
+            ],
+            "where": {
+              "contract": "param:contract?",
+              "contract.vendor": "param:vendor?"
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-kickoff-nodes": {
+        "version": 1,
+        "title": {
+          "en": "The kick-off meetings of a contract",
+          "fa": "جلسه‌های آغاز به کار یک قرارداد"
+        },
+        "description": {
+          "en": "The kick-off meetings of a contract",
+          "fa": "جلسه‌های آغاز به کار یک قرارداد"
+        },
+        "payload": {
+          "kind": "grid",
+          "permission": "Relationship.View",
+          "provider": "record",
+          "parameters": {
+            "recordType": "tasks.meeting",
+            "fields": [
+              "id",
+              "title",
+              "status"
+            ],
+            "where": {
+              "meeting-type": "KickOff",
+              "contract": "param:contract"
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-vendor-kickoffs": {
+        "version": 1,
+        "title": {
+          "en": "The kick-off meetings of the contracts of a vendor",
+          "fa": "جلسه‌های آغاز به کار قراردادهای یک فروشنده"
+        },
+        "description": {
+          "en": "The kick-off meetings of the contracts of a vendor",
+          "fa": "جلسه‌های آغاز به کار قراردادهای یک فروشنده"
+        },
+        "payload": {
+          "kind": "grid",
+          "permission": "Relationship.View",
+          "provider": "record",
+          "parameters": {
+            "recordType": "tasks.meeting",
+            "fields": [
+              "id",
+              "title",
+              "status"
+            ],
+            "where": {
+              "meeting-type": "KickOff",
+              "exists": {
+                "model": "supply.contract",
+                "match": {
+                  "id": "contract"
+                },
+                "where": {
+                  "vendor": "param:vendor"
+                }
+              }
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-itp-nodes": {
+        "version": 1,
+        "title": {
+          "en": "Inspection and test plans of the explorer, by package or contract",
+          "fa": "برنامه‌های بازرسی و آزمون کاوشگر، با بسته یا قرارداد"
+        },
+        "description": {
+          "en": "Inspection and test plans of the explorer, by package or contract",
+          "fa": "برنامه‌های بازرسی و آزمون کاوشگر، با بسته یا قرارداد"
+        },
+        "payload": {
+          "kind": "grid",
+          "permission": "Relationship.View",
+          "provider": "record",
+          "parameters": {
+            "recordType": "quality.itp",
+            "fields": [
+              "id",
+              "itp-number",
+              "status"
+            ],
+            "where": {
+              "package": "param:package?",
+              "contract": "param:contract?"
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true,
+            "computed": [
+              {
+                "name": "statusText",
+                "expression": "row.status",
+                "texts": {
+                  "draft": {
+                    "en": "Draft",
+                    "fa": "Draft"
+                  },
+                  "active": {
+                    "en": "Active",
+                    "fa": "Active"
+                  },
+                  "closed": {
+                    "en": "Closed",
+                    "fa": "Closed"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "relationship-ai-links": {
+        "version": 1,
+        "title": {
+          "en": "The links the AI proposed from one record",
+          "fa": "ارتباط‌هایی که هوش مصنوعی از یک رکورد پیشنهاد داده"
+        },
+        "description": {
+          "en": "The links the AI proposed from one record",
+          "fa": "ارتباط‌هایی که هوش مصنوعی از یک رکورد پیشنهاد داده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "reliability.engineering-relationship",
+            "fields": [
+              "id",
+              "target-type",
+              "target-id"
+            ],
+            "where": {
+              "source-type": "param:sourceType",
+              "source-id": "param:source",
+              "ai-proposed": true
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true
+          }
+        }
+      },
+      "relationship-pid-candidates": {
+        "version": 1,
+        "title": {
+          "en": "The P&ID of an equipment by the number written on it",
+          "fa": "P&ID یک تجهیز با شماره‌ی نوشته‌شده روی آن"
+        },
+        "description": {
+          "en": "The P&ID of an equipment by the number written on it",
+          "fa": "P&ID یک تجهیز با شماره‌ی نوشته‌شده روی آن"
+        },
+        "payload": {
+          "kind": "grid",
+          "permission": "Relationship.View",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "fields": [
+              "id",
+              "pid-number",
+              "project"
+            ],
+            "where": {
+              "id": "param:id"
+            },
+            "sort": [
+              "id"
+            ],
+            "asStored": true,
+            "nearest": [
+              {
+                "name": "ownDocument",
+                "field": "pid-number",
+                "recordType": "documents.item",
+                "code": "document-no",
+                "match": {
+                  "equipment": "id"
+                },
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              },
+              {
+                "name": "projectDocument",
+                "field": "pid-number",
+                "recordType": "documents.item",
+                "code": "document-no",
+                "match": {
+                  "project": "project"
+                },
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              }
+            ],
+            "counts": [
+              {
+                "name": "documentCount",
+                "recordType": "documents.item",
+                "parent": "equipment",
+                "on": "id",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              }
+            ]
+          }
+        }
+      },
+      "relationship-asked": {
+        "version": 1,
+        "title": {
+          "en": "What the explorer was asked: a record or a text",
+          "fa": "آنچه از کاوشگر خواسته شده: یک رکورد یا یک متن"
+        },
+        "description": {
+          "en": "What the explorer was asked: a record or a text",
+          "fa": "آنچه از کاوشگر خواسته شده: یک رکورد یا یک متن"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "steps-row",
+          "permission": "Relationship.View",
+          "parameters": {
+            "steps": [
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "chosen": "if(lower(text(values.kind)) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches(text(values.id), '\\\\d{1,9}'), lower(text(values.kind)), '')",
+                    "text": "if(lower(text(values.kind)) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches(text(values.id), '\\\\d{1,9}'), '', text(values.q))",
+                    "tag": "if(lower(text(values.kind)) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches(text(values.id), '\\\\d{1,9}'), '', text(firstMatch(text(values.q), '\\\\b[A-Za-z0-9]{1,6}-[A-Za-z0-9]{1,6}(?:-[A-Za-z0-9]{1,6})?\\\\b')))"
+                  }
+                },
+                "values": {
+                  "kind": "field:kind",
+                  "id": "field:id",
+                  "q": "field:q"
+                }
+              }
+            ],
+            "row": {
+              "chosen": "step:v.chosen",
+              "id": "field:id",
+              "text": "step:v.text",
+              "tag": "step:v.tag"
+            }
+          }
+        }
+      },
+      "relationship-word-vendor": {
+        "version": 1,
+        "title": {
+          "en": "The first vendor a word of a text names",
+          "fa": "نخستین فروشنده‌ای که واژه‌ای از یک متن نامش را می‌برد"
+        },
+        "description": {
+          "en": "The first vendor a word of a text names",
+          "fa": "نخستین فروشنده‌ای که واژه‌ای از یک متن نامش را می‌برد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
+          "parameters": {
+            "source": "relationship-asked",
+            "args": {
+              "q": "param:q?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "split": {
+                  "column": "text",
+                  "as": "word",
+                  "separator": " "
+                }
+              },
+              {
+                "where": "len(row.word) > 3"
+              },
+              {
+                "limit": 500
+              },
+              {
+                "join": {
+                  "source": "relationship-vendor-by-word",
+                  "args": {
+                    "word": "row:word"
+                  },
+                  "columns": {
+                    "vendorId": "id"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.vendorId)"
+              },
+              {
+                "limit": 1
+              }
+            ],
+            "permission": "Relationship.View"
+          }
+        }
+      },
+      "relationship-start": {
+        "version": 1,
+        "title": {
+          "en": "The record the explorer starts from, with what it is directly linked to",
+          "fa": "رکوردی که کاوشگر از آن آغاز می‌کند، با آنچه مستقیم به آن پیوند دارد"
+        },
+        "description": {
+          "en": "The record the explorer starts from, with what it is directly linked to",
+          "fa": "رکوردی که کاوشگر از آن آغاز می‌کند، با آنچه مستقیم به آن پیوند دارد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
+          "parameters": {
+            "source": "relationship-asked",
+            "args": {
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "relationship-equipment-nodes",
+                  "args": {
+                    "tag": "row:tag"
+                  },
+                  "columns": {
+                    "tagEquipment": "id"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-document-nodes",
+                  "args": {
+                    "number": "row:tag"
+                  },
+                  "columns": {
+                    "tagDocument": "id"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "words": "if(isEmpty(row.tagEquipment) and isEmpty(row.tagDocument), row.text, null)"
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-word-vendor",
+                  "args": {
+                    "q": "row:words"
+                  },
+                  "columns": {
+                    "wordVendor": "vendorId"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "startEquipment": "if(row.chosen == 'equipment', row.id, row.tagEquipment)",
+                  "startDocument": "if(row.chosen == 'document', row.id, if(isEmpty(row.startEquipment), row.tagDocument, null))",
+                  "startVendor": "if(row.chosen == 'vendor', row.id, row.wordVendor)",
+                  "startPackage": "if(row.chosen == 'package', row.id, null)",
+                  "startContract": "if(row.chosen == 'contract', row.id, null)"
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-document-nodes",
+                  "args": {
+                    "id": "row:startDocument"
+                  },
+                  "columns": {
+                    "documentId": "id",
+                    "documentNumber": "document-no",
+                    "documentTitle": "title",
+                    "documentStatus": "status",
+                    "documentVendor": "vendor",
+                    "documentContract": "contract",
+                    "documentRequisition": "related-mr",
+                    "documentEquipment": "equipment"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "startVdr": "if(isEmpty(row.documentId), row.startDocument, null)"
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-vdr-nodes",
+                  "args": {
+                    "id": "row:startVdr"
+                  },
+                  "columns": {
+                    "vdrId": "id",
+                    "vdrNumber": "document-number",
+                    "vdrDescription": "document-description",
+                    "vdrStatus": "workflow-status",
+                    "vdrVendor": "vendor",
+                    "vdrOrder": "po",
+                    "vdrEquipment": "equipment"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "startEquipment": "coalesce(row.startEquipment, row.documentEquipment, row.vdrEquipment)"
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-equipment-nodes",
+                  "args": {
+                    "id": "row:startEquipment"
+                  },
+                  "columns": {
+                    "equipmentId": "id",
+                    "tagNumber": "tag-number",
+                    "equipmentName": "name",
+                    "equipmentArea": "area",
+                    "equipmentActive": "is-active",
+                    "projectId": "project",
+                    "relatedRequisition": "related-mr"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-vendor-nodes",
+                  "args": {
+                    "id": "row:startVendor"
+                  },
+                  "columns": {
+                    "vendorId": "id",
+                    "vendorName": "name"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-package-nodes",
+                  "args": {
+                    "id": "row:startPackage"
+                  },
+                  "columns": {
+                    "packageId": "id",
+                    "packageNumber": "package-number",
+                    "packageTitle": "title",
+                    "packageActive": "is-active"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-contract-nodes",
+                  "args": {
+                    "id": "row:startContract"
+                  },
+                  "columns": {
+                    "contractId": "id",
+                    "contractNumber": "contract-no",
+                    "contractVendor": "vendor"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-tender-nodes",
+                  "args": {
+                    "contract": "row:contractId"
+                  },
+                  "columns": {
+                    "tenderId": "id",
+                    "tenderPackage": "package"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "linkedDocument": "coalesce(row.documentId, row.vdrId)",
+                  "rootType": "if(not isEmpty(row.linkedDocument), 'Document', if(not isEmpty(row.equipmentId), 'Equipment', if(not isEmpty(row.vendorId), 'Vendor', if(not isEmpty(row.packageId), 'ProcurementPackage', if(not isEmpty(row.contractId), 'Contract', null)))))",
+                  "rootId": "coalesce(row.linkedDocument, row.equipmentId, row.vendorId, row.packageId, row.contractId)",
+                  "rootLabel": "if(not isEmpty(row.documentId), text(row.documentNumber) + ' - ' + text(row.documentTitle), if(not isEmpty(row.vdrId), text(row.vdrNumber) + ' - ' + text(row.vdrDescription), if(not isEmpty(row.equipmentId), text(row.tagNumber) + ' - ' + text(row.equipmentName), if(not isEmpty(row.vendorId), row.vendorName, if(not isEmpty(row.packageId), text(row.packageNumber) + ' - ' + text(row.packageTitle), row.contractNumber)))))",
+                  "rootArea": "row.equipmentArea",
+                  "rootIsActive": "if(not isEmpty(row.equipmentId), row.equipmentActive, if(not isEmpty(row.packageId), row.packageActive, true))"
+                }
+              },
+              {
+                "where": "not isEmpty(row.rootType)"
+              }
+            ],
+            "permission": "Relationship.View"
+          }
+        }
+      },
+      "relationship-ai-nodes": {
+        "version": 1,
+        "title": {
+          "en": "What the AI proposed as linked to one record",
+          "fa": "آنچه هوش مصنوعی به‌عنوان مرتبط با یک رکورد پیشنهاد داده"
+        },
+        "description": {
+          "en": "What the AI proposed as linked to one record",
+          "fa": "آنچه هوش مصنوعی به‌عنوان مرتبط با یک رکورد پیشنهاد داده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
+          "parameters": {
+            "source": "relationship-ai-links",
+            "args": {
+              "sourceType": "param:sourceType",
+              "source": "param:source"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "targetDocument": "if(row['target-type'] == 'Document', row['target-id'], null)",
+                  "targetEquipment": "if(row['target-type'] == 'Equipment', row['target-id'], null)"
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-document-nodes",
+                  "args": {
+                    "id": "row:targetDocument"
+                  },
+                  "columns": {
+                    "documentId": "id",
+                    "documentNumber": "document-no",
+                    "documentTitle": "title"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "targetVdr": "if(isEmpty(row.documentId), row.targetDocument, null)"
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-vdr-nodes",
+                  "args": {
+                    "id": "row:targetVdr"
+                  },
+                  "columns": {
+                    "vdrId": "id",
+                    "vdrNumber": "document-number"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "relationship-equipment-nodes",
+                  "args": {
+                    "id": "row:targetEquipment"
+                  },
+                  "columns": {
+                    "equipmentId": "id",
+                    "tagNumber": "tag-number"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "list": "if(not isEmpty(row.documentId), 'documents', if(not isEmpty(row.vdrId), 'vendor-documents', 'equipment'))",
+                  "nodeType": "if(row.list == 'equipment', 'Equipment', 'Document')",
+                  "nodeId": "coalesce(row.documentId, row.vdrId, row.equipmentId)",
+                  "label": "if(not isEmpty(row.documentId), text(row.documentNumber) + ' - ' + text(row.documentTitle), coalesce(row.vdrNumber, row.tagNumber))",
+                  "subLabel": "'AI-detected reference'",
+                  "isAIProposed": "true"
+                }
+              },
+              {
+                "where": "not isEmpty(row.nodeId)"
+              },
+              {
+                "sort": [
+                  "id"
+                ]
+              },
+              {
+                "select": {
+                  "list": "list",
+                  "nodeType": "nodeType",
+                  "nodeId": "nodeId",
+                  "label": "label",
+                  "subLabel": "subLabel",
+                  "isAIProposed": "isAIProposed"
+                }
+              }
+            ],
+            "permission": "Relationship.View"
+          }
+        }
+      },
+      "relationship-context": {
+        "version": 1,
+        "title": {
+          "en": "The start point a text names and what is linked to it, for an answer about it",
+          "fa": "نقطه‌ی شروعی که یک متن نامش را می‌برد و آنچه به آن پیوند دارد، برای پاسخی درباره‌ی آن"
+        },
+        "description": {
+          "en": "The start point a text names and what is linked to it, for an answer about it",
+          "fa": "نقطه‌ی شروعی که یک متن نامش را می‌برد و آنچه به آن پیوند دارد، برای پاسخی درباره‌ی آن"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Relationship.View",
+          "parameters": {
+            "source": "relationship-head",
+            "args": {
+              "kind": "param:kind?",
+              "id": "param:id?",
+              "q": "param:q?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "union": {
+                  "source": "relationship-documents",
+                  "args": {
+                    "kind": "param:kind?",
+                    "id": "param:id?",
+                    "q": "param:q?"
+                  },
+                  "columns": {
+                    "documents": "label",
+                    "subLabel": "subLabel"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-vendor-documents",
+                  "args": {
+                    "kind": "param:kind?",
+                    "id": "param:id?",
+                    "q": "param:q?"
+                  },
+                  "columns": {
+                    "vendorDocuments": "label",
+                    "subLabel": "subLabel"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-equipment",
+                  "args": {
+                    "kind": "param:kind?",
+                    "id": "param:id?",
+                    "q": "param:q?"
+                  },
+                  "columns": {
+                    "equipment": "label",
+                    "subLabel": "subLabel"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-vendors",
+                  "args": {
+                    "kind": "param:kind?",
+                    "id": "param:id?",
+                    "q": "param:q?"
+                  },
+                  "columns": {
+                    "vendors": "label",
+                    "subLabel": "subLabel"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-contracts",
+                  "args": {
+                    "kind": "param:kind?",
+                    "id": "param:id?",
+                    "q": "param:q?"
+                  },
+                  "columns": {
+                    "contracts": "label",
+                    "subLabel": "subLabel"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-purchase-orders",
+                  "args": {
+                    "kind": "param:kind?",
+                    "id": "param:id?",
+                    "q": "param:q?"
+                  },
+                  "columns": {
+                    "orders": "label",
+                    "subLabel": "subLabel"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-mrs",
+                  "args": {
+                    "kind": "param:kind?",
+                    "id": "param:id?",
+                    "q": "param:q?"
+                  },
+                  "columns": {
+                    "requisitions": "label",
+                    "subLabel": "subLabel"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-quotations",
+                  "args": {
+                    "kind": "param:kind?",
+                    "id": "param:id?",
+                    "q": "param:q?"
+                  },
+                  "columns": {
+                    "quotations": "label",
+                    "subLabel": "subLabel"
+                  }
+                }
+              },
+              {
+                "union": {
+                  "source": "relationship-work-orders",
+                  "args": {
+                    "kind": "param:kind?",
+                    "id": "param:id?",
+                    "q": "param:q?"
+                  },
+                  "columns": {
+                    "workOrders": "label",
+                    "subLabel": "subLabel"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "list": "if(not isEmpty(row.documents), 'documents', if(not isEmpty(row.vendorDocuments), 'vendorDocuments', if(not isEmpty(row.equipment), 'equipment', if(not isEmpty(row.vendors), 'vendors', if(not isEmpty(row.contracts), 'contracts', if(not isEmpty(row.orders), 'orders', if(not isEmpty(row.requisitions), 'requisitions', if(not isEmpty(row.quotations), 'quotations', if(not isEmpty(row.workOrders), 'workOrders', null)))))))))",
+                  "label": "coalesce(row.documents, row.vendorDocuments, row.equipment, row.vendors, row.contracts, row.orders, row.requisitions, row.quotations, row.workOrders, row.rootLabel)"
+                }
+              },
+              {
+                "select": {
+                  "list": "list",
+                  "label": "label",
+                  "subLabel": "subLabel",
+                  "rootType": "rootType",
+                  "rootId": "rootId"
+                }
+              }
+            ],
+            "permission": "Relationship.View"
           }
         }
       }
@@ -2519,19 +6488,32 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "Relationship.Approve",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "BulkConfirm",
-            "args": {
-              "selectedItems": "field:selectedItems"
-            }
+            "steps": [
+              {
+                "handler": "record.bulk",
+                "parameters": {
+                  "ids": "ids",
+                  "max": 500,
+                  "choose": "choice",
+                  "actions": {
+                    "confirm": "relationship-confirm-suggestion"
+                  },
+                  "result": {
+                    "en": "{done} suggestions were confirmed and linked, {failed} failed.",
+                    "fa": "{done} پیشنهاد تأیید و وصل شد، {failed} ناموفق بود."
+                  }
+                },
+                "values": {
+                  "ids": "field:selectedItems",
+                  "choice": "literal:confirm"
+                }
+              }
+            ]
           },
-          "redirect": "/f/relationship-bulk-confirm",
-          "success": {
-            "en": "The selected suggestions were confirmed.",
-            "fa": "پیشنهادهای انتخاب‌شده تأیید شدند."
-          }
+          "redirect": "/f/relationship-bulk-confirm"
         }
       },
       "relationship-confirm-suggestion": {
@@ -2546,13 +6528,80 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "Relationship.Approve",
           "parameters": {
-            "model": "RelationshipPage",
-            "action": "BulkConfirm",
-            "args": {
-              "selectedItems": "field:id"
-            }
+            "steps": [
+              {
+                "as": "found",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "relationship-suggestions",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "first": {
+                    "kind": "nodeType",
+                    "target": "targetId",
+                    "equipment": "equipmentId"
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "suggested": "values.found"
+                  },
+                  "refuse": [
+                    {
+                      "when": "values.found == '0' or isEmpty(values.found)",
+                      "message": {
+                        "en": "This link is no longer suggested: it was confirmed already, or the equipment or the document has another link.",
+                        "fa": "این اتصال دیگر پیشنهاد نمی‌شود: پیش‌تر تأیید شده یا تجهیز یا مدرک به مورد دیگری وصل است."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "found": "step:found.count"
+                }
+              },
+              {
+                "handler": "record.update",
+                "when": "steps.found.kind == 'MR'",
+                "parameters": {
+                  "recordType": "assets.equipment",
+                  "map": {
+                    "requisition": "related-mr"
+                  },
+                  "permission": "Relationship.Approve"
+                },
+                "values": {
+                  "id": "step:found.equipment",
+                  "requisition": "step:found.target"
+                }
+              },
+              {
+                "handler": "record.update",
+                "when": "steps.found.kind == 'VDR'",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "gate": "link",
+                  "map": {
+                    "equipment": "equipment"
+                  },
+                  "permission": "Relationship.Approve"
+                },
+                "values": {
+                  "id": "step:found.target",
+                  "equipment": "step:found.equipment"
+                }
+              }
+            ]
           },
           "redirectBack": true
         }

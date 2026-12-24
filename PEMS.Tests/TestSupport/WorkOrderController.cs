@@ -5,11 +5,13 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Tests.Cmms;
+using PEMS.Web.Definitions;
 using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-// SCRUM-836: the product has no WorkOrderController any more (every screen is a definition); the tests of the work order governance still use this stand-in of the section guard and the child action runner.
+// SCRUM-836: the product has no WorkOrderController any more (every screen is a definition); the tests of the work order governance still use this stand-in of the phase access and the child action runner.
 
 /// <summary>
 /// طبق درخواست: تکمیل بخش‌های CMMS - Work Order قلب واقعی CMMS است (کار نگهداری واقعی که
@@ -19,40 +21,33 @@ namespace PEMS.Web.Controllers;
 /// </summary>
 public class WorkOrderController : Controller
 {
+    private const string ShippedModel = "work.work-order";
     private static readonly string[] StatusFlow = { "Open", "Assigned", "InProgress", "Completed", "Closed" };
 
     // Canonical CMMS values. These values must match the Create/Edit UI and WorkOrder domain contract.
 
     private readonly PEMSDbContext _context;
-    private readonly IWorkOrderReviewService _reviewService;
     private readonly ICurrentUserService _currentUser;
     private readonly IPermissionService _permissionService;
-    private readonly IWorkOrderLaborService _laborService;
-    private readonly IWorkOrderLifecycleService _lifecycleService;
     private readonly INumberingService _numberingService;
     private readonly IMaterialStockService _materialStockService;
-    private readonly IWorkOrderSectionGuard? _sectionGuard;
+    private readonly IRecordPhaseAccess? _phaseAccess;
 
-    // sectionGuard اختیاری است تا سازنده‌ی ۹-پارامتری قبلی (تست‌ها) سازگار بماند؛ DI همیشه آن را تأمین می‌کند. بدون آن، تمام جهش‌های بخش‌های فرزند Fail-Closed رد می‌شوند.
-    public WorkOrderController(PEMSDbContext context, IWorkOrderReviewService reviewService,
-        ICurrentUserService currentUser, IPermissionService permissionService, IWorkOrderLaborService laborService,
-        IWorkOrderLifecycleService lifecycleService, INumberingService numberingService,
-        IMaterialStockService materialStockService, IWorkOrderSectionGuard? sectionGuard = null)
+    // phaseAccess اختیاری است تا سازنده‌ی ۹-پارامتری قبلی (تست‌ها) سازگار بماند؛ DI همیشه آن را تأمین می‌کند. بدون آن، تمام جهش‌های بخش‌های فرزند Fail-Closed رد می‌شوند.
+    public WorkOrderController(PEMSDbContext context, ICurrentUserService currentUser, IPermissionService permissionService, INumberingService numberingService,
+        IMaterialStockService materialStockService, IRecordPhaseAccess? phaseAccess = null)
     {
-        _sectionGuard = sectionGuard;
+        _phaseAccess = phaseAccess;
         _context = context;
-        _reviewService = reviewService;
         _currentUser = currentUser;
         _permissionService = permissionService;
-        _laborService = laborService;
-        _lifecycleService = lifecycleService;
         _numberingService = numberingService;
         _materialStockService = materialStockService;
     }
 
     // SCRUM-831: the list (/p/work-orders, /p/work-orders-mine) and the new work order (/f/work-order-create) are definitions over WorkOrderPagesFunctions (the work home); the details page stays here.
 
-    // SCRUM-831: the details page is the definition /p/work-order-details (WorkOrderDetailsFunctions and the work-order-* forms and actions); the legacy step is the work-order-advance action, the review request work-order-request-review.
+    // SCRUM-831: the details page is the definition /p/work-order-details (WorkOrderDetailsFunctions and the work-order-* forms and actions); the steps of the flow are the actions work-order-workflow-action, work-order-release, work-order-complete and work-order-reopen, the review request work-order-request-review.
 
     private async Task<int?> GetCurrentEmployeeIdAsync()
     {
@@ -67,7 +62,7 @@ public class WorkOrderController : Controller
         return await _context.Employees.Where(e => e.EmployeeId == employeeId.Value).Select(e => (int?)e.DisciplineId).FirstOrDefaultAsync();
     }
 
-    private WoCaller BuildCaller(int? employeeId)
+    private PhaseCaller BuildCaller(int? employeeId)
         => new(_currentUser.UserId, _currentUser.UserName, employeeId, _currentUser.Roles, HttpContext?.Connection.RemoteIpAddress?.ToString());
 
     private static bool IsFa() => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
@@ -79,20 +74,20 @@ public class WorkOrderController : Controller
     /// H25-H27: تنها نقطه‌ی بررسی «بخش × فاز × مجوز» برای تمام POSTهای جهشی. null = مجاز. رد = پیام مشخص و بومی‌شده؛ برای فرم‌های کلاسیک Toast + بازگشت به صفحه
     /// (PRG؛ تا صفحه‌ی خطای خالی نشان داده نشود) و برای فراخوان JSON/AJAX وضعیت واقعی HTTP 400/403/404 با بدنه‌ی JSON. هرگز بی‌صدا و هرگز 500.
     /// </summary>
-    private async Task<IActionResult?> GuardChildAsync(int workOrderId, WoSection section, WoSectionAction action, string? reason = null, string? recordRef = null)
+    private async Task<IActionResult?> GuardChildAsync(int workOrderId, string section, string action, string? reason = null, string? recordRef = null)
     {
-        if (_sectionGuard == null)
+        if (_phaseAccess == null)
         {
-            TempData["Error"] = L("دروازه‌ی بخش‌های Work Order پیکربندی نشده است؛ تغییر مجاز نیست.", "The Work Order section guard is not configured; the change is not allowed.");
+            TempData["Error"] = L("دسترسی مرحله‌ای Work Order پیکربندی نشده است؛ تغییر مجاز نیست.", "The phase access of the Work Order is not configured; the change is not allowed.");
             return Redirect("/p/work-order-details?id=" + workOrderId);
         }
 
-        var result = await _sectionGuard.AuthorizeAsync(workOrderId, section, action, BuildCaller(await GetCurrentEmployeeIdAsync()), reason, recordRef);
+        var result = await _phaseAccess.AuthorizeAsync(ShippedModel, workOrderId, section, action, BuildCaller(await GetCurrentEmployeeIdAsync()), reason, recordRef);
         if (result.Allowed) return null;
 
-        var message = result.Message(IsFa());
+        var message = result.Message.In(IsFa());
         Response.Headers["X-PEMS-Policy"] = result.Code;
-        if (WantsJson()) return StatusCode(result.HttpStatus, new { code = result.Code, error = message, phase = result.Phase.ToString() });
+        if (WantsJson()) return StatusCode(result.HttpStatus, new { code = result.Code, error = message, phase = result.Phase });
         if (result.HttpStatus == 404) return NotFound();
 
         TempData["Error"] = message;
@@ -100,10 +95,10 @@ public class WorkOrderController : Controller
         return Redirect("/p/work-order-details?id=" + workOrderId);
     }
 
-    private async Task RecordChildChangeAsync(int workOrderId, WoSection section, WoSectionAction action, string? recordRef, string? reason, string? before, string? after)
+    private async Task RecordChildChangeAsync(int workOrderId, string section, string action, string? recordRef, string? reason, string? before, string? after)
     {
-        if (_sectionGuard == null) return;
-        try { await _sectionGuard.RecordChangeAsync(workOrderId, section, action, BuildCaller(await GetCurrentEmployeeIdAsync()), recordRef, reason, before, after); }
+        if (_phaseAccess == null) return;
+        try { await _phaseAccess.RecordChangeAsync(ShippedModel, workOrderId, section, action, BuildCaller(await GetCurrentEmployeeIdAsync()), recordRef, reason, before, after); }
         catch (Exception) { _context.ChangeTracker.Clear(); /* ثبت ممیزی بهترین‌تلاش است؛ جهش قبلاً ذخیره شده */ }
     }
 

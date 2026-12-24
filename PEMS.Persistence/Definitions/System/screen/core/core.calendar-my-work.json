@@ -188,14 +188,76 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity",
           "parameters": {
-            "model": "CalendarPage",
-            "action": "MyWork",
-            "args": {
-              "employeeId": "context:employeeId",
-              "date": "param:date"
-            }
+            "entity": "WorkOrder",
+            "fields": [
+              "WorkOrderNumber",
+              "EquipmentId",
+              "WorkOrderType",
+              "Status",
+              "PlannedStart",
+              "PlannedFinish",
+              "AssignedTeamId",
+              "AssignedEmployeeId"
+            ],
+            "where": {
+              "IsActive": true,
+              "AssignedEmployeeId": "$user.employeeId",
+              "PlannedStart": {
+                "beforeDayEnd": "param:date?"
+              },
+              "PlannedFinish": {
+                "afterDayStart": "param:date?"
+              }
+            },
+            "sort": [
+              "PlannedStart"
+            ],
+            "lookups": [
+              {
+                "name": "equipment",
+                "entity": "Equipment",
+                "foreignKey": "EquipmentId",
+                "label": "TagNumber",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "description",
+                "entity": "Equipment",
+                "foreignKey": "EquipmentId",
+                "label": "Description",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "team",
+                "entity": "Team",
+                "foreignKey": "AssignedTeamId",
+                "label": "Name",
+                "labelAccess": "grid"
+              }
+            ],
+            "overlaps": [
+              {
+                "name": "inConflict",
+                "by": "AssignedEmployeeId",
+                "start": "PlannedStart",
+                "end": "PlannedFinish",
+                "except": {
+                  "Status": [
+                    "Cancelled",
+                    "Rejected"
+                  ]
+                },
+                "over": "all"
+              }
+            ],
+            "computed": [
+              {
+                "name": "conflict",
+                "expression": "inConflict ? '!' : ''"
+              }
+            ]
           }
         }
       }

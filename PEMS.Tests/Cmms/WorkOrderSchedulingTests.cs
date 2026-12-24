@@ -4,7 +4,7 @@ namespace PEMS.Tests.Cmms;
 
 /// <summary>
 /// طبق «PEMS — Work Request/Work Order Scheduling &amp; Maintenance Calendar»:
-/// ScheduleWorkOrderAsync دقیقاً هم‌الگو با AssignExecutorAsync (همان مرحله/مجوز/اسکوپ دیسیپلین)
+/// گام‌های work-order-set-schedule و work-order-move-day هم‌الگو با work-order-assign-executor (همان مرحله/مجوز/اسکوپ دیسیپلین)
 /// - این تست‌ها همان ماتریس اعتبارسنجی/مجوز/گردش‌کار/Audit آن را برای زمان‌بندی پوشش می‌دهند.
 /// </summary>
 public class WorkOrderSchedulingTests : WorkOrderGovernanceTestBase
@@ -17,13 +17,13 @@ public class WorkOrderSchedulingTests : WorkOrderGovernanceTestBase
     }
 
     [Fact]
-    public async Task ScheduleWorkOrderAsync_valid_dates_by_authorized_planner_succeeds_and_persists()
+    public async Task Schedule_valid_dates_by_authorized_planner_succeeds_and_persists()
     {
         var id = await CreateAssignedAsync();
         var start = DateTime.Today.AddDays(1).AddHours(8);
         var finish = start.AddHours(4);
 
-        var (ok, err) = await Svc.ScheduleWorkOrderAsync(id, start, finish, DisciplineHead);
+        var (ok, err) = await ScheduleAsync(id, start, finish, DisciplineHead);
         Assert.True(ok, err);
 
         var wo = await Wo(id);
@@ -32,15 +32,15 @@ public class WorkOrderSchedulingTests : WorkOrderGovernanceTestBase
     }
 
     [Fact]
-    public async Task ScheduleWorkOrderAsync_rejects_finish_before_or_equal_to_start()
+    public async Task Schedule_rejects_finish_before_or_equal_to_start()
     {
         var id = await CreateAssignedAsync();
         var start = DateTime.Today.AddDays(1).AddHours(8);
 
-        var (ok1, _) = await Svc.ScheduleWorkOrderAsync(id, start, start, DisciplineHead);
+        var (ok1, _) = await ScheduleAsync(id, start, start, DisciplineHead);
         Assert.False(ok1);
 
-        var (ok2, _) = await Svc.ScheduleWorkOrderAsync(id, start, start.AddHours(-1), DisciplineHead);
+        var (ok2, _) = await ScheduleAsync(id, start, start.AddHours(-1), DisciplineHead);
         Assert.False(ok2);
 
         var wo = await Wo(id);
@@ -48,54 +48,53 @@ public class WorkOrderSchedulingTests : WorkOrderGovernanceTestBase
     }
 
     [Fact]
-    public async Task ScheduleWorkOrderAsync_rejects_user_without_assign_authority()
+    public async Task Schedule_rejects_user_without_assign_authority()
     {
         var id = await CreateAssignedAsync();
         var start = DateTime.Today.AddDays(1).AddHours(8);
 
-        var (ok, err) = await Svc.ScheduleWorkOrderAsync(id, start, start.AddHours(2), Planner);
+        var (ok, err) = await ScheduleAsync(id, start, start.AddHours(2), Planner);
         Assert.False(ok);
         Assert.False(string.IsNullOrEmpty(err));
     }
 
     [Fact]
-    public async Task ScheduleWorkOrderAsync_rejects_head_of_a_different_discipline()
+    public async Task Schedule_rejects_head_of_a_different_discipline()
     {
         var id = await CreateAssignedAsync();
         var start = DateTime.Today.AddDays(1).AddHours(8);
 
         var elecHead = Actor(DeptMaint, Elec, "MNT.DisciplineHead");
-        var (ok, err) = await Svc.ScheduleWorkOrderAsync(id, start, start.AddHours(2), elecHead);
+        var (ok, err) = await ScheduleAsync(id, start, start.AddHours(2), elecHead);
         Assert.False(ok);
         Assert.False(string.IsNullOrEmpty(err));
     }
 
     [Fact]
-    public async Task ScheduleWorkOrderAsync_rejects_when_status_is_not_Assigned()
+    public async Task Schedule_rejects_when_status_is_not_Assigned()
     {
         // Open (پیش از Planning) - هنوز به مرحله‌ی Assigned نرسیده
         var id = await CreateAsync();
         var start = DateTime.Today.AddDays(1).AddHours(8);
 
-        var (ok, err) = await Svc.ScheduleWorkOrderAsync(id, start, start.AddHours(2), DisciplineHead);
+        var (ok, err) = await ScheduleAsync(id, start, start.AddHours(2), DisciplineHead);
         Assert.False(ok);
         Assert.False(string.IsNullOrEmpty(err));
     }
 
     [Fact]
-    public async Task ScheduleWorkOrderAsync_records_an_automatic_audit_entry()
+    public async Task A_calendar_card_moved_to_another_day_keeps_its_time_of_day_and_its_duration()
     {
         var id = await CreateAssignedAsync();
         var start = DateTime.Today.AddDays(1).AddHours(8);
+        var (planned, planErr) = await ScheduleAsync(id, start, start.AddHours(4), DisciplineHead);
+        Assert.True(planned, planErr);
 
-        var (ok, err) = await Svc.ScheduleWorkOrderAsync(id, start, start.AddHours(4), DisciplineHead);
+        Assert.False((await MoveDayAsync(id, DateTime.Today.AddDays(5), Planner)).Success);          // no right to schedule
+        var (ok, err) = await MoveDayAsync(id, DateTime.Today.AddDays(5), DisciplineHead);
         Assert.True(ok, err);
 
-        var audit = Ctx.AuditLogs.Where(a => a.EntityName == "WorkOrder" && a.EntityKeyValue == id.ToString())
-            .OrderByDescending(a => a.AuditLogId).FirstOrDefault();
-        Assert.NotNull(audit);
-        Assert.Equal("Update", audit!.Action);
-        Assert.Contains("PlannedStart", audit.ChangedFieldsSummary);
-        Assert.Contains("PlannedFinish", audit.ChangedFieldsSummary);
+        var wo = await Wo(id);
+        Assert.Equal((DateTime.Today.AddDays(5).AddHours(8), DateTime.Today.AddDays(5).AddHours(12)), (wo.PlannedStart!.Value, wo.PlannedFinish!.Value));
     }
 }

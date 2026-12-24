@@ -53,6 +53,8 @@ public static class StagedImportReader
         public IReadOnlyList<Column> Columns { get; init; } = [];
         /// <summary>A row whose value for this field is blank is skipped silently.</summary>
         public string? SkipRowWhenBlank { get; init; }
+        /// <summary>SCRUM-1350 (ERP round 1): <c>skipRowWhen: { "allBlank": [fields] }</c>: a row whose listed fields are all blank is skipped without a word.</summary>
+        public IReadOnlyList<string> SkipRowWhenAllBlank { get; init; } = [];
         /// <summary>A field that takes the sheet name.</summary>
         public string? SheetField { get; init; }
         /// <summary>Fields read as dates: a typed date cell, else a text date parsed invariant first, then in the current culture.</summary>
@@ -90,6 +92,7 @@ public static class StagedImportReader
                 RequiredHeaders = EntityJson.Names(header?["required"]),
                 Columns = ColumnsOf(p["columns"] as JsonObject),
                 SkipRowWhenBlank = EntityJson.Str((p["skipRowWhen"] as JsonObject)?["blank"]),
+                SkipRowWhenAllBlank = EntityJson.Names((p["skipRowWhen"] as JsonObject)?["allBlank"]),
                 SheetField = EntityJson.Str(p["sheetField"]),
                 DateFields = (dateFields ?? []).ToHashSet(StringComparer.Ordinal),
                 MaxRows = Int(p["maxRows"]) ?? StagedImportStageAction.DefaultMaxRows,
@@ -292,6 +295,7 @@ public static class StagedImportReader
                     if (g.Lead is { Length: > 0 } lead && blocksOf[g.Name] is { Count: > 0 } leadBlocks && leadBlocks[0].Start > 1)
                         values[lead] = o.DateFields.Contains(lead) ? DateText(grid, r, leadBlocks[0].Start - 1) : grid.Text(r, leadBlocks[0].Start - 1);
                 if (o.SkipRowWhenBlank is { } key && values.GetValueOrDefault(key) is null or "") continue;
+                if (o.SkipRowWhenAllBlank.Count > 0 && o.SkipRowWhenAllBlank.All(blankField => string.IsNullOrWhiteSpace(values.GetValueOrDefault(blankField)))) continue;
 
                 Dictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? groupRows = null;
                 if (o.Groups.Count > 0)

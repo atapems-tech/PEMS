@@ -13,7 +13,6 @@ using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
 using PEMS.Web.Functions.Documents;
-using PEMS.Web.Functions.Work;
 
 namespace PEMS.Tests.Workflow;
 
@@ -51,9 +50,6 @@ public class PemsWorkflowContractTests : IDisposable
         await ShippedFlows.ShipAsync(sp, ShippedFlows.EngineeringDocument);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.TechnicalQuery);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.WorkOrderReview);
-        await WorkRequestWorkflowSeeder.SeedAsync(sp);
-        await WorkOrderLifecycleWorkflowSeeder.SeedAsync(sp);
-        await WorkOrderLifecycleWorkflowV2Seeder.SeedAsync(sp);
         await ShippedPermissionSets.ApplyAsync(sp.GetRequiredService<PEMSDbContext>());
         await ShippedFlows.ShipAsync(sp, ShippedFlows.IrnDisposition);
         await ShippedFlows.ShipAsync(sp, ShippedFlows.MaintenanceStrategy);
@@ -84,11 +80,11 @@ public class PemsWorkflowContractTests : IDisposable
     }
 
     [Fact]
-    public void There_is_one_contract_per_module_workflow_and_thirteen_in_all()
+    public void There_is_one_contract_per_module_workflow_and_twelve_in_all()
     {
-        Assert.Equal(13, PemsWorkflowContracts.All.Count);   // SCRUM-472 warehouse intake, SCRUM-471 pre-procurement, SCRUM-470 PO approval, SCRUM-473 IRN hold   // SCRUM-1250: MOC left for its model flow; SCRUM-1069: the part catalogue too
-        Assert.Equal(13, PemsWorkflowContracts.All.Select(c => (c.Module, c.Category)).Distinct().Count());
-        Assert.Equal(13, PemsWorkflowContracts.CreateRegistry().All().Count);
+        Assert.Equal(11, PemsWorkflowContracts.All.Count);   // SCRUM-472 warehouse intake, SCRUM-471 pre-procurement, SCRUM-470 PO approval, SCRUM-473 IRN hold   // SCRUM-1250: MOC, SCRUM-1069: the part catalogue, SCRUM-1350: work orders and requests left for their model flows; SCRUM-1069: the part catalogue too; SCRUM-1350: the lifecycle of a work order is its model flow
+        Assert.Equal(11, PemsWorkflowContracts.All.Select(c => (c.Module, c.Category)).Distinct().Count());
+        Assert.Equal(11, PemsWorkflowContracts.CreateRegistry().All().Count);
     }
 
     [Theory]
@@ -138,7 +134,7 @@ public class PemsWorkflowContractTests : IDisposable
         var rows = await _admin.ListAsync(_actor);
         var moduleRows = rows.Where(r => PemsWorkflowContracts.All.Any(c => c.Module == r.Module && c.Category == r.Category) && r.IsActive).ToList();
 
-        Assert.Equal(13, moduleRows.Count);   // SCRUM-1250, SCRUM-1069: the workflows of MOC, VDR, the critical NCR and the part catalogue are the model flows moc.change, vdr.item, quality.ncr and part-catalogue.request
+        Assert.Equal(11, moduleRows.Count);   // SCRUM-1250, SCRUM-1069: the workflows of MOC, VDR, the critical NCR and the part catalogue are the model flows moc.change, vdr.item, quality.ncr, part-catalogue.request and work.work-order
         Assert.All(moduleRows, r => Assert.True(r.Editable, $"{r.Module}/{r.Category}: {r.EditableReason}"));
         var doc = moduleRows.Single(r => r.Module == EngineeringDocumentFlow.Module);
         Assert.Contains("IDC (Parallel)", doc.EditableReason);
@@ -151,8 +147,19 @@ public class PemsWorkflowContractTests : IDisposable
 
         Assert.Equal(Const(typeof(DocumentWorkflowService), "BusinessObjectType"), Contract("EngineeringDocument", "Approval").EntityType);
         Assert.Equal(Const(typeof(TechnicalQueryService), "BusinessObjectType"), Contract("TechnicalQuery", "Response").EntityType);
-        Assert.Equal(Const(typeof(WorkOrderReviewService), "BusinessObjectType"), Contract("WorkOrder", "MultiDisciplineReview").EntityType);
+        // SCRUM-1350: the discipline review is started by the steps of the shipped action, under the object type they name
+        var start = ShippedDefinitions.Payload("action", "work-order-request-review")["parameters"]!["steps"]!.AsArray().Single(s => (string?)s!["handler"] == "workflow.start")!;
+        Assert.Equal((string?)start["parameters"]!["objectType"], Contract("WorkOrder", "MultiDisciplineReview").EntityType);
         await Task.CompletedTask;
+    }
+
+    /// <summary>The lifecycle of a work order is the flow of its model, so no contract is left for it; the actions Hold and Comment stay registered for the older definitions of the module.</summary>
+    [Fact]
+    public void The_work_order_lifecycle_has_no_contract_and_its_old_action_names_stay_registered()
+    {
+        Assert.Equal(["MultiDisciplineReview"], PemsWorkflowContracts.All.Where(c => c.Module == WorkOrderReviewFlow.Module).Select(c => c.Category));
+        var actions = PemsWorkflowContracts.CreateActionRegistry();
+        Assert.All(new[] { "Hold", "Comment" }, a => Assert.NotNull(actions.Find(a, WorkOrderReviewFlow.Module)));
     }
 
     // ---------------- an edit that would break the module is refused; other edits pass ----------------
@@ -226,13 +233,17 @@ public class PemsWorkflowContractTests : IDisposable
     [Fact]
     public async Task A_stage_without_BusinessStatus_is_refused_where_the_status_comes_from_the_stage()
     {
-        var v = await CloneAsync("WorkRequest", "Standard");
+        // SCRUM-1350: no shipped contract asks this any more (the work order lifecycle did); the platform still holds the rule for a contract that does
+        var contracts = new WorkflowModuleContractRegistry();
+        contracts.Register(Contract("Permit", "PermitApproval") with { RequiresBusinessStatus = true });
+        var v = await CloneAsync("Permit", "PermitApproval");
         var first = await _ctx.WorkflowStages.AsNoTracking().Where(s => s.WorkflowVersionId == v).OrderBy(s => s.StageOrder).FirstAsync();
         var edit = Edit(first);
         edit.BusinessStatus = null;
         Assert.True((await _admin.UpdateStageAsync(_actor, v, null, edit)).Success);
 
-        Assert.Contains("CONTRACT_BUSINESS_STATUS_MISSING", await ContractErrorsAsync(v));
+        var asked = await new WorkflowVersionValidator(_ctx, PemsWorkflowContracts.CreateActionRegistry(), new WorkflowConditionEvaluator(), null, contracts).ValidateAsync(v);
+        Assert.Contains(asked.Errors, e => e.Code == "CONTRACT_BUSINESS_STATUS_MISSING");
     }
 
     [Fact]

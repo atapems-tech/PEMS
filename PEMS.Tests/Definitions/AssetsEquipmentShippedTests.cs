@@ -20,12 +20,12 @@ public sealed class AssetsEquipmentShippedTests
         // 1 > 2 > 4, 1 > 3; 5 > 6 is another tree; the parent of 7 is not a row; 8 and 9 are a loop
         var parents = new Dictionary<int, int?> { [1] = null, [2] = 1, [3] = 1, [4] = 2, [5] = null, [6] = 5, [7] = 70, [8] = 9, [9] = 8 };
 
-        Assert.Equal([1, 2, 3, 4], RecordTreeWhere.Find(parents, 4));
-        Assert.Equal([1, 2, 3, 4], RecordTreeWhere.Find(parents, 1));
-        Assert.Equal([5, 6], RecordTreeWhere.Find(parents, 6));
-        Assert.Equal([7], RecordTreeWhere.Find(parents, 7));
-        Assert.Equal([8, 9], RecordTreeWhere.Find(parents, 8).Order());
-        Assert.Empty(RecordTreeWhere.Find(parents, 99));
+        Assert.Equal([1, 2, 3, 4], RecordOwnTreeWhere.Find(parents, 4));
+        Assert.Equal([1, 2, 3, 4], RecordOwnTreeWhere.Find(parents, 1));
+        Assert.Equal([5, 6], RecordOwnTreeWhere.Find(parents, 6));
+        Assert.Equal([7], RecordOwnTreeWhere.Find(parents, 7));
+        Assert.Equal([8, 9], RecordOwnTreeWhere.Find(parents, 8).Order());
+        Assert.Empty(RecordOwnTreeWhere.Find(parents, 99));
     }
 
     [Theory]
@@ -98,7 +98,7 @@ public sealed class AssetsEquipmentShippedTests
     public void The_lists_and_the_asset_page_read_models_and_their_totals()
     {
         var types = new[] { "assets.asset", "assets.equipment", "assets.equipment-criticality", "assets.inspection", "documents.item", "vdr.item", "work.work-order", "work.work-order-labor", "work.spare-usage",
-            "work.maintenance-history", "maintenance.failure-record" }.ToDictionary(k => k, k => ModelRecords.Parse(k.Split('.')[0], k.Split('.')[1], Payload("model", k).ToJsonString()));
+            "work.maintenance-history", "reliability.failure-record" }.ToDictionary(k => k, k => ModelRecords.Parse(k.Split('.')[0], k.Split('.')[1], Payload("model", k).ToJsonString()));
         var provider = new RecordGridProvider(null!);
         foreach (var key in new[] { "asset-grid", "asset-head", "asset-work-orders", "asset-inspections", "asset-failures", "equipment-grid", "equipment-hierarchy", "equipment-for-edit" })
         {

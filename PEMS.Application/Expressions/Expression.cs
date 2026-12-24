@@ -393,6 +393,7 @@ public static partial class ExpressionCompiler
             ["before"] = (2, 2), ["after"] = (2, 2), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1),
             ["addHours"] = (2, 2),   // SCRUM-1250 (wave 3): a date-time plus hours
             ["replace"] = (3, 3),   // SCRUM-1350: every occurrence of a text in a text
+            ["firstMatch"] = (2, 2),   // SCRUM-1349: the first part of a text that fits a pattern
             ["grouped"] = (1, 2)   // SCRUM-1364: a number as a text with thousands commas
         };
     }
@@ -708,6 +709,15 @@ public static partial class ExpressionCompiler
                     catch (System.Text.RegularExpressions.RegexMatchTimeoutException) { throw new ExpressionException("limit-steps", "The pattern of matches took too long."); }
                     catch (ArgumentException) { throw new ExpressionException("type", "The pattern of matches is not a valid pattern."); }
                 }
+                case "firstMatch":   // SCRUM-1349: the first part of the text that fits the pattern (the pattern language of matches, not anchored); none gives nothing
+                {
+                    var part = Str(args[1], "firstMatch");
+                    if (part.Length is 0 or > 200) throw new ExpressionException("type", "firstMatch takes a pattern of 1 to 200 characters.");
+                    if (args[0] is null) return null;
+                    try { return System.Text.RegularExpressions.Regex.Match(Str(args[0], "firstMatch"), part, System.Text.RegularExpressions.RegexOptions.ECMAScript, TimeSpan.FromMilliseconds(100)) is { Success: true, Length: > 0 } hit ? hit.Value : null; }
+                    catch (System.Text.RegularExpressions.RegexMatchTimeoutException) { throw new ExpressionException("limit-steps", "The pattern of firstMatch took too long."); }
+                    catch (ArgumentException) { throw new ExpressionException("type", "The pattern of firstMatch is not a valid pattern."); }
+                }
                 case "isUrl": return args[0] is string url && url.Length > 0 && url == url.Trim() && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" && uri.Host.Length > 0
                     && (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
                 case "hasRole": return args[0] is string role && UserList(r, "roles").Contains(role, StringComparer.Ordinal);
@@ -772,8 +782,9 @@ public static partial class ExpressionCompiler
             if (type == typeof(DateTime))   // SCRUM-1177: its day, as Eval reads it ("yyyy-MM-dd")
                 return new(e.Type == type
                     ? Lx.Expression.Convert(Lx.Expression.Property(e, nameof(DateTime.Date)), typeof(DateTime?))
-                    : Lx.Expression.Condition(Lx.Expression.Equal(e, Lx.Expression.Constant(null, e.Type)), Lx.Expression.Constant(null, typeof(DateTime?)),
-                        Lx.Expression.Convert(Lx.Expression.Property(Lx.Expression.Property(e, nameof(Nullable<DateTime>.Value)), nameof(DateTime.Date)), typeof(DateTime?))), Kind.Date);
+                    // HasValue, not "== null": EF Core removes a null check written as "x == null ? null : x...", and the day of an empty date then throws where the query runs in memory
+                    : Lx.Expression.Condition(Lx.Expression.Property(e, nameof(Nullable<DateTime>.HasValue)),
+                        Lx.Expression.Convert(Lx.Expression.Property(Lx.Expression.Property(e, nameof(Nullable<DateTime>.Value)), nameof(DateTime.Date)), typeof(DateTime?)), Lx.Expression.Constant(null, typeof(DateTime?))), Kind.Date);
             throw No($"\"{path}\" ({type.Name})");
         }
 

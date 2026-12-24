@@ -26,6 +26,9 @@ public static class SlugWorkflowShape
     /// <summary>The roots a transition condition may read: the record (its fields by slug, <c>record["due-date"]</c>) and the user.</summary>
     public static readonly string[] ConditionRoots = ["record", "user"];
 
+    /// <summary>SCRUM-1350: the roots of a step's deny rules.</summary>
+    public static readonly string[] DenyRoots = ["row", "user"];
+
     /// <summary>SCRUM-1250 (wave 2d): the roots the <c>values</c> and <c>set</c> of an effect may read: the record, the user and <c>posted</c>, the values the step's request posted (text; none = empty).</summary>
     public static readonly string[] ValueRoots = ["record", "user", "posted", "step", "row"];   // SCRUM-1250 (ERP round 1): step (the step, ModelFlows.StepRoot), row (update-records: the matched row)
 
@@ -85,7 +88,7 @@ public static class SlugWorkflowShape
                 KindChecks.UnknownProperties(s, at, Status, errors);
                 Named(s, at, "statuses", statuses, errors);
                 if (s["enter"] is { } enter) Effects(enter, at + "/enter", errors);   // SCRUM-1069
-                foreach (var flag in new[] { "initial", "final", "retired" })
+                foreach (var flag in new[] { "initial", "final", "retired", "aside" })
                     if (s[flag] is { } v && !(v is JsonValue b && b.TryGetValue<bool>(out _))) errors.Add(new(at + "/" + flag, "wrong-type", "Def_Err_Type", flag + " is true or false."));
                 if (s["initial"] is JsonValue iv && iv.TryGetValue<bool>(out var isInitial) && isInitial) initial++;
                 // SCRUM-1304 (E1-B3): the old stage's TimeoutHours and EscalationRole (escalation is never executed, as in the old engine; the role is data for the inbox)
@@ -145,6 +148,12 @@ public static class SlugWorkflowShape
                         errors.Add(new(at + "/check", "invalid-name", "Def_Err_Key", "check names a function (lowercase slugs joined by dots, for example permits.check-approver-authority)."));
                     if (t["gate"] is { } gateNode && !Slug.IsValid(KindChecks.Str(gateNode)))   // SCRUM-1250 (G2): the name of a gate of the model's access
                         errors.Add(new(at + "/gate", "invalid-name", "Def_Err_Key", "gate names a row gate of the model (a slug)."));
+                    if (t["deny"] is { } deny)   // SCRUM-1350: the shape of an action's deny rules, over row and user (a step has no posted values yet)
+                    {
+                        errors.AddRange(EntityJson.CheckDeny(deny).Concat(FlowStepOverride.Check(deny)).Select(e => e with { Pointer = at + e.Pointer }));
+                        foreach (var when in FlowUser.Whens(deny).OfType<string>())
+                            if (!ExpressionCompiler.TryCompile(when, out _, out var bad, DenyRoots)) errors.Add(new(at + "/deny", bad!.Code, "Def_Err_Expression", "A deny rule of a step reads row and user: " + bad.Message));
+                    }
                     if (t["authority"] is { } authority) ModelFlowAuthority.Check(authority, at + "/authority", errors);   // SCRUM-1250 (ERP round 1)
                     if (t["lifecycle"] is { } lifecycle && KindChecks.Str(lifecycle) is not (ModelFlowActors.FlowLifecycle or ModelFlowActors.LegacyLifecycle))   // SCRUM-1323 (G-2LEG)
                         errors.Add(new(at + "/lifecycle", "wrong-type", "Def_Err_Type", "lifecycle is flow (only a record started in this flow) or legacy (only a record carried over without a start)."));
@@ -573,6 +582,9 @@ public static class SlugWorkflowShape
             if (transitions[t] is not JsonObject transition || transition["guards"] is not { } guards) continue;
             var found = new List<DefinitionFieldError>();
             RecordRules.Validate(guards, model, found);
+            // SCRUM-1350: a guard is always asked, so it belongs to no rule set
+            for (var g = 0; g < ((guards as JsonArray)?.Count ?? 0); g++)
+                if (guards[g] is JsonObject guard && guard[RecordRules.SetProperty] is not null) found.Add(new($"/rules/{g}/{RecordRules.SetProperty}", "not-allowed", "Def_Err_Type", "A guard of a step belongs to no rule set."));
             errors.AddRange(found.Select(e => e with { Pointer = Rebased(e.Pointer, t) }));
         }
         var statuses = root["statuses"] as JsonArray ?? [];

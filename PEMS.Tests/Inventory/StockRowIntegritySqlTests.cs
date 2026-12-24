@@ -242,61 +242,6 @@ public class StockRowIntegritySqlTests : IAsyncLifetime
         Assert.All(results.Where(r => !r.Done), r => Assert.Contains("3", r.Error));
     }
 
-    // ───────── Work Order spare return ─────────
-
-    [Fact]
-    public async Task SpareReturn_ConcurrentSecondReturnOfTheSameUsage_IsRejected_StockAndLedgerReflectOnlyOne()
-    {
-        int item, wh, wo, usageId;
-        await using (var seed = await MigratedAsync())
-        {
-            (item, wh) = await SeedKeysAsync(seed);
-            var order = new WorkOrder { WorkOrderNumber = "WO-" + Guid.NewGuid().ToString("N")[..8], WorkOrderType = "Corrective", Status = "Open", EquipmentId = (await SeedEquipmentAsync(seed)) };
-            seed.WorkOrders.Add(order);
-            await seed.SaveChangesAsync();
-            wo = order.WorkOrderId;
-            seed.MaterialStocks.Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh, OnHandQuantity = 0, IsActive = true });
-            var usage = new MaintenanceSpareUsage { WorkOrderId = wo, MaterialItemId = item, Quantity = 5, IsActive = true };
-            seed.MaintenanceSpareUsages.Add(usage);
-            seed.InventoryTransactions.Add(new InventoryTransaction { MaterialItemId = item, WarehouseId = wh, TransactionType = "Issue", Quantity = 5, ReferenceType = "WorkOrder", ReferenceId = wo, WorkOrderId = wo });
-            await seed.SaveChangesAsync();
-            usageId = usage.MaintenanceSpareUsageId;
-        }
-
-        // رقیب درست قبل از ذخیره‌ی ما، همان ۴ واحد را برمی‌گرداند؛ ما هم ۴ واحد می‌خواهیم برگردانیم (جمعاً ۸ > ۵ مصرف)
-        var interceptor = new OnceBeforeSave(async () =>
-        {
-            await using var rival = NewCtx();
-            var r = await WorkOrderSpareReturn.ReturnAsync(rival, usageId, wo, 4, "rival", null);
-            Assert.True(r.Success, r.Error);
-        });
-
-        await using var ctx = NewCtx(interceptor);
-        var (ok, err, _) = await WorkOrderSpareReturn.ReturnAsync(ctx, usageId, wo, 4, "ours", null);
-
-        Assert.False(ok);
-        Assert.Contains("3", err);                                     // پیام سقف تلاش هم‌زمانی
-        await using var verify = NewCtx();
-        Assert.Equal(4m, (await verify.MaterialStocks.SingleAsync(x => x.MaterialItemId == item && x.WarehouseId == wh)).OnHandQuantity);
-        Assert.Equal(4m, (await verify.MaintenanceSpareUsages.SingleAsync(u => u.MaintenanceSpareUsageId == usageId)).ReturnedQuantity);
-        Assert.Equal(1, await verify.InventoryTransactions.CountAsync(t => t.MaterialItemId == item && t.TransactionType == "Return"));
-    }
-
-    private static async Task<int> SeedEquipmentAsync(PEMSDbContext ctx)
-    {
-        var eq = await ctx.Equipments.FirstOrDefaultAsync();
-        if (eq != null) return eq.EquipmentId;
-        var tag = Guid.NewGuid().ToString("N")[..8];
-        var disc = new Discipline { Code = tag[..6], Name = "D " + tag, IsActive = true };
-        var project = new Project { ProjectCode = "P" + tag, ProjectName = "Project " + tag, IsActive = true };
-        ctx.AddRange(disc, project);
-        await ctx.SaveChangesAsync();
-        var e = new Equipment { TagNumber = "EQ-" + tag, Name = "Eq " + tag, EquipmentType = "Pump", DisciplineId = disc.DisciplineId, ProjectId = project.ProjectId, IsActive = true };
-        ctx.Equipments.Add(e);
-        await ctx.SaveChangesAsync();
-        return e.EquipmentId;
-    }
-
     // ───────── Migration ─────────
 
     [Fact]

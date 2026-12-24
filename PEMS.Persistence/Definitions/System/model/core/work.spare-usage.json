@@ -8,8 +8,8 @@
     "fa": "مصرف قطعه یدکی"
   },
   "description": {
-    "en": "The spare parts used in a work order on the MaintenanceSpareUsages table, read only.",
-    "fa": "قطعات یدکی مصرف‌شده در یک دستور کار روی جدول MaintenanceSpareUsages، فقط خواندنی."
+    "en": "The spare parts used in a work order on the MaintenanceSpareUsages table. Written only by the issue and the return of a spare part.",
+    "fa": "قطعات یدکی مصرف‌شده در یک دستور کار روی جدول MaintenanceSpareUsages. فقط با ثبت مصرف و برگشت قطعه نوشته می‌شود."
   },
   "payload": {
     "model": {
@@ -19,26 +19,27 @@
     },
     "storage": {
       "adopt": {
-        "entity": "MaintenanceSpareUsage",
         "table": {
           "name": "MaintenanceSpareUsages",
           "key": "MaintenanceSpareUsageId"
         },
         "columns": {
           "work-order": "WorkOrderId",
+          "material-item": "MaterialItemId",
           "quantity": "Quantity",
           "unit-cost": "UnitCost",
           "total-cost": "TotalCost",
+          "returned-quantity": "ReturnedQuantity",
           "usage-date": "UsageDate"
         },
         "system": {
           "is-active": "IsActive",
           "created-at": "CreatedDate",
-          "created-by": null,
+          "created-by": "CreatedBy",
           "updated-at": null,
-          "updated-by": null
+          "updated-by": "ModifiedBy"
         },
-        "write": false
+        "write": true
       }
     },
     "fields": [
@@ -53,12 +54,27 @@
         "required": true
       },
       {
+        "slug": "material-item",
+        "type": "lookup",
+        "title": {
+          "en": "Material",
+          "fa": "قلم کالا"
+        },
+        "target": "entity:MaterialItem",
+        "targetLabel": "MaterialCode",
+        "labelWith": "model",
+        "required": true
+      },
+      {
         "slug": "quantity",
         "type": "decimal",
         "title": {
           "en": "Quantity",
           "fa": "مقدار"
-        }
+        },
+        "precision": 18,
+        "scale": 3,
+        "required": true
       },
       {
         "slug": "unit-cost",
@@ -66,7 +82,9 @@
         "title": {
           "en": "Unit cost",
           "fa": "هزینه واحد"
-        }
+        },
+        "precision": 18,
+        "scale": 2
       },
       {
         "slug": "total-cost",
@@ -74,7 +92,19 @@
         "title": {
           "en": "Total cost",
           "fa": "هزینه کل"
-        }
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "returned-quantity",
+        "type": "decimal",
+        "title": {
+          "en": "Returned quantity",
+          "fa": "مقدار برگشتی"
+        },
+        "precision": 18,
+        "scale": 2
       },
       {
         "slug": "usage-date",
@@ -82,12 +112,14 @@
         "title": {
           "en": "Usage date",
           "fa": "تاریخ مصرف"
-        }
+        },
+        "required": true
       }
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create"
       ],
       "derivedOff": [
         "create",
@@ -109,6 +141,11 @@
             "permission": "WorkOrder.View"
           }
         ]
+      },
+      "gates": {
+        "create": {
+          "permission": "WorkOrder.Edit"
+        }
       }
     }
   }

@@ -55,7 +55,7 @@ upper-case or symbols; do not expire passwords on a schedule):
 | Correspondence and letters | `PEMS.Application/Common/IncomingCorrespondenceRules.cs`, `LetterComposeRules.cs`, `LetterReferralRules.cs`, `CartableRules.cs`; `PEMS.Persistence/Servises/Letter*Service.cs` | subject/summary lengths, max files/links/recipients, attachment bytes (25 MB), batch sizes (200/500), contact and rule counts, thread depth |
 | Imports and bulk operations | `EquipmentImportService`, `MDRImportService`, `VDRImportService`, `MrsImportService`, `StrategyAssignmentService`, `PartCatalogueAdminService` | commit flush batches (200), chunk sizes (100/1000), max rows (100,000), max assign batch (2,000) |
 | Concurrency and retries | `MaterialStockService`, `StoreRequisitionLifecycleService`, `ReplenishmentRecommendationService`, `LetterNumberingService` | max posting/apply attempts (3, 8) around app locks |
-| Analytics and AI limits | `ConditionMonitoringService`, `ReliabilityAnalyticsService`, `ReliabilityIntelligenceService`, `PEMS.AI/*` | trend points, repeat window (90 days), minimum sample, prompt character caps |
+| Analytics and AI limits | the sources and actions of the `reliability.*` and `assets.equipment` models (their services are deleted), `PEMS.AI/*` | trend points, repeat window (90 days), minimum sample, prompt character caps |
 | Lists and paging | `DocumentRegisterFilter.MaxPageSize=200`, `PartCatalogue*Service.MaxTake` | one server-side paging contract (guideline chapter 01) |
 | Field lengths | `TaskManagerService`, `MrsImportService`, `PartCatalogueSettingsService` | title/description/comment/material-code lengths; move to the field validation catalog (#355) when it exists |
 

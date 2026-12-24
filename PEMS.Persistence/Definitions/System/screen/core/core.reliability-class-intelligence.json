@@ -208,30 +208,6 @@
           "permission": "Reliability.View"
         }
       }
-    },
-    "sources": {
-      "rel-class-intelligence": {
-        "version": 1,
-        "title": {
-          "en": "rel class intelligence",
-          "fa": "rel class intelligence"
-        },
-        "description": {
-          "en": "rel class intelligence",
-          "fa": "rel class intelligence"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "ClassIntelligence",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      }
     }
   }
 }

@@ -101,7 +101,9 @@
                       "header": {
                         "en": "Equipment Class",
                         "fa": "کلاس تجهیز"
-                      }
+                      },
+                      "sortable": false,
+                      "filterable": false
                     },
                     {
                       "key": "equipmentTag",
@@ -109,7 +111,9 @@
                       "header": {
                         "en": "Equipment Tag",
                         "fa": "تگ تجهیز"
-                      }
+                      },
+                      "sortable": false,
+                      "filterable": false
                     },
                     {
                       "key": "strategyType",
@@ -117,6 +121,37 @@
                       "header": {
                         "en": "Strategy Type",
                         "fa": "نوع استراتژی"
+                      },
+                      "type": "badge",
+                      "labels": {
+                        "Preventive": {
+                          "fa": "پیشگیرانه (بازسازی/تعویض زمان‌بندی‌شده)",
+                          "en": "Preventive (scheduled restoration/discard)"
+                        },
+                        "Predictive": {
+                          "fa": "پیش‌بینانه",
+                          "en": "Predictive"
+                        },
+                        "CBM": {
+                          "fa": "مبتنی بر وضعیت",
+                          "en": "Condition-based (on-condition)"
+                        },
+                        "FailureFinding": {
+                          "fa": "کشف خرابی پنهان",
+                          "en": "Failure-finding"
+                        },
+                        "Corrective": {
+                          "fa": "اصلاحی",
+                          "en": "Corrective"
+                        },
+                        "RunToFailure": {
+                          "fa": "اجرا تا خرابی",
+                          "en": "Run to failure"
+                        },
+                        "Redesign": {
+                          "fa": "بازطراحی",
+                          "en": "Redesign"
+                        }
                       }
                     },
                     {
@@ -125,7 +160,9 @@
                       "header": {
                         "en": "Failure Mode",
                         "fa": "حالت خرابی"
-                      }
+                      },
+                      "sortable": false,
+                      "filterable": false
                     },
                     {
                       "key": "consequence",
@@ -133,6 +170,34 @@
                       "header": {
                         "en": "Consequence",
                         "fa": "پیامد"
+                      },
+                      "type": "badge",
+                      "labels": {
+                        "Safety": {
+                          "fa": "ایمنی",
+                          "en": "Safety"
+                        },
+                        "Environmental": {
+                          "fa": "زیست‌محیطی",
+                          "en": "Environmental"
+                        },
+                        "Hidden": {
+                          "fa": "پنهان",
+                          "en": "Hidden"
+                        },
+                        "Operational": {
+                          "fa": "عملیاتی",
+                          "en": "Operational"
+                        },
+                        "NonOperational": {
+                          "fa": "غیرعملیاتی",
+                          "en": "Non-operational"
+                        }
+                      },
+                      "tones": {
+                        "Safety": "danger",
+                        "Environmental": "warning",
+                        "Operational": "info"
                       }
                     },
                     {
@@ -141,11 +206,70 @@
                       "header": {
                         "en": "Frequency",
                         "fa": "تناوب"
+                      },
+                      "type": "badge",
+                      "labels": {
+                        "Daily": {
+                          "fa": "روزانه",
+                          "en": "Daily"
+                        },
+                        "Weekly": {
+                          "fa": "هفتگی",
+                          "en": "Weekly"
+                        },
+                        "Monthly": {
+                          "fa": "ماهانه",
+                          "en": "Monthly"
+                        },
+                        "Quarterly": {
+                          "fa": "سه‌ماهه",
+                          "en": "Quarterly"
+                        },
+                        "SemiAnnual": {
+                          "fa": "شش‌ماهه",
+                          "en": "Semi-annual"
+                        },
+                        "Yearly": {
+                          "fa": "سالانه",
+                          "en": "Yearly"
+                        }
                       }
                     },
                     {
                       "key": "status",
-                      "width": 120
+                      "width": 120,
+                      "type": "badge",
+                      "labels": {
+                        "Draft": {
+                          "fa": "پیش‌نویس",
+                          "en": "Draft"
+                        },
+                        "InReview": {
+                          "fa": "در حال بازبینی",
+                          "en": "In review"
+                        },
+                        "Approved": {
+                          "fa": "تاییدشده",
+                          "en": "Approved"
+                        },
+                        "Active": {
+                          "fa": "فعال",
+                          "en": "Active"
+                        },
+                        "Superseded": {
+                          "fa": "جایگزین‌شده",
+                          "en": "Superseded"
+                        },
+                        "Retired": {
+                          "fa": "بایگانی‌شده",
+                          "en": "Retired"
+                        }
+                      },
+                      "tones": {
+                        "Active": "success",
+                        "Approved": "info",
+                        "InReview": "warning"
+                      }
                     },
                     {
                       "key": "version",
@@ -163,7 +287,9 @@
                       "header": {
                         "en": "Assigned Tags",
                         "fa": "تگ‌های تخصیص‌یافته"
-                      }
+                      },
+                      "sortable": false,
+                      "filterable": false
                     },
                     {
                       "key": "reviewOverdue",
@@ -172,7 +298,9 @@
                       "header": {
                         "en": "Review Overdue",
                         "fa": "بازبینی عقب‌افتاده"
-                      }
+                      },
+                      "sortable": false,
+                      "filterable": false
                     },
                     {
                       "key": "justification",
@@ -231,10 +359,132 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "MaintenanceStrategy.View",
           "parameters": {
-            "model": "StrategyPage",
-            "action": "List"
+            "recordType": "maintenance.strategy",
+            "fields": [
+              "strategy-type",
+              "consequence-category",
+              "frequency",
+              "status",
+              "version-number",
+              "justification",
+              {
+                "name": "title",
+                "hidden": true
+              },
+              {
+                "name": "failure-mode-code",
+                "hidden": true
+              },
+              {
+                "name": "review-date",
+                "hidden": true
+              },
+              {
+                "name": "equipment-class",
+                "hidden": true
+              },
+              {
+                "name": "equipment",
+                "hidden": true
+              },
+              {
+                "name": "failure-mode",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "status": {
+                "ne": "Superseded"
+              }
+            },
+            "sort": [
+              "equipment.TagNumber",
+              "equipment-class.Name",
+              "failure-mode-code"
+            ],
+            "search": [
+              "title",
+              "failure-mode-code",
+              "justification",
+              "equipment.TagNumber",
+              "equipment-class.Name",
+              "equipment-class.Code",
+              "failure-mode.Name",
+              "failure-mode.NameFa"
+            ],
+            "lookups": [
+              {
+                "name": "equipmentClass",
+                "field": "equipment-class",
+                "label": "Name",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "equipmentTag",
+                "field": "equipment",
+                "label": "TagNumber",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "modeShown",
+                "field": "failure-mode",
+                "label": {
+                  "fa": "{NameFa}",
+                  "en": "{Name}"
+                },
+                "labelAccess": "grid"
+              },
+              {
+                "name": "modeName",
+                "field": "failure-mode",
+                "label": "Name",
+                "labelAccess": "grid"
+              }
+            ],
+            "counts": [
+              {
+                "name": "assignedTags",
+                "recordType": "maintenance.strategy-assignment",
+                "parent": "strategy",
+                "where": {
+                  "is-active": true,
+                  "status": "Active"
+                }
+              }
+            ],
+            "computed": [
+              {
+                "name": "noMode",
+                "expression": "isEmpty(row['failure-mode-code']) ? 'missing' : 'legacy'",
+                "texts": {
+                  "legacy": {
+                    "fa": "مقدار قدیمی که در کاتالوگ ISO 14224 یافت نشد؛ برای انتخاب حالت خرابی کاتالوگ، استراتژی را ویرایش کنید.",
+                    "en": "Legacy value not found in the ISO 14224 catalogue; edit the strategy to select a catalogue failure mode."
+                  },
+                  "missing": {
+                    "fa": "حالت خرابی ثبت نشده",
+                    "en": "Missing failure mode"
+                  }
+                }
+              },
+              {
+                "name": "failureMode",
+                "expression": "not isEmpty(row.modeShown) ? row.modeShown : (not isEmpty(row.modeName) ? row.modeName : (isEmpty(row['failure-mode-code']) ? row.noMode : row['failure-mode-code'] + ' (' + row.noMode + ')'))"
+              },
+              {
+                "name": "reviewOverdue",
+                "expression": "row['review-date'] != null and row['review-date'] < now() and row.status == 'Active'"
+              }
+            ],
+            "as": {
+              "strategyType": "strategy-type",
+              "consequence": "consequence-category",
+              "version": "version-number"
+            }
           }
         }
       }

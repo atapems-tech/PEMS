@@ -277,14 +277,15 @@
             "transaction": false,
             "steps": [
               {
-                "handler": "section-guard.check",
+                "handler": "phase.check",
                 "parameters": {
-                  "section": "Crew",
+                  "recordType": "work.work-order",
+                  "part": "Crew",
                   "action": "Add",
                   "optional": true
                 },
                 "values": {
-                  "workOrderId": "field:workOrderId",
+                  "recordId": "field:workOrderId",
                   "recordRef": "field:code"
                 }
               },
@@ -326,15 +327,16 @@
                 }
               },
               {
-                "handler": "section-guard.record",
+                "handler": "phase.record",
                 "parameters": {
-                  "section": "Crew",
+                  "recordType": "work.work-order",
+                  "part": "Crew",
                   "action": "Add",
                   "optional": true,
                   "audit": "Code={code}; Name={name}"
                 },
                 "values": {
-                  "workOrderId": "field:workOrderId",
+                  "recordId": "field:workOrderId",
                   "recordRef": "step:crew.id"
                 }
               }
@@ -365,13 +367,14 @@
             "transaction": false,
             "steps": [
               {
-                "handler": "section-guard.check",
+                "handler": "phase.check",
                 "parameters": {
-                  "section": "Crew",
+                  "recordType": "work.work-order",
+                  "part": "Crew",
                   "action": "Add"
                 },
                 "values": {
-                  "workOrderId": "field:workOrderId",
+                  "recordId": "field:workOrderId",
                   "recordRef": "field:code"
                 }
               },
@@ -413,14 +416,15 @@
                 }
               },
               {
-                "handler": "section-guard.record",
+                "handler": "phase.record",
                 "parameters": {
-                  "section": "Crew",
+                  "recordType": "work.work-order",
+                  "part": "Crew",
                   "action": "Add",
                   "audit": "Code={code}; Name={name}"
                 },
                 "values": {
-                  "workOrderId": "field:workOrderId",
+                  "recordId": "field:workOrderId",
                   "recordRef": "step:crew.id"
                 }
               }

@@ -786,27 +786,27 @@
           ]
         }
       },
-      "designer-section-guard": {
+      "designer-phase-guard": {
         "version": 1,
         "title": {
-          "en": "Section guard",
-          "fa": "محافظ بخش"
+          "en": "Phase guard",
+          "fa": "محافظ مرحله"
         },
         "description": {
-          "en": "Section guard",
-          "fa": "محافظ بخش"
+          "en": "Phase guard",
+          "fa": "محافظ مرحله"
         },
         "payload": {
-          "id": "designer-section-guard",
+          "id": "designer-phase-guard",
           "title": {
-            "en": "Section guard",
-            "fa": "محافظ بخش"
+            "en": "Phase guard",
+            "fa": "محافظ مرحله"
           },
           "submitLabel": {
             "en": "Set the guard",
             "fa": "تنظیم محافظ"
           },
-          "actionKey": "designer-section-guard",
+          "actionKey": "designer-phase-guard",
           "permission": "Definitions.Edit",
           "columns": 2,
           "warnOnLeave": true,
@@ -832,16 +832,36 @@
               }
             },
             {
-              "name": "section",
+              "name": "recordType",
               "label": {
-                "en": "Section",
+                "en": "Model with the phase access",
+                "fa": "مدل دارای دسترسی مرحله‌ای"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Model is required.",
+                  "fa": "مدل الزامی است."
+                }
+              },
+              "maxLength": 200,
+              "placeholder": {
+                "en": "module.model",
+                "fa": "module.model"
+              }
+            },
+            {
+              "name": "part",
+              "label": {
+                "en": "Part",
                 "fa": "بخش"
               },
               "kind": "text",
               "required": true,
               "messages": {
                 "required": {
-                  "en": "Section is required.",
+                  "en": "Part is required.",
                   "fa": "بخش الزامی است."
                 }
               },
@@ -864,16 +884,16 @@
               "maxLength": 100
             },
             {
-              "name": "workOrderId",
+              "name": "recordId",
               "label": {
-                "en": "Source of the work order id",
-                "fa": "منبع شناسه دستور کار"
+                "en": "Source of the record id",
+                "fa": "منبع شناسه رکورد"
               },
               "kind": "text",
               "maxLength": 100,
               "placeholder": {
-                "en": "field:workOrderId",
-                "fa": "field:workOrderId"
+                "en": "field:id",
+                "fa": "field:id"
               }
             },
             {
@@ -2685,32 +2705,33 @@
           }
         }
       },
-      "designer-section-guard": {
+      "designer-phase-guard": {
         "version": 1,
         "title": {
-          "en": "Section guard",
-          "fa": "محافظ بخش"
+          "en": "Phase guard",
+          "fa": "محافظ مرحله"
         },
         "description": {
-          "en": "Section guard",
-          "fa": "محافظ بخش"
+          "en": "Phase guard",
+          "fa": "محافظ مرحله"
         },
         "payload": {
           "kind": "handler",
           "handler": "operation.invoke",
           "success": {
-            "en": "The section guard was set in the draft.",
-            "fa": "محافظ بخش در پیش‌نویس تنظیم شد."
+            "en": "The phase guard was set in the draft.",
+            "fa": "محافظ مرحله در پیش‌نویس تنظیم شد."
           },
           "redirect": "/p/definition-workbench",
           "parameters": {
             "model": "Designer",
-            "action": "SetSectionGuard",
+            "action": "SetPhaseGuard",
             "args": {
               "reference": "field:ref",
-              "section": "field:section",
+              "recordType": "field:recordType",
+              "part": "field:part",
               "action": "field:action",
-              "workOrderId": "field:workOrderId",
+              "recordId": "field:recordId",
               "reason": "field:reason",
               "recordRef": "field:recordRef",
               "actor": "context:userName"

@@ -47,20 +47,15 @@ public static class PemsWorkflowContracts
         new WorkflowModuleContract(IrnDispositionFlow.Module, IrnDispositionFlow.Category, IrnDispositionFlow.BusinessObjectType,
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
-        // MaintenanceStrategyCommandService.
+        // The steps submit, approve and reject of the model maintenance.strategy (core.strategy-details).
         new WorkflowModuleContract(MaintenanceStrategyFlow.Module, MaintenanceStrategyFlow.Category, MaintenanceStrategyFlow.BusinessObjectType,
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
-        // WorkOrderReviewService: reviewing disciplines are passed at start.
-        new WorkflowModuleContract(WorkOrderReviewFlow.Module, WorkOrderReviewFlow.Category, WorkOrderWorkflow.ReviewEntityType,
+        // The actions of the work order page (SCRUM-1350): reviewing disciplines are passed at start.
+        new WorkflowModuleContract(WorkOrderReviewFlow.Module, WorkOrderReviewFlow.Category, "WorkOrderMultiDisciplineReview",
             new[] { "Approve", "Reject" },
             new[] { S("DisciplineReview", Parallel) },
             new[] { T(null, "Start", "DisciplineReview") }),
-
-        // WorkOrderLifecycleService: the Work Order status is the stage's BusinessStatus; Approve moves on, Cancel cancels.
-        new WorkflowModuleContract(WorkOrderWorkflow.Module, WorkOrderWorkflow.LifecycleContext, WorkOrderWorkflow.LifecycleEntityType,
-            new[] { "Approve", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>(),
-            RequiresBusinessStatus: true),
 
         // warehouse-intake-source-all / -line (SCRUM-472): Complete when every stock line is sourced; Cancel when the work order no longer needs them.
         new WorkflowModuleContract(WarehouseIntakeFlow.Module, WarehouseIntakeFlow.Category, WarehouseIntakeFlow.BusinessObjectType,
@@ -79,11 +74,6 @@ public static class PemsWorkflowContracts
         // The actions of the model warehouse.irn (SCRUM-473 D7, SCRUM-1350): Complete when the warehouse manager resolved the last Hold of the IRN, Cancel when someone else did.
         new WorkflowModuleContract(IrnHoldResolutionFlow.Module, IrnHoldResolutionFlow.Category, IrnHoldResolutionFlow.BusinessObjectType,
             new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
-
-        // WorkRequestService: the request status is the stage's BusinessStatus; Complete converts it to a Work Order.
-        new WorkflowModuleContract(WorkRequestService.WorkflowModule, WorkRequestService.WorkflowContext, WorkRequestService.WorkflowEntityType,
-            new[] { "Approve", "Reject", "Cancel", "Complete" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>(),
-            RequiresBusinessStatus: true),
     };
 
     public static void Register(IWorkflowModuleContractRegistry registry)
@@ -109,11 +99,11 @@ public static class PemsWorkflowContracts
         {
             (EngineeringDocumentFlow.Module, new[] { "Issue" }),
             (TechnicalQueryFlow.Module, new[] { "Confirm", "Reopen", "Respond" }),
+            (WorkOrderReviewFlow.Module, new[] { "Hold", "Comment" }),
         };
         foreach (var (module, actions) in legacy)
             foreach (var a in actions)
                 registry.RegisterModuleAction(module, a, WorkflowActionKind.Outcome, "Legacy module action");
-        WorkOrderWorkflow.Register(registry);   // Phase 3B: Hold, Comment
         return registry;
     }
 }
