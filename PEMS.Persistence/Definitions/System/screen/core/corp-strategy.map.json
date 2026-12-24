@@ -20,6 +20,7 @@
         "key": "corp-strategy-map"
       }
     },
+    "menu": { "in": "corp-strategy", "order": 37, "key": "corp-strategy-map-link" },
     "pages": {
       "corp-strategy-map": {
         "version": 1,

@@ -150,299 +150,57 @@
       ]
     },
     "menu": {
-      "rule": "Perm:services.report.read",
-      "order": 950,
       "title": {
-        "fa": "خدمات و پشتیبانی",
-        "en": "Services and support"
+        "en": "Services and support",
+        "fa": "خدمات و پشتیبانی"
       },
       "icon": "bi-briefcase",
-      "menuTitle": {
-        "fa": "منوی خدمات و پشتیبانی",
-        "en": "Services and support menu"
-      },
+      "order": 950,
       "hidden": true,
-      "linkSuffix": "",
       "items": [
         {
-          "order": 10,
-          "kind": "subheading",
           "key": "services-travel",
-          "title": {
-            "fa": "سفر و نقلیه",
-            "en": "Travel and vehicle"
-          }
-        },
-        {
-          "order": 11,
-          "key": "services-vehicle-request",
-          "rule": "Perm:services.vehicle-request.read",
-          "url": "/services/vehicle-request",
-          "title": {
-            "fa": "درخواست خودرو",
-            "en": "Vehicle request"
-          }
-        },
-        {
-          "order": 12,
-          "key": "services-vehicle-handover",
-          "rule": "Perm:services.vehicle-handover.read",
-          "url": "/services/vehicle-handover",
-          "title": {
-            "fa": "تحویل خودرو",
-            "en": "Vehicle handover"
-          }
-        },
-        {
-          "order": 13,
-          "key": "services-taxi-request",
-          "rule": "Perm:services.taxi-request.read",
-          "url": "/services/taxi-request",
-          "title": {
-            "fa": "درخواست آژانس",
-            "en": "Taxi request"
-          }
-        },
-        {
-          "order": 14,
-          "key": "services-flight-request",
-          "rule": "Perm:services.flight-request.read",
-          "url": "/services/flight-request",
-          "title": {
-            "fa": "ثبت پرواز",
-            "en": "Flight register"
-          }
-        },
-        {
-          "order": 15,
-          "key": "services-shuttle-log",
-          "rule": "Perm:services.shuttle-log.read",
-          "url": "/services/shuttle-log",
-          "title": {
-            "fa": "گزارش سرویس",
-            "en": "Shuttle log"
-          }
-        },
-        {
-          "order": 16,
-          "key": "services-travel-cost-claim",
-          "rule": "Perm:services.travel-cost-claim.read",
-          "url": "/services/travel-cost-claim",
-          "title": {
-            "fa": "هزینه‌ی ایاب‌وذهاب",
-            "en": "Travel cost claim"
-          }
-        },
-        {
-          "order": 30,
           "kind": "subheading",
+          "order": 10,
+          "title": {
+            "en": "Travel and vehicle",
+            "fa": "سفر و نقلیه"
+          }
+        },
+        {
           "key": "services-catering",
-          "title": {
-            "fa": "تغذیه",
-            "en": "Catering"
-          }
-        },
-        {
-          "order": 31,
-          "key": "services-menu-plan",
-          "rule": "Perm:services.menu-plan.read",
-          "url": "/services/menu-plan",
-          "title": {
-            "fa": "برنامه‌ی غذایی",
-            "en": "Menu plan"
-          }
-        },
-        {
-          "order": 32,
-          "key": "services-meal-count",
-          "rule": "Perm:services.meal-count.read",
-          "url": "/services/meal-count",
-          "title": {
-            "fa": "آمار روزانه‌ی غذا",
-            "en": "Daily meal count"
-          }
-        },
-        {
-          "order": 33,
-          "key": "services-kitchen-inspection",
-          "rule": "Perm:services.kitchen-inspection.read",
-          "url": "/services/kitchen-inspection",
-          "title": {
-            "fa": "بازرسی آشپزخانه و سالن",
-            "en": "Kitchen and dining-hall inspection"
-          }
-        },
-        {
-          "order": 9,
-          "key": "services-travel-dashboard",
-          "icon": "bi-speedometer2",
-          "rule": "Perm:services.travel-dashboard.read",
-          "url": "/services/travel-dashboard",
-          "title": {
-            "fa": "داشبورد سفر و نقلیه",
-            "en": "Travel and vehicle dashboard"
-          }
-        },
-        {
-          "order": 40,
           "kind": "subheading",
+          "order": 30,
+          "title": {
+            "en": "Catering",
+            "fa": "تغذیه"
+          }
+        },
+        {
           "key": "services-accommodation",
-          "title": {
-            "fa": "اسکان",
-            "en": "Accommodation"
-          }
-        },
-        {
-          "order": 41,
-          "key": "services-quota-delivery",
-          "rule": "Perm:services.quota-delivery.read",
-          "url": "/services/quota-delivery",
-          "title": {
-            "fa": "تحویل سهمیه‌ی ماهانه",
-            "en": "Monthly quota delivery"
-          }
-        },
-        {
-          "order": 42,
-          "key": "services-accommodation-inspection",
-          "rule": "Perm:services.accommodation-inspection.read",
-          "url": "/services/accommodation-inspection",
-          "title": {
-            "fa": "بازرسی اسکان",
-            "en": "Accommodation inspection"
-          }
-        },
-        {
-          "order": 50,
           "kind": "subheading",
+          "order": 40,
+          "title": {
+            "en": "Accommodation",
+            "fa": "اسکان"
+          }
+        },
+        {
           "key": "services-general",
-          "title": {
-            "fa": "خدمات عمومی و فضای سبز",
-            "en": "General services and grounds"
-          }
-        },
-        {
-          "order": 51,
-          "key": "services-cleaning-checklist",
-          "rule": "Perm:services.cleaning-checklist.read",
-          "url": "/services/cleaning-checklist",
-          "title": {
-            "fa": "چک‌لیست نظافت",
-            "en": "Cleaning checklist"
-          }
-        },
-        {
-          "order": 52,
-          "key": "services-pantry-checklist",
-          "rule": "Perm:services.pantry-checklist.read",
-          "url": "/services/pantry-checklist",
-          "title": {
-            "fa": "چک‌لیست آبدارخانه",
-            "en": "Pantry checklist"
-          }
-        },
-        {
-          "order": 53,
-          "key": "services-day-labour-request",
-          "rule": "Perm:services.day-labour-request.read",
-          "url": "/services/day-labour-request",
-          "title": {
-            "fa": "درخواست نیروی روزمزد",
-            "en": "Day-labour request"
-          }
-        },
-        {
-          "order": 54,
-          "key": "services-staff-evaluation",
-          "rule": "Perm:services.staff-evaluation.read",
-          "url": "/services/staff-evaluation",
-          "title": {
-            "fa": "ارزیابی ماهانه‌ی نیروی خدماتی",
-            "en": "Service-staff monthly evaluation"
-          }
-        },
-        {
-          "order": 55,
-          "key": "services-grounds-log",
-          "rule": "Perm:services.grounds-log.read",
-          "url": "/services/grounds-log",
-          "title": {
-            "fa": "گزارش روزانه‌ی فضای سبز",
-            "en": "Grounds daily log"
-          }
-        },
-        {
-          "order": 56,
-          "key": "services-general-dashboard",
-          "icon": "bi-speedometer2",
-          "rule": "Perm:services.general-dashboard.read",
-          "url": "/services/general-dashboard",
-          "title": {
-            "fa": "داشبورد خدمات عمومی",
-            "en": "General services dashboard"
-          }
-        },
-        {
-          "order": 60,
           "kind": "subheading",
+          "order": 50,
+          "title": {
+            "en": "General services and grounds",
+            "fa": "خدمات عمومی و فضای سبز"
+          }
+        },
+        {
           "key": "services-sport",
+          "kind": "subheading",
+          "order": 60,
           "title": {
-            "fa": "ورزش و رفاه",
-            "en": "Sport and welfare"
-          }
-        },
-        {
-          "order": 61,
-          "key": "services-sport-activity-plan",
-          "rule": "Perm:services.sport-activity-plan.read",
-          "url": "/services/sport-activity-plan",
-          "title": {
-            "fa": "برنامه و گزارش فعالیت ورزشی",
-            "en": "Sport activity plan and log"
-          }
-        },
-        {
-          "order": 62,
-          "key": "services-sport-dashboard",
-          "icon": "bi-speedometer2",
-          "rule": "Perm:services.sport-dashboard.read",
-          "url": "/services/sport-dashboard",
-          "title": {
-            "fa": "داشبورد ورزش و رفاه",
-            "en": "Sport and welfare dashboard"
-          }
-        },
-        {
-          "order": 8,
-          "key": "services-report",
-          "icon": "bi-clipboard-data",
-          "rule": "Perm:services.report.read",
-          "url": "/services/report",
-          "title": {
-            "fa": "گزارش خدمات و پشتیبانی",
-            "en": "Services and support report"
-          }
-        },
-        {
-          "order": 90,
-          "key": "services-settings",
-          "icon": "bi-sliders",
-          "rule": "Perm:services.settings.write",
-          "url": "/services/settings",
-          "title": {
-            "fa": "تنظیمات خدمات",
-            "en": "Services settings"
-          }
-        },
-        {
-          "order": 91,
-          "key": "services-person-group",
-          "icon": "bi-people",
-          "rule": "Perm:services.person-group.write",
-          "url": "/services/person-group",
-          "title": {
-            "fa": "گروه‌های پرسنلی و سهمیه‌ی پرواز",
-            "en": "Person groups and flight quota"
+            "en": "Sport and welfare",
+            "fa": "ورزش و رفاه"
           }
         }
       ]

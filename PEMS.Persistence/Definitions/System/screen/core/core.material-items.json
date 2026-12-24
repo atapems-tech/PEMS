@@ -20,6 +20,7 @@
         "key": "material-items"
       }
     },
+    "menu": { "in": "proc.sub.warehouse", "order": 20, "key": "proc.wh.material", "title": {"en": "Material Master", "fa": "اطلاعات پایه مواد"}, "icon": "bi-box-seam" },
     "pages": {
       "material-items": {
         "version": 1,

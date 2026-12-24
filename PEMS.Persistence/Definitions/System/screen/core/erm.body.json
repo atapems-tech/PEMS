@@ -20,6 +20,7 @@
         "key": "erm-body"
       }
     },
+    "menu": { "in": "erm", "order": 13, "key": "erm-body-link" },
     "pages": {
       "erm-body": {
         "version": 1,

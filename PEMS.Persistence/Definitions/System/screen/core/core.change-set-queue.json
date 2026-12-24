@@ -20,6 +20,7 @@
         "key": "change-set-queue"
       }
     },
+    "menu": { "in": "definition-studio", "order": 74, "key": "definition-studio.publish-queue", "icon": "bi-inboxes" },
     "pages": {
       "change-set-queue": {
         "version": 1,

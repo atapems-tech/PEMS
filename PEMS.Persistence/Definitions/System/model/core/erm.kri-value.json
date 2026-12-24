@@ -29,6 +29,7 @@
         ]
       }
     },
+    "menu": { "in": "erm", "order": 11, "key": "erm-kri-value-link" },
     "fields": [
       {
         "name": "kriId",

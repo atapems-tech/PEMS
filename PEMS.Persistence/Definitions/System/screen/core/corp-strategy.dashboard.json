@@ -20,6 +20,7 @@
         "key": "corp-strategy-dashboard"
       }
     },
+    "menu": { "in": "corp-strategy", "order": 51, "key": "corp-strategy-dashboard-link", "title": {"en": "Monitoring dashboard", "fa": "داشبورد پایش"} },
     "pages": {
       "corp-strategy-dashboard": {
         "version": 1,

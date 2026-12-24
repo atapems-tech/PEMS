@@ -20,6 +20,17 @@
         "key": "document-revisions"
       }
     },
+    "menu": {
+      "in": "sec.eng",
+      "order": 50,
+      "key": "eng.revisions",
+      "title": {
+        "en": "Document Revision",
+        "fa": "ویرایش مدرک"
+      },
+      "icon": "bi-clock-history",
+      "permission": "EngineeringDocuments.View"
+    },
     "pages": {
       "document-revisions": {
         "version": 1,

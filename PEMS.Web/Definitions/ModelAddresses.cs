@@ -120,6 +120,18 @@ public static class ModelAddresses
         catch (System.Text.Json.JsonException) { return null; }
     }
 
+    /// <summary>The host address a slug address of a published model or screen is served by (<see cref="RewriteAsync"/> over the published definitions); null for any other path.</summary>
+    public static async Task<string?> HostOfAsync(IServiceProvider services, string? path, string? query = null, CancellationToken ct = default)
+    {
+        if (Segments(path) is not { } segments) return null;
+        var store = services.GetRequiredService<IDefinitionStore>();
+        return await RewriteAsync(segments,
+            async key => await store.GetPublishedAsync(SlugKinds.Model, key, "core", ct) is not null,
+            async key => await store.GetPublishedAsync(SlugKinds.Screen, key, "core", ct) is { } s ? (true, IsForm(s.PayloadJson)) : (false, false),
+            query, key => ModelSingletons.NewestAsync(services, key, ct),   // SCRUM-1302 (A12)
+            async key => await store.GetPublishedAsync(SlugKinds.Model, key, "core", ct) is { } model ? DetailPageOf(model.PayloadJson) : null);   // SCRUM-1250
+    }
+
     /// <summary>
     /// The middleware, before routing: a GET or HEAD of a slug address of a published model or screen is served by the generic host it maps to (the address in the browser stays the slug address).
     /// Everything else passes on untouched.
@@ -127,21 +139,12 @@ public static class ModelAddresses
     public static IApplicationBuilder UseModelAddresses(this IApplicationBuilder app) => app.Use(async (context, next) =>
     {
         var request = context.Request;
-        if ((HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method)) && Segments(request.Path.Value) is { } segments)
+        if ((HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
+            && await HostOfAsync(context.RequestServices, request.Path.Value, request.QueryString.Value, context.RequestAborted) is { } target)
         {
-            var store = context.RequestServices.GetRequiredService<IDefinitionStore>();
-            var ct = context.RequestAborted;
-            var target = await RewriteAsync(segments,
-                async key => await store.GetPublishedAsync(SlugKinds.Model, key, "core", ct) is not null,
-                async key => await store.GetPublishedAsync(SlugKinds.Screen, key, "core", ct) is { } s ? (true, IsForm(s.PayloadJson)) : (false, false),
-                request.QueryString.Value, key => ModelSingletons.NewestAsync(context.RequestServices, key, ct),   // SCRUM-1302 (A12)
-                async key => await store.GetPublishedAsync(SlugKinds.Model, key, "core", ct) is { } model ? DetailPageOf(model.PayloadJson) : null);   // SCRUM-1250
-            if (target is not null)
-            {
-                var at = target.IndexOf('?');
-                request.Path = at < 0 ? target : target[..at];
-                request.QueryString = at < 0 ? QueryString.Empty : new QueryString(target[at..]);
-            }
+            var at = target.IndexOf('?');
+            request.Path = at < 0 ? target : target[..at];
+            request.QueryString = at < 0 ? QueryString.Empty : new QueryString(target[at..]);
         }
         await next();
     });

@@ -1,7 +1,7 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.Web/Navigation/CommandPaletteService.cs | ok | 0bb040e636 |  | SCRUM-1087
-PEMS.Web/Navigation/DynamicSidebarBuilder.cs | clean | 575506d3f7 |  | 
+PEMS.Web/Navigation/DynamicSidebarBuilder.cs | ok | bbb97ab703 |  | SCRUM-1387
 PEMS.Web/Navigation/GlobalSearchService.cs | ok | 6e293b0bcf |  | SCRUM-1087
-PEMS.Web/Navigation/MenuDefinitions.cs | clean | 0343b37abf |  | 
-PEMS.Web/Navigation/NavigationBadges.cs | clean | 6a0c6dc1fd |  | 
-PEMS.Web/Navigation/NavigationMenuDefaults.cs | clean | 2b72dea384 |  | 
+PEMS.Web/Navigation/MenuDefinitions.cs | ok | 2035263058 |  | SCRUM-1387
+PEMS.Web/Navigation/MenuVisibility.cs | ok | 7c5efdfad5 |  | SCRUM-1387
+PEMS.Web/Navigation/NavigationBadges.cs | ok | ccbcc723d3 |  | SCRUM-1387

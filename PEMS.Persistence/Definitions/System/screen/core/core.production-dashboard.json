@@ -20,6 +20,7 @@
         "key": "production-dashboard"
       }
     },
+    "menu": { "in": "sec.operations", "order": 10, "key": "ops.dashboard", "title": {"en": "Dashboard", "fa": "داشبورد"}, "icon": "bi-speedometer2" },
     "pages": {
       "production-dashboard": {
         "version": 1,

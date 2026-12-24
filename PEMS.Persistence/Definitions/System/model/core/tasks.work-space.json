@@ -17,6 +17,7 @@
       "slug": "work-space",
       "titleField": "key"
     },
+    "menu": { "in": "sec.projctrl", "order": 15, "key": "proj.taskmanager", "page": "task-manager", "title": {"en": "Task Manager", "fa": "مدیریت وظایف"}, "icon": "bi-kanban" },
     "storage": {
       "adopt": {
         "entity": "WorkSpace",

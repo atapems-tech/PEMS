@@ -29,6 +29,7 @@
         ]
       }
     },
+    "menu": { "in": "corp-strategy", "order": 26, "key": "corp-strategy-survey-response-link" },
     "fields": [
       {
         "name": "factorId",

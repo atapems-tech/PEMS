@@ -20,6 +20,7 @@
         "key": "corp-strategy-measurement"
       }
     },
+    "menu": { "in": "corp-strategy", "order": 54, "key": "corp-strategy-measurement-link" },
     "pages": {
       "corp-strategy-measurement": {
         "version": 1,

@@ -43,6 +43,7 @@
         ]
       }
     },
+    "menu": { "in": "survey", "order": 10, "key": "survey-response", "title": {"en": "My survey answers", "fa": "پاسخ‌های من به نظرسنجی"}, "icon": "bi-pencil-square" },
     "fields": [
       {
         "slug": "campaign",

@@ -1645,3 +1645,15 @@ Used by the global search, the semantic search, the assistant (`ai.file`) and th
 - **`legacy.unstarted.assigned`** of an entity flow (`EntityUnstarted`; spec tests `EntityFlowCutoverTests`, `EntityFlowCutoverSqlTests`): `{ "model": "shop.order-step", "match": "order", "employee": "assigned-to", "where": { "status": "Active" } }` names where the person of the open step stands: the field with the record, the field with the employee, and which row is the open step. That person, when active, may take the step beside the people its rule finds, and alone when it finds nobody. Left out: only the rule decides.
 - **`tries`** of the step `action.queue` (`ActionQueueStep`; spec tests `FileAnalysisTests`): `3` starts a run that broke again, after 5 and 10 minutes, before `failed` is run. 1 to 5; left out: once. A refusal is an answer and is not tried again.
 - **A stage an administrator added** (`LegacyStages`; no input): a running record on a stage that is not in the flow goes on from the last known stage it left, the people of that step are found by its rule, and the start log names the added stage. It no longer holds back the carry-over of the other records. To keep such a stage, add it to the flow in the definition editor.
+
+## The place in the side menu (SCRUM-1387)
+
+Read by `MenuSection.cs`, `MenuDefinitions.cs`, `MenuVisibility.cs`; spec tests `MenuDefinitionsTests.cs`, `MenuVisibilityTests.cs`, `MenuByRoleTests.cs`.
+
+- **Module `menu`**: its submenus, each once: `{ "order": 10, "title": { "en": "Shop", "fa": "..." }, "icon": "bi-cart", "items": [ { "kind": "subheading", "key": "shop-stock", "order": 20, "title": { ... } } ] }`.
+- **Model or screen `menu`**: `{ "in": "shop-stock", "order": 1, "icon": "bi-box" }`. The link opens the only page of the container, else its slug address; title and key come from what it opens. `title`, `key`, `icon`, `badge`, `newTab`, `hidden` and another target (`page`, `form`, `model`, `screen`, `url`) only when they differ. Several places: `{ "links": [ ... ] }`. No `menu`: no link.
+- **Who sees it is never written**: the menu asks `DefinitionPipeline.MayOpenAsync`, the check that guards the address, and hides a page that is open to everyone but reads guarded sources only the reader may not read. A submenu without a visible link does not show.
+- `permission` (`Stock.View`, several with `|`) or `roles` only for what the page cannot know: an own condition of the entry, on top of the check. When a page only needs a right, give the page the right, not the entry.
+- What an administrator moved, renamed, added or hid stays. *Show* for a role lifts the own condition of an entry, never the check of its page.
+- **Badge `source:<slug>`**: the count of a data source the reader may read; `source:<slug>:danger` in the warning colour. The badge is written in the place, no C# per badge.
+- **File table by a flag** (SCRUM-1382): the entity that holds the files of records implements `IStoredFile`; `ModelAttachments.cs` finds it by that.

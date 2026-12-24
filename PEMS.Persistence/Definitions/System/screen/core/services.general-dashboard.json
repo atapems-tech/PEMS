@@ -404,6 +404,7 @@
           "page"
         ]
       }
-    }
+    },
+    "menu": { "in": "services", "order": 56, "key": "services-general-dashboard", "icon": "bi-speedometer2" }
   }
 }

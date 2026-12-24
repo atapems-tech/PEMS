@@ -484,6 +484,7 @@
           "page"
         ]
       }
-    }
+    },
+    "menu": { "in": "productivity", "order": 0, "key": "productivity-dashboard", "title": {"en": "Dashboard", "fa": "داشبورد"} }
   }
 }

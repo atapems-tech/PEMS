@@ -20,6 +20,17 @@
         "key": "document-workflow"
       }
     },
+    "menu": {
+      "in": "sec.eng",
+      "order": 60,
+      "key": "eng.docworkflow",
+      "title": {
+        "en": "Document Workflow",
+        "fa": "گردش‌کار مدرک"
+      },
+      "icon": "bi-diagram-2",
+      "permission": "EngineeringDocuments.View"
+    },
     "pages": {
       "document-workflow": {
         "version": 1,

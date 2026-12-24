@@ -29,6 +29,7 @@
         ]
       }
     },
+    "menu": { "in": "corp-strategy", "order": 46, "key": "corp-strategy-action-component-link" },
     "fields": [
       {
         "name": "actionId",

@@ -22,11 +22,11 @@ public class DynamicSidebarSqlTests
         await using (var ctx = db.NewContext())
         {
             var menu = new NavigationMenuService(ctx, new MemoryCache(new MemoryCacheOptions()));
-            Assert.Equal(NavigationMenuDefaults.All.Count, await menu.SyncDefaultsAsync(NavigationMenuDefaults.All));
-            Assert.Equal(0, await menu.SyncDefaultsAsync(NavigationMenuDefaults.All));
+            Assert.Equal(ShippedMenu.All.Count, await menu.SyncDefaultsAsync(ShippedMenu.All));
+            Assert.Equal(0, await menu.SyncDefaultsAsync(ShippedMenu.All));
         }
 
-        Assert.Equal(NavigationMenuDefaults.All.Count, await db.ScalarIntAsync("SELECT COUNT(*) FROM NavigationMenuItems"));
+        Assert.Equal(ShippedMenu.All.Count, await db.ScalarIntAsync("SELECT COUNT(*) FROM NavigationMenuItems"));
 
         // ایندکس یکتای Key در خودِ دیتابیس
         await using (var ctx = db.NewContext())

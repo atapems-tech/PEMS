@@ -29,6 +29,7 @@
         ]
       }
     },
+    "menu": { "in": "km", "order": 175, "icon": "bi-sliders" },
     "fields": [
       {
         "name": "title",

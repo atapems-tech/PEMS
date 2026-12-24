@@ -52,6 +52,7 @@
         ]
       }
     },
+    "menu": { "in": "productivity", "order": 8, "key": "productivity-inputs", "title": {"en": "Improvement inputs", "fa": "ورودی‌های بهبود"} },
     "fields": [
       {
         "slug": "code",

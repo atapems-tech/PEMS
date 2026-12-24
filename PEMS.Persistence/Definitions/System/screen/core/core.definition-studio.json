@@ -20,6 +20,16 @@
         "key": "definition-studio"
       }
     },
+    "menu": {
+      "in": "definition-studio",
+      "order": 10,
+      "key": "definition-studio.home",
+      "title": {
+        "en": "How to change without a build",
+        "fa": "تغییر بدون ساخت دوباره"
+      },
+      "icon": "bi-signpost-2"
+    },
     "pages": {
       "definition-studio": {
         "version": 1,

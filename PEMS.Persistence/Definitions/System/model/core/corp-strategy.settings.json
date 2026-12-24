@@ -29,6 +29,7 @@
         ]
       }
     },
+    "menu": { "in": "corp-strategy", "order": 48, "key": "corp-strategy-settings-link" },
     "fields": [
       {
         "name": "title",

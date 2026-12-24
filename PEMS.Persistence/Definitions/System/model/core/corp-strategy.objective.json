@@ -30,6 +30,7 @@
         ]
       }
     },
+    "menu": { "in": "corp-strategy", "order": 38, "key": "corp-strategy-weights-link" },
     "fields": [
       {
         "name": "code",

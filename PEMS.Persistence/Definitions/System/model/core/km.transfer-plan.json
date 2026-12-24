@@ -31,6 +31,7 @@
         ]
       }
     },
+    "menu": { "in": "km", "order": 50, "title": {"en": "Transfer plans", "fa": "برنامه‌های انتقال"}, "icon": "bi-arrow-left-right" },
     "fields": [
       {
         "name": "code",

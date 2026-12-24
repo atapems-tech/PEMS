@@ -20,6 +20,7 @@
         "key": "corp-strategy-micro-objective"
       }
     },
+    "menu": { "in": "corp-strategy", "order": 42, "key": "corp-strategy-micro-objective-link" },
     "pages": {
       "corp-strategy-micro-objective": {
         "version": 1,

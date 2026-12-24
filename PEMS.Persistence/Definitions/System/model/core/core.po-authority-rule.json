@@ -17,6 +17,7 @@
       "slug": "po-authority-rule",
       "titleField": "approver-role"
     },
+    "menu": { "in": "admin.sub.ai", "order": 75, "key": "admin.poauthority", "title": {"en": "PO authority", "fa": "حد اختیار سفارش خرید"}, "icon": "bi-receipt-cutoff" },
     "storage": {
       "adopt": {
         "table": {

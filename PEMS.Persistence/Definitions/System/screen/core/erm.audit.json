@@ -20,6 +20,7 @@
         "key": "erm-audit"
       }
     },
+    "menu": { "in": "erm", "order": 19, "key": "erm-audit-link" },
     "pages": {
       "erm-audit": {
         "version": 1,

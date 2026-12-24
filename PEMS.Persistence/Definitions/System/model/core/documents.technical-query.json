@@ -17,6 +17,20 @@
       "slug": "technical-query",
       "titleField": "query-number"
     },
+    "menu": {
+      "in": "sec.correspondence",
+      "order": 40,
+      "key": "corr.tq",
+      "page": "technical-queries",
+      "icon": "bi-question-circle",
+      "roles": [
+        "SystemAdmin",
+        "EngineeringManager",
+        "EngineeringSupervisor",
+        "DocumentController",
+        "ContractManager"
+      ]
+    },
     "storage": {
       "adopt": {
         "entity": "TechnicalQuery",

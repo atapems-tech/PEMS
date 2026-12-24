@@ -20,6 +20,7 @@
         "key": "cmms-readiness"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 140, "key": "cmms.readiness", "title": {"en": "CMMS Readiness", "fa": "آمادگی CMMS"}, "icon": "bi-clipboard-check" },
     "pages": {
       "cmms-readiness": {
         "version": 1,

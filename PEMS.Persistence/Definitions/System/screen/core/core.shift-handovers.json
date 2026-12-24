@@ -20,6 +20,7 @@
         "key": "shift-handovers"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 110, "key": "cmms.shifthandover", "icon": "bi-arrow-left-right" },
     "pages": {
       "shift-handovers": {
         "version": 1,

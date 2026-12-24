@@ -31,7 +31,7 @@ public sealed class ImportCenterShippedTests
     public void A_role_sees_the_imports_it_saw_before(string role, int count)
     {
         Assert.Equal(count, Seen(Views, role).Count);
-        Assert.Equal(count > 0, MenuAccess.ImportStart.Contains(role));   // the menu shows the page to the same roles
+        Assert.Equal(count > 0, ShippedMenu.All.Single(i => i.Key == "importcenter").VisibilityRule.Split('|').Contains("Role:" + role));   // the menu shows the page to the same roles
     }
 
     [Fact]

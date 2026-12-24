@@ -31,6 +31,7 @@
         ]
       }
     },
+    "menu": { "in": "km", "order": 140, "title": {"en": "Scoring criteria", "fa": "معیارهای امتیازدهی"}, "icon": "bi-list-ol" },
     "fields": [
       {
         "name": "code",

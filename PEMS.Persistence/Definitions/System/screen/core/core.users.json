@@ -20,6 +20,7 @@
         "key": "users"
       }
     },
+    "menu": { "in": "admin.sub.access", "order": 10, "key": "admin.users", "icon": "bi-people" },
     "pages": {
       "users": {
         "version": 1,

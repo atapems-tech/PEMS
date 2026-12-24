@@ -20,6 +20,7 @@
         "key": "eng-docs"
       }
     },
+    "menu": { "in": "sec.eng", "order": 30, "key": "eng.documents", "title": {"en": "Engineering Documents", "fa": "مدارک مهندسی"}, "icon": "bi-file-earmark-text" },
     "pages": {
       "eng-docs": {
         "version": 1,

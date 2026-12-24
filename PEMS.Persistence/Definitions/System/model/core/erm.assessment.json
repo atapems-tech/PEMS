@@ -29,6 +29,7 @@
         ]
       }
     },
+    "menu": { "in": "erm", "order": 7, "key": "erm-assessment-link" },
     "fields": [
       {
         "name": "entryId",

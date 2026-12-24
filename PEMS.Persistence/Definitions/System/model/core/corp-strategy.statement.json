@@ -29,6 +29,7 @@
         ]
       }
     },
+    "menu": { "in": "corp-strategy", "order": 11, "key": "corp-strategy-statement-link" },
     "fields": [
       {
         "name": "unitCode",

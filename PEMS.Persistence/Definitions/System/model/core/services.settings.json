@@ -38,6 +38,7 @@
         ]
       }
     },
+    "menu": { "in": "services", "order": 90, "key": "services-settings", "icon": "bi-sliders" },
     "fields": [
       {
         "slug": "title",

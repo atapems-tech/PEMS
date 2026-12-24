@@ -16,6 +16,7 @@
         "key": "supply-evaluations"
       }
     },
+    "menu": { "in": "supply", "order": 8 },
     "pages": {
       "supply-evaluations": {
         "version": 1,

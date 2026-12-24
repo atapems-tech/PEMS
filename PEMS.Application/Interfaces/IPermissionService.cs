@@ -4,7 +4,7 @@ namespace PEMS.Application.Interfaces;
 
 /// <summary>
 /// Permission Matrix: مجوزهای ریزدانه به‌ازای هر Role و هر ماژول (طبق سند Security Requirements)،
-/// جدای دسترسی سطح-منو که در MenuAccess (PEMS.Web) پیاده‌سازی شده.
+/// منوی کناری از همین مجوزها خوانده می‌شود (MenuVisibility در PEMS.Web).
 /// </summary>
 public interface IPermissionService
 {

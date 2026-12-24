@@ -11,7 +11,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (E7 of the re-audit): the files of a record are a part of its model. The platform keeps every business file in one table, DocumentAttachments, with one nullable
+// SCRUM-1250 (E7 of the re-audit): the files of a record are a part of its model. The platform keeps every business file in one table (the class flagged IStoredFile, SCRUM-1382), with one nullable
 // key column per owning table (DocumentId, LetterId, TechnicalQueryId, ...). A model names the column that holds its record's id and the storage folder:
 //   "attachments": { "link": "TechnicalQueryId", "folder": "tq", "profile": "attachment", "maxFileMb": 20 }
 // (sectioned: storage.attachments). Three engine parts read it, none knows a module:
@@ -20,7 +20,7 @@ namespace PEMS.Web.Definitions;
 //   - ModelAttachmentAccess answers /Files/Download and /Files/Preview for a file whose link column a model declares: the same read right and row access, else 403.
 // The texts of a refusal are the old upload path's (operation.invoke with upload), word for word.
 
-/// <summary>The <c>attachments</c> of a model: the link column of DocumentAttachments that holds the record's id, the storage folder, the upload profile and its own size limit (null: the setting's).</summary>
+/// <summary>The <c>attachments</c> of a model: the link column of the file table that holds the record's id, the storage folder, the upload profile and its own size limit (null: the setting's).</summary>
 public sealed record ModelAttachmentSpec(string Link, string Folder, string Profile, int? MaxFileMb);
 
 public static class ModelAttachments
@@ -37,13 +37,19 @@ public static class ModelAttachments
     private static readonly System.Text.RegularExpressions.Regex FolderName = new("^[a-z0-9][a-z0-9/_-]{0,60}$", System.Text.RegularExpressions.RegexOptions.Compiled);
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("model.attachments");
 
-    // the columns of DocumentAttachments that are not the key of an owning record
-    private static readonly HashSet<string> NotLinks = new(StringComparer.Ordinal) { nameof(DocumentAttachment.AttachmentId), nameof(DocumentAttachment.UploadedById) };
+    /// <summary>SCRUM-1382: the class of the file table: the one that says it is one (<see cref="IStoredFile"/>).</summary>
+    private static readonly Type FileType = typeof(IStoredFile).Assembly.GetTypes().Single(t => t is { IsClass: true, IsAbstract: false } && typeof(IStoredFile).IsAssignableFrom(t));
 
-    /// <summary>The nullable whole-number property of DocumentAttachment named <paramref name="link"/> that may hold an owning record's id; null when there is none.</summary>
+    // the columns of the file table that are not the key of an owning record
+    private static readonly HashSet<string> NotLinks = new(StringComparer.Ordinal) { nameof(IStoredFile.AttachmentId), nameof(IStoredFile.UploadedById) };
+
+    /// <summary>A new, empty row of the file table.</summary>
+    public static IStoredFile NewFile() => (IStoredFile)Activator.CreateInstance(FileType)!;
+
+    /// <summary>The nullable whole-number property of the file table named <paramref name="link"/> that may hold an owning record's id; null when there is none.</summary>
     public static PropertyInfo? LinkProperty(string? link)
         => link is null || NotLinks.Contains(link) ? null
-            : typeof(DocumentAttachment).GetProperty(link, BindingFlags.Public | BindingFlags.Instance) is { PropertyType: var t, CanRead: true, CanWrite: true } p && t == typeof(int?) ? p : null;
+            : FileType.GetProperty(link, BindingFlags.Public | BindingFlags.Instance) is { PropertyType: var t, CanRead: true, CanWrite: true } p && t == typeof(int?) ? p : null;
 
     /// <summary>The spec of a valid <c>attachments</c> node; null when the model has none (or it is not valid: the start check refuses that).</summary>
     public static ModelAttachmentSpec? Parse(JsonNode? node)
@@ -60,7 +66,7 @@ public static class ModelAttachments
         => string.IsNullOrEmpty(payloadJson) || !payloadJson.Contains("\"" + Property + "\"", StringComparison.Ordinal) ? null : Parse((JsonNode.Parse(payloadJson) as JsonObject)?[Property]);
 
     /// <summary>
-    /// The start check of a model's <c>attachments</c> (pointers under <c>/attachments</c>): <c>link</c> a nullable whole-number column of DocumentAttachments that keys an owning record,
+    /// The start check of a model's <c>attachments</c> (pointers under <c>/attachments</c>): <c>link</c> a nullable whole-number column of the file table that keys an owning record,
     /// <c>folder</c> a logical folder (lower-case letters, digits, / _ -), <c>profile</c> an upload profile, <c>maxFileMb</c> a whole number from 1 to 500.
     /// </summary>
     public static void Validate(JsonNode? node, List<DefinitionFieldError> errors)
@@ -81,13 +87,13 @@ public static class ModelAttachments
     }
 
     /// <summary>The record id the file holds in the link column <paramref name="link"/>; null when the column is empty or not a link.</summary>
-    public static int? LinkOf(DocumentAttachment attachment, string link) => LinkProperty(link)?.GetValue(attachment) as int?;
+    public static int? LinkOf(IStoredFile attachment, string link) => LinkProperty(link)?.GetValue(attachment) as int?;
 
     /// <summary>
     /// The records that own <paramref name="attachment"/> by the models that declare attachments (model key, record id): one for each published model whose link column the file fills.
     /// Pure: <paramref name="models"/> are (model key, published payload).
     /// </summary>
-    public static IReadOnlyList<(string Model, int Id)> Owners(DocumentAttachment attachment, IEnumerable<(string Key, string PayloadJson)> models)
+    public static IReadOnlyList<(string Model, int Id)> Owners(IStoredFile attachment, IEnumerable<(string Key, string PayloadJson)> models)
     {
         var owners = new List<(string, int)>();
         foreach (var (key, payload) in models)
@@ -113,9 +119,15 @@ public static class ModelAttachments
     }
 
     /// <summary>The active files of the record <paramref name="id"/> in its link column, oldest first (the order of the old lists), one page of them, and how many there are.</summary>
-    public static async Task<(IReadOnlyList<object> Items, int Total)> FilesAsync(PEMSDbContext db, ModelAttachmentSpec spec, int id, int page, int pageSize, CancellationToken ct)
+    public static Task<(IReadOnlyList<object> Items, int Total)> FilesAsync(PEMSDbContext db, ModelAttachmentSpec spec, int id, int page, int pageSize, CancellationToken ct)
+        => (Task<(IReadOnlyList<object> Items, int Total)>)FilesOfType.Invoke(null, [db, spec, id, page, pageSize, ct])!;
+
+    private static readonly MethodInfo FilesOfType = typeof(ModelAttachments).GetMethod(nameof(ReadFilesAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(FileType);
+
+    private static async Task<(IReadOnlyList<object> Items, int Total)> ReadFilesAsync<TFile>(PEMSDbContext db, ModelAttachmentSpec spec, int id, int page, int pageSize, CancellationToken ct)
+        where TFile : class, IStoredFile
     {
-        var files = db.DocumentAttachments.AsNoTracking().Where(a => EF.Property<int?>(a, spec.Link) == id && a.IsActive);
+        var files = db.Set<TFile>().AsNoTracking().Where(a => EF.Property<int?>(a, spec.Link) == id && a.IsActive);
         var total = await files.CountAsync(ct);
         var rows = await files.OrderBy(a => a.UploadDate).ThenBy(a => a.AttachmentId).Skip((Math.Max(1, page) - 1) * pageSize).Take(pageSize)
             .Select(a => new { attachmentId = a.AttachmentId, fileName = a.FileName, fileSize = a.FileSize, uploadDate = a.UploadDate }).ToListAsync(ct);
@@ -267,14 +279,12 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
             if (On(p["hash"])) await using (var content = file.Open()) hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(content, ct));   // SCRUM-1130
             await using (var stream = file.Open()) key = await services.GetRequiredService<IFileStorageService>().SaveAsync(spec.Folder, name, stream);
 
-            var row = new DocumentAttachment
-            {
-                FileName = name, FileExtension = Path.GetExtension(name), FilePath = key, FileSize = file.Length, MimeType = "application/octet-stream",
-                UploadedById = by, UploadDate = DateTime.Now, IsActive = true, AIStatus = "NotApplicable",
-                FileRole = EntityJson.Str(p["role"]), IsOfficial = On(p["official"]), FileHash = hash,
-            };
+            var row = ModelAttachments.NewFile();
+            (row.FileName, row.FileExtension, row.FilePath, row.FileSize, row.MimeType) = (name, Path.GetExtension(name), key, file.Length, "application/octet-stream");
+            (row.UploadedById, row.UploadDate, row.IsActive, row.AIStatus) = (by, DateTime.Now, true, "NotApplicable");
+            (row.FileRole, row.IsOfficial, row.FileHash) = (EntityJson.Str(p["role"]), On(p["official"]), hash);
             ModelAttachments.LinkProperty(spec.Link)!.SetValue(row, (int?)id);
-            db.DocumentAttachments.Add(row);
+            db.Add(row);
             await db.SaveChangesAsync(ct);
             stored = row.AttachmentId;
         }
@@ -289,7 +299,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
 /// </summary>
 public sealed class ModelAttachmentAccess(IServiceProvider services)
 {
-    public async Task<bool?> MayReadAsync(DocumentAttachment attachment, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
+    public async Task<bool?> MayReadAsync(IStoredFile attachment, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {
         var models = await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Model, "core", ct);
         bool? decided = null;

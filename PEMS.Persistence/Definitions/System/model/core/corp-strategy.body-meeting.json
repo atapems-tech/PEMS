@@ -29,6 +29,7 @@
         ]
       }
     },
+    "menu": { "in": "corp-strategy", "order": 15, "key": "corp-strategy-body-meeting-link" },
     "fields": [
       {
         "name": "body",

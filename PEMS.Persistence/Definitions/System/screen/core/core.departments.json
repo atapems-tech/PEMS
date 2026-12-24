@@ -20,6 +20,7 @@
         "key": "departments"
       }
     },
+    "menu": { "in": "admin.sub.org", "order": 10, "key": "admin.departments", "icon": "bi-building" },
     "pages": {
       "departments": {
         "version": 1,

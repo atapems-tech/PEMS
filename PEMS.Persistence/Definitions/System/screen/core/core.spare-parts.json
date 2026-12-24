@@ -20,6 +20,22 @@
         "key": "spare-parts"
       }
     },
+    "menu": {
+      "in": "sec.cmms",
+      "order": 80,
+      "key": "cmms.sparepart",
+      "title": {
+        "en": "Spare Parts",
+        "fa": "قطعات یدکی"
+      },
+      "icon": "bi-tools",
+      "roles": [
+        "SystemAdmin",
+        "EngineeringManager",
+        "EngineeringSupervisor",
+        "MaintenanceEngineer"
+      ]
+    },
     "pages": {
       "spare-parts": {
         "version": 1,

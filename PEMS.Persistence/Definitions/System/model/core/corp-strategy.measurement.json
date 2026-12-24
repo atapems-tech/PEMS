@@ -30,6 +30,22 @@
         ]
       }
     },
+    "menu": {
+      "links": [
+        {
+          "in": "corp-strategy",
+          "order": 52,
+          "key": "corp-strategy-scorecard-link",
+          "page": "corp-strategy-scorecard"
+        },
+        {
+          "in": "corp-strategy",
+          "order": 53,
+          "key": "corp-strategy-unit-scorecard-link",
+          "page": "corp-strategy-unit-scorecard"
+        }
+      ]
+    },
     "fields": [
       {
         "name": "indicatorCode",

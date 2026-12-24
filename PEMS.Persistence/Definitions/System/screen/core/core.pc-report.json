@@ -20,6 +20,17 @@
         "key": "pc-report"
       }
     },
+    "menu": {
+      "in": "proc.sub.warehouse",
+      "order": 85,
+      "key": "proc.wh.partcatalogue.reports",
+      "title": {
+        "en": "Part Catalogue reports",
+        "fa": "گزارش‌های کاتالوگ قطعه"
+      },
+      "icon": "bi-bar-chart-line",
+      "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin"
+    },
     "pages": {
       "pc-report": {
         "version": 1,

@@ -14,11 +14,11 @@ public sealed record SectionedDefinition(string Kind, string Key, string Payload
     /// <summary>True for the container's own head, false for an old definition it holds.</summary>
     public bool Own => Pointer.Length == 0;
 
-    /// <summary>The place in the container of a pointer into this definition's document (a module menu is written in another shape, so its pointers are translated: <see cref="MenuSection"/>).</summary>
-    public string At(string pointer) => MenuSection.Holds(this) ? Pointer + MenuSection.ToSection(pointer) : Pointer + pointer;
+    /// <summary>The place in the container of a pointer into this definition's document (a menu section is written in another shape, so its pointers are translated: <see cref="MenuSection"/>).</summary>
+    public string At(string pointer) => MenuSection.Holds(this) ? MenuSection.ToSection(this, pointer) : Pointer + pointer;
 
     /// <summary>The reverse of <see cref="At"/>: the pointer into this definition's document of a place in the container at or under <see cref="Pointer"/>.</summary>
-    public string Inside(string place) => MenuSection.Holds(this) ? MenuSection.ToItems(place[Pointer.Length..]) : place[Pointer.Length..];
+    public string Inside(string place) => MenuSection.Holds(this) ? MenuSection.ToItems(this, place) : place[Pointer.Length..];
 }
 
 /// <summary>SCRUM-1250 (N5): a place of a container that nothing reads (<see cref="DefinitionSections.Unread"/>): a whole section, or an unknown property inside a read one.</summary>
@@ -129,7 +129,7 @@ public static class DefinitionSections
             if (name != "$schema" && !Sections[kind].Contains(name))
                 problems.Add(new("/" + name, "unknown-section", "Def_Err_UnknownProperty", $"'{name}' is not a section of a {kind}."));
         if (Head(kind, key, payload, problems) is { } own) found.Add(own);
-        if (kind == Module && MenuSection.Read(key, payload, problems) is { } menu) found.Add(menu);
+        if (MenuSection.Read(kind, key, payload, problems) is { } menu) found.Add(menu);
         if (kind == Model && Sections[Model].Contains(ModelImportSection.Name)) found.AddRange(ModelImportSection.Read(key, payload, problems));   // SCRUM-1250 (E1): the staged import's six actions
         foreach (var (section, oldKind) in Contained)
         {
@@ -290,7 +290,7 @@ public static class DefinitionSections
     /// </summary>
     public static string? Replace(string containerKind, JsonObject payload, SectionedDefinition held, JsonObject flat)
     {
-        if (MenuSection.Holds(held)) return MenuSection.Replace(held, payload, flat);
+        if (MenuSection.Holds(held)) return MenuSection.Replace(containerKind, held, payload, flat);
         if (!held.Own)
         {
             var parts = held.Pointer.Split('/');   // "", section, old key, "payload"
@@ -357,7 +357,7 @@ public static class DefinitionSections
     /// <summary>
     /// SCRUM-1250 (N5): the places of a sectioned container that nothing reads: a filled section no row of <see cref="Heads"/> (for the head's old kind) and no member section reads
     /// (<c>Section</c> true; for example a model's <c>numbering</c>, a flow's <c>actors</c>, a module's <c>settings</c>), and an unknown property inside a section that is read (<c>Section</c> false;
-    /// in the head section, a section read property by property, the module's <c>menu</c> and its items, the module's <c>contents</c>). A place whose value is the same in
+    /// in the head section, a section read property by property, the <c>menu</c> and its entries, the module's <c>contents</c>). A place whose value is the same in
     /// <paramref name="published"/> is not named: a row already stored is never refused for it (the start only logs it). The module's <c>contents</c> is the converter's list of the module's
     /// models, flows and screens (chapter 14): kept, only its shape is asked.
     /// </summary>
@@ -387,11 +387,13 @@ public static class DefinitionSections
             if (!Sections[kind].Contains(name) || Contained.ContainsKey(name) || !Filled(value)) continue;   // an unknown section is told by Expand; a member section by its old kind
             if (kind == Model && name == ModelImportSection.Name) continue;   // SCRUM-1250 (E1): read whole by ModelImportSection
             var at = "/" + Escape(name);
-            if (kind == Module && name == MenuSection.Name)
+            if (MenuSection.In(kind) && name == MenuSection.Name)
             {
-                Unknown(value, name, [], MenuSection.SectionProperties, at);
-                if (value?["items"] is JsonArray items)
-                    for (var i = 0; i < items.Count; i++) Unknown(items[i], name, ["items", i.ToString(System.Globalization.CultureInfo.InvariantCulture)], MenuSection.ItemProperties, $"{at}/items/{i}");
+                var (list, inside, around) = kind == Module ? ("items", MenuSection.ItemProperties, MenuSection.SectionProperties)
+                    : ("links", MenuSection.PlaceProperties, value?["links"] is null ? MenuSection.PlaceProperties : new HashSet<string>(StringComparer.Ordinal) { "links" });
+                Unknown(value, name, [], around, at);
+                if (value?[list] is JsonArray items)
+                    for (var i = 0; i < items.Count; i++) Unknown(items[i], name, [list, i.ToString(System.Globalization.CultureInfo.InvariantCulture)], inside, $"{at}/{list}/{i}");
                 continue;
             }
             if (kind == Module && name == "contents") { Unknown(value, name, [], ContentsLists, at); continue; }

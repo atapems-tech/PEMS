@@ -20,6 +20,7 @@
         "key": "dcc"
       }
     },
+    "menu": { "in": "sec.correspondence", "order": 30, "key": "corr.dcc", "title": {"en": "DCC", "fa": "DCC"}, "icon": "bi-building-gear" },
     "pages": {
       "dcc": {
         "version": 1,

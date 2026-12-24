@@ -15,60 +15,7 @@
     "module": {
       "slug": "part-catalogue"
     },
-    "menu": {
-      "rule": "Always",
-      "order": 505,
-      "title": {
-        "fa": "کاتالوگ قطعه",
-        "en": "Part Catalogue"
-      },
-      "icon": "bi-journal-plus",
-      "menuTitle": {
-        "fa": "منوی کاتالوگ قطعه",
-        "en": "Part catalogue menu"
-      },
-      "hidden": true,
-      "items": [
-        {
-          "key": "proc.wh.partcatalogue",
-          "parent": "proc.sub.warehouse",
-          "order": 80,
-          "title": {
-            "fa": "کاتالوگ قطعه",
-            "en": "Part Catalogue"
-          },
-          "icon": "bi-journal-plus",
-          "rule": "RoleAction:PartCatalogue.Create|RoleAction:PartCatalogue.Review|RoleAction:PartCatalogue.Approve|RoleAction:PartCatalogue.Admin",
-          "page": "pc-requests",
-          "badge": "mywork.module.PartCatalogue",
-          "activeControllers": "PartCatalogueRequest"
-        },
-        {
-          "key": "proc.wh.partcatalogue.reports",
-          "parent": "proc.sub.warehouse",
-          "order": 85,
-          "title": {
-            "fa": "گزارش‌های کاتالوگ قطعه",
-            "en": "Part Catalogue reports"
-          },
-          "icon": "bi-bar-chart-line",
-          "rule": "RoleAction:PartCatalogue.View|RoleAction:PartCatalogue.Review|RoleAction:PartCatalogue.Approve|RoleAction:PartCatalogue.Admin",
-          "page": "pc-report"
-        },
-        {
-          "key": "proc.wh.partcatalogue.admin",
-          "parent": "proc.sub.warehouse",
-          "order": 90,
-          "title": {
-            "fa": "مدیریت کاتالوگ قطعه",
-            "en": "Part Catalogue Administration"
-          },
-          "icon": "bi-sliders",
-          "rule": "RoleAction:PartCatalogue.Admin",
-          "page": "pc-admin"
-        }
-      ]
-    },
+    "menu": { "title": {"en": "Part Catalogue", "fa": "کاتالوگ قطعه"}, "icon": "bi-journal-plus", "order": 505, "hidden": true },
     "permissions": {
       "part-catalogue-access": {
         "version": 1,

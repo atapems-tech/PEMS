@@ -20,6 +20,7 @@
         "key": "km-interviews"
       }
     },
+    "menu": { "in": "km", "order": 60, "title": {"en": "Tacit interviews", "fa": "مصاحبه‌های دانش ضمنی"}, "icon": "bi-mic" },
     "pages": {
       "km-interviews": {
         "version": 1,

@@ -29,6 +29,7 @@
         ]
       }
     },
+    "menu": { "in": "erm", "order": 20, "key": "erm-finding-link" },
     "fields": [
       {
         "name": "auditId",

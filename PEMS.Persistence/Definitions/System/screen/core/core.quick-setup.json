@@ -20,6 +20,7 @@
         "key": "quick-setup"
       }
     },
+    "menu": { "order": 30, "key": "quicksetup", "icon": "bi-rocket-takeoff" },
     "pages": {
       "quick-setup": {
         "version": 1,

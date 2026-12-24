@@ -37,6 +37,7 @@
         ]
       }
     },
+    "menu": { "in": "services", "order": 52, "key": "services-pantry-checklist" },
     "fields": [
       {
         "slug": "period",

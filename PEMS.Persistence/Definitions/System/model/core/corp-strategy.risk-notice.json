@@ -29,6 +29,7 @@
         ]
       }
     },
+    "menu": { "in": "corp-strategy", "order": 47, "key": "corp-strategy-risk-notice-link" },
     "fields": [
       {
         "name": "unitStrategyId",

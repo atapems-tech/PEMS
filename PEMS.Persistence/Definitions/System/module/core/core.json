@@ -340,6 +340,242 @@
         "core.workflow-management"
       ]
     },
+    "menu": {
+      "servedAs": "sidebar-menu",
+      "menuTitle": {
+        "en": "Sidebar menu",
+        "fa": "منوی کناری"
+      },
+      "items": [
+        {
+          "key": "sec.eng",
+          "kind": "section",
+          "order": 100,
+          "title": {
+            "en": "Engineering Management",
+            "fa": "مدیریت مهندسی"
+          },
+          "icon": "bi-building"
+        },
+        {
+          "key": "sec.ai",
+          "kind": "section",
+          "order": 200,
+          "title": {
+            "en": "AI & Knowledge",
+            "fa": "هوش مصنوعی و دانش"
+          },
+          "icon": "bi-robot"
+        },
+        {
+          "key": "sec.correspondence",
+          "kind": "section",
+          "order": 300,
+          "title": {
+            "en": "Correspondence & Document Control",
+            "fa": "مکاتبات و کنترل مدارک"
+          },
+          "icon": "bi-envelope-paper"
+        },
+        {
+          "key": "sec.quality",
+          "kind": "section",
+          "order": 400,
+          "title": {
+            "en": "QC / QA",
+            "fa": "کنترل کیفیت (QC/QA)"
+          },
+          "icon": "bi-patch-check"
+        },
+        {
+          "key": "sec.procurement",
+          "kind": "section",
+          "order": 500,
+          "title": {
+            "en": "Procurement & Supply Chain",
+            "fa": "تدارکات و زنجیره تأمین"
+          },
+          "icon": "bi-cart3"
+        },
+        {
+          "key": "proc.sub.avl",
+          "parent": "sec.procurement",
+          "kind": "subheading",
+          "order": 15,
+          "title": {
+            "en": "Oil & Gas AVL",
+            "fa": "AVL صنعت نفت و گاز"
+          }
+        },
+        {
+          "key": "proc.sub.purchasing",
+          "parent": "sec.procurement",
+          "kind": "subheading",
+          "order": 20,
+          "title": {
+            "en": "Purchasing",
+            "fa": "خرید"
+          }
+        },
+        {
+          "key": "proc.sub.contracts",
+          "parent": "sec.procurement",
+          "kind": "subheading",
+          "order": 30,
+          "title": {
+            "en": "Contracts",
+            "fa": "قراردادها"
+          }
+        },
+        {
+          "key": "proc.milestones",
+          "parent": "proc.sub.contracts",
+          "order": 20,
+          "title": {
+            "en": "Contract Milestones",
+            "fa": "نقاط عطف قرارداد"
+          },
+          "icon": "bi-flag",
+          "url": "/ComingSoon?title=Contract%20Milestones&section=Contract%20Management",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager",
+            "ContractManager"
+          ]
+        },
+        {
+          "key": "proc.claims",
+          "parent": "proc.sub.contracts",
+          "order": 30,
+          "title": {
+            "en": "Claims",
+            "fa": "ادعاها"
+          },
+          "icon": "bi-exclamation-diamond",
+          "url": "/ComingSoon?title=Claims&section=Contract%20Management",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager",
+            "ContractManager"
+          ]
+        },
+        {
+          "key": "proc.sub.warehouse",
+          "parent": "sec.procurement",
+          "kind": "subheading",
+          "order": 40,
+          "title": {
+            "en": "Warehouse",
+            "fa": "انبار"
+          }
+        },
+        {
+          "key": "sec.projctrl",
+          "kind": "section",
+          "order": 600,
+          "title": {
+            "en": "Project Controls",
+            "fa": "کنترل پروژه"
+          },
+          "icon": "bi-sliders"
+        },
+        {
+          "key": "sec.cmms",
+          "kind": "section",
+          "order": 700,
+          "title": {
+            "en": "CMMS Integration",
+            "fa": "نگهداری و تعمیرات (CMMS)"
+          },
+          "icon": "bi-tools"
+        },
+        {
+          "key": "cmms.sub.planning",
+          "parent": "sec.cmms",
+          "kind": "subheading",
+          "order": 40,
+          "title": {
+            "en": "Maintenance Planning",
+            "fa": "برنامه‌ریزی تعمیرات"
+          }
+        },
+        {
+          "key": "sec.operations",
+          "kind": "section",
+          "order": 800,
+          "title": {
+            "en": "Operations & Production",
+            "fa": "عملیات و تولید"
+          },
+          "icon": "bi-diagram-3-fill"
+        },
+        {
+          "key": "sec.admin",
+          "kind": "section",
+          "order": 1000,
+          "title": {
+            "en": "Administration",
+            "fa": "مدیریت سیستم"
+          },
+          "icon": "bi-gear"
+        },
+        {
+          "key": "admin.sub.access",
+          "parent": "sec.admin",
+          "kind": "subheading",
+          "order": 20,
+          "title": {
+            "en": "User & Access",
+            "fa": "کاربران و دسترسی"
+          }
+        },
+        {
+          "key": "admin.sub.org",
+          "parent": "sec.admin",
+          "kind": "subheading",
+          "order": 30,
+          "title": {
+            "en": "Organization",
+            "fa": "سازمان"
+          }
+        },
+        {
+          "key": "admin.sub.ai",
+          "parent": "sec.admin",
+          "kind": "subheading",
+          "order": 40,
+          "title": {
+            "en": "AI Administration",
+            "fa": "مدیریت هوش مصنوعی"
+          }
+        },
+        {
+          "key": "admin.sub.monitoring",
+          "parent": "sec.admin",
+          "kind": "subheading",
+          "order": 50,
+          "title": {
+            "en": "System Monitoring",
+            "fa": "پایش سامانه"
+          }
+        },
+        {
+          "key": "admin.hangfire",
+          "parent": "admin.sub.monitoring",
+          "order": 40,
+          "title": {
+            "en": "Background Jobs Dashboard",
+            "fa": "داشبورد کارهای پس‌زمینه"
+          },
+          "icon": "bi-hdd-stack",
+          "url": "/hangfire",
+          "newTab": true,
+          "roles": [
+            "SystemAdmin"
+          ]
+        }
+      ]
+    },
     "permissions": {
       "avl-access": {
         "version": 1,

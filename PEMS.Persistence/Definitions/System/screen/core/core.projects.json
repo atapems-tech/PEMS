@@ -20,6 +20,7 @@
         "key": "projects"
       }
     },
+    "menu": { "in": "sec.eng", "order": 20, "key": "eng.projects", "icon": "bi-kanban", "permission": "EngineeringDocuments.View" },
     "pages": {
       "projects": {
         "version": 1,

@@ -293,6 +293,7 @@
           "page"
         ]
       }
-    }
+    },
+    "menu": { "in": "services", "order": 62, "key": "services-sport-dashboard", "icon": "bi-speedometer2" }
   }
 }

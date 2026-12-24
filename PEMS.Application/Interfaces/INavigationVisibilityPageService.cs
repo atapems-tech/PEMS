@@ -1,6 +1,6 @@
 namespace PEMS.Application.Interfaces;
 
-/// <summary>One navigation node (module, or module item) as one role or one user sees it; Node is the key of the node: module, or module~item.</summary>
+/// <summary>One entry of the side menu as one role or one user sees it; Node is the key of the entry, ModuleKey and ItemKey the titles of its section and of itself.</summary>
 public class NavigationVisibilityRowDto
 {
     public string RoleName { get; set; } = string.Empty;

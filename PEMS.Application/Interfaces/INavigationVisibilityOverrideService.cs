@@ -24,6 +24,6 @@ public interface INavigationVisibilityOverrideService
     /// <summary>ثبت/به‌روزرسانی یک استثنا (سطح ماژول اگر itemKey تهی باشد، وگرنه سطح آیتم).</summary>
     Task SetOverrideAsync(int roleId, string moduleKey, string? itemKey, bool isVisible, string? reason, string actingUser);
 
-    /// <summary>حذف یک استثنا - بازگشت به رفتار پیش‌فرض (MenuAccess یا مجوزمحور).</summary>
+    /// <summary>حذف یک استثنا - بازگشت به رفتار پیش‌فرض (حق صفحه‌ی پیوند: MenuVisibility).</summary>
     Task ClearOverrideAsync(int roleId, string moduleKey, string? itemKey);
 }

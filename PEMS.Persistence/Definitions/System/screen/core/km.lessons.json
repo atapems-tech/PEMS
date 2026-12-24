@@ -20,6 +20,7 @@
         "key": "km-lessons"
       }
     },
+    "menu": { "in": "km", "order": 70, "icon": "bi-journal-check" },
     "pages": {
       "km-lessons": {
         "version": 1,

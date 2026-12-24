@@ -20,6 +20,7 @@
         "key": "routing-rules"
       }
     },
+    "menu": { "in": "admin.sub.ai", "order": 60, "key": "admin.routing", "title": {"en": "AI Routing Rules", "fa": "قواعد مسیریابی هوشمند"}, "icon": "bi-signpost-split" },
     "pages": {
       "routing-rules": {
         "version": 1,

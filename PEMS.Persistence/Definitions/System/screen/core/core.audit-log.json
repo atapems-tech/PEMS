@@ -20,6 +20,7 @@
         "key": "audit-log"
       }
     },
+    "menu": { "in": "admin.sub.monitoring", "order": 10, "key": "admin.auditlog", "title": {"en": "Audit Log", "fa": "گزارش رخدادها"}, "icon": "bi-clock-history" },
     "pages": {
       "audit-log": {
         "version": 1,

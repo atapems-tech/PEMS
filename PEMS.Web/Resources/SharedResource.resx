@@ -734,13 +734,6 @@
   <data name="Nav_Badge_MyWorkPending" xml:space="preserve"><value>My Work: pending</value></data>
   <data name="Nav_Badge_MyWorkOverdue" xml:space="preserve"><value>My Work: overdue</value></data>
   <data name="Nav_Badge_NotificationsUnread" xml:space="preserve"><value>Unread notifications</value></data>
-  <data name="Nav_Badge_MyWorkPartCatalogue" xml:space="preserve"><value>My Work: Part Catalogue</value></data>
-  <data name="Nav_Badge_MyWorkWorkOrder" xml:space="preserve"><value>My Work: Work Orders</value></data>
-  <data name="Nav_Badge_MyWorkWorkRequest" xml:space="preserve"><value>My Work: Work Requests</value></data>
-  <data name="Nav_Badge_MyWorkContract" xml:space="preserve"><value>My Work: Contracts</value></data>
-  <data name="Nav_Badge_MyWorkIrn" xml:space="preserve"><value>My Work: IRN</value></data>
-  <data name="Nav_Badge_WorkOrdersOpen" xml:space="preserve"><value>Open Work Orders</value></data>
-  <data name="Nav_Badge_SrAwaitingApproval" xml:space="preserve"><value>Store requisitions awaiting approval</value></data>
   <data name="Tm_Title" xml:space="preserve"><value>Task Manager</value></data>
   <data name="Tm_Index_Hint" xml:space="preserve"><value>Plan, track and deliver team work in spaces. You only see spaces you belong to and tasks you are involved in.</value></data>
   <data name="Tm_NoEmployeeLink" xml:space="preserve"><value>Your user account is not linked to an employee record, so space membership and assignments cannot be resolved. Ask an administrator to link it.</value></data>

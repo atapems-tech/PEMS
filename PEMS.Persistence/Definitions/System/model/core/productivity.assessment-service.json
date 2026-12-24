@@ -52,6 +52,7 @@
         ]
       }
     },
+    "menu": { "in": "productivity", "order": 5, "key": "productivity-services", "title": {"en": "Assessment services", "fa": "سرویس‌های ارزیابی"} },
     "fields": [
       {
         "slug": "code",

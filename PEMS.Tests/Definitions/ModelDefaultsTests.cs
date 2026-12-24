@@ -415,32 +415,6 @@ public sealed class ModelDefaultsTests
         Assert.Equal(("dashboard", "survey.question.read"), ((string?)whole["layout"], (string?)whole["permission"]));
     }
 
-    [Fact]
-    public void Every_module_with_models_gets_a_menu_section_with_a_link_per_model()
-    {
-        var module = new PublishedDefinition("module", "survey", "core", 1, """{ "order": 40 }""", "m1", """{ "fa": "نظرسنجی", "en": "Surveys" }""");
-        var menus = ModelDefaults.Menus([module], [Info()], new HashSet<string>());
-        var menu = Assert.Single(menus);
-        Assert.Equal("survey.menu", menu.Key);
-        Assert.Empty(new MenuDefinitionKind().Validate(menu.PayloadJson, new DefinitionLimits()));
-        var items = MenuDefinitions.From(menus);
-        var link = items.Single(i => i.Key == "survey.question");
-        Assert.Equal(("/survey/question", "survey-module", "Perm:survey.question.read"), (link.ExternalPath, link.ParentKey, link.VisibilityRule));
-        Assert.Empty(ModelDefaults.Menus([module], [Info()], new HashSet<string> { "survey.menu" }));   // a stored menu wins
-        Assert.Empty(ModelDefaults.Menus([], [Info()], new HashSet<string>()));                          // no published module, no menu
-    }
-
-    [Theory]
-    [InlineData("Perm:survey.question.read", true)]
-    [InlineData("Perm:Stock.View", true)]
-    [InlineData("Perm:survey..read", false)]
-    [InlineData("Perm:read", false)]
-    public void A_menu_rule_may_name_a_slug_permission(string rule, bool valid)
-    {
-        Assert.Equal(valid, NavigationRuleEvaluator.Validate(rule).Count == 0);
-        if (valid) Assert.Equal(rule == "Perm:Stock.View" ? ("Stock", "View") : ("survey.question", "read"), NavigationRuleEvaluator.PermParts(rule[5..])!.Value);
-    }
-
     [Theory]
     [InlineData("/survey/question", "/p/survey.question")]
     [InlineData("/survey/question/", "/p/survey.question")]

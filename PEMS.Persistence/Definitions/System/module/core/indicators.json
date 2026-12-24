@@ -37,53 +37,7 @@
         "indicators.value.list"
       ]
     },
-    "menu": {
-      "rule": "Perm:indicators.dashboard.read",
-      "order": 660,
-      "title": {
-        "en": "Indicator bank",
-        "fa": "بانک شاخص"
-      },
-      "icon": "bi-speedometer2",
-      "menuTitle": {
-        "en": "Indicator bank: menu",
-        "fa": "بانک شاخص: منو"
-      },
-      "hidden": true,
-      "linkSuffix": "",
-      "items": [
-        {
-          "order": 0,
-          "key": "indicators-dashboard",
-          "url": "/indicators/dashboard",
-          "rule": "Perm:indicators.dashboard.read",
-          "title": {
-            "en": "Dashboard",
-            "fa": "داشبورد"
-          }
-        },
-        {
-          "order": 1,
-          "key": "indicators-bank",
-          "url": "/indicators/indicator",
-          "rule": "Perm:indicators.indicator.read",
-          "title": {
-            "en": "Indicators",
-            "fa": "شاخص‌ها"
-          }
-        },
-        {
-          "order": 2,
-          "key": "indicators-values",
-          "url": "/indicators/value",
-          "rule": "Perm:indicators.value.read",
-          "title": {
-            "en": "Values",
-            "fa": "مقادیر"
-          }
-        }
-      ]
-    },
+    "menu": { "title": {"en": "Indicator bank", "fa": "بانک شاخص"}, "icon": "bi-speedometer2", "order": 660, "hidden": true },
     "permissions": {
       "indicators-access": {
         "version": 1,

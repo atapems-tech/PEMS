@@ -20,6 +20,7 @@
         "key": "workflow-management"
       }
     },
+    "menu": { "in": "admin.sub.access", "order": 30, "key": "admin.workflow", "title": {"en": "Workflow Management", "fa": "مدیریت گردش‌کار"}, "icon": "bi-diagram-3" },
     "pages": {
       "workflow-management": {
         "version": 1,

@@ -20,6 +20,7 @@
         "key": "task-actions"
       }
     },
+    "menu": { "in": "sec.projctrl", "order": 10, "key": "proj.tasks", "title": {"en": "Tasks", "fa": "وظایف"}, "icon": "bi-check2-square", "badge": "source:task-open-count" },
     "pages": {
       "task-actions": {
         "version": 1,

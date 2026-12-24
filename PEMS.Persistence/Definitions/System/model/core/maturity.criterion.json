@@ -38,6 +38,39 @@
         ]
       }
     },
+    "menu": {
+      "links": [
+        {
+          "in": "erm",
+          "order": 51,
+          "key": "erm-maturity-criteria-link",
+          "title": {
+            "en": "Maturity criteria",
+            "fa": "معیارهای بلوغ"
+          },
+          "icon": "bi-list-check"
+        },
+        {
+          "in": "km",
+          "order": 185,
+          "key": "km-maturity-criteria",
+          "title": {
+            "en": "Maturity criteria",
+            "fa": "معیارهای بلوغ"
+          },
+          "icon": "bi-list-check"
+        },
+        {
+          "in": "maturity",
+          "order": 2,
+          "key": "maturity-criteria",
+          "title": {
+            "en": "Maturity criteria",
+            "fa": "معیارهای بلوغ"
+          }
+        }
+      ]
+    },
     "fields": [
       {
         "slug": "process",

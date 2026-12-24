@@ -14,8 +14,11 @@ public interface INavigationMenuService
     /// <summary>همه‌ی آیتم‌ها شامل پنهان‌ها، برای صفحه‌ی مدیریت (بدون کش).</summary>
     Task<IReadOnlyList<NavigationMenuItemDto>> GetAllForAdminAsync(CancellationToken ct = default);
 
-    /// <summary>همگام‌سازی افزایشی کاتالوگ کد؛ تعداد آیتم‌های درج/به‌روزشده را برمی‌گرداند.</summary>
-    Task<int> SyncDefaultsAsync(IReadOnlyList<NavigationMenuItemDefinition> definitions, CancellationToken ct = default, IReadOnlyCollection<string>? retiredKeys = null);
+    /// <summary>
+    /// همگام‌سازی افزایشی آیتم‌های تعریف‌ها؛ تعداد آیتم‌های درج/به‌روزشده را برمی‌گرداند. <paramref name="whole"/>: فهرست همه‌ی منوست، پس آیتم سیستمی‌ای که هیچ تعریفی نام نمی‌برد دیگر دیده نمی‌شود
+    /// (ردیف و تغییرهای مدیر می‌ماند و با برگشت تعریف دوباره دیده می‌شود).
+    /// </summary>
+    Task<int> SyncDefaultsAsync(IReadOnlyList<NavigationMenuItemDefinition> definitions, CancellationToken ct = default, bool whole = false);
 
     Task<NavigationMenuResult> UpdateAsync(NavigationMenuItemEditInput input, CancellationToken ct = default);
 
@@ -32,14 +35,4 @@ public interface INavigationMenuService
 
     /// <summary>نام مجوزهای فعال «Resource.View» برای انتخاب شرط پیوند سفارشی (مجوز تازه ساخته نمی‌شود).</summary>
     Task<IReadOnlyList<string>> GetViewPermissionNamesAsync(CancellationToken ct = default);
-}
-
-/// <summary>شمارش‌های دامنه برای شمارنده‌های سایدبار (کوئری‌ها در Persistence، نه کنترلر).</summary>
-public interface INavigationCountService
-{
-    /// <summary>Work Orderهای فعالی که بسته/لغو/رد نشده‌اند.</summary>
-    Task<int> CountOpenWorkOrdersAsync(CancellationToken ct = default);
-
-    /// <summary>درخواست‌های انبار در وضعیت Submitted (منتظر تأیید).</summary>
-    Task<int> CountStoreRequisitionsAwaitingApprovalAsync(CancellationToken ct = default);
 }

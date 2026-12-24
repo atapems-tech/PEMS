@@ -18,6 +18,7 @@
       "titleField": "transmittal-no",
       "workflow": "transmittal"
     },
+    "menu": { "in": "sec.eng", "order": 80, "key": "eng.transmittal", "page": "transmittals", "title": {"en": "Transmittal", "fa": "ترنسمیتال"}, "icon": "bi-send" },
     "storage": {
       "adopt": {
         "entity": "Transmittal",

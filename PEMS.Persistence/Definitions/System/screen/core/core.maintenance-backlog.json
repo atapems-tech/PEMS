@@ -20,6 +20,7 @@
         "key": "maintenance-backlog"
       }
     },
+    "menu": { "in": "cmms.sub.planning", "order": 30, "key": "cmms.backlog", "title": {"en": "Maintenance Backlog", "fa": "کارهای معوق نگهداری"}, "icon": "bi-hourglass-split" },
     "pages": {
       "maintenance-backlog": {
         "version": 1,

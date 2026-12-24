@@ -29,6 +29,7 @@
         ]
       }
     },
+    "menu": { "in": "erm", "order": 22, "key": "erm-audit-check-link" },
     "fields": [
       {
         "name": "auditId",

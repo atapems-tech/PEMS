@@ -20,6 +20,19 @@
         "key": "intake"
       }
     },
+    "menu": {
+      "in": "admin.sub.ai",
+      "order": 10,
+      "key": "admin.intake",
+      "title": {
+        "en": "AI Intake Queue",
+        "fa": "صف دریافت هوش مصنوعی"
+      },
+      "icon": "bi-inboxes",
+      "roles": [
+        "SystemAdmin"
+      ]
+    },
     "pages": {
       "intake": {
         "version": 1,

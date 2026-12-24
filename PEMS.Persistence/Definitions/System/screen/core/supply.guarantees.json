@@ -16,6 +16,7 @@
         "key": "supply-guarantees"
       }
     },
+    "menu": { "in": "supply", "order": 6 },
     "pages": {
       "supply-guarantees": {
         "version": 1,

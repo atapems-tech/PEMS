@@ -51,6 +51,7 @@
         ]
       }
     },
+    "menu": { "in": "services", "order": 12, "key": "services-vehicle-handover" },
     "fields": [
       {
         "slug": "direction",

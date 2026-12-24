@@ -194,6 +194,7 @@
           "page"
         ]
       }
-    }
+    },
+    "menu": { "in": "indicators", "order": 0, "key": "indicators-dashboard", "title": {"en": "Dashboard", "fa": "داشبورد"} }
   }
 }

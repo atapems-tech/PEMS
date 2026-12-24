@@ -20,6 +20,7 @@
         "key": "discipline-workspaces"
       }
     },
+    "menu": { "in": "sec.eng", "order": 130, "key": "eng.disciplines", "title": {"en": "Disciplines", "fa": "دیسیپلین‌ها"}, "icon": "bi-diagram-3" },
     "pages": {
       "discipline-workspaces": {
         "version": 1,

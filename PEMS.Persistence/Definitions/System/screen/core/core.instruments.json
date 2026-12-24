@@ -20,6 +20,22 @@
         "key": "instruments"
       }
     },
+    "menu": {
+      "in": "sec.cmms",
+      "order": 20,
+      "key": "cmms.instrument",
+      "title": {
+        "en": "Instrument Passport",
+        "fa": "شناسنامه ابزار دقیق"
+      },
+      "icon": "bi-cpu",
+      "roles": [
+        "SystemAdmin",
+        "EngineeringManager",
+        "EngineeringSupervisor",
+        "MaintenanceEngineer"
+      ]
+    },
     "pages": {
       "instruments": {
         "version": 1,

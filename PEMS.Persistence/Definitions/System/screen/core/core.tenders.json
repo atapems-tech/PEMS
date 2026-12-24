@@ -20,6 +20,7 @@
         "key": "tenders"
       }
     },
+    "menu": { "in": "proc.sub.purchasing", "order": 30, "key": "proc.tender", "title": {"en": "Tender", "fa": "مناقصه"}, "icon": "bi-clipboard-check" },
     "pages": {
       "tenders": {
         "version": 1,

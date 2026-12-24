@@ -20,6 +20,7 @@
         "key": "organization-chart"
       }
     },
+    "menu": { "in": "admin.sub.org", "order": 50, "key": "admin.org", "title": {"en": "Organization Structure", "fa": "ساختار سازمانی"}, "icon": "bi-diagram-3" },
     "pages": {
       "organization-chart": {
         "version": 1,

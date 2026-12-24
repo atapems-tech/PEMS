@@ -20,6 +20,7 @@
         "key": "definition-workbench"
       }
     },
+    "menu": { "in": "definition-studio", "order": 20, "key": "definition-studio.workbench", "icon": "bi-tools" },
     "pages": {
       "definition-workbench": {
         "version": 1,

@@ -29,6 +29,7 @@
         ]
       }
     },
+    "menu": { "in": "erm", "order": 18, "key": "erm-body-meeting-link" },
     "fields": [
       {
         "name": "bodyId",
