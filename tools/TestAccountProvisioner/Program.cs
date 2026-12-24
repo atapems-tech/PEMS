@@ -41,7 +41,6 @@ using var scope = provider.CreateScope();
 var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
 var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 var roles = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
-var hierarchy = new OrganizationHierarchyService(db);
 var sync = new UserRoleAssignmentSynchronizer(db);
 
 var dbName = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(cs).InitialCatalog;
@@ -167,7 +166,9 @@ foreach (var pe in people)
         if (!has)
         {
             Say(apply ? "ASSIGN" : "WOULD", $"primary position {pe.PosCode}");
-            if (apply) { var r = await hierarchy.AssignAsync(new PEMS.Application.Organization.OrganizationAssignmentRequest(posId, emp.EmployeeId, true, DateTime.Now, null, "Position assignment")); if (!r.Success) Say("ERROR", $"assign failed: {r.ErrorKey} {r.Detail}"); }
+            if (apply && await db.EmployeeAssignments.AnyAsync(a => a.IsActive && (a.PositionId == posId || (a.EmployeeId == emp.EmployeeId && a.IsPrimary))))
+                Say("ERROR", "assign failed: the position has a holder or the employee has another primary position");
+            else if (apply) { db.EmployeeAssignments.Add(new EmployeeAssignment { PositionId = posId, EmployeeId = emp.EmployeeId, Notes = "Position assignment" }); await db.SaveChangesAsync(); }
         }
     }
 
