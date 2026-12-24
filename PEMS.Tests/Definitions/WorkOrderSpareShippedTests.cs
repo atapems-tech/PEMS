@@ -285,7 +285,7 @@ public class WorkOrderSpareShippedTests
     {
         var e = await NewAsync();
         Assert.Equal("The material item was not found or is inactive.", (await UseAsync(e.Db, 999, e.Wo1, 1, null)).Error);
-        Assert.Contains("no warehouse holds this material", (await UseAsync(e.Db, e.Item, e.Wo1, 1, null)).Error);
+        Assert.Contains("Not enough stock - available quantity of ", (await UseAsync(e.Db, e.Item, e.Wo1, 1, null)).Error);
     }
 
     [Theory]

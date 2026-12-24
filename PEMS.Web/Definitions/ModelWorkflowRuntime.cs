@@ -402,8 +402,12 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
     public IReadOnlySet<string> StatusesOf(bool started)
     {
         var other = started ? "legacy" : "flow";
-        var found = Transitions.Where(t => !t.Retired && t.Lifecycle != other).SelectMany(t => t.From.Append(t.To)).ToHashSet(StringComparer.Ordinal);
+        var steps = Transitions.Where(t => !t.Retired && t.Lifecycle != other).ToList();
+        var found = new HashSet<string>(StringComparer.Ordinal);
         if (Initial is { } initial) found.Add(initial.Slug);
+        else found.UnionWith(steps.SelectMany(t => t.From));
+        // a step of both lifecycles may also leave a status of the other one: only what the record can reach is a stage
+        while (steps.Where(t => t.From.Any(found.Contains)).Select(t => t.To).Where(to => !found.Contains(to)).ToList() is { Count: > 0 } next) found.UnionWith(next);
         return found;
     }
 

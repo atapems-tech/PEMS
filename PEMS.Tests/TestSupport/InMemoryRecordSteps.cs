@@ -29,7 +29,8 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         => [new InMemoryRecordSteps(scopes, "record.read"), new InMemoryRecordSteps(scopes, "record.create"), new InMemoryRecordSteps(scopes, "record.post"),
             new InMemoryRecordSteps(scopes, "record.update"), new InMemoryRecordSteps(scopes, "record.update-where"), new InMemoryRecordSteps(scopes, "view.move"), new InMemoryRecordSteps(scopes, "workflow.start"),
             new InMemoryRecordSteps(scopes, "workflow.transition"), new InMemoryRecordSteps(scopes, "record.measure"), new InMemoryRecordSteps(scopes, "record.save"),
-            new InMemoryRecordSteps(scopes, "record.create-rows"), new InMemoryRecordSteps(scopes, "workflow.cancel"), new InMemoryRecordSteps(scopes, "workflow.execute"), new InMemoryRecordSteps(scopes, "rows.read")];
+            new InMemoryRecordSteps(scopes, "record.create-rows"), new InMemoryRecordSteps(scopes, "workflow.cancel"), new InMemoryRecordSteps(scopes, "workflow.execute"), new InMemoryRecordSteps(scopes, "rows.read"),
+            new InMemoryRecordSteps(scopes, "record.delete")];
 
     /// <summary>A shipped model and the entity type of its table.</summary>
     private sealed class Model
@@ -144,6 +145,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         if (handler == "record.create-rows") return await CreateRowsAsync(db, p, invocation, ct);
         if (handler == "workflow.transition") return await MoveAsync(scope.ServiceProvider, db, p, invocation, ct);
         if (handler == "workflow.cancel") return await CancelAsync(db, p, invocation, ct);
+        if (handler == "record.delete") return await DeleteAsync(db, p, invocation, ct);
         return handler switch { "record.read" => Read(db, p, invocation), "record.measure" => Measure(db, p, invocation), "record.save" => await SaveAsync(db, p, invocation, ct),
             "record.create" => await CreateAsync(scope.ServiceProvider, db, p, invocation, ct),
             "record.update" or "view.move" => await ChangeAsync(scope.ServiceProvider, db, p, invocation, ct), "record.update-where" => await ChangeWhereAsync(db, p, invocation, ct), _ => await PostAsync(db, p, invocation, ct) };
@@ -376,6 +378,17 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
     }
 
     /// <summary>record.update-where: the rows the where keeps (with <c>first</c> only the first of them); <c>delete</c> removes them, else the engine's own <see cref="RecordUpdateWhereAction.Changes"/> runs on every one; gives the count.</summary>
+    private static async Task<ActionOutcome> DeleteAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    {
+        var model = new Model(db, (string)p["recordType"]!);
+        if (model.Rows(db).SingleOrDefault(e => Same(model.Row(e)["id"], invocation.Values.GetValueOrDefault("id"))) is not { } entity)
+            return ActionOutcome.Refused(TranslatableText.Of(("en", "The record no longer exists."), ("fa", "رکورد دیگر وجود ندارد.")));
+        if (await FlowUser.DeniedAsync(db, p["deny"], RecordPosting.Shown(model.Row(entity)), invocation.Values, invocation.UserName, invocation.Roles, ct) is { } denied) return ActionOutcome.Refused(denied);
+        db.Remove(entity);
+        await db.SaveChangesAsync(ct);
+        return ActionOutcome.Done();
+    }
+
     private static async Task<ActionOutcome> ChangeWhereAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         var model = new Model(db, (string)p["recordType"]!);

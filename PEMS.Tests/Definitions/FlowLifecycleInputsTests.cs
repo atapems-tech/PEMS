@@ -91,8 +91,8 @@ public sealed class FlowLifecycleInputsTests
     // ---- the phase of a record that a flow drives
 
     private const string Phased = """
-        { "adopt": { "entity": "Project", "columns": { "title": "ProjectName", "stage": "Status" }, "system": { "is-active": "IsActive", "created-at": "CreatedDate" }, "write": false,
-            "values": { "stage": { "new": "New", "planned": "Open", "started": "Open", "done": "Done" } } },
+        { "adopt": { "entity": "Project", "columns": { "title": "ProjectName", "stage": { "column": "Status", "values": { "new": "New", "planned": "Open", "started": "Open", "done": "Done" } } },
+            "system": { "is-active": "IsActive", "created-at": "CreatedDate" }, "write": false },
           "titleField": "title",
           "fields": [
             { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },

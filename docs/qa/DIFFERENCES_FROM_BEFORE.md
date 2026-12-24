@@ -88,3 +88,78 @@ A user can see each of these. **Improvement**: better or safer than before. **Li
 | C24 | Limitation | A refused status change of a letter had a sentence per case | the general text of the engine | accept? |
 
 ## Production and quality (SCRUM-1363): the job noted no visible difference; not checked line by line.
+
+## Reliability (B5: SCRUM-1083, 1084, 1085, 1089, 1090; relationship part of 1349)
+Checked against the code of main on 2026-12-24. R3 is gone: the refusals of the FMEA and RCM add actions are fa and en now (main had them in English only).
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| R1 | Improvement | The intelligence parts of the equipment page asked for no permission | Equipment.View | - |
+| R2 | Improvement | Suggested links were visible to whoever opened the equipment page | Relationship.View | - |
+| R4 | Limitation | The trend of a point showed its first 2,000 readings of the range, whatever the total | the same, but a point with more than 50,000 readings in all is refused | accept? |
+| R5 | Limitation | Simulation took any number of runs | at most 100,000 runs and 5 million steps; other numbers for the same input than before, repeatable as before | accept? |
+| R6 | Limitation | A refused link named the requisition or equipment that is linked already | one text for every reason, fa and en | accept? |
+| R7 | Improvement | The next due date of condition monitoring on the equipment page came from one strategy, not always the first due | the earliest date of all its condition strategies | - |
+| R8 | Improvement | Two people assessing one equipment at the same moment: the second got a refusal in Persian only | a refusal in fa and en; any other action that loses such a race is refused the same way instead of failing | - |
+| R9 | Limitation | A requisition the page already showed for another reason was not suggested again | it is suggested too when its number is written on the equipment | accept? |
+| R10 | Improvement | A criticality recorded by the quick assessment had no "created by" | it is filled | - |
+| R11 | Improvement | The detail text of a nonconformity or a change request in the relationship explorer was in one language | in the language of the reader, as on the equipment page | - |
+| R12 | Improvement | The box of the start record in the relationship explorer always said "not found" | it shows the record the lists start from | - |
+| R13 | Limitation | The chat assistant told any user the records linked to the equipment, document or vendor a question names | only users who may open the relationship explorer (Relationship.View); the others get the general answer | accept? |
+
+## Work orders, maintenance, strategy (SCRUM-1350)
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| M1 | Improvement | The request list stopped at 50 rows | pages through all | - |
+| M2 | Improvement | Separation of duties could be switched off by configuration | always on, an override is logged | - |
+| M3 | Improvement | "Changed by" of a conversion was empty | it is filled | - |
+| M4 | Improvement | An old duplicate that does not run blocked planning | it does not | - |
+| M6 | Limitation | A location choice read "C A / B / C", any number of them | it reads "A / B / C", at most 20,000 choices | accept? |
+| M9 | Limitation | Submit was one click | it goes through the step form | accept? |
+| M13 | Improvement | The equipment and team columns of the work order lists offered a sort that was refused | they sort and filter | - |
+| M14 | Improvement | A plan generation could leave a work order without its workflow; one failing plan stopped the others | order and workflow start are one transaction; the others go on and the answer names the failed plan | - |
+| M15 | Limitation | A generation run took any number of due plans | more than 20,000 due plans in one run are refused | accept? |
+| M16 | Improvement | The right to create a work order from a request was missing for roles that had it (regression of an earlier conversion) | repaired | - |
+| M17 | Improvement | A discipline review with one reviewer could not be answered with a note | it can; an objection asks for an explanation | - |
+| M18 | Improvement | A blocked step of a work order said why only after the click | the reason stands at the step before the click | - |
+| M19 | Improvement | The refusals of the release (permit, isolation, gas test) were partly in English on the Persian page | in the language of the reader | - |
+| M20 | Limitation | The completion form hid the failure fields for preventive work | they are always shown, marked for corrective and emergency work | accept? |
+| M21 | Limitation | The planned window of a work order was one line "from - to"; the head showed a line of workflow warnings | two fields; no warnings line | accept? |
+| M22 | Limitation | The change log named a reopening with a word of its own | it stands under the part "Work order" | accept? |
+| M23 | Limitation | Several origin warehouses at a return, or no stock: longer texts with the list of places | shorter texts that say what to do | accept? |
+| M24 | Limitation | A user account without an employee saw an explanation in "my work orders" | the list is empty | accept? |
+| M25 | Improvement | My Work listed steps the user has no permission for | only steps the user may take | - |
+| M26 | Improvement | The refusals of a labour entry were in Persian only | they are in the language of the user | - |
+| M27 | Limitation | A labour entry named an unknown and an inactive employee with two messages; the right was checked first | one message for both; the right is checked last, so a user without it may see another refusal first | accept? |
+| M28 | Limitation | The failure modes of the completion form with the same place in the order came by name | they come by code | accept? |
+| M29 | Improvement | The same discipline sent twice in a review request made two requests | it is refused | - |
+| M30 | Limitation | A reopening was written in the change log as "Reopen", status "Closed", with the stage it went to | it is written as "Edit", status "Completed", value "Completed" | accept? |
+| M31 | Limitation | A work order that was started on the first version of its workflow and is still running could be issued and started in one action | it takes the steps issue and start one by one | accept? |
+| M32 | Limitation | Stages an administrator had added to the work order workflow on the administration page were used | they are not; the stages are in the definition of the flow | accept? |
+| M33 | Limitation | A user without the right to release or complete saw only "not allowed" | the page shows the open conditions first and refuses the step at the click | accept? |
+| M34 | Limitation | When a permit type had several active rules, the first one decided whether a gas test is needed | one rule that asks for it is enough | accept? |
+| M35 | Improvement | Completing an order of the old kind did not write the failure effect; cancelling one left its review open | the effect is written, the open review is cancelled | - |
+| M36 | Improvement | Old broad rights of the work order stages stayed in the workflow tables | they are removed once, at the first start | - |
+| M37 | Limitation | A refused release listed its reasons on separate lines | one text with bullets | accept? |
+| M38 | Limitation | A refused material request said why for each line; an accepted one wrote one line in the audit log | "nothing to request" as one text; one audit line per demand; all or nothing | accept? |
+| M39 | Limitation | Opening or changing a deleted row named the kind of the row | one general text: the record no longer exists | accept? |
+
+## Maintenance strategy (SCRUM-1350, e13)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| T1 | Limitation | A refused strategy form listed every broken rule in one line | It shows the first broken rule, at its field; the next one after that is put right | accept? |
+| T2 | Improvement | A number or date the form could not read was saved as empty | It is refused with a message | - |
+| T3 | Improvement | Saving the edit form cleared the condition monitoring point of the strategy | It is kept, also on a new version | - |
+| T4 | Improvement | The history listed changes that were none (2.50 and 2.5, date formats) | Only real changes, dates as 2026-12-24 | - |
+| T5 | Limitation | Moving assignments at activation had no limit | Refused above 2,000 tags | accept? |
+| T6 | Limitation | The bulk assignment page searched a tag register of any size | It is refused when there are more than 50,000 active tags | accept? |
+| T7 | Limitation | An assignment that could not be saved said that it was rolled back | It is rolled back the same way, with the general message of a failed save | accept? |
+| T8 | Improvement | The tags left out were named in no order | Missing tags first, then by tag number | - |
+| T9 | Improvement | A strategy or tag workbook was checked and written in one form; the check was lost after some minutes | It is staged: the rows are reviewed, left out or kept, and committed later; the file is kept, and a list shows the recent imports | - |
+| T10 | Limitation | The error list of an import named every broken rule of a row | It names the first broken rule of a row; the next one after that is put right | accept? |
+| T11 | Improvement | At the commit of a tag workbook, tags that could not receive the strategy were counted as accepted | They are refused in the review, or counted as left out | - |
+| T12 | Limitation | An import read a workbook of any number of rows up to 5 MB | At most 20,000 rows; a strategy still takes 2,000 tags in one go | accept? |
+| T13 | Limitation | A StrategyId that is no number had its own message | It gets the message for a strategy that is not approved or active | accept? |
+| T14 | Limitation | The downloaded templates were named rcm-strategies-template and rcm-assignments-template | strategy-import-template and strategy-assignment-import-template | accept? |
+| T15 | Improvement | The coverage page listed any 100 critical tags without a strategy, and its figures could be 10 seconds old | The first 100 by tag number, figures of the moment; the file name of the CSV carries the date | - |
+| T16 | Limitation | The coverage page read a tag register of any size | It is refused when there are more than 50,000 active tags | accept? |

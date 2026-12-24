@@ -26,7 +26,18 @@ public sealed partial class InMemoryRecordSteps
         };
     }
 
-    private static List<Dictionary<string, object?>> RecordRows(PEMSDbContext db, JsonObject p, IReadOnlyDictionary<string, string?> given)
+    /// <summary>The rows of a record source with its <c>phase</c> columns, which the engine fills for the roles before it works out the computed columns; in the order of its <c>sort</c>.</summary>
+    public static async Task<List<Dictionary<string, object?>>> PhasedRowsAsync(IServiceProvider services, PEMSDbContext db, JsonObject p, IReadOnlyDictionary<string, string?> given, IReadOnlyList<string> roles)
+    {
+        var rows = LabelledRows(db, p, given);
+        foreach (var slug in (p["sort"] as JsonArray ?? []).Select(s => (string)s!).Reverse()) rows = rows.OrderBy(r => r.GetValueOrDefault(slug)).ToList();
+        await PhaseColumns.FillAsync(services, p[PhaseColumns.Property], (string)p[PhaseColumns.Property]!["record"]!, rows, roles, "en");
+        return Named(p, rows);
+    }
+
+    private static List<Dictionary<string, object?>> RecordRows(PEMSDbContext db, JsonObject p, IReadOnlyDictionary<string, string?> given) => Named(p, LabelledRows(db, p, given));
+
+    private static List<Dictionary<string, object?>> LabelledRows(PEMSDbContext db, JsonObject p, IReadOnlyDictionary<string, string?> given)
     {
         var model = new Model(db, (string)p["recordType"]!);
         var rows = model.Rows(db).Select(model.Row).Where(r => Fits(db, r, p["where"] as JsonObject, name => given.GetValueOrDefault(name))).ToList();
@@ -42,6 +53,11 @@ public sealed partial class InMemoryRecordSteps
                 foreach (var (name, of) in columns) row[name] = target?.GetValueOrDefault(of);
             }
         }
+        return rows;
+    }
+
+    private static List<Dictionary<string, object?>> Named(JsonObject p, List<Dictionary<string, object?>> rows)
+    {
         var computed = (p["computed"] as JsonArray ?? []).Where(c => c!["gate"] is null).Select(c => c!.DeepClone()).ToArray();
         foreach (var row in rows)
         {

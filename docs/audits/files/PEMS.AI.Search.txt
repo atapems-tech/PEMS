@@ -1,4 +1,0 @@
-# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
-PEMS.AI/Search/Interfaces/IDocumentSearchAIService.cs | clean | 8c68b34e6a |  | 
-PEMS.AI/Search/Models/DocumentSearchRequest.cs | clean | 1f4b2b5c9b |  | 
-PEMS.AI/Search/Models/DocumentSearchResult.cs | clean | 393b936523 |  | 

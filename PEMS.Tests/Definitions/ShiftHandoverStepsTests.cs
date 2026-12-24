@@ -272,7 +272,7 @@ public sealed class ShiftHandoverStepsTests
     [InlineData("work.simops-conflict")]
     public void The_permit_rows_belong_to_the_readers_of_permits(string model)
     {
-        var access = ShippedDefinitions.Payload("model", model)["access"]!;
+        var access = ShippedDefinitions.ContainerPayload("model", model)["access"]!;
         Assert.Equal("none", (string?)access["rowAccess"]!["default"]);
         Assert.Equal(["Permit.View"], access["rowAccess"]!["rules"]!.AsArray().Select(r => (string?)r!["permission"]).OfType<string>());
         Assert.Equal(["read"], access["everyone"]!.AsArray().Select(v => (string)v!));

@@ -62,7 +62,9 @@ public class WorkOrderConcurrencyGateTests : IAsyncLifetime
         ctx.Equipments.Add(new Equipment { TagNumber = "CONC-101", Name = "Pump", DisciplineId = disc.DisciplineId, ProjectId = prj.ProjectId, IsActive = true });
         await ctx.SaveChangesAsync();
         _equipment = (await ctx.Equipments.FirstAsync()).EquipmentId;
-        await ShippedFlows.ShipAsync(new ServiceCollection().AddSingleton(ctx).BuildServiceProvider(), ShippedFlows.WorkOrderReview);
+        var services = new ServiceCollection().AddSingleton(ctx).BuildServiceProvider();
+        await ShippedFlows.ShipAsync(services, ShippedFlows.WorkOrderReview);
+        await PEMS.Persistence.Seed.WorkflowBindingBackfillSeeder.SeedAsync(services);   // as the start does: the index counts the runs of a binding
     }
 
     public async Task DisposeAsync()

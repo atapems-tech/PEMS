@@ -3486,50 +3486,65 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
+          "permission": "MaintenanceMasterData.View",
           "parameters": {
-            "entity": "FailureMode",
+            "recordType": "maintenance.failure-mode",
             "fields": [
-              "Code",
-              "Name",
-              "EquipmentClassId",
-              "FailureEffectId",
-              "FailureConsequenceId",
-              "IsActive",
-              "DisplayOrder"
+              "code",
+              "name",
+              "is-active",
+              {
+                "name": "equipment-class",
+                "hidden": true
+              },
+              {
+                "name": "effect",
+                "hidden": true
+              },
+              {
+                "name": "consequence",
+                "hidden": true
+              },
+              {
+                "name": "display-order",
+                "hidden": true
+              }
             ],
+            "asStored": true,
             "search": [
-              "Code",
-              "Name"
+              "code",
+              "name"
             ],
             "sort": [
-              "EquipmentClassId",
-              "DisplayOrder",
-              "Name"
+              "equipment-class",
+              "display-order",
+              "name"
             ],
             "where": {
-              "IsActive": true
+              "is-active": true
             },
             "lookups": [
               {
                 "name": "equipmentClass",
-                "entity": "EquipmentClass",
-                "foreignKey": "EquipmentClassId",
+                "field": "equipment-class",
                 "label": "Name"
               },
               {
                 "name": "failureEffect",
-                "entity": "FailureEffect",
-                "foreignKey": "FailureEffectId",
-                "label": "Name"
+                "field": "effect",
+                "label": "name"
               },
               {
                 "name": "failureConsequence",
-                "entity": "FailureConsequence",
-                "foreignKey": "FailureConsequenceId",
-                "label": "Name"
+                "field": "consequence",
+                "label": "name"
               }
-            ]
+            ],
+            "as": {
+              "failureModeId": "id",
+              "isActive": "is-active"
+            }
           }
         }
       },

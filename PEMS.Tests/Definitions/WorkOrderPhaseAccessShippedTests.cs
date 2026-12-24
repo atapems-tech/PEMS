@@ -1006,10 +1006,12 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
     private async Task<List<Dictionary<string, object?>>> RowsAsync(string source, int id, WorkOrderActor who)
     {
         var payload = ShippedDefinitions.Payload("data-source", source);
-        Assert.Equal("entity", (string?)payload["provider"]);
         var parameters = payload["parameters"]!.AsObject();
+        var services = new ServiceCollection().AddSingleton(Ctx).AddSingleton(PhaseAccess).AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess()).BuildServiceProvider();
+        if ((string?)payload["provider"] == "record") return await InMemoryRecordSteps.PhasedRowsAsync(services, Ctx, parameters, new Dictionary<string, string?> { ["workOrderId"] = id.ToString() }, who.Roles.ToList());
+        Assert.Equal("entity", (string?)payload["provider"]);
         Assert.Empty(new EntityGridProvider(null!, EntityCatalog.Default()).ValidateParameters(parameters));
-        var scopes = new ServiceCollection().AddSingleton(Ctx).AddSingleton(PhaseAccess).AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess()).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>();
+        var scopes = services.GetRequiredService<IServiceScopeFactory>();
         var request = new GridDataRequest(GridRequest.FromQuery([new KeyValuePair<string, string?>("f.workOrderId", "eq:" + id)]), "en", who.Roles.ToList(), "tester",
             parameters.ToDictionary(x => x.Key, x => (string?)(x.Value is JsonValue v && v.TryGetValue<string>(out var s) ? s : x.Value!.ToJsonString())));
         return (await new EntityGridProvider(scopes, EntityCatalog.Default()).QueryAsync(request, CancellationToken.None)).Items.Cast<Dictionary<string, object?>>().ToList();
