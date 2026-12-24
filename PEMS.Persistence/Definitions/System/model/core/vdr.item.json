@@ -2840,6 +2840,70 @@
             ]
           }
         }
+      },
+      "equipment-vdr": {
+        "version": 1,
+        "title": {
+          "en": "equipment vdr",
+          "fa": "equipment vdr"
+        },
+        "description": {
+          "en": "equipment vdr",
+          "fa": "equipment vdr"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "vdr.item",
+            "fields": [
+              "id",
+              "sequence-no",
+              "document-number",
+              "document-type-code",
+              "vendor",
+              "workflow-status",
+              "planned-first-issue-date"
+            ],
+            "where": {
+              "equipment": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "vendorName",
+                "field": "vendor",
+                "label": "Name"
+              }
+            ],
+            "counts": [
+              {
+                "name": "submissionCount",
+                "recordType": "vdr.submission",
+                "parent": "vdr-item",
+                "everyRow": true
+              }
+            ],
+            "computed": [
+              {
+                "name": "isOverdue",
+                "expression": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row.submissionCount == 0 && row['planned-first-issue-date'] < now()"
+              }
+            ],
+            "allRows": true,
+            "as": {
+              "vdrItemId": "id",
+              "sequenceNo": "sequence-no",
+              "documentNumber": "document-number",
+              "documentTypeCode": "document-type-code",
+              "workflowStatus": "workflow-status",
+              "plannedFirstIssueDate": "planned-first-issue-date"
+            }
+          }
+        }
       }
     },
     "search": {

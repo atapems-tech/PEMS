@@ -1,0 +1,101 @@
+{
+  "kind": "model",
+  "key": "assets.equipment-criticality",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بحرانیت تجهیز",
+    "en": "Equipment criticality"
+  },
+  "description": {
+    "fa": "کلاس بحرانیت منتشرشده‌ی هر تجهیز روی جدول EquipmentCriticalities؛ فقط خواندنی، برای ستون بحرانیت فهرست‌های دیگر.",
+    "en": "The published criticality class of an equipment on the EquipmentCriticalities table; read only, for the criticality column of other lists."
+  },
+  "payload": {
+    "model": {
+      "module": "assets",
+      "slug": "equipment-criticality",
+      "titleField": "criticality-class"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "EquipmentCriticality",
+        "table": {
+          "name": "EquipmentCriticalities",
+          "key": "EquipmentCriticalityId"
+        },
+        "columns": {
+          "equipment": "EquipmentId",
+          "criticality-class": "CriticalityClass",
+          "risk-level": "RiskLevel"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز",
+          "en": "Equipment"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "criticality-class",
+        "type": "text",
+        "title": {
+          "fa": "کلاس بحرانیت",
+          "en": "Criticality class"
+        },
+        "maxLength": 10
+      },
+      {
+        "slug": "risk-level",
+        "type": "text",
+        "title": {
+          "fa": "سطح ریسک",
+          "en": "Risk level"
+        },
+        "maxLength": 50
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "EquipmentCriticality.View"
+          }
+        ]
+      }
+    }
+  }
+}

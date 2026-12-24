@@ -1285,6 +1285,11 @@
           "redirect": "/p/strategy-details?id={result}"
         }
       }
+    },
+    "contents": {
+      "models": [
+        "maintenance.failure-record"
+      ]
     }
   }
 }

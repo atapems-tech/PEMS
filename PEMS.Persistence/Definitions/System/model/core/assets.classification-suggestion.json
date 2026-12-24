@@ -1,0 +1,499 @@
+{
+  "kind": "model",
+  "key": "assets.classification-suggestion",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Equipment classification suggestion",
+    "fa": "پیشنهاد طبقه‌بندی تجهیز"
+  },
+  "description": {
+    "en": "A likely equipment class a person accepts or rejects; it is never written on the equipment before that.",
+    "fa": "کلاس محتمل یک تجهیز که یک نفر آن را می‌پذیرد یا رد می‌کند؛ پیش از آن هرگز روی تجهیز نوشته نمی‌شود."
+  },
+  "payload": {
+    "model": {
+      "module": "assets",
+      "slug": "classification-suggestion",
+      "titleField": "reason"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "EquipmentClassificationSuggestion",
+        "table": {
+          "name": "EquipmentClassificationSuggestions",
+          "key": "EquipmentClassificationSuggestionId"
+        },
+        "write": true,
+        "columns": {
+          "equipment": "EquipmentId",
+          "suggested-class": "SuggestedEquipmentClassId",
+          "confidence": "Confidence",
+          "source": "Source",
+          "reason": "Reason",
+          "status": "Status",
+          "reviewed-by": "ReviewedBy",
+          "reviewed-at": "ReviewedAt",
+          "review-comment": "ReviewComment"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "en": "Equipment",
+          "fa": "تجهیز"
+        },
+        "target": "assets.equipment",
+        "required": true
+      },
+      {
+        "slug": "suggested-class",
+        "type": "lookup",
+        "title": {
+          "en": "Suggested class",
+          "fa": "کلاس پیشنهادی"
+        },
+        "target": "assets.equipment-class",
+        "required": true
+      },
+      {
+        "slug": "confidence",
+        "type": "text",
+        "title": {
+          "en": "Confidence",
+          "fa": "اطمینان"
+        },
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "slug": "source",
+        "type": "text",
+        "title": {
+          "en": "Source",
+          "fa": "منبع"
+        },
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "slug": "reason",
+        "type": "text",
+        "title": {
+          "en": "Reason",
+          "fa": "دلیل"
+        },
+        "maxLength": 1000,
+        "required": true
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "slug": "reviewed-by",
+        "type": "text",
+        "title": {
+          "en": "Reviewed by",
+          "fa": "بازبین"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "reviewed-at",
+        "type": "datetime",
+        "title": {
+          "en": "Reviewed",
+          "fa": "بازبینی"
+        }
+      },
+      {
+        "slug": "review-comment",
+        "type": "text",
+        "title": {
+          "en": "Review comment",
+          "fa": "نظر بازبین"
+        },
+        "maxLength": 1000
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    },
+    "sources": {
+      "classification-review-queue": {
+        "version": 1,
+        "title": {
+          "en": "Classification review queue",
+          "fa": "صف بازبینی طبقه‌بندی"
+        },
+        "description": {
+          "en": "Classification review queue",
+          "fa": "صف بازبینی طبقه‌بندی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "recordType": "assets.classification-suggestion",
+            "fields": [
+              "id",
+              "equipment",
+              "suggested-class",
+              "confidence",
+              "source",
+              "reason",
+              "status",
+              "reviewed-by",
+              "reviewed-at",
+              "created-at"
+            ],
+            "where": {
+              "status": {
+                "byParam": "status",
+                "missing": "PENDING",
+                "map": {
+                  "PENDING": "PENDING",
+                  "ACCEPTED": "ACCEPTED",
+                  "REJECTED": "REJECTED"
+                }
+              }
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "lookups": [
+              {
+                "name": "tagNumber",
+                "field": "equipment",
+                "label": "tag-number"
+              },
+              {
+                "name": "equipmentName",
+                "field": "equipment",
+                "label": "name"
+              },
+              {
+                "name": "equipmentType",
+                "field": "equipment",
+                "label": "equipment-type"
+              },
+              {
+                "name": "suggestedClass",
+                "field": "suggested-class",
+                "label": "name"
+              }
+            ],
+            "as": {
+              "reviewedBy": "reviewed-by",
+              "reviewedAt": "reviewed-at",
+              "createdDate": "created-at"
+            }
+          }
+        }
+      },
+      "equipment-classification-suggestion": {
+        "version": 1,
+        "title": {
+          "en": "Pending classification suggestion",
+          "fa": "پیشنهاد طبقه‌بندی در انتظار"
+        },
+        "description": {
+          "en": "Pending classification suggestion",
+          "fa": "پیشنهاد طبقه‌بندی در انتظار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.classification-suggestion",
+            "fields": [
+              "id",
+              "equipment",
+              "suggested-class",
+              "confidence",
+              "source",
+              "reason",
+              "status",
+              "reviewed-by",
+              "reviewed-at",
+              "created-at"
+            ],
+            "where": {
+              "equipment": "param:id",
+              "status": "PENDING"
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "limit": 1,
+            "lookups": [
+              {
+                "name": "tagNumber",
+                "field": "equipment",
+                "label": "tag-number"
+              },
+              {
+                "name": "suggestedEquipmentClassName",
+                "field": "suggested-class",
+                "label": "name"
+              }
+            ],
+            "as": {
+              "suggestionId": "id",
+              "equipmentId": "equipment"
+            }
+          }
+        }
+      },
+      "classification-pending-count": {
+        "version": 1,
+        "title": {
+          "en": "Pending suggestions",
+          "fa": "پیشنهادهای در انتظار"
+        },
+        "description": {
+          "en": "Pending suggestions",
+          "fa": "پیشنهادهای در انتظار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "recordType": "assets.classification-suggestion",
+            "where": {
+              "status": "PENDING"
+            },
+            "measures": [
+              {
+                "name": "pending",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "classification-pending-by-confidence": {
+        "version": 1,
+        "title": {
+          "en": "Pending suggestions by confidence",
+          "fa": "پیشنهادهای در انتظار به تفکیک اطمینان"
+        },
+        "description": {
+          "en": "Pending suggestions by confidence",
+          "fa": "پیشنهادهای در انتظار به تفکیک اطمینان"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "recordType": "assets.classification-suggestion",
+            "groupBy": [
+              "confidence"
+            ],
+            "where": {
+              "status": "PENDING"
+            },
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "classification-accept": {
+        "version": 1,
+        "title": {
+          "en": "Accept a classification suggestion",
+          "fa": "پذیرش پیشنهاد طبقه‌بندی"
+        },
+        "description": {
+          "en": "Accept a classification suggestion",
+          "fa": "پذیرش پیشنهاد طبقه‌بندی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "MaintenanceMasterData.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "as": "s",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "assets.classification-suggestion",
+                  "match": {
+                    "id": "id"
+                  },
+                  "where": {
+                    "status": "PENDING"
+                  },
+                  "missing": {
+                    "en": "The suggestion was not found or has already been reviewed.",
+                    "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "equipment",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "assets.equipment",
+                  "where": {
+                    "id": "param:equipment",
+                    "equipment-class": null
+                  },
+                  "set": {
+                    "equipment-class": "values.class",
+                    "classification-confidence": "values.confidence",
+                    "classification-source": "values.source == 'AI' ? 'AI' : 'MANUAL'"
+                  }
+                },
+                "values": {
+                  "equipment": "step:s.equipment",
+                  "class": "step:s.suggested-class",
+                  "confidence": "step:s.confidence",
+                  "source": "step:s.source"
+                }
+              },
+              {
+                "as": "done",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "assets.classification-suggestion",
+                  "where": {
+                    "id": "param:id",
+                    "status": "PENDING"
+                  },
+                  "set": {
+                    "status": "'ACCEPTED'",
+                    "reviewed-by": "values.reviewer",
+                    "reviewed-at": "now()",
+                    "review-comment": "values.comment"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "comment": "field:comment",
+                  "reviewer": "context:userName"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The classification was accepted and applied.",
+            "fa": "طبقه‌بندی تایید و اعمال شد."
+          },
+          "redirect": "/p/classification-review-queue",
+          "redirectBack": true
+        }
+      },
+      "classification-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject a classification suggestion",
+          "fa": "رد پیشنهاد طبقه‌بندی"
+        },
+        "description": {
+          "en": "Reject a classification suggestion",
+          "fa": "رد پیشنهاد طبقه‌بندی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "MaintenanceMasterData.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "as": "s",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "assets.classification-suggestion",
+                  "match": {
+                    "id": "id"
+                  },
+                  "where": {
+                    "status": "PENDING"
+                  },
+                  "missing": {
+                    "en": "The suggestion was not found or has already been reviewed.",
+                    "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "done",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "assets.classification-suggestion",
+                  "where": {
+                    "id": "param:id",
+                    "status": "PENDING"
+                  },
+                  "set": {
+                    "status": "'REJECTED'",
+                    "reviewed-by": "values.reviewer",
+                    "reviewed-at": "now()",
+                    "review-comment": "values.comment"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "comment": "field:comment",
+                  "reviewer": "context:userName"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The suggestion was rejected.",
+            "fa": "پیشنهاد رد شد."
+          },
+          "redirect": "/p/classification-review-queue",
+          "redirectBack": true
+        }
+      }
+    }
+  }
+}

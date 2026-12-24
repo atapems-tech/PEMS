@@ -1,0 +1,2795 @@
+{
+  "kind": "model",
+  "key": "assets.equipment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Equipment",
+    "fa": "تجهیز"
+  },
+  "description": {
+    "en": "The equipment register on the Equipments table: the equipment of a functional location, the equipment count of the location list and the staged import of an equipment workbook (import section) are data. The forms are still the entity actions of the module.",
+    "fa": "ثبت تجهیزات روی جدول Equipments: تجهیزات یک محل عملکردی، شمار تجهیز فهرست محل‌ها و ورود مرحله‌ای فایل تجهیزات (بخش import) در تعریف‌اند. فرم‌ها هنوز اکشن‌های موجودیتی ماژول‌اند."
+  },
+  "payload": {
+    "model": {
+      "module": "assets",
+      "slug": "equipment",
+      "titleField": "tag-number"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "Equipment",
+        "write": true,
+        "columns": {
+          "tag-number": "TagNumber",
+          "name": "Name",
+          "equipment-type": "EquipmentType",
+          "project": "ProjectId",
+          "discipline": "DisciplineId",
+          "manufacturer": "Manufacturer",
+          "model": "Model",
+          "serial-number": "SerialNumber",
+          "status": "Status",
+          "description": "Description",
+          "area": "Area",
+          "pid-number": "PIDNumber",
+          "functional-location": "FunctionalLocationId",
+          "parent-equipment": "ParentEquipmentId",
+          "installation-date": "InstallationDate",
+          "mr-number-raw": "MRNumberRaw",
+          "po-number-raw": "PONumberRaw",
+          "equipment-class": "EquipmentClassId",
+          "classification-confidence": "ClassificationConfidence",
+          "classification-source": "ClassificationSource"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "tag-number",
+        "type": "text",
+        "title": {
+          "en": "Tag number",
+          "fa": "شماره تگ"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "equipment-type",
+        "type": "text",
+        "title": {
+          "en": "Equipment type",
+          "fa": "نوع تجهیز"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "project",
+        "type": "lookup",
+        "title": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "target": "entity:Project",
+        "targetLabel": "ProjectName",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "discipline",
+        "type": "lookup",
+        "title": {
+          "en": "Discipline",
+          "fa": "دیسیپلین"
+        },
+        "target": "entity:Discipline",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "manufacturer",
+        "type": "text",
+        "title": {
+          "en": "Manufacturer",
+          "fa": "سازنده"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "model",
+        "type": "text",
+        "title": {
+          "en": "Model",
+          "fa": "مدل"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "serial-number",
+        "type": "text",
+        "title": {
+          "en": "Serial number",
+          "fa": "شماره سریال"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "توضیحات"
+        },
+        "maxLength": 2000,
+        "multiline": true
+      },
+      {
+        "slug": "area",
+        "type": "text",
+        "title": {
+          "en": "Area",
+          "fa": "ناحیه"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "pid-number",
+        "type": "text",
+        "title": {
+          "en": "P&ID number",
+          "fa": "شماره P&ID"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "functional-location",
+        "type": "lookup",
+        "title": {
+          "en": "Functional location",
+          "fa": "محل عملکردی"
+        },
+        "target": "assets.functional-location"
+      },
+      {
+        "slug": "parent-equipment",
+        "type": "lookup",
+        "title": {
+          "en": "Parent equipment",
+          "fa": "تجهیز والد"
+        },
+        "target": "assets.equipment",
+        "tree": true,
+        "maxDepth": 20
+      },
+      {
+        "slug": "installation-date",
+        "type": "datetime",
+        "title": {
+          "en": "Installation date",
+          "fa": "تاریخ نصب"
+        }
+      },
+      {
+        "slug": "mr-number-raw",
+        "type": "text",
+        "title": {
+          "en": "MR number (as imported)",
+          "fa": "شماره MR (متن ورودی)"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "po-number-raw",
+        "type": "text",
+        "title": {
+          "en": "PO number (as imported)",
+          "fa": "شماره PO (متن ورودی)"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "equipment-class",
+        "type": "lookup",
+        "title": {
+          "en": "Equipment class",
+          "fa": "کلاس تجهیز"
+        },
+        "target": "assets.equipment-class"
+      },
+      {
+        "slug": "classification-confidence",
+        "type": "text",
+        "title": {
+          "en": "Classification confidence",
+          "fa": "اطمینان طبقه‌بندی"
+        },
+        "maxLength": 20
+      },
+      {
+        "slug": "classification-source",
+        "type": "text",
+        "title": {
+          "en": "Classification source",
+          "fa": "منبع طبقه‌بندی"
+        },
+        "maxLength": 20
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    },
+    "sources": {
+      "equipment-by-location": {
+        "version": 1,
+        "title": {
+          "en": "equipment by location",
+          "fa": "equipment by location"
+        },
+        "description": {
+          "en": "equipment by location",
+          "fa": "equipment by location"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "fields": [
+              "id",
+              "tag-number",
+              "name",
+              "equipment-type",
+              "discipline",
+              "pid-number",
+              "status",
+              "functional-location"
+            ],
+            "where": {
+              "functional-location": "param:functionalLocationId",
+              "is-active": true
+            },
+            "sort": [
+              "tag-number"
+            ],
+            "lookups": [
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "Name"
+              }
+            ],
+            "as": {
+              "equipmentId": "id",
+              "tagNumber": "tag-number",
+              "equipmentType": "equipment-type",
+              "pIDNumber": "pid-number",
+              "functionalLocationId": "functional-location"
+            }
+          }
+        }
+      },
+      "classification-totals": {
+        "version": 1,
+        "title": {
+          "en": "Classification totals",
+          "fa": "جمع طبقه‌بندی"
+        },
+        "description": {
+          "en": "Classification totals",
+          "fa": "جمع طبقه‌بندی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "where": {
+              "is-active": true
+            },
+            "measures": [
+              {
+                "name": "totalActiveEquipment",
+                "fn": "count"
+              },
+              {
+                "name": "classifiedCount",
+                "fn": "count",
+                "where": {
+                  "equipment-class": {
+                    "null": false
+                  }
+                }
+              },
+              {
+                "name": "unclassifiedCount",
+                "fn": "expr",
+                "expr": "measures.totalActiveEquipment - measures.classifiedCount"
+              },
+              {
+                "name": "coveragePercent",
+                "fn": "expr",
+                "expr": "measures.totalActiveEquipment == 0 ? 0 : round(measures.classifiedCount * 100 / measures.totalActiveEquipment, 1)"
+              }
+            ]
+          }
+        }
+      },
+      "classification-summary": {
+        "version": 1,
+        "title": {
+          "en": "Classification summary",
+          "fa": "خلاصه‌ی طبقه‌بندی"
+        },
+        "description": {
+          "en": "Classification summary",
+          "fa": "خلاصه‌ی طبقه‌بندی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "classification-totals",
+            "stages": [
+              {
+                "join": {
+                  "source": "classification-pending-count",
+                  "columns": {
+                    "pendingReviewCount": "pending"
+                  },
+                  "default": 0
+                }
+              }
+            ]
+          }
+        }
+      },
+      "classification-count-confidence": {
+        "version": 1,
+        "title": {
+          "en": "By confidence (counts)",
+          "fa": "به تفکیک اطمینان (شمارش)"
+        },
+        "description": {
+          "en": "By confidence (counts)",
+          "fa": "به تفکیک اطمینان (شمارش)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "groupBy": [
+              "classification-confidence"
+            ],
+            "where": {
+              "is-active": true,
+              "equipment-class": {
+                "null": false
+              }
+            },
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "classification-group-confidence": {
+        "version": 1,
+        "title": {
+          "en": "By confidence",
+          "fa": "به تفکیک اطمینان"
+        },
+        "description": {
+          "en": "By confidence",
+          "fa": "به تفکیک اطمینان"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "classification-count-confidence",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "key": "isEmpty(row['classification-confidence']) ? 'UNKNOWN' : row['classification-confidence']",
+                  "group": "'By confidence'"
+                }
+              },
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "select": {
+                  "group": "group",
+                  "key": "key",
+                  "count": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "classification-count-source": {
+        "version": 1,
+        "title": {
+          "en": "By source (counts)",
+          "fa": "به تفکیک منبع (شمارش)"
+        },
+        "description": {
+          "en": "By source (counts)",
+          "fa": "به تفکیک منبع (شمارش)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "groupBy": [
+              "classification-source"
+            ],
+            "where": {
+              "is-active": true,
+              "equipment-class": {
+                "null": false
+              }
+            },
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "classification-group-source": {
+        "version": 1,
+        "title": {
+          "en": "By source",
+          "fa": "به تفکیک منبع"
+        },
+        "description": {
+          "en": "By source",
+          "fa": "به تفکیک منبع"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "classification-count-source",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "key": "isEmpty(row['classification-source']) ? 'UNKNOWN' : row['classification-source']",
+                  "group": "'By source'"
+                }
+              },
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "select": {
+                  "group": "group",
+                  "key": "key",
+                  "count": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "classification-count-class": {
+        "version": 1,
+        "title": {
+          "en": "By equipment class (counts)",
+          "fa": "به تفکیک کلاس تجهیز (شمارش)"
+        },
+        "description": {
+          "en": "By equipment class (counts)",
+          "fa": "به تفکیک کلاس تجهیز (شمارش)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "groupBy": [
+              "equipment-class"
+            ],
+            "where": {
+              "is-active": true,
+              "equipment-class": {
+                "null": false
+              }
+            },
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ],
+            "lookups": [
+              {
+                "name": "className",
+                "field": "equipment-class",
+                "label": "name"
+              }
+            ]
+          }
+        }
+      },
+      "classification-group-class": {
+        "version": 1,
+        "title": {
+          "en": "By equipment class",
+          "fa": "به تفکیک کلاس تجهیز"
+        },
+        "description": {
+          "en": "By equipment class",
+          "fa": "به تفکیک کلاس تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "classification-count-class",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "key": "row.className",
+                  "group": "'By equipment class'"
+                }
+              },
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "limit": 20
+              },
+              {
+                "select": {
+                  "group": "group",
+                  "key": "key",
+                  "count": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "classification-group-pending": {
+        "version": 1,
+        "title": {
+          "en": "Pending suggestions by confidence",
+          "fa": "پیشنهادهای در انتظار به تفکیک اطمینان"
+        },
+        "description": {
+          "en": "Pending suggestions by confidence",
+          "fa": "پیشنهادهای در انتظار به تفکیک اطمینان"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "classification-pending-by-confidence",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "key": "row.confidence",
+                  "group": "'Pending suggestions by confidence'"
+                }
+              },
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "select": {
+                  "group": "group",
+                  "key": "key",
+                  "count": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "classification-count-discipline": {
+        "version": 1,
+        "title": {
+          "en": "Unclassified by discipline (counts)",
+          "fa": "طبقه‌بندی‌نشده به تفکیک دیسیپلین (شمارش)"
+        },
+        "description": {
+          "en": "Unclassified by discipline (counts)",
+          "fa": "طبقه‌بندی‌نشده به تفکیک دیسیپلین (شمارش)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "groupBy": [
+              "discipline"
+            ],
+            "where": {
+              "is-active": true,
+              "equipment-class": null
+            },
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ],
+            "lookups": [
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "Name"
+              }
+            ]
+          }
+        }
+      },
+      "classification-group-discipline": {
+        "version": 1,
+        "title": {
+          "en": "Unclassified by discipline",
+          "fa": "طبقه‌بندی‌نشده به تفکیک دیسیپلین"
+        },
+        "description": {
+          "en": "Unclassified by discipline",
+          "fa": "طبقه‌بندی‌نشده به تفکیک دیسیپلین"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "classification-count-discipline",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "key": "isEmpty(row.disciplineName) ? 'UNKNOWN' : row.disciplineName",
+                  "group": "'Unclassified by discipline'"
+                }
+              },
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "limit": 20
+              },
+              {
+                "select": {
+                  "group": "group",
+                  "key": "key",
+                  "count": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "classification-count-type": {
+        "version": 1,
+        "title": {
+          "en": "Top unclassified equipment types (counts)",
+          "fa": "پرتکرارترین نوع‌های طبقه‌بندی‌نشده (شمارش)"
+        },
+        "description": {
+          "en": "Top unclassified equipment types (counts)",
+          "fa": "پرتکرارترین نوع‌های طبقه‌بندی‌نشده (شمارش)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "groupBy": [
+              "equipment-type"
+            ],
+            "where": {
+              "is-active": true,
+              "equipment-class": null
+            },
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "classification-group-type": {
+        "version": 1,
+        "title": {
+          "en": "Top unclassified equipment types",
+          "fa": "پرتکرارترین نوع‌های طبقه‌بندی‌نشده"
+        },
+        "description": {
+          "en": "Top unclassified equipment types",
+          "fa": "پرتکرارترین نوع‌های طبقه‌بندی‌نشده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "classification-count-type",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "key": "row['equipment-type']",
+                  "group": "'Top unclassified equipment types'"
+                }
+              },
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "limit": 50
+              },
+              {
+                "select": {
+                  "group": "group",
+                  "key": "key",
+                  "count": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "classification-count-name": {
+        "version": 1,
+        "title": {
+          "en": "Top unclassified equipment names (counts)",
+          "fa": "پرتکرارترین نام‌های طبقه‌بندی‌نشده (شمارش)"
+        },
+        "description": {
+          "en": "Top unclassified equipment names (counts)",
+          "fa": "پرتکرارترین نام‌های طبقه‌بندی‌نشده (شمارش)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "groupBy": [
+              "name"
+            ],
+            "where": {
+              "is-active": true,
+              "equipment-class": null
+            },
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "classification-group-name": {
+        "version": 1,
+        "title": {
+          "en": "Top unclassified equipment names",
+          "fa": "پرتکرارترین نام‌های طبقه‌بندی‌نشده"
+        },
+        "description": {
+          "en": "Top unclassified equipment names",
+          "fa": "پرتکرارترین نام‌های طبقه‌بندی‌نشده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "classification-count-name",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "key": "row.name",
+                  "group": "'Top unclassified equipment names'"
+                }
+              },
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "limit": 50
+              },
+              {
+                "select": {
+                  "group": "group",
+                  "key": "key",
+                  "count": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "classification-group-tag": {
+        "version": 1,
+        "title": {
+          "en": "Top unclassified tag patterns",
+          "fa": "پرتکرارترین الگوهای تگ طبقه‌بندی‌نشده"
+        },
+        "description": {
+          "en": "Top unclassified tag patterns",
+          "fa": "پرتکرارترین الگوهای تگ طبقه‌بندی‌نشده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "classification-unclassified-tags",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "!isEmpty(trim(row['tag-number']))"
+              },
+              {
+                "compute": {
+                  "tag": "startsWith(row['tag-number'], '-') ? after(row['tag-number'], '-') : row['tag-number']",
+                  "rest": "after(row.tag, '-')",
+                  "part": "before(startsWith(row.rest, '-') ? after(row.rest, '-') : row.rest, '-')",
+                  "key": "matches(row.part, '.*[A-Za-z].*') ? upper(row.part) : '(بدون الگوی مشخص)'",
+                  "group": "'Top unclassified tag patterns'"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "group",
+                    "key"
+                  ],
+                  "measures": {
+                    "count": {
+                      "calc": "count"
+                    }
+                  }
+                }
+              },
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "limit": 50
+              },
+              {
+                "select": {
+                  "group": "group",
+                  "key": "key",
+                  "count": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "equipment-classification-explanation": {
+        "version": 1,
+        "title": {
+          "en": "Classification explanation",
+          "fa": "توضیح طبقه‌بندی"
+        },
+        "description": {
+          "en": "Classification explanation",
+          "fa": "توضیح طبقه‌بندی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-rule-match",
+          "parameters": {
+            "action": "equipment-classify",
+            "record": "id",
+            "labels": {
+              "equipment-type": {
+                "en": "EquipmentType",
+                "fa": "نوع تجهیز"
+              },
+              "name": {
+                "en": "Name",
+                "fa": "نام"
+              }
+            }
+          }
+        }
+      },
+      "classification-breakdown": {
+        "version": 1,
+        "title": {
+          "en": "Classification breakdown",
+          "fa": "تفکیک طبقه‌بندی"
+        },
+        "description": {
+          "en": "Classification breakdown",
+          "fa": "تفکیک طبقه‌بندی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-union",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "sources": [
+              "classification-group-confidence",
+              "classification-group-source",
+              "classification-group-class",
+              "classification-group-pending",
+              "classification-group-discipline",
+              "classification-group-type",
+              "classification-group-name",
+              "classification-group-tag"
+            ],
+            "limit": 500
+          }
+        }
+      },
+      "classification-unclassified-tags": {
+        "version": 1,
+        "title": {
+          "en": "Unclassified tags",
+          "fa": "تگ‌های طبقه‌بندی‌نشده"
+        },
+        "description": {
+          "en": "Unclassified tags",
+          "fa": "تگ‌های طبقه‌بندی‌نشده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "fields": [
+              "id",
+              "tag-number"
+            ],
+            "where": {
+              "is-active": true,
+              "equipment-class": null
+            },
+            "sort": [
+              "tag-number"
+            ]
+          }
+        }
+      },
+      "equipment-hierarchy": {
+        "version": 1,
+        "title": {
+          "en": "Equipment hierarchy tree",
+          "fa": "ساختار درختی تجهیزات"
+        },
+        "description": {
+          "en": "Returns the full parent-child equipment hierarchy tree containing the given equipment.",
+          "fa": "نمایش درخت کامل والد و فرزندان تجهیز."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "fields": [
+              "id",
+              "parent-equipment",
+              "tag-number",
+              "name",
+              "equipment-type",
+              "status"
+            ],
+            "where": {
+              "parent-equipment": {
+                "treeOf": {
+                  "id": "param:id",
+                  "active": true
+                }
+              }
+            },
+            "sort": [
+              "tag-number"
+            ],
+            "as": {
+              "equipmentId": "id",
+              "parentEquipmentId": "parent-equipment",
+              "equipmentType": "equipment-type"
+            },
+            "computed": [
+              {
+                "name": "label",
+                "expression": "isEmpty(row.name) ? row['tag-number'] : row['tag-number'] + ' — ' + row.name"
+              }
+            ]
+          }
+        }
+      },
+      "equipment-discipline-counts": {
+        "version": 1,
+        "title": {
+          "en": "Equipment counts by discipline",
+          "fa": "آمار تجهیزات بر اساس دیسیپلین"
+        },
+        "description": {
+          "en": "Active equipment counts grouped by discipline for clickable footer facet filtering",
+          "fa": "تعداد تجهیزات فعال به تفکیک دیسیپلین برای فیلتر سریع در فوتر جدول"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "equipment-count-discipline",
+            "maxRows": 1000,
+            "stages": [
+              {
+                "where": "not isEmpty(row.disciplineName)"
+              },
+              {
+                "sort": [
+                  "-count",
+                  "disciplineName"
+                ]
+              },
+              {
+                "select": {
+                  "disciplineName": "disciplineName",
+                  "count": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "equipment-for-edit": {
+        "version": 1,
+        "title": {
+          "en": "The values of an equipment for its edit form",
+          "fa": "مقدارهای یک تجهیز برای فرم ویرایش"
+        },
+        "description": {
+          "en": "The values of an equipment for its edit form",
+          "fa": "مقدارهای یک تجهیز برای فرم ویرایش"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "fields": [
+              "id",
+              "tag-number",
+              "name",
+              "equipment-type",
+              "project",
+              "discipline",
+              "manufacturer",
+              "model",
+              "status",
+              "area",
+              "pid-number",
+              "functional-location",
+              "parent-equipment",
+              "installation-date",
+              "description"
+            ],
+            "where": {
+              "id": "param:id"
+            },
+            "limit": 1,
+            "as": {
+              "equipmentId": "id",
+              "tagNumber": "tag-number",
+              "equipmentType": "equipment-type",
+              "projectId": "project",
+              "disciplineId": "discipline",
+              "pidNumber": "pid-number",
+              "functionalLocationId": "functional-location",
+              "parentEquipmentId": "parent-equipment",
+              "installationDate": "installation-date"
+            }
+          }
+        }
+      },
+      "equipment-count-discipline": {
+        "version": 1,
+        "title": {
+          "en": "Equipment by discipline (counts)",
+          "fa": "تجهیزات به تفکیک دیسیپلین (شمارش)"
+        },
+        "description": {
+          "en": "Equipment by discipline (counts)",
+          "fa": "تجهیزات به تفکیک دیسیپلین (شمارش)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "groupBy": [
+              "discipline"
+            ],
+            "where": {
+              "is-active": true
+            },
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ],
+            "lookups": [
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "Name"
+              }
+            ]
+          }
+        }
+      },
+      "equipment-grid": {
+        "version": 1,
+        "title": {
+          "en": "Equipment",
+          "fa": "تجهیزات"
+        },
+        "description": {
+          "en": "Equipment",
+          "fa": "تجهیزات"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "fields": [
+              "id",
+              "tag-number",
+              "name",
+              "equipment-type",
+              "project",
+              "discipline",
+              "status",
+              "serial-number",
+              "manufacturer",
+              "model",
+              "area",
+              "functional-location"
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "tag-number",
+              "id"
+            ],
+            "search": [
+              "tag-number",
+              "name",
+              "equipment-type",
+              "manufacturer",
+              "serial-number"
+            ],
+            "lookups": [
+              {
+                "name": "projectName",
+                "field": "project",
+                "label": "ProjectName"
+              },
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "Name"
+              },
+              {
+                "name": "functionalLocationBreadcrumb",
+                "field": "functional-location",
+                "label": "code",
+                "path": true
+              }
+            ],
+            "counts": [
+              {
+                "name": "criticalityClass",
+                "recordType": "assets.equipment-criticality",
+                "parent": "equipment",
+                "on": "id",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true,
+                "measure": "latest",
+                "field": "criticality-class"
+              },
+              {
+                "name": "documentsCount",
+                "recordType": "documents.item",
+                "parent": "equipment",
+                "on": "id",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              },
+              {
+                "name": "vdrItemsCount",
+                "recordType": "vdr.item",
+                "parent": "equipment",
+                "on": "id",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              },
+              {
+                "name": "workOrdersCount",
+                "recordType": "work.work-order",
+                "parent": "equipment",
+                "on": "id",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              }
+            ],
+            "as": {
+              "equipmentId": "id",
+              "tagNumber": "tag-number",
+              "equipmentType": "equipment-type"
+            }
+          }
+        }
+      },
+      "equipment-children": {
+        "version": 1,
+        "title": {
+          "en": "equipment children",
+          "fa": "equipment children"
+        },
+        "description": {
+          "en": "equipment children",
+          "fa": "equipment children"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "fields": [
+              "id",
+              "tag-number",
+              "name"
+            ],
+            "where": {
+              "parent": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "tag-number"
+            ],
+            "as": {
+              "equipmentId": "id",
+              "tagNumber": "tag-number"
+            }
+          }
+        }
+      }
+    },
+    "import": {
+      "equipment-import": {
+        "label": {
+          "en": "Equipment",
+          "fa": "تجهیزات"
+        },
+        "stage": {
+          "file": "file",
+          "folder": "equipment/imports",
+          "maxRows": 20000,
+          "mappingVersion": "equipment-register-v1",
+          "contextMap": {
+            "projectId": "project"
+          },
+          "sheets": {
+            "mode": "all"
+          },
+          "header": {
+            "detect": {
+              "scan": 6,
+              "keys": [
+                "tag",
+                "itemname",
+                "description",
+                "eqtype",
+                "devicetype"
+              ],
+              "match": "contains"
+            },
+            "missing": "skip-sheet"
+          },
+          "skipRowWhen": {
+            "blank": "tag-number"
+          },
+          "columns": {
+            "tag-number": [
+              "tagno",
+              "tag"
+            ],
+            "name": [
+              "itemname",
+              "description",
+              "packagesubequipment"
+            ],
+            "equipment-type": [
+              "eqtype",
+              "type",
+              "devicetype"
+            ],
+            "discipline": [
+              "disc",
+              "discipline"
+            ],
+            "area": [
+              "area",
+              "unit"
+            ],
+            "pid-number": [
+              "pidnumber",
+              "pid"
+            ],
+            "description": [
+              "description"
+            ],
+            "manufacturer": [
+              "vendor",
+              "manufacturer"
+            ],
+            "mr-number-raw": [
+              "mrno",
+              "mrqno"
+            ],
+            "po-number-raw": [
+              "pono",
+              "ponumber",
+              "purchaseorderno"
+            ]
+          },
+          "required": [
+            "tag-number"
+          ],
+          "normalizers": {
+            "tag-number": "trim",
+            "name": "trim",
+            "equipment-type": "trim",
+            "area": "trim",
+            "pid-number": "trim",
+            "description": "trim",
+            "manufacturer": "trim",
+            "mr-number-raw": "trim",
+            "po-number-raw": "trim"
+          },
+          "defaults": {
+            "status": "Active"
+          },
+          "onCreate": {
+            "equipment-type": "Unspecified"
+          },
+          "identityKey": [
+            "project",
+            "tag-number",
+            {
+              "coalesce": [
+                "description",
+                "name"
+              ]
+            }
+          ],
+          "existing": {
+            "mode": "update",
+            "keepWhenBlank": [
+              "name",
+              "equipment-type",
+              "discipline"
+            ]
+          },
+          "inFileDuplicate": "warn",
+          "lookups": {
+            "discipline": {
+              "match": [
+                "code",
+                "aliases",
+                "name",
+                "loose"
+              ],
+              "code": "Code",
+              "name": "Name",
+              "aliases": "ImportAliases",
+              "else": "first"
+            }
+          },
+          "previewTitle": "{tag-number}",
+          "previewSubtitle": "{name} | {equipment-type} | {area}",
+          "permissions": {
+            "stage": "EquipmentImport.Create",
+            "commit": "EquipmentImport.Approve",
+            "discard": "EquipmentImport.Delete",
+            "reject": "EquipmentImport.Approve",
+            "read": "EquipmentImport.View"
+          }
+        },
+        "success": {
+          "en": "The workbook was staged; review the rows before the commit.",
+          "fa": "فایل مرحله‌بندی شد؛ پیش از ثبت ردیف‌ها را بازبینی کنید."
+        }
+      },
+      "efla": {
+        "label": {
+          "en": "Equipment functional location assignment",
+          "fa": "تخصیص مکان عملیاتی به تجهیز"
+        },
+        "stage": {
+          "file": "file",
+          "folder": "equipment-functional-locations/imports",
+          "maxRows": 20000,
+          "mappingVersion": "equipment-functional-location-v1",
+          "sheets": {
+            "mode": "first"
+          },
+          "header": {
+            "detect": {
+              "scan": 6,
+              "keys": [
+                "equipmenttag",
+                "tag",
+                "tagnumber",
+                "functionallocationcode",
+                "flcode",
+                "code",
+                "functionallocation"
+              ],
+              "match": "equals"
+            }
+          },
+          "columns": {
+            "tag-number": [
+              "equipmenttag",
+              "tag",
+              "tagnumber"
+            ],
+            "functional-location": [
+              "functionallocationcode",
+              "flcode",
+              "code",
+              "functionallocation"
+            ],
+            "location-plant": [
+              "plant"
+            ],
+            "location-area": [
+              "area"
+            ],
+            "location-unit": [
+              "unit"
+            ]
+          },
+          "transient": [
+            "location-plant",
+            "location-area",
+            "location-unit"
+          ],
+          "required": [
+            "tag-number",
+            "functional-location"
+          ],
+          "normalizers": {
+            "tag-number": "trim",
+            "functional-location": "trim"
+          },
+          "lookups": {
+            "equipment": {
+              "entity": "Equipment",
+              "source": "tag-number",
+              "match": [
+                "code"
+              ],
+              "code": "TagNumber"
+            },
+            "functional-location": {
+              "match": [
+                "code"
+              ],
+              "code": "code",
+              "agree": {
+                "location-plant": "plant",
+                "location-area": "area",
+                "location-unit": "unit"
+              }
+            }
+          },
+          "identityKey": [
+            {
+              "coalesce": [
+                "equipment",
+                "id"
+              ]
+            }
+          ],
+          "conflictOn": [
+            "functional-location"
+          ],
+          "existing": "confirm",
+          "existingFirst": true,
+          "statuses": {
+            "new": "Exact",
+            "update": "Exact",
+            "invalid": "ValidationError"
+          },
+          "previewTitle": "{tag-number}",
+          "previewSubtitle": "{functional-location} | {location-plant} | {location-area} | {location-unit}",
+          "permissions": {
+            "stage": "EquipmentFunctionalLocationAssignment.Create",
+            "commit": "EquipmentFunctionalLocationAssignment.Approve",
+            "discard": "EquipmentFunctionalLocationAssignment.Delete",
+            "reject": "EquipmentFunctionalLocationAssignment.Approve",
+            "read": "EquipmentFunctionalLocationAssignment.View"
+          }
+        },
+        "success": {
+          "en": "The file was staged; open the new batch to review it.",
+          "fa": "فایل مرحله‌بندی شد؛ دسته‌ی جدید را برای بررسی باز کنید."
+        }
+      },
+      "equipment-scan": {
+        "label": {
+          "en": "Equipment tags in a PDF",
+          "fa": "تگ‌های تجهیز در PDF"
+        },
+        "back": "/p/equipment-import",
+        "stage": {
+          "file": "file",
+          "folder": "equipment/scans",
+          "maxRows": 5000,
+          "mappingVersion": "equipment-tag-scan-v1",
+          "contextMap": {
+            "projectId": "project",
+            "disciplineId": "discipline"
+          },
+          "textRows": {
+            "field": "tag-number",
+            "pattern": "\\b\\d{2,3}-[A-Z]{1,5}-\\d{3,6}[A-Z]?\\b",
+            "upper": true,
+            "include": false
+          },
+          "required": [
+            "tag-number",
+            "project",
+            "discipline"
+          ],
+          "defaults": {
+            "status": "Active"
+          },
+          "onCreate": {
+            "name": "{tag-number}",
+            "equipment-type": "Unspecified"
+          },
+          "identityKey": [
+            "project",
+            "tag-number"
+          ],
+          "existing": "skip",
+          "previewTitle": "{tag-number}",
+          "permissions": {
+            "stage": "EquipmentImport.Create",
+            "commit": "EquipmentImport.Approve",
+            "discard": "EquipmentImport.Delete",
+            "reject": "EquipmentImport.Approve",
+            "read": "EquipmentImport.View"
+          }
+        },
+        "success": {
+          "en": "The scan is done: include the tags to create. Names and types are placeholders to edit afterwards.",
+          "fa": "اسکن انجام شد: تگ‌هایی را که باید ساخته شوند بپذیرید. نام و نوع جایگزین‌اند و باید بعداً ویرایش شوند."
+        }
+      }
+    },
+    "actions": {
+      "equipment-classify": {
+        "version": 1,
+        "title": {
+          "en": "Classify equipment by the rules",
+          "fa": "طبقه‌بندی تجهیز با قاعده‌ها"
+        },
+        "description": {
+          "en": "Classify equipment by the rules",
+          "fa": "طبقه‌بندی تجهیز با قاعده‌ها"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.apply-rules",
+          "permission": "MaintenanceMasterData.Edit",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "start": true,
+            "where": {
+              "is-active": true,
+              "equipment-class": null
+            },
+            "result": {
+              "recordType": "assets.equipment-class",
+              "code": "code"
+            },
+            "tiers": [
+              {
+                "name": "EXACT",
+                "do": "fill",
+                "match": {
+                  "equipment-type": "equals"
+                },
+                "rules": [
+                  {
+                    "when": [
+                      "pump"
+                    ],
+                    "result": "PUMP",
+                    "reason": "مقدار متن دقیقاً برابر نام عمومی کلاس Pump است"
+                  },
+                  {
+                    "when": [
+                      "pummp"
+                    ],
+                    "result": "PUMP",
+                    "reason": "نگارش اشتباه شناخته‌شده‌ی 'pump' در داده‌ی موجود"
+                  },
+                  {
+                    "when": [
+                      "compressor"
+                    ],
+                    "result": "COMPRESSOR",
+                    "reason": "مقدار متن دقیقاً برابر نام کلاس Compressor است"
+                  },
+                  {
+                    "when": [
+                      "blower"
+                    ],
+                    "result": "BLOWER",
+                    "reason": "مقدار متن دقیقاً برابر نام کلاس Blower است"
+                  },
+                  {
+                    "when": [
+                      "filter"
+                    ],
+                    "result": "FILTER",
+                    "reason": "مقدار متن دقیقاً برابر نام کلاس Filter است"
+                  },
+                  {
+                    "when": [
+                      "reactor"
+                    ],
+                    "result": "REACTOR",
+                    "reason": "مقدار متن دقیقاً برابر نام کلاس Reactor است"
+                  },
+                  {
+                    "when": [
+                      "valve"
+                    ],
+                    "result": "VALVE",
+                    "reason": "مقدار متن دقیقاً برابر نام کلاس Valve است"
+                  },
+                  {
+                    "when": [
+                      "fan"
+                    ],
+                    "result": "FAN",
+                    "reason": "مقدار متن دقیقاً برابر نام کلاس Fan است"
+                  },
+                  {
+                    "when": [
+                      "motor"
+                    ],
+                    "result": "MOTOR",
+                    "reason": "مقدار متن دقیقاً برابر نام کلاس Electric Motor است"
+                  },
+                  {
+                    "when": [
+                      "vessel"
+                    ],
+                    "result": "PRESSURE_VESSEL",
+                    "reason": "مترادف صنعتی استاندارد برای Pressure Vessel"
+                  },
+                  {
+                    "when": [
+                      "drum"
+                    ],
+                    "result": "PRESSURE_VESSEL",
+                    "reason": "در صنعت نفت/گاز، Drum یک مخزن تحت فشار فرآیندی است"
+                  },
+                  {
+                    "when": [
+                      "exchanger"
+                    ],
+                    "result": "HEAT_EXCHANGER",
+                    "reason": "مترادف صنعتی استاندارد برای Heat Exchanger"
+                  },
+                  {
+                    "when": [
+                      "air cooler"
+                    ],
+                    "result": "HEAT_EXCHANGER",
+                    "reason": "Air Cooler یک مبدل حرارتی هوایی (Fin-Fan) است"
+                  },
+                  {
+                    "when": [
+                      "tank"
+                    ],
+                    "result": "STORAGE_TANK",
+                    "reason": "مترادف صنعتی استاندارد برای Storage Tank"
+                  },
+                  {
+                    "when": [
+                      "tower"
+                    ],
+                    "result": "COLUMN",
+                    "reason": "Tower مترادف صنعتی استاندارد برای Column (برج تقطیر) است"
+                  },
+                  {
+                    "when": [
+                      "mixer"
+                    ],
+                    "result": "MIXER_AGITATOR",
+                    "reason": "مقدار متن دقیقاً برابر نام کلاس Mixer/Agitator است"
+                  },
+                  {
+                    "when": [
+                      "agitator"
+                    ],
+                    "result": "MIXER_AGITATOR",
+                    "reason": "مقدار متن دقیقاً برابر نام کلاس Mixer/Agitator است"
+                  },
+                  {
+                    "when": [
+                      "conveyor"
+                    ],
+                    "result": "CONVEYOR",
+                    "reason": "مقدار متن دقیقاً برابر نام کلاس Conveyor است"
+                  }
+                ]
+              },
+              {
+                "name": "HIGH",
+                "label": "HIGH (exact Type+Name)",
+                "do": "fill",
+                "match": {
+                  "equipment-type": "equals",
+                  "name": "equals"
+                },
+                "rules": [
+                  {
+                    "when": [
+                      "DEVICE",
+                      "THERMOWELL"
+                    ],
+                    "result": "THERMOWELL",
+                    "reason": "نام دقیقاً 'THERMOWELL' است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "PRESSURE GAUGE"
+                    ],
+                    "result": "PRESSURE_GAUGE",
+                    "reason": "نام دقیقاً 'PRESSURE GAUGE' است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "TEMP. GAUGE"
+                    ],
+                    "result": "TEMPERATURE_GAUGE",
+                    "reason": "نام دقیقاً 'TEMP. GAUGE' است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "RTD ELEMENT DUPLEX"
+                    ],
+                    "result": "RTD_ELEMENT",
+                    "reason": "نام دقیقاً 'RTD ELEMENT DUPLEX' است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "SOLENOID VALVE"
+                    ],
+                    "result": "ON_OFF_VALVE",
+                    "reason": "شیر سولنوییدی از نظر عملکردی یک On/Off Valve است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "VALVE CLOSED POSITION SWITCH"
+                    ],
+                    "result": "LIMIT_SWITCH",
+                    "reason": "سوئیچ فیدبک وضعیت شیر - یک Limit Switch است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "VALVE OPEN POSITION SWITCH"
+                    ],
+                    "result": "LIMIT_SWITCH",
+                    "reason": "سوئیچ فیدبک وضعیت شیر - یک Limit Switch است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "ACTUATING ON/OFF VALVE"
+                    ],
+                    "result": "ON_OFF_VALVE",
+                    "reason": "نام دقیقاً یک On/Off Valve را توصیف می‌کند"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "TEMP. TRANSMITTER"
+                    ],
+                    "result": "TEMPERATURE_TRANSMITTER",
+                    "reason": "نام دقیقاً یک Temperature Transmitter را توصیف می‌کند"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "TEMP. TRANSMITTER FieldBusFF"
+                    ],
+                    "result": "TEMPERATURE_TRANSMITTER",
+                    "reason": "نوع پروتکل (FieldBus FF) نوع تجهیز را تغییر نمی‌دهد"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "PRESSURE TRANSMITTER"
+                    ],
+                    "result": "PRESSURE_TRANSMITTER",
+                    "reason": "نام دقیقاً یک Pressure Transmitter را توصیف می‌کند"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "PRESSURE TRANSMITTER FieldBusFF"
+                    ],
+                    "result": "PRESSURE_TRANSMITTER",
+                    "reason": "نوع پروتکل (FieldBus FF) نوع تجهیز را تغییر نمی‌دهد"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "FLOW RESTRICTION ORIFICE"
+                    ],
+                    "result": "FLOW_ELEMENT",
+                    "reason": "نام دقیقاً یک Flow Element (اوریفیس) را توصیف می‌کند"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "FLOW ELEMENT - ORIFICE"
+                    ],
+                    "result": "FLOW_ELEMENT",
+                    "reason": "نام دقیقاً یک Flow Element (اوریفیس) را توصیف می‌کند"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "GLOBE CONTROL VALVE"
+                    ],
+                    "result": "CONTROL_VALVE_EQ",
+                    "reason": "شیر کنترل گلوب - یک Control Valve است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "PRESSURE SAFETY VALVE"
+                    ],
+                    "result": "PRESSURE_SAFETY_VALVE",
+                    "reason": "نام دقیقاً یک PSV را توصیف می‌کند"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "ROTAMETER"
+                    ],
+                    "result": "ROTAMETER",
+                    "reason": "نام دقیقاً 'ROTAMETER' است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "CAPACITIVE TYPE LEVEL SWITCH"
+                    ],
+                    "result": "LEVEL_SWITCH",
+                    "reason": "سوئیچ سطح خازنی - یک Level Switch است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "HAND SWITCH"
+                    ],
+                    "result": "HAND_SWITCH",
+                    "reason": "نام دقیقاً 'HAND SWITCH' است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "LEVEL SWITCH LOW"
+                    ],
+                    "result": "LEVEL_SWITCH",
+                    "reason": "نام دقیقاً یک Level Switch را توصیف می‌کند"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "LEVEL SWITCH HIGH"
+                    ],
+                    "result": "LEVEL_SWITCH",
+                    "reason": "نام دقیقاً یک Level Switch را توصیف می‌کند"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "LEVEL GAUGE"
+                    ],
+                    "result": "LEVEL_GAUGE",
+                    "reason": "نام دقیقاً 'LEVEL GAUGE' است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "PRESSURE REGULATING VALVE"
+                    ],
+                    "result": "CONTROL_VALVE_EQ",
+                    "reason": "شیر تنظیم فشار - یک Control Valve است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "DIFF PRESSURE XMTR"
+                    ],
+                    "result": "PRESSURE_TRANSMITTER",
+                    "reason": "ترانسمیتر فشار افتراقی یک نوع Pressure Transmitter است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "DIFF PRESSURE XMTR FieldBusFF"
+                    ],
+                    "result": "PRESSURE_TRANSMITTER",
+                    "reason": "ترانسمیتر فشار افتراقی یک نوع Pressure Transmitter است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "PRESSURE SWITCH HIGH"
+                    ],
+                    "result": "PRESSURE_SWITCH",
+                    "reason": "نام دقیقاً یک Pressure Switch را توصیف می‌کند"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "MASS FLOW TRANSMITTER"
+                    ],
+                    "result": "FLOW_TRANSMITTER",
+                    "reason": "ترانسمیتر دبی جرمی یک نوع Flow Transmitter است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "RUPTURE DISC"
+                    ],
+                    "result": "PRESSURE_SAFETY_VALVE",
+                    "reason": "دیسک پارگی یک وسیله‌ی تخلیه‌ی اضطراری فشار مشابه PSV است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "DYNISCO PRESSURE TRANSMITTER"
+                    ],
+                    "result": "PRESSURE_TRANSMITTER",
+                    "reason": "نام دقیقاً یک Pressure Transmitter را توصیف می‌کند (برند Dynisco)"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "ELECTRONIC LEVEL INDICATOR FieldBusFF"
+                    ],
+                    "result": "LEVEL_TRANSMITTER",
+                    "reason": "نشانگر سطح الکترونیکی یک نوع Level Transmitter است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "PRESSURE DIFFERENTIAL TRANSMITTER"
+                    ],
+                    "result": "PRESSURE_TRANSMITTER",
+                    "reason": "ترانسمیتر فشار افتراقی یک نوع Pressure Transmitter است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "FLOW TRANSMITTER"
+                    ],
+                    "result": "FLOW_TRANSMITTER",
+                    "reason": "نام دقیقاً 'FLOW TRANSMITTER' است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "TEMPERATURE SAFETY VALVE"
+                    ],
+                    "result": "PRESSURE_SAFETY_VALVE",
+                    "reason": "شیر اطمینان حرارتی از خانواده‌ی شیرهای تخلیه‌ی اضطراری است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "FLOW SWITCH LOW"
+                    ],
+                    "result": "FLOW_SWITCH",
+                    "reason": "نام دقیقاً یک Flow Switch را توصیف می‌کند"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "ELECTRONIC LEVEL INDICATOR"
+                    ],
+                    "result": "LEVEL_TRANSMITTER",
+                    "reason": "نشانگر سطح الکترونیکی یک نوع Level Transmitter است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "PRESSURE SWITCH LOW"
+                    ],
+                    "result": "PRESSURE_SWITCH",
+                    "reason": "نام دقیقاً یک Pressure Switch را توصیف می‌کند"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "TEMPERATURE TRANSMITTER"
+                    ],
+                    "result": "TEMPERATURE_TRANSMITTER",
+                    "reason": "نام دقیقاً 'TEMPERATURE TRANSMITTER' است (نسخه‌ی کامل 'TEMP. TRANSMITTER')"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "TEMPERATURE GAUGE"
+                    ],
+                    "result": "TEMPERATURE_GAUGE",
+                    "reason": "نام دقیقاً 'TEMPERATURE GAUGE' است (نسخه‌ی کامل 'TEMP. GAUGE')"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "FLOW SWITCH HIGH"
+                    ],
+                    "result": "FLOW_SWITCH",
+                    "reason": "نام دقیقاً یک Flow Switch را توصیف می‌کند"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "LEVEL SWITCH HIGH HIGH"
+                    ],
+                    "result": "LEVEL_SWITCH",
+                    "reason": "نام دقیقاً یک Level Switch را توصیف می‌کند"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "PRESSURE DIFFERENTIAL TRANSMITTER FieldBusFF"
+                    ],
+                    "result": "PRESSURE_TRANSMITTER",
+                    "reason": "ترانسمیتر فشار افتراقی یک نوع Pressure Transmitter است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "ELECTRONIC PRESSURE INDICATOR"
+                    ],
+                    "result": "PRESSURE_GAUGE",
+                    "reason": "نشانگر فشار الکترونیکی از نظر عملکردی معادل Pressure Gauge محلی است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "ELECTRONIC TEMP. INDICATOR"
+                    ],
+                    "result": "TEMPERATURE_GAUGE",
+                    "reason": "نشانگر دمای الکترونیکی از نظر عملکردی معادل Temperature Gauge محلی است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "PRESSURE INDICATOR"
+                    ],
+                    "result": "PRESSURE_GAUGE",
+                    "reason": "نشانگر فشار از نظر عملکردی معادل Pressure Gauge محلی است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "MAGNETIC FLOAT LEVEL GAUGE"
+                    ],
+                    "result": "LEVEL_GAUGE",
+                    "reason": "نوع خاصی از Level Gauge (شناور مغناطیسی)"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "LEVEL SWITCH - TUNING FORK"
+                    ],
+                    "result": "LEVEL_SWITCH",
+                    "reason": "نوع خاصی از Level Switch (چنگک ارتعاشی)"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "RF/RADAR LEVEL XMTR"
+                    ],
+                    "result": "LEVEL_TRANSMITTER",
+                    "reason": "ترانسمیتر سطح راداری یک نوع Level Transmitter است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "DYNSCO TEMPERATURE ELEMENT"
+                    ],
+                    "result": "RTD_ELEMENT",
+                    "reason": "المان دما (برند Dynisco) - یک RTD Element است"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "BURST INDICATOR"
+                    ],
+                    "result": "PRESSURE_SAFETY_VALVE",
+                    "reason": "نشانگر پارگی معمولاً همراه با Rupture Disc/PSV نصب می‌شود"
+                  },
+                  {
+                    "when": [
+                      "DEVICE",
+                      "DIVERTER VALVE"
+                    ],
+                    "result": "ON_OFF_VALVE",
+                    "reason": "شیر مسیرگردان معمولاً دوحالته (باز/بسته) است، نه مدولاتینگ"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "SMOKE DETECTOR"
+                    ],
+                    "result": "FIRE_DETECTOR",
+                    "reason": "نام دقیقاً یک آشکارساز دود را توصیف می‌کند"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "HYDROCARBON GAS DETECTOR"
+                    ],
+                    "result": "GAS_DETECTOR",
+                    "reason": "نام دقیقاً یک آشکارساز گاز را توصیف می‌کند"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "MANUAL CALL POINT"
+                    ],
+                    "result": "MANUAL_CALL_POINT",
+                    "reason": "نام دقیقاً 'MANUAL CALL POINT' است"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "TOXIC GAS DETECTOR"
+                    ],
+                    "result": "GAS_DETECTOR",
+                    "reason": "نام دقیقاً یک آشکارساز گاز را توصیف می‌کند"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "FLASHING LIGHT (FIRE)"
+                    ],
+                    "result": "ALARM_NOTIFICATION_DEVICE",
+                    "reason": "دستگاه اعلام هشدار بصری آتش"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "HOOTER (FIRE)"
+                    ],
+                    "result": "ALARM_NOTIFICATION_DEVICE",
+                    "reason": "دستگاه اعلام هشدار صوتی آتش"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "HOOTER (GAS)"
+                    ],
+                    "result": "ALARM_NOTIFICATION_DEVICE",
+                    "reason": "دستگاه اعلام هشدار صوتی گاز"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "FLASHING LIGHT (TOXIC GAS)"
+                    ],
+                    "result": "ALARM_NOTIFICATION_DEVICE",
+                    "reason": "دستگاه اعلام هشدار بصری گاز سمی"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "ANALYSER ELEMENT"
+                    ],
+                    "result": "ANALYZER_EQ",
+                    "reason": "المان آنالایزر - یک Analyzer است"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "LINEAR HEAT DETECTOR"
+                    ],
+                    "result": "FIRE_DETECTOR",
+                    "reason": "آشکارساز حرارتی خطی یک نوع آشکارساز آتش است"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "HAND SWITCH"
+                    ],
+                    "result": "HAND_SWITCH",
+                    "reason": "نام دقیقاً 'HAND SWITCH' است"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "SOLENOID VALVE"
+                    ],
+                    "result": "ON_OFF_VALVE",
+                    "reason": "شیر سولنوییدی از نظر عملکردی یک On/Off Valve است"
+                  }
+                ]
+              },
+              {
+                "name": "HIGH",
+                "label": "HIGH (Type+Name prefix)",
+                "do": "fill",
+                "match": {
+                  "equipment-type": "equals",
+                  "name": "starts"
+                },
+                "rules": [
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "SMOKE DETECTOR"
+                    ],
+                    "result": "FIRE_DETECTOR",
+                    "reason": "پیشوند نام دقیقاً 'SMOKE DETECTOR' است (پسوند محل نصب نوع تجهیز را تغییر نمی‌دهد)"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "SMOKE/HEAT DETECTOR"
+                    ],
+                    "result": "FIRE_DETECTOR",
+                    "reason": "پیشوند نام دقیقاً 'SMOKE/HEAT DETECTOR' است"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "SMOKE / HEAT DETECTOR"
+                    ],
+                    "result": "FIRE_DETECTOR",
+                    "reason": "پیشوند نام دقیقاً 'SMOKE / HEAT DETECTOR' است"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "HEAT DETECTOR"
+                    ],
+                    "result": "FIRE_DETECTOR",
+                    "reason": "پیشوند نام دقیقاً 'HEAT DETECTOR' است"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "TOXIC GAS DETECTOR"
+                    ],
+                    "result": "GAS_DETECTOR",
+                    "reason": "پیشوند نام دقیقاً 'TOXIC GAS DETECTOR' است"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "HYDROCARBON GAS DETECTOR"
+                    ],
+                    "result": "GAS_DETECTOR",
+                    "reason": "پیشوند نام دقیقاً 'HYDROCARBON GAS DETECTOR' است"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "HYDROGEN GAS DETECTOR"
+                    ],
+                    "result": "GAS_DETECTOR",
+                    "reason": "پیشوند نام دقیقاً 'HYDROGEN GAS DETECTOR' است"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "OXYGEN GAS DETECTOR"
+                    ],
+                    "result": "GAS_DETECTOR",
+                    "reason": "پیشوند نام دقیقاً 'OXYGEN GAS DETECTOR' است"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "UV/IR FLAME DETECTOR"
+                    ],
+                    "result": "FIRE_DETECTOR",
+                    "reason": "پیشوند نام دقیقاً 'UV/IR FLAME DETECTOR' است"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "MANUAL CALL POINT"
+                    ],
+                    "result": "MANUAL_CALL_POINT",
+                    "reason": "پیشوند نام دقیقاً 'MANUAL CALL POINT' است"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "HOOTER"
+                    ],
+                    "result": "ALARM_NOTIFICATION_DEVICE",
+                    "reason": "پیشوند نام دقیقاً 'HOOTER' است"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "FLASHING LIGHT"
+                    ],
+                    "result": "ALARM_NOTIFICATION_DEVICE",
+                    "reason": "پیشوند نام دقیقاً 'FLASHING LIGHT' است"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "BLUE FLASHER"
+                    ],
+                    "result": "ALARM_NOTIFICATION_DEVICE",
+                    "reason": "پیشوند نام دقیقاً 'BLUE FLASHER' است"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "RED FLASHER"
+                    ],
+                    "result": "ALARM_NOTIFICATION_DEVICE",
+                    "reason": "پیشوند نام دقیقاً 'RED FLASHER' است"
+                  }
+                ]
+              },
+              {
+                "name": "MEDIUM",
+                "label": "MEDIUM (review queue only)",
+                "do": "suggest",
+                "match": {
+                  "equipment-type": "equals",
+                  "name": "equals"
+                },
+                "rules": [
+                  {
+                    "when": [
+                      "DEVICE",
+                      "CUMULATIVE ALARM"
+                    ],
+                    "result": "FIRE_ALARM_PANEL",
+                    "reason": "احتمالاً بخشی از سامانه‌ی پنل هشدار است؛ بدون بررسی نقشه نمی‌توان قطعی گفت"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "SWITCH HIGH"
+                    ],
+                    "result": "GAS_DETECTOR",
+                    "reason": "در بافت F&G احتمالاً سوئیچ هشدار سطح‌بالای یک آشکارساز است؛ کلاس دقیق نامطمئن"
+                  },
+                  {
+                    "when": [
+                      "F&G DEVICE",
+                      "SWITCH LOW"
+                    ],
+                    "result": "GAS_DETECTOR",
+                    "reason": "در بافت F&G احتمالاً سوئیچ هشدار سطح‌پایین یک آشکارساز است؛ کلاس دقیق نامطمئن"
+                  }
+                ]
+              }
+            ],
+            "fill": {
+              "equipment-class": "result",
+              "classification-confidence": "tier",
+              "classification-source": "literal:RULE"
+            },
+            "suggest": {
+              "recordType": "assets.classification-suggestion",
+              "once": [
+                "equipment",
+                "suggested-class"
+              ],
+              "set": {
+                "equipment": "record",
+                "suggested-class": "result",
+                "confidence": "tier",
+                "source": "literal:RULE",
+                "reason": "reason",
+                "status": "literal:PENDING"
+              }
+            }
+          }
+        }
+      },
+      "equipment-assign-foundation": {
+        "version": 1,
+        "title": {
+          "en": "Equipment placement",
+          "fa": "محل استقرار تجهیز"
+        },
+        "description": {
+          "en": "Equipment placement",
+          "fa": "محل استقرار تجهیز"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "now",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "assets.equipment",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The equipment was not found.",
+                    "fa": "تجهیز پیدا نشد."
+                  }
+                },
+                "values": {
+                  "id": "field:equipmentId"
+                }
+              },
+              {
+                "as": "m",
+                "handler": "record.measure",
+                "parameters": {
+                  "measures": [
+                    {
+                      "name": "parents",
+                      "recordType": "assets.equipment",
+                      "where": {
+                        "id": "param:parentEquipmentId",
+                        "is-active": true
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "parentEquipmentId": "field:parentEquipmentId"
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
+                      "message": {
+                        "en": "An equipment cannot be its own parent.",
+                        "fa": "یک تجهیز نمی‌تواند Parent خودش باشد."
+                      }
+                    },
+                    {
+                      "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0",
+                      "message": {
+                        "en": "The chosen parent equipment is not valid.",
+                        "fa": "تجهیز Parent انتخاب‌شده نامعتبر است."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "parent": "values.parentEquipmentId"
+                  }
+                },
+                "values": {
+                  "parentEquipmentId": "field:parentEquipmentId",
+                  "equipmentId": "field:equipmentId",
+                  "parents": "step:m.parents"
+                }
+              },
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "assets.equipment",
+                  "map": {
+                    "functionalLocationId": "functional-location",
+                    "parentEquipmentId": "parent-equipment",
+                    "installationDate": "installation-date"
+                  }
+                },
+                "values": {
+                  "id": "field:equipmentId",
+                  "functionalLocationId": "field:functionalLocationId",
+                  "parentEquipmentId": "field:parentEquipmentId",
+                  "installationDate": "field:installationDate"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Functional Location / Parent Equipment updated",
+            "fa": "محل استقرار و تجهیز والد به‌روز شد"
+          },
+          "redirect": "/p/equipment-passport?id={equipmentId}",
+          "permission": "Equipment.Edit"
+        }
+      },
+      "equipment-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit equipment details",
+          "fa": "ویرایش جزئیات تجهیز"
+        },
+        "description": {
+          "en": "Updates all details of an equipment record.",
+          "fa": "به‌روزرسانی کامل مشخصات تجهیز."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "now",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "assets.equipment",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The equipment was not found.",
+                    "fa": "تجهیز پیدا نشد."
+                  }
+                },
+                "values": {
+                  "id": "field:equipmentId"
+                }
+              },
+              {
+                "as": "m",
+                "handler": "record.measure",
+                "parameters": {
+                  "measures": [
+                    {
+                      "name": "parents",
+                      "recordType": "assets.equipment",
+                      "where": {
+                        "id": "param:parentEquipmentId",
+                        "is-active": true
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "parentEquipmentId": "field:parentEquipmentId"
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "isEmpty(trim(coalesce(values.tagNumber, ''))) or isEmpty(trim(coalesce(values.name, ''))) or isEmpty(trim(coalesce(values.equipmentType, '')))",
+                      "message": {
+                        "en": "Tag number, name and equipment type are required.",
+                        "fa": "شماره تگ، نام و نوع تجهیز الزامی است."
+                      }
+                    },
+                    {
+                      "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
+                      "message": {
+                        "en": "An equipment cannot be its own parent.",
+                        "fa": "یک تجهیز نمی‌تواند Parent خودش باشد."
+                      }
+                    },
+                    {
+                      "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0",
+                      "message": {
+                        "en": "The chosen parent equipment is not valid.",
+                        "fa": "تجهیز Parent انتخاب‌شده نامعتبر است."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "tagNumber": "trim(coalesce(values.tagNumber, ''))",
+                    "name": "trim(coalesce(values.name, ''))",
+                    "equipmentType": "trim(coalesce(values.equipmentType, ''))",
+                    "manufacturer": "trim(coalesce(values.manufacturer, ''))",
+                    "model": "trim(coalesce(values.model, ''))",
+                    "status": "isEmpty(trim(coalesce(values.status, ''))) ? values.was : trim(values.status)",
+                    "area": "trim(coalesce(values.area, ''))",
+                    "pidNumber": "trim(coalesce(values.pidNumber, ''))",
+                    "description": "trim(coalesce(values.description, ''))"
+                  }
+                },
+                "values": {
+                  "parentEquipmentId": "field:parentEquipmentId",
+                  "equipmentId": "field:equipmentId",
+                  "parents": "step:m.parents",
+                  "tagNumber": "field:tagNumber",
+                  "name": "field:name",
+                  "equipmentType": "field:equipmentType",
+                  "manufacturer": "field:manufacturer",
+                  "model": "field:model",
+                  "status": "field:status",
+                  "area": "field:area",
+                  "pidNumber": "field:pidNumber",
+                  "description": "field:description",
+                  "was": "step:now.status"
+                }
+              },
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "assets.equipment",
+                  "map": {
+                    "tagNumber": "tag-number",
+                    "name": "name",
+                    "equipmentType": "equipment-type",
+                    "manufacturer": "manufacturer",
+                    "model": "model",
+                    "status": "status",
+                    "area": "area",
+                    "pidNumber": "pid-number",
+                    "description": "description",
+                    "projectId": "project",
+                    "disciplineId": "discipline",
+                    "functionalLocationId": "functional-location",
+                    "parentEquipmentId": "parent-equipment",
+                    "installationDate": "installation-date"
+                  }
+                },
+                "values": {
+                  "id": "field:equipmentId",
+                  "functionalLocationId": "field:functionalLocationId",
+                  "parentEquipmentId": "field:parentEquipmentId",
+                  "installationDate": "field:installationDate",
+                  "tagNumber": "step:v.tagNumber",
+                  "name": "step:v.name",
+                  "equipmentType": "step:v.equipmentType",
+                  "manufacturer": "step:v.manufacturer",
+                  "model": "step:v.model",
+                  "status": "step:v.status",
+                  "area": "step:v.area",
+                  "pidNumber": "step:v.pidNumber",
+                  "description": "step:v.description",
+                  "projectId": "field:projectId",
+                  "disciplineId": "field:disciplineId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Equipment details updated.",
+            "fa": "مشخصات تجهیز به‌روزرسانی شد."
+          },
+          "redirect": "/p/equipment-passport?id={equipmentId}",
+          "permission": "Equipment.Edit"
+        }
+      }
+    }
+  }
+}

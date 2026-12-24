@@ -1,0 +1,441 @@
+{
+  "kind": "model",
+  "key": "assets.inspection",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازرسی",
+    "en": "Inspection"
+  },
+  "description": {
+    "fa": "رکورد بازرسی تجهیز روی جدول InspectionRecords: نتیجه‌ی بازرسی جدید (Warning وقتی مقدار اندازه‌گیری بیرون از حدود است، وگرنه Acceptable)، وضعیت و سررسید فهرست در تعریف است.",
+    "en": "The inspection record of an equipment on the InspectionRecords table: the result of a new inspection (Warning when the measured value is outside its limits, else Acceptable), the condition and the due status of the list are data."
+  },
+  "payload": {
+    "model": {
+      "module": "assets",
+      "slug": "inspection",
+      "titleField": "inspection-type"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "InspectionRecord",
+        "write": true,
+        "columns": {
+          "equipment": "EquipmentId",
+          "inspection-type": "InspectionType",
+          "inspection-date": "InspectionDate",
+          "inspector": "Inspector",
+          "result": "Result",
+          "condition": "Condition",
+          "measurement-value": "MeasurementValue",
+          "measurement-unit": "MeasurementUnit",
+          "lower-limit": "LowerLimit",
+          "upper-limit": "UpperLimit",
+          "recommendation": "Recommendation",
+          "next-inspection-date": "NextInspectionDate",
+          "description": "Description"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز",
+          "en": "Equipment"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model",
+        "required": true,
+        "mustExist": {
+          "where": {
+            "IsActive": true
+          },
+          "message": {
+            "fa": "تجهیز انتخاب‌شده نامعتبره.",
+            "en": "The selected equipment is invalid."
+          }
+        }
+      },
+      {
+        "slug": "inspection-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع بازرسی",
+          "en": "Inspection type"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "inspection-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ بازرسی",
+          "en": "Inspection date"
+        },
+        "required": true
+      },
+      {
+        "slug": "inspector",
+        "type": "text",
+        "title": {
+          "fa": "بازرس",
+          "en": "Inspector"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "result",
+        "type": "text",
+        "title": {
+          "fa": "نتیجه",
+          "en": "Result"
+        },
+        "maxLength": 100,
+        "formula": "((not isEmpty(values['measurement-value'])) and (((not isEmpty(values['lower-limit'])) and values['measurement-value'] < values['lower-limit']) or ((not isEmpty(values['upper-limit'])) and values['measurement-value'] > values['upper-limit']))) ? 'Warning' : 'Acceptable'"
+      },
+      {
+        "slug": "condition",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Condition"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "measurement-value",
+        "type": "decimal",
+        "title": {
+          "fa": "مقدار اندازه‌گیری",
+          "en": "Measurement value"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "slug": "measurement-unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "lower-limit",
+        "type": "decimal",
+        "title": {
+          "fa": "حد پایین",
+          "en": "Lower limit"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "slug": "upper-limit",
+        "type": "decimal",
+        "title": {
+          "fa": "حد بالا",
+          "en": "Upper limit"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "slug": "recommendation",
+        "type": "text",
+        "title": {
+          "fa": "توصیه",
+          "en": "Recommendation"
+        },
+        "maxLength": 2000,
+        "multiline": true
+      },
+      {
+        "slug": "next-inspection-date",
+        "type": "datetime",
+        "title": {
+          "fa": "بازرسی بعدی",
+          "en": "Next inspection"
+        }
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Description"
+        },
+        "maxLength": 2000,
+        "multiline": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    },
+    "forms": {
+      "inspection-create": {
+        "version": 1,
+        "title": {
+          "en": "New inspection",
+          "fa": "بازرسی جدید"
+        },
+        "description": {
+          "en": "Record a condition monitoring inspection of an equipment",
+          "fa": "ثبت بازرسی پایش وضعیت یک تجهیز"
+        },
+        "payload": {
+          "id": "inspection-create",
+          "openIn": "dialog",
+          "title": {
+            "en": "New inspection",
+            "fa": "بازرسی جدید"
+          },
+          "actionKey": "inspection-create",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "kind": "number",
+              "hidden": true,
+              "required": true
+            },
+            {
+              "name": "inspectionType",
+              "label": {
+                "en": "Inspection type",
+                "fa": "نوع بازرسی"
+              },
+              "kind": "text",
+              "required": true,
+              "span": 2,
+              "placeholder": {
+                "en": "Vibration, Thickness, Visual...",
+                "fa": "ارتعاش، ضخامت، چشمی..."
+              }
+            },
+            {
+              "name": "inspectionDate",
+              "label": {
+                "en": "Inspection date",
+                "fa": "تاریخ بازرسی"
+              },
+              "kind": "date",
+              "required": true
+            },
+            {
+              "name": "inspector",
+              "label": {
+                "en": "Inspector",
+                "fa": "بازرس"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "measurementValue",
+              "label": {
+                "en": "Measurement value",
+                "fa": "مقدار اندازه‌گیری"
+              },
+              "kind": "number",
+              "step": "0.01"
+            },
+            {
+              "name": "measurementUnit",
+              "label": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "kind": "text",
+              "placeholder": {
+                "en": "mm/s, mm, °C...",
+                "fa": "mm/s، mm، °C..."
+              }
+            },
+            {
+              "name": "lowerLimit",
+              "label": {
+                "en": "Lower limit",
+                "fa": "حد پایین"
+              },
+              "kind": "number",
+              "step": "0.01"
+            },
+            {
+              "name": "upperLimit",
+              "label": {
+                "en": "Upper limit",
+                "fa": "حد بالا"
+              },
+              "kind": "number",
+              "step": "0.01"
+            },
+            {
+              "name": "nextInspectionDate",
+              "label": {
+                "en": "Next inspection date",
+                "fa": "تاریخ بازرسی بعدی"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "recommendation",
+              "label": {
+                "en": "Recommendation",
+                "fa": "توصیه"
+              },
+              "kind": "textArea",
+              "span": 2
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "span": 2
+            }
+          ],
+          "warnOnLeave": true
+        }
+      }
+    },
+    "sources": {
+      "equipment-inspections": {
+        "version": 1,
+        "title": {
+          "en": "equipment inspections",
+          "fa": "equipment inspections"
+        },
+        "description": {
+          "en": "equipment inspections",
+          "fa": "equipment inspections"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.inspection",
+            "fields": [
+              "id",
+              "equipment",
+              "inspection-type",
+              "inspection-date",
+              "inspector",
+              "measurement-value",
+              "measurement-unit",
+              "lower-limit",
+              "upper-limit",
+              "next-inspection-date",
+              "recommendation",
+              "description"
+            ],
+            "where": {
+              "equipment": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "-inspection-date"
+            ],
+            "lookups": [
+              {
+                "name": "tagNumber",
+                "field": "equipment",
+                "label": "TagNumber"
+              }
+            ],
+            "computed": [
+              {
+                "name": "conditionStatus",
+                "expression": "(isEmpty(row['measurement-value']) or (isEmpty(row['lower-limit']) and isEmpty(row['upper-limit']))) ? 'Unknown' : (((not isEmpty(row['lower-limit'])) and row['measurement-value'] < row['lower-limit']) or ((not isEmpty(row['upper-limit'])) and row['measurement-value'] > row['upper-limit']) ? 'Alert' : 'Normal')"
+              },
+              {
+                "name": "dueStatus",
+                "expression": "isEmpty(row['next-inspection-date']) ? 'Unknown' : (diffDays(today(), row['next-inspection-date']) > 0 ? 'Overdue' : (diffDays(addDays(today(), 31), row['next-inspection-date']) > 0 ? 'DueSoon' : 'OK'))"
+              }
+            ],
+            "as": {
+              "inspectionRecordId": "id",
+              "equipmentId": "equipment",
+              "inspectionType": "inspection-type",
+              "inspectionDate": "inspection-date",
+              "measurementValue": "measurement-value",
+              "measurementUnit": "measurement-unit",
+              "lowerLimit": "lower-limit",
+              "upperLimit": "upper-limit",
+              "nextInspectionDate": "next-inspection-date"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "inspection-create": {
+        "version": 1,
+        "title": {
+          "en": "Record an inspection",
+          "fa": "ثبت بازرسی"
+        },
+        "description": {
+          "en": "Record an inspection",
+          "fa": "ثبت بازرسی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.create",
+          "permission": "Inspection.Create",
+          "parameters": {
+            "recordType": "assets.inspection",
+            "map": {
+              "equipmentId": "equipment",
+              "inspectionType": "inspection-type",
+              "inspectionDate": "inspection-date",
+              "inspector": "inspector",
+              "measurementValue": "measurement-value",
+              "measurementUnit": "measurement-unit",
+              "lowerLimit": "lower-limit",
+              "upperLimit": "upper-limit",
+              "recommendation": "recommendation",
+              "nextInspectionDate": "next-inspection-date",
+              "description": "description"
+            }
+          },
+          "success": {
+            "en": "The inspection was recorded.",
+            "fa": "بازرسی ثبت شد."
+          },
+          "redirect": "/p/equipment-passport?id={equipmentId}"
+        }
+      }
+    }
+  }
+}

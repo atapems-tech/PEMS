@@ -72,7 +72,7 @@
                 "width": 110
               },
               {
-                "key": "parent",
+                "key": "parentCode",
                 "header": {
                   "en": "Parent",
                   "fa": "والد"
@@ -244,27 +244,6 @@
         }
       }
     },
-    "sources": {
-      "functional-location-grid": {
-        "version": 1,
-        "title": {
-          "en": "functional location grid",
-          "fa": "functional location grid"
-        },
-        "description": {
-          "en": "functional location grid",
-          "fa": "functional location grid"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "FunctionalLocation",
-            "action": "List"
-          }
-        }
-      }
-    },
     "actions": {
       "functional-location-create": {
         "version": 1,
@@ -298,15 +277,33 @@
               "IsActive": true,
               "CreatedDate": "$now"
             },
-            "unique": [],
-            "validate": {
-              "model": "FunctionalLocation",
-              "action": "Validate",
-              "args": {
-                "id": "field:id",
-                "code": "field:code",
-                "parentId": "field:parentId"
+            "unique": [
+              {
+                "fields": [
+                  "Code"
+                ],
+                "where": {
+                  "IsActive": true
+                },
+                "message": {
+                  "en": "This code is already used.",
+                  "fa": "این کد قبلاً استفاده شده است."
+                }
               }
+            ],
+            "exists": [
+              {
+                "field": "ParentId",
+                "entity": "FunctionalLocation",
+                "active": "IsActive",
+                "message": {
+                  "en": "The selected parent is invalid.",
+                  "fa": "Parent انتخاب‌شده نامعتبره."
+                }
+              }
+            ],
+            "tree": {
+              "parent": "ParentId"
             }
           },
           "success": {
@@ -344,15 +341,33 @@
               "Code",
               "Name"
             ],
-            "unique": [],
-            "validate": {
-              "model": "FunctionalLocation",
-              "action": "Validate",
-              "args": {
-                "id": "field:id",
-                "code": "field:code",
-                "parentId": "field:parentId"
+            "unique": [
+              {
+                "fields": [
+                  "Code"
+                ],
+                "where": {
+                  "IsActive": true
+                },
+                "message": {
+                  "en": "This code is already used.",
+                  "fa": "این کد قبلاً استفاده شده است."
+                }
               }
+            ],
+            "exists": [
+              {
+                "field": "ParentId",
+                "entity": "FunctionalLocation",
+                "active": "IsActive",
+                "message": {
+                  "en": "The selected parent is invalid.",
+                  "fa": "Parent انتخاب‌شده نامعتبره."
+                }
+              }
+            ],
+            "tree": {
+              "parent": "ParentId"
             }
           },
           "success": {

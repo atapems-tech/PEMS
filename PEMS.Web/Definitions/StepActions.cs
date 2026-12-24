@@ -239,6 +239,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
         {
             var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
             ActionOutcome? last = null;
+            ActionSecret? secret = null;   // SCRUM-1111 (ERP finish B3): the value a step shows once is shown by the action
             foreach (var node in steps.OfType<JsonObject>())
             {
                 var handler = handlers[DataSourceDefinitionKind.Str(node["handler"])!];
@@ -262,8 +263,9 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
                 if (alias is not null && outcome.Returned is not null)
                     foreach (var (key, value) in outcome.Returned) returned[alias + "." + key] = value;
                 last = outcome;
+                secret ??= outcome.Secret;
             }
-            return ActionOutcome.Done(last?.Message, last?.Redirect, returned);
+            return ActionOutcome.Done(last?.Message, last?.Redirect, returned) with { Secret = secret };
         }
 
         return useTransaction ? await transaction.RunAsync(RunSteps, ct) : await RunSteps();

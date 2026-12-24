@@ -104,6 +104,14 @@ public static class RecordWhere
         return key is { Count: 1 } && table.Columns.TryGetValue(key[0].Name, out var column) ? (table.Table, column, table.Columns) : null;
     }
 
+    /// <summary>SCRUM-1111 (ERP finish B3): the foreign key column and the entity a single reference of an entity points to (its navigation, by name); null for an unknown one or a key of more than one column.</summary>
+    internal static (string Column, string Entity)? EntityReference(string name, string navigation)
+    {
+        if (_model is null || EntityTable(name) is not { } table) return null;
+        var reference = _model.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == name && t.GetTableName() is not null)?.FindNavigation(navigation);
+        return reference is { IsOnDependent: true, ForeignKey.Properties: { Count: 1 } key } && table.Columns.TryGetValue(key[0].Name, out var column) ? (column, reference.TargetEntityType.ClrType.Name) : null;
+    }
+
     /// <summary>The own fields a where reads (the keys, the first part of a path, the own side of an exists match, the entries of the groups of <c>$or</c>): the names a start-up check holds against the record type.</summary>
     public static IEnumerable<string> FieldNames(JsonObject? where)
     {
@@ -159,7 +167,9 @@ public static class RecordWhere
                     EntityFilters.IsNull => operand is JsonValue b && b.TryGetValue<bool>(out _),
                     LinkedFrom or LinkedTo => ops.Count == 1 && operand is JsonObject link && RecordSql.IsModelKey(EntityJson.Str(link["model"]), out _, out _) && Slug.IsValid(EntityJson.Str(link["field"]))
                         && link.Count == 3 && (Plain(link["id"]) || link["id"] is JsonObject { Count: 1 } by && by["match"] is JsonObject { Count: >= 1 and <= 3 } found && found.All(m => Slug.IsValid(m.Key) && Plain(m.Value))),
-                    _ => RecordFilter.WhereOperators.Contains(op) && Plain(operand),
+                    _ => RecordFilter.WhereOperators.Contains(op) && Plain(operand)
+                        || op == RecordEndlessWhere.Key && !inOr && ops.Count == 1 && RecordEndlessWhere.IsShape(operand)   // SCRUM-1111 (ERP finish B3): the rows in or under a loop of parents
+                        || op == RecordTreeWhere.Key && !inOr && ops.Count == 1 && RecordTreeWhere.IsShape(operand),   // SCRUM-1086 (ERP finish B3): the rows of the tree a row stands in
                 };
                 if (!fits) return false;
             }
@@ -181,6 +191,8 @@ public static class RecordWhere
             filter.Add("1 = 0");
             return null;
         }
+        if (RecordEndlessWhere.Has(where)) where = await RecordEndlessWhere.ResolveAsync(services, type, where, ct);   // SCRUM-1111 (ERP finish B3)
+        if (RecordTreeWhere.Has(where)) where = await RecordTreeWhere.ResolveAsync(services, type, where, ct);   // SCRUM-1086 (ERP finish B3)
         var paths = where.Select(w => w.Key).Concat((where[EntityFilters.OrKey] as JsonArray ?? []).OfType<JsonObject>().SelectMany(b => b.Select(e => e.Key))).Where(k => k.Contains('.')).ToList();
         if (paths.Count == 0) return where;
         var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
@@ -258,6 +270,11 @@ public static class RecordWhere
         {
             if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
             filter.Add(LinkedSql(RecordSql.Column(type, name), link, from: linked[LinkedFrom] is not null, filter.Param));
+            return true;
+        }
+        if (value is JsonObject { Count: 1 } endless && endless.ContainsKey(RecordEndlessWhere.Key))   // SCRUM-1111 (ERP finish B3)
+        {
+            filter.Add(RecordEndlessWhere.Sql(RecordSql.Sys(type, "id"), endless[RecordEndlessWhere.Key]));
             return true;
         }
         return false;

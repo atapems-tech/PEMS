@@ -225,25 +225,6 @@
       }
     },
     "sources": {
-      "mechanical-equipment-counts": {
-        "version": 1,
-        "title": {
-          "en": "mechanical-equipment-counts",
-          "fa": "mechanical-equipment-counts"
-        },
-        "description": {
-          "en": "mechanical-equipment-counts",
-          "fa": "mechanical-equipment-counts"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "MechanicalEquipment",
-            "action": "Counts"
-          }
-        }
-      },
       "mechanical-equipment-grid": {
         "version": 1,
         "title": {

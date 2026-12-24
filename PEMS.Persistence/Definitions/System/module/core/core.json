@@ -123,7 +123,6 @@
         "core.document-revisions",
         "core.document-workflow",
         "core.efla",
-        "core.efla-review",
         "core.employee-details",
         "core.employees",
         "core.eng-doc-details",
@@ -134,14 +133,12 @@
         "core.equipment-criticalities",
         "core.equipment-hierarchy",
         "core.equipment-import",
-        "core.equipment-import-review",
         "core.equipment-passport",
         "core.equipments",
         "core.executive-dashboard",
         "core.failure-mode-catalog",
         "core.findings",
         "core.fl-import",
-        "core.fl-import-review",
         "core.functional-locations",
         "core.global-search",
         "core.history-import",
@@ -1222,7 +1219,18 @@
             },
             {
               "pattern": "EquipmentFunctionalLocationAssignment/Review",
-              "target": "/p/efla-review"
+              "target": "/p/staged-import-review?import=efla"
+            },
+            {
+              "pattern": "p/efla-review",
+              "fromQuery": [
+                "batchId"
+              ],
+              "target": "/p/staged-import-review?batchId={batchId}&import=efla"
+            },
+            {
+              "pattern": "p/efla-review",
+              "target": "/p/staged-import-review?import=efla"
             },
             {
               "pattern": "EquipmentFunctionalLocationAssignment/Upload",
@@ -1294,7 +1302,18 @@
             },
             {
               "pattern": "EquipmentImport/Review",
-              "target": "/p/equipment-import-review"
+              "target": "/p/staged-import-review?import=equipment-import"
+            },
+            {
+              "pattern": "p/equipment-import-review",
+              "fromQuery": [
+                "batchId"
+              ],
+              "target": "/p/staged-import-review?batchId={batchId}&import=equipment-import"
+            },
+            {
+              "pattern": "p/equipment-import-review",
+              "target": "/p/staged-import-review?import=equipment-import"
             },
             {
               "pattern": "EquipmentImport/ScanPdfForm",
@@ -1318,7 +1337,18 @@
             },
             {
               "pattern": "FunctionalLocationImport/Review",
-              "target": "/p/fl-import-review"
+              "target": "/p/staged-import-review?import=fl-import"
+            },
+            {
+              "pattern": "p/fl-import-review",
+              "fromQuery": [
+                "batchId"
+              ],
+              "target": "/p/staged-import-review?batchId={batchId}&import=fl-import"
+            },
+            {
+              "pattern": "p/fl-import-review",
+              "target": "/p/staged-import-review?import=fl-import"
             },
             {
               "pattern": "FunctionalLocationImport/Upload",
