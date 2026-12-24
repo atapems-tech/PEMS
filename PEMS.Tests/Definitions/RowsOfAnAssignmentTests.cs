@@ -97,7 +97,7 @@ public sealed class RowsOfAnAssignmentTests
 
         var (rows, total) = await new EntityGridProvider(As("Shop.Edit"), catalog).QueryAsync(Asked("Shop.Edit"), default);
         Assert.Equal(1, total);
-        Assert.Equal(["code", "materialUOMId"], ((Dictionary<string, object?>)rows[0]).Keys);
+        Assert.Equal(["code", "materialUOMId", "id"], ((Dictionary<string, object?>)rows[0]).Keys);
         Assert.Equal(1, (await new EntityAggregateProvider(As("Shop.Edit"), catalog).QueryAsync(Asked("Shop.Edit", totals: true), default)).Total);
         Assert.Equal(1, (await new EntityGridProvider(As("Units.View"), catalog).QueryAsync(Asked("Shop.Edit"), default)).Total);   // the entity's own readers keep reading
 

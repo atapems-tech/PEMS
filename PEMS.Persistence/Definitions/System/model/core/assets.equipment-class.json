@@ -357,6 +357,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "PMTemplate",
+            "permission": "Reliability.View",
             "fields": [
               "EquipmentClassId",
               "Code",
@@ -420,6 +421,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "JobPlan",
+            "permission": "Reliability.View",
             "fields": [
               "EquipmentClassId",
               "JobPlanNumber",

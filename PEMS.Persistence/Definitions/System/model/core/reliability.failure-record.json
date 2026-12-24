@@ -313,6 +313,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "Equipment",
+            "permission": "Reliability.View",
             "fields": [
               "TagNumber",
               "Name",
@@ -344,6 +345,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "Equipment",
+            "permission": "Reliability.View",
             "fields": [
               "TagNumber",
               "Name",
@@ -1710,6 +1712,7 @@
           "provider": "entity-aggregate",
           "parameters": {
             "entity": "Equipment",
+            "permission": "Reliability.View",
             "where": {
               "IsActive": true
             },
@@ -1737,6 +1740,7 @@
           "provider": "entity-aggregate",
           "parameters": {
             "entity": "WorkOrder",
+            "permission": "Reliability.View",
             "where": {
               "IsActive": true
             },
@@ -2091,6 +2095,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "WorkOrder",
+            "permission": "Reliability.View",
             "fields": [
               "EquipmentId",
               "Status",
@@ -2107,7 +2112,8 @@
                 "name": "equipmentClassId",
                 "entity": "Equipment",
                 "foreignKey": "EquipmentId",
-                "label": "EquipmentClassId"
+                "label": "EquipmentClassId",
+                "labelAccess": "grid"
               }
             ]
           }
@@ -2221,6 +2227,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "WorkOrder",
+            "permission": "Reliability.View",
             "fields": [
               "WorkOrderType",
               "CreatedDate",
@@ -2244,6 +2251,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "WorkOrderLabor",
+            "permission": "Reliability.View",
             "fields": [
               "WorkOrderId",
               "RegularHours",
@@ -3684,6 +3692,7 @@
           "provider": "entity-aggregate",
           "parameters": {
             "entity": "WorkOrder",
+            "permission": "Reliability.View",
             "where": {
               "IsActive": true
             },
@@ -4075,6 +4084,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "Discipline",
+            "permission": "Reliability.View",
             "fields": [
               "Name"
             ]
@@ -4096,6 +4106,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "Equipment",
+            "permission": "Reliability.View",
             "fields": [
               "TagNumber"
             ]
@@ -4151,6 +4162,7 @@
           "provider": "entity-aggregate",
           "parameters": {
             "entity": "WorkOrder",
+            "permission": "Reliability.View",
             "where": {
               "IsActive": true
             },
