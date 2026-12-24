@@ -44,7 +44,7 @@ public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : IGridDat
         => assigned?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Any(r => roles.Contains(r, StringComparer.Ordinal)) == true;
 
     /// <summary>The approvals of every record the runtime keeps under a name, one row per record in the order of their ids, in one query.</summary>
-    internal static async Task<List<Dictionary<string, object?>>> OutcomesAsync(PEMSDbContext db, string kind, CancellationToken ct)
+    public static async Task<List<Dictionary<string, object?>>> OutcomesAsync(PEMSDbContext db, string kind, CancellationToken ct)
     {
         var runs = await db.WorkflowInstances.AsNoTracking().Where(i => i.BusinessObjectType == kind).OrderBy(i => i.StartDate).ThenBy(i => i.WorkflowInstanceId)
             .Select(i => new { i.BusinessObjectId, i.Status, Rejected = db.WorkflowHistories.Count(h => h.WorkflowInstanceId == i.WorkflowInstanceId && h.Decision == "Reject") }).ToListAsync(ct);

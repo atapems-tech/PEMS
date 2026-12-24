@@ -1609,7 +1609,7 @@
             "as": {
               "documentNo": "document-no",
               "revisionNo": "revision-no",
-              "onHold": "on-hold"
+              "isOnHold": "on-hold"
             },
             "permission": "Transmittal.Create"
           },
@@ -1814,7 +1814,7 @@
                   },
                   "maxRows": 1000,
                   "counts": {
-                    "held": "row.onHold == true"
+                    "held": "row.isOnHold == true"
                   }
                 },
                 "values": {
