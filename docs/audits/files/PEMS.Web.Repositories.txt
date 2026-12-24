@@ -1,0 +1,3 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Web/Repositories/EquipmentRepository.cs | clean | 869693953f |  | 
+PEMS.Web/Repositories/IEquipmentRepository.cs | clean | 64bc7bc4aa |  | 

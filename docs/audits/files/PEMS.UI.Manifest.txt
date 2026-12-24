@@ -1,0 +1,5 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.UI/Manifest/ComponentManifest.cs | clean | 11885e5498 |  | 
+PEMS.UI/Manifest/ComponentManifestCatalog.cs | clean | e7c323a7a7 |  | 
+PEMS.UI/Manifest/ComponentManifestGenerator.cs | clean | 59ffee8197 |  | 
+PEMS.UI/Manifest/ComponentSamples.cs | fix | 0a8241d32b | module-names 1 | 
