@@ -518,13 +518,17 @@
                 }
               }
             ],
-            "validate": {
-              "model": "ProductionRecipe",
-              "action": "ValidateCreate",
-              "args": {
-                "productionProductId": "field:productionProductId"
+            "exists": [
+              {
+                "field": "ProductionProductId",
+                "entity": "ProductionProduct",
+                "active": "IsActive",
+                "message": {
+                  "en": "The selected production product is not active or valid.",
+                  "fa": "محصول تولیدی انتخاب‌شده فعال یا معتبر نیست."
+                }
               }
-            }
+            ]
           },
           "success": {
             "en": "The production recipe was created.",

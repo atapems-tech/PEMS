@@ -21,23 +21,64 @@
       }
     },
     "/a/irn-approve": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "irn-approve",
       "kind": "action",
       "parameters": {
-        "action": "Approve",
-        "args": {
-          "comment": "field:comment",
-          "decision": "field:decision",
-          "employeeId": "context:employeeId",
-          "id": "field:id",
-          "ip": "context:ip",
-          "userAgent": "context:userAgent",
-          "userRoles": "context:roles"
-        },
-        "model": "Irn"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "warehouse.irn"
+            },
+            "values": {
+              "comment": "field:comment",
+              "id": "field:id",
+              "transition": "field:decision"
+            }
+          },
+          {
+            "as": "holds",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "open",
+                  "recordType": "warehouse.irn-line",
+                  "where": {
+                    "hold-quantity": {
+                      "gt": 0
+                    },
+                    "hold-resolved-at": {
+                      "null": true
+                    },
+                    "irn": "param:id",
+                    "is-active": true
+                  }
+                }
+              ]
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "handler": "workflow.start",
+            "parameters": {
+              "objectType": "IrnHold",
+              "recordType": "warehouse.irn",
+              "workflow": "warehouse-irn-hold-resolution"
+            },
+            "values": {
+              "recordId": "field:id"
+            },
+            "when": "number(steps.holds.open) > 0"
+          }
+        ]
       },
+      "permission": "IRN.View",
       "redirect": "/p/irn-details?id={id}",
       "success": {
         "en": "The QA decision was recorded.",
@@ -45,19 +86,28 @@
       }
     },
     "/a/irn-cancel": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "irn-cancel",
       "kind": "action",
       "parameters": {
-        "action": "Cancel",
-        "args": {
-          "changedByEmployeeId": "context:employeeId",
-          "irnReceiptId": "field:id",
-          "reason": "field:reason"
-        },
-        "model": "Irn"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "warehouse.irn"
+            },
+            "values": {
+              "comment": "field:reason",
+              "id": "field:id",
+              "reason": "field:reason",
+              "transition": "literal:cancel"
+            }
+          }
+        ]
       },
+      "permission": "IRN.View",
       "redirect": "/p/irn-details?id={id}",
       "success": {
         "en": "The IRN was cancelled.",
@@ -87,18 +137,117 @@
       }
     },
     "/a/irn-decide-rejection": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "irn-decide-rejection",
       "kind": "action",
       "parameters": {
-        "action": "DecideRejection",
-        "args": {
-          "action": "field:action",
-          "irnReceiptLineId": "field:lineId"
-        },
-        "model": "Irn"
+        "steps": [
+          {
+            "as": "line",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "lineKey"
+              },
+              "missing": {
+                "en": "Not found.",
+                "fa": "پیدا نشد."
+              },
+              "permission": "PurchaseOrder.Edit",
+              "recordType": "warehouse.irn-line"
+            },
+            "values": {
+              "lineKey": "field:lineId"
+            }
+          },
+          {
+            "as": "irn",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "irnKey"
+              },
+              "missing": {
+                "en": "Not found.",
+                "fa": "پیدا نشد."
+              },
+              "permission": "PurchaseOrder.Edit",
+              "recordType": "warehouse.irn"
+            },
+            "values": {
+              "irnKey": "step:line.irn"
+            }
+          },
+          {
+            "as": "c",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Unknown decision.",
+                    "fa": "تصمیم نامعتبر است."
+                  },
+                  "when": "values.decision != 'Replace' and values.decision != 'CloseShort'"
+                },
+                {
+                  "message": {
+                    "en": "This receipt line is not linked to a PO line.",
+                    "fa": "این ردیف رسید به ردیف PO وصل نیست."
+                  },
+                  "when": "isEmpty(values.orderLine)"
+                },
+                {
+                  "message": {
+                    "en": "The decision is possible after the disposition is approved.",
+                    "fa": "تصمیم پس از تأیید نتیجه‌ی بازرسی ممکن است."
+                  },
+                  "when": "values.state != 'closed'"
+                },
+                {
+                  "message": {
+                    "en": "Nothing was rejected on this line.",
+                    "fa": "در این ردیف مقداری رد نشده است."
+                  },
+                  "when": "coalesce(number(values.rejected), 0) + coalesce(number(values.held), 0) <= 0"
+                }
+              ],
+              "values": {
+                "by": "user.name"
+              }
+            },
+            "values": {
+              "decision": "field:action",
+              "held": "step:line.hold-rejected-quantity",
+              "orderLine": "step:line.order-line",
+              "rejected": "step:line.rejected-quantity",
+              "state": "step:irn.state"
+            }
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "permission": "PurchaseOrder.Edit",
+              "recordType": "warehouse.irn-line",
+              "set": {
+                "rejection-action": "values.decision",
+                "rejection-decided-at": "now()",
+                "rejection-decided-by": "values.by"
+              },
+              "where": {
+                "id": "param:lineKey"
+              }
+            },
+            "values": {
+              "by": "step:c.by",
+              "decision": "field:action",
+              "lineKey": "step:line.id"
+            }
+          }
+        ]
       },
+      "permission": "PurchaseOrder.Edit",
       "redirect": "/p/irn-details?id={id}",
       "success": {
         "en": "The decision was recorded.",
@@ -106,41 +255,89 @@
       }
     },
     "/a/irn-disposition": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "irn-disposition",
       "kind": "action",
       "parameters": {
-        "action": "Disposition",
-        "args": {
-          "employeeId": "context:employeeId",
-          "id": "field:id",
-          "mode": "field:mode",
-          "notes": "field:notes"
-        },
-        "model": "Irn"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "warehouse.irn"
+            },
+            "values": {
+              "comment": "field:notes",
+              "id": "field:id",
+              "mode": "field:mode",
+              "notes": "field:notes",
+              "transition": "literal:disposition"
+            }
+          }
+        ]
       },
+      "permission": "IRN.View",
       "redirect": "/p/irn-details?id={id}",
       "success": {
         "en": "Disposition recorded - awaiting QA approval.",
         "fa": "Disposition ثبت شد - در انتظار تأیید QA."
       }
     },
+    "/a/irn-disposition-line": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "irn-disposition-line",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "warehouse.irn"
+            },
+            "values": {
+              "accepted": "field:accepted",
+              "hold": "field:hold",
+              "id": "field:id",
+              "line": "field:lineId",
+              "rejected": "field:rejected",
+              "transition": "literal:disposition-line"
+            }
+          }
+        ]
+      },
+      "permission": "IRN.View",
+      "redirect": "/p/irn-details?id={id}",
+      "success": {
+        "en": "The disposition of the line was recorded.",
+        "fa": "Disposition این قلم ثبت شد."
+      }
+    },
     "/a/irn-disposition-lines": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "irn-disposition-lines",
       "kind": "action",
       "parameters": {
-        "action": "DispositionLines",
-        "args": {
-          "employeeId": "context:employeeId",
-          "id": "field:id",
-          "lines": "field:lines",
-          "notes": "field:notes"
-        },
-        "model": "Irn"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "warehouse.irn"
+            },
+            "values": {
+              "comment": "field:notes",
+              "id": "field:id",
+              "notes": "field:notes",
+              "transition": "literal:disposition-recorded"
+            }
+          }
+        ]
       },
+      "permission": "IRN.View",
       "redirect": "/p/irn-details?id={id}",
       "success": {
         "en": "Disposition recorded - awaiting QA approval.",
@@ -148,19 +345,203 @@
       }
     },
     "/a/irn-receive-from-po": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "irn-receive-from-po",
       "kind": "action",
       "parameters": {
-        "action": "ReceiveFromPo",
-        "args": {
-          "id": "field:id",
-          "purchaseOrderLineId": "field:purchaseOrderLineId",
-          "quantity": "field:quantity"
-        },
-        "model": "Irn"
+        "steps": [
+          {
+            "as": "irn",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "irnKey"
+              },
+              "missing": {
+                "en": "Not found.",
+                "fa": "پیدا نشد."
+              },
+              "recordType": "warehouse.irn"
+            },
+            "values": {
+              "irnKey": "field:id"
+            }
+          },
+          {
+            "as": "head",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Lines can only be added while the receipt is in Draft.",
+                    "fa": "ردیف فقط در وضعیت پیش‌نویس رسید اضافه می‌شود."
+                  },
+                  "when": "values.state != 'draft'"
+                },
+                {
+                  "message": {
+                    "en": "This receipt is not linked to a purchase order.",
+                    "fa": "این رسید به سفارش خرید وصل نیست."
+                  },
+                  "when": "isEmpty(values.order)"
+                },
+                {
+                  "message": {
+                    "en": "Enter a quantity for at least one line.",
+                    "fa": "حداقل برای یک ردیف مقدار وارد کنید."
+                  },
+                  "when": "coalesce(number(values.quantity), 0) == 0"
+                },
+                {
+                  "message": {
+                    "en": "Quantities cannot be negative.",
+                    "fa": "مقدار نمی‌تواند منفی باشد."
+                  },
+                  "when": "number(values.quantity) < 0"
+                }
+              ],
+              "values": {
+                "ok": "'yes'"
+              }
+            },
+            "values": {
+              "order": "step:irn.purchase-order",
+              "quantity": "field:quantity",
+              "state": "step:irn.state"
+            }
+          },
+          {
+            "as": "po",
+            "handler": "entity.read",
+            "parameters": {
+              "entity": "PurchaseOrder",
+              "match": {
+                "PoId": "orderId"
+              },
+              "missing": {
+                "en": "Not found.",
+                "fa": "پیدا نشد."
+              },
+              "permission": "IRN.Create"
+            },
+            "values": {
+              "orderId": "step:irn.purchase-order"
+            }
+          },
+          {
+            "as": "order",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The purchase order is not issued.",
+                    "fa": "سفارش خرید صادر نشده است."
+                  },
+                  "when": "values.status != 'Issued'"
+                },
+                {
+                  "message": {
+                    "en": "The receipt vendor differs from the PO vendor.",
+                    "fa": "فروشنده‌ی رسید با فروشنده‌ی PO یکی نیست."
+                  },
+                  "when": "text(values.orderVendor) != text(values.vendor)"
+                }
+              ],
+              "values": {
+                "ok": "'yes'"
+              }
+            },
+            "values": {
+              "orderVendor": "step:po.VendorId",
+              "status": "step:po.Status",
+              "vendor": "step:irn.vendor"
+            }
+          },
+          {
+            "as": "line",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "lineKey",
+                "order": "orderKey"
+              },
+              "missing": {
+                "en": "A line does not belong to the PO of this receipt.",
+                "fa": "یکی از ردیف‌ها متعلق به PO این رسید نیست."
+              },
+              "recordType": "warehouse.order-line"
+            },
+            "values": {
+              "lineKey": "field:purchaseOrderLineId",
+              "orderKey": "step:irn.purchase-order"
+            }
+          },
+          {
+            "as": "item",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "A non-catalogued PO line cannot be received into stock.",
+                    "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد."
+                  },
+                  "when": "isEmpty(values.material)"
+                }
+              ],
+              "values": {
+                "ok": "'yes'"
+              }
+            },
+            "values": {
+              "material": "step:line.material-item"
+            }
+          },
+          {
+            "as": "material",
+            "handler": "entity.read",
+            "parameters": {
+              "entity": "MaterialItem",
+              "match": {
+                "MaterialItemId": "materialId"
+              },
+              "missing": {
+                "en": "A non-catalogued PO line cannot be received into stock.",
+                "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد."
+              },
+              "permission": "IRN.Create"
+            },
+            "values": {
+              "materialId": "step:line.material-item"
+            }
+          },
+          {
+            "as": "made",
+            "handler": "record.create",
+            "parameters": {
+              "map": {
+                "irnKey": "irn",
+                "lineKey": "order-line",
+                "materialId": "material-item",
+                "quantity": "received-quantity",
+                "uomId": "uom"
+              },
+              "recordType": "warehouse.irn-line"
+            },
+            "values": {
+              "irnKey": "field:id",
+              "lineKey": "step:line.id",
+              "materialId": "step:line.material-item",
+              "quantity": "field:quantity",
+              "uomId": "step:material.UomId"
+            }
+          }
+        ]
       },
+      "permission": "IRN.Create",
       "redirect": "/p/irn-details?id={id}",
       "success": {
         "en": "The line was received.",
@@ -168,20 +549,73 @@
       }
     },
     "/a/irn-resolve-hold": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "irn-resolve-hold",
       "kind": "action",
       "parameters": {
-        "action": "ResolveHold",
-        "args": {
-          "accepted": "field:accepted",
-          "irnReceiptLineId": "field:lineId",
-          "notes": "field:notes",
-          "rejected": "field:rejected"
-        },
-        "model": "Irn"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "warehouse.irn"
+            },
+            "values": {
+              "accepted": "field:accepted",
+              "comment": "field:notes",
+              "id": "field:id",
+              "line": "field:lineId",
+              "notes": "field:notes",
+              "rejected": "field:rejected",
+              "transition": "literal:resolve-hold"
+            }
+          },
+          {
+            "as": "holds",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "open",
+                  "recordType": "warehouse.irn-line",
+                  "where": {
+                    "hold-quantity": {
+                      "gt": 0
+                    },
+                    "hold-resolved-at": {
+                      "null": true
+                    },
+                    "irn": "param:id",
+                    "is-active": true
+                  }
+                }
+              ]
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "handler": "workflow.execute",
+            "parameters": {
+              "idle": "skip",
+              "objectType": "IrnHold",
+              "objectTypes": [
+                "IrnHold"
+              ],
+              "unavailable": "skip"
+            },
+            "values": {
+              "actionType": "literal:Complete",
+              "comment": "literal:Hold resolved",
+              "recordId": "field:id"
+            },
+            "when": "number(steps.holds.open) == 0"
+          }
+        ]
       },
+      "permission": "IRN.View",
       "redirect": "/p/irn-details?id={id}",
       "success": {
         "en": "The hold was resolved.",
@@ -189,19 +623,28 @@
       }
     },
     "/a/irn-submit": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "irn-submit",
       "kind": "action",
       "parameters": {
-        "action": "Submit",
-        "args": {
-          "changedByEmployeeId": "context:employeeId",
-          "irnReceiptId": "field:id",
-          "reason": "field:reason"
-        },
-        "model": "Irn"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "warehouse.irn"
+            },
+            "values": {
+              "comment": "field:reason",
+              "id": "field:id",
+              "reason": "field:reason",
+              "transition": "literal:submit"
+            }
+          }
+        ]
       },
+      "permission": "IRN.View",
       "redirect": "/p/irn-details?id={id}",
       "success": {
         "en": "The IRN was submitted for inspection.",
@@ -217,10 +660,41 @@
           "irnReceiptId": "id",
           "receivingDate": "receiving-date"
         },
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "status",
+            "texts": {
+              "cancelled": {
+                "en": "Cancelled",
+                "fa": "Cancelled"
+              },
+              "closed": {
+                "en": "Closed",
+                "fa": "Closed"
+              },
+              "draft": {
+                "en": "Draft",
+                "fa": "Draft"
+              },
+              "pending-approval": {
+                "en": "PendingApproval",
+                "fa": "PendingApproval"
+              },
+              "submitted": {
+                "en": "Submitted",
+                "fa": "Submitted"
+              }
+            }
+          }
+        ],
         "fields": [
           "id",
           "irn-number",
-          "status",
+          {
+            "hidden": true,
+            "name": "state"
+          },
           "receiving-date",
           "notes",
           {
@@ -321,6 +795,34 @@
           "irnReceiptId": "id",
           "receivingDate": "receiving-date"
         },
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "status",
+            "texts": {
+              "cancelled": {
+                "en": "Cancelled",
+                "fa": "Cancelled"
+              },
+              "closed": {
+                "en": "Closed",
+                "fa": "Closed"
+              },
+              "draft": {
+                "en": "Draft",
+                "fa": "Draft"
+              },
+              "pending-approval": {
+                "en": "PendingApproval",
+                "fa": "PendingApproval"
+              },
+              "submitted": {
+                "en": "Submitted",
+                "fa": "Submitted"
+              }
+            }
+          }
+        ],
         "counts": [
           {
             "name": "lineCount",
@@ -331,7 +833,10 @@
         "fields": [
           "id",
           "irn-number",
-          "status",
+          {
+            "hidden": true,
+            "name": "state"
+          },
           "receiving-date",
           {
             "hidden": true,
@@ -371,7 +876,7 @@
         ],
         "where": {
           "is-active": true,
-          "status": "param:status?"
+          "state": "param:status?"
         }
       },
       "permission": "IRN.View",
@@ -496,13 +1001,162 @@
       "key": "irn-osd",
       "kind": "data-source",
       "parameters": {
-        "action": "Osd",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "action": "rejection-action",
+          "irnReceiptLineId": "id",
+          "thisReceipt": "received-quantity"
         },
-        "model": "Irn"
+        "computed": [
+          {
+            "expression": "coalesce(row.orderQuantity, 0)",
+            "name": "ordered"
+          },
+          {
+            "expression": "row['order-line'] == null ? 0 : max(0, max(0, row.ordered - row.receivedBefore + row.replacedBefore) - row.earlierOnThisReceipt)",
+            "name": "openBefore"
+          },
+          {
+            "expression": "row['order-line'] == null ? 0 : max(0, row['received-quantity'] - row.openBefore)",
+            "name": "over"
+          },
+          {
+            "expression": "row['order-line'] == null ? 0 : max(0, row.openBefore - row['received-quantity'])",
+            "name": "short"
+          },
+          {
+            "expression": "row['accepted-quantity'] == null ? null : row['accepted-quantity'] + coalesce(row['hold-accepted-quantity'], 0)",
+            "name": "accepted"
+          },
+          {
+            "expression": "coalesce(row['rejected-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-rejected-quantity'], 0) : 0)",
+            "name": "rejected"
+          },
+          {
+            "expression": "row['hold-resolved-at'] == null ? coalesce(row['hold-quantity'], 0) : 0",
+            "name": "hold"
+          }
+        ],
+        "counts": [
+          {
+            "everyRow": true,
+            "field": "received-quantity",
+            "measure": "sum",
+            "name": "receivedBefore",
+            "on": "order-line",
+            "parent": "order-line",
+            "recordType": "warehouse.irn-line",
+            "where": {
+              "irn": {
+                "lt": "param:id"
+              },
+              "irn.is-active": true,
+              "irn.state": {
+                "in": [
+                  "submitted",
+                  "pending-approval",
+                  "closed"
+                ]
+              },
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "expr": "(row['rejection-action'] == 'CloseShort' ? 0 : coalesce(row['rejected-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-rejected-quantity'], 0) : 0))",
+            "measure": "sum",
+            "name": "replacedBefore",
+            "on": "order-line",
+            "parent": "order-line",
+            "recordType": "warehouse.irn-line",
+            "where": {
+              "irn": {
+                "lt": "param:id"
+              },
+              "irn.is-active": true,
+              "irn.state": "closed",
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "received-quantity",
+            "measure": "running",
+            "name": "earlierOnThisReceipt",
+            "on": "order-line",
+            "parent": "order-line",
+            "recordType": "warehouse.irn-line",
+            "where": {
+              "irn": "param:id",
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "received-quantity",
+          "notes",
+          "rejection-action",
+          {
+            "hidden": true,
+            "name": "order-line"
+          },
+          {
+            "hidden": true,
+            "name": "material-item"
+          },
+          {
+            "hidden": true,
+            "name": "accepted-quantity"
+          },
+          {
+            "hidden": true,
+            "name": "rejected-quantity"
+          },
+          {
+            "hidden": true,
+            "name": "hold-quantity"
+          },
+          {
+            "hidden": true,
+            "name": "hold-accepted-quantity"
+          },
+          {
+            "hidden": true,
+            "name": "hold-rejected-quantity"
+          },
+          {
+            "hidden": true,
+            "name": "hold-resolved-at"
+          }
+        ],
+        "limit": 2000,
+        "lookups": [
+          {
+            "field": "material-item",
+            "label": "MaterialCode",
+            "name": "material"
+          },
+          {
+            "columns": {
+              "orderQuantity": "quantity",
+              "poLineNo": "line-no"
+            },
+            "field": "order-line",
+            "label": "description",
+            "name": "orderLineText"
+          }
+        ],
+        "recordType": "warehouse.irn-line",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "irn": "param:id",
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "IRN.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -510,13 +1164,190 @@
       "key": "irn-po-lines",
       "kind": "data-source",
       "parameters": {
-        "action": "PoLines",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "inspectionReleasedAt": "inspection-released-at",
+          "lineNo": "line-no",
+          "ordered": "quantity",
+          "purchaseOrderLineId": "id"
         },
-        "model": "Irn"
+        "computed": [
+          {
+            "expression": "max(0, row.quantity - row.received + row.replaced)",
+            "name": "outstanding"
+          },
+          {
+            "expression": "max(0, row.received - row.quantity - row.replaced)",
+            "name": "overReceived"
+          },
+          {
+            "expression": "row.inspectedTenders > 0",
+            "name": "inspectionRequired"
+          },
+          {
+            "expression": "row.inspectedTenders > 0 && row['inspection-released-at'] == null",
+            "name": "inspectionPending"
+          },
+          {
+            "expression": "row.inspectedTenders > 0 && row['inspection-released-at'] != null",
+            "name": "inspectionReleased"
+          },
+          {
+            "expression": "row['material-item'] != null",
+            "name": "canReceive"
+          },
+          {
+            "expression": "row['material-item'] == null",
+            "name": "notCatalogued"
+          }
+        ],
+        "counts": [
+          {
+            "everyRow": true,
+            "field": "received-quantity",
+            "measure": "sum",
+            "name": "received",
+            "parent": "order-line",
+            "recordType": "warehouse.irn-line",
+            "where": {
+              "irn.is-active": true,
+              "irn.state": {
+                "in": [
+                  "submitted",
+                  "pending-approval",
+                  "closed"
+                ]
+              },
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "received-quantity",
+            "measure": "sum",
+            "name": "inQc",
+            "parent": "order-line",
+            "recordType": "warehouse.irn-line",
+            "where": {
+              "irn.is-active": true,
+              "irn.state": {
+                "in": [
+                  "submitted",
+                  "pending-approval"
+                ]
+              },
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "expr": "coalesce(row['accepted-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-accepted-quantity'], 0) : 0)",
+            "measure": "sum",
+            "name": "accepted",
+            "parent": "order-line",
+            "recordType": "warehouse.irn-line",
+            "where": {
+              "irn.is-active": true,
+              "irn.state": "closed",
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "hold-quantity",
+            "measure": "sum",
+            "name": "onHold",
+            "parent": "order-line",
+            "recordType": "warehouse.irn-line",
+            "where": {
+              "irn.is-active": true,
+              "irn.state": "closed",
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "expr": "(row['rejection-action'] == 'CloseShort' ? 0 : coalesce(row['rejected-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-rejected-quantity'], 0) : 0))",
+            "measure": "sum",
+            "name": "replaced",
+            "parent": "order-line",
+            "recordType": "warehouse.irn-line",
+            "where": {
+              "irn.is-active": true,
+              "irn.state": "closed",
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "name": "inspectedTenders",
+            "on": "tender",
+            "parent": "id",
+            "recordType": "core.tender",
+            "where": {
+              "package.requires-inspection": true
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "line-no",
+          "description",
+          "quantity",
+          "inspection-released-at",
+          {
+            "hidden": true,
+            "name": "material-item"
+          },
+          {
+            "hidden": true,
+            "name": "warehouse-id"
+          },
+          {
+            "hidden": true,
+            "name": "tender"
+          },
+          {
+            "hidden": true,
+            "name": "inspection-plan"
+          }
+        ],
+        "limit": 2000,
+        "lookups": [
+          {
+            "field": "material-item",
+            "label": "MaterialCode",
+            "name": "material"
+          },
+          {
+            "field": "warehouse-id",
+            "label": "Code",
+            "name": "warehouse"
+          },
+          {
+            "field": "inspection-plan",
+            "label": "itp-number",
+            "name": "inspectionPlan"
+          }
+        ],
+        "recordType": "warehouse.order-line",
+        "sort": [
+          "line-no",
+          "id"
+        ],
+        "where": {
+          "exists": {
+            "match": {
+              "purchase-order": "order"
+            },
+            "model": "warehouse.irn",
+            "where": {
+              "id": "param:id"
+            }
+          }
+        }
       },
-      "provider": "operation",
+      "permission": "IRN.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -809,14 +1640,14 @@
                 "en": "Approve (post the accepted quantity to stock)",
                 "fa": "تأیید (ثبت مقدار پذیرفته در موجودی)"
               },
-              "value": "Approve"
+              "value": "approve"
             },
             {
               "label": {
                 "en": "Reject (back for re-inspection)",
                 "fa": "رد (بازگشت برای بازرسی مجدد)"
               },
-              "value": "Reject"
+              "value": "reject"
             }
           ],
           "ordered": false,
@@ -912,14 +1743,14 @@
                 "en": "Approve (post the accepted quantity to stock)",
                 "fa": "تأیید (ثبت مقدار پذیرفته در موجودی)"
               },
-              "value": "Approve"
+              "value": "approve"
             },
             {
               "label": {
                 "en": "Reject (back for re-inspection)",
                 "fa": "رد (بازگشت برای بازرسی مجدد)"
               },
-              "value": "Reject"
+              "value": "reject"
             }
           ],
           "ordered": false,
@@ -1684,13 +2515,61 @@
         "fa": "ثبت Disposition همه‌ی اقلام"
       }
     },
-    "/f/irn-disposition-lines": {
+    "/f/irn-disposition-line": {
       "fieldOrder": [
         "id",
-        "lines",
-        "notes"
+        "lineId",
+        "accepted",
+        "rejected",
+        "hold"
       ],
       "fields": {
+        "accepted": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Accepted quantity",
+            "fa": "مقدار پذیرفته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "accepted",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "hold": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Hold quantity",
+            "fa": "مقدار معلق"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "hold",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
         "id": {
           "autoFocus": false,
           "columnToggles": false,
@@ -1714,19 +2593,214 @@
           "searchable": false,
           "slugFrozen": false
         },
-        "lines": {
+        "lineId": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "textArea",
+          "kind": "number",
           "label": {
-            "en": "Lines: lineId:accepted:rejected:hold, separated by semicolons (every line of the receipt)",
-            "fa": "اقلام: شناسه:پذیرفته:ردشده:معلق، با نقطه‌ویرگول (همه‌ی اقلام رسید)"
+            "en": "Line id",
+            "fa": "شناسه‌ی قلم"
           },
           "labelHidden": false,
-          "maxLength": 2000,
           "multiple": false,
-          "name": "lines",
+          "name": "lineId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rejected": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Rejected quantity",
+            "fa": "مقدار ردشده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "rejected",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "irn-disposition-line",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/irn-disposition-line",
+      "title": {
+        "en": "Record the disposition of one line",
+        "fa": "ثبت Disposition یک قلم"
+      }
+    },
+    "/f/irn-disposition-line/{id}": {
+      "fieldOrder": [
+        "id",
+        "lineId",
+        "accepted",
+        "rejected",
+        "hold"
+      ],
+      "fields": {
+        "accepted": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Accepted quantity",
+            "fa": "مقدار پذیرفته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "accepted",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "hold": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Hold quantity",
+            "fa": "مقدار معلق"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "hold",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "IRN id",
+            "fa": "شناسه‌ی IRN"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Line id",
+            "fa": "شناسه‌ی قلم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lineId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rejected": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Rejected quantity",
+            "fa": "مقدار ردشده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "rejected",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "irn-disposition-line",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/irn-disposition-line",
+      "title": {
+        "en": "Record the disposition of one line",
+        "fa": "ثبت Disposition یک قلم"
+      }
+    },
+    "/f/irn-disposition-lines": {
+      "fieldOrder": [
+        "id",
+        "notes"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "IRN id",
+            "fa": "شناسه‌ی IRN"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -1768,14 +2842,13 @@
       "mode": "create",
       "submits": "/a/irn-disposition-lines",
       "title": {
-        "en": "Record the disposition of chosen lines",
-        "fa": "ثبت Disposition اقلام انتخابی"
+        "en": "Send the recorded disposition of the lines",
+        "fa": "ارسال Disposition ثبت‌شده‌ی اقلام"
       }
     },
     "/f/irn-disposition-lines/{id}": {
       "fieldOrder": [
         "id",
-        "lines",
         "notes"
       ],
       "fields": {
@@ -1791,30 +2864,6 @@
           "labelHidden": false,
           "multiple": false,
           "name": "id",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "lines": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "textArea",
-          "label": {
-            "en": "Lines: lineId:accepted:rejected:hold, separated by semicolons (every line of the receipt)",
-            "fa": "اقلام: شناسه:پذیرفته:ردشده:معلق، با نقطه‌ویرگول (همه‌ی اقلام رسید)"
-          },
-          "labelHidden": false,
-          "maxLength": 2000,
-          "multiple": false,
-          "name": "lines",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -1856,8 +2905,8 @@
       "mode": "edit",
       "submits": "/a/irn-disposition-lines",
       "title": {
-        "en": "Record the disposition of chosen lines",
-        "fa": "ثبت Disposition اقلام انتخابی"
+        "en": "Send the recorded disposition of the lines",
+        "fa": "ارسال Disposition ثبت‌شده‌ی اقلام"
       }
     },
     "/f/irn-disposition/{id}": {
@@ -3013,6 +4062,17 @@
             "_actions": {
               "actions": [
                 {
+                  "key": "disposition",
+                  "label": {
+                    "en": "Record the disposition",
+                    "fa": "ثبت Disposition"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/irn-disposition-line?id={{params.id}}&lineId={id}",
+                  "values": {}
+                },
+                {
                   "key": "reject",
                   "label": {
                     "en": "Decide the rejection",
@@ -3211,6 +4271,17 @@
           "columns": {
             "_actions": {
               "actions": [
+                {
+                  "key": "disposition",
+                  "label": {
+                    "en": "Record the disposition",
+                    "fa": "ثبت Disposition"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/irn-disposition-line?id={{params.id}}&lineId={id}",
+                  "values": {}
+                },
                 {
                   "key": "reject",
                   "label": {
@@ -4672,6 +5743,7 @@
       "irn-create",
       "irn-decide-rejection",
       "irn-disposition",
+      "irn-disposition-line",
       "irn-disposition-lines",
       "irn-receive-from-po",
       "irn-resolve-hold",
@@ -4697,6 +5769,7 @@
       "irn-create",
       "irn-decide-rejection",
       "irn-disposition",
+      "irn-disposition-line",
       "irn-disposition-lines",
       "irn-receive-from-po",
       "irn-resolve-hold",
@@ -4737,6 +5810,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -4763,6 +5838,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -4789,6 +5866,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -4815,6 +5894,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -4841,6 +5922,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -4868,6 +5951,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -4894,6 +5979,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -4920,6 +6007,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -4946,6 +6035,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -4972,6 +6063,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -4998,6 +6091,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5024,6 +6119,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5050,6 +6147,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5076,6 +6175,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5102,6 +6203,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5118,9 +6221,14 @@
     "EngineeringManager": {
       "may": {
         "/a/irn-add-line": true,
+        "/a/irn-approve": true,
         "/a/irn-cancel": true,
         "/a/irn-create": true,
+        "/a/irn-disposition": true,
+        "/a/irn-disposition-line": true,
+        "/a/irn-disposition-lines": true,
         "/a/irn-receive-from-po": true,
+        "/a/irn-resolve-hold": true,
         "/a/irn-submit": true,
         "/d/irn-detail": true,
         "/d/irn-dispositions": true,
@@ -5144,6 +6252,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5170,10 +6280,12 @@
           "irnHistory.grid": true,
           "irnHistory.title": true,
           "irnLines": {
+            "disposition": true,
             "hold": true,
             "reject": true
           },
           "irnLines.grid": {
+            "disposition": true,
             "hold": true,
             "reject": true
           },
@@ -5214,6 +6326,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5240,6 +6354,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5266,6 +6382,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5292,6 +6410,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5318,6 +6438,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5344,6 +6466,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5370,6 +6494,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5396,6 +6522,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5422,6 +6550,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5448,6 +6578,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5474,6 +6606,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5500,6 +6634,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5526,6 +6662,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5552,6 +6690,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5578,6 +6718,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5604,6 +6746,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5630,6 +6774,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5656,6 +6802,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5682,6 +6830,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5708,6 +6858,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5734,6 +6886,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5760,6 +6914,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5786,6 +6942,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5812,6 +6970,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5838,6 +6998,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5864,6 +7026,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5880,9 +7044,14 @@
     "MaintenanceEngineer": {
       "may": {
         "/a/irn-add-line": true,
+        "/a/irn-approve": true,
         "/a/irn-cancel": true,
         "/a/irn-create": true,
+        "/a/irn-disposition": true,
+        "/a/irn-disposition-line": true,
+        "/a/irn-disposition-lines": true,
         "/a/irn-receive-from-po": true,
+        "/a/irn-resolve-hold": true,
         "/a/irn-submit": true,
         "/d/irn-detail": true,
         "/d/irn-dispositions": true,
@@ -5906,6 +7075,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -5932,10 +7103,12 @@
           "irnHistory.grid": true,
           "irnHistory.title": true,
           "irnLines": {
+            "disposition": true,
             "hold": true,
             "reject": true
           },
           "irnLines.grid": {
+            "disposition": true,
             "hold": true,
             "reject": true
           },
@@ -5976,6 +7149,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6002,6 +7177,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6028,6 +7205,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6043,7 +7222,14 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/a/irn-approve": true,
+        "/a/irn-cancel": true,
         "/a/irn-decide-rejection": true,
+        "/a/irn-disposition": true,
+        "/a/irn-disposition-line": true,
+        "/a/irn-disposition-lines": true,
+        "/a/irn-resolve-hold": true,
+        "/a/irn-submit": true,
         "/d/irn-detail": true,
         "/d/irn-dispositions": true,
         "/d/irn-grid": true,
@@ -6062,6 +7248,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6086,10 +7274,12 @@
           "irnHistory.grid": true,
           "irnHistory.title": true,
           "irnLines": {
+            "disposition": true,
             "hold": true,
             "reject": true
           },
           "irnLines.grid": {
+            "disposition": true,
             "hold": true,
             "reject": true
           },
@@ -6130,6 +7320,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6156,6 +7348,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6182,6 +7376,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6208,6 +7404,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6234,6 +7432,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6260,6 +7460,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6286,6 +7488,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6312,6 +7516,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6328,9 +7534,12 @@
     "QAManager": {
       "may": {
         "/a/irn-approve": true,
+        "/a/irn-cancel": true,
         "/a/irn-disposition": true,
+        "/a/irn-disposition-line": true,
         "/a/irn-disposition-lines": true,
         "/a/irn-resolve-hold": true,
+        "/a/irn-submit": true,
         "/d/irn-detail": true,
         "/d/irn-dispositions": true,
         "/d/irn-grid": true,
@@ -6349,6 +7558,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6373,10 +7584,12 @@
           "irnHistory.grid": true,
           "irnHistory.title": true,
           "irnLines": {
+            "disposition": true,
             "hold": true,
             "reject": true
           },
           "irnLines.grid": {
+            "disposition": true,
             "hold": true,
             "reject": true
           },
@@ -6417,6 +7630,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6443,6 +7658,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6469,6 +7686,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6495,6 +7714,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6521,6 +7742,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6547,6 +7770,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6573,6 +7798,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6599,6 +7826,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6625,6 +7854,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6651,6 +7882,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6677,6 +7910,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6703,6 +7938,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6729,6 +7966,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6755,6 +7994,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6781,6 +8022,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6807,6 +8050,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6833,6 +8078,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6859,6 +8106,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6885,6 +8134,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6911,6 +8162,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6937,6 +8190,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6963,6 +8218,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -6989,6 +8246,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -7010,6 +8269,7 @@
         "/a/irn-create": true,
         "/a/irn-decide-rejection": true,
         "/a/irn-disposition": true,
+        "/a/irn-disposition-line": true,
         "/a/irn-disposition-lines": true,
         "/a/irn-receive-from-po": true,
         "/a/irn-resolve-hold": true,
@@ -7036,6 +8296,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -7062,10 +8324,12 @@
           "irnHistory.grid": true,
           "irnHistory.title": true,
           "irnLines": {
+            "disposition": true,
             "hold": true,
             "reject": true
           },
           "irnLines.grid": {
+            "disposition": true,
             "hold": true,
             "reject": true
           },
@@ -7095,6 +8359,13 @@
     },
     "Viewer": {
       "may": {
+        "/a/irn-approve": true,
+        "/a/irn-cancel": true,
+        "/a/irn-disposition": true,
+        "/a/irn-disposition-line": true,
+        "/a/irn-disposition-lines": true,
+        "/a/irn-resolve-hold": true,
+        "/a/irn-submit": true,
         "/d/irn-detail": true,
         "/d/irn-dispositions": true,
         "/d/irn-grid": true,
@@ -7113,6 +8384,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -7137,10 +8410,12 @@
           "irnHistory.grid": true,
           "irnHistory.title": true,
           "irnLines": {
+            "disposition": true,
             "hold": true,
             "reject": true
           },
           "irnLines.grid": {
+            "disposition": true,
             "hold": true,
             "reject": true
           },
@@ -7170,9 +8445,13 @@
     },
     "WH.Manager": {
       "may": {
+        "/a/irn-approve": true,
+        "/a/irn-cancel": true,
         "/a/irn-disposition": true,
+        "/a/irn-disposition-line": true,
         "/a/irn-disposition-lines": true,
         "/a/irn-resolve-hold": true,
+        "/a/irn-submit": true,
         "/d/irn-detail": true,
         "/d/irn-dispositions": true,
         "/d/irn-grid": true,
@@ -7191,6 +8470,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -7217,10 +8498,12 @@
           "irnHistory.grid": true,
           "irnHistory.title": true,
           "irnLines": {
+            "disposition": true,
             "hold": true,
             "reject": true
           },
           "irnLines.grid": {
+            "disposition": true,
             "hold": true,
             "reject": true
           },
@@ -7251,9 +8534,11 @@
     "WH.Storekeeper": {
       "may": {
         "/a/irn-add-line": true,
+        "/a/irn-approve": true,
         "/a/irn-cancel": true,
         "/a/irn-create": true,
         "/a/irn-disposition": true,
+        "/a/irn-disposition-line": true,
         "/a/irn-disposition-lines": true,
         "/a/irn-receive-from-po": true,
         "/a/irn-resolve-hold": true,
@@ -7280,6 +8565,8 @@
         "/f/irn-decide-rejection": true,
         "/f/irn-decide-rejection/{id}": true,
         "/f/irn-disposition": true,
+        "/f/irn-disposition-line": true,
+        "/f/irn-disposition-line/{id}": true,
         "/f/irn-disposition-lines": true,
         "/f/irn-disposition-lines/{id}": true,
         "/f/irn-disposition/{id}": true,
@@ -7306,10 +8593,12 @@
           "irnHistory.grid": true,
           "irnHistory.title": true,
           "irnLines": {
+            "disposition": true,
             "hold": true,
             "reject": true
           },
           "irnLines.grid": {
+            "disposition": true,
             "hold": true,
             "reject": true
           },

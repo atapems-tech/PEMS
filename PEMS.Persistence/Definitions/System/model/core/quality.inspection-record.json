@@ -1,0 +1,149 @@
+{
+  "kind": "model",
+  "key": "quality.inspection-record",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "رکورد بازرسی",
+    "en": "Inspection record"
+  },
+  "description": {
+    "fa": "رکورد بازرسی انجام‌شده روی جدول InspectionRecords؛ ثبت بازرسی یک ردیف ITP یک ردیف در آن می‌نویسد.",
+    "en": "The record of a performed inspection on the InspectionRecords table; recording the inspection of an ITP line item writes one row of it."
+  },
+  "payload": {
+    "model": {
+      "module": "quality",
+      "slug": "inspection-record",
+      "titleField": "inspection-type"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "InspectionRecord",
+        "table": {
+          "name": "InspectionRecords",
+          "key": "InspectionRecordId"
+        },
+        "write": true,
+        "columns": {
+          "equipment": "EquipmentId",
+          "itp-line": "ITPLineItemId",
+          "discipline": "QCDisciplineId",
+          "inspection-type": "InspectionType",
+          "inspection-date": "InspectionDate",
+          "inspector": "Inspector",
+          "result": "Result",
+          "description": "Description"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز",
+          "en": "Equipment"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "itp-line",
+        "type": "lookup",
+        "title": {
+          "fa": "ردیف ITP",
+          "en": "ITP line item"
+        },
+        "target": "quality.itp-line"
+      },
+      {
+        "slug": "discipline",
+        "type": "lookup",
+        "title": {
+          "fa": "دیسیپلین",
+          "en": "Discipline"
+        },
+        "target": "entity:QCDiscipline",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "inspection-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع بازرسی",
+          "en": "Inspection type"
+        },
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "slug": "inspection-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ بازرسی",
+          "en": "Inspection date"
+        }
+      },
+      {
+        "slug": "inspector",
+        "type": "text",
+        "title": {
+          "fa": "بازرس",
+          "en": "Inspector"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "result",
+        "type": "text",
+        "title": {
+          "fa": "نتیجه",
+          "en": "Result"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "maxLength": 2000,
+        "multiline": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Inspection.View"
+          }
+        ]
+      }
+    }
+  }
+}

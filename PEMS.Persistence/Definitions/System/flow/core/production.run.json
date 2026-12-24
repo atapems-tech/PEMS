@@ -1,0 +1,291 @@
+{
+  "kind": "flow",
+  "key": "production.run",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گردش‌کار اجرای تولید",
+    "en": "Production run workflow"
+  },
+  "description": {
+    "fa": "برنامه‌ریزی‌شده، در حال انجام، توقف یا تعلیق و ازسرگیری، تکمیل (با دست‌کم یک خروجی) یا لغو؛ شروع نخستین اجرا سفارش Release‌شده را در جریان می‌کند.",
+    "en": "Planned, in progress, paused or on hold and resumed, completed (with at least one output) or cancelled; the start of the first run moves a released order to in progress."
+  },
+  "payload": {
+    "flow": {
+      "slug": "run",
+      "model": "run",
+      "origin": {
+        "kind": "workflow",
+        "key": "production.run",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "planned",
+        "title": {
+          "fa": "برنامه‌ریزی‌شده",
+          "en": "Planned"
+        },
+        "initial": true
+      },
+      {
+        "slug": "in-progress",
+        "title": {
+          "fa": "در حال انجام",
+          "en": "InProgress"
+        }
+      },
+      {
+        "slug": "paused",
+        "title": {
+          "fa": "متوقف",
+          "en": "Paused"
+        }
+      },
+      {
+        "slug": "on-hold",
+        "title": {
+          "fa": "معلق",
+          "en": "OnHold"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        }
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "fa": "لغوشده",
+          "en": "Cancelled"
+        }
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "start",
+        "title": {
+          "fa": "شروع",
+          "en": "Start"
+        },
+        "from": [
+          "planned"
+        ],
+        "to": "in-progress",
+        "gate": "create",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "update-records",
+            "model": "production.run",
+            "match": {
+              "id": "id"
+            },
+            "set": {
+              "start-date": "coalesce(record['start-date'], now())"
+            }
+          },
+          {
+            "kind": "update-records",
+            "model": "production.order",
+            "match": {
+              "id": "order"
+            },
+            "where": {
+              "status": "released"
+            },
+            "transition": "start"
+          },
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'RunStarted'",
+              "employee": "user.employee",
+              "order": "record.order"
+            }
+          }
+        ],
+        "guards": [
+          {
+            "when": "lookups.order.status != 'released' and lookups.order.status != 'in-progress'",
+            "lookups": {
+              "order": "order"
+            },
+            "message": {
+              "fa": "سفارش تولید مربوطه Released/InProgress نیست.",
+              "en": "The production order of this run is not released or in progress."
+            }
+          }
+        ]
+      },
+      {
+        "slug": "pause",
+        "title": {
+          "fa": "توقف",
+          "en": "Pause"
+        },
+        "from": [
+          "in-progress"
+        ],
+        "to": "paused",
+        "gate": "create",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'RunPaused'",
+              "employee": "user.employee",
+              "order": "record.order"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "resume",
+        "title": {
+          "fa": "ازسرگیری",
+          "en": "Resume"
+        },
+        "from": [
+          "paused",
+          "on-hold"
+        ],
+        "to": "in-progress",
+        "gate": "release-hold",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "hold-reason"
+          },
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'RunResumed'",
+              "employee": "user.employee",
+              "order": "record.order"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "hold",
+        "title": {
+          "fa": "تعلیق",
+          "en": "Hold"
+        },
+        "from": [
+          "in-progress"
+        ],
+        "to": "on-hold",
+        "gate": "hold",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'RunHeld'",
+              "employee": "user.employee",
+              "details": "record['hold-reason']",
+              "order": "record.order"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "complete",
+        "title": {
+          "fa": "تکمیل",
+          "en": "Complete"
+        },
+        "from": [
+          "in-progress"
+        ],
+        "to": "completed",
+        "gate": "create",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "end-date",
+            "value": "now"
+          },
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'RunCompleted'",
+              "employee": "user.employee",
+              "order": "record.order"
+            }
+          }
+        ],
+        "guards": [
+          {
+            "when": "counts.outputs == 0",
+            "message": {
+              "fa": "این اجرا بدون ثبت هیچ خروجی تولیدی قابل تکمیل نیست.",
+              "en": "A run without a recorded output cannot be completed."
+            },
+            "counts": {
+              "outputs": {
+                "recordType": "production.output",
+                "match": {
+                  "run": "id"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "slug": "cancel",
+        "title": {
+          "fa": "لغو",
+          "en": "Cancel"
+        },
+        "from": [
+          "planned",
+          "in-progress",
+          "paused",
+          "on-hold"
+        ],
+        "to": "cancelled",
+        "gate": "delete",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "end-date",
+            "value": "now"
+          },
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'RunCancelled'",
+              "employee": "user.employee",
+              "details": "record['cancellation-reason']",
+              "order": "record.order"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

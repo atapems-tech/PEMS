@@ -611,6 +611,7 @@
           {
             "counts": [],
             "field": "decision",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "A row with errors cannot be included for commit; fix the file and stage it again.",

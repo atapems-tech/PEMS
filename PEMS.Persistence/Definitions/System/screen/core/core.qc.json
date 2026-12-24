@@ -96,7 +96,7 @@
                 },
                 "inputs": {
                   "id": "counts",
-                  "url": "/d/qc-summary",
+                  "url": "/d/qc-open-ncr-count",
                   "idField": "openNcrCount",
                   "columns": [
                     {
@@ -107,7 +107,24 @@
                       },
                       "width": 140,
                       "type": "number"
-                    },
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "itp-counts",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 5,
+                  "height": 120,
+                  "variant": "embedded",
+                  "density": "compact"
+                },
+                "inputs": {
+                  "id": "itp-counts",
+                  "url": "/d/qc-active-itp-count",
+                  "idField": "activeItpCount",
+                  "columns": [
                     {
                       "key": "activeItpCount",
                       "header": {
@@ -287,62 +304,183 @@
       "qc-recent-itps": {
         "version": 1,
         "title": {
-          "en": "QC RecentItps",
-          "fa": "QC RecentItps"
+          "fa": "تازه‌ترین ITP ها",
+          "en": "Newest ITPs"
         },
         "description": {
-          "en": "QC RecentItps",
-          "fa": "QC RecentItps"
+          "fa": "ده برنامه‌ی فعال تازه.",
+          "en": "The ten newest active plans."
         },
         "payload": {
           "kind": "grid",
-          "provider": "computed",
+          "provider": "record",
           "parameters": {
-            "query": "quality.qc-recent-itps",
-            "filterable": [
-              "*"
-            ]
+            "recordType": "quality.itp",
+            "fields": [
+              "itp-number",
+              "title",
+              "discipline",
+              "equipment",
+              "status",
+              "revision",
+              "created-at"
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "lookups": [
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "Name"
+              },
+              {
+                "name": "equipmentName",
+                "field": "equipment",
+                "label": "TagNumber"
+              },
+              {
+                "name": "statusName",
+                "field": "status"
+              }
+            ],
+            "as": {
+              "itpNumber": "itp-number",
+              "discipline": "disciplineName",
+              "equipment": "equipmentName",
+              "status": "statusName",
+              "createdDate": "created-at"
+            },
+            "limit": 10
           }
         }
       },
       "qc-recent-ncrs": {
         "version": 1,
         "title": {
-          "en": "QC RecentNcrs",
-          "fa": "QC RecentNcrs"
+          "fa": "تازه‌ترین NCR ها",
+          "en": "Newest NCRs"
         },
         "description": {
-          "en": "QC RecentNcrs",
-          "fa": "QC RecentNcrs"
+          "fa": "ده گزارش فعال تازه.",
+          "en": "The ten newest active reports."
         },
         "payload": {
           "kind": "grid",
-          "provider": "computed",
+          "provider": "record",
           "parameters": {
-            "query": "quality.qc-recent-ncrs",
-            "filterable": [
-              "*"
+            "recordType": "quality.ncr",
+            "fields": [
+              "ncr-number",
+              "discipline",
+              "equipment",
+              "severity",
+              "status",
+              "disposition",
+              "raised-date",
+              "closed-date"
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "-raised-date"
+            ],
+            "lookups": [
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "Name"
+              },
+              {
+                "name": "equipmentName",
+                "field": "equipment",
+                "label": "TagNumber"
+              },
+              {
+                "name": "severityName",
+                "field": "severity"
+              },
+              {
+                "name": "statusName",
+                "field": "status"
+              },
+              {
+                "name": "dispositionName",
+                "field": "disposition"
+              }
+            ],
+            "as": {
+              "ncrNumber": "ncr-number",
+              "discipline": "disciplineName",
+              "equipment": "equipmentName",
+              "severity": "severityName",
+              "status": "statusName",
+              "disposition": "dispositionName",
+              "raisedDate": "raised-date",
+              "closedDate": "closed-date"
+            },
+            "limit": 10
+          }
+        }
+      },
+      "qc-open-ncr-count": {
+        "version": 1,
+        "title": {
+          "fa": "NCR های باز",
+          "en": "Open NCRs"
+        },
+        "description": {
+          "fa": "شمار گزارش‌های فعالی که بسته نشده‌اند.",
+          "en": "The number of active reports that are not closed."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "quality.ncr",
+            "where": {
+              "is-active": true,
+              "status": {
+                "ne": "closed"
+              }
+            },
+            "measures": [
+              {
+                "name": "openNcrCount",
+                "fn": "count"
+              }
             ]
           }
         }
       },
-      "qc-summary": {
+      "qc-active-itp-count": {
         "version": 1,
         "title": {
-          "en": "QC Summary",
-          "fa": "QC Summary"
+          "fa": "ITP های فعال",
+          "en": "Active ITPs"
         },
         "description": {
-          "en": "QC Summary",
-          "fa": "QC Summary"
+          "fa": "شمار برنامه‌های فعال با وضعیت Active.",
+          "en": "The number of active plans in the Active status."
         },
         "payload": {
           "kind": "grid",
-          "provider": "computed",
+          "provider": "record-aggregate",
           "parameters": {
-            "query": "quality.qc-summary",
-            "filterable": [
-              "*"
+            "recordType": "quality.itp",
+            "where": {
+              "is-active": true,
+              "status": "active"
+            },
+            "measures": [
+              {
+                "name": "activeItpCount",
+                "fn": "count"
+              }
             ]
           }
         }

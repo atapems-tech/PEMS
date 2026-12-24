@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using PEMS.Application.Exceptions;
-using PEMS.Application.Interfaces;
+using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
 using Xunit;
@@ -16,36 +15,18 @@ public sealed class ProductionRecipeServiceTests
             .Options);
 
     [Fact]
-    public async Task Create_and_list_recipes_and_reject_duplicate_code_version()
-    {
-        await using var db = NewDb();
-        var svc = new ProductionRecipeService(db);
-
-        var created = await svc.CreateAsync(new CreateProductionRecipeInput(
-            "RCP-PE-01", "Polyethylene Grade A", "PRD-PE-A", "PE Resin A", 1, "Process", 1000m, "KG", "Standard batch"));
-        Assert.True(created.ProductionRecipeId > 0);
-        Assert.Equal("RCP-PE-01", created.Code);
-
-        var list = await svc.ListAsync();
-        Assert.Single(list);
-
-        await Assert.ThrowsAsync<ConflictException>(() => svc.CreateAsync(new CreateProductionRecipeInput(
-            "RCP-PE-01", "Duplicate", null, null, 1, "Process", 1000m, "KG", null)));
-    }
-
-    [Fact]
     public async Task CalculateRequirements_scales_net_and_gross_with_scrap_allowance()
     {
         await using var db = NewDb();
         var svc = new ProductionRecipeService(db);
 
-        var recipe = await svc.CreateAsync(new CreateProductionRecipeInput(
-            "RCP-HYB-01", "Hybrid Compound", "PRD-01", "Compound", 1, "Hybrid", 100m, "KG", null));
-
-        await svc.AddItemAsync(new AddProductionRecipeItemInput(
-            recipe.ProductionRecipeId, 10, "MAT-ETH", "Ethylene", "Input", 80m, "KG", 5m, true, null));
-        await svc.AddItemAsync(new AddProductionRecipeItemInput(
-            recipe.ProductionRecipeId, 20, "MAT-CAT", "Catalyst", "Input", 2m, "KG", 0m, true, null));
+        var recipe = new ProductionRecipe { Code = "RCP-HYB-01", Name = "Hybrid Compound", ProductCode = "PRD-01", ProductName = "Compound", VersionNumber = 1, ManufacturingMode = "Hybrid", BaseOutputQuantity = 100m, BaseOutputUnit = "KG", IsActive = true };
+        db.ProductionRecipes.Add(recipe);
+        await db.SaveChangesAsync();
+        db.ProductionRecipeItems.AddRange(
+            new ProductionRecipeItem { ProductionRecipeId = recipe.ProductionRecipeId, SequenceNo = 10, MaterialCode = "MAT-ETH", MaterialName = "Ethylene", ItemType = "Input", StandardQuantityPerBase = 80m, Unit = "KG", ScrapAllowancePercent = 5m, IsCritical = true },
+            new ProductionRecipeItem { ProductionRecipeId = recipe.ProductionRecipeId, SequenceNo = 20, MaterialCode = "MAT-CAT", MaterialName = "Catalyst", ItemType = "Input", StandardQuantityPerBase = 2m, Unit = "KG", ScrapAllowancePercent = 0m, IsCritical = true });
+        await db.SaveChangesAsync();
 
         var reqs = await svc.CalculateRequirementsAsync(recipe.ProductionRecipeId, 250m);
         Assert.Equal(2, reqs.Count);

@@ -1,22 +1,76 @@
 {
   "addresses": {
     "/a/contract-add-document": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "contract-add-document",
       "kind": "action",
       "parameters": {
-        "action": "AddDocument",
-        "args": {
-          "clauseReference": "field:clauseReference",
-          "contractId": "field:contractId",
-          "documentNo": "field:documentNo",
-          "documentType": "field:documentType",
-          "ip": "context:ip",
-          "title": "field:title",
-          "userId": "context:userId"
-        },
-        "model": "ContractPage"
+        "steps": [
+          {
+            "as": "c",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "contractId"
+              },
+              "missing": {
+                "en": "The contract was not found.",
+                "fa": "قرارداد پیدا نشد."
+              },
+              "recordType": "supply.contract"
+            },
+            "values": {
+              "contractId": "field:contractId"
+            }
+          },
+          {
+            "as": "doc",
+            "handler": "entity.create",
+            "parameters": {
+              "defaults": {
+                "DocumentKind": "Contract",
+                "Status": "Draft"
+              },
+              "entity": "ContractDocument",
+              "map": {
+                "clauseReference": "ClauseReference",
+                "contractId": "ContractId",
+                "documentNo": "DocumentNo",
+                "documentType": "DocumentType",
+                "projectId": "ProjectId",
+                "title": "Title"
+              },
+              "required": [
+                "ContractId",
+                "ProjectId",
+                "DocumentNo",
+                "Title",
+                "DocumentType"
+              ]
+            },
+            "values": {
+              "clauseReference": "field:clauseReference",
+              "contractId": "field:contractId",
+              "documentNo": "field:documentNo",
+              "documentType": "field:documentType",
+              "projectId": "step:c.project",
+              "title": "field:title"
+            }
+          },
+          {
+            "as": "event",
+            "handler": "access.record",
+            "parameters": {
+              "action": "Edit",
+              "reason": "Added a contract document",
+              "resource": "Contracts"
+            },
+            "values": {
+              "resourceId": "field:contractId"
+            }
+          }
+        ]
       },
       "redirect": "/Contract/Details/{contractId}",
       "success": {
@@ -25,37 +79,20 @@
       }
     },
     "/a/contract-approval-authority-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "contract-approval-authority-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "IsActive": true
-        },
-        "entity": "ContractApprovalAuthorityRule",
         "map": {
-          "criticalityClass": "CriticalityClass",
-          "description": "Description",
-          "maxValue": "MaxValue",
-          "minValue": "MinValue",
-          "priority": "Priority",
-          "requiredApproverRole": "RequiredApproverRole"
+          "criticalityClass": "criticality-class",
+          "description": "description",
+          "maxValue": "max-value",
+          "minValue": "min-value",
+          "priority": "priority",
+          "requiredApproverRole": "approver-role"
         },
-        "required": [
-          "RequiredApproverRole"
-        ],
-        "unique": [],
-        "validate": {
-          "action": "Validate",
-          "args": {
-            "criticalityClass": "field:criticalityClass",
-            "maxValue": "field:maxValue",
-            "minValue": "field:minValue",
-            "requiredApproverRole": "field:requiredApproverRole"
-          },
-          "model": "ContractApprovalRule"
-        }
+        "recordType": "supply.contract-approval-rule"
       },
       "redirect": "/p/contract-approval-authority",
       "success": {
@@ -64,35 +101,20 @@
       }
     },
     "/a/contract-approval-authority-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "contract-approval-authority-edit",
       "kind": "action",
       "parameters": {
-        "entity": "ContractApprovalAuthorityRule",
         "map": {
-          "criticalityClass": "CriticalityClass",
-          "description": "Description",
-          "maxValue": "MaxValue",
-          "minValue": "MinValue",
-          "priority": "Priority",
-          "requiredApproverRole": "RequiredApproverRole"
+          "criticalityClass": "criticality-class",
+          "description": "description",
+          "maxValue": "max-value",
+          "minValue": "min-value",
+          "priority": "priority",
+          "requiredApproverRole": "approver-role"
         },
-        "required": [
-          "RequiredApproverRole"
-        ],
-        "unique": [],
-        "validate": {
-          "action": "Validate",
-          "args": {
-            "criticalityClass": "field:criticalityClass",
-            "maxValue": "field:maxValue",
-            "minValue": "field:minValue",
-            "requiredApproverRole": "field:requiredApproverRole",
-            "ruleId": "field:id"
-          },
-          "model": "ContractApprovalRule"
-        }
+        "recordType": "supply.contract-approval-rule"
       },
       "redirect": "/p/contract-approval-authority",
       "success": {
@@ -116,62 +138,166 @@
       }
     },
     "/a/contract-approve": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "contract-approve",
       "kind": "action",
       "parameters": {
-        "action": "Approve",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "actorRoles": "context:roles",
-          "comment": "field:comment",
-          "contractId": "field:contractId",
-          "currentUserId": "context:userId",
-          "ipAddress": "context:ip"
-        },
-        "model": "Contract"
+        "steps": [
+          {
+            "as": "access",
+            "handler": "access.check",
+            "parameters": {
+              "action": "Approve",
+              "denied": {
+                "en": "You are not allowed to approve this contract (permission, access scope or separation of duties policy).",
+                "fa": "شما برای تایید نهایی این قرارداد مجاز نیستید (مجوز، محدوده‌ی دسترسی یا سیاست تفکیک وظایف)."
+              },
+              "mode": "strict",
+              "resource": "Contracts",
+              "sod": {
+                "en": "By the separation of duties policy, the user who created or edited this contract cannot approve it.",
+                "fa": "طبق سیاست تفکیک وظایف، کاربری که این قرارداد را ایجاد/ویرایش کرده نمی‌تواند خودش آن را تایید کند."
+              }
+            },
+            "values": {
+              "resourceId": "field:contractId"
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "supply.contract"
+            },
+            "values": {
+              "comment": "field:comment",
+              "id": "field:contractId",
+              "transition": "literal:approve"
+            }
+          }
+        ]
       },
       "redirect": "/Contract/Details/{contractId}",
       "success": {
         "en": "The contract was approved.",
-        "fa": "قرارداد تایید شد."
+        "fa": "قرارداد تأیید شد."
       }
     },
     "/a/contract-approve-revision": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "contract-approve-revision",
       "kind": "action",
       "parameters": {
-        "action": "ApproveRevision",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "actorRoles": "context:roles",
-          "contractRevisionId": "field:contractRevisionId",
-          "currentUserId": "context:userId",
-          "ipAddress": "context:ip"
-        },
-        "model": "Contract"
+        "steps": [
+          {
+            "as": "rev",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "contractRevisionId"
+              },
+              "missing": {
+                "en": "This change was not found.",
+                "fa": "این تغییر یافت نشد."
+              },
+              "recordType": "supply.contract-revision"
+            },
+            "values": {
+              "contractRevisionId": "field:contractRevisionId"
+            }
+          },
+          {
+            "as": "access",
+            "handler": "access.check",
+            "parameters": {
+              "action": "Approve",
+              "denied": {
+                "en": "You are not allowed to approve the change of this contract (permission, access scope or separation of duties policy).",
+                "fa": "شما برای تایید تغییر این قرارداد مجاز نیستید (مجوز، محدوده‌ی دسترسی یا سیاست تفکیک وظایف)."
+              },
+              "mode": "strict",
+              "resource": "Contracts",
+              "sod": {
+                "en": "By the separation of duties policy, the user who created or edited this contract cannot approve its change.",
+                "fa": "طبق سیاست تفکیک وظایف، کاربری که این قرارداد را ایجاد/ویرایش کرده نمی‌تواند تغییر آن را تایید کند."
+              }
+            },
+            "values": {
+              "resourceId": "step:rev.contract"
+            }
+          },
+          {
+            "as": "approved",
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This change has already been decided.",
+                    "fa": "این تغییر قبلاً تصمیم‌گیری شده است."
+                  },
+                  "when": "row.status != 'Pending'"
+                }
+              ],
+              "gate": "approve",
+              "map": {
+                "approvedById": "approved-by",
+                "approvedDate": "approved-date",
+                "status": "status"
+              },
+              "recordType": "supply.contract-revision"
+            },
+            "values": {
+              "approvedById": "context:employeeId",
+              "approvedDate": "literal:$now",
+              "id": "field:contractRevisionId",
+              "status": "literal:Approved"
+            }
+          },
+          {
+            "as": "value",
+            "handler": "record.update",
+            "parameters": {
+              "gate": "approve",
+              "map": {
+                "currentValue": "current-value"
+              },
+              "recordType": "supply.contract"
+            },
+            "values": {
+              "currentValue": "step:rev.new-value",
+              "id": "step:rev.contract"
+            }
+          }
+        ]
       },
       "redirect": "/Contract/Details/{contractId}",
       "success": {
         "en": "The value change was approved.",
-        "fa": "تغییر ارزش قرارداد تایید شد."
+        "fa": "تغییر ارزش تأیید شد."
       }
     },
     "/a/contract-complete": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "contract-complete",
       "kind": "action",
       "parameters": {
-        "action": "Complete",
-        "args": {
-          "actorRoles": "context:roles",
-          "contractId": "field:contractId"
-        },
-        "model": "Contract"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "supply.contract"
+            },
+            "values": {
+              "id": "field:contractId",
+              "transition": "literal:complete"
+            }
+          }
+        ]
       },
       "redirect": "/Contract/Details/{contractId}",
       "success": {
@@ -180,46 +306,126 @@
       }
     },
     "/a/contract-create": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "contract-create",
       "kind": "action",
       "parameters": {
-        "action": "Create",
-        "args": {
-          "contractNo": "field:contractNo",
-          "endDate": "field:endDate",
-          "ip": "context:ip",
-          "projectId": "field:projectId",
-          "requiresInspection": "field:requiresInspection",
-          "scope": "field:scope",
-          "startDate": "field:startDate",
-          "userId": "context:userId",
-          "value": "field:value",
-          "vendorId": "field:vendorId"
-        },
-        "model": "ContractPage"
+        "steps": [
+          {
+            "as": "may",
+            "handler": "access.check",
+            "parameters": {
+              "action": "Create",
+              "mode": "strict",
+              "resource": "Contracts"
+            }
+          },
+          {
+            "as": "c",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "create",
+              "map": {
+                "contractNo": "contract-no",
+                "endDate": "end-date",
+                "projectId": "project",
+                "requiresInspection": "requires-inspection",
+                "scope": "scope-of-work",
+                "startDate": "start-date",
+                "value": "contract-value",
+                "vendorId": "vendor"
+              },
+              "recordType": "supply.contract"
+            },
+            "values": {
+              "contractNo": "field:contractNo",
+              "endDate": "field:endDate",
+              "projectId": "field:projectId",
+              "requiresInspection": "field:requiresInspection",
+              "scope": "field:scope",
+              "startDate": "field:startDate",
+              "value": "field:value",
+              "vendorId": "field:vendorId"
+            }
+          },
+          {
+            "as": "event",
+            "handler": "access.record",
+            "parameters": {
+              "action": "Create",
+              "reason": "Creator attribution: contract created manually",
+              "resource": "Contracts"
+            },
+            "values": {
+              "resourceId": "step:c.id"
+            }
+          }
+        ]
       },
-      "redirect": "/p/contract-details?id={result}",
+      "redirect": "/p/contract-details?id={c.id}",
       "success": {
         "en": "Contract created successfully.",
         "fa": "قرارداد با موفقیت ایجاد شد."
       }
     },
     "/a/contract-issue-ntp": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "contract-issue-ntp",
       "kind": "action",
       "parameters": {
-        "action": "IssueNtp",
-        "args": {
-          "contractId": "field:contractId",
-          "effectiveStartDate": "field:effectiveStartDate",
-          "employeeId": "context:employeeId",
-          "reference": "field:reference"
-        },
-        "model": "ContractPage"
+        "steps": [
+          {
+            "as": "c",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "contractId"
+              },
+              "missing": {
+                "en": "An NTP is only issued after the contract is signed or effective.",
+                "fa": "صدور NTP فقط پس از امضا (Signed) یا اثربخشی (Effective) قرارداد مجاز است."
+              },
+              "recordType": "supply.contract",
+              "where": {
+                "state": {
+                  "in": [
+                    "signed",
+                    "effective"
+                  ]
+                }
+              }
+            },
+            "values": {
+              "contractId": "field:contractId"
+            }
+          },
+          {
+            "as": "ntp",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "issued-date": "$now",
+                "status": "Issued"
+              },
+              "gate": "issue",
+              "map": {
+                "contractId": "contract",
+                "effectiveStartDate": "effective-start-date",
+                "issuedById": "issued-by",
+                "reference": "reference"
+              },
+              "recordType": "supply.contract-ntp"
+            },
+            "values": {
+              "contractId": "field:contractId",
+              "effectiveStartDate": "field:effectiveStartDate",
+              "issuedById": "context:employeeId",
+              "reference": "field:reference"
+            }
+          }
+        ]
       },
       "redirect": "/Contract/Details/{contractId}",
       "success": {
@@ -255,40 +461,114 @@
       }
     },
     "/a/contract-mark-effective": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "contract-mark-effective",
       "kind": "action",
       "parameters": {
-        "action": "MarkEffective",
-        "args": {
-          "actorRoles": "context:roles",
-          "contractId": "field:contractId"
-        },
-        "model": "Contract"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "supply.contract"
+            },
+            "values": {
+              "id": "field:contractId",
+              "transition": "literal:mark-effective"
+            }
+          }
+        ]
       },
       "redirect": "/Contract/Details/{contractId}",
       "success": {
         "en": "The contract is now Effective.",
-        "fa": "قرارداد به وضعیت Effective رسید."
+        "fa": "قرارداد اکنون اثربخش است."
       }
     },
     "/a/contract-record-discipline-review": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "contract-record-discipline-review",
       "kind": "action",
       "parameters": {
-        "action": "RecordDisciplineReview",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "actorRoles": "context:roles",
-          "comment": "field:comment",
-          "contractId": "field:contractId",
-          "decision": "field:decision",
-          "disciplineRole": "field:disciplineRole"
-        },
-        "model": "Contract"
+        "steps": [
+          {
+            "as": "review",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "contract": "contractId",
+                "discipline": "disciplineRole"
+              },
+              "missing": {
+                "en": "The review row of this discipline was not found.",
+                "fa": "ردیف بازبینی این رشته یافت نشد."
+              },
+              "recordType": "supply.contract-review"
+            },
+            "values": {
+              "contractId": "field:contractId",
+              "disciplineRole": "field:disciplineRole"
+            }
+          },
+          {
+            "as": "decision",
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "The decision is Approved or Rejected.",
+                    "fa": "تصمیم باید تأیید یا رد باشد."
+                  },
+                  "when": "values.decision != 'Approved' and values.decision != 'Rejected'"
+                },
+                {
+                  "message": {
+                    "en": "This discipline has already recorded its decision.",
+                    "fa": "این رشته قبلاً تصمیم خود را ثبت کرده است."
+                  },
+                  "when": "row.decision != 'Pending'"
+                },
+                {
+                  "message": {
+                    "en": "You are not allowed to record the review of this discipline.",
+                    "fa": "شما مجاز به ثبت بازبینی این رشته نیستید."
+                  },
+                  "when": "not ((row.discipline == 'Engineering' and hasRole('EngineeringManager')) or (row.discipline == 'TechnicalInspection' and hasRole('QAManager')) or (row.discipline == 'Legal' and hasRole('Legal')) or (row.discipline == 'Finance' and hasRole('Finance')) or (row.discipline == 'Procurement' and hasRole('ContractManager')) or (row.discipline == 'HSE' and hasRole('HSE')))"
+                }
+              ],
+              "gate": "decide",
+              "map": {
+                "comment": "comment",
+                "decision": "decision",
+                "reviewDate": "review-date",
+                "reviewerId": "reviewer"
+              },
+              "recordType": "supply.contract-review"
+            },
+            "values": {
+              "comment": "field:comment",
+              "decision": "field:decision",
+              "id": "step:review.id",
+              "reviewDate": "literal:$now",
+              "reviewerId": "context:employeeId"
+            }
+          },
+          {
+            "as": "reject",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "supply.contract"
+            },
+            "values": {
+              "id": "field:contractId",
+              "transition": "literal:discipline-reject"
+            },
+            "when": "values.decision == 'Rejected'"
+          }
+        ]
       },
       "redirect": "/Contract/Details/{contractId}",
       "success": {
@@ -297,65 +577,136 @@
       }
     },
     "/a/contract-reject": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "contract-reject",
       "kind": "action",
       "parameters": {
-        "action": "Reject",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "actorRoles": "context:roles",
-          "comment": "field:comment",
-          "contractId": "field:contractId"
-        },
-        "model": "Contract"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "supply.contract"
+            },
+            "values": {
+              "comment": "field:comment",
+              "id": "field:contractId",
+              "transition": "literal:reject"
+            }
+          }
+        ]
       },
       "redirect": "/Contract/Details/{contractId}",
       "success": {
         "en": "The contract was rejected and returned to Draft.",
-        "fa": "قرارداد رد شد و به Draft بازگشت."
+        "fa": "قرارداد رد شد و به پیش‌نویس برگشت."
       }
     },
     "/a/contract-request-revision": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "contract-request-revision",
       "kind": "action",
       "parameters": {
-        "action": "RequestRevision",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "changeDescription": "field:changeDescription",
-          "changeType": "field:changeType",
-          "contractId": "field:contractId",
-          "editorUserId": "context:userId",
-          "ipAddress": "context:ip",
-          "newValue": "field:newValue",
-          "reason": "field:reason"
-        },
-        "model": "Contract"
+        "steps": [
+          {
+            "as": "c",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "contractId"
+              },
+              "missing": {
+                "en": "A value change is only allowed for a signed or effective contract.",
+                "fa": "تغییر ارزش قرارداد فقط برای قرارداد امضاشده/فعال مجاز است."
+              },
+              "recordType": "supply.contract",
+              "where": {
+                "state": {
+                  "in": [
+                    "signed",
+                    "effective"
+                  ]
+                }
+              }
+            },
+            "values": {
+              "contractId": "field:contractId"
+            }
+          },
+          {
+            "as": "revision",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "requested-date": "$now",
+                "status": "Pending"
+              },
+              "gate": "request",
+              "map": {
+                "changeDescription": "change-description",
+                "changeType": "change-type",
+                "contractId": "contract",
+                "newValue": "new-value",
+                "previousValue": "previous-value",
+                "reason": "reason",
+                "requestedById": "requested-by"
+              },
+              "recordType": "supply.contract-revision"
+            },
+            "values": {
+              "changeDescription": "field:changeDescription",
+              "changeType": "field:changeType",
+              "contractId": "field:contractId",
+              "newValue": "field:newValue",
+              "previousValue": "step:c.current-value",
+              "reason": "field:reason",
+              "requestedById": "context:employeeId"
+            }
+          },
+          {
+            "as": "event",
+            "handler": "access.record",
+            "parameters": {
+              "action": "Edit",
+              "reason": "Requested a contract revision",
+              "resource": "Contracts"
+            },
+            "values": {
+              "resourceId": "field:contractId"
+            }
+          }
+        ]
       },
       "redirect": "/Contract/Details/{contractId}",
       "success": {
         "en": "The value change request was recorded (awaiting approval).",
-        "fa": "درخواست تغییر ارزش قرارداد ثبت شد (در انتظار تایید)."
+        "fa": "درخواست تغییر ارزش ثبت شد (در انتظار تأیید)."
       }
     },
     "/a/contract-schedule-kickoff": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "contract-schedule-kickoff",
       "kind": "action",
       "parameters": {
-        "action": "ScheduleKickoff",
-        "args": {
-          "agenda": "field:agenda",
-          "contractId": "field:contractId",
-          "location": "field:location",
-          "meetingDate": "field:meetingDate"
-        },
-        "model": "ContractPage"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "supply.contract"
+            },
+            "values": {
+              "agenda": "field:agenda",
+              "id": "field:contractId",
+              "location": "field:location",
+              "meetingDate": "field:meetingDate",
+              "transition": "literal:kickoff-signed,kickoff-effective"
+            }
+          }
+        ]
       },
       "redirect": "/Contract/Details/{contractId}",
       "success": {
@@ -364,20 +715,24 @@
       }
     },
     "/a/contract-sign": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "contract-sign",
       "kind": "action",
       "parameters": {
-        "action": "Sign",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "actorRoles": "context:roles",
-          "contractId": "field:contractId",
-          "currentUserId": "context:userId",
-          "ipAddress": "context:ip"
-        },
-        "model": "Contract"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "supply.contract"
+            },
+            "values": {
+              "id": "field:contractId",
+              "transition": "literal:sign"
+            }
+          }
+        ]
       },
       "redirect": "/Contract/Details/{contractId}",
       "success": {
@@ -386,40 +741,183 @@
       }
     },
     "/a/contract-submit-for-review": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "contract-submit-for-review",
       "kind": "action",
       "parameters": {
-        "action": "SubmitForReview",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "actorRoles": "context:roles",
-          "contractId": "field:contractId",
-          "editorUserId": "context:userId",
-          "ipAddress": "context:ip"
-        },
-        "model": "Contract"
+        "steps": [
+          {
+            "as": "review1",
+            "handler": "record.save",
+            "parameters": {
+              "key": [
+                "contract",
+                "discipline"
+              ],
+              "map": {
+                "contractId": "contract",
+                "discipline": "discipline"
+              },
+              "onExisting": "keep",
+              "recordType": "supply.contract-review"
+            },
+            "values": {
+              "contractId": "field:contractId",
+              "discipline": "literal:Engineering"
+            }
+          },
+          {
+            "as": "review2",
+            "handler": "record.save",
+            "parameters": {
+              "key": [
+                "contract",
+                "discipline"
+              ],
+              "map": {
+                "contractId": "contract",
+                "discipline": "discipline"
+              },
+              "onExisting": "keep",
+              "recordType": "supply.contract-review"
+            },
+            "values": {
+              "contractId": "field:contractId",
+              "discipline": "literal:TechnicalInspection"
+            }
+          },
+          {
+            "as": "review3",
+            "handler": "record.save",
+            "parameters": {
+              "key": [
+                "contract",
+                "discipline"
+              ],
+              "map": {
+                "contractId": "contract",
+                "discipline": "discipline"
+              },
+              "onExisting": "keep",
+              "recordType": "supply.contract-review"
+            },
+            "values": {
+              "contractId": "field:contractId",
+              "discipline": "literal:Legal"
+            }
+          },
+          {
+            "as": "review4",
+            "handler": "record.save",
+            "parameters": {
+              "key": [
+                "contract",
+                "discipline"
+              ],
+              "map": {
+                "contractId": "contract",
+                "discipline": "discipline"
+              },
+              "onExisting": "keep",
+              "recordType": "supply.contract-review"
+            },
+            "values": {
+              "contractId": "field:contractId",
+              "discipline": "literal:Finance"
+            }
+          },
+          {
+            "as": "review5",
+            "handler": "record.save",
+            "parameters": {
+              "key": [
+                "contract",
+                "discipline"
+              ],
+              "map": {
+                "contractId": "contract",
+                "discipline": "discipline"
+              },
+              "onExisting": "keep",
+              "recordType": "supply.contract-review"
+            },
+            "values": {
+              "contractId": "field:contractId",
+              "discipline": "literal:Procurement"
+            }
+          },
+          {
+            "as": "review6",
+            "handler": "record.save",
+            "parameters": {
+              "key": [
+                "contract",
+                "discipline"
+              ],
+              "map": {
+                "contractId": "contract",
+                "discipline": "discipline"
+              },
+              "onExisting": "keep",
+              "recordType": "supply.contract-review"
+            },
+            "values": {
+              "contractId": "field:contractId",
+              "discipline": "literal:HSE"
+            }
+          },
+          {
+            "as": "event",
+            "handler": "access.record",
+            "parameters": {
+              "action": "Edit",
+              "reason": "Submitted the contract for review",
+              "resource": "Contracts"
+            },
+            "values": {
+              "resourceId": "field:contractId"
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "supply.contract"
+            },
+            "values": {
+              "id": "field:contractId",
+              "transition": "literal:submit"
+            }
+          }
+        ]
       },
       "redirect": "/Contract/Details/{contractId}",
       "success": {
         "en": "The contract was sent for multi-discipline review.",
-        "fa": "قرارداد برای بازبینی چند-رشته‌ای ارسال شد."
+        "fa": "قرارداد برای بازبینی چندرشته‌ای ارسال شد."
       }
     },
     "/a/contract-terminate": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "contract-terminate",
       "kind": "action",
       "parameters": {
-        "action": "Terminate",
-        "args": {
-          "actorRoles": "context:roles",
-          "contractId": "field:contractId",
-          "reason": "field:reason"
-        },
-        "model": "Contract"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "supply.contract"
+            },
+            "values": {
+              "id": "field:contractId",
+              "reason": "field:reason",
+              "transition": "literal:terminate"
+            }
+          }
+        ]
       },
       "redirect": "/Contract/Details/{contractId}",
       "success": {
@@ -495,13 +993,115 @@
       "key": "contract-head",
       "kind": "data-source",
       "parameters": {
-        "action": "Head",
-        "args": {
-          "id": "param:id"
-        },
-        "model": "ContractPage"
+        "computed": [
+          {
+            "expression": "Status == 'Draft' or Status == 'Rejected'",
+            "name": "canSubmit"
+          },
+          {
+            "expression": "Status == 'UnderReview'",
+            "name": "canDecide"
+          },
+          {
+            "expression": "Status == 'Approved'",
+            "name": "canSign"
+          },
+          {
+            "expression": "Status == 'Signed'",
+            "name": "canMarkEffective"
+          },
+          {
+            "expression": "Status == 'Effective'",
+            "name": "canComplete"
+          },
+          {
+            "expression": "Status != 'Completed' and Status != 'Terminated'",
+            "name": "canTerminate"
+          },
+          {
+            "expression": "Status == 'Signed' or Status == 'Effective'",
+            "name": "canExecute"
+          }
+        ],
+        "counts": [
+          {
+            "entity": "PurchaseOrder",
+            "foreignKey": "ContractId",
+            "name": "purchaseOrdersCount"
+          }
+        ],
+        "entity": "Contract",
+        "fields": [
+          "ContractNo",
+          "ProjectId",
+          "VendorId",
+          "ScopeOfWork",
+          "ContractValue",
+          "Currency",
+          "StartDate",
+          "EndDate",
+          "Status",
+          "RequiresInspection",
+          "CreatedDate"
+        ],
+        "joins": [
+          {
+            "entity": "Tender",
+            "foreignKey": "ContractId",
+            "limit": 1,
+            "name": "tenderId",
+            "text": "{TenderId}"
+          },
+          {
+            "entity": "Tender",
+            "foreignKey": "ContractId",
+            "limit": 1,
+            "name": "tenderNumber",
+            "text": "TenderNumber"
+          },
+          {
+            "entity": "Tender",
+            "foreignKey": "ContractId",
+            "limit": 1,
+            "name": "packageId",
+            "text": "{ProcurementPackageId}"
+          },
+          {
+            "entity": "Tender",
+            "foreignKey": "ContractId",
+            "limit": 1,
+            "lookups": [
+              {
+                "entity": "ProcurementPackage",
+                "foreignKey": "ProcurementPackageId",
+                "label": "PackageNumber",
+                "name": "package"
+              }
+            ],
+            "name": "packageNumber",
+            "text": "{package}"
+          }
+        ],
+        "lookups": [
+          {
+            "entity": "Project",
+            "foreignKey": "ProjectId",
+            "label": "ProjectName",
+            "labelAccess": "grid",
+            "name": "project"
+          },
+          {
+            "entity": "Vendor",
+            "foreignKey": "VendorId",
+            "label": "Name",
+            "labelAccess": "grid",
+            "name": "vendor"
+          }
+        ],
+        "search": []
       },
-      "provider": "operation",
+      "permission": "Contracts.View",
+      "provider": "entity",
       "providerGate": true,
       "serves": "grid"
     },
@@ -509,13 +1109,20 @@
       "key": "contract-itps",
       "kind": "data-source",
       "parameters": {
-        "action": "Itps",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "itpNumber": "itp-number"
         },
-        "model": "ContractPage"
+        "fields": [
+          "itp-number",
+          "status"
+        ],
+        "recordType": "quality.itp",
+        "where": {
+          "contract": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "Contracts.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -574,10 +1181,52 @@
       "key": "contract-list",
       "kind": "data-source",
       "parameters": {
-        "action": "List",
-        "model": "ContractPage"
+        "counts": [
+          {
+            "entity": "PurchaseOrder",
+            "foreignKey": "ContractId",
+            "name": "purchaseOrdersCount"
+          }
+        ],
+        "entity": "Contract",
+        "fields": [
+          "ContractNo",
+          "ProjectId",
+          "VendorId",
+          "ContractValue",
+          "Currency",
+          "StartDate",
+          "EndDate",
+          "Status",
+          "RequiresInspection",
+          "CreatedDate"
+        ],
+        "limit": 500,
+        "lookups": [
+          {
+            "entity": "Project",
+            "foreignKey": "ProjectId",
+            "label": "ProjectName",
+            "labelAccess": "grid",
+            "name": "project"
+          },
+          {
+            "entity": "Vendor",
+            "foreignKey": "VendorId",
+            "label": "Name",
+            "labelAccess": "grid",
+            "name": "vendor"
+          }
+        ],
+        "search": [
+          "ContractNo"
+        ],
+        "sort": [
+          "-CreatedDate"
+        ]
       },
-      "provider": "operation",
+      "permission": "Contracts.View",
+      "provider": "entity",
       "providerGate": true,
       "serves": "grid"
     },
@@ -607,13 +1256,36 @@
       "key": "contract-reviews",
       "kind": "data-source",
       "parameters": {
-        "action": "Reviews",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "disciplineRole": "discipline",
+          "isRequired": "is-required",
+          "reviewDate": "review-date"
         },
-        "model": "ContractPage"
+        "fields": [
+          "discipline",
+          "is-required",
+          "decision",
+          "comment",
+          "review-date",
+          {
+            "hidden": true,
+            "name": "reviewer"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "reviewer",
+            "label": "{FirstName} {LastName}",
+            "name": "reviewerName"
+          }
+        ],
+        "recordType": "supply.contract-review",
+        "where": {
+          "contract": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "Contracts.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -621,13 +1293,54 @@
       "key": "contract-revisions",
       "kind": "data-source",
       "parameters": {
-        "action": "Revisions",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "approvedDate": "approved-date",
+          "changeType": "change-type",
+          "newValue": "new-value",
+          "previousValue": "previous-value",
+          "requestedDate": "requested-date",
+          "revisionNo": "revision-no"
         },
-        "model": "ContractPage"
+        "fields": [
+          "revision-no",
+          "change-type",
+          "previous-value",
+          "new-value",
+          "reason",
+          "requested-date",
+          "approved-date",
+          "status",
+          {
+            "hidden": true,
+            "name": "requested-by"
+          },
+          {
+            "hidden": true,
+            "name": "approved-by"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "requested-by",
+            "label": "{FirstName} {LastName}",
+            "name": "requestedByName"
+          },
+          {
+            "field": "approved-by",
+            "label": "{FirstName} {LastName}",
+            "name": "approvedByName"
+          }
+        ],
+        "recordType": "supply.contract-revision",
+        "sort": [
+          "-revision-no"
+        ],
+        "where": {
+          "contract": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "Contracts.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -2364,13 +3077,6 @@
                 "fa": "رد"
               },
               "value": "Rejected"
-            },
-            {
-              "label": {
-                "en": "Pending",
-                "fa": "در انتظار"
-              },
-              "value": "Pending"
             }
           ],
           "ordered": false,
@@ -2388,15 +3094,58 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Discipline",
             "fa": "دیسیپلین"
           },
           "labelHidden": false,
-          "maxLength": 100,
           "multiple": false,
           "name": "disciplineRole",
+          "options": [
+            {
+              "label": {
+                "en": "Engineering",
+                "fa": "مهندسی"
+              },
+              "value": "Engineering"
+            },
+            {
+              "label": {
+                "en": "Technical inspection",
+                "fa": "بازرسی فنی"
+              },
+              "value": "TechnicalInspection"
+            },
+            {
+              "label": {
+                "en": "Legal",
+                "fa": "حقوقی"
+              },
+              "value": "Legal"
+            },
+            {
+              "label": {
+                "en": "Finance",
+                "fa": "مالی"
+              },
+              "value": "Finance"
+            },
+            {
+              "label": {
+                "en": "Procurement",
+                "fa": "تدارکات"
+              },
+              "value": "Procurement"
+            },
+            {
+              "label": {
+                "en": "HSE",
+                "fa": "HSE"
+              },
+              "value": "HSE"
+            }
+          ],
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -2499,13 +3248,6 @@
                 "fa": "رد"
               },
               "value": "Rejected"
-            },
-            {
-              "label": {
-                "en": "Pending",
-                "fa": "در انتظار"
-              },
-              "value": "Pending"
             }
           ],
           "ordered": false,
@@ -2523,15 +3265,58 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Discipline",
             "fa": "دیسیپلین"
           },
           "labelHidden": false,
-          "maxLength": 100,
           "multiple": false,
           "name": "disciplineRole",
+          "options": [
+            {
+              "label": {
+                "en": "Engineering",
+                "fa": "مهندسی"
+              },
+              "value": "Engineering"
+            },
+            {
+              "label": {
+                "en": "Technical inspection",
+                "fa": "بازرسی فنی"
+              },
+              "value": "TechnicalInspection"
+            },
+            {
+              "label": {
+                "en": "Legal",
+                "fa": "حقوقی"
+              },
+              "value": "Legal"
+            },
+            {
+              "label": {
+                "en": "Finance",
+                "fa": "مالی"
+              },
+              "value": "Finance"
+            },
+            {
+              "label": {
+                "en": "Procurement",
+                "fa": "تدارکات"
+              },
+              "value": "Procurement"
+            },
+            {
+              "label": {
+                "en": "HSE",
+                "fa": "HSE"
+              },
+              "value": "HSE"
+            }
+          ],
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -4705,7 +5490,7 @@
           "columnOrder": [
             "disciplineRole",
             "isRequired",
-            "reviewer",
+            "reviewerName",
             "decision",
             "comment",
             "reviewDate"
@@ -4796,7 +5581,7 @@
               "type": "date",
               "width": 120
             },
-            "reviewer": {
+            "reviewerName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -4806,7 +5591,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "reviewer",
+              "key": "reviewerName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4827,7 +5612,7 @@
           "columnOrder": [
             "disciplineRole",
             "isRequired",
-            "reviewer",
+            "reviewerName",
             "decision",
             "comment",
             "reviewDate"
@@ -4918,7 +5703,7 @@
               "type": "date",
               "width": 120
             },
-            "reviewer": {
+            "reviewerName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -4928,7 +5713,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "reviewer",
+              "key": "reviewerName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4951,8 +5736,8 @@
             "previousValue",
             "newValue",
             "reason",
-            "requestedBy",
-            "approvedBy",
+            "requestedByName",
+            "approvedByName",
             "status",
             "_actions"
           ],
@@ -4986,7 +5771,7 @@
               "type": "actions",
               "width": 120
             },
-            "approvedBy": {
+            "approvedByName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -4996,7 +5781,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "approvedBy",
+              "key": "approvedByName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5071,7 +5856,7 @@
               "type": "text",
               "width": 240
             },
-            "requestedBy": {
+            "requestedByName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -5081,7 +5866,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "requestedBy",
+              "key": "requestedByName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5139,8 +5924,8 @@
             "previousValue",
             "newValue",
             "reason",
-            "requestedBy",
-            "approvedBy",
+            "requestedByName",
+            "approvedByName",
             "status",
             "_actions"
           ],
@@ -5174,7 +5959,7 @@
               "type": "actions",
               "width": 120
             },
-            "approvedBy": {
+            "approvedByName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -5184,7 +5969,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "approvedBy",
+              "key": "approvedByName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5259,7 +6044,7 @@
               "type": "text",
               "width": 240
             },
-            "requestedBy": {
+            "requestedByName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -5269,7 +6054,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "requestedBy",
+              "key": "requestedByName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5427,7 +6212,15 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -5478,7 +6271,15 @@
     },
     "Admin": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -5529,7 +6330,15 @@
     },
     "Avl.Manager": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -5580,7 +6389,15 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -5631,7 +6448,15 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -5787,7 +6612,15 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -5838,7 +6671,15 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -5889,7 +6730,15 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -5940,7 +6789,15 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -5991,7 +6848,15 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -6042,7 +6907,15 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -6093,7 +6966,15 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -6144,7 +7025,15 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -6195,7 +7084,15 @@
     },
     "DocumentController": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -6253,7 +7150,9 @@
         "/a/contract-kickoff-schedule": true,
         "/a/contract-mark-effective": true,
         "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
         "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
         "/a/contract-terminate": true,
         "/d/contract-documents": true,
         "/d/contract-head": true,
@@ -6343,7 +7242,15 @@
     },
     "EngineeringSupervisor": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -6394,7 +7301,15 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -6445,7 +7360,15 @@
     },
     "Erm.Committee": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -6496,7 +7419,15 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -6547,7 +7478,15 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -6598,7 +7537,15 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -6650,11 +7597,17 @@
     "Finance": {
       "may": {
         "/a/contract-add-document": true,
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
         "/a/contract-record-discipline-review": true,
+        "/a/contract-reject": true,
         "/a/contract-request-revision": true,
         "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
@@ -6744,11 +7697,17 @@
     "HSE": {
       "may": {
         "/a/contract-add-document": true,
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
         "/a/contract-record-discipline-review": true,
+        "/a/contract-reject": true,
         "/a/contract-request-revision": true,
         "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
@@ -6837,7 +7796,15 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -6888,7 +7855,15 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -6939,7 +7914,15 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -6990,7 +7973,15 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -7041,7 +8032,15 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -7092,7 +8091,15 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -7143,7 +8150,15 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -7194,7 +8209,15 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -7245,7 +8268,15 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -7296,7 +8327,15 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -7347,7 +8386,15 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -7399,11 +8446,17 @@
     "Legal": {
       "may": {
         "/a/contract-add-document": true,
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
         "/a/contract-record-discipline-review": true,
+        "/a/contract-reject": true,
         "/a/contract-request-revision": true,
         "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
@@ -7492,7 +8545,15 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -7543,7 +8604,15 @@
     },
     "MNT.Expert": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -7594,7 +8663,15 @@
     },
     "MNT.Manager": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -7645,7 +8722,15 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -7696,7 +8781,15 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -7747,7 +8840,15 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -7798,7 +8899,15 @@
     },
     "MaintenanceEngineer": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -7849,7 +8958,15 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -7900,7 +9017,15 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -7951,7 +9076,15 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8002,7 +9135,15 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8053,7 +9194,15 @@
     },
     "PRC.Manager": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8104,7 +9253,15 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8155,7 +9312,15 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8206,7 +9371,15 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8257,7 +9430,15 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8308,7 +9489,15 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8359,7 +9548,15 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8410,7 +9607,15 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8462,11 +9667,17 @@
     "QAManager": {
       "may": {
         "/a/contract-add-document": true,
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
         "/a/contract-record-discipline-review": true,
+        "/a/contract-reject": true,
         "/a/contract-request-revision": true,
         "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-documents": true,
         "/d/contract-head": true,
         "/d/contract-itps": true,
@@ -8555,7 +9766,15 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8606,7 +9825,15 @@
     },
     "Services.Analyst": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8657,7 +9884,15 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8708,7 +9943,15 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8759,7 +10002,15 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8810,7 +10061,15 @@
     },
     "Services.Manager": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8861,7 +10120,15 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8912,7 +10179,15 @@
     },
     "Services.Requester": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -8963,7 +10238,15 @@
     },
     "Services.Security": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -9014,7 +10297,15 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -9065,7 +10356,15 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -9116,7 +10415,15 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -9167,7 +10474,15 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -9218,7 +10533,15 @@
     },
     "Supply.Committee": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -9269,7 +10592,15 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -9320,7 +10651,15 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -9371,7 +10710,15 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -9422,7 +10769,15 @@
     },
     "Supply.Manager": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -9473,7 +10828,15 @@
     },
     "Supply.Planner": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -9524,7 +10887,15 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -9575,7 +10946,15 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -9626,7 +11005,15 @@
     },
     "Survey.Manager": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -9677,7 +11064,15 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -9732,12 +11127,18 @@
         "/a/contract-approval-authority-create": true,
         "/a/contract-approval-authority-edit": true,
         "/a/contract-approval-authority-toggle": true,
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-create": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
         "/a/contract-record-discipline-review": true,
+        "/a/contract-reject": true,
         "/a/contract-request-revision": true,
         "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
         "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-approval-authority-grid": true,
         "/d/contract-approval-authority-required-approver-role-options": true,
         "/d/contract-documents": true,
@@ -9832,7 +11233,15 @@
     },
     "Viewer": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -9883,7 +11292,15 @@
     },
     "WH.Manager": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,
@@ -9934,7 +11351,15 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/a/contract-approve": true,
+        "/a/contract-complete": true,
         "/a/contract-kickoff-schedule": true,
+        "/a/contract-mark-effective": true,
+        "/a/contract-reject": true,
+        "/a/contract-schedule-kickoff": true,
+        "/a/contract-sign": true,
+        "/a/contract-submit-for-review": true,
+        "/a/contract-terminate": true,
         "/d/contract-kickoff-status": true,
         "/f/contract-add-document": true,
         "/f/contract-add-document/{id}": true,

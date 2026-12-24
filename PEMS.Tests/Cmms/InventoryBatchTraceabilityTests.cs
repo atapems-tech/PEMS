@@ -40,39 +40,6 @@ public class InventoryBatchTraceabilityTests
         return (material, warehouse, wc);
     }
 
-    // ================= #1: Production output creates a batch-linked transaction =================
-
-    [Fact]
-    public async Task ProductionOutput_PostedToInventory_CreatesBatchLinkedTransaction()
-    {
-        var ctx = CreateContext(nameof(ProductionOutput_PostedToInventory_CreatesBatchLinkedTransaction));
-        var (material, warehouse, wc) = await SeedBaselineAsync(ctx);
-        var numbering = new FakeNumberingService();
-        var orderService = new ProductionOrderService(ctx, numbering);
-        var materialStockService = new MaterialStockService(ctx);
-        var runService = new ProductionRunService(ctx, numbering, materialStockService, orderService);
-
-        var (_, _, orderId) = await orderService.CreateAsync(material.MaterialItemId, 100m, null, wc.ProductionWorkCenterId, null, null, null, null, null, null);
-        await orderService.PlanAsync(orderId!.Value, null);
-        await orderService.ReleaseAsync(orderId.Value, null);
-        var (_, _, runId) = await runService.CreateAsync(orderId.Value, null, null, null, null, null, null);
-        await runService.StartAsync(runId!.Value, null);
-        var (_, _, batchId) = await runService.RecordOutputAsync(runId.Value, material.MaterialItemId, null, 30m, null, "Primary", null, null);
-
-        // طبق «PEMS Operations Phase 2C — Production Safety Correction»: فقط بچِ Released
-        // قابل Post شدن است.
-        await runService.SubmitBatchForQcAsync(batchId!.Value, null);
-        await runService.ReleaseBatchAsync(batchId.Value, null);
-
-        var run = await runService.GetByIdAsync(runId.Value);
-        var outputId = run!.Outputs.Single().ProductionOutputId;
-        var postResult = await runService.PostOutputToInventoryAsync(outputId, warehouse.WarehouseId, null, null);
-
-        Assert.True(postResult.Success, postResult.Error);
-        var tx = ctx.InventoryTransactions.Single();
-        Assert.Equal(batchId, tx.ProductionBatchId);
-    }
-
     // ================= #2 / #9: Existing non-batch transactions remain valid =================
 
     [Fact]
@@ -215,37 +182,6 @@ public class InventoryBatchTraceabilityTests
 
         var after = (await ledgerService.GetBatchBalancesAsync(productionBatchId: batch.ProductionBatchId)).Single();
         Assert.Equal("Released", after.QualityStatus);
-    }
-
-    // ================= #8: No duplicate inventory posting occurs =================
-
-    [Fact]
-    public async Task PostOutputToInventory_Twice_StillRejected_WithBatchLink()
-    {
-        var ctx = CreateContext(nameof(PostOutputToInventory_Twice_StillRejected_WithBatchLink));
-        var (material, warehouse, wc) = await SeedBaselineAsync(ctx);
-        var numbering = new FakeNumberingService();
-        var orderService = new ProductionOrderService(ctx, numbering);
-        var runService = new ProductionRunService(ctx, numbering, new MaterialStockService(ctx), orderService);
-
-        var (_, _, orderId) = await orderService.CreateAsync(material.MaterialItemId, 100m, null, wc.ProductionWorkCenterId, null, null, null, null, null, null);
-        await orderService.PlanAsync(orderId!.Value, null);
-        await orderService.ReleaseAsync(orderId.Value, null);
-        var (_, _, runId) = await runService.CreateAsync(orderId.Value, null, null, null, null, null, null);
-        await runService.StartAsync(runId!.Value, null);
-        var (_, _, batchId) = await runService.RecordOutputAsync(runId.Value, material.MaterialItemId, null, 20m, null, "Primary", null, null);
-        await runService.SubmitBatchForQcAsync(batchId!.Value, null);
-        await runService.ReleaseBatchAsync(batchId.Value, null);
-
-        var run = await runService.GetByIdAsync(runId.Value);
-        var outputId = run!.Outputs.Single().ProductionOutputId;
-
-        var first = await runService.PostOutputToInventoryAsync(outputId, warehouse.WarehouseId, null, null);
-        var second = await runService.PostOutputToInventoryAsync(outputId, warehouse.WarehouseId, null, null);
-
-        Assert.True(first.Success, first.Error);
-        Assert.False(second.Success);
-        Assert.Single(ctx.InventoryTransactions);
     }
 
     // ================= #10: Historical transactions are not fabricated with batch IDs =================

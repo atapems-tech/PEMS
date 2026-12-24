@@ -17264,6 +17264,7 @@
           {
             "counts": [],
             "field": "equipment",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "An equipment, asset or functional location is required (a request without a location is not accepted).",
@@ -17275,6 +17276,7 @@
           {
             "counts": [],
             "field": "risk-likelihood",
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "Both likelihood and severity are required for a risk assessment.",
