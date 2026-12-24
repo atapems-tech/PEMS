@@ -804,6 +804,136 @@
       }
     },
     "sources": {
+      "kpi-backlog-hours": {
+        "version": 1,
+        "title": {
+          "en": "Planned hours of the open work orders",
+          "fa": "ساعت برنامه‌ای دستور کارهای باز"
+        },
+        "description": {
+          "en": "Planned hours of the open work orders",
+          "fa": "ساعت برنامه‌ای دستور کارهای باز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "work.order-skill",
+            "permission": "Reliability.View",
+            "where": {
+              "work-order": {
+                "inRows": {
+                  "model": "work.work-order",
+                  "where": {
+                    "status": {
+                      "in": [
+                        "Open",
+                        "Assigned",
+                        "InProgress",
+                        "OnHold"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "backlogHours",
+                "fn": "sum",
+                "field": "planned-hours"
+              }
+            ]
+          }
+        }
+      },
+      "kpi-backlog-orders": {
+        "version": 1,
+        "title": {
+          "en": "Open work orders",
+          "fa": "دستور کارهای باز"
+        },
+        "description": {
+          "en": "Open work orders",
+          "fa": "دستور کارهای باز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "work.work-order",
+            "permission": "Reliability.View",
+            "fields": [
+              "id",
+              "created-at",
+              "due-date"
+            ],
+            "where": {
+              "status": {
+                "in": [
+                  "Open",
+                  "Assigned",
+                  "InProgress",
+                  "OnHold"
+                ]
+              }
+            },
+            "as": {
+              "createdAt": "created-at",
+              "dueDate": "due-date"
+            }
+          }
+        }
+      },
+      "kpi-backlog-totals": {
+        "version": 1,
+        "title": {
+          "en": "Open work orders: count, overdue and age",
+          "fa": "دستور کارهای باز: تعداد، معوق و عمر"
+        },
+        "description": {
+          "en": "Open work orders: count, overdue and age",
+          "fa": "دستور کارهای باز: تعداد، معوق و عمر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Reliability.View",
+          "parameters": {
+            "source": "kpi-backlog-orders",
+            "permission": "Reliability.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "age": "diffDays(today(), left(row.createdAt, 10))",
+                  "late": "not isEmpty(row.dueDate) and left(row.dueDate, 10) < today()"
+                }
+              },
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "backlog": {
+                      "calc": "count"
+                    },
+                    "backlogLate": {
+                      "calc": "count",
+                      "when": "row.late == true"
+                    },
+                    "agingDays": {
+                      "calc": "avg",
+                      "of": "age"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
       "kpi-cost-by-location": {
         "version": 1,
         "title": {
@@ -816,17 +946,74 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Reliability.View",
           "parameters": {
-            "model": "Kpi",
-            "action": "Dashboard",
+            "source": "kpi-cost-equipment",
+            "permission": "Reliability.View",
             "args": {
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
             },
-            "where": {
-              "key": "CostByFunctionalLocation"
-            }
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "kpi-cost-places",
+                  "args": {
+                    "fromDate": "param:fromDate?",
+                    "toDate": "param:toDate?"
+                  },
+                  "match": {
+                    "equipment": "id"
+                  },
+                  "columns": {
+                    "place": "place"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "name": "if(isEmpty(row.place), 'Unassigned', row.place)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "name"
+                  ],
+                  "measures": {
+                    "number": {
+                      "calc": "sum",
+                      "of": "number"
+                    }
+                  }
+                }
+              },
+              {
+                "texts": {
+                  "name": {
+                    "of": "name",
+                    "texts": {
+                      "Unassigned": {
+                        "en": "Unassigned",
+                        "fa": "بدون محل"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "value": "grouped(row.number, 0)"
+                }
+              },
+              {
+                "sort": [
+                  "-number"
+                ]
+              }
+            ]
           }
         }
       },
@@ -842,17 +1029,276 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Reliability.View",
           "parameters": {
-            "model": "Kpi",
-            "action": "Dashboard",
+            "source": "kpi-cost-order-types",
+            "permission": "Reliability.View",
             "args": {
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
             },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "select": {
+                  "name": "orderType",
+                  "number": "cost"
+                }
+              },
+              {
+                "texts": {
+                  "name": {
+                    "of": "name",
+                    "texts": {
+                      "Unknown": {
+                        "en": "Unknown",
+                        "fa": "نامشخص"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "value": "grouped(row.number, 0)"
+                }
+              },
+              {
+                "sort": [
+                  "-number"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "kpi-cost-equipment": {
+        "version": 1,
+        "title": {
+          "en": "Maintenance cost by equipment",
+          "fa": "هزینه نگهداری به تفکیک تجهیز"
+        },
+        "description": {
+          "en": "Maintenance cost by equipment",
+          "fa": "هزینه نگهداری به تفکیک تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "work.maintenance-history",
+            "permission": "Reliability.View",
             "where": {
-              "key": "CostByMaintenanceType"
-            }
+              "is-active": true,
+              "execution-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "groupBy": "equipment",
+            "measures": [
+              {
+                "name": "number",
+                "fn": "sum",
+                "field": "cost"
+              }
+            ]
+          }
+        }
+      },
+      "kpi-cost-order-types": {
+        "version": 1,
+        "title": {
+          "en": "Maintenance and contractor cost by work order type",
+          "fa": "هزینه نگهداری و پیمانکار به تفکیک نوع دستور کار"
+        },
+        "description": {
+          "en": "Maintenance and contractor cost by work order type",
+          "fa": "هزینه نگهداری و پیمانکار به تفکیک نوع دستور کار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Reliability.View",
+          "parameters": {
+            "source": "kpi-cost-orders",
+            "permission": "Reliability.View",
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "kpi-maintained-orders",
+                  "args": {
+                    "fromDate": "param:fromDate?",
+                    "toDate": "param:toDate?"
+                  },
+                  "match": {
+                    "work-order": "id"
+                  },
+                  "columns": {
+                    "orderType": "orderType",
+                    "contractorCost": "contractorCost"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "orderType": "if(isEmpty(row.orderType), 'Unknown', row.orderType)",
+                  "contractor": "coalesce(row.contractorCost, 0) * row.times"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "orderType"
+                  ],
+                  "measures": {
+                    "cost": {
+                      "calc": "sum",
+                      "of": "cost"
+                    },
+                    "contractor": {
+                      "calc": "sum",
+                      "of": "contractor"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "kpi-cost-orders": {
+        "version": 1,
+        "title": {
+          "en": "Maintenance cost by work order",
+          "fa": "هزینه نگهداری به تفکیک دستور کار"
+        },
+        "description": {
+          "en": "Maintenance cost by work order",
+          "fa": "هزینه نگهداری به تفکیک دستور کار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "work.maintenance-history",
+            "permission": "Reliability.View",
+            "where": {
+              "is-active": true,
+              "execution-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "groupBy": "work-order",
+            "measures": [
+              {
+                "name": "cost",
+                "fn": "sum",
+                "field": "cost"
+              },
+              {
+                "name": "times",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "kpi-cost-parts": {
+        "version": 1,
+        "title": {
+          "en": "Contractor and corrective cost of a period",
+          "fa": "هزینه پیمانکار و هزینه اصلاحی یک بازه"
+        },
+        "description": {
+          "en": "Contractor and corrective cost of a period",
+          "fa": "هزینه پیمانکار و هزینه اصلاحی یک بازه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Reliability.View",
+          "parameters": {
+            "source": "kpi-cost-order-types",
+            "permission": "Reliability.View",
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "contractorCost": {
+                      "calc": "sum",
+                      "of": "contractor"
+                    },
+                    "correctiveCost": {
+                      "calc": "sum",
+                      "of": "cost",
+                      "when": "row.orderType in ['Corrective', 'Emergency']"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "kpi-cost-places": {
+        "version": 1,
+        "title": {
+          "en": "Functional location of the maintained equipment",
+          "fa": "محل عملکردی تجهیزات نگهداری‌شده"
+        },
+        "description": {
+          "en": "Functional location of the maintained equipment",
+          "fa": "محل عملکردی تجهیزات نگهداری‌شده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "permission": "Reliability.View",
+            "fields": [
+              "id",
+              "functional-location"
+            ],
+            "where": {
+              "id": {
+                "inRows": {
+                  "model": "work.maintenance-history",
+                  "take": "equipment",
+                  "where": {
+                    "is-active": true,
+                    "execution-date": {
+                      "gte": "param:fromDate?",
+                      "lte": "param:toDate?"
+                    }
+                  }
+                }
+              }
+            },
+            "lookups": [
+              {
+                "name": "place",
+                "field": "functional-location",
+                "label": "code"
+              }
+            ]
           }
         }
       },
@@ -868,17 +1314,149 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "figures",
+          "permission": "Reliability.View",
           "parameters": {
-            "model": "Kpi",
-            "action": "Dashboard",
-            "args": {
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
+            "permission": "Reliability.View",
+            "figures": {
+              "laborCost": {
+                "source": "kpi-work-totals",
+                "column": "laborCost",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              },
+              "materialCost": {
+                "source": "kpi-work-totals",
+                "column": "materialCost",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              },
+              "contractorCost": {
+                "source": "kpi-work-totals",
+                "column": "contractorCost",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              }
             },
+            "rows": [
+              {
+                "columns": {
+                  "name": {
+                    "en": "Labor Cost",
+                    "fa": "هزینه نیروی کار"
+                  },
+                  "value": "grouped(figures.laborCost, 0)",
+                  "number": "figures.laborCost"
+                }
+              },
+              {
+                "columns": {
+                  "name": {
+                    "en": "Material Cost",
+                    "fa": "هزینه مواد"
+                  },
+                  "value": "grouped(figures.materialCost, 0)",
+                  "number": "figures.materialCost"
+                }
+              },
+              {
+                "columns": {
+                  "name": {
+                    "en": "Contractor Cost",
+                    "fa": "هزینه پیمانکار"
+                  },
+                  "value": "grouped(figures.contractorCost, 0)",
+                  "number": "figures.contractorCost"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "kpi-cost-top": {
+        "version": 1,
+        "title": {
+          "en": "The ten equipment with the highest maintenance cost",
+          "fa": "ده تجهیز با بیشترین هزینه نگهداری"
+        },
+        "description": {
+          "en": "The ten equipment with the highest maintenance cost",
+          "fa": "ده تجهیز با بیشترین هزینه نگهداری"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "work.maintenance-history",
+            "permission": "Reliability.View",
             "where": {
-              "key": "CostSplit"
-            }
+              "is-active": true,
+              "execution-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "groupBy": "equipment",
+            "lookups": [
+              {
+                "name": "name",
+                "field": "equipment",
+                "label": "TagNumber",
+                "labelAccess": "grid"
+              }
+            ],
+            "sort": [
+              "-number"
+            ],
+            "limit": 10,
+            "measures": [
+              {
+                "name": "number",
+                "fn": "sum",
+                "field": "cost"
+              }
+            ]
+          }
+        }
+      },
+      "kpi-cost-totals": {
+        "version": 1,
+        "title": {
+          "en": "Maintenance cost of a period",
+          "fa": "هزینه نگهداری یک بازه"
+        },
+        "description": {
+          "en": "Maintenance cost of a period",
+          "fa": "هزینه نگهداری یک بازه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "work.maintenance-history",
+            "permission": "Reliability.View",
+            "where": {
+              "is-active": true,
+              "execution-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "totalCost",
+                "fn": "sum",
+                "field": "cost"
+              }
+            ]
           }
         }
       },
@@ -894,14 +1472,289 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "figures",
+          "permission": "Reliability.View",
           "parameters": {
-            "model": "Kpi",
-            "action": "Dashboard",
-            "args": {
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            }
+            "permission": "Reliability.View",
+            "figures": {
+              "totalCost": {
+                "source": "kpi-work-totals",
+                "column": "totalCost",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              },
+              "laborCost": {
+                "source": "kpi-work-totals",
+                "column": "laborCost",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              },
+              "materialCost": {
+                "source": "kpi-work-totals",
+                "column": "materialCost",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              },
+              "contractorCost": {
+                "source": "kpi-work-totals",
+                "column": "contractorCost",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              },
+              "backlogHours": {
+                "source": "kpi-work-totals",
+                "column": "backlogHours",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              },
+              "plans": {
+                "source": "kpi-work-totals",
+                "column": "plans",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              },
+              "plansOverdue": {
+                "source": "kpi-work-totals",
+                "column": "plansOverdue",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              },
+              "backlog": {
+                "source": "kpi-work-totals",
+                "column": "backlog",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              },
+              "orders": {
+                "source": "kpi-work-totals",
+                "column": "orders",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              },
+              "ordersDone": {
+                "source": "kpi-work-totals",
+                "column": "ordersDone",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              },
+              "agingDays": {
+                "source": "kpi-work-totals",
+                "column": "agingDays",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              },
+              "fleetEquipment": {
+                "source": "rel-fleet-summary",
+                "column": "equipmentCount"
+              },
+              "failures": {
+                "source": "rel-fleet-summary",
+                "column": "failureCount"
+              },
+              "availability": {
+                "source": "rel-fleet-summary",
+                "column": "availabilityPercent"
+              }
+            },
+            "rows": [
+              {
+                "columns": {
+                  "field": "'TotalCost'",
+                  "name": {
+                    "en": "Total Maintenance Cost",
+                    "fa": "کل هزینه نگهداری"
+                  },
+                  "value": "grouped(figures.totalCost, 1)",
+                  "number": "figures.totalCost"
+                }
+              },
+              {
+                "columns": {
+                  "field": "'LaborCost'",
+                  "name": {
+                    "en": "Labor Cost",
+                    "fa": "هزینه نیروی کار"
+                  },
+                  "value": "grouped(figures.laborCost, 1)",
+                  "number": "figures.laborCost"
+                }
+              },
+              {
+                "columns": {
+                  "field": "'MaterialCost'",
+                  "name": {
+                    "en": "Material Cost",
+                    "fa": "هزینه مواد"
+                  },
+                  "value": "grouped(figures.materialCost, 1)",
+                  "number": "figures.materialCost"
+                }
+              },
+              {
+                "columns": {
+                  "field": "'ContractorCost'",
+                  "name": {
+                    "en": "Contractor Cost",
+                    "fa": "هزینه پیمانکار"
+                  },
+                  "value": "grouped(figures.contractorCost, 1)",
+                  "number": "figures.contractorCost"
+                }
+              },
+              {
+                "columns": {
+                  "field": "'BacklogHours'",
+                  "name": {
+                    "en": "Backlog Hours",
+                    "fa": "ساعات کار عقب‌افتاده"
+                  },
+                  "value": "grouped(figures.backlogHours, 1)",
+                  "number": "figures.backlogHours"
+                }
+              },
+              {
+                "when": "not isEmpty(figures.plans)",
+                "columns": {
+                  "field": "'PmActivePlanCount'",
+                  "name": {
+                    "en": "Active PM plans",
+                    "fa": "برنامه‌های PM فعال"
+                  },
+                  "value": "text(figures.plans)",
+                  "number": "figures.plans"
+                }
+              },
+              {
+                "when": "not isEmpty(figures.plansOverdue)",
+                "columns": {
+                  "field": "'PmOverdueCount'",
+                  "name": {
+                    "en": "PM Overdue",
+                    "fa": "PM معوق"
+                  },
+                  "value": "text(figures.plansOverdue)",
+                  "number": "figures.plansOverdue"
+                }
+              },
+              {
+                "when": "not isEmpty(figures.backlog)",
+                "columns": {
+                  "field": "'BacklogCount'",
+                  "name": {
+                    "en": "Backlog",
+                    "fa": "کار عقب‌افتاده"
+                  },
+                  "value": "text(figures.backlog)",
+                  "number": "figures.backlog"
+                }
+              },
+              {
+                "when": "not isEmpty(figures.orders)",
+                "columns": {
+                  "field": "'TotalWorkOrdersInPeriod'",
+                  "name": {
+                    "en": "Work orders in the period",
+                    "fa": "دستورکارهای این بازه"
+                  },
+                  "value": "text(figures.orders)",
+                  "number": "figures.orders"
+                }
+              },
+              {
+                "when": "not isEmpty(figures.fleetEquipment)",
+                "columns": {
+                  "field": "'EquipmentWithFailuresCount'",
+                  "name": {
+                    "en": "Equipment with Failures",
+                    "fa": "تجهیزات دارای خرابی"
+                  },
+                  "value": "text(figures.fleetEquipment)",
+                  "number": "figures.fleetEquipment"
+                }
+              },
+              {
+                "when": "not isEmpty(figures.failures)",
+                "columns": {
+                  "field": "'TotalFailureCount'",
+                  "name": {
+                    "en": "Total Failures",
+                    "fa": "کل خرابی‌ها"
+                  },
+                  "value": "text(figures.failures)",
+                  "number": "figures.failures"
+                }
+              },
+              {
+                "when": "figures.plans > 0",
+                "columns": {
+                  "field": "'PmCompliancePercent'",
+                  "name": {
+                    "en": "PM Compliance",
+                    "fa": "پایبندی به PM"
+                  },
+                  "value": "grouped((figures.plans - figures.plansOverdue) * 100 / figures.plans, 1)",
+                  "number": "(figures.plans - figures.plansOverdue) * 100 / figures.plans"
+                }
+              },
+              {
+                "when": "figures.orders > 0",
+                "columns": {
+                  "field": "'WorkOrderCompletionRatePercent'",
+                  "name": {
+                    "en": "Completion Rate",
+                    "fa": "نرخ تکمیل"
+                  },
+                  "value": "grouped(figures.ordersDone * 100 / figures.orders, 1)",
+                  "number": "figures.ordersDone * 100 / figures.orders"
+                }
+              },
+              {
+                "when": "not isEmpty(figures.agingDays)",
+                "columns": {
+                  "field": "'WorkOrderAgingDays'",
+                  "name": {
+                    "en": "WO Aging (avg days)",
+                    "fa": "عمر دستورکار (میانگین روز)"
+                  },
+                  "value": "grouped(figures.agingDays, 1)",
+                  "number": "figures.agingDays"
+                }
+              },
+              {
+                "when": "not isEmpty(figures.availability)",
+                "columns": {
+                  "field": "'AverageAvailabilityPercent'",
+                  "name": {
+                    "en": "Avg. Availability",
+                    "fa": "میانگین دسترس‌پذیری"
+                  },
+                  "value": "grouped(figures.availability, 1)",
+                  "number": "figures.availability"
+                }
+              }
+            ]
           }
         }
       },
@@ -917,17 +1770,266 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "Reliability.View",
           "parameters": {
-            "model": "Kpi",
-            "action": "Dashboard",
+            "source": "kpi-cost-top",
+            "permission": "Reliability.View",
             "args": {
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
             },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "value": "grouped(row.number, 0)"
+                }
+              },
+              {
+                "select": {
+                  "name": "name",
+                  "value": "value",
+                  "number": "number"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "kpi-labor-totals": {
+        "version": 1,
+        "title": {
+          "en": "Labor cost of the maintenance of a period",
+          "fa": "هزینه نیروی کار نگهداری یک بازه"
+        },
+        "description": {
+          "en": "Labor cost of the maintenance of a period",
+          "fa": "هزینه نیروی کار نگهداری یک بازه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "work.work-order-labor",
+            "permission": "Reliability.View",
             "where": {
-              "key": "TopEquipmentByCost"
+              "is-active": true,
+              "work-order": {
+                "inRows": {
+                  "model": "work.maintenance-history",
+                  "take": "work-order",
+                  "where": {
+                    "is-active": true,
+                    "execution-date": {
+                      "gte": "param:fromDate?",
+                      "lte": "param:toDate?"
+                    }
+                  }
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "laborCost",
+                "fn": "sum",
+                "field": "labor-cost"
+              }
+            ]
+          }
+        }
+      },
+      "kpi-maintained-orders": {
+        "version": 1,
+        "title": {
+          "en": "Work orders maintained in a period",
+          "fa": "دستور کارهای نگهداری‌شده در یک بازه"
+        },
+        "description": {
+          "en": "Work orders maintained in a period",
+          "fa": "دستور کارهای نگهداری‌شده در یک بازه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "work.work-order",
+            "permission": "Reliability.View",
+            "fields": [
+              "id",
+              "work-order-type",
+              "contractor-cost"
+            ],
+            "where": {
+              "id": {
+                "inRows": {
+                  "model": "work.maintenance-history",
+                  "take": "work-order",
+                  "where": {
+                    "is-active": true,
+                    "execution-date": {
+                      "gte": "param:fromDate?",
+                      "lte": "param:toDate?"
+                    }
+                  }
+                }
+              }
+            },
+            "as": {
+              "orderType": "work-order-type",
+              "contractorCost": "contractor-cost"
             }
+          }
+        }
+      },
+      "kpi-material-totals": {
+        "version": 1,
+        "title": {
+          "en": "Material cost of the maintenance of a period",
+          "fa": "هزینه مواد نگهداری یک بازه"
+        },
+        "description": {
+          "en": "Material cost of the maintenance of a period",
+          "fa": "هزینه مواد نگهداری یک بازه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "work.spare-usage",
+            "permission": "Reliability.View",
+            "where": {
+              "is-active": true,
+              "work-order": {
+                "inRows": {
+                  "model": "work.maintenance-history",
+                  "take": "work-order",
+                  "where": {
+                    "is-active": true,
+                    "execution-date": {
+                      "gte": "param:fromDate?",
+                      "lte": "param:toDate?"
+                    }
+                  }
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "materialCost",
+                "fn": "sum",
+                "field": "total-cost"
+              }
+            ]
+          }
+        }
+      },
+      "kpi-order-totals": {
+        "version": 1,
+        "title": {
+          "en": "Work orders created in a period",
+          "fa": "دستور کارهای ایجادشده در یک بازه"
+        },
+        "description": {
+          "en": "Work orders created in a period",
+          "fa": "دستور کارهای ایجادشده در یک بازه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "work.work-order",
+            "permission": "Reliability.View",
+            "where": {
+              "created-at": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "orders",
+                "fn": "count"
+              },
+              {
+                "name": "ordersDone",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "in": [
+                      "Completed",
+                      "Closed"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "ordersPlanned",
+                "fn": "count",
+                "where": {
+                  "work-order-type": "Preventive"
+                }
+              },
+              {
+                "name": "ordersUnplanned",
+                "fn": "count",
+                "where": {
+                  "work-order-type": "Corrective"
+                }
+              },
+              {
+                "name": "ordersEmergency",
+                "fn": "count",
+                "where": {
+                  "work-order-type": "Emergency"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "kpi-plan-totals": {
+        "version": 1,
+        "title": {
+          "en": "Preventive maintenance plans: active and overdue",
+          "fa": "برنامه‌های PM: فعال و معوق"
+        },
+        "description": {
+          "en": "Preventive maintenance plans: active and overdue",
+          "fa": "برنامه‌های PM: فعال و معوق"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "work.pm-plan",
+            "permission": "Reliability.View",
+            "where": {
+              "is-active": true,
+              "next-due-date": {
+                "null": false
+              }
+            },
+            "measures": [
+              {
+                "name": "plans",
+                "fn": "count"
+              },
+              {
+                "name": "plansOverdue",
+                "fn": "count",
+                "where": {
+                  "next-due-date": {
+                    "lt": "$today"
+                  }
+                }
+              }
+            ]
           }
         }
       },
@@ -943,17 +2045,193 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "figures",
+          "permission": "Reliability.View",
           "parameters": {
-            "model": "Kpi",
-            "action": "Dashboard",
-            "args": {
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
+            "permission": "Reliability.View",
+            "figures": {
+              "orders": {
+                "source": "kpi-order-totals",
+                "column": "orders",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              },
+              "ordersPlanned": {
+                "source": "kpi-order-totals",
+                "column": "ordersPlanned",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              },
+              "ordersUnplanned": {
+                "source": "kpi-order-totals",
+                "column": "ordersUnplanned",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              },
+              "ordersEmergency": {
+                "source": "kpi-order-totals",
+                "column": "ordersEmergency",
+                "args": {
+                  "fromDate": "param:fromDate?",
+                  "toDate": "param:toDate?"
+                }
+              }
             },
-            "where": {
-              "key": "WorkMix"
-            }
+            "rows": [
+              {
+                "columns": {
+                  "name": {
+                    "en": "Planned (Preventive)",
+                    "fa": "برنامه‌ریزی‌شده (پیشگیرانه)"
+                  },
+                  "value": "grouped(if(figures.orders > 0, figures.ordersPlanned * 100 / figures.orders, 0), 1)",
+                  "number": "if(figures.orders > 0, figures.ordersPlanned * 100 / figures.orders, 0)"
+                }
+              },
+              {
+                "columns": {
+                  "name": {
+                    "en": "Unplanned (Corrective)",
+                    "fa": "برنامه‌ریزی‌نشده (اصلاحی)"
+                  },
+                  "value": "grouped(if(figures.orders > 0, figures.ordersUnplanned * 100 / figures.orders, 0), 1)",
+                  "number": "if(figures.orders > 0, figures.ordersUnplanned * 100 / figures.orders, 0)"
+                }
+              },
+              {
+                "columns": {
+                  "name": {
+                    "en": "Emergency",
+                    "fa": "اضطراری"
+                  },
+                  "value": "grouped(if(figures.orders > 0, figures.ordersEmergency * 100 / figures.orders, 0), 1)",
+                  "number": "if(figures.orders > 0, figures.ordersEmergency * 100 / figures.orders, 0)"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "kpi-work-totals": {
+        "version": 1,
+        "title": {
+          "en": "Cost and maintenance figures of a period",
+          "fa": "ارقام هزینه و نگهداری یک بازه"
+        },
+        "description": {
+          "en": "Cost and maintenance figures of a period",
+          "fa": "ارقام هزینه و نگهداری یک بازه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Reliability.View",
+          "parameters": {
+            "source": "kpi-cost-totals",
+            "permission": "Reliability.View",
+            "args": {
+              "fromDate": "param:fromDate?",
+              "toDate": "param:toDate?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "kpi-labor-totals",
+                  "args": {
+                    "fromDate": "param:fromDate?",
+                    "toDate": "param:toDate?"
+                  },
+                  "columns": {
+                    "laborCost": "laborCost"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "kpi-material-totals",
+                  "args": {
+                    "fromDate": "param:fromDate?",
+                    "toDate": "param:toDate?"
+                  },
+                  "columns": {
+                    "materialCost": "materialCost"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "kpi-cost-parts",
+                  "args": {
+                    "fromDate": "param:fromDate?",
+                    "toDate": "param:toDate?"
+                  },
+                  "columns": {
+                    "contractorCost": "contractorCost",
+                    "correctiveCost": "correctiveCost"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "kpi-plan-totals",
+                  "columns": {
+                    "plans": "plans",
+                    "plansOverdue": "plansOverdue"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "kpi-backlog-totals",
+                  "columns": {
+                    "backlog": "backlog",
+                    "backlogLate": "backlogLate",
+                    "agingDays": "agingDays"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "kpi-backlog-hours",
+                  "columns": {
+                    "backlogHours": "backlogHours"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "kpi-order-totals",
+                  "args": {
+                    "fromDate": "param:fromDate?",
+                    "toDate": "param:toDate?"
+                  },
+                  "columns": {
+                    "orders": "orders",
+                    "ordersDone": "ordersDone",
+                    "ordersPlanned": "ordersPlanned",
+                    "ordersUnplanned": "ordersUnplanned",
+                    "ordersEmergency": "ordersEmergency"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "totalCost": "coalesce(row.totalCost, 0)",
+                  "laborCost": "coalesce(row.laborCost, 0)",
+                  "materialCost": "coalesce(row.materialCost, 0)",
+                  "contractorCost": "coalesce(row.contractorCost, 0)",
+                  "correctiveCost": "coalesce(row.correctiveCost, 0)",
+                  "backlogHours": "coalesce(row.backlogHours, 0)"
+                }
+              }
+            ]
           }
         }
       }

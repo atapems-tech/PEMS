@@ -28,7 +28,7 @@ public sealed class PartCatalogueLookupsShippedTests
     public void The_lookup_service_its_contract_and_the_class_matcher_are_gone()
     {
         var web = typeof(EngineRegistrations).Assembly;
-        var application = typeof(PEMS.Application.Interfaces.IExecutiveKpiService).Assembly;
+        var application = typeof(PEMS.Application.Interfaces.ReportRow).Assembly;
         Assert.Null(web.GetType("PEMS.Web.Functions.PartCatalogue.PartCatalogueLookupService"));
         Assert.Null(application.GetType("PEMS.Application.Interfaces.IPartCatalogueLookupService"));
         Assert.Null(application.GetType("PEMS.Application.PartCatalogue.TechnicalClassMatcher"));

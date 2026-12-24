@@ -134,10 +134,8 @@ public sealed class VdrReportShippedTests
     [Fact]
     public void No_vdr_report_service_dto_dashboard_section_or_widget_is_left_in_code()
     {
-        foreach (var gone in new[] { "PEMS.Web/Functions/Workspace/VDRReportService.cs", "PEMS.Application/Interfaces/IVDRReportService.cs", "PEMS.Application/DTOs/VDRReportDto.cs" })
+        foreach (var gone in new[] { "PEMS.Web/Functions/Workspace/VDRReportService.cs", "PEMS.Application/Interfaces/IVDRReportService.cs", "PEMS.Application/DTOs/VDRReportDto.cs", "PEMS.Web/Functions/Workspace/ReportReads.cs" })
             Assert.False(File.Exists(Path.Combine(Root, gone)), gone);
-        foreach (var file in new[] { "PEMS.Web/Functions/Workspace/ReportReads.cs" })
-            Assert.DoesNotContain("vdr", File.ReadAllText(Path.Combine(Root, file)), StringComparison.OrdinalIgnoreCase);
         foreach (var file in Directory.EnumerateFiles(Path.Combine(Root, "frontend", "dashboards", "src"), "*.ts*", SearchOption.AllDirectories))
             Assert.DoesNotContain("vdr", File.ReadAllText(file), StringComparison.OrdinalIgnoreCase);
     }

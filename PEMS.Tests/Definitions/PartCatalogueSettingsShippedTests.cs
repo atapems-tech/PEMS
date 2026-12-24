@@ -38,7 +38,7 @@ public sealed class PartCatalogueSettingsShippedTests
     public void The_settings_service_and_its_contract_are_gone()
     {
         Assert.Null(typeof(EngineRegistrations).Assembly.GetType("PEMS.Web.Functions.PartCatalogue.PartCatalogueSettingsService"));
-        Assert.Null(typeof(PEMS.Application.Interfaces.IExecutiveKpiService).Assembly.GetType("PEMS.Application.Interfaces.IPartCatalogueSettingsService"));
+        Assert.Null(typeof(PEMS.Application.Interfaces.ReportRow).Assembly.GetType("PEMS.Application.Interfaces.IPartCatalogueSettingsService"));
     }
 
     [Fact]

@@ -26,6 +26,7 @@
         "reliability.failure-record",
         "reliability.fmea-analysis",
         "reliability.fmea-item",
+        "reliability.kpi-target",
         "reliability.predictive-model",
         "reliability.predictive-result",
         "reliability.rcm-analysis",
@@ -265,9 +266,6 @@
     },
     "settings": {
       "roles": {
-        "fleet-summary": "rel-fleet-summary",
-        "repeat-failure-summary": "rel-repeat-summary",
-        "critical-coverage": "rel-critical-coverage",
         "relationship-context": "relationship-context",
         "ai-link": "reliability.engineering-relationship"
       }

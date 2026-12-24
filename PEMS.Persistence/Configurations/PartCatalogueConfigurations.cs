@@ -404,7 +404,7 @@ public class PartCatalogueSettingsConfiguration : IEntityTypeConfiguration<PartC
     }
 }
 
-/// <summary>هدف قابل‌ویرایش شاخص‌های داشبورد مدیریتی (یک ردیف به‌ازای هر کلید KpiCatalog).</summary>
+/// <summary>The table of the model reliability.kpi-target: one row for each KPI key.</summary>
 public class KpiTargetConfiguration : IEntityTypeConfiguration<KpiTarget>
 {
     public void Configure(EntityTypeBuilder<KpiTarget> b)

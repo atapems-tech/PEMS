@@ -1,0 +1,119 @@
+{
+  "kind": "model",
+  "key": "reliability.kpi-target",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "KPI target",
+    "fa": "هدف شاخص"
+  },
+  "description": {
+    "en": "The target and near-target threshold set for a KPI of the executive dashboard on the KpiTargets table. A KPI without a row has the default of kpi-catalog; a row that is not enabled means the KPI has no target.",
+    "fa": "هدف و آستانه نزدیک به هدف هر شاخص داشبورد مدیریتی روی جدول KpiTargets. شاخص بدون ردیف، پیش‌فرض kpi-catalog را دارد؛ ردیف غیرفعال یعنی شاخص هدف ندارد."
+  },
+  "payload": {
+    "model": {
+      "module": "reliability",
+      "slug": "kpi-target",
+      "titleField": "kpi-key"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "KpiTargets",
+          "key": "KpiTargetId"
+        },
+        "columns": {
+          "kpi-key": "KpiKey",
+          "target-value": "TargetValue",
+          "warn-value": "WarnValue",
+          "enabled": "IsActive"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": "ModifiedDate",
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "kpi-key",
+        "type": "text",
+        "title": {
+          "en": "KPI",
+          "fa": "شاخص"
+        },
+        "required": true,
+        "maxLength": 60
+      },
+      {
+        "slug": "target-value",
+        "type": "decimal",
+        "title": {
+          "en": "Target",
+          "fa": "هدف"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "slug": "warn-value",
+        "type": "decimal",
+        "title": {
+          "en": "Near-target threshold",
+          "fa": "آستانه نزدیک به هدف"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "slug": "enabled",
+        "type": "bool",
+        "title": {
+          "en": "Has a target",
+          "fa": "هدف دارد"
+        },
+        "default": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition",
+        "read"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Reliability.View"
+          },
+          {
+            "permission": "Reliability.Edit"
+          }
+        ]
+      },
+      "gates": {
+        "create": {
+          "permission": "Reliability.Edit"
+        },
+        "edit": {
+          "permission": "Reliability.Edit"
+        }
+      }
+    }
+  }
+}

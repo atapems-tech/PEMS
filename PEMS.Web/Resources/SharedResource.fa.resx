@@ -1857,93 +1857,6 @@
   <data name="شیفت / زیرتیم / واحد" xml:space="preserve"><value>شیفت / زیرتیم / واحد</value></data>
   <data name="سمت تکمیل‌شده" xml:space="preserve"><value>سمت تکمیل‌شده</value></data>
   <data name="سمت خالی" xml:space="preserve"><value>سمت خالی</value></data>
-  <data name="Kpi_Exec_Title" xml:space="preserve"><value>داشبورد مدیریتی شاخص‌ها (KPI)</value></data>
-  <data name="Kpi_Exec_ClassicLink" xml:space="preserve"><value>شاخص‌های نگهداری و هزینه</value></data>
-  <data name="Kpi_Exec_Intro" xml:space="preserve"><value>فقط شاخص‌هایی نمایش داده می‌شوند که PEMS واقعاً ثبت می‌کند. اگر داده‌ی کافی نباشد، به‌جای صفر همین را اعلام می‌کند؛ دسته‌هایی که PEMS برایشان داده ندارد در پایین فهرست شده‌اند.</value></data>
-  <data name="Kpi_Exec_Generated" xml:space="preserve"><value>زمان تولید</value></data>
-  <data name="Kpi_Exec_Overview" xml:space="preserve"><value>وضعیت نسبت به هدف</value></data>
-  <data name="Kpi_Exec_Target" xml:space="preserve"><value>هدف</value></data>
-  <data name="Kpi_Exec_NoDataHint" xml:space="preserve"><value>داده‌ی کافی برای محاسبه نیست.</value></data>
-  <data name="Kpi_Exec_Status" xml:space="preserve"><value>وضعیت</value></data>
-  <data name="Kpi_Exec_Count" xml:space="preserve"><value>تعداد</value></data>
-  <data name="Kpi_Exec_TopCost" xml:space="preserve"><value>پرهزینه‌ترین تجهیزها</value></data>
-  <data name="Kpi_Exec_NotTracked" xml:space="preserve"><value>هنوز در PEMS ردیابی نمی‌شود</value></data>
-  <data name="Kpi_Exec_NotTrackedHint" xml:space="preserve"><value>چارچوب KPI این موارد را فهرست کرده، اما PEMS منبع داده‌ای برایشان ندارد؛ پس با مقدار نمونه نمایش داده نمی‌شوند.</value></data>
-  <data name="Kpi_Exec_EditTargets" xml:space="preserve"><value>ویرایش اهداف</value></data>
-  <data name="Kpi_Exec_EditTargetsHint" xml:space="preserve"><value>برای حذف هدف، آن را خالی بگذارید. «نزدیک به هدف» مقادیری است که هدف را برآورده نمی‌کنند اما از این آستانه عبور کرده‌اند.</value></data>
-  <data name="Kpi_Exec_Kpi" xml:space="preserve"><value>شاخص</value></data>
-  <data name="Kpi_Exec_Direction" xml:space="preserve"><value>بهتر وقتی</value></data>
-  <data name="Kpi_Exec_Warn" xml:space="preserve"><value>نزدیک به هدف</value></data>
-  <data name="Kpi_Exec_Source" xml:space="preserve"><value>منبع</value></data>
-  <data name="Kpi_Exec_Custom" xml:space="preserve"><value>سفارشی</value></data>
-  <data name="Kpi_Exec_Default" xml:space="preserve"><value>پیش‌فرض</value></data>
-  <data name="Kpi_Status_Met" xml:space="preserve"><value>محقق</value></data>
-  <data name="Kpi_Status_Near" xml:space="preserve"><value>نزدیک به هدف</value></data>
-  <data name="Kpi_Status_Missed" xml:space="preserve"><value>محقق نشده</value></data>
-  <data name="Kpi_Status_NoTarget" xml:space="preserve"><value>بدون هدف</value></data>
-  <data name="Kpi_Status_NoData" xml:space="preserve"><value>بدون داده</value></data>
-  <data name="Kpi_Msg_TargetSaved" xml:space="preserve"><value>هدف ذخیره شد.</value></data>
-  <data name="Kpi_Err_UnknownKpi" xml:space="preserve"><value>شاخص ناشناخته.</value></data>
-  <data name="Kpi_Err_TargetRange" xml:space="preserve"><value>مقدار خارج از محدوده است (برای درصد ۰ تا ۱۰۰).</value></data>
-  <data name="Kpi_Err_WarnAboveTarget" xml:space="preserve"><value>برای شاخصی که کمتر بهتر است، آستانه‌ی نزدیک به هدف باید برابر یا بیشتر از هدف باشد.</value></data>
-  <data name="Kpi_Err_WarnBelowTarget" xml:space="preserve"><value>برای شاخصی که بیشتر بهتر است، آستانه‌ی نزدیک به هدف باید برابر یا کمتر از هدف باشد.</value></data>
-  <data name="Kpi_Err_SaveFailed" xml:space="preserve"><value>ذخیره‌ی هدف ناموفق بود. چیزی تغییر نکرد.</value></data>
-  <data name="Kpi_Err_NotANumber" xml:space="preserve"><value>فقط عدد وارد کنید.</value></data>
-  <data name="Kpi_Section_Cost" xml:space="preserve"><value>هزینه</value></data>
-  <data name="Kpi_Section_Maintenance" xml:space="preserve"><value>نگهداری و تعمیرات</value></data>
-  <data name="Kpi_Section_Reliability" xml:space="preserve"><value>قابلیت اطمینان</value></data>
-  <data name="Kpi_Section_Equipment" xml:space="preserve"><value>تجهیزات</value></data>
-  <data name="Kpi_Section_Inventory" xml:space="preserve"><value>موجودی</value></data>
-  <data name="Kpi_Section_Production" xml:space="preserve"><value>تولید</value></data>
-  <data name="Kpi_Section_Documents" xml:space="preserve"><value>مدارک مهندسی</value></data>
-  <data name="Kpi_Name_cost_total" xml:space="preserve"><value>هزینه‌ی کل نگهداری</value></data>
-  <data name="Kpi_Name_cost_labor_share" xml:space="preserve"><value>سهم نیروی کار از هزینه</value></data>
-  <data name="Kpi_Name_cost_material_share" xml:space="preserve"><value>سهم قطعات یدکی از هزینه</value></data>
-  <data name="Kpi_Name_cost_contractor_share" xml:space="preserve"><value>سهم پیمانکار از هزینه</value></data>
-  <data name="Kpi_Name_cost_corrective_share" xml:space="preserve"><value>سهم هزینه‌ی اصلاحی و اضطراری</value></data>
-  <data name="Kpi_Name_pm_compliance" xml:space="preserve"><value>تبعیت از PM (برنامه‌های بدون تأخیر)</value></data>
-  <data name="Kpi_Name_pm_overdue" xml:space="preserve"><value>برنامه‌های PM معوق</value></data>
-  <data name="Kpi_Name_wo_completion_rate" xml:space="preserve"><value>نرخ تکمیل دستورکار</value></data>
-  <data name="Kpi_Name_backlog_count" xml:space="preserve"><value>دستورکارهای باز (Backlog)</value></data>
-  <data name="Kpi_Name_backlog_hours" xml:space="preserve"><value>ساعت برنامه‌ریزی‌شده‌ی Backlog</value></data>
-  <data name="Kpi_Name_backlog_overdue_pct" xml:space="preserve"><value>سهم Backlog عقب‌افتاده</value></data>
-  <data name="Kpi_Name_wo_aging_days" xml:space="preserve"><value>میانگین سن Backlog</value></data>
-  <data name="Kpi_Name_emergency_share" xml:space="preserve"><value>سهم دستورکار اضطراری</value></data>
-  <data name="Kpi_Name_fleet_mtbf" xml:space="preserve"><value>میانگین MTBF</value></data>
-  <data name="Kpi_Name_fleet_mttr" xml:space="preserve"><value>میانگین MTTR</value></data>
-  <data name="Kpi_Name_fleet_availability" xml:space="preserve"><value>میانگین دسترس‌پذیری</value></data>
-  <data name="Kpi_Name_failure_count" xml:space="preserve"><value>خرابی‌های ثبت‌شده</value></data>
-  <data name="Kpi_Name_repeat_failure_groups" xml:space="preserve"><value>گروه‌های خرابی تکراری</value></data>
-  <data name="Kpi_Name_uncovered_critical_equipment" xml:space="preserve"><value>تجهیز کلاس A بدون استراتژی</value></data>
-  <data name="Kpi_Name_equipment_total" xml:space="preserve"><value>تجهیزات فعال</value></data>
-  <data name="Kpi_Name_stock_in_rate" xml:space="preserve"><value>سهم اقلام موجود</value></data>
-  <data name="Kpi_Name_low_stock_items" xml:space="preserve"><value>اقلام کم‌موجودی</value></data>
-  <data name="Kpi_Name_out_of_stock_items" xml:space="preserve"><value>اقلام ناموجود</value></data>
-  <data name="Kpi_Name_po_on_time_rate" xml:space="preserve"><value>سفارش‌های تولید به‌موقع تکمیل‌شده</value></data>
-  <data name="Kpi_Name_po_overdue_open" xml:space="preserve"><value>سفارش‌های تولید باز و عقب‌افتاده</value></data>
-  <data name="Kpi_Name_po_completed" xml:space="preserve"><value>سفارش‌های تولید تکمیل‌شده</value></data>
-  <data name="Kpi_Name_production_downtime_hours" xml:space="preserve"><value>توقف تولید</value></data>
-  <data name="Kpi_Name_docs_total" xml:space="preserve"><value>مدارک مهندسی</value></data>
-  <data name="Kpi_Name_docs_under_review" xml:space="preserve"><value>مدارک در حال بازبینی</value></data>
-  <data name="Kpi_Name_docs_rejected" xml:space="preserve"><value>مدارک ردشده</value></data>
-  <data name="Kpi_NT_budget" xml:space="preserve"><value>بودجه، انحراف و پیش‌بینی</value></data>
-  <data name="Kpi_NTD_budget" xml:space="preserve"><value>به بودجه‌ی سالانه‌ی نگهداری به تفکیک مرکز هزینه نیاز دارد</value></data>
-  <data name="Kpi_NT_safety" xml:space="preserve"><value>حوادث ایمنی و شبه‌حادثه</value></data>
-  <data name="Kpi_NTD_safety" xml:space="preserve"><value>به ثبت حوادث و شبه‌حادثه نیاز دارد (فقط گردش‌کار مجوز کار وجود دارد)</value></data>
-  <data name="Kpi_NT_energy" xml:space="preserve"><value>انرژی و محیط‌زیست</value></data>
-  <data name="Kpi_NTD_energy" xml:space="preserve"><value>به قرائت کنتور و ثبت پسماند نیاز دارد</value></data>
-  <data name="Kpi_NT_workforce" xml:space="preserve"><value>نیروی انسانی: حضور، جابه‌جایی، آموزش</value></data>
-  <data name="Kpi_NTD_workforce" xml:space="preserve"><value>به سوابق حضور، آموزش و ارزیابی عملکرد نیاز دارد</value></data>
-  <data name="Kpi_NT_customer" xml:space="preserve"><value>رضایت مشتری / NPS</value></data>
-  <data name="Kpi_NTD_customer" xml:space="preserve"><value>به نتایج نظرسنجی نیاز دارد</value></data>
-  <data name="Kpi_NT_risk_register" xml:space="preserve"><value>ثبت ریسک سازمانی</value></data>
-  <data name="Kpi_NTD_risk_register" xml:space="preserve"><value>به دفتر ثبت ریسک نیاز دارد (فقط بحرانیت تجهیز و RCM وجود دارد)</value></data>
-  <data name="Kpi_NT_earned_value" xml:space="preserve"><value>ارزش کسب‌شده‌ی پروژه (SPI / CPI)</value></data>
-  <data name="Kpi_NTD_earned_value" xml:space="preserve"><value>به خط مبنای هزینه و پیشرفت پروژه نیاز دارد</value></data>
-  <data name="Kpi_NT_oee" xml:space="preserve"><value>OEE (دسترس‌پذیری × عملکرد × کیفیت)</value></data>
-  <data name="Kpi_NTD_oee" xml:space="preserve"><value>به نرخ ایده‌آل و تعداد سالم/کل هر ماشین نیاز دارد</value></data>
-  <data name="Kpi_NT_pm_roi" xml:space="preserve"><value>بازگشت سرمایه‌ی نگهداری پیشگیرانه</value></data>
-  <data name="Kpi_NTD_pm_roi" xml:space="preserve"><value>هزینه‌ی خرابی‌های اجتناب‌شده از داده‌ی ثبت‌شده قابل اندازه‌گیری نیست</value></data>
   <data name="Shell_SkipToContent" xml:space="preserve"><value>رفتن به محتوای اصلی</value></data>
   <data name="Shell_SidebarSearch" xml:space="preserve"><value>جستجو در منو...</value></data>
   <data name="Shell_SidebarSearchResults" xml:space="preserve"><value>{0} مورد در منو یافت شد</value></data>
@@ -4544,84 +4457,6 @@
   <data name="PendingApproval" xml:space="preserve"><value>در انتظار تأیید</value></data>
   <data name="InReview" xml:space="preserve"><value>در حال بازبینی</value></data>
   <data name="PartiallyIssued" xml:space="preserve"><value>بخشی صادرشده</value></data>
-  <data name="Rpt_Summary" xml:space="preserve"><value>خلاصه</value></data>
-  <data name="Rpt_TotalWorkOrders" xml:space="preserve"><value>کل دستورکارها</value></data>
-  <data name="Rpt_OpenCount" xml:space="preserve"><value>باز</value></data>
-  <data name="Rpt_InProgressCount" xml:space="preserve"><value>در حال انجام</value></data>
-  <data name="Rpt_CompletedCount" xml:space="preserve"><value>تکمیل‌شده</value></data>
-  <data name="Rpt_CriticalCount" xml:space="preserve"><value>بحرانی</value></data>
-  <data name="Rpt_AvgCompletionDays" xml:space="preserve"><value>میانگین روز تکمیل</value></data>
-  <data name="Rpt_TotalSpareCost" xml:space="preserve"><value>هزینه کل قطعات یدکی</value></data>
-  <data name="Rpt_ByType" xml:space="preserve"><value>به تفکیک نوع</value></data>
-  <data name="Rpt_ByPriority" xml:space="preserve"><value>به تفکیک اولویت</value></data>
-  <data name="Rpt_TopEquipment" xml:space="preserve"><value>پرکارترین تجهیزات</value></data>
-  <data name="Rpt_ByStatus" xml:space="preserve"><value>به تفکیک وضعیت</value></data>
-  <data name="Rpt_TotalDocuments" xml:space="preserve"><value>کل مدارک</value></data>
-  <data name="Rpt_ApprovedCount" xml:space="preserve"><value>تأییدشده</value></data>
-  <data name="Rpt_PendingCount" xml:space="preserve"><value>در انتظار</value></data>
-  <data name="Rpt_RejectedCount" xml:space="preserve"><value>ردشده</value></data>
-  <data name="Rpt_IssuedCount" xml:space="preserve"><value>صادرشده</value></data>
-  <data name="Rpt_AvgDaysToApprove" xml:space="preserve"><value>میانگین روز تا تأیید</value></data>
-  <data name="Rpt_TotalRevisions" xml:space="preserve"><value>کل بازنگری‌ها</value></data>
-  <data name="Rpt_OverdueCount" xml:space="preserve"><value>معوق</value></data>
-  <data name="Rpt_ByProject" xml:space="preserve"><value>به تفکیک پروژه</value></data>
-  <data name="Rpt_TotalPackages" xml:space="preserve"><value>کل پکیج‌ها</value></data>
-  <data name="Rpt_TotalMRs" xml:space="preserve"><value>کل MR</value></data>
-  <data name="Rpt_TotalMRQs" xml:space="preserve"><value>کل MRQ</value></data>
-  <data name="Rpt_ClosedCount" xml:space="preserve"><value>بسته‌شده</value></data>
-  <data name="Rpt_ByVendor" xml:space="preserve"><value>به تفکیک وندور</value></data>
-  <data name="Rpt_TotalTenders" xml:space="preserve"><value>کل مناقصه‌ها</value></data>
-  <data name="Rpt_TotalBids" xml:space="preserve"><value>کل پیشنهادها</value></data>
-  <data name="Rpt_TotalContracts" xml:space="preserve"><value>کل قراردادها</value></data>
-  <data name="Rpt_TotalPurchaseOrders" xml:space="preserve"><value>کل سفارش‌های خرید</value></data>
-  <data name="Rpt_TotalNTPsIssued" xml:space="preserve"><value>ابلاغ‌های صادرشده</value></data>
-  <data name="Rpt_ByContractStatus" xml:space="preserve"><value>به تفکیک وضعیت قرارداد</value></data>
-  <data name="Rpt_TotalItems" xml:space="preserve"><value>کل آیتم‌ها</value></data>
-  <data name="Rpt_UnderReviewCount" xml:space="preserve"><value>در حال بررسی</value></data>
-  <data name="Rpt_PendingResubmissionCount" xml:space="preserve"><value>در انتظار ارسال مجدد</value></data>
-  <data name="Rpt_TotalSubmissions" xml:space="preserve"><value>کل ارسال‌ها</value></data>
-  <data name="Rpt_SubmissionsByMonth" xml:space="preserve"><value>ارسال‌ها به تفکیک ماه</value></data>
-  <data name="Rpt_ByReviewCategory" xml:space="preserve"><value>به تفکیک دسته بررسی</value></data>
-  <data name="Rpt_ByWorkflowStatus" xml:space="preserve"><value>به تفکیک وضعیت گردش</value></data>
-  <data name="Rpt_PeriodStart" xml:space="preserve"><value>شروع دوره</value></data>
-  <data name="Rpt_PeriodEnd" xml:space="preserve"><value>پایان دوره</value></data>
-  <data name="Rpt_TotalOutputQuantity" xml:space="preserve"><value>کل تولید</value></data>
-  <data name="Rpt_AcceptedQuantity" xml:space="preserve"><value>پذیرفته‌شده</value></data>
-  <data name="Rpt_RejectedQuantity" xml:space="preserve"><value>مقدار ردشده</value></data>
-  <data name="Rpt_PendingQcQuantity" xml:space="preserve"><value>در انتظار QC</value></data>
-  <data name="Rpt_BlockedQuantity" xml:space="preserve"><value>مسدود</value></data>
-  <data name="Rpt_TotalLossQuantity" xml:space="preserve"><value>کل ضایعات</value></data>
-  <data name="Rpt_TotalTargetQuantity" xml:space="preserve"><value>کل هدف</value></data>
-  <data name="Rpt_VarianceQuantity" xml:space="preserve"><value>انحراف</value></data>
-  <data name="Rpt_TotalCost" xml:space="preserve"><value>هزینه کل</value></data>
-  <data name="Rpt_LaborCost" xml:space="preserve"><value>هزینه نیروی کار</value></data>
-  <data name="Rpt_MaterialCost" xml:space="preserve"><value>هزینه مواد</value></data>
-  <data name="Rpt_ContractorCost" xml:space="preserve"><value>هزینه پیمانکار</value></data>
-  <data name="Rpt_PmCompliancePercent" xml:space="preserve"><value>پایبندی به PM ٪</value></data>
-  <data name="Rpt_PmOverdueCount" xml:space="preserve"><value>PM معوق</value></data>
-  <data name="Rpt_PmActivePlanCount" xml:space="preserve"><value>برنامه‌های PM فعال</value></data>
-  <data name="Rpt_BacklogCount" xml:space="preserve"><value>کارهای عقب‌مانده</value></data>
-  <data name="Rpt_BacklogHours" xml:space="preserve"><value>ساعت عقب‌مانده</value></data>
-  <data name="Rpt_PlannedPercent" xml:space="preserve"><value>برنامه‌ریزی‌شده ٪</value></data>
-  <data name="Rpt_UnplannedPercent" xml:space="preserve"><value>برنامه‌ریزی‌نشده ٪</value></data>
-  <data name="Rpt_EmergencyPercent" xml:space="preserve"><value>اضطراری ٪</value></data>
-  <data name="Rpt_WorkOrderAgingDays" xml:space="preserve"><value>سن دستورکار (روز)</value></data>
-  <data name="Rpt_WorkOrderCompletionRatePercent" xml:space="preserve"><value>نرخ تکمیل دستورکار ٪</value></data>
-  <data name="Rpt_TotalWorkOrdersInPeriod" xml:space="preserve"><value>دستورکارهای دوره</value></data>
-  <data name="Rpt_Cost" xml:space="preserve"><value>هزینه</value></data>
-  <data name="Rpt_Maintenance" xml:space="preserve"><value>نگهداری</value></data>
-  <data name="Rpt_Reliability" xml:space="preserve"><value>قابلیت اطمینان</value></data>
-  <data name="Rpt_EquipmentWithFailures" xml:space="preserve"><value>تجهیزات دارای خرابی</value></data>
-  <data name="Rpt_TotalFailureCount" xml:space="preserve"><value>کل خرابی‌ها</value></data>
-  <data name="Rpt_AverageAvailabilityPercent" xml:space="preserve"><value>میانگین دسترس‌پذیری ٪</value></data>
-  <data name="Rpt_TopEquipmentByCost" xml:space="preserve"><value>پرهزینه‌ترین تجهیزات</value></data>
-  <data name="Rpt_CostByFunctionalLocation" xml:space="preserve"><value>هزینه به تفکیک مکان عملکردی</value></data>
-  <data name="Rpt_CostByMaintenanceType" xml:space="preserve"><value>هزینه به تفکیک نوع نگهداری</value></data>
-  <data name="Rpt_EquipmentByStatus" xml:space="preserve"><value>تجهیزات به تفکیک وضعیت</value></data>
-  <data name="Rpt_Custom" xml:space="preserve"><value>سفارشی</value></data>
-  <data name="Rpt_Default" xml:space="preserve"><value>پیش‌فرض</value></data>
-  <data name="Rpt_HigherIsBetter" xml:space="preserve"><value>بیشتر بهتر است</value></data>
-  <data name="Rpt_LowerIsBetter" xml:space="preserve"><value>کمتر بهتر است</value></data>
   <data name="Notif_Err_NotFound" xml:space="preserve"><value>اعلان پیدا نشد.</value></data>
   <data name="Mat_ReceiveStock" xml:space="preserve"><value>دریافت کالا</value></data>
   <data name="Mat_Stock" xml:space="preserve"><value>موجودی</value></data>
@@ -4644,8 +4479,6 @@
   <data name="Open Batch" xml:space="preserve"><value>باز کردن دسته</value></data>
   <data name="Adjust" xml:space="preserve"><value>اصلاح</value></data>
   <data name="Transfer" xml:space="preserve"><value>انتقال</value></data>
-  <data name="Rpt_Yes" xml:space="preserve"><value>بله</value></data>
-  <data name="Rpt_No" xml:space="preserve"><value>خیر</value></data>
   <data name="Dashboard_Err_UnknownWidget" xml:space="preserve"><value>ابزارک ناشناخته است.</value></data>
   <data name="Dashboard_Err_NoUser" xml:space="preserve"><value>کاربر وارد نشده است.</value></data>
   <data name="Chat_Err_Empty" xml:space="preserve"><value>یک پرسش بنویسید.</value></data>

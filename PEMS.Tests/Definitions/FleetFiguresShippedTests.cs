@@ -102,10 +102,9 @@ public sealed class FleetFiguresShippedTests
     }
 
     [Fact]
-    public void The_module_names_the_three_sources_and_each_asks_the_right_to_view_reliability()
+    public void Each_of_the_three_sources_asks_the_right_to_view_reliability()
     {
-        var roles = (JsonObject)ShippedDefinitions.ContainerPayload("module", "reliability")["settings"]!["roles"]!;
-        foreach (var role in new[] { "fleet-summary", "repeat-failure-summary", "critical-coverage" })
-            Assert.Equal("Reliability.View", (string?)Source((string)roles[role]!)["permission"]);
+        foreach (var source in new[] { "rel-fleet-summary", "rel-repeat-summary", "rel-critical-coverage" })
+            Assert.Equal("Reliability.View", (string?)Source(source)["permission"]);
     }
 }

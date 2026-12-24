@@ -1072,93 +1072,6 @@
   <data name="شیفت / زیرتیم / واحد" xml:space="preserve"><value>Shift / Sub-team / Unit</value></data>
   <data name="سمت تکمیل‌شده" xml:space="preserve"><value>Filled position</value></data>
   <data name="سمت خالی" xml:space="preserve"><value>Vacant position</value></data>
-  <data name="Kpi_Exec_Title" xml:space="preserve"><value>Executive KPI Dashboard</value></data>
-  <data name="Kpi_Exec_ClassicLink" xml:space="preserve"><value>Maintenance &amp; cost KPIs</value></data>
-  <data name="Kpi_Exec_Intro" xml:space="preserve"><value>Only indicators that PEMS actually records are shown. Where there is not enough data a tile says so instead of showing zero; categories PEMS has no data for are listed at the bottom.</value></data>
-  <data name="Kpi_Exec_Generated" xml:space="preserve"><value>Generated</value></data>
-  <data name="Kpi_Exec_Overview" xml:space="preserve"><value>Status against targets</value></data>
-  <data name="Kpi_Exec_Target" xml:space="preserve"><value>Target</value></data>
-  <data name="Kpi_Exec_NoDataHint" xml:space="preserve"><value>Not enough data to calculate.</value></data>
-  <data name="Kpi_Exec_Status" xml:space="preserve"><value>Status</value></data>
-  <data name="Kpi_Exec_Count" xml:space="preserve"><value>Count</value></data>
-  <data name="Kpi_Exec_TopCost" xml:space="preserve"><value>Top equipment by cost</value></data>
-  <data name="Kpi_Exec_NotTracked" xml:space="preserve"><value>Not tracked in PEMS yet</value></data>
-  <data name="Kpi_Exec_NotTrackedHint" xml:space="preserve"><value>The KPI framework lists these, but PEMS has no data source for them, so they are not shown with sample values.</value></data>
-  <data name="Kpi_Exec_EditTargets" xml:space="preserve"><value>Edit targets</value></data>
-  <data name="Kpi_Exec_EditTargetsHint" xml:space="preserve"><value>Clear the target to remove it. 'Near target' marks values that miss the target but pass this threshold.</value></data>
-  <data name="Kpi_Exec_Kpi" xml:space="preserve"><value>KPI</value></data>
-  <data name="Kpi_Exec_Direction" xml:space="preserve"><value>Better when</value></data>
-  <data name="Kpi_Exec_Warn" xml:space="preserve"><value>Near target</value></data>
-  <data name="Kpi_Exec_Source" xml:space="preserve"><value>Source</value></data>
-  <data name="Kpi_Exec_Custom" xml:space="preserve"><value>Custom</value></data>
-  <data name="Kpi_Exec_Default" xml:space="preserve"><value>Default</value></data>
-  <data name="Kpi_Status_Met" xml:space="preserve"><value>Met</value></data>
-  <data name="Kpi_Status_Near" xml:space="preserve"><value>Near target</value></data>
-  <data name="Kpi_Status_Missed" xml:space="preserve"><value>Missed</value></data>
-  <data name="Kpi_Status_NoTarget" xml:space="preserve"><value>No target</value></data>
-  <data name="Kpi_Status_NoData" xml:space="preserve"><value>No data</value></data>
-  <data name="Kpi_Msg_TargetSaved" xml:space="preserve"><value>Target saved.</value></data>
-  <data name="Kpi_Err_UnknownKpi" xml:space="preserve"><value>Unknown KPI.</value></data>
-  <data name="Kpi_Err_TargetRange" xml:space="preserve"><value>Value is out of range (0-100 for percentages).</value></data>
-  <data name="Kpi_Err_WarnAboveTarget" xml:space="preserve"><value>For a lower-is-better KPI the near-target threshold must be at or above the target.</value></data>
-  <data name="Kpi_Err_WarnBelowTarget" xml:space="preserve"><value>For a higher-is-better KPI the near-target threshold must be at or below the target.</value></data>
-  <data name="Kpi_Err_SaveFailed" xml:space="preserve"><value>Could not save the target. Nothing was changed.</value></data>
-  <data name="Kpi_Err_NotANumber" xml:space="preserve"><value>Enter numbers only.</value></data>
-  <data name="Kpi_Section_Cost" xml:space="preserve"><value>Cost</value></data>
-  <data name="Kpi_Section_Maintenance" xml:space="preserve"><value>Maintenance</value></data>
-  <data name="Kpi_Section_Reliability" xml:space="preserve"><value>Reliability</value></data>
-  <data name="Kpi_Section_Equipment" xml:space="preserve"><value>Equipment</value></data>
-  <data name="Kpi_Section_Inventory" xml:space="preserve"><value>Inventory</value></data>
-  <data name="Kpi_Section_Production" xml:space="preserve"><value>Production</value></data>
-  <data name="Kpi_Section_Documents" xml:space="preserve"><value>Engineering documents</value></data>
-  <data name="Kpi_Name_cost_total" xml:space="preserve"><value>Total maintenance cost</value></data>
-  <data name="Kpi_Name_cost_labor_share" xml:space="preserve"><value>Labor share of cost</value></data>
-  <data name="Kpi_Name_cost_material_share" xml:space="preserve"><value>Spare parts share of cost</value></data>
-  <data name="Kpi_Name_cost_contractor_share" xml:space="preserve"><value>Contractor share of cost</value></data>
-  <data name="Kpi_Name_cost_corrective_share" xml:space="preserve"><value>Corrective + emergency share of cost</value></data>
-  <data name="Kpi_Name_pm_compliance" xml:space="preserve"><value>PM compliance (plans not overdue)</value></data>
-  <data name="Kpi_Name_pm_overdue" xml:space="preserve"><value>Overdue PM plans</value></data>
-  <data name="Kpi_Name_wo_completion_rate" xml:space="preserve"><value>Work order completion rate</value></data>
-  <data name="Kpi_Name_backlog_count" xml:space="preserve"><value>Open backlog (work orders)</value></data>
-  <data name="Kpi_Name_backlog_hours" xml:space="preserve"><value>Backlog planned hours</value></data>
-  <data name="Kpi_Name_backlog_overdue_pct" xml:space="preserve"><value>Backlog past due date</value></data>
-  <data name="Kpi_Name_wo_aging_days" xml:space="preserve"><value>Average backlog age</value></data>
-  <data name="Kpi_Name_emergency_share" xml:space="preserve"><value>Emergency work order share</value></data>
-  <data name="Kpi_Name_fleet_mtbf" xml:space="preserve"><value>Mean MTBF</value></data>
-  <data name="Kpi_Name_fleet_mttr" xml:space="preserve"><value>Mean MTTR</value></data>
-  <data name="Kpi_Name_fleet_availability" xml:space="preserve"><value>Mean availability</value></data>
-  <data name="Kpi_Name_failure_count" xml:space="preserve"><value>Recorded failures</value></data>
-  <data name="Kpi_Name_repeat_failure_groups" xml:space="preserve"><value>Repeat failure groups</value></data>
-  <data name="Kpi_Name_uncovered_critical_equipment" xml:space="preserve"><value>Class A equipment without strategy</value></data>
-  <data name="Kpi_Name_equipment_total" xml:space="preserve"><value>Active equipment</value></data>
-  <data name="Kpi_Name_stock_in_rate" xml:space="preserve"><value>Items in stock</value></data>
-  <data name="Kpi_Name_low_stock_items" xml:space="preserve"><value>Low-stock items</value></data>
-  <data name="Kpi_Name_out_of_stock_items" xml:space="preserve"><value>Out-of-stock items</value></data>
-  <data name="Kpi_Name_po_on_time_rate" xml:space="preserve"><value>Production orders finished on time</value></data>
-  <data name="Kpi_Name_po_overdue_open" xml:space="preserve"><value>Open production orders past due</value></data>
-  <data name="Kpi_Name_po_completed" xml:space="preserve"><value>Production orders completed</value></data>
-  <data name="Kpi_Name_production_downtime_hours" xml:space="preserve"><value>Production downtime</value></data>
-  <data name="Kpi_Name_docs_total" xml:space="preserve"><value>Engineering documents</value></data>
-  <data name="Kpi_Name_docs_under_review" xml:space="preserve"><value>Documents under review</value></data>
-  <data name="Kpi_Name_docs_rejected" xml:space="preserve"><value>Rejected documents</value></data>
-  <data name="Kpi_NT_budget" xml:space="preserve"><value>Budget, variance and forecast</value></data>
-  <data name="Kpi_NTD_budget" xml:space="preserve"><value>needs an annual maintenance budget per cost center</value></data>
-  <data name="Kpi_NT_safety" xml:space="preserve"><value>Safety incidents and near misses</value></data>
-  <data name="Kpi_NTD_safety" xml:space="preserve"><value>needs an incident / near-miss log (only the permit workflow exists)</value></data>
-  <data name="Kpi_NT_energy" xml:space="preserve"><value>Energy and environment</value></data>
-  <data name="Kpi_NTD_energy" xml:space="preserve"><value>needs meter readings and waste records</value></data>
-  <data name="Kpi_NT_workforce" xml:space="preserve"><value>Workforce: attendance, turnover, training</value></data>
-  <data name="Kpi_NTD_workforce" xml:space="preserve"><value>needs attendance, training and performance records</value></data>
-  <data name="Kpi_NT_customer" xml:space="preserve"><value>Customer satisfaction / NPS</value></data>
-  <data name="Kpi_NTD_customer" xml:space="preserve"><value>needs survey results</value></data>
-  <data name="Kpi_NT_risk_register" xml:space="preserve"><value>Enterprise risk register</value></data>
-  <data name="Kpi_NTD_risk_register" xml:space="preserve"><value>needs a risk register (only equipment criticality and RCM exist)</value></data>
-  <data name="Kpi_NT_earned_value" xml:space="preserve"><value>Project earned value (SPI / CPI)</value></data>
-  <data name="Kpi_NTD_earned_value" xml:space="preserve"><value>needs project cost baselines and progress</value></data>
-  <data name="Kpi_NT_oee" xml:space="preserve"><value>OEE (availability x performance x quality)</value></data>
-  <data name="Kpi_NTD_oee" xml:space="preserve"><value>needs ideal rates and good/total counts per machine</value></data>
-  <data name="Kpi_NT_pm_roi" xml:space="preserve"><value>Preventive maintenance ROI</value></data>
-  <data name="Kpi_NTD_pm_roi" xml:space="preserve"><value>avoided failure cost cannot be measured from the recorded data</value></data>
   <data name="Shell_SkipToContent" xml:space="preserve"><value>Skip to main content</value></data>
   <data name="Shell_SidebarSearch" xml:space="preserve"><value>Search menu...</value></data>
   <data name="Shell_SidebarSearchResults" xml:space="preserve"><value>{0} menu items found</value></data>
@@ -3816,84 +3729,6 @@
   <data name="هیچ طرح CBM معوقی وجود ندارد." xml:space="preserve"><value>There are no overdue CBM plans.</value></data>
   <data name="هیچ قرائتی در این بازه ثبت نشده." xml:space="preserve"><value>No readings have been recorded in this period.</value></data>
   <data name="هیچ نقطه‌ی پایشی در حال حاضر نیاز به توجه ندارد." xml:space="preserve"><value>No monitoring points currently require attention.</value></data>
-  <data name="Rpt_Summary" xml:space="preserve"><value>Summary</value></data>
-  <data name="Rpt_TotalWorkOrders" xml:space="preserve"><value>Total work orders</value></data>
-  <data name="Rpt_OpenCount" xml:space="preserve"><value>Open</value></data>
-  <data name="Rpt_InProgressCount" xml:space="preserve"><value>In progress</value></data>
-  <data name="Rpt_CompletedCount" xml:space="preserve"><value>Completed</value></data>
-  <data name="Rpt_CriticalCount" xml:space="preserve"><value>Critical</value></data>
-  <data name="Rpt_AvgCompletionDays" xml:space="preserve"><value>Average completion days</value></data>
-  <data name="Rpt_TotalSpareCost" xml:space="preserve"><value>Total spare parts cost</value></data>
-  <data name="Rpt_ByType" xml:space="preserve"><value>By type</value></data>
-  <data name="Rpt_ByPriority" xml:space="preserve"><value>By priority</value></data>
-  <data name="Rpt_TopEquipment" xml:space="preserve"><value>Top equipment</value></data>
-  <data name="Rpt_ByStatus" xml:space="preserve"><value>By status</value></data>
-  <data name="Rpt_TotalDocuments" xml:space="preserve"><value>Total documents</value></data>
-  <data name="Rpt_ApprovedCount" xml:space="preserve"><value>Approved</value></data>
-  <data name="Rpt_PendingCount" xml:space="preserve"><value>Pending</value></data>
-  <data name="Rpt_RejectedCount" xml:space="preserve"><value>Rejected</value></data>
-  <data name="Rpt_IssuedCount" xml:space="preserve"><value>Issued</value></data>
-  <data name="Rpt_AvgDaysToApprove" xml:space="preserve"><value>Average days to approve</value></data>
-  <data name="Rpt_TotalRevisions" xml:space="preserve"><value>Total revisions</value></data>
-  <data name="Rpt_OverdueCount" xml:space="preserve"><value>Overdue</value></data>
-  <data name="Rpt_ByProject" xml:space="preserve"><value>By project</value></data>
-  <data name="Rpt_TotalPackages" xml:space="preserve"><value>Total packages</value></data>
-  <data name="Rpt_TotalMRs" xml:space="preserve"><value>Total MRs</value></data>
-  <data name="Rpt_TotalMRQs" xml:space="preserve"><value>Total MRQs</value></data>
-  <data name="Rpt_ClosedCount" xml:space="preserve"><value>Closed</value></data>
-  <data name="Rpt_ByVendor" xml:space="preserve"><value>By vendor</value></data>
-  <data name="Rpt_TotalTenders" xml:space="preserve"><value>Total tenders</value></data>
-  <data name="Rpt_TotalBids" xml:space="preserve"><value>Total bids</value></data>
-  <data name="Rpt_TotalContracts" xml:space="preserve"><value>Total contracts</value></data>
-  <data name="Rpt_TotalPurchaseOrders" xml:space="preserve"><value>Total purchase orders</value></data>
-  <data name="Rpt_TotalNTPsIssued" xml:space="preserve"><value>NTPs issued</value></data>
-  <data name="Rpt_ByContractStatus" xml:space="preserve"><value>By contract status</value></data>
-  <data name="Rpt_TotalItems" xml:space="preserve"><value>Total items</value></data>
-  <data name="Rpt_UnderReviewCount" xml:space="preserve"><value>Under review</value></data>
-  <data name="Rpt_PendingResubmissionCount" xml:space="preserve"><value>Pending resubmission</value></data>
-  <data name="Rpt_TotalSubmissions" xml:space="preserve"><value>Total submissions</value></data>
-  <data name="Rpt_SubmissionsByMonth" xml:space="preserve"><value>Submissions by month</value></data>
-  <data name="Rpt_ByReviewCategory" xml:space="preserve"><value>By review category</value></data>
-  <data name="Rpt_ByWorkflowStatus" xml:space="preserve"><value>By workflow status</value></data>
-  <data name="Rpt_PeriodStart" xml:space="preserve"><value>Period start</value></data>
-  <data name="Rpt_PeriodEnd" xml:space="preserve"><value>Period end</value></data>
-  <data name="Rpt_TotalOutputQuantity" xml:space="preserve"><value>Total output</value></data>
-  <data name="Rpt_AcceptedQuantity" xml:space="preserve"><value>Accepted</value></data>
-  <data name="Rpt_RejectedQuantity" xml:space="preserve"><value>Rejected quantity</value></data>
-  <data name="Rpt_PendingQcQuantity" xml:space="preserve"><value>Pending QC</value></data>
-  <data name="Rpt_BlockedQuantity" xml:space="preserve"><value>Blocked</value></data>
-  <data name="Rpt_TotalLossQuantity" xml:space="preserve"><value>Total loss</value></data>
-  <data name="Rpt_TotalTargetQuantity" xml:space="preserve"><value>Total target</value></data>
-  <data name="Rpt_VarianceQuantity" xml:space="preserve"><value>Variance</value></data>
-  <data name="Rpt_TotalCost" xml:space="preserve"><value>Total cost</value></data>
-  <data name="Rpt_LaborCost" xml:space="preserve"><value>Labor cost</value></data>
-  <data name="Rpt_MaterialCost" xml:space="preserve"><value>Material cost</value></data>
-  <data name="Rpt_ContractorCost" xml:space="preserve"><value>Contractor cost</value></data>
-  <data name="Rpt_PmCompliancePercent" xml:space="preserve"><value>PM compliance %</value></data>
-  <data name="Rpt_PmOverdueCount" xml:space="preserve"><value>PM overdue</value></data>
-  <data name="Rpt_PmActivePlanCount" xml:space="preserve"><value>Active PM plans</value></data>
-  <data name="Rpt_BacklogCount" xml:space="preserve"><value>Backlog</value></data>
-  <data name="Rpt_BacklogHours" xml:space="preserve"><value>Backlog hours</value></data>
-  <data name="Rpt_PlannedPercent" xml:space="preserve"><value>Planned %</value></data>
-  <data name="Rpt_UnplannedPercent" xml:space="preserve"><value>Unplanned %</value></data>
-  <data name="Rpt_EmergencyPercent" xml:space="preserve"><value>Emergency %</value></data>
-  <data name="Rpt_WorkOrderAgingDays" xml:space="preserve"><value>Work order aging days</value></data>
-  <data name="Rpt_WorkOrderCompletionRatePercent" xml:space="preserve"><value>Work order completion %</value></data>
-  <data name="Rpt_TotalWorkOrdersInPeriod" xml:space="preserve"><value>Work orders in period</value></data>
-  <data name="Rpt_Cost" xml:space="preserve"><value>Cost</value></data>
-  <data name="Rpt_Maintenance" xml:space="preserve"><value>Maintenance</value></data>
-  <data name="Rpt_Reliability" xml:space="preserve"><value>Reliability</value></data>
-  <data name="Rpt_EquipmentWithFailures" xml:space="preserve"><value>Equipment with failures</value></data>
-  <data name="Rpt_TotalFailureCount" xml:space="preserve"><value>Total failure count</value></data>
-  <data name="Rpt_AverageAvailabilityPercent" xml:space="preserve"><value>Average availability %</value></data>
-  <data name="Rpt_TopEquipmentByCost" xml:space="preserve"><value>Top equipment by cost</value></data>
-  <data name="Rpt_CostByFunctionalLocation" xml:space="preserve"><value>Cost by functional location</value></data>
-  <data name="Rpt_CostByMaintenanceType" xml:space="preserve"><value>Cost by maintenance type</value></data>
-  <data name="Rpt_EquipmentByStatus" xml:space="preserve"><value>Equipment by status</value></data>
-  <data name="Rpt_Custom" xml:space="preserve"><value>Custom</value></data>
-  <data name="Rpt_Default" xml:space="preserve"><value>Default</value></data>
-  <data name="Rpt_HigherIsBetter" xml:space="preserve"><value>Higher is better</value></data>
-  <data name="Rpt_LowerIsBetter" xml:space="preserve"><value>Lower is better</value></data>
   <data name="Notif_Err_NotFound" xml:space="preserve"><value>Notification not found.</value></data>
   <data name="Mat_ReceiveStock" xml:space="preserve"><value>Receive Stock</value></data>
   <data name="Mat_Stock" xml:space="preserve"><value>Stock</value></data>
@@ -3916,8 +3751,6 @@
   <data name="Open Batch" xml:space="preserve"><value>Open Batch</value></data>
   <data name="Adjust" xml:space="preserve"><value>Adjust</value></data>
   <data name="Transfer" xml:space="preserve"><value>Transfer</value></data>
-  <data name="Rpt_Yes" xml:space="preserve"><value>Yes</value></data>
-  <data name="Rpt_No" xml:space="preserve"><value>No</value></data>
   <data name="Dashboard_Err_UnknownWidget" xml:space="preserve"><value>Unknown widget.</value></data>
   <data name="Dashboard_Err_NoUser" xml:space="preserve"><value>No signed-in user.</value></data>
   <data name="Chat_Err_Empty" xml:space="preserve"><value>Type a question.</value></data>
