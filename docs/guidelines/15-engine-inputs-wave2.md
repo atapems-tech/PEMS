@@ -1193,3 +1193,17 @@ A page of one module may need a few values of a model its user may not open. The
 - **`record-options` parameter `permission`** (`RecordOptionsProvider`, `RecordData.cs`): `"permission": "Module.Action"` reads the options under that permission, without the row access of the model (the same input as `permission` of the step `record.read`). Use it when a form of one module offers the rows of another module's model; never add the other module's permission to the model's `rowAccess`, because that opens the model's own pages too. In a record grid the same is said by `allRows` (a where with a request parameter) and by `everyRow` of a count. Used by: `work-request-failure-modes`.
 - **`"<lookup>.exists"` / `"<lookup>.notExists"` in a record `where`** (`RecordWhere.cs`): the existence is asked of the row the lookup points to; `match` names the fields of the lookup's target. The
   children of every record that shares a value with one record: `"order.exists": { "model": "shop.order", "match": { "group": "group" }, "where": { "id": "param:id" } }`.
+
+## B7 permits (SCRUM-1120, 1122, 1123, 1124, hamid; spec tests `RecordChecksTests.cs`, `WorkflowRowsTests.cs`, `StepActionsTests.cs`, `PermitModelsShippedTests.cs`)
+
+- **Grid provider `record-checks`** (`RecordChecks.cs`): one record judged by a named list of checks. `facts` are what is read (the first row of a model, a `count`, or another `source`), `checks` are
+  `{ name, category, when, pass, passed, failed }`, one row each with its answer and text; `failed` may be a list of `{ when, text }`; `advisory: true` never fails the record. `cases` ask every check once per
+  action, with `case.holds` (the permission of the case) and `case.<value>`. Only the facts something names are read.
+- **`list` and `summary`**: another source uses the same checks (`list`) and answers one row (`summary: { check, line, join, lines }`): `id`, `passed`, `failed` (how many), `text`. So the page, the notice and the
+  refusal of an action are one definition. An action refuses by it with `rows.read` (filters `id` and `case`) and then `values.compute` `refuse` on `values.failed != '0'`: a missing answer refuses too.
+- **A named case** (filter `case`) is asked even when its `when` does not hold, and the record is read under the permission of the case when the source names none. A record that is not there is an error, never a pass.
+- **Grid provider `workflow-rows`** (`WorkflowRows.cs`): the running workflow of the records of a model as plain rows, `rows: instance | history | tasks`, `objectType` the name the runtime keeps them under.
+  A pipeline joins them to a list ("waiting for my approval") or to a head (`mine`).
+- **`afterRefusal: true` on a step of `action.steps`** (`StepActions.cs`): the step keeps the values it has at its place and runs only when a later step refuses, after the rollback: the log row of a refusal.
+- **`step:<name>.<field>.stored` of `record.read`**: a status or choice of an adopted table as the table keeps it, for a text or a log row that shows the stored word.
+- **Record lookup `from: "id"` + `target`**: labels the row itself through another model or entity over the same table.

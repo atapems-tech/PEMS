@@ -946,15 +946,6 @@ using (var scope = app.Services.CreateScope())
     // SCRUM-103: explicit binding for every module workflow (after all workflow seeders), so Workflow Management can edit them
     await PEMS.Persistence.Seed.WorkflowBindingBackfillSeeder.SeedAsync(scope.ServiceProvider);
 
-    // طبق CMMS-10d: حد پذیرش پارامترهای گاز + قاعده‌ی مدت اعتبار تست گاز
-    await PEMS.Persistence.Seed.GasTestSeeder.SeedAsync(scope.ServiceProvider);
-
-    // طبق CMMS-10e: قاعده‌ی شدت تعارض SIMOPS بر اساس جفت PermitType
-    await PEMS.Persistence.Seed.SimopsSeeder.SeedAsync(scope.ServiceProvider);
-
-    // طبق CMMS-10f: کنترل‌های الزامی اجرا بر اساس نوع Permit
-    await PEMS.Persistence.Seed.ExecutionGateSeeder.SeedAsync(scope.ServiceProvider);
-
     // طبق سند Inventory & Material Management: انبارها از پیشوندهای واقعی MRS، دسته‌بندی و واحد پایه
     await PEMS.Persistence.Seed.WarehouseSeeder.SeedAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.MaterialCategorySeeder.SeedAsync(scope.ServiceProvider);

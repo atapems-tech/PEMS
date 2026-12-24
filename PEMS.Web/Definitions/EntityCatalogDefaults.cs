@@ -340,9 +340,6 @@ internal static class EntityCatalogDefaults
         .Add<IsolationPoint>("IsolationPointId", e => e.Read("Permit.View").Readable("PermitId", "EnergyType", "Location", "Status", "IsActive"))
         .Add<GasTest>("GasTestId", e => e.Read("Permit.View").Readable("PermitId", "Location", "Status", "ValidUntil", "IsActive"))
         .Add<SimopsConflict>("SimopsConflictId", e => e.Read("Permit.View").Readable("PermitAId", "PermitBId", "Severity", "Status", "IsActive"))
-        // SCRUM-1125 (B7): the status history of a permit, read with Permit.View as PermitDetails.StatusHistory checked (the permit details page filters it by PermitId)
-        .Add<PermitStatusHistory>("PermitStatusHistoryId", e => e.Read("Permit.View")
-            .Readable("PermitId", "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason"))
         // SCRUM-1129 (B7): the labor entries of a work order, read only with WorkOrder.View as WorkOrderDetail.Labor checked (the details page filters them by WorkOrderId); WorkOrderLabor.AddEntry writes them
         .Add<WorkOrderLabor>("WorkOrderLaborId", e => e.Read("WorkOrder.View")
             .Readable("WorkOrderId", "EmployeeId", "TeamId", "WorkDate", "RegularHours", "OvertimeHours", "LaborCost", "Notes", "IsActive")

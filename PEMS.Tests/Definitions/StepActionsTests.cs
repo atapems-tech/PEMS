@@ -73,6 +73,34 @@ public sealed class StepActionsTests
         ] }
         """;
 
+    // ---- SCRUM-1123: a step that is kept for a refusal
+
+    private const string KeptStep = """
+        { "steps": [
+            { "as": "parent", "handler": "make.parent", "parameters": { "entity": "Parent" } },
+            { "as": "log", "afterRefusal": true, "handler": "make.log", "parameters": { "entity": "Log" }, "values": { "parentId": "step:parent.id" } },
+            { "as": "kid", "handler": "make.child", "parameters": { "entity": "Child" } }
+        ] }
+        """;
+
+    [Theory]
+    [InlineData(true, 1, "begin,rollback")]
+    [InlineData(false, 0, "begin,commit")]
+    public async Task A_step_kept_for_a_refusal_runs_after_the_rollback_and_only_then(bool refused, int written, string transaction)
+    {
+        var tx = new FakeTransaction();
+        var log = new Recorder("make.log", _ => { tx.Log.Add("log"); return ActionOutcome.Done(); });
+        var steps = new StepsAction(new Services(new Recorder("make.parent", _ => ActionOutcome.Done(returned: new Dictionary<string, string?> { ["id"] = "42" })), log,
+            new Recorder("make.child", _ => refused ? ActionOutcome.Refused("no") : ActionOutcome.Done())), tx);
+
+        var outcome = await steps.ExecuteAsync(Invocation(Params(KeptStep)), default);
+
+        Assert.Equal(!refused, outcome.Ok);
+        Assert.Equal(written, log.Calls.Count);
+        Assert.Equal(transaction + (refused ? ",log" : ""), string.Join(',', tx.Log));
+        if (refused) Assert.Equal("42", log.Calls[0].Values["parentId"]);   // the values it had at its place
+    }
+
     // ---- 593: ordered steps, one transaction
 
     [Fact]

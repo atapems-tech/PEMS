@@ -119,7 +119,7 @@ public sealed class EntityFlowCutoverTests
         var legacy = Parse(Isolation);
         Assert.False(legacy.HasInstanceStep);
         Assert.Empty(EntityFlowCutover.Check(JsonNode.Parse(Isolation), IsolationStatuses));
-        Assert.Equal("cancelled", EntityFlowCutover.ValueOf(legacy, "Cancelled").Status); // ruling 3 (IsolationService.cs:26)
+        Assert.Equal("cancelled", EntityFlowCutover.ValueOf(legacy, "Cancelled").Status); // ruling 3
         var decision = EntityFlowCutover.Decide(legacy, "Verified", instanceType: null, instanceStage: null);
         Assert.True(decision.Applies);
         Assert.Equal("verified", decision.Status);
