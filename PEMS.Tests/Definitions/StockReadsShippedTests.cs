@@ -49,8 +49,8 @@ public sealed class StockReadsShippedTests
         Assert.False(RecordFilter.IsWhere(J("""{ "$when": [ { "param": "p" } ] }""")));
         Assert.False(RecordFilter.IsWhere(J("""{ "$when": [ { "param": "p", "where": {} } ] }""")));
         Assert.False(RecordFilter.IsWhere(J("""{ "$when": [ { "param": "p", "where": { "a": 1 }, "extra": 1 } ] }""")));
-        Assert.False(RecordFilter.IsWhere(J("""{ "a": 1, "$when": [ { "param": "p", "where": { "a": 2 } } ] }""")));   // an entry of a where has one place
-        Assert.False(RecordFilter.IsWhere(J("""{ "$when": [ { "param": "p", "where": { "a": 1 } }, { "param": "q", "where": { "a": 2 } } ] }""")));
+        Assert.True(RecordFilter.IsWhere(J("""{ "a": 1, "$when": [ { "param": "p", "where": { "a": 2 } } ] }""")));   // SCRUM-1082: the two conditions are joined, none replaces the other
+        Assert.True(RecordFilter.IsWhere(J("""{ "$when": [ { "param": "p", "where": { "a": 1 } }, { "param": "q", "where": { "a": 2 } } ] }""")));
         Assert.False(RecordFilter.IsWhere(J("""{ "$when": [ { "param": "p", "where": { "$when": [ { "param": "q", "where": { "a": 1 } } ] } } ] }""")));
         Assert.False(RecordFilter.IsWhere(J("""{ "$when": [ { "param": "p", "where": { "a": { "byParam": "x" } } } ] }""")));
         Assert.False(RecordFilter.IsWhere(J("""{ "$or": [ { "a": 1 }, { "$when": [ { "param": "p", "where": { "b": 1 } } ] } ] }""")));

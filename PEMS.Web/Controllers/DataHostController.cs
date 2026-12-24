@@ -12,7 +12,7 @@ namespace PEMS.Web.Controllers;
 /// right gets 403 and no row.
 /// </summary>
 [Route("d/{key}")]
-public sealed class DataHostController(DataSourceExecutor executor, ICurrentUserService currentUser) : Controller
+public sealed class DataHostController(DataSourceExecutor executor, ICurrentUserService currentUser, ActionExecutor? actions = null, ILogger<DataHostController>? log = null) : Controller
 {
     private static readonly Regex KeyShape = new("^[a-z0-9][a-z0-9._-]{0,80}$", RegexOptions.Compiled);
 
@@ -22,7 +22,9 @@ public sealed class DataHostController(DataSourceExecutor executor, ICurrentUser
         if (!KeyShape.IsMatch(key)) return NotFound();
         var roles = User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
         var query = Request.Query.Select(q => new KeyValuePair<string, string?>(q.Key, q.Value.ToString()));
-        var result = await executor.QueryAsync(key, query, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, roles, currentUser.UserName, "core", ct);
+        var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        var result = await executor.QueryAsync(key, query, culture, roles, currentUser.UserName, "core", ct);
+        await OpenedAction.RunAsync(actions, result, culture, roles, currentUser.UserName, log, ct);   // SCRUM-1082
         return result.Status switch
         {
             DataStatus.Ok => Json(new { items = result.Items, total = result.Total, hasMore = result.HasMore }),   // SCRUM-1302 (A13): hasMore, as the tree picker reads it

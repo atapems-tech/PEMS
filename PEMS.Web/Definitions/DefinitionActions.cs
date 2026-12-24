@@ -130,6 +130,7 @@ public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> pr
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A data source is an object.")];
         foreach (var p in root) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a data source."));
         var kind = Str(root["kind"]);
+        if (kind != "grid" && root[OpenedAction.Property] is not null) errors.Add(new("/opened", "overlap", "Def_Err_Overlap", "Only a grid data source has opened."));   // SCRUM-1082
         switch (kind)
         {
             case "static":
@@ -157,6 +158,7 @@ public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> pr
                 else if (!_grids.TryGetValue(gridProvider, out var registeredGrid)) errors.Add(new("/provider", "unknown-provider", "Def_Err_UnknownProvider", $"'{gridProvider}' is not a registered grid data provider."));
                 else errors.AddRange(registeredGrid.ValidateParameters(root["parameters"] as JsonObject).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
                 if (root["items"] is not null) errors.Add(new("/items", "overlap", "Def_Err_Overlap", "A grid data source has no inline items."));
+                if (root[OpenedAction.Property] is { } opened && string.IsNullOrEmpty(Str(opened))) errors.Add(new("/opened", "wrong-type", "Def_Err_Type", "opened is the key of an action."));   // SCRUM-1082
                 break;
             default:
                 errors.Add(new("/kind", "unknown-kind", "Def_Err_Kind", "kind is static, provider or grid."));
@@ -457,7 +459,7 @@ public enum DataStatus { Ok, NotFound, Forbidden, Invalid }
 public enum OptionsAccess { Allowed, Missing, Forbidden, NotOptions, NoProvider, ProviderForbidden, Denied }
 
 /// <summary>SCRUM-1302 (A13): <paramref name="HasMore"/> is true when rows follow the page (a tree picker asks the next page then).</summary>
-public sealed record DataResult(DataStatus Status, IReadOnlyList<object>? Items = null, int Total = 0, string? Error = null, bool HasMore = false);
+public sealed record DataResult(DataStatus Status, IReadOnlyList<object>? Items = null, int Total = 0, string? Error = null, bool HasMore = false, string? Opened = null);
 
 /// <summary>Reads a grid data source definition: resolve, authorize (the definition's permission and the provider's roles), query with the standard grid request. Nothing is read for a user who may not.</summary>
 public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IGridDataProvider> providers)
@@ -506,7 +508,7 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         {
             var values = asked.GroupBy(q => q.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Last().Value, StringComparer.OrdinalIgnoreCase);   // SCRUM-1302 (A13)
             var (items, total) = await provider.QueryAsync(new GridDataRequest(grid, culture, roles, userName, parameters, values), ct);
-            return new DataResult(DataStatus.Ok, items, total, HasMore: (long)grid.Page * grid.PageSize < total);
+            return new DataResult(DataStatus.Ok, items, total, HasMore: (long)grid.Page * grid.PageSize < total, Opened: DataSourceDefinitionKind.Str(root[OpenedAction.Property]));
         }
         catch (PEMS.Application.Grids.GridQueryException ex) { return new DataResult(DataStatus.Invalid, Error: ex.Message); }
         catch (UnauthorizedAccessException) { return new DataResult(DataStatus.Forbidden); }

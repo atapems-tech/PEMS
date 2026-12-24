@@ -167,7 +167,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     /// <summary>SCRUM-1250 (P8): the words of the where grammar, for a definition error.</summary>
     public const string WhereShape = "where is an object: a field to a value or to operators (eq, ne, gt, gte, lt, lte, in, notIn, null), a path lookup.field, \"$or\" (2 to 10 groups), exists / notExists ({ model | entity, match, user | userId | employee, where }), and on a link list linkedFrom / linkedTo ({ model, field, id }).";
 
-    public static readonly IReadOnlySet<string> WhereOperators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", EntityFilters.IsNull };
+    public static readonly IReadOnlySet<string> WhereOperators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", "contains", EntityFilters.IsNull };
 
     /// <summary>SCRUM-1250 (E13): the conditions so far, ANDed, without <c>WHERE</c> (<c>1 = 1</c> for none): a measure's own where inside a <c>CASE</c>.</summary>
     public string Condition => _conditions.Count == 0 ? "1 = 1" : string.Join(" AND ", _conditions);
@@ -380,6 +380,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         foreach (var named in new[] { "inactiveParam", "versionAs" })   // SCRUM-1250 (wave 2c)
             if (parameters?[named] is { } nameNode && !(EntityJson.Str(nameNode) is { } nameText && RecordLookups.ColumnName.IsMatch(nameText)))
                 errors.Add(new("/" + named, "wrong-type", "Def_Err_Type", named == "inactiveParam" ? "inactiveParam names the request parameter that adds the inactive rows when it is true (letters and digits)." : "versionAs names the new column that carries the row version (letters and digits)."));
+        RecordRootsOnly.Validate(parameters?[RecordRootsOnly.Parameter], fields, errors);   // SCRUM-1082
         if (parameters?["asStored"] is { } stored && !(stored is JsonValue sv0 && sv0.TryGetValue<bool>(out _))) errors.Add(new("/asStored", "wrong-type", "Def_Err_Type", "asStored is true or false: the fields as they are stored, without the Persian twin."));
         if (parameters?["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
         else if (parameters?["where"] is JsonObject whereShape && !RecordFilter.IsWhere(whereShape)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));   // SCRUM-1250 (P8)
@@ -487,6 +488,11 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             return request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name);
         }, ct);
         filter.Fixed(fixedWhere, request.UserName);
+        RecordRootsOnly.Apply(filter, type, JsonNode.Parse(request.Parameters.GetValueOrDefault(RecordRootsOnly.Parameter) ?? "null") as JsonObject, name =>   // SCRUM-1082
+        {
+            consumed.Add(name);
+            return request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name);
+        });
         var pageFilters = consumed.Count == 0 ? request.Grid.Filters : request.Grid.Filters.Where(f => !(f.Op is "eq" or "" && consumed.Contains(f.Field))).ToList();
         // SCRUM-1250 (wave 2, P5): "limit" caps the rows under the fixed conditions; what the user adds (filters, search, a tree level) then filters within them
         var cap = RecordReadColumns.Limit(request.Parameters.GetValueOrDefault("limit"));

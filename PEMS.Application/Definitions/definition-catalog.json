@@ -222,6 +222,7 @@
       "items": { "description": { "en": "The inline items of a static data source: value and label.", "fa": "آیتم‌های درون‌خطی منبع داده ایستا: مقدار و برچسب." } },
       "provider": { "description": { "en": "The key of the registered provider that gives the rows or options.", "fa": "کلید فراهم‌کننده ثبت‌شده‌ای که ردیف‌ها یا گزینه‌ها را می‌دهد." } },
       "parameters": { "type": "object", "select": { "by": "provider", "in": "source:" }, "description": { "en": "The parameters of the part, as its handler, provider or component declares them.", "fa": "پارامترهای این بخش، همان‌گونه که هندلر، فراهم‌کننده یا مؤلفه آن اعلام می‌کند." } },
+      "opened": { "type": "string", "description": { "en": "The action that runs after a page has read one row of a grid source: it gets the id of the row.", "fa": "کنشی که پس از خواندن یک ردیف از منبع جدولی اجرا می‌شود و شناسه ردیف را می‌گیرد." } },
       "permission": { "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } }
     } },
     "action": { "type": "object", "description": { "en": "The inputs of action.", "fa": "ورودی‌های action." }, "properties": {
@@ -916,10 +917,29 @@
       "byParam": { "description": { "en": "The request parameter whose value picks the condition.", "fa": "پارامتر درخواستی که مقدارش شرط را انتخاب می‌کند." } }
     } },
     "where.exists": { "type": "object", "description": { "en": "The inputs of where.exists.", "fa": "ورودی‌های where.exists." }, "include": ["exists"], "properties": {
+      "department": { "description": { "en": "The member field that holds the department of the reader.", "fa": "فیلد ردیف عضو که دپارتمان خواننده را دارد." } },
+      "onBehalf": { "description": { "en": "The user field names somebody who handed their work to the reader: the model of the hand-over, giver, taker, expr.", "fa": "فیلد کاربر کسی را نام می‌برد که کارش را به خواننده سپرده است: مدل سپردن، giver، taker، expr." } },
+      "under": { "description": { "en": "The member field holds a row of a tree, or a row below it: member, model, parent, id, levels, owner.", "fa": "فیلد عضو یک ردیف درخت یا ردیفی زیر آن را دارد: member، model، parent، id، levels، owner." } },
       "expr": { "description": { "en": "An expression.", "fa": "یک عبارت." } }
+    } },
+    "where.onBehalf": { "type": "object", "description": { "en": "The inputs of onBehalf of an exists.", "fa": "ورودی‌های onBehalf در exists." }, "properties": {
+      "model": { "description": { "en": "The model (module.slug) of the hand-over rows.", "fa": "مدل (module.slug) ردیف‌های سپردن کار." } },
+      "giver": { "description": { "en": "The field with the user who hands over.", "fa": "فیلد کاربری که کار را می‌سپارد." } },
+      "taker": { "description": { "en": "The field with the user who takes over.", "fa": "فیلد کاربری که کار را می‌پذیرد." } },
+      "expr": { "description": { "en": "An expression over the row: when the hand-over is in force.", "fa": "عبارتی روی ردیف: چه وقت سپردن کار برقرار است." } }
+    } },
+    "where.under": { "type": "object", "description": { "en": "The inputs of under of an exists.", "fa": "ورودی‌های under در exists." }, "properties": {
+      "member": { "description": { "en": "The member field that holds a row of the tree.", "fa": "فیلد عضو که یک ردیف درخت را دارد." } },
+      "model": { "description": { "en": "The model (module.slug) of the tree.", "fa": "مدل (module.slug) درخت." } },
+      "parent": { "description": { "en": "The field with the row above.", "fa": "فیلد ردیف بالایی." } },
+      "id": { "description": { "en": "The row of the tree that is asked for.", "fa": "ردیف درخت که خواسته شده است." } },
+      "levels": { "description": { "en": "How many levels are read, the row itself included.", "fa": "چند سطح خوانده می‌شود، با خود ردیف." } },
+      "owner": { "description": { "en": "The field with the owner: only shared rows and the own rows of the reader count.", "fa": "فیلد مالک: فقط ردیف‌های مشترک و ردیف‌های خود خواننده به حساب می‌آیند." } }
     } },
     "where.when": { "type": "object", "description": { "en": "The inputs of where.when.", "fa": "ورودی‌های where.when." }, "properties": {
       "param": { "description": { "en": "The request parameter that is compared.", "fa": "پارامتر درخواستی که مقایسه می‌شود." } },
+      "not": { "description": { "en": "The values the parameter may not have; it also holds when the request gives none.", "fa": "مقدارهایی که پارامتر نباید داشته باشد؛ وقتی درخواست مقداری ندهد نیز برقرار است." } },
+      "given": { "description": { "en": "true: the request gives any value.", "fa": "true: درخواست هر مقداری بدهد." } },
       "equals": { "description": { "en": "The value the parameter must equal.", "fa": "مقداری که پارامتر باید با آن برابر باشد." } },
       "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } }
     } },
@@ -1516,6 +1536,11 @@
       "fileName": { "type": "string", "description": { "en": "The name of the file, without extension or path.", "fa": "نام فایل، بدون پسوند و مسیر." } },
       "disposition": { "type": "string", "description": { "en": "inline or attachment.", "fa": "inline یا attachment." } }
     } },
+    "source:record.rootsOnly": { "type": "object", "description": { "en": "The inputs of rootsOnly of a record grid.", "fa": "ورودی‌های rootsOnly جدول رکورد." }, "properties": {
+      "parent": { "type": "string", "description": { "en": "The field with the id of the row above.", "fa": "فیلدی که شناسه ردیف بالایی را دارد." } },
+      "param": { "type": "string", "description": { "en": "The request parameter that is compared.", "fa": "پارامتر درخواستی که مقایسه می‌شود." } },
+      "equals": { "type": "string", "description": { "en": "The value the parameter must equal; true when left out.", "fa": "مقداری که پارامتر باید با آن برابر باشد؛ بدون آن true." } }
+    } },
     "source:record": { "type": "object", "description": { "en": "The parameters of the data provider record.", "fa": "پارامترهای فراهم‌کننده داده record." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "fields": { "type": "array", "description": { "en": "The fields: of the model, the list, the index or the search.", "fa": "فیلدها: فیلدهای مدل، فهرست، نمایه یا جست‌وجو." } },
@@ -1530,6 +1555,7 @@
       "searchParam": { "type": "string", "description": { "en": "The request parameter whose text searches the grid.", "fa": "پارامتر درخواستی که متنش جدول را جست‌وجو می‌کند." } },
       "asStored": { "type": "boolean", "description": { "en": "The fields as they are stored, without the Persian twin.", "fa": "فیلدها همان‌گونه که ذخیره شده‌اند، بدون جفت فارسی." } },
       "allRows": { "type": "boolean", "description": { "en": "Reads every row, also the ones row access hides.", "fa": "همه ردیف‌ها را می‌خواند، حتی آن‌هایی که دسترسی ردیفی پنهان می‌کند." } },
+      "rootsOnly": { "$ref": "#/inputs/source:record.rootsOnly", "description": { "en": "On request, only the rows whose parent row is not in the list: parent, param, equals.", "fa": "به درخواست، فقط ردیف‌هایی که ردیف والدشان در فهرست نیست: parent، param، equals." } },
       "tree": { "type": "object", "description": { "en": "The parent lookup that makes the rows a tree.", "fa": "جست‌وجوی والد که ردیف‌ها را درخت می‌کند." } },
       "versionAs": { "type": "string", "description": { "en": "The new column that carries the row version.", "fa": "ستون جدیدی که نسخه ردیف را حمل می‌کند." } },
       "labels": { "type": "array", "description": { "en": "Label columns added for lookups.", "fa": "ستون‌های برچسب که برای جست‌وجوها افزوده می‌شوند." } },
