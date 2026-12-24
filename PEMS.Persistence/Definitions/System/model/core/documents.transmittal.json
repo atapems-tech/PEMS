@@ -1086,6 +1086,7 @@
               "kind": "multiSelect",
               "required": true,
               "optionsFrom": "transmittal-documents-opts",
+              "searched": true,
               "span": 2
             }
           ]

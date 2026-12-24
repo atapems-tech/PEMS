@@ -654,7 +654,8 @@
                 "fa": "فروشنده"
               },
               "kind": "select",
-              "optionsFrom": "procurement-package-vendors"
+              "optionsFrom": "procurement-package-vendors",
+              "searched": true
             }
           ]
         }
@@ -880,7 +881,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "procurement-package-unlinked-mrs"
+              "optionsFrom": "procurement-package-unlinked-mrs",
+              "searched": true
             }
           ]
         }

@@ -337,7 +337,8 @@
                 "fa": "حالت خرابی"
               },
               "kind": "select",
-              "optionsFrom": "work-request-failure-modes"
+              "optionsFrom": "work-request-failure-modes",
+              "searched": true
             },
             {
               "name": "failureEffect",
@@ -518,6 +519,7 @@
               },
               "kind": "select",
               "optionsFrom": "work-order-team-options-opts",
+              "searched": true,
               "optionsArgs": {
                 "id": "id"
               },
@@ -648,6 +650,7 @@
               },
               "kind": "select",
               "optionsFrom": "work-order-failure-mode-options-opts",
+              "searched": true,
               "optionsArgs": {
                 "id": "id"
               }

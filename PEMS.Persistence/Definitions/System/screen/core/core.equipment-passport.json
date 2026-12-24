@@ -2531,7 +2531,8 @@
                 "fa": "محل عملکردی"
               },
               "kind": "select",
-              "optionsFrom": "asset-location-options"
+              "optionsFrom": "asset-location-options",
+              "searched": true
             },
             {
               "name": "parentEquipmentId",
@@ -2540,7 +2541,8 @@
                 "fa": "تجهیز والد"
               },
               "kind": "select",
-              "optionsFrom": "equipment-options"
+              "optionsFrom": "equipment-options",
+              "searched": true
             },
             {
               "name": "installationDate",

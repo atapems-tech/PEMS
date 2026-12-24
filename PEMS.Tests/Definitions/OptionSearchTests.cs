@@ -128,6 +128,9 @@ public sealed class OptionSearchTests
     [Theory]
     [InlineData("mdb-create", "equipmentId", "vendorId", "poId")]
     [InlineData("work-request-create", "functionalLocationId")]
+    [InlineData("letter-compose", "contractId", "relatedDocumentId", "relatedMRId")]
+    [InlineData("irn-create", "purchaseOrderId", "vendorId")]
+    [InlineData("transmittal-create", "documentIds")]
     public void A_shipped_choice_out_of_a_growing_table_is_searched_and_has_no_number(string form, params string[] fields)
     {
         var descriptors = ShippedDefinitions.Payload("form", form)["fields"]!.AsArray();

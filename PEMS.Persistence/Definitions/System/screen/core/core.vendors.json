@@ -211,7 +211,6 @@
             "sort": [
               "Name"
             ],
-            "limit": 2000,
             "counts": [
               {
                 "name": "contracts",

@@ -530,6 +530,7 @@
               "kind": "select",
               "required": true,
               "optionsFrom": "maintenance-plan-job-plans",
+              "searched": true,
               "messages": {
                 "required": {
                   "en": "The job plan is required.",
@@ -592,7 +593,6 @@
             "sort": [
               "next-due-date"
             ],
-            "limit": 500,
             "lookups": [
               {
                 "name": "equipmentTag",

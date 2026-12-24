@@ -1744,7 +1744,8 @@
                 "fa": "مدرک مهندسی مرتبط"
               },
               "kind": "select",
-              "optionsFrom": "letter-compose-documents-opts"
+              "optionsFrom": "letter-compose-documents-opts",
+              "searched": true
             },
             {
               "name": "relatedMRId",
@@ -1753,7 +1754,8 @@
                 "fa": "MR مرتبط"
               },
               "kind": "select",
-              "optionsFrom": "letter-compose-requisitions-opts"
+              "optionsFrom": "letter-compose-requisitions-opts",
+              "searched": true
             }
           ]
         }
@@ -1778,8 +1780,7 @@
             "value": "DocumentId",
             "label": "{DocumentNo} - {Title}",
             "active": "IsActive",
-            "orderBy": "-CreatedDate",
-            "limit": 200
+            "orderBy": "-CreatedDate"
           },
           "permission": "Correspondence.Create"
         }
@@ -1801,8 +1802,7 @@
             "entity": "MaterialRequisition",
             "value": "MRId",
             "label": "MRNumber",
-            "orderBy": "-CreatedDate",
-            "limit": 200
+            "orderBy": "-CreatedDate"
           }
         }
       }

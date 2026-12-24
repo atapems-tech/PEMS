@@ -310,7 +310,6 @@
             "sort": [
               "strategy"
             ],
-            "limit": 500,
             "lookups": [
               {
                 "name": "strategyVersion",
@@ -454,7 +453,6 @@
             "sort": [
               "next-due-date"
             ],
-            "limit": 100,
             "lookups": [
               {
                 "name": "strategyVersion",
@@ -516,7 +514,6 @@
             "sort": [
               "-created-at"
             ],
-            "limit": 50,
             "as": {
               "workOrderNumber": "work-order-number"
             }

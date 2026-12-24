@@ -922,8 +922,7 @@
             "orderBy": "TagNumber",
             "where": {
               "EquipmentClassId": "param:equipmentClassId"
-            },
-            "limit": 5000
+            }
           }
         }
       },
@@ -948,8 +947,7 @@
             "orderBy": "Name",
             "where": {
               "EquipmentClassId": "param:equipmentClassId"
-            },
-            "limit": 5000
+            }
           }
         }
       },
@@ -1098,8 +1096,7 @@
             "orderBy": "Name",
             "where": {
               "EquipmentClassId": "param:equipmentClassId"
-            },
-            "limit": 5000
+            }
           }
         }
       },

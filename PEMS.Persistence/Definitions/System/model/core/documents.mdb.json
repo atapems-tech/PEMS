@@ -908,6 +908,7 @@
               },
               "kind": "select",
               "optionsFrom": "mdb-document-options-opts",
+              "searched": true,
               "optionsArgs": {
                 "id": "mdbId"
               }

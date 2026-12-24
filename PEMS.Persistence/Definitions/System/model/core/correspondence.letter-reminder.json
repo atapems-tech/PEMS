@@ -317,7 +317,6 @@
             "sort": [
               "remind-at"
             ],
-            "limit": 200,
             "lookups": [
               {
                 "name": "letterNumber",

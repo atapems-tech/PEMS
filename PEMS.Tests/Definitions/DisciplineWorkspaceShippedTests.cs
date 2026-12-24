@@ -63,7 +63,7 @@ public sealed class DisciplineWorkspaceShippedTests
     public void The_vendor_documents_are_the_first_fifty_active_ones_by_id_or_by_code()
     {
         var parameters = Payload("dw-vdr-items")["parameters"]!;
-        Assert.Equal(50, (int?)parameters["limit"]);
+        Assert.Null(parameters["limit"]);   // SCRUM-1384: every row, paged
         Assert.True((bool?)parameters["where"]!["is-active"]);
         Assert.Equal("param:projectId?", (string?)parameters["where"]!["project"]);
         Assert.Equal("param:id", (string?)parameters["where"]!["$or"]![0]!["discipline"]);

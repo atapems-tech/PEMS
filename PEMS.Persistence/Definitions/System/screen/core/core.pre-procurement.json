@@ -524,7 +524,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "pre-procurement-draft-requisitions"
+              "optionsFrom": "pre-procurement-draft-requisitions",
+              "searched": true
             }
           ]
         }
@@ -706,8 +707,7 @@
             },
             "orderBy": [
               "-MRId"
-            ],
-            "limit": 200
+            ]
           }
         }
       },

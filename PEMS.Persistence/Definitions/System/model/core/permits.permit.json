@@ -449,8 +449,7 @@
             "sort": [
               "-created-at",
               "-id"
-            ],
-            "limit": 500
+            ]
           }
         }
       },
@@ -2598,7 +2597,8 @@
                 "fa": "مکان عملکردی"
               },
               "kind": "select",
-              "optionsFrom": "permit-locations"
+              "optionsFrom": "permit-locations",
+              "searched": true
             },
             {
               "name": "workOrderId",

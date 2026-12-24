@@ -274,7 +274,6 @@
             "sort": [
               "-effective-from"
             ],
-            "limit": 5000,
             "computed": [
               {
                 "name": "effectiveFrom",

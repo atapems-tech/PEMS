@@ -514,7 +514,8 @@
                 "fa": "آنگاه ارجاع به (فقط زیردستان)"
               },
               "kind": "select",
-              "optionsFrom": "letter-compose-employees-opts"
+              "optionsFrom": "letter-compose-employees-opts",
+              "searched": true
             },
             {
               "name": "referInstruction",
@@ -569,7 +570,6 @@
               "sort-order",
               "id"
             ],
-            "limit": 100,
             "lookups": [
               {
                 "name": "applyTagName",

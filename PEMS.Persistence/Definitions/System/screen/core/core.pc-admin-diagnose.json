@@ -95,7 +95,8 @@
                       "field": "requesterEmployeeId",
                       "source": "/d/pc-admin-employee-choices",
                       "valueField": "value",
-                      "labelField": "label"
+                      "labelField": "label",
+                      "searched": true
                     },
                     {
                       "field": "commodityGroupId",
@@ -203,8 +204,7 @@
             "orderBy": [
               "LastName",
               "FirstName"
-            ],
-            "limit": 5000
+            ]
           },
           "permission": "PartCatalogue.Admin"
         }

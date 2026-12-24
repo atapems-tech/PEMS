@@ -271,8 +271,7 @@
               "-isOverdue",
               "-isDueSoon",
               "-InspectionDate"
-            ],
-            "limit": 50
+            ]
           }
         }
       }

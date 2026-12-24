@@ -255,7 +255,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "irn-vendors"
+              "optionsFrom": "irn-vendors",
+              "searched": true
             },
             {
               "name": "warehouseId",
@@ -282,7 +283,8 @@
                 "fa": "سفارش صادرشده (اختیاری)"
               },
               "kind": "select",
-              "optionsFrom": "irn-purchase-orders"
+              "optionsFrom": "irn-purchase-orders",
+              "searched": true
             },
             {
               "name": "notes",

@@ -399,7 +399,6 @@
             "sort": [
               "id"
             ],
-            "limit": 5000,
             "fields": [
               "id",
               "file-name",

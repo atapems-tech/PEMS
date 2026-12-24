@@ -200,7 +200,6 @@
             "sort": [
               "-CreatedDate"
             ],
-            "limit": 500,
             "lookups": [
               {
                 "name": "project",

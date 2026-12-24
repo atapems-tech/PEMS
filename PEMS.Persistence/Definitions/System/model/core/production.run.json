@@ -319,7 +319,8 @@
                 "fa": "تجهیز"
               },
               "kind": "select",
-              "optionsFrom": "production-equipment"
+              "optionsFrom": "production-equipment",
+              "searched": true
             },
             {
               "name": "operatorEmployeeId",
@@ -328,7 +329,8 @@
                 "fa": "اپراتور"
               },
               "kind": "select",
-              "optionsFrom": "production-employees"
+              "optionsFrom": "production-employees",
+              "searched": true
             },
             {
               "name": "shiftDefinitionId",

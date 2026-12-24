@@ -1260,7 +1260,8 @@
                 "fa": "کارمند موجود"
               },
               "kind": "select",
-              "optionsFrom": "organization-employees"
+              "optionsFrom": "organization-employees",
+              "searched": true
             },
             {
               "name": "departmentId",
@@ -1287,7 +1288,8 @@
                 "fa": "سمت (برای ساخت کارمند)"
               },
               "kind": "select",
-              "optionsFrom": "organization-positions-options"
+              "optionsFrom": "organization-positions-options",
+              "searched": true
             }
           ],
           "modes": {

@@ -2967,7 +2967,6 @@
               "-created-at",
               "-id"
             ],
-            "limit": 500,
             "lookups": [
               {
                 "name": "employeeName",
@@ -3299,7 +3298,6 @@
               "updated-at",
               "id"
             ],
-            "limit": 2000,
             "lookups": [
               {
                 "name": "projectName",

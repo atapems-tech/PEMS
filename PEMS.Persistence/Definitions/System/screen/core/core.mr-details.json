@@ -669,7 +669,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "po-vendors"
+              "optionsFrom": "po-vendors",
+              "searched": true
             },
             {
               "name": "currency",

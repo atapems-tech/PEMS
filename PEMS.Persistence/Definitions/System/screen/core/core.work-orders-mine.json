@@ -107,7 +107,8 @@
                       "field": "equipmentId",
                       "source": "/d/equipment-options",
                       "valueField": "value",
-                      "labelField": "label"
+                      "labelField": "label",
+                      "searched": true
                     }
                   ]
                 },

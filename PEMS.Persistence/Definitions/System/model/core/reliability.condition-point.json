@@ -191,7 +191,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "condition-point-equipment-options"
+              "optionsFrom": "condition-point-equipment-options",
+              "searched": true
             },
             {
               "name": "variableType",
@@ -523,7 +524,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "condition-point-equipment-options"
+              "optionsFrom": "condition-point-equipment-options",
+              "searched": true
             },
             {
               "name": "conditionMonitoringPointId",

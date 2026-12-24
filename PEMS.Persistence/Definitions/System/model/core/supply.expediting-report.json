@@ -396,6 +396,7 @@
               },
               "kind": "select",
               "optionsFrom": "irn-purchase-orders",
+              "searched": true,
               "required": true
             },
             {

@@ -246,6 +246,7 @@
               },
               "kind": "select",
               "optionsFrom": "team-employees",
+              "searched": true,
               "span": 2
             }
           ]

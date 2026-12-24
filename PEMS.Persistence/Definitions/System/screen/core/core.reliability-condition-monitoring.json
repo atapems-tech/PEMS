@@ -459,7 +459,8 @@
                 "fa": "حالت خرابی"
               },
               "kind": "select",
-              "optionsFrom": "finding-failure-modes"
+              "optionsFrom": "finding-failure-modes",
+              "searched": true
             },
             {
               "name": "failureCauseId",

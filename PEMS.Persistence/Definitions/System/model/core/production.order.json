@@ -427,7 +427,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "production-materials"
+              "optionsFrom": "production-materials",
+              "searched": true
             },
             {
               "name": "plannedQuantity",
@@ -480,7 +481,8 @@
                 "fa": "تجهیز"
               },
               "kind": "select",
-              "optionsFrom": "production-equipment"
+              "optionsFrom": "production-equipment",
+              "searched": true
             },
             {
               "name": "responsibleEmployeeId",
@@ -489,7 +491,8 @@
                 "fa": "مسئول"
               },
               "kind": "select",
-              "optionsFrom": "production-employees"
+              "optionsFrom": "production-employees",
+              "searched": true
             },
             {
               "name": "notes",
@@ -810,7 +813,6 @@
             "sort": [
               "-created-at"
             ],
-            "limit": 500,
             "lookups": [
               {
                 "name": "materialCode",

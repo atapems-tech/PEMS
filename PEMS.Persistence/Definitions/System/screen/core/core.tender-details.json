@@ -799,6 +799,7 @@
               },
               "kind": "select",
               "optionsFrom": "tender-vendor-options",
+              "searched": true,
               "required": true
             }
           ]
@@ -919,7 +920,8 @@
                 "fa": "فروشنده (اختیاری)"
               },
               "kind": "select",
-              "optionsFrom": "tender-vendor-options"
+              "optionsFrom": "tender-vendor-options",
+              "searched": true
             },
             {
               "name": "subject",

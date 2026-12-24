@@ -1095,7 +1095,6 @@
             "sort": [
               "equipment.TagNumber"
             ],
-            "limit": 500,
             "lookups": [
               {
                 "name": "tag",
@@ -1611,7 +1610,6 @@
             "sort": [
               "-timestamp"
             ],
-            "limit": 300,
             "as": {
               "when": "timestamp",
               "who": "actor-name",
@@ -1670,7 +1668,6 @@
             "sort": [
               "plan-number"
             ],
-            "limit": 500,
             "lookups": [
               {
                 "name": "tag",

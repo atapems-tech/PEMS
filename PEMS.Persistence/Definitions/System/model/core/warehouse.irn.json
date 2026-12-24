@@ -652,7 +652,6 @@
               "-receiving-date",
               "-id"
             ],
-            "limit": 2000,
             "lookups": [
               {
                 "name": "vendorName",
@@ -838,8 +837,7 @@
             "where": {
               "Status": "Issued"
             },
-            "orderBy": "-PoId",
-            "limit": 500
+            "orderBy": "-PoId"
           }
         }
       },

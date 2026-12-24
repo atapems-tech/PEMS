@@ -308,7 +308,6 @@
             "sort": [
               "material-code"
             ],
-            "limit": 2000,
             "lookups": [
               {
                 "name": "categoryName",

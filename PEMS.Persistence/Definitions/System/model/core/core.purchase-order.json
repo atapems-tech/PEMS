@@ -348,7 +348,6 @@
               "-created-at",
               "-id"
             ],
-            "limit": 5000,
             "search": [
               "po-number",
               "description"
@@ -670,7 +669,6 @@
               "line-no",
               "id"
             ],
-            "limit": 2000,
             "lookups": [
               {
                 "name": "commodityGroup",

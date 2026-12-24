@@ -44,7 +44,7 @@ public sealed class PreProcurementDefinitionTests
     {
         var queue = Section("sources", "pre-procurement-queue");
         Assert.Equal(("record", "PreProcurement.View", Demand), ((string)queue["provider"]!, (string)queue["permission"]!, (string)queue["parameters"]!["recordType"]!));
-        Assert.Equal(500, (int)queue["parameters"]!["limit"]!);
+        Assert.Null(queue["parameters"]!["limit"]);   // SCRUM-1384: every row, paged
         Assert.Equal("-status", (string)queue["parameters"]!["sort"]![0]!);   // Open before the decided ones
         var shown = (JsonObject p) => ((JsonArray)p["fields"]!).Where(f => f is JsonValue).Select(f => (string)f!)
             .Select(f => p["as"]!.AsObject().FirstOrDefault(a => (string)a.Value! == f).Key ?? f)

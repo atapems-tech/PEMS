@@ -264,6 +264,7 @@
               },
               "kind": "multiSelect",
               "optionsFrom": "letter-compose-employees-opts",
+              "searched": true,
               "span": 2
             },
             {
@@ -274,6 +275,7 @@
               },
               "kind": "multiSelect",
               "optionsFrom": "letter-compose-parties-opts",
+              "searched": true,
               "span": 2
             }
           ]

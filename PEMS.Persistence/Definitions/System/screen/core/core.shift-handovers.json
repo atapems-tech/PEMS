@@ -217,7 +217,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "production-employees"
+              "optionsFrom": "production-employees",
+              "searched": true
             },
             {
               "name": "incomingEmployeeId",
@@ -227,7 +228,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "production-employees"
+              "optionsFrom": "production-employees",
+              "searched": true
             },
             {
               "name": "shiftLabel",

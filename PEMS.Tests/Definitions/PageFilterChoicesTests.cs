@@ -122,6 +122,14 @@ public sealed class PageFilterChoicesTests
         Assert.Equal(open ? $"P-{Parts}" : "", sheet.Cell(Parts + 1, 1).GetString());
     }
 
+    [Theory]
+    [InlineData("purchase-orders-grid")]
+    [InlineData("inventory-ledger")]
+    [InlineData("inspection-fleet")]
+    [InlineData("eng-doc-comments")]
+    [InlineData("permit-rows")]
+    public void A_shipped_list_goes_on_to_its_last_row(string source) => Assert.Null(ShippedDefinitions.Payload("data-source", source)["parameters"]!["limit"]);
+
     [Fact]
     public void The_document_filter_of_the_revisions_is_searched_in_the_database_and_has_no_number()
     {
