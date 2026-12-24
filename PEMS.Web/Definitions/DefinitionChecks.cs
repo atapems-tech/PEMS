@@ -15,6 +15,8 @@ internal static class DefinitionChecks
 
     public static int? WholeNumber(JsonNode? node) => node is JsonValue v && v.TryGetValue<int>(out var number) ? number : null;
 
+    public static decimal? Number(JsonNode? node) => node is JsonValue v && v.TryGetValue<decimal>(out var number) ? number : null;
+
     public static bool IsYesNo(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out _);
 
     public static bool IsTextList(JsonNode? node) => node is JsonArray a && a.All(x => !string.IsNullOrWhiteSpace(EntityJson.Str(x)));
