@@ -41,3 +41,19 @@ public interface IOrganizationResolver
     /// <summary>دارندگان معتبر (تخصیص فعال، در بازه‌ی تاریخ، کارمند فعال) یک سمت.</summary>
     Task<IReadOnlyList<int>> GetPositionHoldersAsync(int positionId, DateTime? asOf = null, CancellationToken ct = default);
 }
+
+/// <summary>کدهای تشخیصی ساختار سازمانی (مشترک بین Validator، Resolver، Import و صفحه‌ی Diagnostics).</summary>
+public static class OrganizationIssueCodes
+{
+    public const string SelfParent = "SELF_PARENT";
+    public const string HierarchyCycle = "HIERARCHY_CYCLE";
+    public const string ParentPositionInactive = "PARENT_POSITION_INACTIVE";
+    public const string ParentPositionVacant = "PARENT_POSITION_VACANT";
+    public const string HolderEmployeeInactive = "HOLDER_EMPLOYEE_INACTIVE";
+    public const string EmployeeNoPrimaryPosition = "EMPLOYEE_NO_PRIMARY_POSITION";
+    public const string MultiplePrimaryPositions = "MULTIPLE_PRIMARY_POSITIONS";
+    public const string PrimaryPositionInactive = "PRIMARY_POSITION_INACTIVE";
+    public const string AssignmentExpired = "ASSIGNMENT_EXPIRED";
+    public const string RootPosition = "ROOT_POSITION_NO_PARENT";
+    public const string SelfManager = "HOLDER_IS_REQUESTER";
+}

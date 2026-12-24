@@ -26,8 +26,70 @@ public sealed class ReferenceDataApplierTests
     public static IEnumerable<object[]> Lists() => ReferenceDataCatalog.ListKeys.Select(l => new object[] { l });
 
     [Fact]
-    public void The_shipped_lists_are_the_catalog_lists()   // SCRUM-1136 added numbering-scheme, SCRUM-1183 standard-reference, SCRUM-1147 letter-template
-        => Assert.Equal(["failure-mechanism", "letter-template", "maintenance-type", "material-uom", "numbering-scheme", "qc-discipline", "standard-reference"], ReferenceDataCatalog.ListKeys.OrderBy(k => k, StringComparer.Ordinal));
+    public void The_shipped_lists_name_their_table_and_follow_the_lists_they_name()   // SCRUM-1348: before, a table of C# lines per list
+    {
+        var keys = ReferenceDataCatalog.ListKeys.ToList();
+        Assert.Equal(17, keys.Count);
+        Assert.True(keys.IndexOf("maintenance-activities") > keys.IndexOf("maintenance-groups"));
+        Assert.True(keys.IndexOf("maintenance-activities") > keys.IndexOf("standard-reference"));
+        Assert.True(keys.IndexOf("maintenance-pm-templates") > keys.IndexOf("maintenance-type"));
+    }
+
+    [Fact]
+    public async Task SCRUM_1348_an_add_only_list_adds_what_is_missing_and_never_touches_a_stored_row()
+    {
+        var db = Db();
+        db.Warehouses.Add(new Warehouse { Code = "wh-el", Name = "Ours", IsActive = false });
+        await db.SaveChangesAsync();
+        Assert.Equal(8, (await ReferenceDataCatalog.ApplyAsync(db, "warehouse-warehouses")).Inserted);
+        Assert.Equal(0, (await ReferenceDataCatalog.ApplyAsync(db, "warehouse-warehouses")).Inserted);
+        var ours = await db.Warehouses.SingleAsync(w => w.Code == "wh-el");
+        Assert.Equal(("Ours", false), (ours.Name, ours.IsActive));
+        Assert.Empty(await db.ReferenceDataRowStates.ToListAsync());   // the rows are the customer's from the first day
+        db.Warehouses.Remove(await db.Warehouses.SingleAsync(w => w.Code == "WH-GEN"));
+        await db.SaveChangesAsync();
+        Assert.Equal(1, (await ReferenceDataCatalog.ApplyAsync(db, "warehouse-warehouses")).Inserted);   // as the old seeder: a missing one is added again
+    }
+
+    [Fact]
+    public async Task SCRUM_1348_whenNone_adds_the_rows_of_a_discipline_only_while_it_has_none()
+    {
+        var db = Db();
+        db.Disciplines.AddRange(new Discipline { DisciplineId = 3, Code = "MECH", Name = "Mechanical", IsActive = true }, new Discipline { DisciplineId = 4, Code = "ELEC", Name = "Electrical", IsActive = true },
+            new Discipline { DisciplineId = 5, Code = "CIV", Name = "Civil", IsActive = false });
+        db.MaintenanceRoles.Add(new MaintenanceRole { DisciplineId = 4, Name = "Our electrician" });
+        await db.SaveChangesAsync();
+        Assert.Equal(3, (await ReferenceDataCatalog.ApplyAsync(db, "maintenance-roles")).Inserted);   // Electrical has one, Civil is switched off, Instrumentation does not exist
+        var lead = await db.MaintenanceRoles.SingleAsync(r => r.IsCrewLeadRole);
+        Assert.Equal(("Mechanical Crew Leader", "Lead", 3, true), (lead.Name, lead.Level, lead.DisciplineId, lead.IsActive));
+    }
+
+    [Fact]
+    public async Task SCRUM_1348_an_alias_names_the_row_an_optional_code_may_miss_and_links_take_the_known_codes()
+    {
+        var db = Db();
+        db.Disciplines.Add(new Discipline { DisciplineId = 3, Code = "ME", Name = "Mechanical", ImportAliases = "MEC, MECH", IsActive = true });
+        db.EquipmentClasses.Add(new EquipmentClass { EquipmentClassId = 9, Code = "PUMP_CENT", Name = "Pump" });
+        await db.SaveChangesAsync();
+        await ReferenceDataCatalog.ApplyAsync(db, "maintenance-groups");
+        Assert.Equal(3, (await db.MaintenanceGroups.SingleAsync(g => g.Code == "MECH-ROT")).DisciplineId);
+        await ReferenceDataCatalog.ApplyAsync(db, "maintenance-activities");
+        var activity = await db.MaintenanceActivities.Include(a => a.ApplicableEquipmentClasses).Include(a => a.ApplicableStandardReferences).SingleAsync(a => a.Code == "ACT_VIBRATION_MEASUREMENT");
+        Assert.Equal(((int?)null, true, 9), (activity.MaintenanceTypeId, activity.IsSystemDefault, Assert.Single(activity.ApplicableEquipmentClasses).EquipmentClassId));   // no such type here: left empty
+        Assert.Empty(activity.ApplicableStandardReferences);
+        Assert.Equal(1, await db.EquipmentClasses.CountAsync());
+        await ReferenceDataCatalog.ApplyAsync(db, "maintenance-pm-templates");
+        Assert.Equal("PMT_PUMP_CENT_MONTHLY", (await db.PMTemplates.SingleAsync()).Code);   // the class of the others is not there: no template
+    }
+
+    [Theory]
+    [InlineData("{ \"entity\": \"Warehouse\" }")]                                                          // neither key nor matchBy
+    [InlineData("{ \"entity\": \"Warehouse\", \"key\": \"Code\", \"whenNone\": \"name\" }")]             // whenNone without addOnly
+    [InlineData("{ \"entity\": \"Warehouse\", \"key\": \"Code\", \"colour\": \"red\" }")]
+    [InlineData("{ \"entity\": \"Warehouse\", \"key\": \"Code\", \"lookups\": { \"a\": { \"code\": \"Code\" } } }")]   // a target without its entity
+    public void SCRUM_1348_a_table_that_does_not_say_where_its_rows_live_is_refused(string table)
+        => Assert.NotEmpty(new PEMS.Application.Definitions.ReferenceDataKind().Validate(
+            $"{{ \"list\": \"x\", \"owner\": \"platform\", \"table\": {table}, \"rows\": [ {{ \"key\": \"A\", \"values\": {{ \"name\": \"A\" }} }} ] }}", new PEMS.Application.Definitions.DefinitionLimits()));
 
     // SCRUM-1147: a table with no key column, matched by a natural key (Name and LetterType); the list only adds
     private static string Templates(params (string Key, string Name, string Subject)[] rows)
@@ -238,7 +300,7 @@ public sealed class ReferenceDataApplierTests
     public async Task SCRUM_1250_the_published_list_is_applied_and_the_rows_keep_their_rules()
     {
         var db = Db();
-        await MaterialUOMSeeder.SeedAsync(App(db, ("platform", Bundle(Uom(("KG", "Kilogram"), ("LT", "Liter"))))));
+        await ReferenceDataCatalog.ApplyStoredAsync(App(db, ("platform", Bundle(Uom(("KG", "Kilogram"), ("LT", "Liter"))))), "material-uom");
         Assert.Equal(["KG", "LT"], await db.MaterialUOMs.OrderBy(x => x.Code).Select(x => x.Code).ToListAsync());   // the stored list, not the shipped file (12 rows)
 
         (await db.MaterialUOMs.SingleAsync(x => x.Code == "KG")).Name = "Kilo (our name)";
@@ -260,7 +322,7 @@ public sealed class ReferenceDataApplierTests
         Assert.Empty(await ReferenceDataCatalog.ApplyStoredAsync(App(db), "material-uom"));
         Assert.Equal(12, await db.MaterialUOMs.CountAsync());
         var bare = Db();
-        await MaterialUOMSeeder.SeedAsync(new ServiceCollection().AddSingleton(bare).BuildServiceProvider());   // no store at all
+        await ReferenceDataCatalog.ApplyStoredAsync(new ServiceCollection().AddSingleton(bare).BuildServiceProvider(), "material-uom");   // no store at all
         Assert.Equal(12, await bare.MaterialUOMs.CountAsync());
     }
 
@@ -268,7 +330,7 @@ public sealed class ReferenceDataApplierTests
     public async Task SCRUM_1250_a_stored_list_that_cannot_be_applied_is_reported_and_changes_nothing()
     {
         var db = Db();
-        await MaterialUOMSeeder.SeedAsync(App(db, ("material-uom", Uom(("KG", "Kilogram")))));
+        await ReferenceDataCatalog.ApplyStoredAsync(App(db, ("material-uom", Uom(("KG", "Kilogram")))), "material-uom");
         var wrong = Uom(("KG", "Kilogramme"), ("LT", "Liter")).Replace("\"name\"", "\"colour\"");
         Assert.Contains("not applied", Assert.Single(await ReferenceDataCatalog.ApplyStoredAsync(App(db, ("material-uom", wrong)), "material-uom")));
         await db.SaveChangesAsync();
@@ -283,7 +345,7 @@ public sealed class ReferenceDataApplierTests
         var db = Db();
         db.Definitions.Add(new Definition { Kind = "reference-data", Key = "material-uom", Origin = DefinitionOrigin.System, IsCustomized = customized });
         await db.SaveChangesAsync();
-        await MaterialUOMSeeder.SeedAsync(App(db, ("material-uom", Uom(("KG", "Old row"))), ("platform", Bundle(Uom(("KG", "Bundle"))))));
+        await ReferenceDataCatalog.ApplyStoredAsync(App(db, ("material-uom", Uom(("KG", "Old row"))), ("platform", Bundle(Uom(("KG", "Bundle"))))), "material-uom");
         Assert.Equal(expected, (await db.MaterialUOMs.SingleAsync()).Name);
     }
 }

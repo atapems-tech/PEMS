@@ -32,7 +32,7 @@ public sealed class ReferenceDataOwnerTableTests
     [Fact]
     public void The_rows_marked_moved_match_the_shipped_lists_and_documents()
     {
-        var moved = Rows().Where(r => r.Status.StartsWith("moved:", StringComparison.Ordinal)).Select(r => Regex.Match(r.Status, @"(reference-data/core|flow/core)/([a-z.-]+)\.json").Groups).ToList();
+        var moved = Rows().Where(r => r.Status.StartsWith("moved:", StringComparison.Ordinal)).SelectMany(r => Regex.Matches(r.Status, @"(reference-data/core|flow/core)/([a-z.-]+)\.json")).Select(m => m.Groups).ToList();
         var lists = moved.Where(g => g[1].Value == "reference-data/core").Select(g => g[2].Value).OrderBy(n => n, StringComparer.Ordinal);
         Assert.Equal(ReferenceDataCatalog.ListKeys.OrderBy(n => n, StringComparer.Ordinal), lists);
         // SCRUM-1250 (U2): the workflow seeders moved to flows; every flow a row names is shipped

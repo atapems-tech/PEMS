@@ -118,8 +118,9 @@ public sealed class ReferenceDataKind : IDefinitionKind
     private static List<DefinitionFieldError> ValidateList(JsonObject root, string prefix)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var p in root) if (p.Key is not ("$schema" or "list" or "owner" or "rows" or "recordType" or "keyField" or "sample" or "retire" or "defaults" or "ensure" or "legacy" or "addMissing" or "onlyEmpty" or "file")) errors.Add(new(prefix + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a reference data list."));
+        foreach (var p in root) if (p.Key is not ("$schema" or "list" or "owner" or "rows" or "recordType" or "keyField" or "sample" or "retire" or "defaults" or "ensure" or "legacy" or "addMissing" or "onlyEmpty" or "file" or "table")) errors.Add(new(prefix + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a reference data list."));
         ValidateSeedInputs(root, prefix, errors);
+        errors.AddRange(ReferenceTable.Problems(root).Select(p => new DefinitionFieldError(prefix + p.Pointer, "invalid-table", "Def_Err_Type", p.Message)));   // SCRUM-1348
         // SCRUM-1001 (ADR-0017): the rows of a list may go to a record type of a module (no catalog line), and a list may be synthetic sample data (applied only where samples are switched on)
         // SCRUM-1303 (G-RD): or to a model (m.x), keyed by its unique field (keyField, else the model's only unique field)
         if (root["recordType"] is { } rt && (Str(rt) is not { } recordType || !IsTargetKey(recordType))) errors.Add(new(prefix + "/recordType", "invalid-key", "Def_Err_Key", "recordType is the key of a record type (small letters, digits and -) or the address of a model (module.model)."));
@@ -185,7 +186,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
             {
                 if (rows[i] is not JsonObject row) continue;
                 if (row["fill"] is { } fill && (fill is not JsonObject f || f.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonValue))) errors.Add(new($"{prefix}/rows/{i}/fill", "wrong-type", "Def_Err_Type", "fill maps a field slug to a text, number, true or false."));
-                if (row["links"] is { } links && (!isModel || links is not JsonObject lk || lk.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonArray keys || keys.Any(k => Str(k) is not { } ks || !KeyShape.IsMatch(ks)))))
+                if (row["links"] is { } links && root["table"] is null && (!isModel || links is not JsonObject lk || lk.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonArray keys || keys.Any(k => Str(k) is not { } ks || !KeyShape.IsMatch(ks)))))
                     errors.Add(new($"{prefix}/rows/{i}/links", "wrong-type", "Def_Err_Type", "links maps a link-list field slug to the list of row keys it links to (a list for a model)."));
             }
     }

@@ -145,7 +145,7 @@ public static class SlugWorkflowShape
                     if (t["condition"] is { } condition) Condition(condition, at + "/condition", errors);
                     if (t["effects"] is { } effects) Effects(effects, at + "/effects", errors);
                     if (t["check"] is { } check && !(KindChecks.Str(check) is { } fn && FunctionName.IsMatch(fn)))   // SCRUM-1304 (E1-B6): the name pattern of call
-                        errors.Add(new(at + "/check", "invalid-name", "Def_Err_Key", "check names a function (lowercase slugs joined by dots, for example permits.check-approver-authority)."));
+                        errors.Add(new(at + "/check", "invalid-name", "Def_Err_Key", "check names a function (lowercase slugs joined by dots, for example module.check-name)."));
                     if (t["gate"] is { } gateNode && !Slug.IsValid(KindChecks.Str(gateNode)))   // SCRUM-1250 (G2): the name of a gate of the model's access
                         errors.Add(new(at + "/gate", "invalid-name", "Def_Err_Key", "gate names a row gate of the model (a slug)."));
                     if (t["deny"] is { } deny)   // SCRUM-1350: the shape of an action's deny rules, over row and user (a step has no posted values yet)

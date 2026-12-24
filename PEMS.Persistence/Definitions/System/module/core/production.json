@@ -15,6 +15,297 @@
     "module": {
       "slug": "production"
     },
+    "permissions": {
+      "production-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Default access of production",
+          "fa": "دسترسی پیش‌فرض تولید"
+        },
+        "payload": {
+          "module": "Production",
+          "matrix": [
+            {
+              "role": "MaintenanceEngineer",
+              "module": "Production",
+              "create": true,
+              "edit": true,
+              "hold": true,
+              "releaseHold": true
+            },
+            {
+              "role": "QAManager",
+              "module": "Production",
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "Production",
+              "create": true,
+              "edit": true,
+              "delete": true,
+              "approve": true,
+              "hold": true,
+              "releaseHold": true
+            },
+            {
+              "role": "Viewer",
+              "module": "Production"
+            }
+          ]
+        }
+      },
+      "production-entities": {
+        "version": 1,
+        "title": {
+          "en": "Entities of the module: who reads and writes which fields",
+          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
+        },
+        "payload": {
+          "module": "Production",
+          "entities": {
+            "ProductionProduct": {
+              "key": "ProductionProductId",
+              "permissions": {
+                "read": "Production.View",
+                "create": "Production.Create",
+                "edit": "Production.Edit",
+                "delete": "Production.Delete"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "Grade": "read-write",
+                "Category": "read-write",
+                "DefaultUnit": "read-write",
+                "IsActive": "read",
+                "Notes": "read-write",
+                "CreatedDate": "read"
+              }
+            },
+            "ProductionWorkCenter": {
+              "key": "ProductionWorkCenterId",
+              "permissions": {
+                "read": "Production.View",
+                "create": "Production.Create",
+                "edit": "Production.Edit",
+                "delete": "Production.Delete"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "FunctionalLocationId": "read-write",
+                "EquipmentId": "read-write",
+                "Description": "read-write",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              }
+            },
+            "ProductionTarget": {
+              "key": "ProductionTargetId",
+              "permissions": {
+                "read": "Production.View"
+              },
+              "fields": {
+                "TargetDate": "read",
+                "ProductionOrderId": "read",
+                "MaterialItemId": "read",
+                "ProductionWorkCenterId": "read",
+                "ShiftDefinitionId": "read",
+                "TargetQuantity": "read",
+                "UomId": "read",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              }
+            },
+            "ProductionOutput": {
+              "key": "ProductionOutputId",
+              "permissions": {
+                "read": "Production.View"
+              },
+              "fields": {
+                "ProductionRunId": "read",
+                "MaterialItemId": "read",
+                "ProductionBatchId": "read",
+                "Quantity": "read",
+                "UomId": "read",
+                "OutputClassification": "read",
+                "InventoryTransactionId": "read",
+                "EmployeeId": "read",
+                "TransactionDate": "read",
+                "Notes": "read"
+              }
+            },
+            "ProductionLoss": {
+              "key": "ProductionLossId",
+              "permissions": {
+                "read": "Production.View"
+              },
+              "fields": {
+                "ProductionRunId": "read",
+                "Quantity": "read",
+                "UomId": "read",
+                "LossCategory": "read",
+                "EmployeeId": "read",
+                "TransactionDate": "read",
+                "Notes": "read"
+              }
+            },
+            "ProductionRecipeItem": {
+              "key": "ProductionRecipeItemId",
+              "permissions": {
+                "read": "Production.View",
+                "create": "Production.Edit"
+              },
+              "fields": {
+                "ProductionRecipeId": "read-write",
+                "SequenceNo": "read-write",
+                "MaterialCode": "read-write",
+                "MaterialName": "read-write",
+                "ItemType": "read-write",
+                "StandardQuantityPerBase": "read-write",
+                "Unit": "read-write",
+                "ScrapAllowancePercent": "read-write",
+                "IsCritical": "read-write",
+                "Notes": "read-write"
+              }
+            },
+            "ProductionOrder": {
+              "key": "ProductionOrderId",
+              "permissions": {
+                "read": "Production.View"
+              },
+              "fields": {
+                "OrderNumber": "read",
+                "MaterialItemId": "read",
+                "ProductionProductId": "read",
+                "PlannedQuantity": "read",
+                "UomId": "read",
+                "PlannedStartDate": "read",
+                "PlannedFinishDate": "read",
+                "ActualStartDate": "read",
+                "ActualFinishDate": "read",
+                "Status": "read",
+                "PreHoldStatus": "read",
+                "ProductionWorkCenterId": "read",
+                "EquipmentId": "read",
+                "ResponsibleEmployeeId": "read",
+                "Notes": "read",
+                "CancellationReason": "read",
+                "HoldReason": "read",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              }
+            },
+            "ProductionRun": {
+              "key": "ProductionRunId",
+              "permissions": {
+                "read": "Production.View"
+              },
+              "fields": {
+                "ProductionOrderId": "read",
+                "RunNumber": "read",
+                "StartDate": "read",
+                "EndDate": "read",
+                "Status": "read",
+                "PreHoldStatus": "read",
+                "ProductionWorkCenterId": "read",
+                "EquipmentId": "read",
+                "OperatorEmployeeId": "read",
+                "ShiftDefinitionId": "read",
+                "Notes": "read",
+                "HoldReason": "read",
+                "CancellationReason": "read",
+                "CreatedDate": "read"
+              }
+            },
+            "ProductionBatch": {
+              "key": "ProductionBatchId",
+              "permissions": {
+                "read": "Production.View"
+              },
+              "fields": {
+                "BatchNumber": "read",
+                "ProductionOrderId": "read",
+                "ProductionRunId": "read",
+                "MaterialItemId": "read",
+                "Quantity": "read",
+                "UomId": "read",
+                "ProducedDate": "read",
+                "QualityStatus": "read",
+                "QualityStatusReason": "read",
+                "QualityStatusChangedDate": "read",
+                "QualityStatusChangedById": "read",
+                "Notes": "read",
+                "CreatedDate": "read"
+              }
+            },
+            "ShiftDefinition": {
+              "key": "ShiftDefinitionId",
+              "permissions": {
+                "read": "Production.View"
+              },
+              "fields": {
+                "Code": "read",
+                "Name": "read",
+                "IsActive": "read"
+              }
+            },
+            "ProductionEvent": {
+              "key": "ProductionEventId",
+              "permissions": {
+                "read": "Production.View"
+              },
+              "fields": {
+                "ProductionOrderId": "read",
+                "ProductionRunId": "read",
+                "EventType": "read",
+                "EventDate": "read",
+                "EmployeeId": "read",
+                "Details": "read"
+              }
+            },
+            "ProductionInput": {
+              "key": "ProductionInputId",
+              "permissions": {
+                "read": "Production.View"
+              },
+              "fields": {
+                "ProductionRunId": "read",
+                "MaterialItemId": "read",
+                "Quantity": "read",
+                "UomId": "read",
+                "SourceProductionBatchId": "read",
+                "InventoryTransactionId": "read",
+                "EmployeeId": "read",
+                "TransactionDate": "read",
+                "Notes": "read"
+              }
+            },
+            "ProductionRecipe": {
+              "key": "ProductionRecipeId",
+              "permissions": {
+                "read": "Production.View",
+                "create": "Production.Create"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "ProductionProductId": "read-write",
+                "ProductCode": "read-write",
+                "ProductName": "read-write",
+                "VersionNumber": "read-write",
+                "ManufacturingMode": "read-write",
+                "BaseOutputQuantity": "read-write",
+                "BaseOutputUnit": "read-write",
+                "IsActive": "read",
+                "Notes": "read-write"
+              }
+            }
+          }
+        }
+      }
+    },
     "forms": {
       "production-work-center-create": {
         "version": 1,

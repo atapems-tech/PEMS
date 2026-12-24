@@ -15,6 +15,436 @@
     "module": {
       "slug": "maintenance"
     },
+    "permissions": {
+      "maintenance-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Default access of maintenance data",
+          "fa": "دسترسی پیش‌فرض داده‌های نگهداری"
+        },
+        "payload": {
+          "module": "Maintenance",
+          "matrix": [
+            {
+              "role": "MaintenanceEngineer",
+              "module": "Crew",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "Crew",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "Crew",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "Viewer",
+              "module": "Crew"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "MaintenanceMasterData",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "MaintenanceMasterData",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "MaintenanceMasterData",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "Viewer",
+              "module": "MaintenanceMasterData"
+            }
+          ]
+        }
+      },
+      "maintenance-entities": {
+        "version": 1,
+        "title": {
+          "en": "Entities of the module: who reads and writes which fields",
+          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
+        },
+        "payload": {
+          "module": "Maintenance",
+          "entities": {
+            "Skill": {
+              "key": "SkillId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Name": "read-write",
+                "DisciplineId": "read-write",
+                "Description": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "permission": "JobPlan.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "WorkOrder.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "roles": [
+                    "SystemAdmin",
+                    "EngineeringManager"
+                  ],
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "Qualification": {
+              "key": "QualificationId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Name": "read-write",
+                "DisciplineId": "read-write",
+                "Description": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "roles": [
+                    "SystemAdmin",
+                    "EngineeringManager"
+                  ],
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "MaintenanceType": {
+              "key": "MaintenanceTypeId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "NameFa": "read-write",
+                "Description": "read-write",
+                "IsSystemDefault": "read-write",
+                "IsActive": "read-write",
+                "DisplayOrder": "read",
+                "CreatedDate": "read-write"
+              }
+            },
+            "MaintenanceStrategyType": {
+              "key": "MaintenanceStrategyTypeId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "NameFa": "read-write",
+                "Description": "read-write",
+                "IsSystemDefault": "read-write",
+                "IsActive": "read-write",
+                "DisplayOrder": "read",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "permission": "RCMFMEA.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "MaintenanceActivity": {
+              "key": "MaintenanceActivityId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "NameFa": "read-write",
+                "Description": "read-write",
+                "MaintenanceGroupId": "read-write",
+                "MaintenanceTypeId": "read-write",
+                "IsSystemDefault": "read-write",
+                "IsActive": "read-write",
+                "DisplayOrder": "read",
+                "CreatedDate": "read-write"
+              }
+            },
+            "FailureMode": {
+              "key": "FailureModeId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "NameFa": "read-write",
+                "Description": "read-write",
+                "EquipmentClassId": "read-write",
+                "FailureEffectId": "read",
+                "FailureConsequenceId": "read",
+                "IsSystemDefault": "read-write",
+                "IsActive": "read-write",
+                "DisplayOrder": "read",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "permission": "CMFinding.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "RCMFMEA.View",
+                  "fields": [
+                    "Name",
+                    "IsActive",
+                    "EquipmentClassId"
+                  ]
+                }
+              ]
+            },
+            "PMTemplate": {
+              "key": "PMTemplateId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read",
+                "Name": "read",
+                "NameFa": "read",
+                "Description": "read",
+                "EquipmentClassId": "read",
+                "MaintenanceStrategyTypeId": "read",
+                "MaintenanceTypeId": "read",
+                "JobPlanId": "read",
+                "TriggerType": "read",
+                "IntervalDays": "read",
+                "MeterType": "read",
+                "MeterInterval": "read",
+                "ApplicableCriticalityClasses": "read",
+                "StandardReferenceId": "read",
+                "IsSystemDefault": "read",
+                "IsActive": "read-write",
+                "DisplayOrder": "read",
+                "CreatedDate": "read"
+              },
+              "grants": [
+                {
+                  "permission": "RCMFMEA.View",
+                  "fields": [
+                    "Name",
+                    "IsActive",
+                    "EquipmentClassId"
+                  ]
+                },
+                {
+                  "permission": "Equipment.View",
+                  "fields": [
+                    "EquipmentClassId",
+                    "Code",
+                    "Name",
+                    "TriggerType",
+                    "IntervalDays",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "StandardReference": {
+              "key": "StandardReferenceId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Organization": "read-write",
+                "StandardNumber": "read-write",
+                "Title": "read-write",
+                "TitleFa": "read",
+                "Category": "read-write",
+                "Description": "read-write",
+                "IsSystemDefault": "read-write",
+                "IsActive": "read-write",
+                "Edition": "read",
+                "PublishedDate": "read",
+                "EffectiveFrom": "read",
+                "EffectiveTo": "read",
+                "Status": "read",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "permission": "Equipment.View",
+                  "fields": [
+                    "Code",
+                    "Title"
+                  ]
+                }
+              ]
+            },
+            "Certification": {
+              "key": "CertificationId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Name": "read-write",
+                "DisciplineId": "read-write",
+                "Description": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "roles": [
+                    "SystemAdmin",
+                    "EngineeringManager"
+                  ],
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "EvaluationProfile": {
+              "key": "EvaluationProfileId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "NameFa": "read-write",
+                "StandardReferenceId": "read-write",
+                "EquipmentClassId": "read-write",
+                "VariableType": "read-write",
+                "OperatingCondition": "read-write",
+                "Version": "read-write",
+                "EffectiveFrom": "read-write",
+                "EffectiveTo": "read",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              }
+            },
+            "EvaluationLimit": {
+              "key": "EvaluationLimitId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "EvaluationProfileId": "read-write",
+                "Status": "read-write",
+                "LowValue": "read-write",
+                "HighValue": "read-write",
+                "LowInclusive": "read-write",
+                "HighInclusive": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              }
+            },
+            "ConditionPriorityMapping": {
+              "key": "ConditionPriorityMappingId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Condition": "read-write",
+                "Priority": "read-write",
+                "IsSystemDefault": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              }
+            },
+            "MaintenanceRole": {
+              "key": "MaintenanceRoleId",
+              "permissions": {
+                "read": "Crew.View"
+              },
+              "fields": {
+                "Name": "read",
+                "DisciplineId": "read",
+                "Level": "read",
+                "IsCrewLeadRole": "read",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              },
+              "grants": [
+                {
+                  "permission": "Team.View",
+                  "fields": [
+                    "Name",
+                    "DisciplineId",
+                    "IsActive"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
     "contents": {
       "models": [
         "maintenance.failure-mode",
@@ -497,6 +927,2096 @@
                 "name": "Overhaul",
                 "name-fa": "بازسازی کامل",
                 "display-order": 100
+              }
+            }
+          ]
+        }
+      },
+      "maintenance-roles": {
+        "version": 1,
+        "title": {
+          "en": "Maintenance roles",
+          "fa": "نقش‌های نگهداری"
+        },
+        "payload": {
+          "list": "maintenance-roles",
+          "owner": "application",
+          "table": {
+            "entity": "MaintenanceRole",
+            "matchBy": [
+              "disciplineId",
+              "name"
+            ],
+            "addOnly": true,
+            "whenNone": "disciplineId",
+            "lookups": {
+              "disciplineId": {
+                "entity": "Discipline",
+                "code": "Name",
+                "active": true
+              }
+            }
+          },
+          "rows": [
+            {
+              "key": "mechanical-technician",
+              "values": {
+                "name": "Mechanical Technician",
+                "disciplineId": "Mechanical",
+                "level": "Junior",
+                "isCrewLeadRole": false
+              }
+            },
+            {
+              "key": "mechanical-senior-technician",
+              "values": {
+                "name": "Mechanical Senior Technician",
+                "disciplineId": "Mechanical",
+                "level": "Senior",
+                "isCrewLeadRole": false
+              }
+            },
+            {
+              "key": "mechanical-crew-leader",
+              "values": {
+                "name": "Mechanical Crew Leader",
+                "disciplineId": "Mechanical",
+                "level": "Lead",
+                "isCrewLeadRole": true
+              }
+            },
+            {
+              "key": "electrical-technician",
+              "values": {
+                "name": "Electrical Technician",
+                "disciplineId": "Electrical",
+                "level": "Junior",
+                "isCrewLeadRole": false
+              }
+            },
+            {
+              "key": "electrical-senior-technician",
+              "values": {
+                "name": "Electrical Senior Technician",
+                "disciplineId": "Electrical",
+                "level": "Senior",
+                "isCrewLeadRole": false
+              }
+            },
+            {
+              "key": "electrical-crew-leader",
+              "values": {
+                "name": "Electrical Crew Leader",
+                "disciplineId": "Electrical",
+                "level": "Lead",
+                "isCrewLeadRole": true
+              }
+            },
+            {
+              "key": "instrumentation-technician",
+              "values": {
+                "name": "Instrumentation Technician",
+                "disciplineId": "Instrumentation",
+                "level": "Junior",
+                "isCrewLeadRole": false
+              }
+            },
+            {
+              "key": "instrumentation-senior-technician",
+              "values": {
+                "name": "Instrumentation Senior Technician",
+                "disciplineId": "Instrumentation",
+                "level": "Senior",
+                "isCrewLeadRole": false
+              }
+            },
+            {
+              "key": "instrumentation-crew-leader",
+              "values": {
+                "name": "Instrumentation Crew Leader",
+                "disciplineId": "Instrumentation",
+                "level": "Lead",
+                "isCrewLeadRole": true
+              }
+            },
+            {
+              "key": "civil-technician",
+              "values": {
+                "name": "Civil Technician",
+                "disciplineId": "Civil",
+                "level": "Junior",
+                "isCrewLeadRole": false
+              }
+            },
+            {
+              "key": "civil-senior-technician",
+              "values": {
+                "name": "Civil Senior Technician",
+                "disciplineId": "Civil",
+                "level": "Senior",
+                "isCrewLeadRole": false
+              }
+            },
+            {
+              "key": "civil-crew-leader",
+              "values": {
+                "name": "Civil Crew Leader",
+                "disciplineId": "Civil",
+                "level": "Lead",
+                "isCrewLeadRole": true
+              }
+            }
+          ]
+        }
+      },
+      "maintenance-groups": {
+        "version": 1,
+        "title": {
+          "en": "Maintenance groups",
+          "fa": "گروه‌های نگهداری"
+        },
+        "payload": {
+          "list": "maintenance-groups",
+          "owner": "application",
+          "table": {
+            "entity": "MaintenanceGroup",
+            "key": "Code",
+            "addOnly": true,
+            "lookups": {
+              "disciplineId": {
+                "entity": "Discipline",
+                "aliases": "ImportAliases",
+                "active": true
+              }
+            }
+          },
+          "rows": [
+            {
+              "key": "MECH-ROT",
+              "values": {
+                "name": "Rotating Equipment",
+                "disciplineId": "MECH"
+              }
+            },
+            {
+              "key": "MECH-STA",
+              "values": {
+                "name": "Static Equipment",
+                "disciplineId": "MECH"
+              }
+            },
+            {
+              "key": "MECH-VLV",
+              "values": {
+                "name": "Mechanical Valves",
+                "disciplineId": "MECH"
+              }
+            },
+            {
+              "key": "MECH-WKS",
+              "values": {
+                "name": "Workshop & Machining",
+                "disciplineId": "MECH"
+              }
+            },
+            {
+              "key": "MECH-FAB",
+              "values": {
+                "name": "Fabrication",
+                "disciplineId": "MECH"
+              }
+            },
+            {
+              "key": "MECH-WELD",
+              "values": {
+                "name": "Welding & Fabrication",
+                "disciplineId": "MECH"
+              }
+            },
+            {
+              "key": "MECH-LUBE",
+              "values": {
+                "name": "Lubrication",
+                "disciplineId": "MECH"
+              }
+            },
+            {
+              "key": "ELEC-MOT",
+              "values": {
+                "name": "Motors",
+                "disciplineId": "ELEC"
+              }
+            },
+            {
+              "key": "ELEC-MCC",
+              "values": {
+                "name": "MCC",
+                "disciplineId": "ELEC"
+              }
+            },
+            {
+              "key": "ELEC-SWG",
+              "values": {
+                "name": "Switchgear",
+                "disciplineId": "ELEC"
+              }
+            },
+            {
+              "key": "ELEC-TRF",
+              "values": {
+                "name": "Transformers",
+                "disciplineId": "ELEC"
+              }
+            },
+            {
+              "key": "ELEC-PWR",
+              "values": {
+                "name": "Power Distribution",
+                "disciplineId": "ELEC"
+              }
+            },
+            {
+              "key": "ELEC-CAB",
+              "values": {
+                "name": "Cables",
+                "disciplineId": "ELEC"
+              }
+            },
+            {
+              "key": "ELEC-PRO",
+              "values": {
+                "name": "Protection",
+                "disciplineId": "ELEC"
+              }
+            },
+            {
+              "key": "ELEC-UPS",
+              "values": {
+                "name": "UPS & Battery",
+                "disciplineId": "ELEC"
+              }
+            },
+            {
+              "key": "ELEC-INST",
+              "values": {
+                "name": "Electrical & Instrumentation",
+                "disciplineId": "ELEC"
+              }
+            },
+            {
+              "key": "INST-FLD",
+              "values": {
+                "name": "Field Instruments",
+                "disciplineId": "INST"
+              }
+            },
+            {
+              "key": "INST-CV",
+              "values": {
+                "name": "Control Valves",
+                "disciplineId": "INST"
+              }
+            },
+            {
+              "key": "INST-PLC",
+              "values": {
+                "name": "PLC",
+                "disciplineId": "INST"
+              }
+            },
+            {
+              "key": "INST-DCS",
+              "values": {
+                "name": "DCS",
+                "disciplineId": "INST"
+              }
+            },
+            {
+              "key": "INST-SIS",
+              "values": {
+                "name": "SIS",
+                "disciplineId": "INST"
+              }
+            },
+            {
+              "key": "INST-ANL",
+              "values": {
+                "name": "Analyzers",
+                "disciplineId": "INST"
+              }
+            },
+            {
+              "key": "INST-CAL",
+              "values": {
+                "name": "Calibration",
+                "disciplineId": "INST"
+              }
+            },
+            {
+              "key": "INST-FG",
+              "values": {
+                "name": "Fire & Gas Instruments",
+                "disciplineId": "INST"
+              }
+            },
+            {
+              "key": "PIPE-LIN",
+              "values": {
+                "name": "Pipeline",
+                "disciplineId": "PIP"
+              }
+            },
+            {
+              "key": "PIPE-FLG",
+              "values": {
+                "name": "Flange Management",
+                "disciplineId": "PIP"
+              }
+            },
+            {
+              "key": "PIPE-SUP",
+              "values": {
+                "name": "Piping Supports",
+                "disciplineId": "PIP"
+              }
+            },
+            {
+              "key": "PIPE-RPR",
+              "values": {
+                "name": "Piping Repair",
+                "disciplineId": "PIP"
+              }
+            },
+            {
+              "key": "PIPE-HW",
+              "values": {
+                "name": "Hot Work",
+                "disciplineId": "PIP"
+              }
+            },
+            {
+              "key": "CIVL-STR",
+              "values": {
+                "name": "Civil Structures & Buildings",
+                "disciplineId": "CIV"
+              }
+            },
+            {
+              "key": "CIVL-RD",
+              "values": {
+                "name": "Roads & Drainage",
+                "disciplineId": "CIV"
+              }
+            },
+            {
+              "key": "CIVL-FAC",
+              "values": {
+                "name": "Facility Maintenance",
+                "disciplineId": "CIV"
+              }
+            },
+            {
+              "key": "CIVL-MAR",
+              "values": {
+                "name": "Marine / Jetty",
+                "disciplineId": "CIV"
+              }
+            },
+            {
+              "key": "HSE-ENV",
+              "values": {
+                "name": "Environmental Systems",
+                "disciplineId": "HSE"
+              }
+            },
+            {
+              "key": "HSE-SAF",
+              "values": {
+                "name": "Safety Systems",
+                "disciplineId": "HSE"
+              }
+            },
+            {
+              "key": "UTIL-HVAC",
+              "values": {
+                "name": "HVAC & Refrigeration",
+                "disciplineId": "UTIL"
+              }
+            },
+            {
+              "key": "UTIL-GEN",
+              "values": {
+                "name": "Utilities (Steam/Air/Water)",
+                "disciplineId": "UTIL"
+              }
+            },
+            {
+              "key": "FIRE-PROT",
+              "values": {
+                "name": "Fire Protection",
+                "disciplineId": "FIRE"
+              }
+            },
+            {
+              "key": "INSP-NDT",
+              "values": {
+                "name": "Non-Destructive Testing",
+                "disciplineId": "INSP"
+              }
+            },
+            {
+              "key": "INSP-MI",
+              "values": {
+                "name": "Mechanical Integrity",
+                "disciplineId": "INSP"
+              }
+            },
+            {
+              "key": "CORR-MGT",
+              "values": {
+                "name": "Corrosion Management",
+                "disciplineId": "CORR"
+              }
+            },
+            {
+              "key": "REL-ENG",
+              "values": {
+                "name": "Reliability Engineering",
+                "disciplineId": "REL"
+              }
+            }
+          ]
+        }
+      },
+      "maintenance-skills": {
+        "version": 1,
+        "title": {
+          "en": "Skills",
+          "fa": "مهارت‌ها"
+        },
+        "payload": {
+          "list": "maintenance-skills",
+          "owner": "application",
+          "table": {
+            "entity": "Skill",
+            "matchBy": [
+              "name"
+            ],
+            "addOnly": true,
+            "lookups": {
+              "disciplineId": {
+                "entity": "Discipline",
+                "active": true,
+                "optional": true
+              }
+            }
+          },
+          "rows": [
+            {
+              "key": "pump-alignment",
+              "values": {
+                "name": "Pump Alignment",
+                "disciplineId": "MECH"
+              }
+            },
+            {
+              "key": "vibration-analysis",
+              "values": {
+                "name": "Vibration Analysis",
+                "disciplineId": "MECH"
+              }
+            },
+            {
+              "key": "mechanical-seal-replacement",
+              "values": {
+                "name": "Mechanical Seal Replacement",
+                "disciplineId": "MECH"
+              }
+            },
+            {
+              "key": "welding",
+              "values": {
+                "name": "Welding",
+                "disciplineId": "MECH"
+              }
+            },
+            {
+              "key": "ndt",
+              "values": {
+                "name": "NDT"
+              }
+            },
+            {
+              "key": "pressure-calibration",
+              "values": {
+                "name": "Pressure Calibration",
+                "disciplineId": "INST"
+              }
+            },
+            {
+              "key": "temperature-calibration",
+              "values": {
+                "name": "Temperature Calibration",
+                "disciplineId": "INST"
+              }
+            },
+            {
+              "key": "dcs",
+              "values": {
+                "name": "DCS",
+                "disciplineId": "INST"
+              }
+            },
+            {
+              "key": "plc",
+              "values": {
+                "name": "PLC",
+                "disciplineId": "INST"
+              }
+            },
+            {
+              "key": "sis",
+              "values": {
+                "name": "SIS",
+                "disciplineId": "INST"
+              }
+            },
+            {
+              "key": "electrical-protection",
+              "values": {
+                "name": "Electrical Protection",
+                "disciplineId": "ELEC"
+              }
+            },
+            {
+              "key": "motor-testing",
+              "values": {
+                "name": "Motor Testing",
+                "disciplineId": "ELEC"
+              }
+            }
+          ]
+        }
+      },
+      "maintenance-qualifications": {
+        "version": 1,
+        "title": {
+          "en": "Qualifications",
+          "fa": "صلاحیت‌ها"
+        },
+        "payload": {
+          "list": "maintenance-qualifications",
+          "owner": "platform",
+          "table": {
+            "entity": "Qualification",
+            "matchBy": [
+              "name"
+            ],
+            "addOnly": true,
+            "lookups": {
+              "disciplineId": {
+                "entity": "Discipline",
+                "active": true,
+                "optional": true
+              }
+            }
+          },
+          "rows": [
+            {
+              "key": "qualified-pump-maintenance-technician",
+              "values": {
+                "name": "Qualified Pump Maintenance Technician",
+                "disciplineId": "MECH"
+              }
+            },
+            {
+              "key": "qualified-electrical-technician",
+              "values": {
+                "name": "Qualified Electrical Technician",
+                "disciplineId": "ELEC"
+              }
+            },
+            {
+              "key": "qualified-instrument-technician",
+              "values": {
+                "name": "Qualified Instrument Technician",
+                "disciplineId": "INST"
+              }
+            },
+            {
+              "key": "confined-space-entry-authorized",
+              "values": {
+                "name": "Confined Space Entry Authorized"
+              }
+            },
+            {
+              "key": "working-at-height-authorized",
+              "values": {
+                "name": "Working at Height Authorized"
+              }
+            }
+          ]
+        }
+      },
+      "maintenance-certifications": {
+        "version": 1,
+        "title": {
+          "en": "Certifications",
+          "fa": "گواهینامه‌ها"
+        },
+        "payload": {
+          "list": "maintenance-certifications",
+          "owner": "platform",
+          "table": {
+            "entity": "Certification",
+            "matchBy": [
+              "name"
+            ],
+            "addOnly": true,
+            "lookups": {
+              "disciplineId": {
+                "entity": "Discipline",
+                "active": true,
+                "optional": true
+              }
+            }
+          },
+          "rows": [
+            {
+              "key": "ndt-level-i",
+              "values": {
+                "name": "NDT Level I"
+              }
+            },
+            {
+              "key": "ndt-level-ii",
+              "values": {
+                "name": "NDT Level II"
+              }
+            },
+            {
+              "key": "welding-certificate-asme-ix",
+              "values": {
+                "name": "Welding Certificate (ASME IX)",
+                "disciplineId": "MECH"
+              }
+            },
+            {
+              "key": "confined-space-entry",
+              "values": {
+                "name": "Confined Space Entry"
+              }
+            },
+            {
+              "key": "working-at-height",
+              "values": {
+                "name": "Working at Height"
+              }
+            },
+            {
+              "key": "first-aid",
+              "values": {
+                "name": "First Aid"
+              }
+            }
+          ]
+        }
+      },
+      "maintenance-condition-priorities": {
+        "version": 1,
+        "title": {
+          "en": "Priority of a condition",
+          "fa": "اولویت هر وضعیت"
+        },
+        "payload": {
+          "list": "maintenance-condition-priorities",
+          "owner": "application",
+          "table": {
+            "entity": "ConditionPriorityMapping",
+            "key": "Condition",
+            "addOnly": true
+          },
+          "rows": [
+            {
+              "key": "Critical",
+              "values": {
+                "priority": "Critical"
+              }
+            },
+            {
+              "key": "Reject",
+              "values": {
+                "priority": "Critical"
+              }
+            },
+            {
+              "key": "Alarm",
+              "values": {
+                "priority": "High"
+              }
+            },
+            {
+              "key": "Poor",
+              "values": {
+                "priority": "High"
+              }
+            },
+            {
+              "key": "Warning",
+              "values": {
+                "priority": "Medium"
+              }
+            },
+            {
+              "key": "Fair",
+              "values": {
+                "priority": "Medium"
+              }
+            },
+            {
+              "key": "NotEvaluated",
+              "values": {
+                "priority": "Medium"
+              }
+            },
+            {
+              "key": "Normal",
+              "values": {
+                "priority": "Low"
+              }
+            },
+            {
+              "key": "Good",
+              "values": {
+                "priority": "Low"
+              }
+            }
+          ]
+        }
+      },
+      "maintenance-activities": {
+        "version": 1,
+        "title": {
+          "en": "Maintenance activities",
+          "fa": "فعالیت‌های نگهداری"
+        },
+        "payload": {
+          "list": "maintenance-activities",
+          "owner": "platform",
+          "table": {
+            "entity": "MaintenanceActivity",
+            "key": "Code",
+            "addOnly": true,
+            "lookups": {
+              "maintenanceGroupId": {
+                "entity": "MaintenanceGroup"
+              },
+              "maintenanceTypeId": {
+                "entity": "MaintenanceType",
+                "optional": true
+              }
+            },
+            "links": {
+              "applicableEquipmentClasses": {
+                "entity": "EquipmentClass"
+              },
+              "applicableStrategyTypes": {
+                "entity": "MaintenanceStrategyType"
+              },
+              "applicableStandardReferences": {
+                "entity": "StandardReference"
+              }
+            }
+          },
+          "rows": [
+            {
+              "key": "ACT_VIBRATION_MEASUREMENT",
+              "values": {
+                "name": "Vibration Measurement",
+                "nameFa": "اندازه‌گیری ارتعاش",
+                "maintenanceGroupId": "MECH-ROT",
+                "maintenanceTypeId": "CONDITION_BASED"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PUMP_CENT",
+                  "COMPRESSOR",
+                  "FAN",
+                  "BLOWER",
+                  "GEARBOX",
+                  "TURBINE",
+                  "MOTOR"
+                ],
+                "applicableStrategyTypes": [
+                  "PDM",
+                  "CBM"
+                ],
+                "applicableStandardReferences": [
+                  "ISO-14224"
+                ]
+              }
+            },
+            {
+              "key": "ACT_VIBRATION_ANALYSIS",
+              "values": {
+                "name": "Vibration Analysis",
+                "nameFa": "آنالیز ارتعاش",
+                "maintenanceGroupId": "MECH-ROT",
+                "maintenanceTypeId": "PREDICTIVE"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PUMP_CENT",
+                  "COMPRESSOR",
+                  "FAN",
+                  "BLOWER",
+                  "GEARBOX",
+                  "TURBINE",
+                  "MOTOR"
+                ],
+                "applicableStrategyTypes": [
+                  "PDM",
+                  "CBM"
+                ],
+                "applicableStandardReferences": [
+                  "ISO-14224"
+                ]
+              }
+            },
+            {
+              "key": "ACT_SHAFT_ALIGNMENT",
+              "values": {
+                "name": "Shaft Alignment",
+                "nameFa": "هم‌راستاسازی شافت",
+                "maintenanceGroupId": "MECH-ROT",
+                "maintenanceTypeId": "ALIGNMENT"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PUMP_CENT",
+                  "PUMP_RECIP",
+                  "COMPRESSOR",
+                  "GEARBOX",
+                  "TURBINE",
+                  "MOTOR"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_COUPLING_INSPECTION",
+              "values": {
+                "name": "Coupling Inspection",
+                "nameFa": "بازرسی کوپلینگ",
+                "maintenanceGroupId": "MECH-ROT",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PUMP_CENT",
+                  "PUMP_RECIP",
+                  "COMPRESSOR",
+                  "GEARBOX",
+                  "TURBINE",
+                  "MOTOR"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_BEARING_INSPECTION",
+              "values": {
+                "name": "Bearing Inspection",
+                "nameFa": "بازرسی بلبرینگ",
+                "maintenanceGroupId": "MECH-ROT",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PUMP_CENT",
+                  "PUMP_RECIP",
+                  "COMPRESSOR",
+                  "FAN",
+                  "BLOWER",
+                  "GEARBOX",
+                  "TURBINE",
+                  "MOTOR"
+                ],
+                "applicableStrategyTypes": [
+                  "PM",
+                  "PDM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_BEARING_REPLACEMENT",
+              "values": {
+                "name": "Bearing Replacement",
+                "nameFa": "تعویض بلبرینگ",
+                "maintenanceGroupId": "MECH-ROT",
+                "maintenanceTypeId": "CORRECTIVE"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PUMP_CENT",
+                  "PUMP_RECIP",
+                  "COMPRESSOR",
+                  "FAN",
+                  "BLOWER",
+                  "GEARBOX",
+                  "TURBINE",
+                  "MOTOR"
+                ],
+                "applicableStrategyTypes": [
+                  "CM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_MECH_SEAL_INSPECTION",
+              "values": {
+                "name": "Mechanical Seal Inspection",
+                "nameFa": "بازرسی سیل مکانیکی",
+                "maintenanceGroupId": "MECH-ROT",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PUMP_CENT",
+                  "PUMP_RECIP",
+                  "COMPRESSOR"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_MECH_SEAL_REPLACEMENT",
+              "values": {
+                "name": "Mechanical Seal Replacement",
+                "nameFa": "تعویض سیل مکانیکی",
+                "maintenanceGroupId": "MECH-ROT",
+                "maintenanceTypeId": "CORRECTIVE"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PUMP_CENT",
+                  "PUMP_RECIP",
+                  "COMPRESSOR"
+                ],
+                "applicableStrategyTypes": [
+                  "CM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_ROTATING_LUBRICATION",
+              "values": {
+                "name": "Lubrication (Rotating Equipment)",
+                "nameFa": "روانکاری تجهیزات دوّار",
+                "maintenanceGroupId": "MECH-ROT",
+                "maintenanceTypeId": "LUBRICATION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PUMP_CENT",
+                  "PUMP_RECIP",
+                  "COMPRESSOR",
+                  "FAN",
+                  "BLOWER",
+                  "GEARBOX",
+                  "TURBINE",
+                  "MOTOR"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_IMPELLER_INSPECTION",
+              "values": {
+                "name": "Impeller Inspection",
+                "nameFa": "بازرسی پروانه",
+                "maintenanceGroupId": "MECH-ROT",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PUMP_CENT",
+                  "PUMP_RECIP"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_IMPELLER_REPLACEMENT",
+              "values": {
+                "name": "Impeller Replacement",
+                "nameFa": "تعویض پروانه",
+                "maintenanceGroupId": "MECH-ROT",
+                "maintenanceTypeId": "CORRECTIVE"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PUMP_CENT",
+                  "PUMP_RECIP"
+                ],
+                "applicableStrategyTypes": [
+                  "CM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_PERFORMANCE_TEST",
+              "values": {
+                "name": "Performance Test",
+                "nameFa": "تست عملکرد",
+                "maintenanceGroupId": "MECH-ROT",
+                "maintenanceTypeId": "TESTING"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PUMP_CENT",
+                  "PUMP_RECIP",
+                  "COMPRESSOR",
+                  "FAN",
+                  "BLOWER",
+                  "TURBINE"
+                ],
+                "applicableStrategyTypes": [
+                  "PDM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_ROTATING_OVERHAUL",
+              "values": {
+                "name": "Overhaul (Rotating Equipment)",
+                "nameFa": "بازسازی کامل تجهیزات دوّار",
+                "maintenanceGroupId": "MECH-ROT",
+                "maintenanceTypeId": "OVERHAUL"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PUMP_CENT",
+                  "PUMP_RECIP",
+                  "COMPRESSOR",
+                  "GEARBOX",
+                  "TURBINE",
+                  "MOTOR"
+                ],
+                "applicableStrategyTypes": [
+                  "OVERHAUL"
+                ]
+              }
+            },
+            {
+              "key": "ACT_BALANCING",
+              "values": {
+                "name": "Balancing",
+                "nameFa": "بالانس کردن",
+                "maintenanceGroupId": "MECH-ROT",
+                "maintenanceTypeId": "ALIGNMENT"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "FAN",
+                  "BLOWER",
+                  "TURBINE",
+                  "MOTOR"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_INSULATION_RESISTANCE_TEST",
+              "values": {
+                "name": "Insulation Resistance Test",
+                "nameFa": "تست مقاومت عایقی",
+                "maintenanceGroupId": "ELEC-MOT",
+                "maintenanceTypeId": "TESTING"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "MOTOR",
+                  "TRANSFORMER"
+                ],
+                "applicableStrategyTypes": [
+                  "PDM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_WINDING_RESISTANCE_TEST",
+              "values": {
+                "name": "Winding Resistance Test",
+                "nameFa": "تست مقاومت سیم‌پیچی",
+                "maintenanceGroupId": "ELEC-MOT",
+                "maintenanceTypeId": "TESTING"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "MOTOR",
+                  "TRANSFORMER"
+                ],
+                "applicableStrategyTypes": [
+                  "PDM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_THERMOGRAPHY",
+              "values": {
+                "name": "Thermography",
+                "nameFa": "ترموگرافی",
+                "maintenanceGroupId": "ELEC-MOT",
+                "maintenanceTypeId": "CONDITION_BASED"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "MOTOR",
+                  "TRANSFORMER",
+                  "SWITCHGEAR"
+                ],
+                "applicableStrategyTypes": [
+                  "CBM",
+                  "PDM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_CURRENT_MEASUREMENT",
+              "values": {
+                "name": "Current Measurement",
+                "nameFa": "اندازه‌گیری جریان",
+                "maintenanceGroupId": "ELEC-MOT",
+                "maintenanceTypeId": "TESTING"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "MOTOR"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_VOLTAGE_MEASUREMENT",
+              "values": {
+                "name": "Voltage Measurement",
+                "nameFa": "اندازه‌گیری ولتاژ",
+                "maintenanceGroupId": "ELEC-PWR",
+                "maintenanceTypeId": "TESTING"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "MOTOR",
+                  "TRANSFORMER"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_EARTHING_TEST",
+              "values": {
+                "name": "Earthing Test",
+                "nameFa": "تست ارتینگ",
+                "maintenanceGroupId": "ELEC-PWR",
+                "maintenanceTypeId": "TESTING"
+              },
+              "links": {
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_TERMINAL_INSPECTION",
+              "values": {
+                "name": "Terminal Inspection",
+                "nameFa": "بازرسی ترمینال",
+                "maintenanceGroupId": "ELEC-MOT",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "MOTOR",
+                  "SWITCHGEAR"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_CABLE_INSPECTION",
+              "values": {
+                "name": "Cable Inspection",
+                "nameFa": "بازرسی کابل",
+                "maintenanceGroupId": "ELEC-CAB",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_MOTOR_INSPECTION",
+              "values": {
+                "name": "Motor Inspection",
+                "nameFa": "بازرسی موتور",
+                "maintenanceGroupId": "ELEC-MOT",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "MOTOR"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_MOTOR_OVERHAUL",
+              "values": {
+                "name": "Motor Overhaul",
+                "nameFa": "بازسازی موتور",
+                "maintenanceGroupId": "ELEC-MOT",
+                "maintenanceTypeId": "OVERHAUL"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "MOTOR"
+                ],
+                "applicableStrategyTypes": [
+                  "OVERHAUL"
+                ]
+              }
+            },
+            {
+              "key": "ACT_PROTECTION_RELAY_TEST",
+              "values": {
+                "name": "Protection Relay Test",
+                "nameFa": "تست رله حفاظتی",
+                "maintenanceGroupId": "ELEC-PRO",
+                "maintenanceTypeId": "FUNCTIONAL_TEST"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "SWITCHGEAR"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_BREAKER_FUNCTIONAL_TEST",
+              "values": {
+                "name": "Breaker Functional Test",
+                "nameFa": "تست عملکردی بریکر",
+                "maintenanceGroupId": "ELEC-SWG",
+                "maintenanceTypeId": "FUNCTIONAL_TEST"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "SWITCHGEAR"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_INST_CALIBRATION",
+              "values": {
+                "name": "Calibration",
+                "nameFa": "کالیبراسیون",
+                "maintenanceGroupId": "INST-CAL",
+                "maintenanceTypeId": "CALIBRATION"
+              },
+              "links": {
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_LOOP_CHECK",
+              "values": {
+                "name": "Loop Check",
+                "nameFa": "بررسی حلقه",
+                "maintenanceGroupId": "INST-FLD",
+                "maintenanceTypeId": "FUNCTIONAL_TEST"
+              },
+              "links": {
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_INST_FUNCTIONAL_TEST",
+              "values": {
+                "name": "Functional Test (Instrument)",
+                "nameFa": "تست عملکردی ابزاردقیق",
+                "maintenanceGroupId": "INST-FLD",
+                "maintenanceTypeId": "FUNCTIONAL_TEST"
+              },
+              "links": {
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_POSITIONER_CALIBRATION",
+              "values": {
+                "name": "Positioner Calibration",
+                "nameFa": "کالیبراسیون پوزیشنر",
+                "maintenanceGroupId": "INST-CV",
+                "maintenanceTypeId": "CALIBRATION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "VALVE"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_TRANSMITTER_CALIBRATION",
+              "values": {
+                "name": "Transmitter Calibration",
+                "nameFa": "کالیبراسیون ترانسمیتر",
+                "maintenanceGroupId": "INST-CAL",
+                "maintenanceTypeId": "CALIBRATION"
+              },
+              "links": {
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_CONTROL_VALVE_INSPECTION",
+              "values": {
+                "name": "Control Valve Inspection",
+                "nameFa": "بازرسی شیر کنترل",
+                "maintenanceGroupId": "INST-CV",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "VALVE"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_INST_LEAKAGE_TEST",
+              "values": {
+                "name": "Leakage Test (Instrument)",
+                "nameFa": "تست نشتی ابزاردقیق",
+                "maintenanceGroupId": "INST-CV",
+                "maintenanceTypeId": "TESTING"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "VALVE"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_ACTUATOR_INSPECTION",
+              "values": {
+                "name": "Actuator Inspection",
+                "nameFa": "بازرسی محرک (اکچویتور)",
+                "maintenanceGroupId": "INST-CV",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "VALVE"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_SIGNAL_VERIFICATION",
+              "values": {
+                "name": "Signal Verification",
+                "nameFa": "تایید سیگنال",
+                "maintenanceGroupId": "INST-FLD",
+                "maintenanceTypeId": "TESTING"
+              },
+              "links": {
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_ALARM_TEST",
+              "values": {
+                "name": "Alarm Test",
+                "nameFa": "تست آلارم",
+                "maintenanceGroupId": "INST-SIS",
+                "maintenanceTypeId": "FUNCTIONAL_TEST"
+              },
+              "links": {
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_INTERLOCK_TEST",
+              "values": {
+                "name": "Interlock Test",
+                "nameFa": "تست اینترلاک",
+                "maintenanceGroupId": "INST-SIS",
+                "maintenanceTypeId": "FUNCTIONAL_TEST"
+              },
+              "links": {
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_TRIP_TEST",
+              "values": {
+                "name": "Trip Test",
+                "nameFa": "تست تریپ",
+                "maintenanceGroupId": "INST-SIS",
+                "maintenanceTypeId": "FUNCTIONAL_TEST"
+              },
+              "links": {
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_STATIC_VISUAL_INSPECTION",
+              "values": {
+                "name": "Visual Inspection (Static Equipment)",
+                "nameFa": "بازرسی چشمی تجهیزات ثابت",
+                "maintenanceGroupId": "MECH-STA",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PRESSURE_VESSEL",
+                  "HEAT_EXCHANGER",
+                  "STORAGE_TANK"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ],
+                "applicableStandardReferences": [
+                  "API-510",
+                  "API-653"
+                ]
+              }
+            },
+            {
+              "key": "ACT_THICKNESS_MEASUREMENT",
+              "values": {
+                "name": "Thickness Measurement",
+                "nameFa": "اندازه‌گیری ضخامت",
+                "maintenanceGroupId": "MECH-STA",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PRESSURE_VESSEL",
+                  "HEAT_EXCHANGER",
+                  "STORAGE_TANK",
+                  "PIPING"
+                ],
+                "applicableStrategyTypes": [
+                  "PDM"
+                ],
+                "applicableStandardReferences": [
+                  "API-510",
+                  "API-570",
+                  "API-653",
+                  "API-581"
+                ]
+              }
+            },
+            {
+              "key": "ACT_INTERNAL_INSPECTION",
+              "values": {
+                "name": "Internal Inspection",
+                "nameFa": "بازرسی داخلی",
+                "maintenanceGroupId": "MECH-STA",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PRESSURE_VESSEL",
+                  "STORAGE_TANK"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ],
+                "applicableStandardReferences": [
+                  "API-510",
+                  "API-653"
+                ]
+              }
+            },
+            {
+              "key": "ACT_EXTERNAL_INSPECTION",
+              "values": {
+                "name": "External Inspection",
+                "nameFa": "بازرسی خارجی",
+                "maintenanceGroupId": "MECH-STA",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PRESSURE_VESSEL",
+                  "STORAGE_TANK",
+                  "PIPING"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_NDT",
+              "values": {
+                "name": "Non-Destructive Testing (NDT)",
+                "nameFa": "آزمون غیرمخرب",
+                "maintenanceGroupId": "INSP-NDT",
+                "maintenanceTypeId": "TESTING"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PRESSURE_VESSEL",
+                  "HEAT_EXCHANGER",
+                  "PIPING"
+                ],
+                "applicableStrategyTypes": [
+                  "PDM"
+                ],
+                "applicableStandardReferences": [
+                  "API-571"
+                ]
+              }
+            },
+            {
+              "key": "ACT_PRESSURE_TEST",
+              "values": {
+                "name": "Pressure Test",
+                "nameFa": "تست فشار",
+                "maintenanceGroupId": "MECH-STA",
+                "maintenanceTypeId": "TESTING"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PRESSURE_VESSEL"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_LEAK_TEST",
+              "values": {
+                "name": "Leak Test",
+                "nameFa": "تست نشتی",
+                "maintenanceGroupId": "PIPE-RPR",
+                "maintenanceTypeId": "TESTING"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PRESSURE_VESSEL",
+                  "PIPING",
+                  "VALVE"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_RELIEF_DEVICE_INSPECTION",
+              "values": {
+                "name": "Relief Device Inspection",
+                "nameFa": "بازرسی شیر اطمینان",
+                "maintenanceGroupId": "MECH-STA",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PRESSURE_VESSEL"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ],
+                "applicableStandardReferences": [
+                  "API-576"
+                ]
+              }
+            },
+            {
+              "key": "ACT_MANWAY_INSPECTION",
+              "values": {
+                "name": "Manway Inspection",
+                "nameFa": "بازرسی منوی",
+                "maintenanceGroupId": "MECH-STA",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PRESSURE_VESSEL",
+                  "STORAGE_TANK"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_CORROSION_ASSESSMENT",
+              "values": {
+                "name": "Corrosion Assessment",
+                "nameFa": "ارزیابی خوردگی",
+                "maintenanceGroupId": "CORR-MGT",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PRESSURE_VESSEL",
+                  "PIPING",
+                  "STORAGE_TANK"
+                ],
+                "applicableStrategyTypes": [
+                  "PDM"
+                ],
+                "applicableStandardReferences": [
+                  "API-571",
+                  "API-580",
+                  "API-581",
+                  "AMPP"
+                ]
+              }
+            },
+            {
+              "key": "ACT_DAMAGE_MECHANISM_ASSESSMENT",
+              "values": {
+                "name": "Damage Mechanism Assessment",
+                "nameFa": "ارزیابی مکانیزم آسیب",
+                "maintenanceGroupId": "INSP-MI",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PRESSURE_VESSEL",
+                  "PIPING",
+                  "STORAGE_TANK"
+                ],
+                "applicableStrategyTypes": [
+                  "PDM"
+                ],
+                "applicableStandardReferences": [
+                  "API-571"
+                ]
+              }
+            },
+            {
+              "key": "ACT_FLANGE_INSPECTION",
+              "values": {
+                "name": "Flange Inspection",
+                "nameFa": "بازرسی فلنج",
+                "maintenanceGroupId": "PIPE-FLG",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PIPING"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_PIPING_VALVE_INSPECTION",
+              "values": {
+                "name": "Valve Inspection (Piping)",
+                "nameFa": "بازرسی شیر خط لوله",
+                "maintenanceGroupId": "PIPE-FLG",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "VALVE"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_SUPPORT_INSPECTION",
+              "values": {
+                "name": "Support Inspection",
+                "nameFa": "بازرسی ساپورت",
+                "maintenanceGroupId": "PIPE-SUP",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PIPING"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_PIPE_RACK_INSPECTION",
+              "values": {
+                "name": "Pipe Rack Inspection",
+                "nameFa": "بازرسی پایپ‌رک",
+                "maintenanceGroupId": "PIPE-SUP",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PIPING"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_INSULATION_INSPECTION",
+              "values": {
+                "name": "Insulation Inspection",
+                "nameFa": "بازرسی عایق",
+                "maintenanceGroupId": "PIPE-SUP",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PIPING",
+                  "PRESSURE_VESSEL",
+                  "STORAGE_TANK"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_GREASING",
+              "values": {
+                "name": "Greasing",
+                "nameFa": "گریسکاری",
+                "maintenanceGroupId": "MECH-LUBE",
+                "maintenanceTypeId": "LUBRICATION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "PUMP_CENT",
+                  "PUMP_RECIP",
+                  "MOTOR",
+                  "GEARBOX",
+                  "FAN",
+                  "BLOWER"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_OIL_CHANGE",
+              "values": {
+                "name": "Oil Change",
+                "nameFa": "تعویض روغن",
+                "maintenanceGroupId": "MECH-LUBE",
+                "maintenanceTypeId": "LUBRICATION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "GEARBOX",
+                  "COMPRESSOR",
+                  "TURBINE"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_OIL_SAMPLING",
+              "values": {
+                "name": "Oil Sampling",
+                "nameFa": "نمونه‌برداری روغن",
+                "maintenanceGroupId": "MECH-LUBE",
+                "maintenanceTypeId": "CONDITION_BASED"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "GEARBOX",
+                  "COMPRESSOR",
+                  "TURBINE"
+                ],
+                "applicableStrategyTypes": [
+                  "PDM",
+                  "CBM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_OIL_ANALYSIS",
+              "values": {
+                "name": "Oil Analysis",
+                "nameFa": "آنالیز روغن",
+                "maintenanceGroupId": "MECH-LUBE",
+                "maintenanceTypeId": "CONDITION_BASED"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "GEARBOX",
+                  "COMPRESSOR",
+                  "TURBINE"
+                ],
+                "applicableStrategyTypes": [
+                  "PDM",
+                  "CBM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_LUBRICANT_INSPECTION",
+              "values": {
+                "name": "Lubricant Inspection",
+                "nameFa": "بازرسی روان‌کننده",
+                "maintenanceGroupId": "MECH-LUBE",
+                "maintenanceTypeId": "INSPECTION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "GEARBOX",
+                  "COMPRESSOR",
+                  "TURBINE"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_LUBRICANT_REPLACEMENT",
+              "values": {
+                "name": "Lubricant Replacement",
+                "nameFa": "تعویض روان‌کننده",
+                "maintenanceGroupId": "MECH-LUBE",
+                "maintenanceTypeId": "LUBRICATION"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "GEARBOX",
+                  "COMPRESSOR",
+                  "TURBINE"
+                ],
+                "applicableStrategyTypes": [
+                  "PM"
+                ]
+              }
+            },
+            {
+              "key": "ACT_CONTAMINATION_CHECK",
+              "values": {
+                "name": "Contamination Check",
+                "nameFa": "بررسی آلودگی",
+                "maintenanceGroupId": "MECH-LUBE",
+                "maintenanceTypeId": "TESTING"
+              },
+              "links": {
+                "applicableEquipmentClasses": [
+                  "GEARBOX",
+                  "COMPRESSOR",
+                  "TURBINE"
+                ],
+                "applicableStrategyTypes": [
+                  "PDM",
+                  "CBM"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "maintenance-pm-templates": {
+        "version": 1,
+        "title": {
+          "en": "PM templates",
+          "fa": "الگوهای نگهداری پیشگیرانه"
+        },
+        "payload": {
+          "list": "maintenance-pm-templates",
+          "owner": "application",
+          "table": {
+            "entity": "PMTemplate",
+            "key": "Code",
+            "addOnly": true,
+            "lookups": {
+              "equipmentClassId": {
+                "entity": "EquipmentClass"
+              },
+              "maintenanceStrategyTypeId": {
+                "entity": "MaintenanceStrategyType",
+                "optional": true
+              },
+              "maintenanceTypeId": {
+                "entity": "MaintenanceType",
+                "optional": true
+              },
+              "standardReferenceId": {
+                "entity": "StandardReference",
+                "optional": true
+              }
+            }
+          },
+          "rows": [
+            {
+              "key": "PMT_PUMP_CENT_MONTHLY",
+              "values": {
+                "name": "Centrifugal Pump - Monthly PM",
+                "nameFa": "نگهداری پیشگیرانه ماهانه پمپ سانتریفیوژ",
+                "equipmentClassId": "PUMP_CENT",
+                "maintenanceStrategyTypeId": "PM",
+                "maintenanceTypeId": "PREVENTIVE",
+                "triggerType": "Calendar",
+                "intervalDays": 30,
+                "standardReferenceId": "ISO-14224",
+                "applicableCriticalityClasses": "A,B",
+                "displayOrder": 10
+              }
+            },
+            {
+              "key": "PMT_MOTOR_QUARTERLY",
+              "values": {
+                "name": "Electric Motor - Quarterly PM",
+                "nameFa": "نگهداری پیشگیرانه سه‌ماهه موتور الکتریکی",
+                "equipmentClassId": "MOTOR",
+                "maintenanceStrategyTypeId": "PM",
+                "maintenanceTypeId": "PREVENTIVE",
+                "triggerType": "Calendar",
+                "intervalDays": 90,
+                "applicableCriticalityClasses": "A,B,C",
+                "displayOrder": 20
+              }
+            },
+            {
+              "key": "PMT_COMPRESSOR_MONTHLY",
+              "values": {
+                "name": "Compressor - Monthly PM",
+                "nameFa": "نگهداری پیشگیرانه ماهانه کمپرسور",
+                "equipmentClassId": "COMPRESSOR",
+                "maintenanceStrategyTypeId": "PM",
+                "maintenanceTypeId": "PREVENTIVE",
+                "triggerType": "Calendar",
+                "intervalDays": 30,
+                "standardReferenceId": "ISO-14224",
+                "applicableCriticalityClasses": "A,B",
+                "displayOrder": 30
+              }
+            },
+            {
+              "key": "PMT_PRESSURE_VESSEL_ANNUAL_INSPECTION",
+              "values": {
+                "name": "Pressure Vessel - Annual Inspection",
+                "nameFa": "بازرسی سالانه مخزن تحت فشار",
+                "equipmentClassId": "PRESSURE_VESSEL",
+                "maintenanceStrategyTypeId": "PM",
+                "maintenanceTypeId": "INSPECTION",
+                "triggerType": "Calendar",
+                "intervalDays": 365,
+                "standardReferenceId": "API-510",
+                "applicableCriticalityClasses": "A,B,C",
+                "displayOrder": 40
+              }
+            },
+            {
+              "key": "PMT_STORAGE_TANK_ANNUAL_INSPECTION",
+              "values": {
+                "name": "Storage Tank - Annual External Inspection",
+                "nameFa": "بازرسی بیرونی سالانه تانک ذخیره",
+                "equipmentClassId": "STORAGE_TANK",
+                "maintenanceStrategyTypeId": "PM",
+                "maintenanceTypeId": "INSPECTION",
+                "triggerType": "Calendar",
+                "intervalDays": 365,
+                "standardReferenceId": "API-653",
+                "applicableCriticalityClasses": "A,B,C",
+                "displayOrder": 50
+              }
+            },
+            {
+              "key": "PMT_GEARBOX_QUARTERLY",
+              "values": {
+                "name": "Gearbox - Quarterly PM",
+                "nameFa": "نگهداری پیشگیرانه سه‌ماهه گیربکس",
+                "equipmentClassId": "GEARBOX",
+                "maintenanceStrategyTypeId": "PM",
+                "maintenanceTypeId": "PREVENTIVE",
+                "triggerType": "Calendar",
+                "intervalDays": 90,
+                "applicableCriticalityClasses": "A,B",
+                "displayOrder": 60
+              }
+            },
+            {
+              "key": "PMT_HEAT_EXCHANGER_SEMIANNUAL",
+              "values": {
+                "name": "Heat Exchanger - Semi-Annual Cleaning/Inspection",
+                "nameFa": "بازرسی و تمیزکاری شش‌ماهه مبدل حرارتی",
+                "equipmentClassId": "HEAT_EXCHANGER",
+                "maintenanceStrategyTypeId": "PM",
+                "maintenanceTypeId": "PREVENTIVE",
+                "triggerType": "Calendar",
+                "intervalDays": 180,
+                "applicableCriticalityClasses": "A,B",
+                "displayOrder": 70
               }
             }
           ]

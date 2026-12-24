@@ -16,6 +16,153 @@
       "slug": "correspondence",
       "enabled": true
     },
+    "permissions": {
+      "correspondence-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Default access of correspondence",
+          "fa": "دسترسی پیش‌فرض مکاتبات"
+        },
+        "payload": {
+          "module": "Correspondence",
+          "matrix": [
+            {
+              "role": "DocumentController",
+              "module": "Correspondence",
+              "create": true,
+              "edit": true,
+              "approve": true,
+              "manualNumber": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "Correspondence",
+              "create": true,
+              "edit": true,
+              "approve": true,
+              "manualNumber": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "Correspondence",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "DisciplineEngineer",
+              "module": "Correspondence",
+              "create": true
+            },
+            {
+              "role": "ContractManager",
+              "module": "Correspondence",
+              "create": true,
+              "edit": true
+            }
+          ]
+        }
+      },
+      "correspondence-entities": {
+        "version": 1,
+        "title": {
+          "en": "Entities of the module: who reads and writes which fields",
+          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
+        },
+        "payload": {
+          "module": "Correspondence",
+          "entities": {
+            "CorrespondentParty": {
+              "key": "CorrespondentPartyId",
+              "permissions": {
+                "read": "Correspondence.Create"
+              },
+              "fields": {
+                "Name": "read",
+                "IsActive": "read"
+              }
+            },
+            "Letter": {
+              "key": "LetterId",
+              "rows": {
+                "any": [
+                  {
+                    "owner": "RegisteredById"
+                  },
+                  {
+                    "member": "LetterApprovalStep",
+                    "on": "LetterId",
+                    "user": "ApproverUserId"
+                  },
+                  {
+                    "all": [
+                      {
+                        "where": {
+                          "Status": {
+                            "notIn": [
+                              "Draft",
+                              "PendingApproval",
+                              "ReturnedForRevision",
+                              "Approved",
+                              "Rejected"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "any": [
+                          {
+                            "where": {
+                              "ConfidentialityLevel": {
+                                "in": [
+                                  "Public",
+                                  "Internal"
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "member": "LetterReferral",
+                            "on": "LetterId",
+                            "employee": "ReferredToEmployeeId"
+                          },
+                          {
+                            "member": "LetterRecipient",
+                            "on": "LetterId",
+                            "employee": "EmployeeId"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "bypass": [
+                  "Correspondence.Approve"
+                ]
+              },
+              "permissions": {
+                "read": "Correspondence.View"
+              },
+              "fields": {
+                "LetterNumber": "read",
+                "LetterType": "read",
+                "LetterDate": "read",
+                "Subject": "read",
+                "Status": "read",
+                "ConfidentialityLevel": "read",
+                "Priority": "read",
+                "Sender": "read",
+                "ProjectId": "read",
+                "DisciplineId": "read",
+                "ParentLetterId": "read",
+                "ResponseRequired": "read",
+                "ResponseDueDate": "read",
+                "IsActive": "read"
+              }
+            }
+          }
+        }
+      }
+    },
     "forms": {
       "letter-compose": {
         "version": 1,

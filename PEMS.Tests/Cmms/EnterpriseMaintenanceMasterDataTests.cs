@@ -25,12 +25,12 @@ public class EnterpriseMaintenanceMasterDataTests
         var services = BuildProvider(ctx);
 
         await DisciplineSeeder.SeedAsync(services);
-        await MaintenanceGroupSeeder.SeedAsync(services);
-        await MaintenanceTypeSeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-groups");
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-type");
         await ShippedSeedRows.ApplyAsync(ctx, "maintenance-strategy-types");
         await EquipmentClassSeeder.SeedAsync(services);
-        await StandardReferenceSeeder.SeedAsync(services);
-        await MaintenanceActivitySeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "standard-reference");
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-activities");
 
         return ctx;
     }
@@ -131,12 +131,12 @@ public class EnterpriseMaintenanceMasterDataTests
 
         // اجرای دوباره‌ی کامل همه‌ی Seederها - دقیقاً همون چیزی که هر Startup واقعی انجام می‌دهد
         await DisciplineSeeder.SeedAsync(services);
-        await MaintenanceGroupSeeder.SeedAsync(services);
-        await MaintenanceTypeSeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-groups");
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-type");
         await ShippedSeedRows.ApplyAsync(ctx, "maintenance-strategy-types");
         await EquipmentClassSeeder.SeedAsync(services);
-        await StandardReferenceSeeder.SeedAsync(services);
-        await MaintenanceActivitySeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "standard-reference");
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-activities");
 
         Assert.Equal(typeCountBefore, await ctx.MaintenanceTypes.CountAsync());
         Assert.Equal(strategyCountBefore, await ctx.MaintenanceStrategyTypes.CountAsync());

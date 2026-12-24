@@ -927,6 +927,23 @@
       "query": { "description": { "en": "The name of a registered named query (module.query).", "fa": "نام یک پرس‌وجوی نام‌دار ثبت‌شده (module.query)." } },
       "args": { "description": { "en": "The arguments passed on: name to value or source.", "fa": "آرگومان‌هایی که فرستاده می‌شوند: نام به مقدار یا منبع." } }
     } },
+    "reference-data.table": { "type": "object", "description": { "en": "The platform table a reference list writes to.", "fa": "جدول سکو که یک فهرست مرجع در آن می‌نویسد." }, "properties": {
+      "entity": { "type": "string", "required": true, "description": { "en": "The entity of the table.", "fa": "موجودیت جدول." } },
+      "key": { "type": "string", "description": { "en": "The property that holds the key of a row.", "fa": "ویژگی‌ای که کلید ردیف را نگه می‌دارد." } },
+      "matchBy": { "type": "array", "description": { "en": "The values that find a row, for a table with no key.", "fa": "مقدارهایی که ردیف با آن‌ها پیدا می‌شود، برای جدولی که کلید ندارد." } },
+      "addOnly": { "type": "boolean", "description": { "en": "A missing row is added; a stored row is never changed or switched off.", "fa": "ردیف نبوده افزوده می‌شود؛ ردیف موجود هرگز تغییر نمی‌کند و خاموش نمی‌شود." } },
+      "whenNone": { "type": "string", "description": { "en": "With addOnly: a row is added only while the table has no row with its value of this property.", "fa": "همراه addOnly: ردیف فقط وقتی افزوده می‌شود که جدول هیچ ردیفی با همین مقدار این ویژگی نداشته باشد." } },
+      "defaults": { "type": "object", "description": { "en": "Values of a new row only.", "fa": "مقدارهایی که فقط ردیف تازه می‌گیرد." } },
+      "lookups": { "type": "object", "description": { "en": "The values that name a row of another table by its code: { value: target }.", "fa": "مقدارهایی که ردیف جدول دیگری را با کد آن نام می‌برند: { مقدار: هدف }." } },
+      "links": { "type": "object", "description": { "en": "The collections the links of a row fill: { collection: target }.", "fa": "مجموعه‌هایی که پیوندهای یک ردیف پر می‌کنند: { مجموعه: هدف }." } }
+    } },
+    "reference-data.table.target": { "type": "object", "description": { "en": "The row of another table a code names.", "fa": "ردیفی از جدول دیگر که یک کد آن را نام می‌برد." }, "properties": {
+      "entity": { "type": "string", "required": true, "description": { "en": "The entity of the other table.", "fa": "موجودیت جدول دیگر." } },
+      "code": { "type": "string", "default": "Code", "description": { "en": "The property that holds the code.", "fa": "ویژگی‌ای که کد را نگه می‌دارد." } },
+      "aliases": { "type": "string", "description": { "en": "A property with more codes of the row, separated by commas.", "fa": "ویژگی‌ای با کدهای دیگر ردیف، جداشده با ویرگول." } },
+      "active": { "type": "boolean", "description": { "en": "Active rows only.", "fa": "فقط ردیف‌های فعال." } },
+      "optional": { "type": "boolean", "description": { "en": "An unknown code is written as nothing; without it the row is left out and reported.", "fa": "کد ناشناخته خالی نوشته می‌شود؛ بدون آن ردیف کنار گذاشته و گزارش می‌شود." } }
+    } },
     "permission-set": { "type": "object", "description": { "en": "The inputs of permission-set.", "fa": "ورودی‌های permission-set." }, "properties": {
       "$schema": { "description": { "en": "The schema address of the file; not read by the engine.", "fa": "نشانی شِمای فایل؛ موتور آن را نمی‌خواند." } },
       "module": { "description": { "en": "The slug of the module that owns the part.", "fa": "نامک ماژولی که مالک این بخش است." } },
@@ -935,6 +952,9 @@
       "grants": { "type": "array", "items": { "$ref": "#/inputs/permission-set.grant" }, "description": { "en": "Which roles get which permission.", "fa": "کدام نقش‌ها کدام مجوز را می‌گیرند." } },
       "separationOfDuties": { "type": "array", "items": { "$ref": "#/inputs/permission-set.separation" }, "description": { "en": "Pairs of permissions one user may not hold together.", "fa": "جفت مجوزهایی که یک کاربر نباید هم‌زمان داشته باشد." } },
       "replaces": { "type": "array", "items": { "$ref": "#/inputs/permission-set.replacement" }, "description": { "en": "What this definition takes over from an older one.", "fa": "آنچه این تعریف از تعریف قدیمی‌تر بر عهده می‌گیرد." } },
+      "actions": { "type": "array", "items": { "$ref": "#/inputs/permission-set.action" }, "description": { "en": "The named actions of a module, given while the module has none.", "fa": "کنش‌های نام‌دار یک ماژول؛ تا وقتی ماژول هیچ‌کدام را ندارد داده می‌شود." } },
+      "entities": {"type": "object", "description": {"en": "Entity name to who reads and writes which of its fields and rows. Read from the package at start: a change in the studio opens no data.", "fa": "نام موجودیت و اینکه چه کسی کدام فیلدها و ردیف‌هایش را می‌خواند و می‌نویسد. هنگام شروع از بسته خوانده می‌شود: تغییر در استودیو داده‌ای را باز نمی‌کند."}},
+      "viewWithAny": { "type": "array", "description": { "en": "Modules where a role that may do anything may also view.", "fa": "ماژول‌هایی که هر نقش دارای یک مجوز، مشاهده را هم می‌گیرد." } },
       "matrix": { "description": { "en": "The permissions matrix: one row per role and module with its flags.", "fa": "ماتریس دسترسی: برای هر نقش و ماژول یک ردیف با نشانه‌هایش." } }
     } },
     "permission-set.permission": { "type": "object", "description": { "en": "The inputs of permission-set.permission.", "fa": "ورودی‌های permission-set.permission." }, "properties": {
@@ -955,7 +975,75 @@
     } },
     "permission-set.matrix": { "type": "object", "description": { "en": "The inputs of permission-set.matrix.", "fa": "ورودی‌های permission-set.matrix." }, "properties": {
       "role": { "description": { "en": "The role of the matrix row.", "fa": "نقش این ردیف ماتریس." } },
-      "module": { "description": { "en": "The slug of the module that owns the part.", "fa": "نامک ماژولی که مالک این بخش است." } }
+      "module": { "description": { "en": "The slug of the module that owns the part.", "fa": "نامک ماژولی که مالک این بخش است." } },
+      "only": { "type": "string", "description": { "en": "Narrows when the row is added: new-module (no role has a row of the module yet) or new-role (the role is new).", "fa": "زمان افزودن ردیف را محدود می‌کند: new-module (هنوز هیچ نقشی ردیفی از ماژول ندارد) یا new-role (نقش تازه است)." } }
+    } },
+    "permission-set.entity": {
+      "type": "object",
+      "description": {"en": "The access of one entity.", "fa": "دسترسی یک موجودیت."},
+      "properties": {
+        "key": {"type": "string", "required": true, "description": {"en": "The key property.", "fa": "ویژگی کلید."}},
+        "permissions": {"$ref": "#/inputs/permission-set.entity.permissions", "description": {"en": "The permission to read, create, edit and delete.", "fa": "مجوز خواندن، ایجاد، ویرایش و حذف."}},
+        "roles": {"$ref": "#/inputs/permission-set.entity.roles", "description": {"en": "The roles that may read and write.", "fa": "نقش‌هایی که می‌خوانند و می‌نویسند."}},
+        "fields": {"type": "object", "description": {"en": "Field name to read, write or read-write.", "fa": "نام فیلد و read، write یا read-write."}},
+        "grants": {"type": "array", "items": {"$ref": "#/inputs/permission-set.entity.grant"}, "description": {"en": "Fields that a user with another permission or role may read.", "fa": "فیلدهایی که کاربر با مجوز یا نقش دیگر می‌خواند."}},
+        "rows": {"$ref": "#/inputs/permission-set.entity.rows", "description": {"en": "The rows a user may see.", "fa": "ردیف‌هایی که کاربر می‌بیند."}}
+      }
+    },
+    "permission-set.entity.permissions": {
+      "type": "object",
+      "description": {"en": "The permissions of an entity.", "fa": "مجوزهای یک موجودیت."},
+      "properties": {
+        "read": {"type": "string", "description": {"en": "The permission to read.", "fa": "مجوز خواندن."}},
+        "create": {"type": "string", "description": {"en": "The permission to create.", "fa": "مجوز ایجاد."}},
+        "edit": {"type": "string", "description": {"en": "The permission to edit.", "fa": "مجوز ویرایش."}},
+        "delete": {"type": "string", "description": {"en": "The permission to delete.", "fa": "مجوز حذف."}}
+      }
+    },
+    "permission-set.entity.roles": {
+      "type": "object",
+      "description": {"en": "The roles of an entity.", "fa": "نقش‌های یک موجودیت."},
+      "properties": {
+        "read": {"type": "array", "description": {"en": "The roles that may read.", "fa": "نقش‌هایی که می‌خوانند."}},
+        "write": {"type": "array", "description": {"en": "The roles that may write.", "fa": "نقش‌هایی که می‌نویسند."}}
+      }
+    },
+    "permission-set.entity.grant": {
+      "type": "object",
+      "description": {"en": "A narrow read grant.", "fa": "اجازه‌ی خواندن محدود."},
+      "properties": {
+        "permission": {"type": "string", "description": {"en": "The permission that opens the fields.", "fa": "مجوزی که فیلدها را باز می‌کند."}},
+        "roles": {"type": "array", "description": {"en": "The roles that open the fields, in place of a permission.", "fa": "نقش‌هایی که به‌جای مجوز فیلدها را باز می‌کنند."}},
+        "fields": {"type": "array", "description": {"en": "The fields it opens.", "fa": "فیلدهایی که باز می‌کند."}}
+      }
+    },
+    "permission-set.entity.rows": {
+      "type": "object",
+      "description": {"en": "The rows a user may see.", "fa": "ردیف‌هایی که کاربر می‌بیند."},
+      "properties": {
+        "any": {"type": "array", "items": {"$ref": "#/inputs/permission-set.entity.rule"}, "description": {"en": "The rules; one is enough.", "fa": "قاعده‌ها؛ یکی کافی است."}},
+        "bypass": {"type": "array", "description": {"en": "Permissions that see every row.", "fa": "مجوزهایی که همه‌ی ردیف‌ها را می‌بینند."}}
+      }
+    },
+    "permission-set.entity.rule": {
+      "type": "object",
+      "description": {"en": "One rule of the rows.", "fa": "یک قاعده‌ی ردیف‌ها."},
+      "properties": {
+        "any": {"type": "array", "items": {"$ref": "#/inputs/permission-set.entity.rule"}, "description": {"en": "Rules of which one is enough.", "fa": "قاعده‌هایی که یکی کافی است."}},
+        "all": {"type": "array", "items": {"$ref": "#/inputs/permission-set.entity.rule"}, "description": {"en": "Rules that must all hold.", "fa": "قاعده‌هایی که همه باید برقرار باشند."}},
+        "where": {"type": "object", "description": {"en": "A condition over the fields of the row.", "fa": "شرطی روی فیلدهای ردیف."}},
+        "owner": {"type": "string", "description": {"en": "The field that holds the id of the user.", "fa": "فیلدی که شناسه‌ی کاربر را دارد."}},
+        "member": {"type": "string", "description": {"en": "The entity whose rows name the user.", "fa": "موجودیتی که ردیف‌هایش کاربر را نام می‌برند."}},
+        "on": {"type": "string", "description": {"en": "The field both entities share.", "fa": "فیلد مشترک دو موجودیت."}},
+        "user": {"type": "string", "description": {"en": "The member field with the user id.", "fa": "فیلد عضو با شناسه‌ی کاربر."}},
+        "employee": {"type": "string", "description": {"en": "The member field with the employee id.", "fa": "فیلد عضو با شناسه‌ی کارمند."}}
+      }
+    },
+    "permission-set.action": { "type": "object", "description": { "en": "The inputs of permission-set.action.", "fa": "ورودی‌های permission-set.action." }, "properties": {
+      "module": { "type": "string", "required": true, "description": { "en": "The module, in PascalCase.", "fa": "ماژول، به شکل PascalCase." } },
+      "roles": { "type": "array", "description": { "en": "The roles that get the actions.", "fa": "نقش‌هایی که کنش‌ها را می‌گیرند." } },
+      "flag": { "type": "string", "description": { "en": "Instead of roles: every role whose matrix row of the module has this flag.", "fa": "به‌جای نقش‌ها: هر نقشی که ردیف ماتریسش در این ماژول این نشانه را دارد." } },
+      "actions": { "type": "array", "required": true, "description": { "en": "The names of the actions.", "fa": "نام کنش‌ها." } }
     } },
     "permission-set.replacement": { "type": "object", "description": { "en": "The inputs of permission-set.replacement.", "fa": "ورودی‌های permission-set.replacement." }, "properties": {
       "permission": { "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } },

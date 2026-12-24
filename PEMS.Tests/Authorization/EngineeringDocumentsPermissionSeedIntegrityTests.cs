@@ -32,8 +32,7 @@ public class EngineeringDocumentsPermissionSeedIntegrityTests
     {
         var service = CreateService(nameof(Scenario1_EmptyDatabase_SeedsAllFiveAuthoredRoles), out var ctx);
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults");
 
         var seededRoles = ctx.RolePermissions
             .Where(x => x.ModuleName == "EngineeringDocuments")
@@ -51,13 +50,11 @@ public class EngineeringDocumentsPermissionSeedIntegrityTests
     {
         var service = CreateService(nameof(Scenario2_FullySeeded_RepeatSeed_NoDuplicates), out var ctx);
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults");
         var countAfterFirst = ctx.RolePermissions.Count(x => x.ModuleName == "EngineeringDocuments");
         Assert.Equal(5, countAfterFirst);
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults");
         var countAfterSecond = ctx.RolePermissions.Count(x => x.ModuleName == "EngineeringDocuments");
 
         Assert.Equal(countAfterFirst, countAfterSecond);
@@ -87,8 +84,7 @@ public class EngineeringDocumentsPermissionSeedIntegrityTests
         ctx.RolePermissions.Add(preExisting);
         await ctx.SaveChangesAsync();
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults");
 
         var rows = ctx.RolePermissions.Where(x => x.ModuleName == "EngineeringDocuments").ToList();
 
@@ -125,13 +121,11 @@ public class EngineeringDocumentsPermissionSeedIntegrityTests
         var service = CreateService(nameof(Scenario4_ExistingWorkOrderSeed_WorkOrderUnchanged_EngineeringDocumentsReconciled), out var ctx);
 
         // شبیه‌سازی دقیق دیتابیس واقعی Dev قبل از رفع فاز ۵B: فقط WorkOrder Seed شده بود
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults");
         var workOrderCountAfterFirst = ctx.RolePermissions.Count(x => x.ModuleName == "WorkOrder");
         Assert.True(workOrderCountAfterFirst > 0);
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults");
         var workOrderCountAfterSecond = ctx.RolePermissions.Count(x => x.ModuleName == "WorkOrder");
 
         Assert.Equal(workOrderCountAfterFirst, workOrderCountAfterSecond);
@@ -152,8 +146,7 @@ public class EngineeringDocumentsPermissionSeedIntegrityTests
         // می‌سازد؛ AccessControlSeeder (مسیر جدا) مسئول تبدیل آن به RolePermissionGrant است.
         var service = CreateService(nameof(PermissionDefinitionVsGrant_AreVerifiedSeparately), out var ctx);
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults");
 
         var definitionCount = ctx.RolePermissions.Count(x => x.ModuleName == "EngineeringDocuments");
         var grantCount = ctx.RolePermissionGrants.Count();

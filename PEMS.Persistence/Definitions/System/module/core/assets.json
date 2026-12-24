@@ -135,8 +135,457 @@
             {
               "role": "Viewer",
               "module": "FunctionalLocationImport"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "Inspection",
+              "only": "new-module",
+              "create": true
+            },
+            {
+              "role": "QAManager",
+              "module": "Inspection",
+              "only": "new-module",
+              "create": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "Inspection",
+              "only": "new-module",
+              "create": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "Inspection",
+              "only": "new-module",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "Inspection",
+              "only": "new-module"
             }
           ]
+        }
+      },
+      "assets-entities": {
+        "version": 1,
+        "title": {
+          "en": "Entities of the module: who reads and writes which fields",
+          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
+        },
+        "payload": {
+          "module": "Assets",
+          "entities": {
+            "Equipment": {
+              "key": "EquipmentId",
+              "permissions": {
+                "read": "Equipment.View"
+              },
+              "fields": {
+                "TagNumber": "read",
+                "Name": "read",
+                "IsActive": "read",
+                "Status": "read",
+                "EquipmentType": "read",
+                "EquipmentClassId": "read",
+                "ClassificationConfidence": "read",
+                "ClassificationSource": "read",
+                "ProjectId": "read",
+                "DisciplineId": "read",
+                "Manufacturer": "read",
+                "Model": "read",
+                "SerialNumber": "read",
+                "Description": "read",
+                "Area": "read",
+                "PIDNumber": "read",
+                "FunctionalLocationId": "read",
+                "ParentEquipmentId": "read",
+                "InstallationDate": "read",
+                "RelatedMRId": "read",
+                "MRNumberRaw": "read",
+                "PONumberRaw": "read",
+                "CreatedDate": "read"
+              },
+              "grants": [
+                {
+                  "permission": "Relationship.View",
+                  "fields": [
+                    "TagNumber",
+                    "Name",
+                    "Area",
+                    "IsActive",
+                    "ProjectId",
+                    "DisciplineId",
+                    "RelatedMRId",
+                    "MRNumberRaw",
+                    "PONumberRaw"
+                  ]
+                },
+                {
+                  "permission": "WorkOrder.View",
+                  "fields": [
+                    "TagNumber",
+                    "Description"
+                  ]
+                },
+                {
+                  "permission": "Production.View",
+                  "fields": [
+                    "TagNumber",
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "DisciplineWorkspace.View",
+                  "fields": [
+                    "DisciplineId",
+                    "ProjectId",
+                    "TagNumber",
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "MaintenancePlan.View",
+                  "fields": [
+                    "TagNumber",
+                    "Name"
+                  ]
+                },
+                {
+                  "permission": "CriticalityAssessment.View",
+                  "fields": [
+                    "TagNumber",
+                    "IsActive",
+                    "EquipmentClassId"
+                  ]
+                },
+                {
+                  "permission": "EquipmentCriticality.View",
+                  "fields": [
+                    "TagNumber",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "CMFinding.View",
+                  "fields": [
+                    "TagNumber"
+                  ]
+                },
+                {
+                  "permission": "RCMFMEA.View",
+                  "fields": [
+                    "TagNumber",
+                    "Name",
+                    "IsActive",
+                    "EquipmentClassId"
+                  ]
+                },
+                {
+                  "permission": "Inspection.View",
+                  "fields": [
+                    "TagNumber"
+                  ]
+                },
+                {
+                  "permission": "MaintenanceMasterData.View",
+                  "fields": [
+                    "EquipmentClassId",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "MechanicalEquipment": {
+              "key": "MechanicalEquipmentId",
+              "fields": {
+                "EquipmentId": "read",
+                "TagNumber": "read",
+                "EquipmentType": "read",
+                "Manufacturer": "read",
+                "Model": "read",
+                "Material": "read",
+                "DesignPressure": "read",
+                "DesignTemperature": "read",
+                "OperatingPressure": "read",
+                "OperatingTemperature": "read",
+                "Description": "read",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              }
+            },
+            "RotatingEquipment": {
+              "key": "RotatingEquipmentId",
+              "fields": {
+                "MechanicalEquipmentId": "read",
+                "IsActive": "read"
+              }
+            },
+            "StaticEquipment": {
+              "key": "StaticEquipmentId",
+              "fields": {
+                "MechanicalEquipmentId": "read",
+                "IsActive": "read"
+              }
+            },
+            "Instrument": {
+              "key": "InstrumentId",
+              "fields": {
+                "EquipmentId": "read",
+                "InstrumentType": "read",
+                "LoopNumber": "read",
+                "System": "read",
+                "SignalClass": "read",
+                "RangeMin": "read",
+                "RangeMax": "read",
+                "Unit": "read",
+                "SignalType": "read",
+                "ProcessVariable": "read",
+                "Accuracy": "read",
+                "OutputSignal": "read",
+                "PowerSupply": "read",
+                "Communication": "read",
+                "IPRating": "read",
+                "ProcessConnection": "read",
+                "ElectricalConnection": "read",
+                "HazardousArea": "read",
+                "ExProtection": "read",
+                "Zone": "read",
+                "GasGroup": "read",
+                "TempClass": "read",
+                "FailAction": "read",
+                "AlarmSetpoint": "read",
+                "TripSetpoint": "read",
+                "SIL": "read",
+                "JunctionBox": "read",
+                "MarshallingCabinet": "read",
+                "CableNumber": "read",
+                "BarrierRelay": "read",
+                "IOCardChannel": "read",
+                "SystemCabinet": "read",
+                "CalibrationInterval": "read",
+                "CurrentStatus": "read",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              }
+            },
+            "Asset": {
+              "key": "AssetId",
+              "fields": {
+                "EquipmentId": "read-write",
+                "AssetNumber": "read-write",
+                "FunctionalLocation": "read-write",
+                "FunctionalLocationId": "read-write",
+                "MaintenanceClass": "read-write",
+                "CommissioningDate": "read-write",
+                "Status": "read-write",
+                "Description": "read-write",
+                "IsActive": "read-write"
+              }
+            },
+            "FunctionalLocation": {
+              "key": "FunctionalLocationId",
+              "permissions": {
+                "read": "FunctionalLocation.View"
+              },
+              "fields": {
+                "Code": "read",
+                "Name": "read",
+                "ParentId": "read",
+                "Plant": "read",
+                "Area": "read",
+                "Unit": "read",
+                "Description": "read",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              },
+              "grants": [
+                {
+                  "permission": "Production.View",
+                  "fields": [
+                    "Code",
+                    "Name"
+                  ]
+                }
+              ]
+            },
+            "EquipmentClass": {
+              "key": "EquipmentClassId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "NameFa": "read-write",
+                "Description": "read-write",
+                "ParentEquipmentClassId": "read",
+                "IsSystemDefault": "read-write",
+                "IsActive": "read-write",
+                "DisplayOrder": "read",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "permission": "JobPlan.View",
+                  "fields": [
+                    "Code",
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "MaintenanceStrategy.View",
+                  "fields": [
+                    "Code",
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "CriticalityAssessment.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "Alarm": {
+              "key": "AlarmId",
+              "fields": {
+                "InstrumentId": "read",
+                "AlarmTag": "read",
+                "AlarmType": "read",
+                "Priority": "read",
+                "SetPoint": "read",
+                "Unit": "read",
+                "Description": "read",
+                "Action": "read",
+                "CreatedDate": "read",
+                "IsActive": "read"
+              }
+            },
+            "CalibrationHistory": {
+              "key": "CalibrationHistoryId",
+              "fields": {
+                "InstrumentId": "read",
+                "CalibrationDate": "read",
+                "CalibrationType": "read",
+                "StandardReference": "read",
+                "RangeUnit": "read",
+                "AsFound": "read",
+                "AsLeft": "read",
+                "Result": "read",
+                "TechnicianEmployeeId": "read",
+                "CertificateNo": "read",
+                "NextDue": "read",
+                "Remarks": "read",
+                "CreatedDate": "read"
+              }
+            },
+            "CauseEffect": {
+              "key": "CauseEffectId",
+              "fields": {
+                "AlarmId": "read",
+                "Cause": "read",
+                "Effect": "read",
+                "ActionType": "read",
+                "TripSignal": "read",
+                "Description": "read",
+                "CreatedDate": "read",
+                "IsActive": "read"
+              }
+            },
+            "ControlLoop": {
+              "key": "LoopId",
+              "fields": {
+                "LoopNumber": "read",
+                "Description": "read",
+                "ProcessArea": "read",
+                "ControllerType": "read",
+                "ControllerSystem": "read",
+                "InstrumentId": "read",
+                "CreatedDate": "read",
+                "IsActive": "read"
+              }
+            },
+            "IOPoint": {
+              "key": "IOPointId",
+              "fields": {
+                "InstrumentId": "read",
+                "TagNumber": "read",
+                "IOType": "read",
+                "SignalType": "read",
+                "PLCName": "read",
+                "Rack": "read",
+                "Slot": "read",
+                "Channel": "read",
+                "Address": "read",
+                "Description": "read",
+                "CreatedDate": "read",
+                "IsActive": "read"
+              }
+            },
+            "EquipmentCriticality": {
+              "key": "EquipmentCriticalityId",
+              "permissions": {
+                "read": "EquipmentCriticality.View"
+              },
+              "fields": {
+                "EquipmentId": "read",
+                "CriticalityClass": "read",
+                "RiskLevel": "read",
+                "SafetyImpact": "read",
+                "ProductionImpact": "read",
+                "EnvironmentImpact": "read",
+                "Description": "read",
+                "CreatedDate": "read",
+                "IsActive": "read"
+              }
+            },
+            "InspectionRecord": {
+              "key": "InspectionRecordId",
+              "permissions": {
+                "read": "Inspection.View"
+              },
+              "fields": {
+                "EquipmentId": "read",
+                "InspectionType": "read",
+                "InspectionDate": "read",
+                "Inspector": "read",
+                "MeasurementValue": "read",
+                "MeasurementUnit": "read",
+                "LowerLimit": "read",
+                "UpperLimit": "read",
+                "NextInspectionDate": "read",
+                "Recommendation": "read",
+                "Description": "read",
+                "Condition": "read",
+                "Result": "read",
+                "IsActive": "read"
+              },
+              "grants": [
+                {
+                  "permission": "CMFinding.Create",
+                  "fields": [
+                    "EquipmentId",
+                    "InspectionDate",
+                    "Condition",
+                    "Result"
+                  ]
+                }
+              ]
+            }
+          }
         }
       }
     },

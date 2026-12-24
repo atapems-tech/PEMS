@@ -939,13 +939,103 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "ReplenishmentRecommendation.Edit",
           "parameters": {
-            "model": "PreProcurement",
-            "action": "SendRecommendation",
-            "args": {
-              "recommendationId": "field:recommendationId"
-            }
+            "steps": [
+              {
+                "as": "line",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "replenishment-demand-line",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "first": {
+                    "refusal": "refusal"
+                  }
+                },
+                "values": {
+                  "id": "field:recommendationId"
+                }
+              },
+              {
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "number(values.count) == 0",
+                      "message": {
+                        "en": "Item not found.",
+                        "fa": "مورد پیدا نشد."
+                      }
+                    },
+                    {
+                      "when": "values.refusal == 'not-open'",
+                      "message": {
+                        "en": "Only an open, definitive recommendation can be sent to procurement.",
+                        "fa": "فقط پیشنهاد تأمینِ باز و قطعی را می‌توان به تدارکات فرستاد."
+                      }
+                    },
+                    {
+                      "when": "values.refusal == 'raised'",
+                      "message": {
+                        "en": "This is already in the procurement cartable.",
+                        "fa": "این مورد از قبل در کارتابل تدارکات است."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "count": "step:line.count",
+                  "refusal": "step:line.refusal"
+                }
+              },
+              {
+                "handler": "record.create-rows",
+                "parameters": {
+                  "recordType": "supply.demand",
+                  "source": "replenishment-demand-line",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "values": {
+                    "source-type": "'Replenishment'",
+                    "source-row": "row.id",
+                    "material-item": "row.item",
+                    "description": "row.description",
+                    "quantity": "row.quantity",
+                    "uom-id": "row.unit",
+                    "warehouse-id": "row.warehouse",
+                    "status": "'Open'",
+                    "raised-at": "now()",
+                    "raised-by-employee": "values.employee",
+                    "raised-by-user": "values.user"
+                  },
+                  "start": {
+                    "workflow": "supply-pre-procurement",
+                    "objectType": "ProcurementDemand",
+                    "project": "project",
+                    "permission": "ReplenishmentRecommendation.Edit"
+                  }
+                },
+                "values": {
+                  "id": "field:recommendationId",
+                  "employee": "context:employeeId",
+                  "user": "context:userName"
+                }
+              },
+              {
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "warehouse.replenishment"
+                },
+                "values": {
+                  "id": "field:recommendationId",
+                  "transition": "literal:send"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The shortage was sent to procurement.",

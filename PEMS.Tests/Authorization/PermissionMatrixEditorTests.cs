@@ -27,7 +27,7 @@ public class PermissionMatrixEditorTests
         await ctx.SaveChangesAsync();
 
         var access = new AccessControlService(ctx);
-        await new PermissionService(ctx, access).SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
         var provider = new ServiceCollection().AddSingleton(ctx).BuildServiceProvider();
         await AccessControlSeeder.SeedFromLegacyAsync(provider);

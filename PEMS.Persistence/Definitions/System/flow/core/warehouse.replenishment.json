@@ -107,6 +107,39 @@
         ]
       },
       {
+        "slug": "send",
+        "title": {
+          "fa": "ارسال به خرید",
+          "en": "Send to procurement"
+        },
+        "from": [
+          "open"
+        ],
+        "to": "converted",
+        "gate": "review",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "warehouse.replenishment-history",
+            "field": "replenishment",
+            "values": {
+              "revision": "record.revision",
+              "action": "'SentToProcurement'",
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "shortage-quantity": "record['shortage-quantity']",
+              "usable-quantity": "record['usable-quantity']",
+              "unreserved-demand": "record['unreserved-demand']",
+              "input-fingerprint": "record['input-fingerprint']",
+              "actor": "user.employee",
+              "note": "'Sent to the pre-procurement queue'",
+              "occurred-at": "now()"
+            }
+          }
+        ]
+      },
+      {
         "slug": "reopen",
         "title": {
           "fa": "بازگشایی",

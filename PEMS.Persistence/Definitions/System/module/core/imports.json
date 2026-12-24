@@ -14,6 +14,56 @@
   "payload": {
     "module": {
       "slug": "imports"
+    },
+    "permissions": {
+      "imports-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Default access of imports",
+          "fa": "دسترسی پیش‌فرض ورود داده"
+        },
+        "payload": {
+          "module": "Imports",
+          "matrix": [
+            {
+              "role": "MaintenanceEngineer",
+              "module": "MrsImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "MrsImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "MrsImport"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "MaintenanceHistoryImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "MaintenanceHistoryImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "MaintenanceHistoryImport"
+            }
+          ]
+        }
+      }
     }
   }
 }

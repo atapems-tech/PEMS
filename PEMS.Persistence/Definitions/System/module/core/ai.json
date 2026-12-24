@@ -15,6 +15,108 @@
     "module": {
       "slug": "ai"
     },
+    "permissions": {
+      "ai-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Default access of AI extraction",
+          "fa": "دسترسی پیش‌فرض استخراج هوشمند"
+        },
+        "payload": {
+          "module": "Ai",
+          "matrix": [
+            {
+              "role": "EngineeringManager",
+              "module": "AIExtraction",
+              "create": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "AIExtraction",
+              "create": true,
+              "approve": true
+            },
+            {
+              "role": "DisciplineEngineer",
+              "module": "AIExtraction",
+              "create": true
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "AIExtraction",
+              "create": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "AIExtraction"
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "TableExtraction",
+              "create": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "TableExtraction",
+              "create": true,
+              "approve": true
+            },
+            {
+              "role": "DisciplineEngineer",
+              "module": "TableExtraction",
+              "create": true,
+              "approve": true
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "TableExtraction",
+              "create": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "TableExtraction"
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "Relationship",
+              "create": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "Relationship",
+              "create": true,
+              "approve": true
+            },
+            {
+              "role": "DisciplineEngineer",
+              "module": "Relationship",
+              "create": true,
+              "approve": true
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "Relationship",
+              "create": true,
+              "approve": true
+            },
+            {
+              "role": "DocumentController",
+              "module": "Relationship",
+              "create": true
+            },
+            {
+              "role": "Viewer",
+              "module": "Relationship"
+            }
+          ]
+        }
+      }
+    },
     "menu": {
       "rule": "Always",
       "order": 200,

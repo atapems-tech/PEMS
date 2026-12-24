@@ -168,6 +168,187 @@
             }
           ]
         }
+      },
+      "documents-entities": {
+        "version": 1,
+        "title": {
+          "en": "Entities of the module: who reads and writes which fields",
+          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
+        },
+        "payload": {
+          "module": "Documents",
+          "entities": {
+            "EngineeringDocument": {
+              "key": "DocumentId",
+              "permissions": {
+                "read": "EngineeringDocuments.View"
+              },
+              "fields": {
+                "ProjectId": "read",
+                "DisciplineId": "read",
+                "DocumentNo": "read",
+                "Title": "read",
+                "Status": "read",
+                "CommentStatus": "read",
+                "IsActive": "read",
+                "CreatedDate": "read",
+                "ModifiedDate": "read",
+                "ApprovedDate": "read",
+                "PlannedDate": "read",
+                "ActualDate": "read",
+                "EquipmentId": "read"
+              },
+              "grants": [
+                {
+                  "permission": "Relationship.View",
+                  "fields": [
+                    "EquipmentId",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "DisciplineMaster.View",
+                  "fields": [
+                    "DisciplineId"
+                  ]
+                },
+                {
+                  "permission": "DisciplineWorkspace.View",
+                  "fields": [
+                    "DisciplineId",
+                    "ProjectId",
+                    "DocumentNo",
+                    "Title",
+                    "Status",
+                    "IsActive",
+                    "CreatedDate"
+                  ]
+                },
+                {
+                  "permission": "DCC.View",
+                  "fields": [
+                    "DocumentNo",
+                    "Title",
+                    "Status",
+                    "IsActive",
+                    "ModifiedDate"
+                  ]
+                }
+              ]
+            },
+            "Document": {
+              "key": "DocumentId",
+              "roles": {
+                "read": [
+                  "SystemAdmin"
+                ]
+              },
+              "fields": {
+                "DocumentNo": "read",
+                "Title": "read",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              },
+              "grants": [
+                {
+                  "permission": "Correspondence.Create",
+                  "fields": [
+                    "DocumentNo",
+                    "Title",
+                    "IsActive",
+                    "CreatedDate"
+                  ]
+                }
+              ]
+            },
+            "DocumentRevision": {
+              "key": "RevisionId",
+              "permissions": {
+                "read": "EngineeringDocuments.View"
+              },
+              "fields": {
+                "DocumentId": "read-write",
+                "RevisionNo": "read-write",
+                "Status": "read-write",
+                "IssuedDate": "read-write",
+                "IsActive": "read-write",
+                "PreviousRevisionNo": "write",
+                "IssuePurpose": "write",
+                "Comment": "write",
+                "RevisionDate": "write",
+                "SupersededRevisionId": "write",
+                "CreatedDate": "write"
+              },
+              "grants": [
+                {
+                  "permission": "EngineeringDocuments.Edit",
+                  "fields": [
+                    "DocumentId",
+                    "RevisionNo",
+                    "Status",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "DocumentWorkflow": {
+              "key": "WorkflowId",
+              "permissions": {
+                "read": "EngineeringDocuments.View"
+              },
+              "fields": {
+                "DocumentId": "read-write",
+                "ActionType": "read-write",
+                "ActionDate": "read-write",
+                "FromStatus": "write",
+                "ToStatus": "write",
+                "Comment": "write",
+                "IsActive": "write"
+              }
+            },
+            "DocumentAttachment": {
+              "key": "AttachmentId",
+              "permissions": {
+                "read": "OCRProcessing.View"
+              },
+              "fields": {
+                "AIStatus": "read",
+                "IntakeStage": "read",
+                "IsActive": "read",
+                "FileName": "read",
+                "FileExtension": "read",
+                "UploadDate": "read"
+              }
+            },
+            "Transmittal": {
+              "key": "TransmittalId",
+              "permissions": {
+                "read": "Transmittal.View"
+              },
+              "fields": {
+                "TransmittalNo": "read-write",
+                "ProjectId": "read-write",
+                "Status": "read-write",
+                "TransmittalDate": "read-write",
+                "IsActive": "read-write",
+                "From": "write",
+                "To": "write",
+                "Purpose": "write"
+              }
+            },
+            "TransmittalItem": {
+              "key": "TransmittalItemId",
+              "permissions": {
+                "read": "Transmittal.View"
+              },
+              "fields": {
+                "TransmittalId": "read-write",
+                "DocumentId": "read-write",
+                "RevisionNo": "read-write"
+              }
+            }
+          }
+        }
       }
     },
     "forms": {

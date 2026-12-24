@@ -21,7 +21,6 @@ public class EnterpriseActorResolverTests
         public HashSet<(string Role, string Module, string Action)> Grants { get; } = new();
         public Task<bool> HasActionAsync(IEnumerable<string> userRoles, string module, string action) =>
             Task.FromResult(userRoles.Any(r => Grants.Contains((r, module, action))));
-        public Task SeedDefaultsAsync() => Task.CompletedTask;
     }
 
     private sealed class Fx

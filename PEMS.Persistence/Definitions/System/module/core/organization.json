@@ -263,6 +263,374 @@
             }
           ]
         }
+      },
+      "organization-entities": {
+        "version": 1,
+        "title": {
+          "en": "Entities of the module: who reads and writes which fields",
+          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
+        },
+        "payload": {
+          "module": "Organization",
+          "entities": {
+            "Department": {
+              "key": "DepartmentId",
+              "roles": {
+                "read": [
+                  "SystemAdmin",
+                  "EngineeringManager"
+                ],
+                "write": [
+                  "SystemAdmin",
+                  "EngineeringManager"
+                ]
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "Description": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "permission": "EngineeringDocuments.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "Correspondence.Create",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "Correspondence.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "Discipline": {
+              "key": "DisciplineId",
+              "permissions": {
+                "read": "DisciplineMaster.View",
+                "create": "DisciplineMaster.Create",
+                "edit": "DisciplineMaster.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "Description": "read-write",
+                "ImportAliases": "read-write",
+                "TransmittalCode": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "permission": "PreProcurement.View",
+                  "fields": [
+                    "Code",
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "ProcurementPackage.Create",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "ProcurementPackage.View",
+                  "fields": [
+                    "Name"
+                  ]
+                },
+                {
+                  "permission": "EngineeringDocuments.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "VDR.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "Correspondence.Create",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "Correspondence.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "MaterialItem.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "MaterialRequisition.Create",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "DisciplineWorkspace.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "MaintenanceStrategy.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "MaintenanceMasterData.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "WorkOrder.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "Team.View",
+                  "fields": [
+                    "Name"
+                  ]
+                },
+                {
+                  "roles": [
+                    "SystemAdmin",
+                    "EngineeringManager"
+                  ],
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "Relationship.View",
+                  "fields": [
+                    "Name"
+                  ]
+                }
+              ]
+            },
+            "Employee": {
+              "key": "EmployeeId",
+              "roles": {
+                "read": [
+                  "SystemAdmin",
+                  "EngineeringManager"
+                ],
+                "write": [
+                  "SystemAdmin",
+                  "EngineeringManager"
+                ]
+              },
+              "fields": {
+                "PersonnelCode": "read-write",
+                "FirstName": "read-write",
+                "LastName": "read-write",
+                "Email": "read-write",
+                "Phone": "read-write",
+                "DepartmentId": "read-write",
+                "DisciplineId": "read-write",
+                "PersonnelType": "read-write",
+                "VendorId": "read-write",
+                "IsActive": "read",
+                "HireDate": "read-write",
+                "Location": "read-write",
+                "Shift": "read-write",
+                "HomeAddress": "read-write",
+                "Position": "read"
+              },
+              "grants": [
+                {
+                  "permission": "WorkOrder.View",
+                  "fields": [
+                    "FirstName",
+                    "LastName",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "Crew.View",
+                  "fields": [
+                    "FirstName",
+                    "LastName",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "ShiftHandover.View",
+                  "fields": [
+                    "FirstName",
+                    "LastName",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "Team.View",
+                  "fields": [
+                    "FirstName",
+                    "LastName",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "DisciplineWorkspace.View",
+                  "fields": [
+                    "FirstName",
+                    "LastName",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "Production.View",
+                  "fields": [
+                    "FirstName",
+                    "LastName",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "MaterialRequisition.Create",
+                  "fields": [
+                    "FirstName",
+                    "LastName",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "Correspondence.Create",
+                  "fields": [
+                    "FirstName",
+                    "LastName",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "DisciplineMaster.View",
+                  "fields": [
+                    "DisciplineId"
+                  ]
+                },
+                {
+                  "permission": "Permit.View",
+                  "fields": [
+                    "FirstName",
+                    "LastName"
+                  ]
+                },
+                {
+                  "permission": "MaterialItem.View",
+                  "fields": [
+                    "FirstName",
+                    "LastName"
+                  ]
+                },
+                {
+                  "permission": "PartCatalogue.Admin",
+                  "fields": [
+                    "FirstName",
+                    "LastName",
+                    "PersonnelCode",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "MaintenanceGroup": {
+              "key": "MaintenanceGroupId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "DisciplineId": "read-write",
+                "ParentMaintenanceGroupId": "read-write",
+                "Description": "read-write",
+                "IsSystemDefault": "read",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "permission": "Team.View",
+                  "fields": [
+                    "Name",
+                    "IsActive",
+                    "DisciplineId"
+                  ]
+                }
+              ]
+            },
+            "Team": {
+              "key": "TeamId",
+              "permissions": {
+                "read": "Team.View",
+                "create": "Team.Create",
+                "edit": "Team.Edit"
+              },
+              "fields": {
+                "Code": "read",
+                "Name": "read",
+                "MaintenanceGroupId": "read",
+                "SupervisorEmployeeId": "read",
+                "Shift": "read",
+                "ParentTeamId": "read",
+                "NodeKind": "read",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              },
+              "grants": [
+                {
+                  "permission": "WorkOrder.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                }
+              ]
+            }
+          }
+        }
       }
     }
   }

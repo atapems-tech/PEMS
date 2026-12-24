@@ -27,7 +27,7 @@ public class RolePermissionAdminServiceTests
         await ctx.SaveChangesAsync();
 
         var access = new AccessControlService(ctx);
-        await new PermissionService(ctx, access).SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
