@@ -103,7 +103,7 @@ public sealed class WorkflowExecuteAction(IServiceScopeFactory scopes) : IAction
         if (action is null) return ActionOutcome.Refused(Msg($"The action \"{actionType}\" is not available to you at the current stage.", $"اقدام «{actionType}» در مرحله‌ی جاری برای شما در دسترس نیست."));
         if (!action.IsAllowed) return ActionOutcome.Refused(Msg($"The action \"{actionType}\" is not allowed ({action.DeniedReason}).", $"اقدام «{actionType}» مجاز نیست ({action.DeniedReason})."));
 
-        try { await runtime.ExecuteActionAsync(instanceId, actionType, employeeId, roles, comment, null, null); }
+        try { await runtime.ExecuteActionAsync(instanceId, actionType, employeeId, roles, comment, invocation.IpAddress, invocation.UserAgent); }
         catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException)
         {
             return ActionOutcome.Refused(TranslatableText.Literal(ex.Message));

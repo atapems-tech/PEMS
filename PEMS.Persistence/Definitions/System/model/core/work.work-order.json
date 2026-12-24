@@ -30,6 +30,8 @@
           "due-date": "DueDate",
           "planned-start": "PlannedStart",
           "planned-finish": "PlannedFinish",
+          "start-date": "StartDate",
+          "completion-date": "CompletionDate",
           "description": "Description",
           "assigned-to": "AssignedTo",
           "assigned-team": "AssignedTeamId",
@@ -160,6 +162,22 @@
         "title": {
           "fa": "پایان برنامه‌ریزی‌شده",
           "en": "Planned finish"
+        }
+      },
+      {
+        "slug": "start-date",
+        "type": "datetime",
+        "title": {
+          "en": "Started",
+          "fa": "شروع واقعی"
+        }
+      },
+      {
+        "slug": "completion-date",
+        "type": "datetime",
+        "title": {
+          "en": "Completed on",
+          "fa": "پایان واقعی"
         }
       },
       {

@@ -324,9 +324,6 @@ internal static class EntityCatalogDefaults
             .Writable("OutgoingEmployeeId", "IncomingEmployeeId", "ShiftLabel", "HandoverDate", "Notes", "Status", "PreparedDate", "AcknowledgedDate", "CompletedDate"))
         .Add<ShiftHandoverStatusHistory>("ShiftHandoverStatusHistoryId", e => e.Read("ShiftHandover.View").Create("ShiftHandover.Create")
             .Readable("ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason").Writable("ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "Reason"))
-        // SCRUM-1125 (B7): the status history of a permit, read with Permit.View as PermitDetails.StatusHistory checked (the permit details page filters it by PermitId)
-        .Add<PermitStatusHistory>("PermitStatusHistoryId", e => e.Read("Permit.View")
-            .Readable("PermitId", "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason"))
         // SCRUM-1129 (B7): the labor entries of a work order, read only with WorkOrder.View as WorkOrderDetail.Labor checked (the details page filters them by WorkOrderId); WorkOrderLabor.AddEntry writes them
         .Add<WorkOrderLabor>("WorkOrderLaborId", e => e.Read("WorkOrder.View")
             .Readable("WorkOrderId", "EmployeeId", "TeamId", "WorkDate", "RegularHours", "OvertimeHours", "LaborCost", "Notes", "IsActive"))

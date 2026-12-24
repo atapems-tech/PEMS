@@ -1,0 +1,491 @@
+{
+  "kind": "flow",
+  "key": "permits.permit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چرخه‌ی مجوز کار",
+    "en": "Permit lifecycle"
+  },
+  "description": {
+    "fa": "پیش‌نویس، ارسال، بررسی، تأیید، صدور، شروع کار، تعلیق و بستن؛ لغو پیش از بررسی و ابطال پس از تأیید. هر گام یک ردیف تاریخچه می‌نویسد. شروع کار فقط از راه کنترل شروع کار یا عبور اضطراری است.",
+    "en": "Draft, submitted, under review, approved, issued, active, suspended, closed; cancelled before the review, revoked after the approval. Every step writes a history row. The work starts only through the execution gate or an emergency override."
+  },
+  "payload": {
+    "flow": {
+      "slug": "permit",
+      "model": "permit",
+      "origin": {
+        "kind": "workflow",
+        "key": "permits.permit",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "draft",
+        "title": {
+          "fa": "پیش‌نویس",
+          "en": "Draft"
+        },
+        "initial": true
+      },
+      {
+        "slug": "submitted",
+        "title": {
+          "fa": "ارسال‌شده",
+          "en": "Submitted"
+        }
+      },
+      {
+        "slug": "under-review",
+        "title": {
+          "fa": "در حال بررسی",
+          "en": "Under review"
+        }
+      },
+      {
+        "slug": "approved",
+        "title": {
+          "fa": "تأییدشده",
+          "en": "Approved"
+        }
+      },
+      {
+        "slug": "issued",
+        "title": {
+          "fa": "صادرشده",
+          "en": "Issued"
+        }
+      },
+      {
+        "slug": "active",
+        "title": {
+          "fa": "فعال",
+          "en": "Active"
+        }
+      },
+      {
+        "slug": "suspended",
+        "title": {
+          "fa": "معلق",
+          "en": "Suspended"
+        }
+      },
+      {
+        "slug": "closed",
+        "title": {
+          "fa": "بسته",
+          "en": "Closed"
+        },
+        "final": true
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "fa": "لغوشده",
+          "en": "Cancelled"
+        },
+        "final": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true
+      },
+      {
+        "slug": "revoked",
+        "title": {
+          "fa": "ابطال‌شده",
+          "en": "Revoked"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "submit",
+        "title": {
+          "fa": "ارسال",
+          "en": "Submit"
+        },
+        "from": [
+          "draft"
+        ],
+        "to": "submitted",
+        "gate": "submit",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "permits.permit-history",
+            "field": "permit",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "changed-by": "user.employee",
+              "changed-date": "now()",
+              "reason": "posted.reason"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "send-for-approval",
+        "title": {
+          "fa": "شروع زنجیره‌ی تأیید",
+          "en": "Start the approval chain"
+        },
+        "from": [
+          "submitted"
+        ],
+        "to": "under-review",
+        "gate": "submit",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "permits.permit-history",
+            "field": "permit",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "changed-by": "user.employee",
+              "changed-date": "now()",
+              "reason": "null"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "approve",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "under-review"
+        ],
+        "to": "approved",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "permits.permit-history",
+            "field": "permit",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "changed-by": "user.employee",
+              "changed-date": "now()",
+              "reason": "'زنجیره‌ی تایید کامل شد.'"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "reject",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "under-review"
+        ],
+        "to": "rejected",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "permits.permit-history",
+            "field": "permit",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "changed-by": "user.employee",
+              "changed-date": "now()",
+              "reason": "posted.comment"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "rework",
+        "title": {
+          "fa": "بازگشت برای اصلاح",
+          "en": "Return for rework"
+        },
+        "from": [
+          "under-review"
+        ],
+        "to": "draft",
+        "gate": "rework",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "permits.permit-history",
+            "field": "permit",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "changed-by": "user.employee",
+              "changed-date": "now()",
+              "reason": "isEmpty(posted.comment) ? 'بازگشت برای اصلاح.' : 'بازگشت برای اصلاح: ' + posted.comment"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "issue",
+        "title": {
+          "fa": "صدور",
+          "en": "Issue"
+        },
+        "from": [
+          "approved"
+        ],
+        "to": "issued",
+        "gate": "issue",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "issuer",
+            "value": "employee"
+          },
+          {
+            "kind": "create-record",
+            "model": "permits.permit-history",
+            "field": "permit",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "changed-by": "user.employee",
+              "changed-date": "now()",
+              "reason": "posted.reason"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "start-work",
+        "title": {
+          "fa": "شروع کار",
+          "en": "Start work"
+        },
+        "from": [
+          "issued",
+          "suspended"
+        ],
+        "to": "active",
+        "gate": "start-work",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "permits.permit-history",
+            "field": "permit",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "changed-by": "user.employee",
+              "changed-date": "now()",
+              "reason": "'Execution Gate: ELIGIBLE - Start Work'"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "permits.gate-decision",
+            "field": "permit",
+            "values": {
+              "actor": "user.employee",
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "result": "'Eligible'",
+              "is-override": "false",
+              "decision-date": "now()"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "emergency-override",
+        "title": {
+          "fa": "عبور اضطراری",
+          "en": "Emergency override"
+        },
+        "from": [
+          "issued",
+          "suspended"
+        ],
+        "to": "active",
+        "gate": "emergency-override",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "permits.permit-history",
+            "field": "permit",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "changed-by": "user.employee",
+              "changed-date": "now()",
+              "reason": "'Emergency Override: ' + posted.reason"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "permits.gate-decision",
+            "field": "permit",
+            "values": {
+              "actor": "user.employee",
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "result": "'Eligible'",
+              "is-override": "true",
+              "decision-date": "now()",
+              "override-reason": "posted.reason",
+              "reasons": "posted.reasons"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "suspend",
+        "title": {
+          "fa": "تعلیق",
+          "en": "Suspend"
+        },
+        "from": [
+          "active"
+        ],
+        "to": "suspended",
+        "gate": "suspend",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "permits.permit-history",
+            "field": "permit",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "changed-by": "user.employee",
+              "changed-date": "now()",
+              "reason": "posted.reason"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "close",
+        "title": {
+          "fa": "بستن",
+          "en": "Close"
+        },
+        "from": [
+          "active"
+        ],
+        "to": "closed",
+        "gate": "close",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "closed-date",
+            "value": "now"
+          },
+          {
+            "kind": "create-record",
+            "model": "permits.permit-history",
+            "field": "permit",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "changed-by": "user.employee",
+              "changed-date": "now()",
+              "reason": "posted.reason"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "cancel",
+        "title": {
+          "fa": "لغو",
+          "en": "Cancel"
+        },
+        "from": [
+          "draft",
+          "submitted"
+        ],
+        "to": "cancelled",
+        "gate": "cancel",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "cancellation-reason",
+            "value": "param:reason"
+          },
+          {
+            "kind": "create-record",
+            "model": "permits.permit-history",
+            "field": "permit",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "changed-by": "user.employee",
+              "changed-date": "now()",
+              "reason": "posted.reason"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "revoke",
+        "title": {
+          "fa": "ابطال",
+          "en": "Revoke"
+        },
+        "from": [
+          "approved",
+          "issued",
+          "active"
+        ],
+        "to": "revoked",
+        "gate": "revoke",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "revocation-reason",
+            "value": "param:reason"
+          },
+          {
+            "kind": "create-record",
+            "model": "permits.permit-history",
+            "field": "permit",
+            "values": {
+              "from-status": "step.fromValue",
+              "to-status": "step.toValue",
+              "changed-by": "user.employee",
+              "changed-date": "now()",
+              "reason": "posted.reason"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

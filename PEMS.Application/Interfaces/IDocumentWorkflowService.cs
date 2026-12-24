@@ -49,7 +49,7 @@ public interface IDocumentWorkflowService
 
     /// <summary>
     /// طبق Phase E-04: برخلاف Reject (رد قطعی)، این یعنی "بازبینی‌کننده می‌خواهد سازنده اصلاح
-    /// و دوباره Submit کند" - دقیقاً همان الگوی PermitService.ReturnForReworkAsync (موتور
+    /// و دوباره Submit کند" - دقیقاً همان الگوی permit-return-for-rework (موتور
     /// گردش‌کار عمومی هیچ Action مجزای "Return" ندارد؛ از همان گذار واقعی "Reject" استفاده
     /// می‌شود، فقط وضعیت نهایی سند به‌جای "Rejected" برابر "Revise & Resubmit" ثبت می‌شود که
     /// SubmitAsync هم آن را به‌عنوان نقطه‌ی شروع مجاز برای Submit دوباره می‌پذیرد).

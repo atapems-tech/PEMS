@@ -1423,7 +1423,7 @@ A table that a model uses has no row in `EntityCatalogDefaults.cs`: the model ad
 - **`limit` of `record.createFrom`** is 1 to 5000 (it was at most 500); without `limit` the step still copies at most 500 rows. Used by `maintenance-plan-generate-wo`.
 - **A model as a source of `entity.createMany`** (`EntityCreateManyModels.cs`; test `ShiftHandoverStepsTests.cs`): `{ "recordType": "shop.test", "where": { "is-active": true, "valid-until": { "gte": "$now" } },
   "sort": "-valid-until", "limit": 50, "map": { "ReferenceId": { "from": "id" }, "Text": { "text": "{order.number} - {place} - until {valid-until:yyyy-MM-dd HH:mm}" } } }` in the list `sources`. `where` is the record
-  where (`param:name` is a value of the step; a missing one copies nothing). `text` reads fields of the row, `{lookup.field}` of the row a lookup to a model points to, and a format after `:`. The `permission` of the step
+  where (`param:name` is a value of the step; a missing one copies nothing). `text` reads fields of the row, `{lookup.field}` of the row a lookup to a model points to, `{state.stored}` a status or choice as the table keeps it (SCRUM-1120), and a format after `:`. The `permission` of the step
   stands for every read of the source; without it each model asks its own read right and row access. Used by `shift-handover-prepare`.
 
 ## Rule sets, changes and larger moves (SCRUM-1350, job e13 maintenance strategy, hamid; spec tests `PEMS.Tests/Definitions/RuleSetAndChangesTests.cs`; written, not built)
@@ -1515,3 +1515,17 @@ The data source `object-json` (`kind: provider`) answers `GET /x/{key}` with one
 In a `where`, `"$when": [ { "without": "Module.Action", "where": { … } } ]` adds its condition for a reader who does not hold the permission.
 
 `"emptyMonths": true` on an aggregate with `bucket: "month"` and without `months`: every month between the first and the last one is there, one without rows counts 0.
+
+## B7 permits (SCRUM-1120, 1122, 1123, 1124, hamid; spec tests `RecordChecksTests.cs`, `WorkflowRowsTests.cs`, `StepActionsTests.cs`, `PermitModelsShippedTests.cs`)
+
+- **Grid provider `record-checks`** (`RecordChecks.cs`): one record judged by a named list of checks. `facts` are what is read (the first row of a model, a `count`, or another `source`), `checks` are
+  `{ name, category, when, pass, passed, failed }`, one row each with its answer and text; `failed` may be a list of `{ when, text }`; `advisory: true` never fails the record. `cases` ask every check once per
+  action, with `case.holds` (the permission of the case) and `case.<value>`. Only the facts something names are read.
+- **`list` and `summary`**: another source uses the same checks (`list`) and answers one row (`summary: { check, line, join, lines }`): `id`, `passed`, `failed` (how many), `text`. So the page, the notice and the
+  refusal of an action are one definition. An action refuses by it with `rows.read` (filters `id` and `case`) and then `values.compute` `refuse` on `values.failed != '0'`: a missing answer refuses too.
+- **A named case** (filter `case`) is asked even when its `when` does not hold, and the record is read under the permission of the case when the source names none. A record that is not there is an error, never a pass.
+- **Grid provider `workflow-rows`** (`WorkflowRows.cs`): the running workflow of the records of a model as plain rows, `rows: instance | history | tasks`, `objectType` the name the runtime keeps them under.
+  A pipeline joins them to a list ("waiting for my approval") or to a head (`mine`).
+- **`afterRefusal: true` on a step of `action.steps`** (`StepActions.cs`): the step keeps the values it has at its place and runs only when a later step refuses, after the rollback: the log row of a refusal.
+- **`step:<name>.<field>.stored` of `record.read`**: a status or choice of an adopted table as the table keeps it, for a text or a log row that shows the stored word.
+- **Record lookup `from: "id"` + `target`**: labels the row itself through another model or entity over the same table.

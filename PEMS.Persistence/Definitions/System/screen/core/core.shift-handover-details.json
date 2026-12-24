@@ -767,13 +767,13 @@
                   "batch": 1000,
                   "sources": [
                     {
-                      "recordType": "work.order-permit",
+                      "recordType": "permits.permit",
                       "where": {
                         "is-active": true,
-                        "status": {
+                        "state": {
                           "in": [
-                            "Issued",
-                            "Active"
+                            "issued",
+                            "active"
                           ]
                         }
                       },
@@ -791,15 +791,15 @@
                           "from": "id"
                         },
                         "Description": {
-                          "text": "{permit-number} — {permit-type} — {title} — Status: {status}"
+                          "text": "{permit-number} — {permit-type} — {title} — Status: {state.stored}"
                         }
                       }
                     },
                     {
-                      "recordType": "work.order-permit",
+                      "recordType": "permits.permit",
                       "where": {
                         "is-active": true,
-                        "status": "Suspended"
+                        "state": "suspended"
                       },
                       "map": {
                         "ShiftHandoverId": {
@@ -849,13 +849,13 @@
                       }
                     },
                     {
-                      "recordType": "work.order-isolation",
+                      "recordType": "permits.isolation-point",
                       "where": {
                         "is-active": true,
-                        "status": {
+                        "state": {
                           "in": [
-                            "Isolated",
-                            "Verified"
+                            "isolated",
+                            "verified"
                           ]
                         }
                       },
@@ -873,15 +873,15 @@
                           "from": "id"
                         },
                         "Description": {
-                          "text": "{permit.permit-number} / {energy-type} — {location} — Status: {status}"
+                          "text": "{permit.permit-number} / {energy-type} — {location} — Status: {state.stored}"
                         }
                       }
                     },
                     {
-                      "recordType": "work.order-gas-test",
+                      "recordType": "permits.gas-test",
                       "where": {
                         "is-active": true,
-                        "status": "Passed",
+                        "state": "passed",
                         "valid-until": {
                           "gte": "$now"
                         }
@@ -905,10 +905,10 @@
                       }
                     },
                     {
-                      "recordType": "work.order-permit",
+                      "recordType": "permits.permit",
                       "where": {
                         "is-active": true,
-                        "status": "UnderReview"
+                        "state": "under-review"
                       },
                       "map": {
                         "ShiftHandoverId": {
@@ -929,13 +929,13 @@
                       }
                     },
                     {
-                      "recordType": "work.simops-conflict",
+                      "recordType": "permits.simops-conflict",
                       "where": {
                         "is-active": true,
-                        "status": {
+                        "state": {
                           "in": [
-                            "Potential",
-                            "Confirmed"
+                            "potential",
+                            "confirmed"
                           ]
                         }
                       },
@@ -953,7 +953,7 @@
                           "from": "id"
                         },
                         "Description": {
-                          "text": "{permit-a.permit-number} vs {permit-b.permit-number} — Severity {severity} — {status}"
+                          "text": "{permit-a.permit-number} vs {permit-b.permit-number} — Severity {severity} — {state.stored}"
                         }
                       }
                     },

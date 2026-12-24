@@ -14,6 +14,245 @@
   "payload": {
     "module": {
       "slug": "permits"
+    },
+    "seed": {
+      "permits-execution-requirement": {
+        "version": 1,
+        "title": {
+          "fa": "الزام‌های شروع کار",
+          "en": "Execution requirements"
+        },
+        "description": {
+          "fa": "الزام‌های شروع کار",
+          "en": "Execution requirements"
+        },
+        "payload": {
+          "list": "permits-execution-requirement",
+          "owner": "platform",
+          "recordType": "permits.execution-requirement",
+          "addMissing": [
+            "permit-type"
+          ],
+          "rows": [
+            {
+              "key": "confined-space",
+              "values": {
+                "permit-type": "Confined Space",
+                "require-isolation": true,
+                "require-gas-test": true
+              }
+            },
+            {
+              "key": "hot-work",
+              "values": {
+                "permit-type": "Hot Work",
+                "require-isolation": false,
+                "require-gas-test": true
+              }
+            },
+            {
+              "key": "line-breaking",
+              "values": {
+                "permit-type": "Line Breaking",
+                "require-isolation": true,
+                "require-gas-test": true
+              }
+            },
+            {
+              "key": "electrical",
+              "values": {
+                "permit-type": "Electrical",
+                "require-isolation": true,
+                "require-gas-test": false
+              }
+            },
+            {
+              "key": "cold-work",
+              "values": {
+                "permit-type": "Cold Work",
+                "require-isolation": false,
+                "require-gas-test": false
+              }
+            },
+            {
+              "key": "working-at-height",
+              "values": {
+                "permit-type": "Working at Height",
+                "require-isolation": false,
+                "require-gas-test": false
+              }
+            },
+            {
+              "key": "excavation",
+              "values": {
+                "permit-type": "Excavation",
+                "require-isolation": false,
+                "require-gas-test": false
+              }
+            },
+            {
+              "key": "radiography",
+              "values": {
+                "permit-type": "Radiography",
+                "require-isolation": false,
+                "require-gas-test": false
+              }
+            },
+            {
+              "key": "other",
+              "values": {
+                "permit-type": "Other",
+                "require-isolation": false,
+                "require-gas-test": false
+              }
+            }
+          ]
+        }
+      },
+      "permits-gas-limit": {
+        "version": 1,
+        "title": {
+          "fa": "حد مجاز گازها",
+          "en": "Gas limits"
+        },
+        "description": {
+          "fa": "حد مجاز گازها",
+          "en": "Gas limits"
+        },
+        "payload": {
+          "list": "permits-gas-limit",
+          "owner": "platform",
+          "recordType": "permits.gas-limit",
+          "addMissing": [
+            "parameter",
+            "permit-type"
+          ],
+          "rows": [
+            {
+              "key": "o2",
+              "values": {
+                "parameter": "O2",
+                "unit": "%VOL",
+                "min-value": 19.5,
+                "max-value": 23.5
+              }
+            },
+            {
+              "key": "lel",
+              "values": {
+                "parameter": "LEL",
+                "unit": "%LEL",
+                "max-value": 10
+              }
+            },
+            {
+              "key": "h2s",
+              "values": {
+                "parameter": "H2S",
+                "unit": "PPM",
+                "max-value": 10
+              }
+            },
+            {
+              "key": "co",
+              "values": {
+                "parameter": "CO",
+                "unit": "PPM",
+                "max-value": 35
+              }
+            }
+          ]
+        }
+      },
+      "permits-gas-validity": {
+        "version": 1,
+        "title": {
+          "fa": "دوره‌ی اعتبار تست گاز",
+          "en": "Validity of gas tests"
+        },
+        "description": {
+          "fa": "دوره‌ی اعتبار تست گاز",
+          "en": "Validity of gas tests"
+        },
+        "payload": {
+          "list": "permits-gas-validity",
+          "owner": "platform",
+          "recordType": "permits.gas-validity",
+          "addMissing": [
+            "permit-type"
+          ],
+          "rows": [
+            {
+              "key": "all",
+              "values": {
+                "validity-minutes": 30
+              }
+            }
+          ]
+        }
+      },
+      "permits-simops-rule": {
+        "version": 1,
+        "title": {
+          "fa": "قواعد تعارض مجوزها",
+          "en": "SIMOPS rules"
+        },
+        "description": {
+          "fa": "قواعد تعارض مجوزها",
+          "en": "SIMOPS rules"
+        },
+        "payload": {
+          "list": "permits-simops-rule",
+          "owner": "platform",
+          "recordType": "permits.simops-rule",
+          "addMissing": [
+            "permit-type-a",
+            "permit-type-b"
+          ],
+          "rows": [
+            {
+              "key": "hot-work-confined-space",
+              "values": {
+                "permit-type-a": "Hot Work",
+                "permit-type-b": "Confined Space",
+                "severity": "High"
+              }
+            },
+            {
+              "key": "hot-work-line-breaking",
+              "values": {
+                "permit-type-a": "Hot Work",
+                "permit-type-b": "Line Breaking",
+                "severity": "High"
+              }
+            },
+            {
+              "key": "hot-work-excavation",
+              "values": {
+                "permit-type-a": "Hot Work",
+                "permit-type-b": "Excavation",
+                "severity": "Medium"
+              }
+            },
+            {
+              "key": "electrical-line-breaking",
+              "values": {
+                "permit-type-a": "Electrical",
+                "permit-type-b": "Line Breaking",
+                "severity": "Medium"
+              }
+            },
+            {
+              "key": "radiography-hot-work",
+              "values": {
+                "permit-type-a": "Radiography",
+                "permit-type-b": "Hot Work",
+                "severity": "High"
+              }
+            }
+          ]
+        }
+      }
     }
   }
 }

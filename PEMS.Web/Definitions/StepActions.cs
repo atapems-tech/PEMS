@@ -145,6 +145,8 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
     /// <summary>SCRUM-1250 (wave 2): the signed-in user's employee id / user id as a step value source (a key of a record.save that is the actor).</summary>
     public const string ContextEmployee = "context:employeeId", ContextUserId = "context:userId", ContextUserName = "context:userName";
     public const int MaxSteps = 20;
+    /// <summary>SCRUM-1123: <c>"afterRefusal": true</c>: the step waits, with the values it has at its place; it runs only when a later step refuses, after the rollback, so its row says who was refused and why. Its own result never changes the refusal.</summary>
+    public const string AfterRefusal = "afterRefusal";
     private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_]*$", RegexOptions.Compiled);
     private static readonly CatalogInputs StepProperties = CatalogInputs.Of("action:action.steps.step");
 
@@ -232,6 +234,8 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
                 else if (!PEMS.Application.Expressions.ExpressionCompiler.TryCompile(expression, out _, out var whenError, WhenRoots)) errors.Add(new($"{at}/when", whenError!.Code, "Def_Err_Expression", whenError.Message));
             }
 
+            if (step[AfterRefusal] is { } keptFlag && !(keptFlag is JsonValue kv && kv.TryGetValue<bool>(out _))) errors.Add(new($"{at}/{AfterRefusal}", "wrong-type", "Def_Err_Type", "afterRefusal is true or false: the step runs only when a later step refuses, after everything else was undone."));
+
             if (step["as"] is { } alias)
             {
                 var asName = DataSourceDefinitionKind.Str(alias);
@@ -253,14 +257,29 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
         return id?.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
+    /// <summary>SCRUM-1123: this action is a step of another one: what it kept for its refusal is written after the rollback of that one, in a scope of its own.</summary>
+    private void KeepForCaller(Func<Task> step)
+    {
+        if (services.GetService(typeof(IServiceScopeFactory)) is not IServiceScopeFactory scopes) return;
+        using var scope = ActionScope.Open(scopes);
+        ActionAfterRollback.Hold(scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), async () =>
+        {
+            using var own = scopes.CreateScope();
+            using var _ = ActionScope.Enter(own.ServiceProvider);
+            await step();
+        });
+    }
+
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var steps = invocation.Parameters?["steps"] as JsonArray ?? [];
         var useTransaction = invocation.Parameters?["transaction"] is not JsonValue tv || !tv.TryGetValue<bool>(out var flag) || flag;
         var handlers = Handlers();
+        var kept = new List<Func<Task>>();
 
         async Task<ActionOutcome> RunSteps()
         {
+            kept.Clear();   // a repeated transaction starts again
             var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
             ActionOutcome? last = null;
             ActionSecret? secret = null;   // SCRUM-1111 (ERP finish B3): the value a step shows once is shown by the action
@@ -282,7 +301,9 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
                         : text is ContextEmployee or ContextUserId ? await ActorAsync(text, invocation.UserName, ct)
                         : invocation.Values.GetValueOrDefault(text[6..]);
                 }
-                var outcome = await handler.ExecuteAsync(invocation with { Values = values, Parameters = node["parameters"] as JsonObject }, ct);
+                var call = invocation with { Values = values, Parameters = node["parameters"] as JsonObject };
+                if (node[AfterRefusal] is JsonValue kv && kv.TryGetValue<bool>(out var keep) && keep) { kept.Add(() => handler.ExecuteAsync(call, ct)); continue; }
+                var outcome = await handler.ExecuteAsync(call, ct);
                 if (!outcome.Ok) return outcome;                      // the first refusal stops everything; the transaction is rolled back by the runner
                 var alias = DataSourceDefinitionKind.Str(node["as"]);
                 if (alias is not null && outcome.Returned is not null)
@@ -293,7 +314,15 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             return ActionOutcome.Done(last?.Message, last?.Redirect, returned) with { Secret = secret };
         }
 
-        return useTransaction && !ActionScope.Running ? await transaction.RunAsync(RunSteps, ct) : await RunSteps();
+        var nested = ActionScope.Running;
+        var result = useTransaction && !nested ? await transaction.RunAsync(RunSteps, ct) : await RunSteps();
+        if (result.Ok) return result;
+        foreach (var step in kept)
+            if (nested) KeepForCaller(step);
+            else
+                try { await step(); }
+                catch (Exception) { /* the refusal stands; only its row is missing */ }
+        return result;
     }
 }
 

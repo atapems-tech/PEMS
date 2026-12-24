@@ -39,7 +39,7 @@ public static class PemsWorkflowContracts
             new[] { S("PendingResponse"), S("PendingConfirmation") },
             new[] { T(null, "Start", "PendingResponse"), T("PendingResponse", "Respond", "PendingConfirmation") }),
 
-        // PermitService: decision is Approve/Reject on the current stage; the permit status follows the instance outcome.
+        // the actions of the model permits.permit: decision is Approve/Reject on the current stage; the permit status follows the instance outcome.
         new WorkflowModuleContract(PermitFlow.Module, PermitFlow.Category, PermitFlow.BusinessObjectType,
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 

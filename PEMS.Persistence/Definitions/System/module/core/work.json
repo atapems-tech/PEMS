@@ -28,10 +28,6 @@
         "work.discipline-referral",
         "work.discipline-finding",
         "work.work-order-labor",
-        "work.order-permit",
-        "work.order-isolation",
-        "work.order-gas-test",
-        "work.order-permit-rule",
         "work.order-workflow-start",
         "work.order-failure",
         "work.plan-strategy",
@@ -40,8 +36,7 @@
         "work.work-order-material",
         "work.job-plan-task",
         "work.job-plan-skill",
-        "work.job-plan-material",
-        "work.simops-conflict"
+        "work.job-plan-material"
       ],
       "flows": [
         "work.work-request",
@@ -1719,7 +1714,7 @@
                 "as": "permit",
                 "handler": "record.read",
                 "parameters": {
-                  "recordType": "work.order-permit",
+                  "recordType": "permits.permit",
                   "permission": "WorkOrder.View",
                   "match": {
                     "work-order": "order"
@@ -1740,40 +1735,40 @@
                   "measures": [
                     {
                       "name": "points",
-                      "recordType": "work.order-isolation",
+                      "recordType": "permits.isolation-point",
                       "where": {
                         "permit": "param:permit",
                         "is-active": true,
-                        "status": {
-                          "ne": "Cancelled"
+                        "state": {
+                          "ne": "cancelled"
                         }
                       }
                     },
                     {
                       "name": "verified",
-                      "recordType": "work.order-isolation",
+                      "recordType": "permits.isolation-point",
                       "where": {
                         "permit": "param:permit",
                         "is-active": true,
-                        "status": "Verified"
+                        "state": "verified"
                       }
                     },
                     {
                       "name": "rules",
-                      "recordType": "work.order-permit-rule",
+                      "recordType": "permits.execution-requirement",
                       "where": {
                         "permit-type": "param:type",
                         "is-active": true,
-                        "needs-gas-test": true
+                        "require-gas-test": true
                       }
                     },
                     {
                       "name": "gas",
-                      "recordType": "work.order-gas-test",
+                      "recordType": "permits.gas-test",
                       "where": {
                         "permit": "param:permit",
                         "is-active": true,
-                        "status": "Passed",
+                        "state": "passed",
                         "valid-until": {
                           "gt": "$now"
                         }
@@ -1799,7 +1794,7 @@
                   "permitneeded": "step:job.permit-required",
                   "lotoneeded": "step:job.loto-required",
                   "permit": "step:permit.id",
-                  "status": "step:permit.status",
+                  "status": "step:permit.state.stored",
                   "points": "step:ready.points",
                   "verified": "step:ready.verified",
                   "rules": "step:ready.rules",
