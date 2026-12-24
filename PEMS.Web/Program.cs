@@ -612,7 +612,6 @@ builder.Services.AddScoped<IRichTextSanitizerService, RichTextSanitizerService>(
 
 
 
-builder.Services.AddScoped<ISparePartService, SparePartService>();
 
 
 

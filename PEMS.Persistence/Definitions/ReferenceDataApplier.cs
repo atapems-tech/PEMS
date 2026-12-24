@@ -160,7 +160,8 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
     }
 
     /// <summary>SCRUM-1192: a value that names another table's row by its code becomes that row's key; a row naming a code that is not there is skipped and reported, never written with a null key.</summary>
-    private async Task<(IReadOnlyList<ShippedRow> Rows, List<string> Unresolved, HashSet<string> Skipped)> ResolveAsync(IReadOnlyList<ShippedRow> rows, List<string> names, string list, IReadOnlyList<ReferenceLookup> lookups, CancellationToken ct)
+    private async Task<(IReadOnlyList<ShippedRow> Rows, List<string> Unresolved, HashSet<string> Skipped)> ResolveAsync(
+        IReadOnlyList<ShippedRow> rows, List<string> names, string list, IReadOnlyList<ReferenceLookup> lookups, CancellationToken ct)
     {
         var unresolved = new List<string>();
         var skipped = new HashSet<string>(StringComparer.Ordinal);
@@ -183,7 +184,8 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
     }
 
     /// <summary>SCRUM-1348: adds the rows the table does not have (by the key property, else by the values of MatchBy); nothing stored is touched or remembered. Returns the number added.</summary>
-    private async Task<int> AddMissingAsync<T>(IReadOnlyList<ShippedRow> rows, ReferenceListBinding<T> binding, Dictionary<string, PropertyInfo> props, PropertyInfo? keyProp, IReadOnlyList<string> matchBy, CancellationToken ct) where T : class, new()
+    private async Task<int> AddMissingAsync<T>(IReadOnlyList<ShippedRow> rows, ReferenceListBinding<T> binding, Dictionary<string, PropertyInfo> props,
+        PropertyInfo? keyProp, IReadOnlyList<string> matchBy, CancellationToken ct) where T : class, new()
     {
         string Identity(T e) => keyProp is not null ? Format(keyProp.GetValue(e)) ?? "" : NaturalKey(matchBy.Select(n => Format(props[n].GetValue(e))));
         var stored = await db.Set<T>().AsNoTracking().ToListAsync(ct);

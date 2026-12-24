@@ -103,7 +103,8 @@ public static class ReferenceDataCatalog
     private static async Task<ReferenceDataApplyResult> ApplyPayloadAsync(PEMSDbContext db, string list, string payload, CancellationToken ct)
     {
         var table = ReferenceTable.Of(payload) ?? ReferenceTable.Of(LoadPayload(list)) ?? throw new ArgumentException($"The reference data list '{list}' names no table.", nameof(list));
-        return await (Task<ReferenceDataApplyResult>)typeof(ReferenceDataCatalog).GetMethod(nameof(ApplyTableAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(Entity(db, table.Entity).ClrType).Invoke(null, [db, list, payload, table, ct])!;
+        var apply = typeof(ReferenceDataCatalog).GetMethod(nameof(ApplyTableAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(Entity(db, table.Entity).ClrType);
+        return await (Task<ReferenceDataApplyResult>)apply.Invoke(null, [db, list, payload, table, ct])!;
     }
 
     private static async Task<ReferenceDataApplyResult> ApplyTableAsync<T>(PEMSDbContext db, string list, string payload, ReferenceTable table, CancellationToken ct) where T : class, new()
