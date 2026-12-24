@@ -33,11 +33,40 @@ public static class RecordAccess
     public static async Task<(RecordType? Type, bool May)> ReadGateAsync(IServiceProvider scope, IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         var type = await scope.GetRequiredService<RecordTypeRegistry>().GetAsync(parameters.GetValueOrDefault("recordType"), ct);
-        if (type is null || !await CanReadAsync(scope, type, roles, ct)) return (type, type is null);
+        if (type is null) return (null, true);
         // SCRUM-1310: the type bound to the user's row grant, which the run filters by; a grant that gives the user no row at all closes the type
-        var bound = await RecordRowAccess.BindAsync(scope, type, roles, ct);
+        // SCRUM-1364: or the type under the permission the source names ("permission")
+        if (await ReaderAsync(scope, type, parameters.GetValueOrDefault(Permission), roles, ct) is not { } bound) return (type, false);
         return (bound, AllRows(parameters) || RecordRowAccess.Reaches(bound, roles));
     }
+
+    /// <summary>
+    /// SCRUM-1364: <c>"permission": "Module.Action"</c> on a part that reads the rows of a model for another module (a step, a data source, the source of record.createFrom, a lookup): who holds
+    /// that permission reads, through this part only, every row its own conditions keep; the model's read right and row access are not asked (the twin of <c>permission</c> of entity.read). So the
+    /// model keeps its own readers and no rule for the other module, whose users find nothing through the model's derived parts, lists, options or search. Field roles still hold.
+    /// </summary>
+    public const string Permission = "permission";
+
+    /// <summary>The definition check of <see cref="Permission"/>.</summary>
+    public static void CheckPermission(JsonNode? permission, string at, List<DefinitionFieldError> errors)
+    {
+        if (permission is not null && !(EntityJson.Str(permission) is { } named && RecordSql.Permission.IsMatch(named))) errors.Add(new(at, "invalid-name", "Def_Err_Key", "permission is Module.Action."));
+    }
+
+    /// <summary>The rows of the type as the part sees them: bound to the reader, or every row for a holder of the named <paramref name="permission"/>; null when the reader does not hold it. No read right is asked without one.</summary>
+    public static async Task<RecordType?> RowsForAsync(IServiceProvider scope, RecordType type, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(permission)) return await RecordRowAccess.BindAsync(scope, type, roles, ct);
+        if (!await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(KindOf(type), type.Key, permission, roles, ct)) return null;
+        return EveryRow(await RecordRowAccess.BindAsync(scope, type, roles, ct));
+    }
+
+    /// <summary>The type without its row access (its gates and field roles stay). Pure.</summary>
+    public static RecordType EveryRow(RecordType type) => type with { RowAccess = null, RowGrant = null, RowGranted = null };
+
+    /// <summary>The type for a read: under the model's read right and row access, or under the named <paramref name="permission"/>; null when the reader may not read it.</summary>
+    public static async Task<RecordType?> ReaderAsync(IServiceProvider scope, RecordType type, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct)
+        => !string.IsNullOrEmpty(permission) || await CanReadAsync(scope, type, roles, ct) ? await RowsForAsync(scope, type, permission, roles, ct) : null;
 
     /// <summary>
     /// SCRUM-1250 (wave 2d): <c>"allRows": true</c> in a record grid: the source reads every row its <c>where</c> keeps, without the model's row access (its read permission and the source's own
@@ -167,7 +196,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     /// <summary>SCRUM-1250 (P8): the words of the where grammar, for a definition error.</summary>
     public const string WhereShape = "where is an object: a field to a value or to operators (eq, ne, gt, gte, lt, lte, in, notIn, null), a path lookup.field, \"$or\" (2 to 10 groups), exists / notExists ({ model | entity, match, user | userId | employee, where }), and on a link list linkedFrom / linkedTo ({ model, field, id }).";
 
-    public static readonly IReadOnlySet<string> WhereOperators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", EntityFilters.IsNull };
+    public static readonly IReadOnlySet<string> WhereOperators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", EntityFilters.IsNull, RecordCodeKey.Equal, RecordCodeKey.Has };   // SCRUM-1250 (ERP round 1): codeEq, codeHas (RecordCodeKey)
 
     /// <summary>SCRUM-1250 (E13): the conditions so far, ANDed, without <c>WHERE</c> (<c>1 = 1</c> for none): a measure's own where inside a <c>CASE</c>.</summary>
     public string Condition => _conditions.Count == 0 ? "1 = 1" : string.Join(" AND ", _conditions);
@@ -185,6 +214,12 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
             if (op == EntityFilters.IsNull)
             {
                 Add(RecordSql.Column(type, name) + (value is JsonValue nv && nv.TryGetValue<bool>(out var isNull) && !isNull ? " IS NOT NULL" : " IS NULL"));
+                continue;
+            }
+            if (op is RecordCodeKey.Equal or RecordCodeKey.Has)   // SCRUM-1250 (ERP round 1): a typed code against the code of a text field, separators and case left out
+            {
+                if (RecordFields.Of(type, name) is not { IsText: true }) throw new GridQueryException($"'{op}' compares a text field.");
+                Add(RecordCodeKey.Condition(op, RecordSql.Column(type, name), value, Param));
                 continue;
             }
             foreach (var filter in EntityFilters.FromWhere(new JsonObject { [name] = new JsonObject { [op] = value?.DeepClone() } }))
@@ -384,6 +419,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         if (parameters?["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
         else if (parameters?["where"] is JsonObject whereShape && !RecordFilter.IsWhere(whereShape)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));   // SCRUM-1250 (P8)
         RecordAccess.CheckAllRows(parameters, errors);   // SCRUM-1250 (wave 2d)
+        RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
         RecordOtherSide.Check(parameters, fields, errors);   // SCRUM-1250 (wave 2, P22): the other side of a two-sided link row
         RecordLookups.Check(parameters, RecordOtherSide.Name(parameters) is { } otherName ? [.. fields, otherName] : fields, "fields", errors);
         // SCRUM-1250 (wave 2, P5): the read-time columns (counts, labels, computed) and the cap; their names are new columns beside the fields, the lookup columns and the second names
@@ -676,6 +712,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         if (parameters?["activeOnly"] is { } a && !(a is JsonValue av && av.TryGetValue<bool>(out _))) errors.Add(new("/activeOnly", "wrong-type", "Def_Err_Type", "activeOnly is true or false."));
         if (parameters?["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
         else if (parameters?["where"] is JsonObject whereShape && !RecordFilter.IsWhere(whereShape)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
+        RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
         // SCRUM-1250 (wave 2, P7)
         OptionInputs.CheckFirst(parameters, errors);
         OptionInputs.CheckExclude(parameters, errors);

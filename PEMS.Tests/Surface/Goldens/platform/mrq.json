@@ -4,10 +4,49 @@
       "key": "mrq-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "AllQuotations",
-        "model": "MaterialRequisition"
+        "as": {
+          "inquiryDate": "inquiry-date",
+          "mrId": "requisition",
+          "mrqId": "id",
+          "mrqNumber": "mrq-number",
+          "quotedAmount": "quoted-amount",
+          "status": "quotation-status",
+          "vendor": "vendor-name"
+        },
+        "fields": [
+          "id",
+          "mrq-number",
+          "requisition",
+          "vendor-name",
+          "inquiry-date",
+          "quoted-amount",
+          "currency",
+          "quotation-status",
+          "technical",
+          "commercial",
+          "approval",
+          "notes",
+          {
+            "hidden": true,
+            "name": "created-at"
+          }
+        ],
+        "limit": 2000,
+        "lookups": [
+          {
+            "field": "requisition",
+            "label": "mr-number",
+            "name": "mrNumber"
+          }
+        ],
+        "recordType": "supply.mr-quotation",
+        "sort": [
+          "-created-at",
+          "-id"
+        ]
       },
-      "provider": "operation",
+      "permission": "MaterialRequisition.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     }

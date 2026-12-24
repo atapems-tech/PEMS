@@ -1,0 +1,133 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
+using PEMS.UI.Abstractions;
+
+namespace PEMS.Web.Definitions;
+
+// SCRUM-1250 (ERP round 1): values.compute (a step): works out named values by expressions, so a later step reads step:{as}.{name} (a date a number of days after a posted date, a text
+// built from the row an earlier record.read loaded, a choice between two texts). It reads and writes nothing.
+//   { "as": "v", "handler": "values.compute",
+//     "values": { "interval": "step:parent.interval-days", "actor": "context:employeeId" },
+//     "parameters": {
+//       "refuse": [ { "when": "isEmpty(values.actor)", "message": { "fa": "...", "en": "..." } } ],
+//       "values": { "due": "isEmpty(values.interval) ? '' : addDays(values.date, number(values.interval))", "title": "'Check - ' + values.tag" } } }
+// The one root is values: the posted values and the step's own values (so the result of an earlier step is read through the step's values). refuse (at most 8) is asked first: the first
+// rule that holds refuses the action with its message. A value that cannot be worked out refuses the action (never a silent empty value). Every result is returned as text (a date as ISO
+// text, a number without grouping, an empty result as an empty text). The step has no right of its own: the rights are those of the write steps of the action.
+// The second root is user (name, roles; hasRole('X') reads it), so a refusal or a value may depend on who runs the action (the one who made the record may not approve it):
+//   "refuse": [ { "when": "lower(values.maker) == lower(user.name) and !hasRole('Supervisor')", "message": { ... } } ]
+// SCRUM-1350: texts (at most 20) are texts in two languages: each is returned in the language of the user who runs the action, as step:{as}.{name} (the wording of a message a later
+// step fills and stores; a refusal text kept on a row):
+//   "texts": { "subject": { "fa": "دعوت به {Number}", "en": "Invitation to {Number}" } }
+// With texts, values may be left out. The third root is site: the organisation that runs this installation (name, address, phone, website; the letterhead settings of the server), so a
+// text may carry its name: "values": { "company": "site.name" }. A setting that is not made reads as an empty text.
+
+public sealed class ValuesComputeStep(IConfiguration? configuration = null) : IActionHandler, IStepResultKeys
+{
+    public const string HandlerKey = "values.compute";
+    public const int MaxValues = 20, MaxRefusals = 8, MaxExpression = 2000;
+    public static readonly IReadOnlyCollection<string> Roots = ["values", "user", "site"];
+    public const string SiteSection = "Letterhead";
+
+    /// <summary>SCRUM-1350: the <c>site</c> root: the organisation that runs the installation, from the letterhead settings of the server; a setting that is not made is an empty text.</summary>
+    public static Dictionary<string, object?> Site(IConfiguration? configuration)
+    {
+        var section = configuration?.GetSection(SiteSection);
+        return new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["name"] = section?["CompanyName"] ?? "", ["address"] = section?["Address"] ?? "", ["phone"] = section?["Phone"] ?? "", ["website"] = section?["Website"] ?? "",
+        };
+    }
+
+    private static JsonObject Texts(JsonObject? parameters) => parameters?["texts"] as JsonObject ?? [];
+
+    /// <summary>SCRUM-1350: the text of a <c>texts</c> entry in the language of the user (Persian for a Persian page, else English; the other one when it has none).</summary>
+    public static string TextIn(JsonNode? text, string? culture)
+        => ModuleSettings.Text(text, culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? "fa" : "en");
+
+    public string Key => HandlerKey;
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    private static JsonObject Values(JsonObject? parameters) => parameters?["values"] as JsonObject ?? [];
+
+    public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => Values(parameters).Select(v => v.Key).Concat(Texts(parameters).Select(t => t.Key)).ToList();
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = new List<DefinitionFieldError>();
+        foreach (var p in parameters ?? [])
+            if (!CatalogInputs.Of("action:values.compute").Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of values.compute."));
+        // SCRUM-1350: texts in two languages, returned in the language of the user; a step with texts needs no values
+        var hasTexts = false;
+        if (parameters?["texts"] is { } textsNode)
+        {
+            if (textsNode is not JsonObject { Count: > 0 } texts || texts.Count > MaxValues) errors.Add(new("/texts", "wrong-type", "Def_Err_Type", $"texts is an object of 1 to {MaxValues} names, each with a text {{ fa, en }}."));
+            else
+            {
+                hasTexts = true;
+                foreach (var (name, text) in texts)
+                {
+                    if (!RecordSql.IsName(name)) errors.Add(new($"/texts/{name}", "invalid-name", "Def_Err_Key", "A text has a name of letters and digits."));
+                    else if (parameters["values"] is JsonObject named && named.ContainsKey(name)) errors.Add(new($"/texts/{name}", "duplicate", "Def_Err_Duplicate", $"'{name}' is a value and a text."));
+                    if (text is not JsonObject) errors.Add(new($"/texts/{name}", "wrong-type", "Def_Err_Type", "A text is { fa, en }."));
+                    else DataSourceDefinitionKind.CheckLabel(text, $"/texts/{name}", errors);
+                }
+            }
+        }
+        if (hasTexts && parameters?["values"] is null) { }
+        else if (parameters?["values"] is not JsonObject { Count: > 0 } values || values.Count > MaxValues)
+            errors.Add(new("/values", "required", "Def_Err_Required", $"values is an object of 1 to {MaxValues} names, each with an expression over values."));
+        else
+            foreach (var (name, node) in values)
+            {
+                if (!RecordSql.IsName(name)) errors.Add(new($"/values/{name}", "invalid-name", "Def_Err_Key", "A value has a name of letters and digits."));
+                Expression(node, $"/values/{name}", errors);
+            }
+        if (parameters?["refuse"] is { } refuseNode)
+        {
+            if (refuseNode is not JsonArray { Count: > 0 } refuse || refuse.Count > MaxRefusals || refuse.Any(r => r is not JsonObject))
+                errors.Add(new("/refuse", "wrong-type", "Def_Err_Type", $"refuse is a list of 1 to {MaxRefusals} objects with when and message."));
+            else
+                for (var i = 0; i < refuse.Count; i++)
+                {
+                    var rule = (JsonObject)refuse[i]!;
+                    Expression(rule["when"], $"/refuse/{i}/when", errors);
+                    if (rule["message"] is null) errors.Add(new($"/refuse/{i}/message", "required", "Def_Err_Required", "A refusal has a message."));
+                    else DataSourceDefinitionKind.CheckLabel(rule["message"], $"/refuse/{i}/message", errors);
+                }
+        }
+        return errors;
+    }
+
+    private static void Expression(JsonNode? node, string at, List<DefinitionFieldError> errors)
+    {
+        if (EntityJson.Str(node) is not { Length: > 0 and <= MaxExpression } source) errors.Add(new(at, "wrong-type", "Def_Err_Type", "An expression over values is expected."));
+        else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
+    }
+
+    public Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        var notWorkedOut = ActionOutcome.Refused(TranslatableText.Of(("en", "The value could not be worked out."), ("fa", "مقدار محاسبه نشد.")));
+        var context = new ExpressionContext(new Dictionary<string, object?>
+            { ["values"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["user"] = FlowUser.Of(invocation.UserName, invocation.Roles).Root(), ["site"] = Site(configuration) }, DateTime.Now);
+        try
+        {
+            foreach (var rule in (invocation.Parameters?["refuse"] as JsonArray ?? []).OfType<JsonObject>())
+                if (ExpressionCompiler.Compile(EntityJson.Str(rule["when"]) ?? "", Roots).EvaluateCondition(context))
+                    return Task.FromResult(ActionOutcome.Refused(rule["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید."))));
+
+            var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
+            foreach (var (name, node) in Values(invocation.Parameters))
+            {
+                var result = ExpressionCompiler.Compile(EntityJson.Str(node) ?? "", Roots).Evaluate(context);
+                if (result is System.Collections.IEnumerable and not string) return Task.FromResult(notWorkedOut);
+                returned[name] = EntityJson.Show(result);
+            }
+            foreach (var (name, text) in Texts(invocation.Parameters)) returned[name] = TextIn(text, invocation.Culture);   // SCRUM-1350
+            return Task.FromResult(ActionOutcome.Done(null, null, returned));
+        }
+        catch (ExpressionException) { return Task.FromResult(notWorkedOut); }
+    }
+}

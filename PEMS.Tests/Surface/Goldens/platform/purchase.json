@@ -4,15 +4,192 @@
       "key": "purchase-order-detail",
       "kind": "data-source",
       "parameters": {
-        "action": "Detail",
-        "args": {
-          "id": "param:id",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
+        "as": {
+          "approvedAt": "approved-at",
+          "approvedBy": "approved-by",
+          "approverRole": "approver-role",
+          "createdBy": "created-by",
+          "materialRequisitionId": "requisition-id",
+          "poId": "id",
+          "poNumber": "po-number",
+          "rejectionReason": "rejection-reason",
+          "submittedAt": "submitted-at",
+          "submittedBy": "submitted-by"
         },
-        "model": "PurchaseOrder"
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "status",
+            "texts": {
+              "approved": {
+                "en": "Approved",
+                "fa": "Approved"
+              },
+              "cancelled": {
+                "en": "Cancelled",
+                "fa": "Cancelled"
+              },
+              "closed": {
+                "en": "Closed",
+                "fa": "Closed"
+              },
+              "draft": {
+                "en": "Draft",
+                "fa": "Draft"
+              },
+              "issued": {
+                "en": "Issued",
+                "fa": "Issued"
+              },
+              "submitted": {
+                "en": "Submitted",
+                "fa": "Submitted"
+              }
+            }
+          },
+          {
+            "expression": "row.state == 'submitted' && isEmpty(row['approver-role'])",
+            "name": "responsibleNotSet"
+          },
+          {
+            "expression": "row.state == 'submitted' && !isEmpty(row['approver-role']) && !(row.ruleActive == true && lower(coalesce(row.ruleRole, '')) == lower(row['approver-role']))",
+            "name": "routeInvalid"
+          },
+          {
+            "expression": "row.state == 'draft' ? coalesce(row['rejection-reason'], '') : ''",
+            "name": "returnedBecause"
+          },
+          {
+            "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit')",
+            "name": "canEditLines"
+          },
+          {
+            "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit')",
+            "name": "canAddFromMr"
+          },
+          {
+            "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit') && coalesce(row.lineCount, 0) > 0",
+            "name": "canSubmit"
+          },
+          {
+            "expression": "(row.responsibleNotSet == true || row.routeInvalid == true) && hasPermission('PurchaseOrder.Edit')",
+            "name": "canRoute"
+          },
+          {
+            "expression": "row.state == 'submitted' && (!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) && !((!isEmpty(trim(coalesce(row['created-by'], ''))) && !isEmpty(user.name) && lower(trim(row['created-by'])) == lower(trim(user.name))) || (!isEmpty(trim(coalesce(row['submitted-by'], ''))) && !isEmpty(user.name) && lower(trim(row['submitted-by'])) == lower(trim(user.name))))",
+            "name": "canApprove"
+          },
+          {
+            "expression": "row.state == 'submitted' && ((!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) || ((row.responsibleNotSet == true || row.routeInvalid == true) && hasPermission('PurchaseOrder.Edit')))",
+            "name": "canReject"
+          },
+          {
+            "expression": "row.state == 'approved' && hasPermission('PurchaseOrder.Approve')",
+            "name": "canIssue"
+          },
+          {
+            "expression": "row.state == 'submitted' && (!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) && ((!isEmpty(trim(coalesce(row['created-by'], ''))) && !isEmpty(user.name) && lower(trim(row['created-by'])) == lower(trim(user.name))) || (!isEmpty(trim(coalesce(row['submitted-by'], ''))) && !isEmpty(user.name) && lower(trim(row['submitted-by'])) == lower(trim(user.name))))",
+            "name": "ownOrderNote"
+          }
+        ],
+        "counts": [
+          {
+            "everyRow": true,
+            "name": "lineCount",
+            "parent": "order",
+            "recordType": "core.po-line"
+          },
+          {
+            "everyRow": true,
+            "expr": "row.quantity * row['unit-price']",
+            "measure": "sum",
+            "name": "total",
+            "parent": "order",
+            "recordType": "core.po-line"
+          }
+        ],
+        "fields": [
+          "id",
+          "po-number",
+          "description",
+          "value",
+          "currency",
+          "approver-role",
+          "submitted-at",
+          "submitted-by",
+          "approved-at",
+          "approved-by",
+          "rejection-reason",
+          "created-by",
+          {
+            "hidden": true,
+            "name": "state"
+          },
+          {
+            "hidden": true,
+            "name": "is-active"
+          },
+          {
+            "hidden": true,
+            "name": "project-id"
+          },
+          {
+            "hidden": true,
+            "name": "vendor-id"
+          },
+          {
+            "hidden": true,
+            "name": "contract-id"
+          },
+          {
+            "hidden": true,
+            "name": "requisition-id"
+          },
+          {
+            "hidden": true,
+            "name": "authority-rule"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "project-id",
+            "label": "ProjectName",
+            "name": "project"
+          },
+          {
+            "field": "vendor-id",
+            "label": "Name",
+            "name": "vendor"
+          },
+          {
+            "field": "contract-id",
+            "label": "ContractNo",
+            "name": "contract"
+          },
+          {
+            "field": "requisition-id",
+            "label": "mr-number",
+            "name": "requisition",
+            "permission": "PurchaseOrder.View"
+          },
+          {
+            "columns": {
+              "authorityLevel": "level",
+              "ruleActive": "is-active"
+            },
+            "field": "authority-rule",
+            "label": "approver-role",
+            "name": "ruleRole",
+            "permission": "PurchaseOrder.View"
+          }
+        ],
+        "recordType": "core.purchase-order",
+        "where": {
+          "id": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "PurchaseOrder.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -20,13 +197,77 @@
       "key": "purchase-order-lines",
       "kind": "data-source",
       "parameters": {
-        "action": "Lines",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "freeTextReason": "free-text-reason",
+          "isStockLine": "is-stock-line",
+          "lineNo": "line-no",
+          "partNumber": "part-number",
+          "purchaseOrderLineId": "id",
+          "requiredDate": "required-date",
+          "unitPrice": "unit-price"
         },
-        "model": "PurchaseOrder"
+        "computed": [
+          {
+            "expression": "row['material-item'] != null || row['catalogue-request'] != null",
+            "name": "inCatalogue"
+          },
+          {
+            "expression": "coalesce(row.quantity, 0) * coalesce(row['unit-price'], 0)",
+            "name": "lineAmount"
+          }
+        ],
+        "fields": [
+          "id",
+          "line-no",
+          "description",
+          "part-number",
+          "quantity",
+          "unit",
+          "unit-price",
+          "required-date",
+          "is-stock-line",
+          "free-text-reason",
+          {
+            "hidden": true,
+            "name": "material-item"
+          },
+          {
+            "hidden": true,
+            "name": "catalogue-request"
+          },
+          {
+            "hidden": true,
+            "name": "commodity-group-id"
+          },
+          {
+            "hidden": true,
+            "name": "warehouse-id"
+          }
+        ],
+        "limit": 2000,
+        "lookups": [
+          {
+            "field": "commodity-group-id",
+            "label": "{Code} - {Description}",
+            "name": "commodityGroup"
+          },
+          {
+            "field": "warehouse-id",
+            "label": "Code",
+            "name": "warehouse"
+          }
+        ],
+        "recordType": "core.po-line",
+        "sort": [
+          "line-no",
+          "id"
+        ],
+        "where": {
+          "order": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "PurchaseOrder.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -34,13 +275,182 @@
       "key": "purchase-order-receiving",
       "kind": "data-source",
       "parameters": {
-        "action": "Receiving",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "inspectionReleasedAt": "inspection-released-at",
+          "lineNo": "line-no",
+          "ordered": "quantity",
+          "purchaseOrderLineId": "id"
         },
-        "model": "PurchaseOrder"
+        "computed": [
+          {
+            "expression": "max(0, row.quantity - row.received + row.replaced)",
+            "name": "outstanding"
+          },
+          {
+            "expression": "max(0, row.received - row.quantity - row.replaced)",
+            "name": "overReceived"
+          },
+          {
+            "expression": "row.inspectedTenders > 0",
+            "name": "inspectionRequired"
+          },
+          {
+            "expression": "row.inspectedTenders > 0 && row['inspection-released-at'] == null",
+            "name": "inspectionPending"
+          },
+          {
+            "expression": "row.inspectedTenders > 0 && row['inspection-released-at'] != null",
+            "name": "inspectionReleased"
+          },
+          {
+            "expression": "row['material-item'] != null",
+            "name": "canReceive"
+          },
+          {
+            "expression": "row['material-item'] == null",
+            "name": "notCatalogued"
+          }
+        ],
+        "counts": [
+          {
+            "everyRow": true,
+            "field": "received-quantity",
+            "measure": "sum",
+            "name": "received",
+            "parent": "order-line",
+            "recordType": "warehouse.irn-line",
+            "where": {
+              "irn.is-active": true,
+              "irn.state": {
+                "in": [
+                  "submitted",
+                  "pending-approval",
+                  "closed"
+                ]
+              },
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "received-quantity",
+            "measure": "sum",
+            "name": "inQc",
+            "parent": "order-line",
+            "recordType": "warehouse.irn-line",
+            "where": {
+              "irn.is-active": true,
+              "irn.state": {
+                "in": [
+                  "submitted",
+                  "pending-approval"
+                ]
+              },
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "expr": "coalesce(row['accepted-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-accepted-quantity'], 0) : 0)",
+            "measure": "sum",
+            "name": "accepted",
+            "parent": "order-line",
+            "recordType": "warehouse.irn-line",
+            "where": {
+              "irn.is-active": true,
+              "irn.state": "closed",
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "hold-quantity",
+            "measure": "sum",
+            "name": "onHold",
+            "parent": "order-line",
+            "recordType": "warehouse.irn-line",
+            "where": {
+              "irn.is-active": true,
+              "irn.state": "closed",
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "expr": "(row['rejection-action'] == 'CloseShort' ? 0 : coalesce(row['rejected-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-rejected-quantity'], 0) : 0))",
+            "measure": "sum",
+            "name": "replaced",
+            "parent": "order-line",
+            "recordType": "warehouse.irn-line",
+            "where": {
+              "irn.is-active": true,
+              "irn.state": "closed",
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "name": "inspectedTenders",
+            "on": "tender",
+            "parent": "id",
+            "recordType": "core.tender",
+            "where": {
+              "package.requires-inspection": true
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "line-no",
+          "description",
+          "quantity",
+          "inspection-released-at",
+          {
+            "hidden": true,
+            "name": "material-item"
+          },
+          {
+            "hidden": true,
+            "name": "warehouse-id"
+          },
+          {
+            "hidden": true,
+            "name": "tender"
+          },
+          {
+            "hidden": true,
+            "name": "inspection-plan"
+          }
+        ],
+        "limit": 2000,
+        "lookups": [
+          {
+            "field": "material-item",
+            "label": "MaterialCode",
+            "name": "material"
+          },
+          {
+            "field": "warehouse-id",
+            "label": "Code",
+            "name": "warehouse"
+          },
+          {
+            "field": "inspection-plan",
+            "label": "itp-number",
+            "name": "inspectionPlan"
+          }
+        ],
+        "recordType": "warehouse.order-line",
+        "sort": [
+          "line-no",
+          "id"
+        ],
+        "where": {
+          "order": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "PurchaseOrder.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -48,10 +458,107 @@
       "key": "purchase-orders-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "List",
-        "model": "PurchaseOrder"
+        "as": {
+          "poId": "id",
+          "poNumber": "po-number"
+        },
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "status",
+            "texts": {
+              "approved": {
+                "en": "Approved",
+                "fa": "Approved"
+              },
+              "cancelled": {
+                "en": "Cancelled",
+                "fa": "Cancelled"
+              },
+              "closed": {
+                "en": "Closed",
+                "fa": "Closed"
+              },
+              "draft": {
+                "en": "Draft",
+                "fa": "Draft"
+              },
+              "issued": {
+                "en": "Issued",
+                "fa": "Issued"
+              },
+              "submitted": {
+                "en": "Submitted",
+                "fa": "Submitted"
+              }
+            }
+          }
+        ],
+        "counts": [
+          {
+            "everyRow": true,
+            "name": "vdrItems",
+            "on": "id",
+            "parent": "po",
+            "recordType": "vdr.item"
+          }
+        ],
+        "fields": [
+          "id",
+          "po-number",
+          "description",
+          "value",
+          {
+            "hidden": true,
+            "name": "created-at"
+          },
+          {
+            "hidden": true,
+            "name": "state"
+          },
+          {
+            "hidden": true,
+            "name": "project-id"
+          },
+          {
+            "hidden": true,
+            "name": "vendor-id"
+          },
+          {
+            "hidden": true,
+            "name": "contract-id"
+          }
+        ],
+        "limit": 5000,
+        "lookups": [
+          {
+            "field": "project-id",
+            "label": "ProjectName",
+            "name": "project"
+          },
+          {
+            "field": "vendor-id",
+            "label": "Name",
+            "name": "vendor"
+          },
+          {
+            "field": "contract-id",
+            "label": "ContractNo",
+            "name": "contract"
+          }
+        ],
+        "recordType": "core.purchase-order",
+        "search": [
+          "po-number",
+          "description"
+        ],
+        "sort": [
+          "-created-at",
+          "-id"
+        ]
       },
-      "provider": "operation",
+      "permission": "PurchaseOrder.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },

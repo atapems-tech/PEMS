@@ -64,7 +64,7 @@
                 "inputs": {
                   "id": "tenders",
                   "url": "/d/tender-list?f.procurementPackageId={{params.procurementPackageId|url}}",
-                  "idField": "tenderId",
+                  "idField": "id",
                   "columns": [
                     {
                       "key": "tenderNumber",
@@ -79,7 +79,7 @@
                       "width": 300
                     },
                     {
-                      "key": "package",
+                      "key": "packageNumber",
                       "header": {
                         "en": "Package",
                         "fa": "پکیج"
@@ -165,32 +165,6 @@
             ]
           },
           "permission": "Tender.View"
-        }
-      }
-    },
-    "sources": {
-      "tender-list": {
-        "version": 1,
-        "title": {
-          "en": "Tenders",
-          "fa": "مناقصه‌ها"
-        },
-        "description": {
-          "en": "Tenders",
-          "fa": "مناقصه‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "computed",
-          "parameters": {
-            "query": "supply.tenders",
-            "args": {
-              "procurementPackageId": "param:procurementPackageId?"
-            },
-            "filterable": [
-              "*"
-            ]
-          }
         }
       }
     }

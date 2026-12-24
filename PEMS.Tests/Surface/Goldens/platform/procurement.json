@@ -1,21 +1,101 @@
 {
   "addresses": {
     "/a/procurement-package-add-communication": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "procurement-package-add-communication",
       "kind": "action",
       "parameters": {
-        "args": {
-          "body": "field:body",
-          "packageId": "field:packageId",
-          "raisedByName": "context:userName",
-          "subject": "field:subject",
-          "type": "field:type",
-          "vendorId": "field:vendorId"
-        },
-        "function": "supply.procurement-package-add-communication"
+        "steps": [
+          {
+            "as": "package",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "packageId"
+              },
+              "missing": {
+                "en": "The package was not found.",
+                "fa": "Package یافت نشد."
+              },
+              "recordType": "core.procurement-package"
+            },
+            "values": {
+              "packageId": "field:packageId"
+            }
+          },
+          {
+            "as": "communication",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "body": "body",
+                "packageId": "package",
+                "subject": "subject",
+                "type": "type",
+                "vendorId": "vendor"
+              },
+              "recordType": "core.procurement-communication"
+            },
+            "values": {
+              "packageId": "field:packageId"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "stage": "stage",
+                "status": "package-status"
+              },
+              "recordType": "core.procurement-package"
+            },
+            "values": {
+              "id": "field:packageId",
+              "stage": "literal:VendorInquiry",
+              "status": "literal:InProgress"
+            },
+            "when": "values.type == 'VendorInquiry' and (steps.package.stage == 'MR')"
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "stage": "stage",
+                "status": "package-status"
+              },
+              "recordType": "core.procurement-package"
+            },
+            "values": {
+              "id": "field:packageId",
+              "stage": "literal:TechnicalClarification",
+              "status": "literal:InProgress"
+            },
+            "when": "(values.type == 'TechnicalClarification' or values.type == 'EngineeringQuestion') and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry')"
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "stage": "stage",
+                "status": "package-status"
+              },
+              "recordType": "core.procurement-package"
+            },
+            "values": {
+              "id": "field:packageId",
+              "stage": "literal:Response",
+              "status": "literal:InProgress"
+            },
+            "when": "values.type == 'Response' and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry' or steps.package.stage == 'TechnicalClarification' or steps.package.stage == 'MRQ')"
+          }
+        ]
       },
+      "permission": "ProcurementPackage.Edit",
       "redirect": "/p/procurement-package-details?id={packageId}",
       "success": {
         "en": "The clarification was added.",
@@ -23,17 +103,61 @@
       }
     },
     "/a/procurement-package-advance": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "procurement-package-advance",
       "kind": "action",
       "parameters": {
-        "args": {
-          "newStage": "field:newStage",
-          "packageId": "field:packageId"
-        },
-        "function": "supply.procurement-package-advance-stage"
+        "steps": [
+          {
+            "as": "package",
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "The stage is not valid.",
+                    "fa": "مرحله‌ی نامعتبر."
+                  },
+                  "when": "values.newStage != 'MR' and values.newStage != 'VendorInquiry' and values.newStage != 'TechnicalClarification' and values.newStage != 'MRQ' and values.newStage != 'Response' and values.newStage != 'Approval' and values.newStage != 'Closeout'"
+                },
+                {
+                  "message": {
+                    "en": "The Closeout stage is not reached by a stage change; use the Closeout action (it needs the Approve permission and the inspection gate).",
+                    "fa": "مرحله‌ی Closeout از مسیر تغییر مرحله‌ی عمومی قابل‌انجام نیست؛ از عملیات «Closeout» (نیازمند مجوز Approve و گیت بازرسی) استفاده کنید."
+                  },
+                  "when": "values.newStage == 'Closeout'"
+                },
+                {
+                  "message": {
+                    "en": "The package is Closed and its stage can no longer change.",
+                    "fa": "Package در وضعیت Closed است و مرحله‌ی آن دیگر قابل‌تغییر نیست."
+                  },
+                  "when": "row['package-status'] == 'Closed'"
+                },
+                {
+                  "message": {
+                    "en": "The package is Cancelled and its stage can no longer change.",
+                    "fa": "Package در وضعیت Cancelled است و مرحله‌ی آن دیگر قابل‌تغییر نیست."
+                  },
+                  "when": "row['package-status'] == 'Cancelled'"
+                }
+              ],
+              "gate": "edit",
+              "map": {
+                "newStage": "stage",
+                "status": "package-status"
+              },
+              "recordType": "core.procurement-package"
+            },
+            "values": {
+              "id": "field:packageId",
+              "status": "literal:InProgress"
+            }
+          }
+        ]
       },
+      "permission": "ProcurementPackage.Edit",
       "redirect": "/p/procurement-package-details?id={packageId}",
       "success": {
         "en": "The stage was changed.",
@@ -41,25 +165,73 @@
       }
     },
     "/a/procurement-package-approve": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "procurement-package-approve",
       "kind": "action",
       "parameters": {
-        "args": {
-          "approverName": "context:userName",
-          "comment": "field:comment",
-          "decision": "field:decision",
-          "packageId": "field:packageId"
-        },
-        "function": "supply.procurement-package-add-approval",
-        "guard": {
-          "action": "Approve",
-          "mode": "strict",
-          "resource": "ProcurementPackage",
-          "resourceId": "field:packageId"
-        }
+        "steps": [
+          {
+            "handler": "access.check",
+            "parameters": {
+              "action": "Approve",
+              "mode": "strict",
+              "resource": "ProcurementPackage"
+            },
+            "values": {
+              "resourceId": "field:packageId"
+            }
+          },
+          {
+            "as": "package",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "packageId"
+              },
+              "missing": {
+                "en": "The package was not found.",
+                "fa": "Package یافت نشد."
+              },
+              "recordType": "core.procurement-package"
+            },
+            "values": {
+              "packageId": "field:packageId"
+            }
+          },
+          {
+            "as": "approval",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "approve",
+              "map": {
+                "comment": "comment",
+                "decision": "decision",
+                "packageId": "package"
+              },
+              "recordType": "core.procurement-approval"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "approve",
+              "map": {
+                "stage": "stage",
+                "status": "package-status"
+              },
+              "recordType": "core.procurement-package"
+            },
+            "values": {
+              "id": "field:packageId",
+              "stage": "literal:Approval",
+              "status": "literal:InProgress"
+            },
+            "when": "values.decision == 'Approved' and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry' or steps.package.stage == 'TechnicalClarification' or steps.package.stage == 'MRQ' or steps.package.stage == 'Response')"
+          }
+        ]
       },
+      "permission": "ProcurementPackage.Approve",
       "redirect": "/p/procurement-package-details?id={packageId}",
       "success": {
         "en": "The decision was recorded.",
@@ -67,22 +239,61 @@
       }
     },
     "/a/procurement-package-closeout": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "procurement-package-closeout",
       "kind": "action",
       "parameters": {
-        "args": {
-          "packageId": "field:packageId"
-        },
-        "function": "supply.procurement-package-closeout",
-        "guard": {
-          "action": "Approve",
-          "mode": "strict",
-          "resource": "ProcurementPackage",
-          "resourceId": "field:packageId"
-        }
+        "steps": [
+          {
+            "handler": "access.check",
+            "parameters": {
+              "action": "Approve",
+              "mode": "strict",
+              "resource": "ProcurementPackage"
+            },
+            "values": {
+              "resourceId": "field:packageId"
+            }
+          },
+          {
+            "as": "package",
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "The package is Closed and its stage can no longer change.",
+                    "fa": "Package در وضعیت Closed است و مرحله‌ی آن دیگر قابل‌تغییر نیست."
+                  },
+                  "when": "row['package-status'] == 'Closed'"
+                },
+                {
+                  "message": {
+                    "en": "The package is Cancelled and its stage can no longer change.",
+                    "fa": "Package در وضعیت Cancelled است و مرحله‌ی آن دیگر قابل‌تغییر نیست."
+                  },
+                  "when": "row['package-status'] == 'Cancelled'"
+                }
+              ],
+              "gate": "approve",
+              "map": {
+                "closedDate": "closed-date",
+                "stage": "stage",
+                "status": "package-status"
+              },
+              "recordType": "core.procurement-package"
+            },
+            "values": {
+              "closedDate": "literal:$now",
+              "id": "field:packageId",
+              "stage": "literal:Closeout",
+              "status": "literal:Closed"
+            }
+          }
+        ]
       },
+      "permission": "ProcurementPackage.Approve",
       "redirect": "/p/procurement-package-details?id={packageId}",
       "success": {
         "en": "The package was closed out.",
@@ -90,18 +301,47 @@
       }
     },
     "/a/procurement-package-communication-status": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "procurement-package-communication-status",
       "kind": "action",
       "parameters": {
-        "args": {
-          "actionStatus": "field:actionStatus",
-          "communicationId": "field:communicationId",
-          "packageId": "field:packageId"
-        },
-        "function": "supply.procurement-package-communication-status"
+        "steps": [
+          {
+            "as": "communication",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "communicationId",
+                "package": "packageId"
+              },
+              "missing": {
+                "en": "The clarification was not found in this package.",
+                "fa": "شفاف‌سازی در این بسته یافت نشد."
+              },
+              "recordType": "core.procurement-communication"
+            },
+            "values": {
+              "communicationId": "field:communicationId",
+              "packageId": "field:packageId"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "actionStatus": "action-status"
+              },
+              "recordType": "core.procurement-communication"
+            },
+            "values": {
+              "id": "field:communicationId"
+            }
+          }
+        ]
       },
+      "permission": "ProcurementPackage.Edit",
       "redirect": "/p/procurement-package-details?id={packageId}",
       "success": {
         "en": "The status was saved.",
@@ -109,22 +349,41 @@
       }
     },
     "/a/procurement-package-create": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "procurement-package-create",
       "kind": "action",
       "parameters": {
-        "args": {
-          "description": "field:description",
-          "disciplineId": "field:disciplineId",
-          "ip": "context:ip",
-          "packageNumber": "field:packageNumber",
-          "projectId": "field:projectId",
-          "title": "field:title",
-          "userId": "context:userId"
-        },
-        "function": "supply.procurement-package-create"
+        "steps": [
+          {
+            "as": "package",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "create",
+              "map": {
+                "description": "description",
+                "disciplineId": "discipline",
+                "packageNumber": "package-number",
+                "projectId": "project",
+                "title": "title"
+              },
+              "recordType": "core.procurement-package"
+            }
+          },
+          {
+            "handler": "access.record",
+            "parameters": {
+              "action": "Create",
+              "reason": "Created the procurement package",
+              "resource": "ProcurementPackage"
+            },
+            "values": {
+              "resourceId": "step:package.id"
+            }
+          }
+        ]
       },
+      "permission": "ProcurementPackage.Create",
       "redirect": "/p/procurement-packages",
       "success": {
         "en": "The package was created.",
@@ -132,17 +391,46 @@
       }
     },
     "/a/procurement-package-link-mr": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "procurement-package-link-mr",
       "kind": "action",
       "parameters": {
-        "args": {
-          "mrId": "field:mrId",
-          "packageId": "field:packageId"
-        },
-        "function": "supply.procurement-package-link-mr"
+        "steps": [
+          {
+            "as": "package",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "packageId"
+              },
+              "missing": {
+                "en": "The package was not found.",
+                "fa": "Package یافت نشد."
+              },
+              "recordType": "core.procurement-package"
+            },
+            "values": {
+              "packageId": "field:packageId"
+            }
+          },
+          {
+            "handler": "entity.update",
+            "parameters": {
+              "entity": "MaterialRequisition",
+              "map": {
+                "packageId": "ProcurementPackageId"
+              },
+              "permission": "ProcurementPackage.Edit"
+            },
+            "values": {
+              "id": "field:mrId",
+              "packageId": "field:packageId"
+            }
+          }
+        ]
       },
+      "permission": "ProcurementPackage.Edit",
       "redirect": "/p/procurement-package-details?id={packageId}",
       "success": {
         "en": "The MR was linked to the package.",
@@ -150,19 +438,69 @@
       }
     },
     "/a/procurement-package-respond": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "procurement-package-respond",
       "kind": "action",
       "parameters": {
-        "args": {
-          "communicationId": "field:communicationId",
-          "packageId": "field:packageId",
-          "respondedByName": "context:userName",
-          "responseText": "field:responseText"
-        },
-        "function": "supply.procurement-package-respond"
+        "steps": [
+          {
+            "as": "communication",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "communicationId",
+                "package": "packageId"
+              },
+              "missing": {
+                "en": "The clarification was not found in this package.",
+                "fa": "شفاف‌سازی در این بسته یافت نشد."
+              },
+              "recordType": "core.procurement-communication"
+            },
+            "values": {
+              "communicationId": "field:communicationId",
+              "packageId": "field:packageId"
+            }
+          },
+          {
+            "as": "response",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "communicationId": "communication",
+                "responseText": "response-text"
+              },
+              "recordType": "core.procurement-communication-response"
+            },
+            "values": {
+              "communicationId": "field:communicationId"
+            }
+          },
+          {
+            "as": "answered",
+            "handler": "record.update",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "actionStatus": "action-status",
+                "respondedBy": "responded-by-name",
+                "responseDate": "response-date",
+                "responseText": "response-text"
+              },
+              "recordType": "core.procurement-communication"
+            },
+            "values": {
+              "actionStatus": "literal:Answered",
+              "id": "field:communicationId",
+              "respondedBy": "step:response.responded-by-name",
+              "responseDate": "literal:$now"
+            }
+          }
+        ]
       },
+      "permission": "ProcurementPackage.Edit",
       "redirect": "/p/procurement-package-details?id={packageId}",
       "success": {
         "en": "The response was saved.",
@@ -194,15 +532,48 @@
       "key": "procurement-package-communications",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "id": "param:id"
+        "as": {
+          "actionStatus": "action-status",
+          "raisedBy": "raised-by-name",
+          "raisedDate": "raised-date",
+          "respondedBy": "responded-by-name",
+          "response": "response-text",
+          "responseDate": "response-date"
         },
-        "filterable": [
-          "*"
+        "fields": [
+          "id",
+          "type",
+          "subject",
+          "body",
+          "raised-by-name",
+          "raised-date",
+          "action-status",
+          "response-text",
+          "responded-by-name",
+          "response-date",
+          {
+            "hidden": true,
+            "name": "vendor"
+          }
         ],
-        "query": "supply.procurement-package-communications"
+        "lookups": [
+          {
+            "field": "vendor",
+            "label": "Name",
+            "name": "vendorName"
+          }
+        ],
+        "recordType": "core.procurement-communication",
+        "sort": [
+          "-raised-date",
+          "-id"
+        ],
+        "where": {
+          "package": "param:id"
+        }
       },
-      "provider": "computed",
+      "permission": "ProcurementPackage.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -210,15 +581,66 @@
       "key": "procurement-package-detail",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "id": "param:id"
-        },
-        "filterable": [
-          "*"
+        "computed": [
+          {
+            "expression": "Status != \"Closed\" and Status != \"Cancelled\"",
+            "name": "isOpen"
+          },
+          {
+            "expression": "Status != \"Closed\" and Status != \"Cancelled\" and Stage == \"Closeout\"",
+            "name": "canCloseout"
+          }
         ],
-        "query": "supply.procurement-package"
+        "counts": [
+          {
+            "entity": "MaterialRequisition",
+            "foreignKey": "ProcurementPackageId",
+            "name": "mrs"
+          },
+          {
+            "entity": "MaterialRequisitionQuotation",
+            "foreignKey": "ProcurementPackageId",
+            "name": "mrqs"
+          },
+          {
+            "foreignKey": "package",
+            "model": "core.procurement-communication",
+            "name": "openCommunications",
+            "where": {
+              "action-status": {
+                "ne": "Closed"
+              }
+            }
+          }
+        ],
+        "entity": "ProcurementPackage",
+        "fields": [
+          "PackageNumber",
+          "ProjectId",
+          "DisciplineId",
+          "Title",
+          "Stage",
+          "Status",
+          "CreatedDate",
+          "IsActive"
+        ],
+        "lookups": [
+          {
+            "entity": "Project",
+            "foreignKey": "ProjectId",
+            "label": "ProjectName",
+            "name": "project"
+          },
+          {
+            "entity": "Discipline",
+            "foreignKey": "DisciplineId",
+            "label": "Name",
+            "name": "discipline"
+          }
+        ]
       },
-      "provider": "computed",
+      "permission": "ProcurementPackage.View",
+      "provider": "entity",
       "providerGate": true,
       "serves": "grid"
     },
@@ -240,15 +662,20 @@
       "key": "procurement-package-mrs",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "id": "param:id"
-        },
-        "filterable": [
-          "*"
+        "entity": "MaterialRequisition",
+        "fields": [
+          "MRNumber",
+          "Description",
+          "Status",
+          "RequiredDate",
+          "ProcurementPackageId"
         ],
-        "query": "supply.procurement-package-mrs"
+        "where": {
+          "ProcurementPackageId": "param:id"
+        }
       },
-      "provider": "computed",
+      "permission": "ProcurementPackage.View",
+      "provider": "entity",
       "providerGate": true,
       "serves": "grid"
     },
@@ -270,15 +697,30 @@
       "key": "procurement-package-quotations",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "id": "param:id"
-        },
-        "filterable": [
-          "*"
+        "entity": "MaterialRequisitionQuotation",
+        "fields": [
+          "MRQNumber",
+          "MRId",
+          "VendorName",
+          "QuotedAmount",
+          "QuotationStatus",
+          "ApprovalStatus",
+          "ProcurementPackageId"
         ],
-        "query": "supply.procurement-package-quotations"
+        "lookups": [
+          {
+            "entity": "MaterialRequisition",
+            "foreignKey": "MRId",
+            "label": "MRNumber",
+            "name": "mrNumber"
+          }
+        ],
+        "where": {
+          "ProcurementPackageId": "param:id"
+        }
       },
-      "provider": "computed",
+      "permission": "ProcurementPackage.View",
+      "provider": "entity",
       "providerGate": true,
       "serves": "grid"
     },
@@ -286,15 +728,24 @@
       "key": "procurement-package-stages",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "id": "param:id"
+        "allDone": {
+          "field": "package-status",
+          "value": "Closed"
         },
-        "filterable": [
-          "*"
-        ],
-        "query": "supply.procurement-package-stages"
+        "field": "stage",
+        "recordType": "core.procurement-package",
+        "steps": [
+          "MR",
+          "VendorInquiry",
+          "TechnicalClarification",
+          "MRQ",
+          "Response",
+          "Approval",
+          "Closeout"
+        ]
       },
-      "provider": "computed",
+      "permission": "ProcurementPackage.View",
+      "provider": "record-steps",
       "providerGate": true,
       "serves": "grid"
     },
@@ -302,15 +753,30 @@
       "key": "procurement-package-tenders",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "id": "param:id"
-        },
-        "filterable": [
-          "*"
+        "entity": "Tender",
+        "fields": [
+          "TenderNumber",
+          "Title",
+          "Status",
+          "AwardedBidId",
+          "AwardedDate",
+          "ContractId",
+          "ProcurementPackageId"
         ],
-        "query": "supply.procurement-package-tenders"
+        "lookups": [
+          {
+            "entity": "Bid",
+            "foreignKey": "AwardedBidId",
+            "label": "BidNumber",
+            "name": "awardedBid"
+          }
+        ],
+        "where": {
+          "ProcurementPackageId": "param:id"
+        }
       },
-      "provider": "computed",
+      "permission": "ProcurementPackage.View",
+      "provider": "entity",
       "providerGate": true,
       "serves": "grid"
     },
@@ -318,11 +784,17 @@
       "key": "procurement-package-unlinked-mrs",
       "kind": "data-source",
       "parameters": {
-        "label": "label",
-        "query": "supply.procurement-package-unlinked-mrs",
-        "value": "value"
+        "entity": "MaterialRequisition",
+        "label": "MRNumber",
+        "value": "MRId",
+        "where": {
+          "ProcurementPackageId": {
+            "null": true
+          }
+        }
       },
-      "provider": "computed-options",
+      "permission": "ProcurementPackage.Edit",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -344,12 +816,63 @@
       "key": "procurement-packages-grid",
       "kind": "data-source",
       "parameters": {
-        "filterable": [
-          "*"
+        "counts": [
+          {
+            "entity": "MaterialRequisition",
+            "foreignKey": "ProcurementPackageId",
+            "name": "mrs"
+          },
+          {
+            "entity": "MaterialRequisitionQuotation",
+            "foreignKey": "ProcurementPackageId",
+            "name": "mrqs"
+          },
+          {
+            "foreignKey": "package",
+            "model": "core.procurement-communication",
+            "name": "openCommunications",
+            "where": {
+              "action-status": {
+                "ne": "Closed"
+              }
+            }
+          }
         ],
-        "query": "supply.procurement-packages"
+        "entity": "ProcurementPackage",
+        "fields": [
+          "PackageNumber",
+          "ProjectId",
+          "DisciplineId",
+          "Title",
+          "Stage",
+          "Status",
+          "CreatedDate",
+          "IsActive"
+        ],
+        "limit": 2000,
+        "lookups": [
+          {
+            "entity": "Project",
+            "foreignKey": "ProjectId",
+            "label": "ProjectName",
+            "name": "project"
+          },
+          {
+            "entity": "Discipline",
+            "foreignKey": "DisciplineId",
+            "label": "Name",
+            "name": "discipline"
+          }
+        ],
+        "sort": [
+          "-CreatedDate"
+        ],
+        "where": {
+          "IsActive": true
+        }
       },
-      "provider": "computed",
+      "permission": "ProcurementPackage.View",
+      "provider": "entity",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1957,7 +2480,7 @@
             "type",
             "subject",
             "body",
-            "vendor",
+            "vendorName",
             "raisedBy",
             "raisedDate",
             "actionStatus",
@@ -2124,7 +2647,7 @@
               "type": "text",
               "width": 140
             },
-            "vendor": {
+            "vendorName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2134,7 +2657,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor",
+              "key": "vendorName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2156,7 +2679,7 @@
             "type",
             "subject",
             "body",
-            "vendor",
+            "vendorName",
             "raisedBy",
             "raisedDate",
             "actionStatus",
@@ -2323,7 +2846,7 @@
               "type": "text",
               "width": 140
             },
-            "vendor": {
+            "vendorName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2333,7 +2856,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor",
+              "key": "vendorName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2351,15 +2874,15 @@
         },
         "pkgMrqs": {
           "columnOrder": [
-            "mrqNumber",
+            "mRQNumber",
             "mrNumber",
-            "vendor",
+            "vendorName",
             "quotedAmount",
-            "status",
-            "approval"
+            "quotationStatus",
+            "approvalStatus"
           ],
           "columns": {
-            "approval": {
+            "approvalStatus": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2369,12 +2892,29 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "approval",
+              "key": "approvalStatus",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
               "width": 120
+            },
+            "mRQNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "MRQ",
+                "fa": "MRQ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mRQNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
             },
             "mrNumber": {
               "actions": [],
@@ -2393,22 +2933,22 @@
               "type": "text",
               "width": 130
             },
-            "mrqNumber": {
+            "quotationStatus": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "MRQ",
-                "fa": "MRQ"
+                "en": "Status",
+                "fa": "وضعیت"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "mrqNumber",
+              "key": "quotationStatus",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 130
+              "width": 120
             },
             "quotedAmount": {
               "actions": [],
@@ -2427,24 +2967,7 @@
               "type": "number",
               "width": 120
             },
-            "status": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Status",
-                "fa": "وضعیت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "status",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 120
-            },
-            "vendor": {
+            "vendorName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2454,7 +2977,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor",
+              "key": "vendorName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2473,15 +2996,15 @@
         },
         "pkgMrqs.grid": {
           "columnOrder": [
-            "mrqNumber",
+            "mRQNumber",
             "mrNumber",
-            "vendor",
+            "vendorName",
             "quotedAmount",
-            "status",
-            "approval"
+            "quotationStatus",
+            "approvalStatus"
           ],
           "columns": {
-            "approval": {
+            "approvalStatus": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2491,12 +3014,29 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "approval",
+              "key": "approvalStatus",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
               "width": 120
+            },
+            "mRQNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "MRQ",
+                "fa": "MRQ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mRQNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
             },
             "mrNumber": {
               "actions": [],
@@ -2515,22 +3055,22 @@
               "type": "text",
               "width": 130
             },
-            "mrqNumber": {
+            "quotationStatus": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "MRQ",
-                "fa": "MRQ"
+                "en": "Status",
+                "fa": "وضعیت"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "mrqNumber",
+              "key": "quotationStatus",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 130
+              "width": 120
             },
             "quotedAmount": {
               "actions": [],
@@ -2549,24 +3089,7 @@
               "type": "number",
               "width": 120
             },
-            "status": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Status",
-                "fa": "وضعیت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "status",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 120
-            },
-            "vendor": {
+            "vendorName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2576,7 +3099,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor",
+              "key": "vendorName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2594,7 +3117,7 @@
         },
         "pkgMrs": {
           "columnOrder": [
-            "mrNumber",
+            "mRNumber",
             "description",
             "status",
             "requiredDate",
@@ -2647,7 +3170,7 @@
               "type": "text",
               "width": 300
             },
-            "mrNumber": {
+            "mRNumber": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2657,7 +3180,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "mrNumber",
+              "key": "mRNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2710,7 +3233,7 @@
         },
         "pkgMrs.grid": {
           "columnOrder": [
-            "mrNumber",
+            "mRNumber",
             "description",
             "status",
             "requiredDate",
@@ -2763,7 +3286,7 @@
               "type": "text",
               "width": 300
             },
-            "mrNumber": {
+            "mRNumber": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2773,7 +3296,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "mrNumber",
+              "key": "mRNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2828,11 +3351,28 @@
             "tenderNumber",
             "title",
             "status",
-            "awardedVendor",
+            "awardedBid",
             "awardedDate",
             "contractId"
           ],
           "columns": {
+            "awardedBid": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Awarded bid",
+                "fa": "پیشنهاد برنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "awardedBid",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
             "awardedDate": {
               "actions": [],
               "filterable": true,
@@ -2849,23 +3389,6 @@
               "sortable": true,
               "type": "date",
               "width": 130
-            },
-            "awardedVendor": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Awarded to",
-                "fa": "برنده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "awardedVendor",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 180
             },
             "contractId": {
               "actions": [],
@@ -2950,11 +3473,28 @@
             "tenderNumber",
             "title",
             "status",
-            "awardedVendor",
+            "awardedBid",
             "awardedDate",
             "contractId"
           ],
           "columns": {
+            "awardedBid": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Awarded bid",
+                "fa": "پیشنهاد برنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "awardedBid",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
             "awardedDate": {
               "actions": [],
               "filterable": true,
@@ -2971,23 +3511,6 @@
               "sortable": true,
               "type": "date",
               "width": 130
-            },
-            "awardedVendor": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Awarded to",
-                "fa": "برنده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "awardedVendor",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 180
             },
             "contractId": {
               "actions": [],

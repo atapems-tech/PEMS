@@ -1,23 +1,26 @@
 {
   "addresses": {
     "/a/mr-add-quotation": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "mr-add-quotation",
       "kind": "action",
       "parameters": {
-        "action": "AddQuotation",
-        "args": {
-          "currency": "field:currency",
-          "inquiryDate": "field:inquiryDate",
-          "mrId": "field:mrId",
-          "mrqNumber": "field:mrqNumber",
-          "notes": "field:notes",
-          "quotedAmount": "field:quotedAmount",
-          "vendorName": "field:vendorName"
+        "defaults": {
+          "quotation-status": "Sent"
         },
-        "model": "MaterialRequisition"
+        "map": {
+          "currency": "currency",
+          "inquiryDate": "inquiry-date",
+          "mrId": "requisition",
+          "mrqNumber": "mrq-number",
+          "notes": "notes",
+          "quotedAmount": "quoted-amount",
+          "vendorName": "vendor-name"
+        },
+        "recordType": "supply.mr-quotation"
       },
+      "permission": "MaterialRequisition.Edit",
       "redirect": "/p/mr-details?id={mrId}",
       "success": {
         "en": "The quotation was added.",
@@ -25,19 +28,62 @@
       }
     },
     "/a/mr-change-status": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "mr-change-status",
       "kind": "action",
       "parameters": {
-        "action": "ChangeStatus",
-        "args": {
-          "mrId": "field:mrId",
-          "status": "field:status",
-          "userRoles": "context:roles"
-        },
-        "model": "MaterialRequisition"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "supply.material-requisition"
+            },
+            "values": {
+              "id": "field:mrId",
+              "transition": "field:status"
+            }
+          },
+          {
+            "as": "demand",
+            "handler": "record.read",
+            "parameters": {
+              "desc": true,
+              "match": {
+                "source-requisition": "mrId"
+              },
+              "order": "id",
+              "permission": "MaterialRequisition.Edit",
+              "recordType": "supply.demand",
+              "where": {
+                "source-type": "MaterialRequisition",
+                "status": "Open"
+              }
+            },
+            "values": {
+              "mrId": "field:mrId"
+            },
+            "when": "values.status == 'issue'"
+          },
+          {
+            "as": "queue",
+            "handler": "workflow.start",
+            "parameters": {
+              "objectType": "ProcurementDemand",
+              "permission": "MaterialRequisition.Edit",
+              "project": "project",
+              "recordType": "supply.demand",
+              "workflow": "supply-pre-procurement"
+            },
+            "values": {
+              "recordId": "step:demand.id"
+            },
+            "when": "values.status == 'issue' && !isEmpty(steps.demand.id)"
+          }
+        ]
       },
+      "permission": "MaterialRequisition.Edit",
       "redirect": "/p/mr-details?id={mrId}",
       "success": {
         "en": "The MR status was updated.",
@@ -45,24 +91,49 @@
       }
     },
     "/a/mr-create": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "mr-create",
       "kind": "action",
       "parameters": {
-        "action": "Create",
-        "args": {
-          "description": "field:description",
-          "disciplineId": "field:disciplineId",
-          "equipmentTagNumber": "field:equipmentTagNumber",
-          "items": "field:items",
-          "mrNumber": "field:mrNumber",
-          "projectId": "field:projectId",
-          "requiredDate": "field:requiredDate",
-          "responsibleEngineerId": "field:responsibleEngineerId"
+        "lines": {
+          "cells": [
+            "description",
+            "part",
+            "quantity",
+            "unit"
+          ],
+          "find": {
+            "cell": "part",
+            "param": "code",
+            "source": "mr-part-exact"
+          },
+          "from": "items",
+          "parent": "requisition",
+          "recordType": "supply.mr-item",
+          "separator": "|",
+          "skip": "isEmpty(line.description) and isEmpty(found.description)",
+          "values": {
+            "catalogue-request": "found.source == 'request' ? found.sourceId : null",
+            "description": "isEmpty(line.description) ? trim(found.description) : line.description",
+            "material-item": "found.source == 'material' ? found.sourceId : null",
+            "part-number": "isEmpty(found.partNumber) ? line.part : found.partNumber",
+            "quantity": "coalesce(number(line.quantity), 1)",
+            "unit": "isEmpty(line.unit) ? found.unit : line.unit"
+          }
         },
-        "model": "MaterialRequisition"
+        "map": {
+          "description": "description",
+          "disciplineId": "discipline-id",
+          "equipmentTagNumber": "equipment-tag",
+          "mrNumber": "mr-number",
+          "projectId": "project-id",
+          "requiredDate": "required-date",
+          "responsibleEngineerId": "engineer-id"
+        },
+        "recordType": "supply.material-requisition"
       },
+      "permission": "MaterialRequisition.Create",
       "redirect": "/p/material-requisitions",
       "success": {
         "en": "The MR was created.",
@@ -70,20 +141,35 @@
       }
     },
     "/a/mr-update-quotation": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "mr-update-quotation",
       "kind": "action",
       "parameters": {
-        "action": "UpdateQuotationEvaluation",
-        "args": {
-          "approval": "field:approval",
-          "commercial": "field:commercial",
-          "mrqId": "field:mrqId",
-          "technical": "field:technical"
-        },
-        "model": "MaterialRequisition"
+        "steps": [
+          {
+            "as": "evaluation",
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "approval": "approval",
+                "commercial": "commercial",
+                "quotationStatus": "quotation-status",
+                "technical": "technical"
+              },
+              "recordType": "supply.mr-quotation"
+            },
+            "values": {
+              "approval": "field:approval",
+              "commercial": "field:commercial",
+              "id": "field:mrqId",
+              "quotationStatus": "literal:Evaluated",
+              "technical": "field:technical"
+            }
+          }
+        ]
       },
+      "permission": "MaterialRequisition.Edit",
       "redirect": "/p/mr-details?id={mrId}",
       "success": {
         "en": "The evaluation was updated.",
@@ -94,14 +180,132 @@
       "key": "mr-detail",
       "kind": "data-source",
       "parameters": {
-        "action": "Detail",
-        "args": {
-          "id": "param:id",
-          "userRoles": "context:roles"
+        "as": {
+          "equipmentTag": "equipment-tag",
+          "mrId": "id",
+          "mrNumber": "mr-number",
+          "requiredDate": "required-date"
         },
-        "model": "MaterialRequisition"
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "status",
+            "texts": {
+              "approved": {
+                "en": "Approved",
+                "fa": "Approved"
+              },
+              "cancelled": {
+                "en": "Cancelled",
+                "fa": "Cancelled"
+              },
+              "closed": {
+                "en": "Closed",
+                "fa": "Closed"
+              },
+              "draft": {
+                "en": "Draft",
+                "fa": "Draft"
+              },
+              "issued": {
+                "en": "Issued to Procurement",
+                "fa": "Issued to Procurement"
+              },
+              "submitted": {
+                "en": "Submitted",
+                "fa": "Submitted"
+              },
+              "technical-review": {
+                "en": "Under Technical Review",
+                "fa": "Under Technical Review"
+              }
+            }
+          },
+          {
+            "expression": "hasPermission('PurchaseOrder.Create') && row['is-active'] && row.state != 'closed' && row.state != 'cancelled' && (row.state == 'issued' || (coalesce(row.itemCount, 0) > 0 && coalesce(row.itemsWithoutDemand, 0) == 0)) && coalesce(row.openDemands, 0) == 0",
+            "name": "canCreatePo"
+          }
+        ],
+        "counts": [
+          {
+            "everyRow": true,
+            "name": "itemCount",
+            "parent": "requisition",
+            "recordType": "supply.mr-item"
+          },
+          {
+            "everyRow": true,
+            "name": "itemsWithoutDemand",
+            "parent": "requisition",
+            "recordType": "supply.mr-item",
+            "where": {
+              "demand": {
+                "null": true
+              }
+            }
+          },
+          {
+            "everyRow": true,
+            "name": "openDemands",
+            "parent": "source-requisition",
+            "recordType": "supply.demand",
+            "where": {
+              "source-type": "MaterialRequisition",
+              "status": "Open"
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "mr-number",
+          "description",
+          "required-date",
+          "equipment-tag",
+          {
+            "hidden": true,
+            "name": "state"
+          },
+          {
+            "hidden": true,
+            "name": "is-active"
+          },
+          {
+            "hidden": true,
+            "name": "project-id"
+          },
+          {
+            "hidden": true,
+            "name": "discipline-id"
+          },
+          {
+            "hidden": true,
+            "name": "engineer-id"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "project-id",
+            "label": "ProjectName",
+            "name": "project"
+          },
+          {
+            "field": "discipline-id",
+            "label": "Name",
+            "name": "discipline"
+          },
+          {
+            "field": "engineer-id",
+            "label": "{FirstName} {LastName}",
+            "name": "responsible"
+          }
+        ],
+        "recordType": "supply.material-requisition",
+        "where": {
+          "id": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "MaterialRequisition.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -137,10 +341,99 @@
       "key": "mr-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "List",
-        "model": "MaterialRequisition"
+        "as": {
+          "createdDate": "created-at",
+          "mrId": "id",
+          "mrNumber": "mr-number",
+          "requiredDate": "required-date"
+        },
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "status",
+            "texts": {
+              "approved": {
+                "en": "Approved",
+                "fa": "Approved"
+              },
+              "cancelled": {
+                "en": "Cancelled",
+                "fa": "Cancelled"
+              },
+              "closed": {
+                "en": "Closed",
+                "fa": "Closed"
+              },
+              "draft": {
+                "en": "Draft",
+                "fa": "Draft"
+              },
+              "issued": {
+                "en": "Issued to Procurement",
+                "fa": "Issued to Procurement"
+              },
+              "submitted": {
+                "en": "Submitted",
+                "fa": "Submitted"
+              },
+              "technical-review": {
+                "en": "Under Technical Review",
+                "fa": "Under Technical Review"
+              }
+            }
+          }
+        ],
+        "counts": [
+          {
+            "name": "quotations",
+            "parent": "requisition",
+            "recordType": "supply.mr-quotation"
+          }
+        ],
+        "fields": [
+          "id",
+          "mr-number",
+          "description",
+          "required-date",
+          "created-at",
+          {
+            "hidden": true,
+            "name": "state"
+          },
+          {
+            "hidden": true,
+            "name": "project-id"
+          },
+          {
+            "hidden": true,
+            "name": "discipline-id"
+          }
+        ],
+        "limit": 2000,
+        "lookups": [
+          {
+            "field": "project-id",
+            "label": "ProjectName",
+            "name": "project"
+          },
+          {
+            "field": "discipline-id",
+            "label": "Name",
+            "name": "discipline"
+          }
+        ],
+        "recordType": "supply.material-requisition",
+        "search": [
+          "mr-number",
+          "description"
+        ],
+        "sort": [
+          "-created-at",
+          "-id"
+        ]
       },
-      "provider": "operation",
+      "permission": "MaterialRequisition.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -148,13 +441,42 @@
       "key": "mr-items",
       "kind": "data-source",
       "parameters": {
-        "action": "Items",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "mrItemId": "id",
+          "partNumber": "part-number"
         },
-        "model": "MaterialRequisition"
+        "computed": [
+          {
+            "expression": "row['material-item'] != null or row['catalogue-request'] != null",
+            "name": "inCatalogue"
+          }
+        ],
+        "fields": [
+          "id",
+          "description",
+          "part-number",
+          "quantity",
+          "unit",
+          {
+            "hidden": true,
+            "name": "material-item"
+          },
+          {
+            "hidden": true,
+            "name": "catalogue-request"
+          }
+        ],
+        "limit": 2000,
+        "recordType": "supply.mr-item",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "requisition": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "MaterialRequisition.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -162,13 +484,160 @@
       "key": "mr-letters",
       "kind": "data-source",
       "parameters": {
-        "action": "Letters",
-        "args": {
-          "id": "param:id"
+        "allRows": true,
+        "as": {
+          "date": "letter-date",
+          "number": "letter-number",
+          "type": "letter-type"
         },
-        "model": "MaterialRequisition"
+        "fields": [
+          "id",
+          "letter-type",
+          "letter-number",
+          "subject",
+          "letter-date",
+          "status"
+        ],
+        "recordType": "correspondence.letter",
+        "sort": [
+          "-letter-date"
+        ],
+        "where": {
+          "related-mr": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "MaterialRequisition.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/mr-part-exact": {
+      "key": "mr-part-exact",
+      "kind": "data-source",
+      "parameters": {
+        "limit": 1,
+        "pass": [
+          "code"
+        ],
+        "require": [
+          "code"
+        ],
+        "sources": [
+          "mr-part-exact-approved",
+          "mr-part-exact-stock"
+        ]
+      },
+      "permission": "MaterialRequisition.Create",
+      "provider": "rows-union",
+      "serves": "grid"
+    },
+    "/d/mr-part-exact-approved": {
+      "key": "mr-part-exact-approved",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "partNumber": "part-number",
+          "sourceId": "id"
+        },
+        "computed": [
+          {
+            "expression": "'request'",
+            "name": "source"
+          },
+          {
+            "expression": "isEmpty(row.description) ? row['part-number'] : row['part-number'] + ' — ' + trim(row.description)",
+            "name": "text"
+          }
+        ],
+        "fields": [
+          "id",
+          "part-number",
+          "description",
+          {
+            "hidden": true,
+            "name": "uom"
+          },
+          {
+            "hidden": true,
+            "name": "completed-date"
+          }
+        ],
+        "limit": 60,
+        "lookups": [
+          {
+            "field": "uom",
+            "label": "Code",
+            "name": "unit"
+          }
+        ],
+        "permission": "MaterialRequisition.Create",
+        "recordType": "supply.catalogue-part",
+        "sort": [
+          "-completed-date"
+        ],
+        "where": {
+          "is-active": true,
+          "part-number": {
+            "codeEq": "param:code",
+            "null": false
+          },
+          "status": "Completed"
+        }
+      },
+      "permission": "MaterialRequisition.Create",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/mr-part-exact-stock": {
+      "key": "mr-part-exact-stock",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "partNumber": "material-code",
+          "sourceId": "id"
+        },
+        "computed": [
+          {
+            "expression": "'material'",
+            "name": "source"
+          },
+          {
+            "expression": "isEmpty(row.description) ? row['material-code'] : row['material-code'] + ' — ' + trim(row.description)",
+            "name": "text"
+          }
+        ],
+        "fields": [
+          "id",
+          "material-code",
+          "description",
+          {
+            "hidden": true,
+            "name": "uom"
+          }
+        ],
+        "limit": 60,
+        "lookups": [
+          {
+            "field": "uom",
+            "label": "Code",
+            "name": "unit"
+          }
+        ],
+        "permission": "MaterialRequisition.Create",
+        "recordType": "supply.material-part",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "is-active": true,
+          "material-code": {
+            "codeEq": "param:code"
+          }
+        }
+      },
+      "permission": "MaterialRequisition.Create",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -176,13 +645,236 @@
       "key": "mr-part-lookup",
       "kind": "data-source",
       "parameters": {
-        "action": "PartLookup",
-        "args": {
-          "q": "param:q"
-        },
-        "model": "MaterialRequisition"
+        "distinct": "partNumber",
+        "limit": 20,
+        "min": 2,
+        "pass": [
+          "code"
+        ],
+        "require": [
+          "code"
+        ],
+        "sources": [
+          "mr-parts-approved",
+          "mr-parts-stock",
+          "mr-parts-stock-text"
+        ]
       },
-      "provider": "operation",
+      "permission": "MaterialRequisition.Create",
+      "provider": "rows-union",
+      "serves": "grid"
+    },
+    "/d/mr-parts-approved": {
+      "key": "mr-parts-approved",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "partNumber": "part-number",
+          "sourceId": "id"
+        },
+        "computed": [
+          {
+            "expression": "'request'",
+            "name": "source"
+          },
+          {
+            "expression": "isEmpty(row.description) ? row['part-number'] : row['part-number'] + ' — ' + trim(row.description)",
+            "name": "text"
+          }
+        ],
+        "fields": [
+          "id",
+          "part-number",
+          "description",
+          {
+            "hidden": true,
+            "name": "uom"
+          },
+          {
+            "hidden": true,
+            "name": "manufacturer-part-number"
+          },
+          {
+            "hidden": true,
+            "name": "supplier-part-number"
+          },
+          {
+            "hidden": true,
+            "name": "old-manufacturer-part-number"
+          },
+          {
+            "hidden": true,
+            "name": "completed-date"
+          }
+        ],
+        "limit": 60,
+        "lookups": [
+          {
+            "field": "uom",
+            "label": "Code",
+            "name": "unit"
+          }
+        ],
+        "permission": "MaterialRequisition.Create",
+        "recordType": "supply.catalogue-part",
+        "sort": [
+          "-completed-date"
+        ],
+        "where": {
+          "$or": [
+            {
+              "part-number": {
+                "codeHas": "param:code"
+              }
+            },
+            {
+              "manufacturer-part-number": {
+                "codeHas": "param:code"
+              }
+            },
+            {
+              "supplier-part-number": {
+                "codeHas": "param:code"
+              }
+            },
+            {
+              "old-manufacturer-part-number": {
+                "codeHas": "param:code"
+              }
+            }
+          ],
+          "is-active": true,
+          "part-number": {
+            "null": false
+          },
+          "status": "Completed"
+        }
+      },
+      "permission": "MaterialRequisition.Create",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/mr-parts-stock": {
+      "key": "mr-parts-stock",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "partNumber": "material-code",
+          "sourceId": "id"
+        },
+        "computed": [
+          {
+            "expression": "'material'",
+            "name": "source"
+          },
+          {
+            "expression": "isEmpty(row.description) ? row['material-code'] : row['material-code'] + ' — ' + trim(row.description)",
+            "name": "text"
+          }
+        ],
+        "fields": [
+          "id",
+          "material-code",
+          "description",
+          {
+            "hidden": true,
+            "name": "uom"
+          },
+          {
+            "hidden": true,
+            "name": "manufacturer-part-number"
+          }
+        ],
+        "limit": 60,
+        "lookups": [
+          {
+            "field": "uom",
+            "label": "Code",
+            "name": "unit"
+          }
+        ],
+        "permission": "MaterialRequisition.Create",
+        "recordType": "supply.material-part",
+        "sort": [
+          "material-code"
+        ],
+        "where": {
+          "$or": [
+            {
+              "material-code": {
+                "codeHas": "param:code"
+              }
+            },
+            {
+              "manufacturer-part-number": {
+                "codeHas": "param:code"
+              }
+            }
+          ],
+          "is-active": true
+        }
+      },
+      "permission": "MaterialRequisition.Create",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/mr-parts-stock-text": {
+      "key": "mr-parts-stock-text",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "partNumber": "material-code",
+          "sourceId": "id"
+        },
+        "computed": [
+          {
+            "expression": "'material'",
+            "name": "source"
+          },
+          {
+            "expression": "isEmpty(row.description) ? row['material-code'] : row['material-code'] + ' — ' + trim(row.description)",
+            "name": "text"
+          }
+        ],
+        "fields": [
+          "id",
+          "material-code",
+          "description",
+          {
+            "hidden": true,
+            "name": "uom"
+          },
+          {
+            "hidden": true,
+            "name": "long-description"
+          }
+        ],
+        "limit": 60,
+        "lookups": [
+          {
+            "field": "uom",
+            "label": "Code",
+            "name": "unit"
+          }
+        ],
+        "permission": "MaterialRequisition.Create",
+        "recordType": "supply.material-part",
+        "search": [
+          "description",
+          "long-description"
+        ],
+        "searchParam": "code",
+        "sort": [
+          "material-code"
+        ],
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "MaterialRequisition.Create",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -204,13 +896,47 @@
       "key": "mr-quotations",
       "kind": "data-source",
       "parameters": {
-        "action": "Quotations",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "inquiryDate": "inquiry-date",
+          "mrId": "requisition",
+          "mrqId": "id",
+          "mrqNumber": "mrq-number",
+          "quotedAmount": "quoted-amount",
+          "status": "quotation-status",
+          "vendor": "vendor-name"
         },
-        "model": "MaterialRequisition"
+        "fields": [
+          "id",
+          "mrq-number",
+          "requisition",
+          "vendor-name",
+          "inquiry-date",
+          "quoted-amount",
+          "currency",
+          "quotation-status",
+          "technical",
+          "commercial",
+          "approval",
+          "notes"
+        ],
+        "limit": 2000,
+        "lookups": [
+          {
+            "field": "requisition",
+            "label": "mr-number",
+            "name": "mrNumber"
+          }
+        ],
+        "recordType": "supply.mr-quotation",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "requisition": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "MaterialRequisition.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -630,52 +1356,45 @@
           "options": [
             {
               "label": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "value": "Draft"
-            },
-            {
-              "label": {
                 "en": "Submitted",
                 "fa": "ارسال‌شده"
               },
-              "value": "Submitted"
+              "value": "submit"
             },
             {
               "label": {
                 "en": "Under Technical Review",
                 "fa": "در بررسی فنی"
               },
-              "value": "Under Technical Review"
+              "value": "review"
             },
             {
               "label": {
                 "en": "Approved",
                 "fa": "تأییدشده"
               },
-              "value": "Approved"
+              "value": "approve"
             },
             {
               "label": {
                 "en": "Issued to Procurement",
                 "fa": "ارسال به خرید"
               },
-              "value": "Issued to Procurement"
+              "value": "issue"
             },
             {
               "label": {
                 "en": "Closed",
                 "fa": "بسته"
               },
-              "value": "Closed"
+              "value": "close"
             },
             {
               "label": {
                 "en": "Cancelled",
                 "fa": "لغوشده"
               },
-              "value": "Cancelled"
+              "value": "cancel"
             }
           ],
           "ordered": false,
@@ -743,52 +1462,45 @@
           "options": [
             {
               "label": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "value": "Draft"
-            },
-            {
-              "label": {
                 "en": "Submitted",
                 "fa": "ارسال‌شده"
               },
-              "value": "Submitted"
+              "value": "submit"
             },
             {
               "label": {
                 "en": "Under Technical Review",
                 "fa": "در بررسی فنی"
               },
-              "value": "Under Technical Review"
+              "value": "review"
             },
             {
               "label": {
                 "en": "Approved",
                 "fa": "تأییدشده"
               },
-              "value": "Approved"
+              "value": "approve"
             },
             {
               "label": {
                 "en": "Issued to Procurement",
                 "fa": "ارسال به خرید"
               },
-              "value": "Issued to Procurement"
+              "value": "issue"
             },
             {
               "label": {
                 "en": "Closed",
                 "fa": "بسته"
               },
-              "value": "Closed"
+              "value": "close"
             },
             {
               "label": {
                 "en": "Cancelled",
                 "fa": "لغوشده"
               },
-              "value": "Cancelled"
+              "value": "cancel"
             }
           ],
           "ordered": false,
@@ -923,7 +1635,7 @@
                   "fa": "شماره قطعه"
                 },
                 "labelField": "text",
-                "source": "/d/mr-part-lookup?pageSize=20&q={q}",
+                "source": "/d/mr-part-lookup?pageSize=20&code={q}",
                 "valueField": "partNumber"
               },
               {
@@ -1181,7 +1893,7 @@
                   "fa": "شماره قطعه"
                 },
                 "labelField": "text",
-                "source": "/d/mr-part-lookup?pageSize=20&q={q}",
+                "source": "/d/mr-part-lookup?pageSize=20&code={q}",
                 "valueField": "partNumber"
               },
               {
@@ -3098,7 +3810,13 @@
       "mr-grid",
       "mr-items",
       "mr-letters",
+      "mr-part-exact",
+      "mr-part-exact-approved",
+      "mr-part-exact-stock",
       "mr-part-lookup",
+      "mr-parts-approved",
+      "mr-parts-stock",
+      "mr-parts-stock-text",
       "mr-projects",
       "mr-quotations"
     ],
@@ -3313,8 +4031,13 @@
         "/d/mr-engineers": true,
         "/d/mr-grid": true,
         "/d/mr-items": true,
-        "/d/mr-letters": true,
+        "/d/mr-part-exact": true,
+        "/d/mr-part-exact-approved": true,
+        "/d/mr-part-exact-stock": true,
         "/d/mr-part-lookup": true,
+        "/d/mr-parts-approved": true,
+        "/d/mr-parts-stock": true,
+        "/d/mr-parts-stock-text": true,
         "/d/mr-projects": true,
         "/d/mr-quotations": true,
         "/f/mr-add-quotation": true,
@@ -3385,8 +4108,13 @@
         "/d/mr-engineers": true,
         "/d/mr-grid": true,
         "/d/mr-items": true,
-        "/d/mr-letters": true,
+        "/d/mr-part-exact": true,
+        "/d/mr-part-exact-approved": true,
+        "/d/mr-part-exact-stock": true,
         "/d/mr-part-lookup": true,
+        "/d/mr-parts-approved": true,
+        "/d/mr-parts-stock": true,
+        "/d/mr-parts-stock-text": true,
         "/d/mr-projects": true,
         "/d/mr-quotations": true,
         "/f/mr-add-quotation": true,
@@ -3863,8 +4591,13 @@
         "/d/mr-engineers": true,
         "/d/mr-grid": true,
         "/d/mr-items": true,
-        "/d/mr-letters": true,
+        "/d/mr-part-exact": true,
+        "/d/mr-part-exact-approved": true,
+        "/d/mr-part-exact-stock": true,
         "/d/mr-part-lookup": true,
+        "/d/mr-parts-approved": true,
+        "/d/mr-parts-stock": true,
+        "/d/mr-parts-stock-text": true,
         "/d/mr-projects": true,
         "/d/mr-quotations": true,
         "/f/mr-add-quotation": true,
@@ -3918,7 +4651,6 @@
         "/d/mr-detail": true,
         "/d/mr-grid": true,
         "/d/mr-items": true,
-        "/d/mr-letters": true,
         "/d/mr-quotations": true,
         "/f/mr-add-quotation": true,
         "/f/mr-add-quotation/{id}": true,
@@ -4409,7 +5141,13 @@
         "/d/mr-grid": true,
         "/d/mr-items": true,
         "/d/mr-letters": true,
+        "/d/mr-part-exact": true,
+        "/d/mr-part-exact-approved": true,
+        "/d/mr-part-exact-stock": true,
         "/d/mr-part-lookup": true,
+        "/d/mr-parts-approved": true,
+        "/d/mr-parts-stock": true,
+        "/d/mr-parts-stock-text": true,
         "/d/mr-projects": true,
         "/d/mr-quotations": true,
         "/f/mr-add-quotation": true,

@@ -597,66 +597,9 @@
             ]
           }
         }
-      },
-      "vendor-qualification-history": {
-        "version": 1,
-        "title": {
-          "en": "Vendor qualification history",
-          "fa": "تاریخچه‌ی صلاحیت فروشنده"
-        },
-        "description": {
-          "en": "Vendor qualification history",
-          "fa": "تاریخچه‌ی صلاحیت فروشنده"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "computed",
-          "parameters": {
-            "query": "supply.vendor-qualification-history",
-            "args": {
-              "id": "param:id"
-            },
-            "filterable": [
-              "*"
-            ]
-          }
-        }
       }
     },
     "actions": {
-      "vendor-qualification": {
-        "version": 1,
-        "title": {
-          "en": "Set the qualification",
-          "fa": "ثبت صلاحیت"
-        },
-        "description": {
-          "en": "Set the qualification",
-          "fa": "ثبت صلاحیت"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "function.call",
-          "parameters": {
-            "function": "supply.vendor-set-qualification",
-            "args": {
-              "vendorId": "field:id",
-              "newStatus": "field:newStatus",
-              "category": "field:category",
-              "effectiveDate": "field:effectiveDate",
-              "expiryDate": "field:expiryDate",
-              "evidenceReference": "field:evidenceReference",
-              "reason": "field:reason",
-              "actorEmployeeId": "context:employeeId"
-            }
-          },
-          "success": {
-            "en": "The qualification was saved.",
-            "fa": "صلاحیت ثبت شد."
-          },
-          "redirect": "/p/vendor-details?id={id}"
-        }
-      },
       "vendor-recalculate-risk": {
         "version": 1,
         "title": {

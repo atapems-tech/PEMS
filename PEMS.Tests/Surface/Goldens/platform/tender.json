@@ -1,18 +1,150 @@
 {
   "addresses": {
     "/a/tender-approve-negotiation": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tender-approve-negotiation",
       "kind": "action",
       "parameters": {
-        "args": {
-          "bidNegotiationId": "field:bidNegotiationId",
-          "ip": "context:ip",
-          "tenderId": "field:tenderId"
-        },
-        "function": "supply.tender-approve-negotiation"
+        "steps": [
+          {
+            "as": "negotiation",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "bid": "bidKey",
+                "negotiation-status": "waiting"
+              },
+              "missing": {
+                "en": "The negotiation was not found.",
+                "fa": "این مذاکره یافت نشد."
+              },
+              "order": "round-no",
+              "recordType": "core.bid-negotiation"
+            },
+            "values": {
+              "bidKey": "field:bidId",
+              "waiting": "literal:Proposed"
+            }
+          },
+          {
+            "as": "bid",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "bidKey"
+              },
+              "missing": {
+                "en": "The bid was not found.",
+                "fa": "پیشنهاد یافت نشد."
+              },
+              "recordType": "core.bid"
+            },
+            "values": {
+              "bidKey": "field:bidId"
+            }
+          },
+          {
+            "as": "tender",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "tenderKey"
+              },
+              "missing": {
+                "en": "Tender not found.",
+                "fa": "مناقصه یافت نشد."
+              },
+              "recordType": "core.tender"
+            },
+            "values": {
+              "tenderKey": "step:bid.tender"
+            }
+          },
+          {
+            "as": "sod",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "You may not do this.",
+                    "fa": "اجازه‌ی انجام این کار را ندارید."
+                  },
+                  "when": "!isEmpty(values.maker) and isEmpty(user.name)"
+                },
+                {
+                  "message": {
+                    "en": "Under the separation-of-duties policy the one who created the tender may not approve it.",
+                    "fa": "طبق سیاست تفکیک وظایف، ایجادکننده‌ی مناقصه نمی‌تواند همان مناقصه را تأیید کند."
+                  },
+                  "when": "!isEmpty(values.maker) and lower(values.maker) == lower(text(user.name)) and !hasRole('SystemAdmin')"
+                }
+              ],
+              "values": {
+                "exempt": "!isEmpty(values.maker) and lower(values.maker) == lower(text(user.name)) and hasRole('SystemAdmin')"
+              }
+            },
+            "values": {
+              "maker": "step:tender.created-by"
+            }
+          },
+          {
+            "handler": "access.record",
+            "parameters": {
+              "action": "Approve",
+              "reason": "SoD exemption: SystemAdmin approved a tender they created (owner decision D-OPEN-04, Tender Create<->Approve)",
+              "resource": "Tender"
+            },
+            "values": {
+              "resourceId": "step:tender.id"
+            },
+            "when": "steps.sod.exempt == 'true'"
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This negotiation has already been decided.",
+                    "fa": "این مذاکره قبلاً تصمیم‌گیری شده است."
+                  },
+                  "when": "row['negotiation-status'] != 'Proposed'"
+                }
+              ],
+              "gate": "approve",
+              "map": {
+                "approvedBy": "approved-by",
+                "approvedDate": "approved-date",
+                "status": "negotiation-status"
+              },
+              "recordType": "core.bid-negotiation"
+            },
+            "values": {
+              "approvedBy": "context:employeeId",
+              "approvedDate": "literal:$now",
+              "id": "step:negotiation.id",
+              "status": "literal:Approved"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "approve",
+              "map": {
+                "negotiated": "negotiated-value"
+              },
+              "recordType": "core.bid"
+            },
+            "values": {
+              "id": "field:bidId",
+              "negotiated": "step:negotiation.negotiated-value"
+            }
+          }
+        ]
       },
+      "permission": "Tender.Approve",
       "redirect": "/p/tender-details?id={tenderId}",
       "success": {
         "en": "Negotiation approved.",
@@ -20,41 +152,90 @@
       }
     },
     "/a/tender-close-bidding": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tender-close-bidding",
       "kind": "action",
       "parameters": {
-        "args": {
-          "tenderId": "field:tenderId"
-        },
-        "function": "supply.tender-close-bidding"
+        "steps": [
+          {
+            "as": "tender",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "tenderKey"
+              },
+              "missing": {
+                "en": "Tender not found.",
+                "fa": "مناقصه یافت نشد."
+              },
+              "recordType": "core.tender"
+            },
+            "values": {
+              "tenderKey": "field:tenderId"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Bidding is closed only while the tender is Open.",
+                    "fa": "بستن مناقصه فقط از وضعیت Open مجاز است."
+                  },
+                  "when": "row['tender-status'] != 'Open'"
+                }
+              ],
+              "gate": "edit",
+              "map": {
+                "status": "tender-status"
+              },
+              "recordType": "core.tender"
+            },
+            "values": {
+              "id": "field:tenderId",
+              "status": "literal:Closed"
+            }
+          }
+        ]
       },
-      "redirect": "/Tender/Details/{tenderId}",
+      "permission": "Tender.Edit",
+      "redirect": "/p/tender-details?id={tenderId}",
       "success": {
         "en": "Bidding was closed.",
         "fa": "دریافت پیشنهاد بسته شد."
       }
     },
     "/a/tender-create": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tender-create",
       "kind": "action",
       "parameters": {
-        "args": {
-          "commercialRequirements": "field:commercialRequirements",
-          "contractualRequirements": "field:contractualRequirements",
-          "inspectionRequirements": "field:inspectionRequirements",
-          "issueDate": "field:issueDate",
-          "procurementPackageId": "field:procurementPackageId",
-          "requiresVendorQualification": "field:requiresVendorQualification",
-          "responseDeadline": "field:responseDeadline",
-          "technicalRequirements": "field:technicalRequirements",
-          "title": "field:title"
-        },
-        "function": "supply.tender-create"
+        "steps": [
+          {
+            "as": "tender",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "create",
+              "map": {
+                "commercialRequirements": "commercial-requirements",
+                "contractualRequirements": "contractual-requirements",
+                "inspectionRequirements": "inspection-requirements",
+                "issueDate": "issue-date",
+                "procurementPackageId": "package",
+                "requiresVendorQualification": "requires-vendor-qualification",
+                "responseDeadline": "response-deadline",
+                "technicalRequirements": "technical-requirements",
+                "title": "title"
+              },
+              "recordType": "core.tender"
+            }
+          }
+        ]
       },
+      "permission": "Tender.Create",
       "redirect": "/p/tenders",
       "success": {
         "en": "The tender was created.",
@@ -62,157 +243,1110 @@
       }
     },
     "/a/tender-create-contract": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tender-create-contract",
       "kind": "action",
       "parameters": {
-        "args": {
-          "contractNo": "field:contractNo",
-          "endDate": "field:endDate",
-          "ip": "context:ip",
-          "startDate": "field:startDate",
-          "tenderId": "field:tenderId"
-        },
-        "function": "supply.tender-create-contract"
+        "steps": [
+          {
+            "handler": "access.check",
+            "parameters": {
+              "action": "Approve",
+              "mode": "strict",
+              "resource": "Tender"
+            },
+            "values": {
+              "resourceId": "field:tenderId"
+            }
+          },
+          {
+            "as": "tender",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "tenderKey"
+              },
+              "missing": {
+                "en": "Tender not found.",
+                "fa": "مناقصه یافت نشد."
+              },
+              "recordType": "core.tender"
+            },
+            "values": {
+              "tenderKey": "field:tenderId"
+            }
+          },
+          {
+            "as": "sod",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "You may not do this.",
+                    "fa": "اجازه‌ی انجام این کار را ندارید."
+                  },
+                  "when": "!isEmpty(values.maker) and isEmpty(user.name)"
+                },
+                {
+                  "message": {
+                    "en": "Under the separation-of-duties policy the one who created the tender may not approve it.",
+                    "fa": "طبق سیاست تفکیک وظایف، ایجادکننده‌ی مناقصه نمی‌تواند همان مناقصه را تأیید کند."
+                  },
+                  "when": "!isEmpty(values.maker) and lower(values.maker) == lower(text(user.name)) and !hasRole('SystemAdmin')"
+                }
+              ],
+              "values": {
+                "exempt": "!isEmpty(values.maker) and lower(values.maker) == lower(text(user.name)) and hasRole('SystemAdmin')"
+              }
+            },
+            "values": {
+              "maker": "step:tender.created-by"
+            }
+          },
+          {
+            "handler": "access.record",
+            "parameters": {
+              "action": "Approve",
+              "reason": "SoD exemption: SystemAdmin approved a tender they created (owner decision D-OPEN-04, Tender Create<->Approve)",
+              "resource": "Tender"
+            },
+            "values": {
+              "resourceId": "step:tender.id"
+            },
+            "when": "steps.sod.exempt == 'true'"
+          },
+          {
+            "as": "ready",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The tender must be awarded to a winner before its contract is created.",
+                    "fa": "پیش از ساخت قرارداد، مناقصه باید به یک برنده رسیده باشد (Awarded)."
+                  },
+                  "when": "values.status != 'Awarded' or isEmpty(values.bid)"
+                },
+                {
+                  "message": {
+                    "en": "A contract was already created for this tender.",
+                    "fa": "برای این مناقصه قبلاً قرارداد ساخته شده است."
+                  },
+                  "when": "!isEmpty(values.contract)"
+                }
+              ],
+              "values": {
+                "checked": "'yes'"
+              }
+            },
+            "values": {
+              "bid": "step:tender.awarded-bid",
+              "contract": "step:tender.contract",
+              "status": "step:tender.tender-status"
+            }
+          },
+          {
+            "as": "bid",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "bidKey",
+                "tender": "tenderKey"
+              },
+              "missing": {
+                "en": "The winning bid was not found.",
+                "fa": "پیشنهاد برنده یافت نشد."
+              },
+              "recordType": "core.bid"
+            },
+            "values": {
+              "bidKey": "step:tender.awarded-bid",
+              "tenderKey": "field:tenderId"
+            }
+          },
+          {
+            "as": "package",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "packageId"
+              },
+              "missing": {
+                "en": "The package was not found.",
+                "fa": "Package یافت نشد."
+              },
+              "permission": "Tender.Approve",
+              "recordType": "core.procurement-package"
+            },
+            "values": {
+              "packageId": "step:tender.package"
+            }
+          },
+          {
+            "as": "c",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "create",
+              "map": {
+                "contractNo": "contract-no",
+                "criticalityClass": "criticality-class",
+                "endDate": "end-date",
+                "projectId": "project",
+                "requiresInspection": "requires-inspection",
+                "startDate": "start-date",
+                "value": "contract-value",
+                "vendorId": "vendor"
+              },
+              "recordType": "supply.contract"
+            },
+            "values": {
+              "contractNo": "field:contractNo",
+              "criticalityClass": "step:package.criticality-class",
+              "endDate": "field:endDate",
+              "projectId": "step:package.project",
+              "requiresInspection": "step:package.requires-inspection",
+              "startDate": "field:startDate",
+              "value": "step:bid.final-value",
+              "vendorId": "step:bid.vendor"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "approve",
+              "map": {
+                "contract": "contract"
+              },
+              "recordType": "core.tender"
+            },
+            "values": {
+              "contract": "step:c.id",
+              "id": "field:tenderId"
+            }
+          },
+          {
+            "as": "event",
+            "handler": "access.record",
+            "parameters": {
+              "action": "Create",
+              "reason": "Creator attribution: contract created from the awarded tender",
+              "resource": "Contracts"
+            },
+            "values": {
+              "resourceId": "step:c.id"
+            }
+          }
+        ]
       },
-      "redirect": "/p/contract-details?id={result}",
+      "permission": "Tender.Approve",
+      "redirect": "/p/contract-details?id={c.id}",
       "success": {
         "en": "Contract draft created from the winning bid.",
         "fa": "پیش‌نویس قرارداد از پیشنهاد برنده ایجاد شد."
       }
     },
     "/a/tender-invite-vendor": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tender-invite-vendor",
       "kind": "action",
       "parameters": {
-        "args": {
-          "tenderId": "field:tenderId",
-          "vendorId": "field:vendorId"
-        },
-        "function": "supply.tender-invite-vendor"
+        "steps": [
+          {
+            "as": "tender",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "tenderKey"
+              },
+              "missing": {
+                "en": "Tender not found.",
+                "fa": "مناقصه یافت نشد."
+              },
+              "recordType": "core.tender"
+            },
+            "values": {
+              "tenderKey": "field:tenderId"
+            }
+          },
+          {
+            "as": "m",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "vendor",
+                  "recordType": "core.vendor",
+                  "where": {
+                    "id": "param:vendorKey"
+                  }
+                },
+                {
+                  "name": "qualified",
+                  "recordType": "core.vendor",
+                  "where": {
+                    "$or": [
+                      {},
+                      {
+                        "qualification-expiry-date": {
+                          "gte": "$now"
+                        }
+                      }
+                    ],
+                    "id": "param:vendorKey",
+                    "qualification-status": "Qualified"
+                  }
+                },
+                {
+                  "name": "invited",
+                  "recordType": "core.tender-invited-vendor",
+                  "where": {
+                    "tender": "param:tenderKey",
+                    "vendor": "param:vendorKey"
+                  }
+                }
+              ]
+            },
+            "values": {
+              "tenderKey": "field:tenderId",
+              "vendorKey": "field:vendorId"
+            }
+          },
+          {
+            "as": "v",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Vendor invitations are allowed only before bidding opens.",
+                    "fa": "دعوت از فروشنده فقط پیش از باز شدن مناقصه مجاز است."
+                  },
+                  "when": "values.status != 'Draft' and values.status != 'Issued'"
+                },
+                {
+                  "message": {
+                    "en": "Vendor not found.",
+                    "fa": "فروشنده یافت نشد."
+                  },
+                  "when": "values.vendor == '0'"
+                },
+                {
+                  "message": {
+                    "en": "This vendor has already been invited.",
+                    "fa": "این فروشنده قبلاً دعوت شده است."
+                  },
+                  "when": "values.invited != '0'"
+                },
+                {
+                  "message": {
+                    "en": "This tender requires a currently qualified vendor.",
+                    "fa": "این مناقصه به فروشنده‌ای نیاز دارد که هم‌اکنون واجد صلاحیت باشد."
+                  },
+                  "when": "values.requires == 'true' and values.qualified == '0'"
+                }
+              ],
+              "values": {
+                "confirmed": "values.qualified != '0'"
+              }
+            },
+            "values": {
+              "invited": "step:m.invited",
+              "qualified": "step:m.qualified",
+              "requires": "step:tender.requires-vendor-qualification",
+              "status": "step:tender.tender-status",
+              "vendor": "step:m.vendor"
+            }
+          },
+          {
+            "as": "invitation",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "confirmed": "qualification-confirmed",
+                "tenderId": "tender",
+                "vendorId": "vendor"
+              },
+              "recordType": "core.tender-invited-vendor"
+            },
+            "values": {
+              "confirmed": "step:v.confirmed"
+            }
+          }
+        ]
       },
-      "redirect": "/Tender/Details/{tenderId}",
+      "permission": "Tender.Edit",
+      "redirect": "/p/tender-details?id={tenderId}",
       "success": {
         "en": "The vendor was invited.",
         "fa": "تامین‌کننده دعوت شد."
       }
     },
     "/a/tender-open-for-bidding": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tender-open-for-bidding",
       "kind": "action",
       "parameters": {
-        "args": {
-          "tenderId": "field:tenderId"
-        },
-        "function": "supply.tender-open-for-bidding"
+        "steps": [
+          {
+            "as": "tender",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "tenderKey"
+              },
+              "missing": {
+                "en": "Tender not found.",
+                "fa": "مناقصه یافت نشد."
+              },
+              "recordType": "core.tender"
+            },
+            "values": {
+              "tenderKey": "field:tenderId"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "A tender is opened for bidding only from Draft.",
+                    "fa": "باز کردن مناقصه فقط از وضعیت Draft مجاز است."
+                  },
+                  "when": "row['tender-status'] != 'Draft'"
+                }
+              ],
+              "gate": "edit",
+              "map": {
+                "status": "tender-status"
+              },
+              "recordType": "core.tender"
+            },
+            "values": {
+              "id": "field:tenderId",
+              "status": "literal:Open"
+            }
+          }
+        ]
       },
-      "redirect": "/Tender/Details/{tenderId}",
+      "permission": "Tender.Edit",
+      "redirect": "/p/tender-details?id={tenderId}",
       "success": {
         "en": "The tender was opened for bidding.",
         "fa": "مناقصه برای پیشنهاد باز شد."
       }
     },
     "/a/tender-raise-clarification": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tender-raise-clarification",
       "kind": "action",
       "parameters": {
-        "args": {
-          "body": "field:body",
-          "procurementPackageId": "field:procurementPackageId",
-          "subject": "field:subject",
-          "tenderId": "field:tenderId",
-          "type": "field:type",
-          "vendorId": "field:vendorId"
-        },
-        "function": "supply.tender-raise-clarification"
+        "steps": [
+          {
+            "as": "tender",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "tenderKey"
+              },
+              "missing": {
+                "en": "Tender not found.",
+                "fa": "مناقصه یافت نشد."
+              },
+              "recordType": "core.tender"
+            },
+            "values": {
+              "tenderKey": "field:tenderId"
+            }
+          },
+          {
+            "as": "package",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "packageId"
+              },
+              "missing": {
+                "en": "The package was not found.",
+                "fa": "Package یافت نشد."
+              },
+              "permission": "Tender.Edit",
+              "recordType": "core.procurement-package"
+            },
+            "values": {
+              "packageId": "step:tender.package"
+            }
+          },
+          {
+            "as": "communication",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "clarify",
+              "map": {
+                "body": "body",
+                "packageId": "package",
+                "subject": "subject",
+                "tenderId": "tender",
+                "type": "type",
+                "vendorId": "vendor"
+              },
+              "recordType": "core.procurement-communication"
+            },
+            "values": {
+              "packageId": "step:tender.package"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "clarify",
+              "map": {
+                "stage": "stage",
+                "status": "package-status"
+              },
+              "permission": "Tender.Edit",
+              "recordType": "core.procurement-package"
+            },
+            "values": {
+              "id": "step:tender.package",
+              "stage": "literal:VendorInquiry",
+              "status": "literal:InProgress"
+            },
+            "when": "values.type == 'VendorInquiry' and (steps.package.stage == 'MR')"
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "clarify",
+              "map": {
+                "stage": "stage",
+                "status": "package-status"
+              },
+              "permission": "Tender.Edit",
+              "recordType": "core.procurement-package"
+            },
+            "values": {
+              "id": "step:tender.package",
+              "stage": "literal:TechnicalClarification",
+              "status": "literal:InProgress"
+            },
+            "when": "(values.type == 'TechnicalClarification' or values.type == 'EngineeringQuestion') and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry')"
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "clarify",
+              "map": {
+                "stage": "stage",
+                "status": "package-status"
+              },
+              "permission": "Tender.Edit",
+              "recordType": "core.procurement-package"
+            },
+            "values": {
+              "id": "step:tender.package",
+              "stage": "literal:Response",
+              "status": "literal:InProgress"
+            },
+            "when": "values.type == 'Response' and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry' or steps.package.stage == 'TechnicalClarification' or steps.package.stage == 'MRQ')"
+          }
+        ]
       },
-      "redirect": "/Tender/Details/{tenderId}",
+      "permission": "Tender.Edit",
+      "redirect": "/p/tender-details?id={tenderId}",
       "success": {
         "en": "The clarification was raised.",
         "fa": "شفاف‌سازی ثبت شد."
       }
     },
     "/a/tender-record-evaluation": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tender-record-evaluation",
       "kind": "action",
       "parameters": {
-        "args": {
-          "bidId": "field:bidId",
-          "comment": "field:comment",
-          "decision": "field:decision",
-          "evaluationType": "field:evaluationType",
-          "evaluatorEmployeeId": "context:employeeId"
-        },
-        "function": "supply.tender-record-evaluation"
+        "steps": [
+          {
+            "as": "bid",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "bidKey"
+              },
+              "missing": {
+                "en": "The bid was not found.",
+                "fa": "پیشنهاد یافت نشد."
+              },
+              "recordType": "core.bid"
+            },
+            "values": {
+              "bidKey": "field:bidId"
+            }
+          },
+          {
+            "as": "v",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The evaluation is Technical or Commercial.",
+                    "fa": "نوع ارزیابی باید Technical یا Commercial باشد."
+                  },
+                  "when": "values.evaluationType != 'Technical' and values.evaluationType != 'Commercial'"
+                },
+                {
+                  "message": {
+                    "en": "The decision is Pending, Passed or Failed.",
+                    "fa": "تصمیم ارزیابی باید Pending/Passed/Failed باشد."
+                  },
+                  "when": "values.decision != 'Pending' and values.decision != 'Passed' and values.decision != 'Failed'"
+                },
+                {
+                  "message": {
+                    "en": "This bid cannot be evaluated in its present status.",
+                    "fa": "ارزیابی روی این پیشنهاد در وضعیت فعلی مجاز نیست."
+                  },
+                  "when": "values.status != 'Submitted' and values.status != 'UnderTechnicalEvaluation' and values.status != 'UnderCommercialEvaluation'"
+                }
+              ],
+              "values": {
+                "next": "values.evaluationType == 'Technical' ? 'UnderTechnicalEvaluation' : 'UnderCommercialEvaluation'"
+              }
+            },
+            "values": {
+              "status": "step:bid.bid-status"
+            }
+          },
+          {
+            "as": "evaluation",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "bidId": "bid",
+                "comment": "comment",
+                "decision": "decision",
+                "disciplineRole": "discipline-role",
+                "evaluationType": "evaluation-type",
+                "evaluator": "evaluator"
+              },
+              "recordType": "core.bid-evaluation"
+            },
+            "values": {
+              "evaluator": "context:employeeId"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "next": "bid-status"
+              },
+              "recordType": "core.bid"
+            },
+            "values": {
+              "id": "field:bidId",
+              "next": "step:v.next"
+            }
+          }
+        ]
       },
-      "redirect": "/Tender/Details/{tenderId}",
+      "permission": "Tender.Edit",
+      "redirect": "/p/tender-details?id={tenderId}",
       "success": {
         "en": "The evaluation was recorded.",
         "fa": "ارزیابی ثبت شد."
       }
     },
     "/a/tender-request-negotiation": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tender-request-negotiation",
       "kind": "action",
       "parameters": {
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "bidId": "field:bidId",
-          "justification": "field:justification",
-          "negotiatedValue": "field:negotiatedValue",
-          "participants": "field:participants"
-        },
-        "function": "supply.tender-request-negotiation"
+        "steps": [
+          {
+            "as": "bid",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "bidKey"
+              },
+              "missing": {
+                "en": "The bid was not found.",
+                "fa": "پیشنهاد یافت نشد."
+              },
+              "recordType": "core.bid"
+            },
+            "values": {
+              "bidKey": "field:bidId"
+            }
+          },
+          {
+            "as": "m",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "rounds",
+                  "recordType": "core.bid-negotiation",
+                  "where": {
+                    "bid": "param:bidKey"
+                  }
+                }
+              ]
+            },
+            "values": {
+              "bidKey": "field:bidId"
+            }
+          },
+          {
+            "as": "v",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "previous": "isEmpty(values.negotiated) ? values.original : values.negotiated",
+                "round": "number(values.rounds) + 1"
+              }
+            },
+            "values": {
+              "negotiated": "step:bid.negotiated-value",
+              "original": "step:bid.original-value",
+              "rounds": "step:m.rounds"
+            }
+          },
+          {
+            "as": "negotiation",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "bidId": "bid",
+                "commercialChanges": "commercial-changes",
+                "contractualChanges": "contractual-changes",
+                "justification": "justification",
+                "negotiatedValue": "negotiated-value",
+                "participants": "participants",
+                "previous": "previous-value",
+                "round": "round-no",
+                "supportingDocumentReference": "supporting-document-reference",
+                "technicalChanges": "technical-changes"
+              },
+              "recordType": "core.bid-negotiation"
+            },
+            "values": {
+              "previous": "step:v.previous",
+              "round": "step:v.round"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "next": "bid-status"
+              },
+              "recordType": "core.bid"
+            },
+            "values": {
+              "id": "field:bidId",
+              "next": "literal:UnderNegotiation"
+            }
+          }
+        ]
       },
-      "redirect": "/Tender/Details/{tenderId}",
+      "permission": "Tender.Edit",
+      "redirect": "/p/tender-details?id={tenderId}",
       "success": {
         "en": "The negotiation was proposed.",
         "fa": "مذاکره پیشنهاد شد."
       }
     },
     "/a/tender-respond-clarification": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tender-respond-clarification",
       "kind": "action",
       "parameters": {
-        "args": {
-          "communicationId": "field:communicationId",
-          "procurementPackageId": "field:procurementPackageId",
-          "responseText": "field:responseText"
-        },
-        "function": "supply.tender-respond-clarification"
+        "steps": [
+          {
+            "as": "tender",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "tenderKey"
+              },
+              "missing": {
+                "en": "Tender not found.",
+                "fa": "مناقصه یافت نشد."
+              },
+              "recordType": "core.tender"
+            },
+            "values": {
+              "tenderKey": "field:tenderId"
+            }
+          },
+          {
+            "as": "communication",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "communicationId",
+                "package": "packageId"
+              },
+              "missing": {
+                "en": "The clarification was not found in this package.",
+                "fa": "شفاف‌سازی در این بسته یافت نشد."
+              },
+              "permission": "Tender.Edit",
+              "recordType": "core.procurement-communication"
+            },
+            "values": {
+              "communicationId": "field:communicationId",
+              "packageId": "step:tender.package"
+            }
+          },
+          {
+            "as": "response",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "clarify",
+              "map": {
+                "communicationId": "communication",
+                "responseText": "response-text"
+              },
+              "recordType": "core.procurement-communication-response"
+            },
+            "values": {
+              "communicationId": "field:communicationId"
+            }
+          },
+          {
+            "as": "answered",
+            "handler": "record.update",
+            "parameters": {
+              "gate": "clarify",
+              "map": {
+                "actionStatus": "action-status",
+                "respondedBy": "responded-by-name",
+                "responseDate": "response-date",
+                "responseText": "response-text"
+              },
+              "permission": "Tender.Edit",
+              "recordType": "core.procurement-communication"
+            },
+            "values": {
+              "actionStatus": "literal:Answered",
+              "id": "field:communicationId",
+              "respondedBy": "step:response.responded-by-name",
+              "responseDate": "literal:$now"
+            }
+          }
+        ]
       },
-      "redirect": "/Tender/Details/{tenderId}",
+      "permission": "Tender.Edit",
+      "redirect": "/p/tender-details?id={tenderId}",
       "success": {
         "en": "The response was recorded.",
         "fa": "پاسخ ثبت شد."
       }
     },
     "/a/tender-select-winner": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tender-select-winner",
       "kind": "action",
       "parameters": {
-        "args": {
-          "bidId": "field:bidId",
-          "ip": "context:ip",
-          "tenderId": "field:tenderId"
-        },
-        "function": "supply.tender-select-winner"
+        "steps": [
+          {
+            "handler": "access.check",
+            "parameters": {
+              "action": "Approve",
+              "mode": "strict",
+              "resource": "Tender"
+            },
+            "values": {
+              "resourceId": "field:tenderId"
+            }
+          },
+          {
+            "as": "tender",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "tenderKey"
+              },
+              "missing": {
+                "en": "Tender not found.",
+                "fa": "مناقصه یافت نشد."
+              },
+              "recordType": "core.tender"
+            },
+            "values": {
+              "tenderKey": "field:tenderId"
+            }
+          },
+          {
+            "as": "sod",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "You may not do this.",
+                    "fa": "اجازه‌ی انجام این کار را ندارید."
+                  },
+                  "when": "!isEmpty(values.maker) and isEmpty(user.name)"
+                },
+                {
+                  "message": {
+                    "en": "Under the separation-of-duties policy the one who created the tender may not approve it.",
+                    "fa": "طبق سیاست تفکیک وظایف، ایجادکننده‌ی مناقصه نمی‌تواند همان مناقصه را تأیید کند."
+                  },
+                  "when": "!isEmpty(values.maker) and lower(values.maker) == lower(text(user.name)) and !hasRole('SystemAdmin')"
+                }
+              ],
+              "values": {
+                "exempt": "!isEmpty(values.maker) and lower(values.maker) == lower(text(user.name)) and hasRole('SystemAdmin')"
+              }
+            },
+            "values": {
+              "maker": "step:tender.created-by"
+            }
+          },
+          {
+            "handler": "access.record",
+            "parameters": {
+              "action": "Approve",
+              "reason": "SoD exemption: SystemAdmin approved a tender they created (owner decision D-OPEN-04, Tender Create<->Approve)",
+              "resource": "Tender"
+            },
+            "values": {
+              "resourceId": "step:tender.id"
+            },
+            "when": "steps.sod.exempt == 'true'"
+          },
+          {
+            "as": "open",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The winner is selected only after bidding is closed.",
+                    "fa": "انتخاب برنده فقط پس از بستن مناقصه مجاز است."
+                  },
+                  "when": "values.status != 'Closed'"
+                }
+              ],
+              "values": {
+                "checked": "'yes'"
+              }
+            },
+            "values": {
+              "status": "step:tender.tender-status"
+            }
+          },
+          {
+            "as": "bid",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "bidKey",
+                "tender": "tenderKey"
+              },
+              "missing": {
+                "en": "This bid does not belong to this tender.",
+                "fa": "این پیشنهاد متعلق به این مناقصه نیست."
+              },
+              "recordType": "core.bid"
+            },
+            "values": {
+              "bidKey": "field:bidId",
+              "tenderKey": "field:tenderId"
+            }
+          },
+          {
+            "as": "m",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "technicalFailed",
+                  "recordType": "core.bid-evaluation",
+                  "where": {
+                    "bid": "param:bidKey",
+                    "decision": "Failed",
+                    "evaluation-type": "Technical",
+                    "is-active": true
+                  }
+                },
+                {
+                  "name": "technicalPassed",
+                  "recordType": "core.bid-evaluation",
+                  "where": {
+                    "bid": "param:bidKey",
+                    "decision": "Passed",
+                    "evaluation-type": "Technical",
+                    "is-active": true
+                  }
+                },
+                {
+                  "name": "commercialFailed",
+                  "recordType": "core.bid-evaluation",
+                  "where": {
+                    "bid": "param:bidKey",
+                    "decision": "Failed",
+                    "evaluation-type": "Commercial",
+                    "is-active": true
+                  }
+                },
+                {
+                  "name": "commercialPassed",
+                  "recordType": "core.bid-evaluation",
+                  "where": {
+                    "bid": "param:bidKey",
+                    "decision": "Passed",
+                    "evaluation-type": "Commercial",
+                    "is-active": true
+                  }
+                },
+                {
+                  "name": "confirmed",
+                  "recordType": "core.tender-invited-vendor",
+                  "where": {
+                    "qualification-confirmed": true,
+                    "tender": "param:tenderKey",
+                    "vendor": "param:vendorKey"
+                  }
+                }
+              ]
+            },
+            "values": {
+              "bidKey": "field:bidId",
+              "tenderKey": "field:tenderId",
+              "vendorKey": "step:bid.vendor"
+            }
+          },
+          {
+            "as": "v",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "This bid has a failed technical evaluation and cannot be the winner.",
+                    "fa": "این پیشنهاد ارزیابی فنی مردود دارد - انتخاب به‌عنوان برنده مجاز نیست."
+                  },
+                  "when": "values.technicalFailed != '0'"
+                },
+                {
+                  "message": {
+                    "en": "This bid has no passed technical evaluation yet and cannot be the winner.",
+                    "fa": "این پیشنهاد هنوز ارزیابی فنی موفق ندارد - انتخاب به‌عنوان برنده مجاز نیست."
+                  },
+                  "when": "values.technicalPassed == '0'"
+                },
+                {
+                  "message": {
+                    "en": "This bid has a failed commercial evaluation and cannot be the winner.",
+                    "fa": "این پیشنهاد ارزیابی تجاری مردود دارد - انتخاب به‌عنوان برنده مجاز نیست."
+                  },
+                  "when": "values.commercialFailed != '0'"
+                },
+                {
+                  "message": {
+                    "en": "This bid has no passed commercial evaluation yet and cannot be the winner.",
+                    "fa": "این پیشنهاد هنوز ارزیابی تجاری موفق ندارد - انتخاب به‌عنوان برنده مجاز نیست."
+                  },
+                  "when": "values.commercialPassed == '0'"
+                },
+                {
+                  "message": {
+                    "en": "The vendor of this bid is not confirmed as qualified and this tender requires qualification.",
+                    "fa": "فروشنده‌ی این پیشنهاد واجد صلاحیت تاییدشده نیست - این مناقصه نیازمند صلاحیت است."
+                  },
+                  "when": "values.requires == 'true' and values.confirmed == '0'"
+                }
+              ],
+              "values": {
+                "final": "isEmpty(values.negotiated) ? values.original : values.negotiated"
+              }
+            },
+            "values": {
+              "commercialFailed": "step:m.commercialFailed",
+              "commercialPassed": "step:m.commercialPassed",
+              "confirmed": "step:m.confirmed",
+              "negotiated": "step:bid.negotiated-value",
+              "original": "step:bid.original-value",
+              "requires": "step:tender.requires-vendor-qualification",
+              "technicalFailed": "step:m.technicalFailed",
+              "technicalPassed": "step:m.technicalPassed"
+            }
+          },
+          {
+            "as": "lost",
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "core.bid",
+              "set": {
+                "bid-status": "'Lost'"
+              },
+              "where": {
+                "tender": "param:tenderKey"
+              }
+            },
+            "values": {
+              "tenderKey": "field:tenderId"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "approve",
+              "map": {
+                "final": "final-value",
+                "next": "bid-status"
+              },
+              "recordType": "core.bid"
+            },
+            "values": {
+              "final": "step:v.final",
+              "id": "field:bidId",
+              "next": "literal:Won"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "gate": "approve",
+              "map": {
+                "bid": "awarded-bid",
+                "by": "awarded-by",
+                "date": "awarded-date",
+                "status": "tender-status"
+              },
+              "recordType": "core.tender"
+            },
+            "values": {
+              "bid": "field:bidId",
+              "by": "context:employeeId",
+              "date": "literal:$now",
+              "id": "field:tenderId",
+              "status": "literal:Awarded"
+            }
+          }
+        ]
       },
+      "permission": "Tender.Approve",
       "redirect": "/p/tender-details?id={tenderId}",
       "success": {
         "en": "Winner selected.",
@@ -220,41 +1354,459 @@
       }
     },
     "/a/tender-send-invitations": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tender-send-invitations",
       "kind": "action",
       "parameters": {
-        "args": {
-          "tenderId": "field:tenderId",
-          "userName": "context:userName",
-          "vendorId": "field:vendorIds"
-        },
-        "function": "supply.tender-send-invitations"
+        "steps": [
+          {
+            "handler": "mail.check"
+          },
+          {
+            "as": "tender",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "tenderKey"
+              },
+              "missing": {
+                "en": "Tender not found.",
+                "fa": "مناقصه پیدا نشد."
+              },
+              "recordType": "core.tender",
+              "where": {
+                "is-active": true
+              }
+            },
+            "values": {
+              "tenderKey": "field:tenderId"
+            }
+          },
+          {
+            "as": "package",
+            "handler": "record.read",
+            "parameters": {
+              "permission": "Tender.Edit",
+              "recordType": "core.procurement-package"
+            },
+            "values": {
+              "id": "step:tender.package"
+            }
+          },
+          {
+            "as": "x",
+            "handler": "values.compute",
+            "parameters": {
+              "texts": {
+                "body": {
+                  "en": "Dear {Vendor},\n\n{Company} invites you to submit a bid for the tender below.\n\nTender: {TenderNumber}\nTitle: {Title}\nProcurement package: {Package}\nIssue date: {IssueDate}\nBid deadline: {Deadline}\n\nRequirements:\n{Requirements}\n\nPlease confirm receipt and send your bid before the deadline. The tender documents are provided by the procurement team.\n\nRegards,\n{Company} procurement",
+                  "fa": "{Vendor} گرامی،\n\n{Company} از شما دعوت می‌کند برای مناقصه‌ی زیر پیشنهاد ارسال کنید.\n\nشماره‌ی مناقصه: {TenderNumber}\nعنوان: {Title}\nپکیج خرید: {Package}\nتاریخ انتشار: {IssueDate}\nمهلت ارسال پیشنهاد: {Deadline}\n\nالزامات:\n{Requirements}\n\nلطفاً دریافت این دعوت‌نامه را تأیید کنید و پیشنهاد خود را پیش از مهلت ارسال کنید. اسناد مناقصه را واحد تدارکات در اختیار شما می‌گذارد.\n\nبا احترام،\nتدارکات {Company}"
+                },
+                "lang": {
+                  "en": "en",
+                  "fa": "fa"
+                },
+                "noAddress": {
+                  "en": "The vendor has no valid contact email (Vendors > edit).",
+                  "fa": "فروشنده ایمیل تماس معتبر ندارد (فروشندگان > ویرایش)."
+                },
+                "subject": {
+                  "en": "Invitation to tender {TenderNumber}: {Title}",
+                  "fa": "دعوت به مناقصه‌ی {TenderNumber}: {Title}"
+                }
+              }
+            }
+          },
+          {
+            "as": "t",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Invitations can be sent only while the tender is Draft or Open.",
+                    "fa": "دعوت‌نامه فقط وقتی مناقصه در وضعیت پیش‌نویس یا باز است ارسال می‌شود."
+                  },
+                  "when": "values.status != 'Draft' and values.status != 'Open'"
+                }
+              ],
+              "values": {
+                "all": "isEmpty(values.vendorIds) ? 'true' : ''",
+                "company": "site.name",
+                "deadline": "isEmpty(values.due) ? '-' : (values.lang == 'fa' ? text(jalaliYear(values.due)) + '/' + padLeft(text(jalaliMonth(values.due)), 2, '0') + '/' + padLeft(text(jalaliDay(values.due)), 2, '0') : left(values.due, 10))",
+                "issueDate": "isEmpty(values.issue) ? '-' : (values.lang == 'fa' ? text(jalaliYear(values.issue)) + '/' + padLeft(text(jalaliMonth(values.issue)), 2, '0') + '/' + padLeft(text(jalaliDay(values.issue)), 2, '0') : left(values.issue, 10))",
+                "one": "isEmpty(values.vendorIds) ? '' : 'true'",
+                "requirements": "(isEmpty(values.technical) ? '' : '\\n\\n' + trim(values.technical)) + (isEmpty(values.commercial) ? '' : '\\n\\n' + trim(values.commercial)) + (isEmpty(values.inspection) ? '' : '\\n\\n' + trim(values.inspection)) + (isEmpty(values.contractual) ? '' : '\\n\\n' + trim(values.contractual))",
+                "stamp": "now()"
+              }
+            },
+            "values": {
+              "commercial": "step:tender.commercial-requirements",
+              "contractual": "step:tender.contractual-requirements",
+              "due": "step:tender.response-deadline",
+              "inspection": "step:tender.inspection-requirements",
+              "issue": "step:tender.issue-date",
+              "lang": "step:x.lang",
+              "status": "step:tender.tender-status",
+              "technical": "step:tender.technical-requirements"
+            }
+          },
+          {
+            "as": "m",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "body": "replace(replace(replace(replace(replace(replace(replace(values.body, '{TenderNumber}', values.number), '{Title}', values.title), '{Package}', values.package), '{IssueDate}', values.issueDate), '{Deadline}', values.deadline), '{Requirements}', (isEmpty(values.requirements) ? '-' : after(values.requirements, '\\n\\n'))), '{Company}', values.company)",
+                "subject": "replace(replace(replace(replace(replace(replace(replace(values.subject, '{TenderNumber}', values.number), '{Title}', values.title), '{Package}', values.package), '{IssueDate}', values.issueDate), '{Deadline}', values.deadline), '{Requirements}', (isEmpty(values.requirements) ? '-' : after(values.requirements, '\\n\\n'))), '{Company}', values.company)"
+              }
+            },
+            "values": {
+              "body": "step:x.body",
+              "company": "step:t.company",
+              "deadline": "step:t.deadline",
+              "issueDate": "step:t.issueDate",
+              "number": "step:tender.tender-number",
+              "package": "step:package.package-number",
+              "requirements": "step:t.requirements",
+              "subject": "step:x.subject",
+              "title": "step:tender.title"
+            }
+          },
+          {
+            "as": "rows",
+            "handler": "record.createFrom",
+            "parameters": {
+              "defaults": {
+                "attempts": 0,
+                "queued-by": "$user"
+              },
+              "map": {
+                "name": "to-name"
+              },
+              "recordType": "core.tender-invitation-dispatch",
+              "source": {
+                "order": "name",
+                "permission": "Tender.Edit",
+                "recordType": "core.vendor",
+                "where": {
+                  "$when": [
+                    {
+                      "param": "one",
+                      "where": {
+                        "id": "param:vendorIds"
+                      }
+                    },
+                    {
+                      "param": "all",
+                      "where": {
+                        "$or": [
+                          {
+                            "notExists": {
+                              "match": {
+                                "vendor": "id"
+                              },
+                              "model": "core.tender-invitation-dispatch",
+                              "where": {
+                                "dispatch-status": "Skipped",
+                                "tender": "param:tenderId"
+                              }
+                            }
+                          },
+                          {
+                            "$expr": "!isEmpty(row['contact-email'])"
+                          }
+                        ],
+                        "notExists": {
+                          "expr": "row['dispatch-status'] == 'Sent' or row['dispatch-status'] == 'Queued'",
+                          "match": {
+                            "vendor": "id"
+                          },
+                          "model": "core.tender-invitation-dispatch",
+                          "where": {
+                            "tender": "param:tenderId"
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "exists": {
+                    "match": {
+                      "vendor": "id"
+                    },
+                    "model": "core.tender-invited-vendor",
+                    "where": {
+                      "is-active": true,
+                      "tender": "param:tenderId"
+                    }
+                  }
+                }
+              },
+              "values": {
+                "body": "replace(values.body, '{Vendor}', coalesce(source['contact-name'], source.name))",
+                "dispatch-status": "(matches(coalesce(trim(source['contact-email']), ''), '[^@\\\\s]+@[^@\\\\s.][^@\\\\s]*\\\\.[^@\\\\s]*') and len(trim(source['contact-email'])) <= 256) ? 'Queued' : 'Skipped'",
+                "last-error": "(matches(coalesce(trim(source['contact-email']), ''), '[^@\\\\s]+@[^@\\\\s.][^@\\\\s]*\\\\.[^@\\\\s]*') and len(trim(source['contact-email'])) <= 256) ? '' : values.noAddress",
+                "queued-at": "values.stamp",
+                "subject": "left(replace(values.subject, '{Vendor}', coalesce(source['contact-name'], source.name)), 400)",
+                "tender": "values.tenderId",
+                "to-address": "isEmpty(source['contact-email']) ? '-' : left(trim(source['contact-email']), 256)",
+                "to-name": "left(coalesce(source['contact-name'], source.name), 256)",
+                "vendor": "source.id"
+              }
+            },
+            "values": {
+              "all": "step:t.all",
+              "body": "step:m.body",
+              "noAddress": "step:x.noAddress",
+              "one": "step:t.one",
+              "stamp": "step:t.stamp",
+              "subject": "step:m.subject"
+            }
+          },
+          {
+            "as": "n",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Every invited vendor has already been invited by email. Use \"Send again\" for a single vendor.",
+                    "fa": "همه‌ی فروشندگان دعوت‌شده قبلاً با ایمیل دعوت شده‌اند. برای یک فروشنده از «ارسال دوباره» استفاده کنید."
+                  },
+                  "when": "values.count == '0'"
+                }
+              ],
+              "values": {
+                "rows": "values.count"
+              }
+            },
+            "values": {
+              "count": "step:rows.count"
+            }
+          },
+          {
+            "as": "c",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "queued",
+                  "recordType": "core.tender-invitation-dispatch",
+                  "where": {
+                    "dispatch-status": "Queued",
+                    "queued-at": "param:stamp",
+                    "tender": "param:tenderId"
+                  }
+                },
+                {
+                  "name": "skipped",
+                  "recordType": "core.tender-invitation-dispatch",
+                  "where": {
+                    "dispatch-status": "Skipped",
+                    "queued-at": "param:stamp",
+                    "tender": "param:tenderId"
+                  }
+                }
+              ]
+            },
+            "values": {
+              "stamp": "step:t.stamp"
+            }
+          },
+          {
+            "as": "mail",
+            "handler": "record.mail",
+            "parameters": {
+              "fields": {
+                "attempts": "attempts",
+                "body": "body",
+                "error": "last-error",
+                "sentAt": "sent-at",
+                "status": "dispatch-status",
+                "subject": "subject",
+                "to": "to-address",
+                "toName": "to-name"
+              },
+              "maxAttempts": 3,
+              "recordType": "core.tender-invitation-dispatch",
+              "states": {
+                "failed": "Failed",
+                "queued": "Queued",
+                "sent": "Sent"
+              },
+              "where": {
+                "queued-at": "param:stamp",
+                "tender": "param:tenderId"
+              }
+            },
+            "values": {
+              "stamp": "step:t.stamp"
+            }
+          },
+          {
+            "handler": "record.note",
+            "parameters": {
+              "action": "SendInvitations",
+              "recordType": "core.tender",
+              "text": "Queued: {queued}\nSkipped (no email): {skipped}"
+            },
+            "values": {
+              "id": "field:tenderId",
+              "queued": "step:c.queued",
+              "skipped": "step:c.skipped"
+            },
+            "when": "isEmpty(values.vendorIds)"
+          },
+          {
+            "handler": "record.note",
+            "parameters": {
+              "action": "ResendInvitations",
+              "recordType": "core.tender",
+              "text": "Queued: {queued}\nSkipped (no email): {skipped}\nVendor: {vendorIds}"
+            },
+            "values": {
+              "id": "field:tenderId",
+              "queued": "step:c.queued",
+              "skipped": "step:c.skipped"
+            },
+            "when": "!isEmpty(values.vendorIds)"
+          }
+        ]
       },
-      "redirect": "/Tender/Details/{tenderId}",
+      "permission": "Tender.Edit",
+      "redirect": "/p/tender-details?id={tenderId}",
       "success": {
         "en": "The invitations were queued.",
         "fa": "دعوت‌نامه‌ها در صف ارسال قرار گرفتند."
       }
     },
     "/a/tender-submit-bid": {
-      "handler": "function.call",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "tender-submit-bid",
       "kind": "action",
       "parameters": {
-        "args": {
-          "commercialSubmissionReference": "field:commercialSubmissionReference",
-          "currency": "field:currency",
-          "originalValue": "field:originalValue",
-          "technicalSubmissionReference": "field:technicalSubmissionReference",
-          "tenderId": "field:tenderId",
-          "vendorId": "field:vendorId"
-        },
-        "function": "supply.tender-submit-bid"
+        "steps": [
+          {
+            "as": "tender",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "tenderKey"
+              },
+              "missing": {
+                "en": "Tender not found.",
+                "fa": "مناقصه یافت نشد."
+              },
+              "recordType": "core.tender"
+            },
+            "values": {
+              "tenderKey": "field:tenderId"
+            }
+          },
+          {
+            "as": "m",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "invited",
+                  "recordType": "core.tender-invited-vendor",
+                  "where": {
+                    "tender": "param:tenderKey",
+                    "vendor": "param:vendorKey"
+                  }
+                },
+                {
+                  "name": "confirmed",
+                  "recordType": "core.tender-invited-vendor",
+                  "where": {
+                    "qualification-confirmed": true,
+                    "tender": "param:tenderKey",
+                    "vendor": "param:vendorKey"
+                  }
+                },
+                {
+                  "name": "bids",
+                  "recordType": "core.bid",
+                  "where": {
+                    "tender": "param:tenderKey",
+                    "vendor": "param:vendorKey"
+                  }
+                }
+              ]
+            },
+            "values": {
+              "tenderKey": "field:tenderId",
+              "vendorKey": "field:vendorId"
+            }
+          },
+          {
+            "as": "v",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "A bid is submitted only while the tender is Open.",
+                    "fa": "ثبت پیشنهاد فقط در مناقصه‌ی باز مجاز است."
+                  },
+                  "when": "values.status != 'Open'"
+                },
+                {
+                  "message": {
+                    "en": "This vendor is not invited to this tender.",
+                    "fa": "این فروشنده به این مناقصه دعوت نشده است."
+                  },
+                  "when": "values.invited == '0'"
+                },
+                {
+                  "message": {
+                    "en": "The vendor was not confirmed as qualified when invited and cannot submit a bid.",
+                    "fa": "فروشنده در لحظه‌ی دعوت واجد صلاحیت تایید نشده بود - نمی‌تواند پیشنهاد ثبت کند."
+                  },
+                  "when": "values.requires == 'true' and values.confirmed == '0'"
+                },
+                {
+                  "message": {
+                    "en": "This vendor has already submitted a bid for this tender.",
+                    "fa": "این فروشنده قبلاً برای این مناقصه پیشنهاد ثبت کرده است."
+                  },
+                  "when": "values.bids != '0'"
+                }
+              ],
+              "values": {
+                "checked": "'yes'"
+              }
+            },
+            "values": {
+              "bids": "step:m.bids",
+              "confirmed": "step:m.confirmed",
+              "invited": "step:m.invited",
+              "requires": "step:tender.requires-vendor-qualification",
+              "status": "step:tender.tender-status"
+            }
+          },
+          {
+            "as": "bid",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "commercialSubmissionReference": "commercial-submission-reference",
+                "currency": "currency",
+                "originalValue": "original-value",
+                "technicalSubmissionReference": "technical-submission-reference",
+                "tenderId": "tender",
+                "vendorId": "vendor"
+              },
+              "recordType": "core.bid"
+            }
+          }
+        ]
       },
-      "redirect": "/Tender/Details/{tenderId}",
+      "permission": "Tender.Edit",
+      "redirect": "/p/tender-details?id={tenderId}",
       "success": {
         "en": "The bid was submitted.",
         "fa": "پیشنهاد ثبت شد."
@@ -264,15 +1816,104 @@
       "key": "tender-bids",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "id": "param:id"
+        "as": {
+          "bidNumber": "bid-number",
+          "negotiatedValue": "negotiated-value",
+          "originalValue": "original-value",
+          "status": "bid-status"
         },
-        "filterable": [
-          "*"
+        "computed": [
+          {
+            "expression": "row.technicalPassed > 0 ? 'Passed' : 'Pending'",
+            "name": "technical"
+          },
+          {
+            "expression": "row.commercialPassed > 0 ? 'Passed' : 'Pending'",
+            "name": "commercial"
+          },
+          {
+            "expression": "row.tenderStatus == 'Open' or row.tenderStatus == 'Closed'",
+            "name": "canEvaluate"
+          },
+          {
+            "expression": "row.tenderStatus == 'Closed'",
+            "name": "canNegotiate"
+          },
+          {
+            "expression": "row.tenderStatus == 'Closed' and row.waiting > 0",
+            "name": "canApproveNegotiation"
+          },
+          {
+            "expression": "row.tenderStatus == 'Closed' and row.technicalPassed > 0 and row.commercialPassed > 0",
+            "name": "canSelectWinner"
+          }
         ],
-        "query": "supply.tender-bids"
+        "counts": [
+          {
+            "name": "technicalPassed",
+            "parent": "bid",
+            "recordType": "core.bid-evaluation",
+            "where": {
+              "decision": "Passed",
+              "evaluation-type": "Technical"
+            }
+          },
+          {
+            "name": "commercialPassed",
+            "parent": "bid",
+            "recordType": "core.bid-evaluation",
+            "where": {
+              "decision": "Passed",
+              "evaluation-type": "Commercial"
+            }
+          },
+          {
+            "name": "waiting",
+            "parent": "bid",
+            "recordType": "core.bid-negotiation",
+            "where": {
+              "negotiation-status": "Proposed"
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "bid-number",
+          "bid-status",
+          "original-value",
+          "negotiated-value",
+          "currency",
+          {
+            "hidden": true,
+            "name": "vendor"
+          },
+          {
+            "hidden": true,
+            "name": "tender"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "vendor",
+            "label": "Name",
+            "name": "vendorName"
+          },
+          {
+            "field": "tender",
+            "label": "tender-status",
+            "name": "tenderStatus"
+          }
+        ],
+        "recordType": "core.bid",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "tender": "param:id"
+        }
       },
-      "provider": "computed",
+      "permission": "Tender.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -280,15 +1921,60 @@
       "key": "tender-clarifications",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "id": "param:id"
+        "as": {
+          "status": "action-status"
         },
-        "filterable": [
-          "*"
+        "computed": [
+          {
+            "expression": "row['action-status'] != 'Closed'",
+            "name": "canRespond"
+          }
         ],
-        "query": "supply.tender-clarifications"
+        "counts": [
+          {
+            "field": "response-text",
+            "measure": "list",
+            "name": "responses",
+            "order": "response-date",
+            "parent": "communication",
+            "permission": "Tender.View",
+            "recordType": "core.procurement-communication-response"
+          }
+        ],
+        "fields": [
+          "id",
+          "type",
+          "subject",
+          "body",
+          "action-status",
+          {
+            "hidden": true,
+            "name": "vendor"
+          },
+          {
+            "hidden": true,
+            "name": "raised-date"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "vendor",
+            "label": "Name",
+            "name": "vendorName"
+          }
+        ],
+        "permission": "Tender.View",
+        "recordType": "core.procurement-communication",
+        "sort": [
+          "-raised-date",
+          "-id"
+        ],
+        "where": {
+          "tender": "param:id"
+        }
       },
-      "provider": "computed",
+      "permission": "Tender.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -296,15 +1982,79 @@
       "key": "tender-head",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "id": "param:id"
+        "as": {
+          "contractId": "contract",
+          "procurementPackageId": "package",
+          "requiresVendorQualification": "requires-vendor-qualification",
+          "responseDeadline": "response-deadline",
+          "status": "tender-status",
+          "tenderNumber": "tender-number"
         },
-        "filterable": [
-          "*"
+        "computed": [
+          {
+            "expression": "row['tender-status'] == 'Draft'",
+            "name": "canOpen"
+          },
+          {
+            "expression": "row['tender-status'] == 'Open'",
+            "name": "canClose"
+          },
+          {
+            "expression": "(row['tender-status'] == 'Draft' or row['tender-status'] == 'Open')",
+            "name": "canInvite"
+          },
+          {
+            "expression": "row['tender-status'] == 'Open'",
+            "name": "canBid"
+          },
+          {
+            "expression": "(row['tender-status'] == 'Draft' or row['tender-status'] == 'Open')",
+            "name": "canSendInvitations"
+          },
+          {
+            "expression": "!(row['tender-status'] == 'Draft' or row['tender-status'] == 'Open')",
+            "name": "inviteClosedHint"
+          },
+          {
+            "expression": "row['tender-status'] == 'Awarded' and isEmpty(row.contract)",
+            "name": "canCreateContract"
+          },
+          {
+            "expression": "!isEmpty(row.contract)",
+            "name": "hasContract"
+          }
         ],
-        "query": "supply.tender"
+        "fields": [
+          "id",
+          "tender-number",
+          "title",
+          "tender-status",
+          "response-deadline",
+          "requires-vendor-qualification",
+          "contract",
+          "package",
+          "awarded-bid"
+        ],
+        "lookups": [
+          {
+            "field": "package",
+            "label": "package-number",
+            "name": "packageNumber",
+            "permission": "Tender.View"
+          },
+          {
+            "field": "awarded-bid",
+            "label": "{BidNumber} - {FinalValue} {Currency}",
+            "name": "awardedTo"
+          }
+        ],
+        "recordType": "core.tender",
+        "where": {
+          "id": "param:id"
+        }
       },
-      "provider": "computed",
+      "permission": "Tender.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -312,15 +2062,59 @@
       "key": "tender-invitation-log",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "id": "param:id"
+        "as": {
+          "lastError": "last-error",
+          "queuedAt": "queued-at",
+          "queuedBy": "queued-by",
+          "sentAt": "sent-at",
+          "status": "dispatch-status",
+          "toAddress": "to-address",
+          "vendorId": "vendor"
         },
-        "filterable": [
-          "*"
+        "computed": [
+          {
+            "expression": "(row.tenderStatus == 'Draft' or row.tenderStatus == 'Open') and (row['dispatch-status'] == 'Failed' or row['dispatch-status'] == 'Skipped')",
+            "name": "canResend"
+          }
         ],
-        "query": "supply.tender-invitation-log"
+        "fields": [
+          "id",
+          "to-address",
+          "dispatch-status",
+          "attempts",
+          "queued-by",
+          "queued-at",
+          "sent-at",
+          "last-error",
+          "vendor",
+          {
+            "hidden": true,
+            "name": "tender"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "vendor",
+            "label": "Name",
+            "name": "vendorName"
+          },
+          {
+            "field": "tender",
+            "label": "tender-status",
+            "name": "tenderStatus"
+          }
+        ],
+        "recordType": "core.tender-invitation-dispatch",
+        "sort": [
+          "-queued-at",
+          "-id"
+        ],
+        "where": {
+          "tender": "param:id"
+        }
       },
-      "provider": "computed",
+      "permission": "Tender.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -345,15 +2139,49 @@
       "key": "tender-list",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "procurementPackageId": "param:procurementPackageId?"
+        "as": {
+          "contractId": "contract",
+          "issueDate": "issue-date",
+          "responseDeadline": "response-deadline",
+          "status": "tender-status",
+          "tenderNumber": "tender-number"
         },
-        "filterable": [
-          "*"
+        "counts": [
+          {
+            "name": "bidCount",
+            "parent": "tender",
+            "recordType": "core.bid"
+          }
         ],
-        "query": "supply.tenders"
+        "fields": [
+          "id",
+          "tender-number",
+          "title",
+          "tender-status",
+          "issue-date",
+          "response-deadline",
+          "contract",
+          "package"
+        ],
+        "limit": 500,
+        "lookups": [
+          {
+            "field": "package",
+            "label": "package-number",
+            "name": "packageNumber",
+            "permission": "Tender.View"
+          }
+        ],
+        "recordType": "core.tender",
+        "sort": [
+          "-id"
+        ],
+        "where": {
+          "package": "param:procurementPackageId?"
+        }
       },
-      "provider": "computed",
+      "permission": "Tender.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -402,8 +2230,7 @@
     "/f/tender-approve-negotiation": {
       "fieldOrder": [
         "tenderId",
-        "bidId",
-        "bidNegotiationId"
+        "bidId"
       ],
       "fields": {
         "bidId": {
@@ -418,29 +2245,6 @@
           "labelHidden": false,
           "multiple": false,
           "name": "bidId",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "bidNegotiationId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Negotiation id",
-            "fa": "شناسه‌ی مذاکره"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "bidNegotiationId",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -488,8 +2292,7 @@
     "/f/tender-approve-negotiation/{id}": {
       "fieldOrder": [
         "tenderId",
-        "bidId",
-        "bidNegotiationId"
+        "bidId"
       ],
       "fields": {
         "bidId": {
@@ -504,29 +2307,6 @@
           "labelHidden": false,
           "multiple": false,
           "name": "bidId",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "bidNegotiationId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Negotiation id",
-            "fa": "شناسه‌ی مذاکره"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "bidNegotiationId",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -1544,7 +3324,6 @@
     "/f/tender-raise-clarification": {
       "fieldOrder": [
         "tenderId",
-        "procurementPackageId",
         "type",
         "vendorId",
         "subject",
@@ -1564,29 +3343,6 @@
           "maxLength": 4000,
           "multiple": false,
           "name": "body",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "procurementPackageId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی پکیج"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "procurementPackageId",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -1735,7 +3491,6 @@
     "/f/tender-raise-clarification/{id}": {
       "fieldOrder": [
         "tenderId",
-        "procurementPackageId",
         "type",
         "vendorId",
         "subject",
@@ -1755,29 +3510,6 @@
           "maxLength": 4000,
           "multiple": false,
           "name": "body",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "procurementPackageId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی پکیج"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "procurementPackageId",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -2482,7 +4214,6 @@
     "/f/tender-respond-clarification": {
       "fieldOrder": [
         "tenderId",
-        "procurementPackageId",
         "communicationId",
         "responseText"
       ],
@@ -2499,29 +4230,6 @@
           "labelHidden": false,
           "multiple": false,
           "name": "communicationId",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "procurementPackageId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی پکیج"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "procurementPackageId",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -2593,7 +4301,6 @@
     "/f/tender-respond-clarification/{id}": {
       "fieldOrder": [
         "tenderId",
-        "procurementPackageId",
         "communicationId",
         "responseText"
       ],
@@ -2610,29 +4317,6 @@
           "labelHidden": false,
           "multiple": false,
           "name": "communicationId",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "procurementPackageId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی پکیج"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "procurementPackageId",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -3303,7 +4987,7 @@
         },
         "bids": {
           "columnOrder": [
-            "vendor",
+            "vendorName",
             "bidNumber",
             "status",
             "originalValue",
@@ -3499,7 +5183,7 @@
               "type": "text",
               "width": 100
             },
-            "vendor": {
+            "vendorName": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -3509,7 +5193,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor",
+              "key": "vendorName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -3523,12 +5207,12 @@
             "fa": "پیشنهادها"
           },
           "links": {
-            "url": "/d/tender-bids?f.id=eq:{{params.id|url}}"
+            "url": "/d/tender-bids?f.id={{params.id|url}}"
           }
         },
         "bids.grid": {
           "columnOrder": [
-            "vendor",
+            "vendorName",
             "bidNumber",
             "status",
             "originalValue",
@@ -3724,7 +5408,7 @@
               "type": "text",
               "width": 100
             },
-            "vendor": {
+            "vendorName": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -3734,7 +5418,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor",
+              "key": "vendorName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -3744,7 +5428,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/tender-bids?f.id=eq:{{params.id|url}}"
+            "url": "/d/tender-bids?f.id={{params.id|url}}"
           }
         },
         "bids.title": {
@@ -3754,7 +5438,7 @@
           "columnOrder": [
             "type",
             "subject",
-            "vendor",
+            "vendorName",
             "body",
             "status",
             "responses",
@@ -3876,7 +5560,7 @@
               "type": "text",
               "width": 190
             },
-            "vendor": {
+            "vendorName": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -3886,7 +5570,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor",
+              "key": "vendorName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -3900,14 +5584,14 @@
             "fa": "شفاف‌سازی‌ها"
           },
           "links": {
-            "url": "/d/tender-clarifications?f.id=eq:{{params.id|url}}"
+            "url": "/d/tender-clarifications?f.id={{params.id|url}}"
           }
         },
         "clarifications.grid": {
           "columnOrder": [
             "type",
             "subject",
-            "vendor",
+            "vendorName",
             "body",
             "status",
             "responses",
@@ -4029,7 +5713,7 @@
               "type": "text",
               "width": 190
             },
-            "vendor": {
+            "vendorName": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -4039,7 +5723,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor",
+              "key": "vendorName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -4049,7 +5733,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/tender-clarifications?f.id=eq:{{params.id|url}}"
+            "url": "/d/tender-clarifications?f.id={{params.id|url}}"
           }
         },
         "clarifications.title": {
@@ -4060,7 +5744,7 @@
           "fieldOrder": [
             "tenderNumber",
             "title",
-            "package",
+            "packageNumber",
             "status",
             "responseDeadline",
             "requiresVendorQualification",
@@ -4075,9 +5759,9 @@
               },
               "wide": true
             },
-            "package": {
+            "packageNumber": {
               "hrefTemplate": "/p/procurement-package-details?id={{procurementPackageId}}",
-              "key": "package",
+              "key": "packageNumber",
               "label": {
                 "en": "Package",
                 "fa": "پکیج"
@@ -4123,19 +5807,19 @@
             }
           },
           "links": {
-            "hero.actions[0].href": "/f/tender-open-for-bidding?tenderId={{tenderId}}",
-            "hero.actions[1].href": "/f/tender-close-bidding?tenderId={{tenderId}}",
-            "hero.actions[2].href": "/f/tender-invite-vendor?tenderId={{tenderId}}",
-            "hero.actions[3].href": "/f/tender-send-invitations?tenderId={{tenderId}}",
-            "hero.actions[4].href": "/f/tender-submit-bid?tenderId={{tenderId}}",
-            "hero.actions[5].href": "/f/tender-raise-clarification?tenderId={{tenderId}}",
-            "hero.actions[6].href": "/f/tender-create-contract?tenderId={{tenderId}}",
+            "hero.actions[0].href": "/f/tender-open-for-bidding?tenderId={{id}}",
+            "hero.actions[1].href": "/f/tender-close-bidding?tenderId={{id}}",
+            "hero.actions[2].href": "/f/tender-invite-vendor?tenderId={{id}}",
+            "hero.actions[3].href": "/f/tender-send-invitations?tenderId={{id}}",
+            "hero.actions[4].href": "/f/tender-submit-bid?tenderId={{id}}",
+            "hero.actions[5].href": "/f/tender-raise-clarification?tenderId={{id}}",
+            "hero.actions[6].href": "/f/tender-create-contract?tenderId={{id}}",
             "hero.actions[7].href": "/p/contract-details?id={{contractId}}"
           }
         },
         "invitation-log": {
           "columnOrder": [
-            "vendor",
+            "vendorName",
             "toAddress",
             "status",
             "attempts",
@@ -4157,7 +5841,7 @@
                   "method": "get",
                   "showWhen": "row.canResend == true",
                   "tone": "secondary",
-                  "url": "/f/tender-send-invitations?tenderId={{params.id}}&vendorIds={id}",
+                  "url": "/f/tender-send-invitations?tenderId={{params.id}}&vendorIds={vendorId}",
                   "values": {}
                 }
               ],
@@ -4295,7 +5979,7 @@
               "type": "text",
               "width": 220
             },
-            "vendor": {
+            "vendorName": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -4305,7 +5989,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor",
+              "key": "vendorName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -4319,12 +6003,12 @@
             "fa": "ایمیل‌های دعوت"
           },
           "links": {
-            "url": "/d/tender-invitation-log?f.id=eq:{{params.id|url}}"
+            "url": "/d/tender-invitation-log?f.id={{params.id|url}}"
           }
         },
         "invitation-log.grid": {
           "columnOrder": [
-            "vendor",
+            "vendorName",
             "toAddress",
             "status",
             "attempts",
@@ -4346,7 +6030,7 @@
                   "method": "get",
                   "showWhen": "row.canResend == true",
                   "tone": "secondary",
-                  "url": "/f/tender-send-invitations?tenderId={{params.id}}&vendorIds={id}",
+                  "url": "/f/tender-send-invitations?tenderId={{params.id}}&vendorIds={vendorId}",
                   "values": {}
                 }
               ],
@@ -4484,7 +6168,7 @@
               "type": "text",
               "width": 220
             },
-            "vendor": {
+            "vendorName": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -4494,7 +6178,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor",
+              "key": "vendorName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -4504,7 +6188,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/tender-invitation-log?f.id=eq:{{params.id|url}}"
+            "url": "/d/tender-invitation-log?f.id={{params.id|url}}"
           }
         },
         "invitation-log.title": {

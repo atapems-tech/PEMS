@@ -70,13 +70,6 @@ public static class MaintenanceStrategyFlow
     public const string BusinessObjectType = "MaintenanceStrategy";
 }
 
-/// <summary>flow quality.ncr-critical-approval.</summary>
-public static class NcrApprovalFlow
-{
-    public const string Module = "NCR";
-    public const string Category = "CriticalApproval";
-}
-
 /// <summary>flow supply.pre-procurement.</summary>
 public static class PreProcurementFlow
 {

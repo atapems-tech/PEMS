@@ -102,6 +102,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
                 errors.Add(new(at + "/twin", "wrong-type", "Def_Err_Type", Both("twin is the slug of another text field of the model (one that names no twin itself), on a text field: a Persian reader sees it when it is not empty.", "twin نامک فیلد متنی دیگری از همین مدل است (که خودش twin ندارد)، روی فیلد متنی: خواننده فارسی‌زبان آن را می‌بیند اگر خالی نباشد.")));
             // SCRUM-1250 (wave 2, batch B): P16 normalize and sanitize, P13 clampInsteadOfRefuse and default.next, P15 codec
             FieldNormalize.Validate(f, type, at, fields, errors);
+            RecordNumberScheme.Validate(f, type, at, fields, errors);   // SCRUM-1250 (ERP round 1): numberingScheme
             FieldCodecs.Validate(f, type, at, errors);
             // SCRUM-1259 (W2-B): a computed field's formula, and the roles that may read or write the field (the model owns them, design §3.1a)
             if (f["formula"] is { } formula && KindChecks.Str(formula) is not { Length: > 0 and <= 2000 }) errors.Add(new(at + "/formula", "wrong-type", "Def_Err_Type", "formula is a text of at most 2000 characters."));

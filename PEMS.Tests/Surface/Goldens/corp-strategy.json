@@ -36214,6 +36214,7 @@
           {
             "counts": [],
             "field": "side",
+            "holds": [],
             "lookups": {
               "side": "side",
               "type": "swotType"

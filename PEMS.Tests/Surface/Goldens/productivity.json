@@ -53796,6 +53796,7 @@
         "rules": [
           {
             "counts": [],
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "The two assessors must be different people.",
@@ -54141,6 +54142,7 @@
         "rules": [
           {
             "counts": [],
+            "holds": [],
             "lookups": {},
             "message": {
               "en": "Give the reason of a referral or a rejection.",
@@ -54324,6 +54326,7 @@
           {
             "counts": [],
             "field": "stage",
+            "holds": [],
             "lookups": {
               "f": "stage"
             },
