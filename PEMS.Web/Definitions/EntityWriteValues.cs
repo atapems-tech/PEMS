@@ -74,7 +74,7 @@ public abstract partial class EntityWriteAction
             else if (kind is "compute" or "copyFrom")
             {
                 // SCRUM-1083 (B8): with whenBlank the step sets only a blank property (so steps can fall back one after the other); without it the step always sets the property
-                if (!blank && KindChecks.IsTrue(step["whenBlank"])) continue;
+                if (!blank && On(step["whenBlank"])) continue;
                 object? value = null;
                 if (kind == "copyFrom" && copied?.TryGetValue(step, out value) != true) continue;   // a blank id copies nothing
                 if (kind == "compute" && !TryCompute(step, EntityJson.Row(row, entity), invocation, out value)) return false;

@@ -110,7 +110,7 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
             foreach (var n in names)
                 if (!entity.Readable.Contains(n.TrimStart('-')) || Settable(entity, n.TrimStart('-')) is null) errors.Add(NotReadable("/orderBy", $"'{n}' is not a readable property of {entity.Name}."));
         }
-        if (parameters["limit"] is { } limit && KindChecks.Int(limit) is not (>= 1 and <= MaxRows)) errors.Add(Wrong("/limit", $"parameters.limit is a whole number from 1 to {MaxRows}."));
+        if (parameters["limit"] is { } limit && WholeNumber(limit) is not (>= 1 and <= MaxRows)) errors.Add(Wrong("/limit", $"parameters.limit is a whole number from 1 to {MaxRows}."));
         // SCRUM-1250 (E6b): model and field come together: the model (module.model) and its lookup field that reads its label with the model's right
         if ((parameters[ModelParameter] is null) != (parameters[FieldParameter] is null)
             || parameters[ModelParameter] is { } throughModel && (!RecordSql.IsModelKey(EntityJson.Str(throughModel) ?? "", out _, out _) || !Slug.IsValid(EntityJson.Str(parameters[FieldParameter]))))

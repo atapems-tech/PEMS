@@ -283,15 +283,15 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
     {
         if (KindChecks.Str(s["slug"]) is not { } slug || !PEMS.Application.Definitions.Slug.IsValid(slug)) return null;
         var (en, fa) = Text(s["title"]);
-        return new FlowStatus(slug, en, fa, KindChecks.IsTrue(s["initial"]), KindChecks.IsTrue(s["final"]), KindChecks.IsTrue(s["retired"]))
+        return new FlowStatus(slug, en, fa, On(s["initial"]), On(s["final"]), On(s["retired"]))
         {
             Responsible = s["responsible"] is JsonObject or JsonArray,
-            SlaHours = KindChecks.Int(s["slaHours"]) is > 0 and var hours ? hours : null,
+            SlaHours = WholeNumber(s["slaHours"]) is > 0 and var hours ? hours : null,
             EscalationRole = KindChecks.Str(s["escalationRole"]),
-            Aside = KindChecks.IsTrue(s["aside"]),   // SCRUM-1350
+            Aside = On(s["aside"]),   // SCRUM-1350
             Vote = VoteOf(s["vote"] as JsonObject),
             Actors = (s["responsible"] is JsonObject one ? [one] : Objects(s["responsible"]))
-                .Select(r => new FlowResponsible(KindChecks.Str(r["kind"]) ?? "", KindChecks.Int(r["level"]), KindChecks.Str(r["field"]), KindChecks.Str(r["skip"]))
+                .Select(r => new FlowResponsible(KindChecks.Str(r["kind"]) ?? "", WholeNumber(r["level"]), KindChecks.Str(r["field"]), KindChecks.Str(r["skip"]))
                 {
                     When = KindChecks.Str(r["when"]), Responsibility = KindChecks.Str(r["key"]), Function = KindChecks.Str(r["function"]),
                 }).ToList(),
@@ -304,9 +304,9 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
     {
         if (KindChecks.Str(vote?["approve"]) is not { } approve || KindChecks.Str(vote?["reject"]) is not { } reject) return null;
         var people = vote!["participants"] as JsonObject;
-        return new FlowVote(KindChecks.Str(vote["strategy"]) ?? "all", KindChecks.Int(vote["minimum"]), approve, reject, Names(people?["roles"]), KindChecks.Str(people?["field"]), KindChecks.Str(people?["function"]))
+        return new FlowVote(KindChecks.Str(vote["strategy"]) ?? "all", WholeNumber(vote["minimum"]), approve, reject, Names(people?["roles"]), KindChecks.Str(people?["field"]), KindChecks.Str(people?["function"]))
         {
-            PerRole = KindChecks.IsTrue(vote["perRole"]), EachVote = KindChecks.IsTrue(vote["eachVote"]), Each = EachOf(people), EmptyApproves = KindChecks.Str(vote["empty"]) == "approve",   // SCRUM-1250 (G1)
+            PerRole = On(vote["perRole"]), EachVote = On(vote["eachVote"]), Each = EachOf(people), EmptyApproves = KindChecks.Str(vote["empty"]) == "approve",   // SCRUM-1250 (G1)
             Choices = (vote["choices"] as JsonArray)?.Select(KindChecks.Str).OfType<string>().Select(c => c.ToLowerInvariant()).ToList(),
         };
     }
@@ -319,11 +319,11 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         var from = Names(t["from"]);
         var left = statuses.Where(s => from.Contains(s.Slug, StringComparer.Ordinal)).ToList();
         var votes = left.Select(s => s.Vote).OfType<FlowVote>().Where(v => v.Approve == slug || v.Reject == slug).ToList();
-        return new FlowTransition(slug, en, fa, from, to, Names(t["roles"]), KindChecks.Str(t["condition"]), EffectsOf(t["effects"]), KindChecks.IsTrue(t["retired"]))
+        return new FlowTransition(slug, en, fa, from, to, Names(t["roles"]), KindChecks.Str(t["condition"]), EffectsOf(t["effects"]), On(t["retired"]))
         {
-            ForbidInitiator = KindChecks.IsTrue(t["forbidInitiator"]), Start = KindChecks.IsTrue(t["start"]), FromResponsible = !ModelFlowRouting.ByGate(t) && left.Any(s => s.Responsible),   // SCRUM-1069: by: "gate"
+            ForbidInitiator = On(t["forbidInitiator"]), Start = On(t["start"]), FromResponsible = !ModelFlowRouting.ByGate(t) && left.Any(s => s.Responsible),   // SCRUM-1069: by: "gate"
             ByVote = votes.Count > 0, PerRoleVote = votes.Any(v => v.PerRole),
-            RequirePermission = KindChecks.IsTrue(t["requirePermission"]),
+            RequirePermission = On(t["requirePermission"]),
             Lifecycle = KindChecks.Str(t["lifecycle"]),   // SCRUM-1323 (G-2LEG)
             Inbox = t["inbox"] is not JsonValue inbox || !inbox.TryGetValue<bool>(out var listed) || listed,   // SCRUM-1250 (E4)
             Guards = RecordRules.Parse(t["guards"]) ?? [],
@@ -338,9 +338,9 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
     /// <summary>SCRUM-1304 (E1-B12): a timer of a status after some hours, or (SCRUM-1080) of the rows of a where; null for any other.</summary>
     private static FlowTimer? TimerOf(JsonObject t)
     {
-        var (status, after, where) = (KindChecks.Str(t["status"]), KindChecks.Int(t["afterHours"]) ?? 0, t["where"] as JsonObject);
+        var (status, after, where) = (KindChecks.Str(t["status"]), WholeNumber(t["afterHours"]) ?? 0, t["where"] as JsonObject);
         if ((status is null || after <= 0) && where is null) return null;
-        return new FlowTimer(status ?? "", after, KindChecks.Int(t["repeatHours"]) is > 0 and var repeat ? repeat : null, Names(t["notify"]?["roles"]), t["notify"]?["text"] as JsonObject, KindChecks.Str(t["transition"]))
+        return new FlowTimer(status ?? "", after, WholeNumber(t["repeatHours"]) is > 0 and var repeat ? repeat : null, Names(t["notify"]?["roles"]), t["notify"]?["text"] as JsonObject, KindChecks.Str(t["transition"]))
         {
             Where = where, AgeSetting = KindChecks.Str(t["age"]?["setting"]), AgeUnit = KindChecks.Str(t["age"]?["unit"]) ?? "days",
         };
@@ -358,7 +358,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
             When = kind == "notify" ? null : KindChecks.Str(e["when"]), KeepExisting = KindChecks.Str(e["onExisting"]) == "keep", Each = e["each"] as JsonObject,   // SCRUM-1080
             After = e["after"] is JsonArray after ? new JsonObject { ["after"] = after.DeepClone() } : null, Rules = kind == RecordPersonalRules.Kind ? e : null,
             Raw = RecordAllocations.IsKind(kind) ? e : null,   // SCRUM-1250 (ERP round 1)
-            Values = e["values"] as JsonObject, Match = e["match"] as JsonObject, Where = e["where"] as JsonObject, ExceptSelf = KindChecks.IsTrue(e["exceptSelf"]), Set = e["set"] as JsonObject,
+            Values = e["values"] as JsonObject, Match = e["match"] as JsonObject, Where = e["where"] as JsonObject, ExceptSelf = On(e["exceptSelf"]), Set = e["set"] as JsonObject,
             Transition = KindChecks.Str(e["transition"]), Link = KindChecks.Str(e["link"]), Types = Names(e["types"]), First = e["first"] as JsonObject, Lookups = e["lookups"] as JsonArray, Key = Names(e["key"]),
             Post = e[RecordPosting.Kind] as JsonObject,
             Children = Objects(e["children"]).Select(c => (Model: KindChecks.Str(c["model"]) ?? "", Parent: KindChecks.Str(c["parent"]) ?? "", Skip: Names(c["skip"]))).Where(c => c.Model.Length > 0 && c.Parent.Length > 0).ToList(),

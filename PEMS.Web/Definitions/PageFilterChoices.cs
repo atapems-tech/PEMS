@@ -18,7 +18,7 @@ public static partial class PageFilterChoices
     /// <summary>The key of the data source an address names (<c>/d/key</c>); null for any other text.</summary>
     internal static string? KeyOf(string? address) => Source().Match(address ?? "") is { Success: true } m ? m.Groups[1].Value : null;
 
-    private static bool Searched(JsonObject binding) => KindChecks.IsTrue(binding["searched"]);
+    private static bool Searched(JsonObject binding) => On(binding["searched"]);
 
     /// <summary>The source of the searched filter <paramref name="field"/> anywhere in the regions of a page; null when there is none.</summary>
     public static string? SearchedSource(JsonNode? page, string field) => page switch

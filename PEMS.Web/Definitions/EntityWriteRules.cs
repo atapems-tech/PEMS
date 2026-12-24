@@ -81,7 +81,7 @@ public abstract partial class EntityWriteAction
         foreach (var rule in (p["unique"] as JsonArray ?? []).OfType<JsonObject>())
         {
             var fields = EntityJson.Names(rule["fields"]);
-            if (KindChecks.IsTrue(rule["ignoreEmpty"]) && fields.Any(f => entity.ClrType.GetProperty(f)!.GetValue(row) is null or "")) continue;
+            if (On(rule["ignoreEmpty"]) && fields.Any(f => entity.ClrType.GetProperty(f)!.GetValue(row) is null or "")) continue;
             var method = EntityJson.Str(rule["separator"]) is { Length: > 0 } ? nameof(ListTakenAsync) : nameof(TakenAsync);   // SCRUM-1093 (B5): a separated list against other properties
             if (!await Call<Task<bool>>(typeof(EntityWriteAction), method, [entity.ClrType], db, entity.KeyProperty, row, rule, fields, ct)) continue;
             var message = MessageOf(rule) ?? Msg("This already exists.", "این مورد از قبل وجود دارد.");
@@ -122,7 +122,7 @@ public abstract partial class EntityWriteAction
             return property.PropertyType == typeof(string) ? Expression.Equal(Lower(x, column), Expression.Constant((value as string ?? "").Trim().ToLowerInvariant())) : Same(x, property, value);
         }
         var same = fields.Select(f => Has(f, f)).Aggregate(Expression.AndAlso);
-        if (KindChecks.IsTrue(rule["symmetric"]) && fields.Count == 2) same = Expression.OrElse(same, Expression.AndAlso(Has(fields[0], fields[1]), Has(fields[1], fields[0])));
+        if (On(rule["symmetric"]) && fields.Count == 2) same = Expression.OrElse(same, Expression.AndAlso(Has(fields[0], fields[1]), Has(fields[1], fields[0])));
         return await Others<T>(db, keyProperty, row, rule).AnyAsync(Where<T>(same, x), ct);
     }
 

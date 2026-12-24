@@ -200,7 +200,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         {
             var name = (string)region!;
             if (regions[name] is JsonArray instances) await WriteRegionInstancesAsync(name, instances, render, html);
-            else if (KindChecks.IsTrue(node["required"])) render.Problems.Add($"The required region \"{name}\" is empty.");
+            else if (On(node["required"])) render.Problems.Add($"The required region \"{name}\" is empty.");
             return;
         }
 
@@ -243,7 +243,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         await WriteInstanceListAsync(plain, render, html);
         if (tabs.Count == 0) return;
 
-        var open = tabs.Find(t => KindChecks.IsTrue(t.Settings["default"])) ?? tabs[0];   // SCRUM-889: the tab with "default": true opens first
+        var open = tabs.Find(t => On(t.Settings["default"])) ?? tabs[0];   // SCRUM-889: the tab with "default": true opens first
         var groupId = WebUtility.HtmlEncode("region-tabs-" + regionName);
         html.Append($"<div class=\"pems-tabs mt-3\" id=\"{groupId}\" data-pems-tabs");
         if (look is not null) html.Append($" {ComponentLook.AttributeOf(ComponentLook.Variant)}=\"{look}\"");
@@ -265,8 +265,8 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         var key = WebUtility.HtmlEncode(tab.Key);
         html.Append($"<button type=\"button\" role=\"tab\" id=\"{groupId}-tab-{key}\" class=\"pems-tabs__tab\" data-tab-key=\"{key}\" aria-controls=\"{groupId}-panel-{key}\"");
         html.Append(open ? " aria-selected=\"true\" tabindex=\"0\"" : " aria-selected=\"false\" tabindex=\"-1\"");
-        if (KindChecks.IsTrue(tab.Settings["hideWhenEmpty"])) html.Append(" data-hide-empty=\"1\"");
-        if (KindChecks.IsTrue(tab.Settings["showCount"])) html.Append(" data-show-count=\"1\"");
+        if (On(tab.Settings["hideWhenEmpty"])) html.Append(" data-hide-empty=\"1\"");
+        if (On(tab.Settings["showCount"])) html.Append(" data-show-count=\"1\"");
         html.Append('>');
         if (KindChecks.Str(tab.Settings["icon"]) is { } icon && !string.IsNullOrWhiteSpace(icon)) html.Append($"<i class=\"bi {WebUtility.HtmlEncode(icon)} me-1\" aria-hidden=\"true\"></i>");
         html.Append(WebUtility.HtmlEncode(TextOf(tab.Settings["label"], culture) ?? tab.Key)).Append("</button>");

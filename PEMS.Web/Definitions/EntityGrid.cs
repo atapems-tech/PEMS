@@ -53,7 +53,7 @@ public sealed partial class EntityGridProvider(IServiceScopeFactory scopes, Enti
     }
 
     private static List<ComputedColumn> Computed(IReadOnlyDictionary<string, string?> parameters)
-        => Entries(parameters, "computed").Select(c => new ComputedColumn(EntityJson.Str(c["name"]) ?? "", EntityJson.Str(c["expression"]) ?? "", KindChecks.IsTrue(c["sortable"])))
+        => Entries(parameters, "computed").Select(c => new ComputedColumn(EntityJson.Str(c["name"]) ?? "", EntityJson.Str(c["expression"]) ?? "", On(c["sortable"])))
             .Where(c => c.Name.Length > 0 && c.Source.Length > 0).ToList();
 
     // ------------------------------------------------------------------ the rights

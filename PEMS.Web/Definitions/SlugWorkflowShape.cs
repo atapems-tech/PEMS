@@ -77,7 +77,7 @@ public static partial class SlugWorkflowShape
             for (var i = 0; i < statuses.Count; i++)
                 if (statuses[i] is JsonObject status) CheckStatus(status, $"/statuses/{i}", found, errors);
                 else errors.Add(new($"/statuses/{i}", "wrong-type", "Def_Err_Type", "A status is an object."));
-            if (statuses.Count(s => KindChecks.IsTrue((s as JsonObject)?["initial"])) > 1) errors.Add(new("/statuses", "initial", "Def_Err_Type", "One status at most is the initial one (none: the first status)."));
+            if (statuses.Count(s => On((s as JsonObject)?["initial"])) > 1) errors.Add(new("/statuses", "initial", "Def_Err_Type", "One status at most is the initial one (none: the first status)."));
         }
         if (root["transitions"] is not null and not JsonArray) errors.Add(new("/transitions", "wrong-type", "Def_Err_Type", "transitions is a list."));
         var transitions = root["transitions"] as JsonArray ?? [];
@@ -113,7 +113,7 @@ public static partial class SlugWorkflowShape
         public bool Leave(string step, string status) => Leaves.TryGetValue(step, out var from) && from.Contains(status, StringComparer.Ordinal);
     }
 
-    private static bool IsHours(JsonNode? node) => KindChecks.Int(node) is >= 1 and <= MaxSlaHours;
+    private static bool IsHours(JsonNode? node) => WholeNumber(node) is >= 1 and <= MaxSlaHours;
 
     private static bool IsFunction(JsonNode? node) => KindChecks.Str(node) is { } name && FunctionName.IsMatch(name);
 
@@ -211,7 +211,7 @@ public static partial class SlugWorkflowShape
         }
         else
         {
-            var level = KindChecks.Int(r["level"]);
+            var level = WholeNumber(r["level"]);
             if (r["level"] is not null && level is null) errors.Add(new(at + "/level", "wrong-type", "Def_Err_Type", "level is a whole number from 1 to 3."));
             else if (new ShippedResponsible { Kind = kind, Level = level, Field = KindChecks.Str(r["field"]) }.Problem() is { } problem)
                 errors.Add(new(at + (kind == ShippedResponsible.RequesterManager ? "/level" : "/field"), "invalid", "Def_Err_Type", problem));
@@ -297,7 +297,7 @@ public static partial class SlugWorkflowShape
         else if (!IsFunction(p["function"])) errors.Add(new(at + "/participants", "required", "Def_Err_Required", "participants is one of { roles }, { field } or { function }."));
         var strategy = KindChecks.Str(v["strategy"]);
         if (strategy is null || !VoteStrategies.Contains(strategy)) errors.Add(new(at + "/strategy", "unknown-kind", "Def_Err_Type", "strategy is one of " + string.Join(", ", VoteStrategies) + "."));
-        var minimum = KindChecks.Int(v["minimum"]);
+        var minimum = WholeNumber(v["minimum"]);
         if (strategy == "minimum" && minimum is not (>= 1 and <= 100)) errors.Add(new(at + "/minimum", "range", "Def_Err_Range", "minimum is a whole number from 1 to 100."));
         else if (minimum is { } min && roles is { } count && min > count) errors.Add(new(at + "/minimum", "range", "Def_Err_Range", "minimum is at most the number of participants."));
         if (v["empty"] is { } empty && KindChecks.Str(empty) is not ("approve" or "refuse")) errors.Add(new(at + "/empty", "wrong-type", "Def_Err_Type", "empty is approve (a vote with no participant takes its approve step at once) or refuse."));   // SCRUM-1250 (G1)

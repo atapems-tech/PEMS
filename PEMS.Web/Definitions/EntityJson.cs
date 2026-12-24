@@ -19,7 +19,7 @@ public static class EntityJson
 
     /// <summary>SCRUM-1250 (G8): the entries of a field list written <c>{ "name": "x", "hidden": true }</c>: read for the source's own columns, never sent to the client.</summary>
     public static IReadOnlyList<string> HiddenNames(JsonNode? n)
-        => (n as JsonArray ?? []).OfType<JsonObject>().Where(o => KindChecks.IsTrue(o["hidden"])).Select(o => Str(o["name"]) ?? "").Where(x => x.Length > 0).ToList();
+        => (n as JsonArray ?? []).OfType<JsonObject>().Where(o => On(o["hidden"])).Select(o => Str(o["name"]) ?? "").Where(x => x.Length > 0).ToList();
 
     public static bool Supported(Type t)
     {

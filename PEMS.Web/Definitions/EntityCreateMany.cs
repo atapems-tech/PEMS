@@ -48,7 +48,7 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
 
     private static void CheckLimit(JsonObject node, string at, List<DefinitionFieldError> errors)
     {
-        if (node["limit"] is { } limit && KindChecks.Int(limit) is not (>= 1 and <= MaxRows)) errors.Add(OutOfRange($"{at}/limit", $"limit is a whole number from 1 to {MaxRows}."));
+        if (node["limit"] is { } limit && WholeNumber(limit) is not (>= 1 and <= MaxRows)) errors.Add(OutOfRange($"{at}/limit", $"limit is a whole number from 1 to {MaxRows}."));
     }
 
     private void CheckSource(JsonObject source, string at, EntityRegistration child, List<DefinitionFieldError> errors)
@@ -137,7 +137,7 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
         {
             if (source["map"] is not JsonObject map) return NotSetUp();
             var room = cap == int.MaxValue ? cap : cap - created.Count + 1;   // one more than the room left tells "too many"
-            var take = Math.Min(KindChecks.Int(source["limit"]) ?? int.MaxValue, room);
+            var take = Math.Min(WholeNumber(source["limit"]) ?? int.MaxValue, room);
             var (rows, unread) = await ReadSourceAsync(scope.ServiceProvider, db, entity, p, source, map, invocation, user, take, ct);
             if (unread is not null) return unread;
             foreach (var valueOf in rows)

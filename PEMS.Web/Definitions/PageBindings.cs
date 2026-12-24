@@ -54,7 +54,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         if (data is null) { part.Problem("the record cannot be read here."); return (false, null); }
         var (key, query) = SourceOf(part, record);
         var idField = Text(record, "idField");
-        var first = KindChecks.IsTrue(record["first"]);
+        var first = On(record["first"]);
         if (key is null || !first && idField is null) { part.Problem("the record binding needs a /d/ source and an idField."); return (false, null); }
         if (!first)
         {
@@ -87,7 +87,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     }
 
     /// <summary>The first rows a binding asks for (<c>top</c>, 1 to 200); null: every row.</summary>
-    private static int? Top(JsonObject binding) => KindChecks.Int(binding["top"]) is { } asked ? Math.Clamp(asked, 1, 200) : null;
+    private static int? Top(JsonObject binding) => WholeNumber(binding["top"]) is { } asked ? Math.Clamp(asked, 1, 200) : null;
 
     private async Task<DataResult?> PageAsync(PageRender part, string key, IEnumerable<KeyValuePair<string, string?>> query, int page, int size, string what, string denied)
     {
@@ -170,7 +170,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     {
         var kind = KindChecks.Str(chart["kind"]) ?? "bar";
         string? Say(string name) => PageRenderer.TextOf(chart[name], part.Culture);
-        var spec = new JsonObject { ["kind"] = kind, ["ariaLabel"] = Say("ariaLabel") ?? "", ["emptyText"] = Say("emptyText") ?? "-", ["stacked"] = kind != "gauge" && KindChecks.IsTrue(chart["stacked"]) };
+        var spec = new JsonObject { ["kind"] = kind, ["ariaLabel"] = Say("ariaLabel") ?? "", ["emptyText"] = Say("emptyText") ?? "-", ["stacked"] = kind != "gauge" && On(chart["stacked"]) };
         options["spec"] = spec;
         if (kind == "gauge")
         {
@@ -180,7 +180,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
             spec["series"] = new JsonArray();
             spec["centerLabel"] = Say("centerLabel") ?? "";
             spec["unit"] = KindChecks.Str(chart["unit"]) ?? "%";
-            if (KindChecks.Int(chart["decimals"]) is { } decimals) spec["decimals"] = Math.Clamp(decimals, 0, 4);
+            if (WholeNumber(chart["decimals"]) is { } decimals) spec["decimals"] = Math.Clamp(decimals, 0, 4);
             if (gauge.Count > 0 && double.TryParse(Cell(gauge[0], valueField), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)) spec["value"] = value;
             return true;
         }
@@ -200,7 +200,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         spec["series"] = List(series.OfType<JsonObject>().Where(s => Text(s, "field") is not null).Select(s => Series(s, rows, part.Culture)));
         if (kind == "donut" && spec["series"]![0] is { } ring) spec["centerLabel"] = Say("centerLabel") ?? (string?)ring["name"];
         // SCRUM-944: labels "yyyy-MM" shown as month names (Jalali in Persian); a colour per label from the chart palette (Low neutral, Critical negative)
-        if (KindChecks.IsTrue(chart["monthly"])) spec["monthly"] = true;
+        if (On(chart["monthly"])) spec["monthly"] = true;
         if (chart["colors"] is JsonObject colors) spec["colors"] = List(labels.Select(l => (JsonNode?)(KindChecks.Str(colors[l]) is { } token ? PageRenderer.ChartColor(token) : null)));
         return true;
     }

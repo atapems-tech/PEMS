@@ -27,7 +27,7 @@ public sealed partial class EntityGridProvider
         if (EntityRows.CheckPurpose(entity, p["rows"]) is { } wrongRows) errors.Add(wrongRows);   // SCRUM-1184
         var presets = CheckPresets(p, entity, errors);
         // SCRUM-1076 (B2): a cap on the rows, the same range as the entity-options limit
-        if (p["limit"] is { } limit && KindChecks.Int(limit) is not (>= 1 and <= EntityOptionsProvider.MaxRows))
+        if (p["limit"] is { } limit && WholeNumber(limit) is not (>= 1 and <= EntityOptionsProvider.MaxRows))
             errors.Add(Wrong("/limit", $"parameters.limit is a whole number from 1 to {EntityOptionsProvider.MaxRows}."));
         foreach (var a in EntityJson.Names(p["apply"]))
             if (!presets.Contains(a)) errors.Add(new("/apply", "unknown-preset", "Def_Err_Unknown", $"'{a}' is not a preset of this data source."));
@@ -73,7 +73,7 @@ public sealed partial class EntityGridProvider
             if (string.IsNullOrWhiteSpace(expression)) { errors.Add(Required($"{at}/expression", "A computed column needs an expression over the fields.")); continue; }
             try
             {
-                if (!KindChecks.IsTrue(column["sortable"]))
+                if (!On(column["sortable"]))
                 {
                     // SCRUM-1250 (ERP round 1): and the columns added to a page
                     ExpressionCompiler.Compile(expression, Roots(entity.ClrType, fields, EntityGridColumns.Names(p).Concat(PhaseColumns.Names(p[PhaseColumns.Property]))));
@@ -166,7 +166,7 @@ public sealed partial class EntityGridProvider
         if (join["where"] is JsonObject where) errors.AddRange(EntityFilters.Validate(child, where, $"{at}/where", catalog));
         if (join["sort"] is { } sort && !IsSort(sort, child)) errors.Add(NotReadable($"{at}/sort", $"sort is a readable property of {child.Name}, with - for descending."));
         if (join["separator"] is { } separator && EntityJson.Str(separator) is null) errors.Add(Wrong($"{at}/separator", "separator is a text."));
-        if (join["limit"] is { } limit && KindChecks.Int(limit) is not (>= 1 and <= MaxJoined)) errors.Add(OutOfRange($"{at}/limit", $"limit is a whole number from 1 to {MaxJoined}."));
+        if (join["limit"] is { } limit && WholeNumber(limit) is not (>= 1 and <= MaxJoined)) errors.Add(OutOfRange($"{at}/limit", $"limit is a whole number from 1 to {MaxJoined}."));
         if (join["lookups"] is not (null or JsonArray)) { errors.Add(Wrong($"{at}/lookups", "lookups is a list.")); return; }
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (lookup, la) in Objects(join["lookups"], $"{at}/lookups", "A lookup is an object.", errors))

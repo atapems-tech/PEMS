@@ -186,7 +186,7 @@ public sealed partial class EntityGridProvider
             foreach (var row in rows) row["{" + name + "}"] = row[foreignKey] is { } key ? labels.GetValueOrDefault(EntityJson.Show(key)) : null;   // a lookup may have the name of a property
         }
         string TextOf(Dictionary<string, object?> row) => EntityLabel.Format(text, f => EntityJson.Show(row[lookups.ContainsKey(f) ? "{" + f + "}" : f]));
-        var limit = KindChecks.Int(join["limit"]) ?? MaxJoined;
+        var limit = WholeNumber(join["limit"]) ?? MaxJoined;
         var separator = EntityJson.Str(join["separator"]) ?? ", ";
         var texts = rows.GroupBy(r => EntityJson.Show(r[related.ForeignKey])).ToDictionary(g => g.Key, g => string.Join(separator, g.Take(limit).Select(TextOf).Where(t => t.Length > 0)));
         page.Set(column, row => texts.GetValueOrDefault(EntityJson.Show(row[parentKey])) is { Length: > 0 } joined ? joined : null);
