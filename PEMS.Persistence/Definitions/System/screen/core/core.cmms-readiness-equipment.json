@@ -130,10 +130,58 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
           "parameters": {
-            "model": "CmmsReadiness",
-            "action": "Equipment"
+            "source": "cmms-readiness-rows",
+            "permission": "MaintenanceMasterData.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "sort": [
+                  "tagNumber"
+                ]
+              },
+              {
+                "limit": 10000
+              },
+              {
+                "join": {
+                  "source": "class-all-rows",
+                  "match": {
+                    "equipmentClassId": "id"
+                  },
+                  "columns": {
+                    "className": "name"
+                  },
+                  "default": ""
+                }
+              },
+              {
+                "compute": {
+                  "classification": "if(row.classified, 'READY', 'NOT_READY')",
+                  "criticality": "if(row.rated, 'READY', 'NOT_READY')",
+                  "strategy": "if(row.hasStrategy, 'READY', 'NOT_READY')",
+                  "pmPlan": "if(row.planned, 'READY', 'NOT_READY')",
+                  "jobPlan": "if(not row.planned, 'NOT_APPLICABLE', if(row.linked, 'READY', 'MISSING_MASTER_DATA'))",
+                  "safety": "if(not row.planned, 'NOT_APPLICABLE', if(row.linked, 'READY', 'BLOCKED_BY_SAFETY'))"
+                }
+              },
+              {
+                "select": {
+                  "equipmentId": "equipmentId",
+                  "tagNumber": "tagNumber",
+                  "equipmentClassName": "className",
+                  "classification": "classification",
+                  "criticality": "criticality",
+                  "strategy": "strategy",
+                  "pmPlan": "pmPlan",
+                  "jobPlan": "jobPlan",
+                  "safety": "safety",
+                  "executionReady": "ready"
+                }
+              }
+            ]
           }
         }
       }

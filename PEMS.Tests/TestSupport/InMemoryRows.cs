@@ -10,8 +10,9 @@ namespace PEMS.Tests.TestSupport;
 /// </summary>
 public sealed partial class InMemoryRecordSteps
 {
-    public static List<Dictionary<string, object?>> Rows(PEMSDbContext db, string source, IReadOnlyDictionary<string, string?> given)
-        => new ShippedRows(DateTime.Now, []) { ReadStored = (key, asked) => Stored(db, key, asked) }.Read(source, given);
+    public static List<Dictionary<string, object?>> Rows(PEMSDbContext db, string source, IReadOnlyDictionary<string, string?> given,
+        Dictionary<string, List<Dictionary<string, object?>>>? byHand = null)   // byHand: the rows of a stored source this stand-in cannot read (link lists)
+        => new ShippedRows(DateTime.Now, byHand ?? []) { ReadStored = (key, asked) => Stored(db, key, asked) }.Read(source, given);
 
     private static List<Dictionary<string, object?>> Stored(PEMSDbContext db, string key, IReadOnlyDictionary<string, string?> given)
     {

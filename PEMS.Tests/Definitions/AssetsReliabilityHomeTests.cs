@@ -40,9 +40,6 @@ public class AssetsReliabilityHomeTests
         { "EquipmentFunctionalLocationAssignment", "Commit", "EquipmentFunctionalLocationAssignment.Approve", null },
         { "EquipmentFunctionalLocationAssignment", "Discard", "EquipmentFunctionalLocationAssignment.Delete", null },
         { "RelationshipPage", "Explore", "Relationship.View", null },
-        { "CmmsReadiness", "Totals", "MaintenanceMasterData.View", null },
-        { "CmmsReadiness", "ClassBacklog", "MaintenanceMasterData.View", null },
-        { "CmmsReadiness", "Equipment", "MaintenanceMasterData.View", null },
     };
 
     [Theory]
@@ -70,7 +67,6 @@ public class AssetsReliabilityHomeTests
         { typeof(PEMS.Web.Functions.Reliability.RelationshipService), typeof(IRelationshipService) },
         { typeof(PEMS.Web.Functions.Reliability.ReliabilityIntelligenceService), typeof(IReliabilityIntelligenceService) },
         { typeof(PEMS.Web.Functions.Reliability.ReliabilityService), typeof(IReliabilityService) },
-        { typeof(PEMS.Web.Functions.Maintenance.EquipmentReadinessService), typeof(IEquipmentReadinessService) },
     };
 
     [Theory]

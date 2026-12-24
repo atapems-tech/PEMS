@@ -373,10 +373,102 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
           "parameters": {
-            "model": "CmmsReadiness",
-            "action": "ClassBacklog"
+            "source": "cmms-readiness-rows",
+            "permission": "MaintenanceMasterData.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "row.classified"
+              },
+              {
+                "group": {
+                  "by": [
+                    "equipmentClassId"
+                  ],
+                  "measures": {
+                    "equipmentCount": {
+                      "calc": "count"
+                    },
+                    "criticalityReadyCount": {
+                      "calc": "count",
+                      "when": "row.rated"
+                    },
+                    "strategyReadyCount": {
+                      "calc": "count",
+                      "when": "row.hasStrategy"
+                    },
+                    "pmPlanReadyCount": {
+                      "calc": "count",
+                      "when": "row.planned"
+                    },
+                    "executionReadyCount": {
+                      "calc": "count",
+                      "when": "row.ready"
+                    }
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "class-rows",
+                  "match": {
+                    "equipmentClassId": "id"
+                  },
+                  "columns": {
+                    "activeClass": "id",
+                    "code": "code",
+                    "name": "name"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.activeClass)"
+              },
+              {
+                "join": {
+                  "source": "class-item-totals",
+                  "match": {
+                    "equipmentClassId": "forClass"
+                  },
+                  "columns": {
+                    "pmTemplates": "pmTemplates",
+                    "failureModes": "failureModes",
+                    "jobPlans": "jobPlans"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "compute": {
+                  "basis": "if(row.pmTemplates > 0 or row.failureModes > 0, 1, 0)",
+                  "missingList": "if(row.criticalityReadyCount == 0, 'CRITICALITY ASSESSMENT REQUIRED; ', '') + if(row.basis == 0, 'No defensible basis yet (no PM Template or Failure Mode defined for this class); ', '') + if(row.strategyReadyCount == 0 and row.basis == 1, 'STRATEGY_REQUIRED - defensible basis exists but no MaintenanceStrategy created yet; ', '') + if(row.jobPlans == 0, 'JOB_PLAN_REQUIRED; ', '')",
+                  "missing": "if(len(row.missingList) > 2, left(row.missingList, len(row.missingList) - 2), '')"
+                }
+              },
+              {
+                "sort": [
+                  "-basis",
+                  "-equipmentCount",
+                  "name"
+                ]
+              },
+              {
+                "select": {
+                  "equipmentClassId": "equipmentClassId",
+                  "code": "code",
+                  "name": "name",
+                  "equipmentCount": "equipmentCount",
+                  "criticalityReadyCount": "criticalityReadyCount",
+                  "strategyReadyCount": "strategyReadyCount",
+                  "pmPlanReadyCount": "pmPlanReadyCount",
+                  "executionReadyCount": "executionReadyCount",
+                  "missing": "missing"
+                }
+              }
+            ]
           }
         }
       },
@@ -392,10 +484,375 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
           "parameters": {
-            "model": "CmmsReadiness",
-            "action": "Totals"
+            "source": "cmms-readiness-rows",
+            "permission": "MaintenanceMasterData.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "totalActiveEquipment": {
+                      "calc": "count"
+                    },
+                    "classifiedEquipment": {
+                      "calc": "count",
+                      "when": "row.classified"
+                    },
+                    "unclassifiedEquipment": {
+                      "calc": "count",
+                      "when": "not row.classified"
+                    },
+                    "criticalityReadyEquipment": {
+                      "calc": "count",
+                      "when": "row.rated"
+                    },
+                    "strategyReadyEquipment": {
+                      "calc": "count",
+                      "when": "row.hasStrategy"
+                    },
+                    "pmPlanReadyEquipment": {
+                      "calc": "count",
+                      "when": "row.planned"
+                    },
+                    "jobPlanReadyEquipment": {
+                      "calc": "count",
+                      "when": "row.linked"
+                    },
+                    "executionReadyEquipment": {
+                      "calc": "count",
+                      "when": "row.ready"
+                    }
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "id": "1",
+                  "safetyReadyEquipment": "row.jobPlanReadyEquipment"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "cmms-equipment": {
+        "version": 1,
+        "title": {
+          "en": "Active equipment for the readiness",
+          "fa": "تجهیزات فعال برای آمادگی"
+        },
+        "description": {
+          "en": "Active equipment for the readiness",
+          "fa": "تجهیزات فعال برای آمادگی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "entity": "Equipment",
+            "permission": "MaintenanceMasterData.View",
+            "fields": [
+              "TagNumber",
+              "EquipmentClassId"
+            ],
+            "where": {
+              "IsActive": true
+            }
+          }
+        }
+      },
+      "cmms-active-strategies": {
+        "version": 1,
+        "title": {
+          "en": "Strategies that are not deleted",
+          "fa": "استراتژی‌های حذف‌نشده"
+        },
+        "description": {
+          "en": "Strategies that are not deleted",
+          "fa": "استراتژی‌های حذف‌نشده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "recordType": "maintenance.strategy",
+            "permission": "MaintenanceMasterData.View",
+            "fields": [
+              "id",
+              {
+                "name": "equipment",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "as": {
+              "equipmentId": "equipment"
+            }
+          }
+        }
+      },
+      "cmms-active-assignments": {
+        "version": 1,
+        "title": {
+          "en": "Active assignments",
+          "fa": "تخصیص‌های فعال"
+        },
+        "description": {
+          "en": "Active assignments",
+          "fa": "تخصیص‌های فعال"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "recordType": "maintenance.strategy-assignment",
+            "permission": "MaintenanceMasterData.View",
+            "fields": [
+              "id",
+              {
+                "name": "equipment",
+                "hidden": true
+              },
+              {
+                "name": "strategy",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "status": "Active"
+            },
+            "sort": [
+              "id"
+            ],
+            "as": {
+              "equipmentId": "equipment",
+              "strategyId": "strategy"
+            }
+          }
+        }
+      },
+      "cmms-assigned-equipment": {
+        "version": 1,
+        "title": {
+          "en": "Equipment with an assigned strategy",
+          "fa": "تجهیزات دارای استراتژی تخصیص‌یافته"
+        },
+        "description": {
+          "en": "Equipment with an assigned strategy",
+          "fa": "تجهیزات دارای استراتژی تخصیص‌یافته"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "cmms-active-assignments",
+            "permission": "MaintenanceMasterData.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "cmms-active-strategies",
+                  "match": {
+                    "strategyId": "id"
+                  },
+                  "columns": {
+                    "usable": "id"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.usable)"
+              },
+              {
+                "group": {
+                  "by": [
+                    "equipmentId"
+                  ],
+                  "measures": {
+                    "strategies": {
+                      "calc": "count"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "cmms-active-plans": {
+        "version": 1,
+        "title": {
+          "en": "Active maintenance plans",
+          "fa": "برنامه‌های نگهداری فعال"
+        },
+        "description": {
+          "en": "Active maintenance plans",
+          "fa": "برنامه‌های نگهداری فعال"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "recordType": "work.pm-plan",
+            "permission": "MaintenanceMasterData.View",
+            "fields": [
+              "id",
+              {
+                "name": "equipment",
+                "hidden": true
+              },
+              {
+                "name": "job-plan",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "equipment": {
+                "null": false
+              }
+            },
+            "sort": [
+              "id"
+            ],
+            "as": {
+              "equipmentId": "equipment",
+              "jobPlanId": "job-plan"
+            }
+          }
+        }
+      },
+      "cmms-planned-equipment": {
+        "version": 1,
+        "title": {
+          "en": "Plans of each equipment",
+          "fa": "برنامه‌های هر تجهیز"
+        },
+        "description": {
+          "en": "Plans of each equipment",
+          "fa": "برنامه‌های هر تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "cmms-active-plans",
+            "permission": "MaintenanceMasterData.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [
+                    "equipmentId"
+                  ],
+                  "measures": {
+                    "plans": {
+                      "calc": "count"
+                    },
+                    "linkedPlans": {
+                      "calc": "count",
+                      "when": "not isEmpty(row.jobPlanId)"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "cmms-readiness-rows": {
+        "version": 1,
+        "title": {
+          "en": "Each active equipment with what it has",
+          "fa": "هر تجهیز فعال با آنچه دارد"
+        },
+        "description": {
+          "en": "Each active equipment with what it has",
+          "fa": "هر تجهیز فعال با آنچه دارد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "cmms-equipment",
+            "permission": "MaintenanceMasterData.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "equipment-published-criticality",
+                  "match": {
+                    "equipmentId": "equipmentId"
+                  },
+                  "columns": {
+                    "ratedBy": "id"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "cmms-active-strategies",
+                  "match": {
+                    "equipmentId": "equipmentId"
+                  },
+                  "columns": {
+                    "ownStrategy": "id"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "cmms-assigned-equipment",
+                  "match": {
+                    "equipmentId": "equipmentId"
+                  },
+                  "columns": {
+                    "strategies": "strategies"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "join": {
+                  "source": "cmms-planned-equipment",
+                  "match": {
+                    "equipmentId": "equipmentId"
+                  },
+                  "columns": {
+                    "plans": "plans",
+                    "linkedPlans": "linkedPlans"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "compute": {
+                  "classified": "not isEmpty(row.equipmentClassId)",
+                  "rated": "not isEmpty(row.ratedBy)",
+                  "hasStrategy": "not isEmpty(row.ownStrategy) or row.strategies > 0",
+                  "planned": "row.plans > 0",
+                  "linked": "row.linkedPlans > 0",
+                  "ready": "row.classified and row.rated and row.hasStrategy and row.linked"
+                }
+              }
+            ]
           }
         }
       }

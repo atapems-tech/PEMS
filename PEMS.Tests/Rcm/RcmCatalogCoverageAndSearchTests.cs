@@ -1,10 +1,8 @@
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
-using PEMS.Application.DTOs;
 using PEMS.Domain.Common;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
-using PEMS.Web.Functions.Maintenance;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Functions.Reliability;
 using PEMS.Web.Functions.Workspace.SearchProviders;
@@ -107,11 +105,10 @@ public class RcmCatalogCoverageAndSearchTests
         var id = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "RD-1", classId);
         await env.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
-        var intelligence = new EquipmentReadinessService(env.Ctx, new EquipmentClassCoverageService(env.Ctx));
 
-        var summary = await intelligence.GetOperationalReadinessSummaryAsync();
+        var totals = Assert.Single(InMemoryRecordSteps.Rows(env.Ctx, "cmms-readiness-totals", new Dictionary<string, string?>()));
 
-        Assert.Equal(1, summary.StrategyReadyEquipment);
+        Assert.Equal(1, Convert.ToInt32(totals["strategyReadyEquipment"], System.Globalization.CultureInfo.InvariantCulture));
     }
 
     // ---------- equipment search (issue 22) ----------

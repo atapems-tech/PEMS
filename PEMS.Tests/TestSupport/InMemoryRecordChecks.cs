@@ -51,6 +51,7 @@ public sealed partial class InMemoryRecordSteps
                     "ne" => !Same(held, Plain(given, param)),
                     "in" => ((JsonArray)given!).Any(x => Same(held, Plain(x, param))),
                     "notIn" => !((JsonArray)given!).Any(x => Same(held, Plain(x, param))),
+                    "null" => (Word(held) is null) == given!.GetValue<bool>(),
                     "inTree" => InTree(db, held, (JsonObject)given!, param),
                     _ => throw new NotSupportedException($"The operator {op} has no stand-in."),
                 };
