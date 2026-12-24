@@ -150,9 +150,9 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
         if (part is null or "history")
         {
             var names = history.Select(h => h.GetValueOrDefault("created-by") as string).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-            if (names.Count > 0)
-                foreach (var u in await db.Users.AsNoTracking().Where(u => names.Contains(u.UserName!)).Select(u => new { u.UserName, u.FullName }).ToListAsync(ct))
-                    if (u.UserName is not null && !string.IsNullOrWhiteSpace(u.FullName)) actors[u.UserName] = u.FullName.Trim();
+            var users = names.Count == 0 ? [] : await db.Users.AsNoTracking().Where(u => names.Contains(u.UserName!)).Select(u => new { u.UserName, u.FullName }).ToListAsync(ct);
+            foreach (var u in users)
+                if (u.UserName is not null && !string.IsNullOrWhiteSpace(u.FullName)) actors[u.UserName] = u.FullName.Trim();
         }
         // SCRUM-1304 (E1-B3): the entries of the open tasks of the current status, for its SLA
         var current = flow.Status(flow.Current(storedStatus));
