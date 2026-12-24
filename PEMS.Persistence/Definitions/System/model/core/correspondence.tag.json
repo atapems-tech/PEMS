@@ -551,6 +551,7 @@
           "provider": "record",
           "parameters": {
             "recordType": "correspondence.tag",
+            "gate": "edit",
             "fields": [
               "id",
               "name",

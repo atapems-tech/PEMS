@@ -67,7 +67,7 @@ public sealed class DefaultTextsTests
     }
 
     /// <summary>SCRUM-1279: every key the engines ask for (<c>DefaultTexts.Text/Format/Find</c>, <c>ChangeSetText.Of</c>, the action conventions' <c>Std</c>) is in the resource.
-    /// A key built from a prefix and a value (<c>changeSet.status.*</c>, <c>letters.dashboard.*</c>, <c>migrator.action.*</c>, ...) is checked for every value of its constants
+    /// A key built from a prefix and a value (<c>changeSet.status.*</c>, <c>migrator.action.*</c>, ...) is checked for every value of its constants
     /// or enum by <c>PEMS.Tests.Definitions.DefaultTextPrefixKeysTests</c>, which sees the types of PEMS.Web.</summary>
     [Fact]
     public void Every_key_the_code_asks_for_is_in_the_resource()

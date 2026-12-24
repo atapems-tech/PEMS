@@ -36,7 +36,7 @@
           "template": "entity-dashboard",
           "args": {
             "url": "/d/letter-dashboard",
-            "idField": "id",
+            "idField": "rowKey",
             "rowId": "1",
             "variant": "minimal",
             "tiles": [
@@ -461,122 +461,6 @@
         }
       }
     },
-    "sources": {
-      "letter-attention": {
-        "version": 1,
-        "title": {
-          "en": "Needs attention",
-          "fa": "نیازمند توجه"
-        },
-        "description": {
-          "en": "Needs attention",
-          "fa": "نیازمند توجه"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterPage",
-            "action": "Attention"
-          }
-        }
-      },
-      "letter-dashboard": {
-        "version": 1,
-        "title": {
-          "en": "Correspondence dashboard",
-          "fa": "داشبورد مکاتبات"
-        },
-        "description": {
-          "en": "Correspondence dashboard",
-          "fa": "داشبورد مکاتبات"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterPage",
-            "action": "Dashboard"
-          }
-        }
-      },
-      "letter-dashboard-aging": {
-        "version": 1,
-        "title": {
-          "en": "Aging",
-          "fa": "سن نامه‌ها"
-        },
-        "description": {
-          "en": "Aging",
-          "fa": "سن نامه‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterPage",
-            "action": "DashboardAging"
-          }
-        }
-      },
-      "letter-dashboard-priority": {
-        "version": 1,
-        "title": {
-          "en": "By priority",
-          "fa": "بر اساس اولویت"
-        },
-        "description": {
-          "en": "By priority",
-          "fa": "بر اساس اولویت"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterPage",
-            "action": "DashboardPriority"
-          }
-        }
-      },
-      "letter-dashboard-status": {
-        "version": 1,
-        "title": {
-          "en": "By status",
-          "fa": "بر اساس وضعیت"
-        },
-        "description": {
-          "en": "By status",
-          "fa": "بر اساس وضعیت"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterPage",
-            "action": "DashboardStatus"
-          }
-        }
-      },
-      "letter-dashboard-type": {
-        "version": 1,
-        "title": {
-          "en": "By type",
-          "fa": "بر اساس نوع"
-        },
-        "description": {
-          "en": "By type",
-          "fa": "بر اساس نوع"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterPage",
-            "action": "DashboardType"
-          }
-        }
-      }
-    },
     "actions": {
       "letter-send-reminders": {
         "version": 1,
@@ -590,15 +474,19 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "reminders.run",
+          "roles": [
+            "SystemAdmin"
+          ],
           "parameters": {
-            "model": "Letter",
-            "action": "SendReminders",
-            "args": {}
+            "recordTypes": [
+              "correspondence.letter-referral",
+              "correspondence.letter"
+            ]
           },
           "success": {
-            "en": "Done.",
-            "fa": "انجام شد."
+            "fa": "یادآورها ارسال شد: {sent}",
+            "en": "Reminders sent: {sent}"
           },
           "redirect": "/p/letter-dashboard"
         }

@@ -105,7 +105,7 @@ public sealed class LetterDefinitionsTests
         var actionGrid = ReadPage("letter-details")["payload"]!["regions"]!["header"]!.AsArray()
             .Select(x => x!.AsObject()).Single(x => (string?)x["id"] == "actions");
         Assert.StartsWith("/d/letter-head-actions", (string?)actionGrid.Opts()?["url"]);
-        Assert.Equal("Actions", (string?)ReadDefinition("data-source", "letter-head-actions")["payload"]?["parameters"]?["action"]);
+        Assert.Equal("correspondence.letter", (string?)ReadDefinition("data-source", "letter-head-actions")["payload"]?["parameters"]?["recordType"]);
 
         foreach (var (form, field, source) in new[]
         {

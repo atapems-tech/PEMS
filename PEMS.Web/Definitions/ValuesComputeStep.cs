@@ -14,10 +14,10 @@ namespace PEMS.Web.Definitions;
 //     "parameters": {
 //       "refuse": [ { "when": "isEmpty(values.actor)", "message": { "fa": "...", "en": "..." } } ],
 //       "values": { "due": "isEmpty(values.interval) ? '' : addDays(values.date, number(values.interval))", "title": "'Check - ' + values.tag" } } }
-// The one root is values: the posted values and the step's own values (so the result of an earlier step is read through the step's values). refuse (at most 8) is asked first: the first
-// rule that holds refuses the action with its message ({name} in it shows a value of the step). A value that cannot be worked out refuses the action (never a silent empty value). Every result is returned as text (a date as ISO
+// The first root is values: the posted values and the step's own values (so the result of an earlier step is read through the step's values). refuse (at most 30) is asked first: the first
+// rule that holds refuses the action with its message ({name} in the message shows a value of the step). A value that cannot be worked out refuses the action (never a silent empty value). Every result is returned as text (a date as ISO
 // text, a number without grouping, an empty result as an empty text). The step has no right of its own: the rights are those of the write steps of the action.
-// The second root is user (name, roles; hasRole('X') reads it), so a refusal or a value may depend on who runs the action (the one who made the record may not approve it):
+// The second root is user, the signed-in user as in a computed column (name, roles, id, employee ...; hasRole('X') and hasPermission('M.A') read it), so a refusal or a value may depend on who runs the action (the one who made the record may not approve it):
 //   "refuse": [ { "when": "lower(values.maker) == lower(user.name) and !hasRole('Supervisor')", "message": { ... } } ]
 // SCRUM-1350: texts (at most 20) are texts in two languages: each is returned in the language of the user who runs the action, as step:{as}.{name} (the wording of a message a later
 // step fills and stores; a refusal text kept on a row):
@@ -25,10 +25,10 @@ namespace PEMS.Web.Definitions;
 // With texts, values may be left out. The third root is site: the organisation that runs this installation (name, address, phone, website; the letterhead settings of the server), so a
 // text may carry its name: "values": { "company": "site.name" }. A setting that is not made reads as an empty text. SCRUM-1364: site.mail is true while the mail sender of the server is on.
 
-public sealed class ValuesComputeStep(IConfiguration? configuration = null, IEmailSender? mail = null) : IActionHandler, IStepResultKeys
+public sealed class ValuesComputeStep(IConfiguration? configuration = null, IServiceScopeFactory? scopes = null, IEmailSender? mail = null) : IActionHandler, IStepResultKeys
 {
     public const string HandlerKey = "values.compute";
-    public const int MaxValues = 20, MaxRefusals = 8, MaxExpression = 2000;
+    public const int MaxValues = 30, MaxRefusals = 30, MaxExpression = 2000;
     public static readonly IReadOnlyCollection<string> Roots = ["values", "user", "site"];
     public const string SiteSection = "Letterhead";
 
@@ -109,29 +109,42 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, IEma
         else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
     }
 
-    public Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
+    public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var notWorkedOut = ActionOutcome.Refused(TranslatableText.Of(("en", "The value could not be worked out."), ("fa", "مقدار محاسبه نشد.")));
+        var expressions = Values(invocation.Parameters).Select(v => EntityJson.Str(v.Value)).Concat((invocation.Parameters?["refuse"] as JsonArray ?? []).OfType<JsonObject>().Select(r => EntityJson.Str(r["when"]))).OfType<string>().ToList();
+        var (user, permissions) = await UserAsync(expressions, invocation, ct);
         var context = new ExpressionContext(new Dictionary<string, object?>
-            { ["values"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["user"] = FlowUser.Of(invocation.UserName, invocation.Roles).Root(), ["site"] = Site(configuration, mail) }, DateTime.Now);
+            { ["values"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["user"] = user, ["site"] = Site(configuration, mail) }, DateTime.Now) { Permissions = permissions };
         try
         {
             foreach (var rule in (invocation.Parameters?["refuse"] as JsonArray ?? []).OfType<JsonObject>())
                 if (ExpressionCompiler.Compile(EntityJson.Str(rule["when"]) ?? "", Roots).EvaluateCondition(context))
                     // the message may show a value of the step: {name} (a name of small letters and digits), as the refusal of a save rule shows a field (RecordWrites.Fill)
-                    return Task.FromResult(ActionOutcome.Refused(RecordWrites.Fill(rule["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")),
-                        invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal))));
+                    return ActionOutcome.Refused(RecordWrites.Fill(rule["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")),
+                        invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal)));
 
             var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
             foreach (var (name, node) in Values(invocation.Parameters))
             {
                 var result = ExpressionCompiler.Compile(EntityJson.Str(node) ?? "", Roots).Evaluate(context);
-                if (result is System.Collections.IEnumerable and not string) return Task.FromResult(notWorkedOut);
+                if (result is System.Collections.IEnumerable and not string) return notWorkedOut;
                 returned[name] = EntityJson.Show(result);
             }
             foreach (var (name, text) in Texts(invocation.Parameters)) returned[name] = TextIn(text, invocation.Culture);   // SCRUM-1350
-            return Task.FromResult(ActionOutcome.Done(null, null, returned));
+            return ActionOutcome.Done(null, null, returned);
         }
-        catch (ExpressionException) { return Task.FromResult(notWorkedOut); }
+        catch (ExpressionException) { return notWorkedOut; }
+    }
+
+    private async Task<(Dictionary<string, object?> User, IReadOnlyCollection<string> Permissions)> UserAsync(IReadOnlyList<string> expressions, ActionInvocation invocation, CancellationToken ct)
+    {
+        var asked = expressions.SelectMany(x => ExpressionCompiler.TryCompile(x, out var e, out _, Roots) ? e!.Permissions : []).Distinct(StringComparer.Ordinal).ToList();
+        if (scopes is null || asked.Count == 0 && !expressions.Any(x => x.Contains("user.", StringComparison.Ordinal)))
+            return (new Dictionary<string, object?>(StringComparer.Ordinal) { ["name"] = invocation.UserName, ["roles"] = invocation.Roles.ToList() }, []);
+        using var scope = ActionScope.Open(scopes);
+        var held = new List<string>();
+        foreach (var permission in asked) if (await scope.ServiceProvider.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, invocation.Roles, ct)) held.Add(permission);
+        return (await RecordReadColumns.UserAsync(scope.ServiceProvider.GetRequiredService<PEMS.Persistence.Context.PEMSDbContext>(), invocation.UserName, invocation.Roles, expressions, ct), held);
     }
 }

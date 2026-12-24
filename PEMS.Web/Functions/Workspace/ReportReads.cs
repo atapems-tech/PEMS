@@ -19,17 +19,13 @@ public sealed record ReportPipelineRow(string PackageNumber, string TenderNumber
 /// <summary>
 /// SCRUM-1341 (W5-S): in the named-function home of the module workspace: the operations of the area ReportReads, moved without change (same model, action, permission, parameters and texts).
 /// Was: SCRUM-747: the six report pages as rows. Each report is the same service call as the former controller; the answer is flattened by its shape: a number or text becomes a line of the section Summary, a list of tuples (name, number, ...) becomes the lines of the section named after the list. Nothing is calculated here.
-/// Contract: The six report pages as read operations (SCRUM-747): every report is the same service as before, flattened into sections of name and value; the permission of the procurement report is the one the controller checked.
+/// Contract: The report pages as read operations (SCRUM-747): every report is the same service as before, flattened into sections of name and value; the permission of the procurement report is the one the controller checked.
 /// </summary>
-public sealed class ReportReads(ICorrespondenceReportService correspondence, IEngineeringReportService engineering, ICmmsReportService cmms,
+public sealed class ReportReads(IEngineeringReportService engineering, ICmmsReportService cmms,
     IProcurementReportService procurement, IOperationsReportService operations, PEMSDbContext context, IStringLocalizer<SharedResource> loc)
 {
     public const int PipelinePageSize = 100;
     public const int MaxPipelinePages = 50;
-
-    [PEMS.Application.Common.PemsOperation("Report", "Correspondence")]
-    public async Task<List<ReportRow>> CorrespondenceAsync(int? projectId = null, int? disciplineId = null, DateTime? fromDate = null, DateTime? toDate = null)
-        => Flatten(await correspondence.GetReportAsync(projectId, disciplineId, fromDate, toDate), Label);
 
     [PEMS.Application.Common.PemsOperation("Report", "Engineering")]
     public async Task<List<ReportRow>> EngineeringAsync(int? projectId = null, int? disciplineId = null, DateTime? fromDate = null, DateTime? toDate = null)

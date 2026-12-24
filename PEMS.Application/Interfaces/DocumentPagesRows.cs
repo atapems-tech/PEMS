@@ -11,8 +11,6 @@ public sealed record ReviewClassificationRow(int Id, string Confidence, string S
 public sealed record ReviewTagRow(int Id, string Tag, string Source, string Status, string Confidence, bool CanReview);
 public sealed record ReviewCommentRow(int Id, string Comment, string? RaisedBy, DateTime Raised, string Status, string? Response, bool CanRespond);
 public sealed record TransmittalCreateAnswer(bool Success, string? Error, int NewId);
-public sealed record DccCountsRow(int Id, int PendingIssue, int UnlinkedIncoming);
-public sealed record DccLetterRow(int Id, string Number, string? Sender, string? Subject, DateTime Date, string Link);
 public sealed record IntelligenceCountsRow(int Id, int Total, int PendingClassification, int PendingTags, int OpenComments);
 public sealed record IntelligenceStageRow(int Id, string Stage, int Count);
 public sealed record IntelligencePendingRow(int Id, string DocumentNo, string Title, string Stage, int PendingClassifications, int PendingTags);

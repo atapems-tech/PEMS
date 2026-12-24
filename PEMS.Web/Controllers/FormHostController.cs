@@ -48,7 +48,8 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
                 if (result.Status == DataStatus.Forbidden) return Forbid();
                 if (result.Status != DataStatus.Ok) return NotFound();
                 var first = FormSourceLoad.FirstRow(result);
-                if (first is null && given.GetValueOrDefault("id") is not null) return NotFound();
+                // SCRUM-1080: an address that names a record the load reads (?replyTo=7) and finds no row is not found, never an empty form
+                if (first is null && (given.GetValueOrDefault("id") is not null || (sourceLoad.Args ?? new Dictionary<string, string>()).Values.Any(a => a.StartsWith("param:", StringComparison.Ordinal) && !string.IsNullOrEmpty(given.GetValueOrDefault(a[6..].TrimEnd('?')))))) return NotFound();
                 if (first is not null) foreach (var (name, v) in first) if (values.ContainsKey(name)) values[name] = ShowLoaded(v, loaded.Form.Fields.First(f => f.Name == name).Kind);
             }
             else if (loaded.Form.Load is { Query: { } queryName } queryLoad)

@@ -90,7 +90,8 @@ public static class RecordWrites
             var refused = step switch
             {
                 Defaults => ApplyDefaults(type, parameters, row, userName, AsksEmployee(type, parameters) ? await ModelFlowActors.EmployeeOfAsync(db, userName, ct) : null,
-                    AsksUserId(parameters) && !string.IsNullOrEmpty(userName) ? await db.Users.Where(u => u.UserName == userName).Select(u => (int?)u.Id).FirstOrDefaultAsync(ct) : null),   // SCRUM-1250 (E5)
+                    AsksUserId(parameters) && !string.IsNullOrEmpty(userName) ? await db.Users.Where(u => u.UserName == userName).Select(u => (int?)u.Id).FirstOrDefaultAsync(ct) : null,
+                    AsksFullName(parameters) ? (await FlowUser.WithNameAsync(db, FlowUser.Of(userName, []), ct)).FullName ?? userName : null),   // SCRUM-1250 (E5)
                 InitialStatus => SetInitial(flow, type, row) ?? (flow?.Rows is null ? null : await ModelFlowRows.SetInitialAsync(services, db, flow, type, row, userName, ct)),   // SCRUM-1250 (wave 2, P17)
                 Compute => await ComputeAsync(services, db, type, row, userName, ct),
                 Required => CheckRequired(type, parameters, row, onlyMapped: false),
@@ -178,6 +179,9 @@ public static class RecordWrites
                 case Update:
                     // SCRUM-1302 (A13): with an expected row version (hex text, as the board sends it) the row is written only while it still has that version
                     var version = expectedVersion is null ? null : Version(expectedVersion);
+                    // SCRUM-1080: a link list the save did not change keeps its rows, with what they hold besides the linked id (the decision of an approval step)
+                    foreach (var (slug, links) in type.Adopt?.Links ?? new Dictionary<string, AdoptedLinks>())
+                        if (links.Text is null && changes.Count > 1 && changes.TryGetValue(slug, out var listed) && links.Ids(RecordValues.Shown(listed), id).SequenceEqual(links.Ids(RecordValues.Shown(current.GetValueOrDefault(slug)), id))) changes.Remove(slug);
                     var written = 0;
                     var stale = parameters?["stale"] is JsonObject staleText && staleText.Deserialize<TranslatableText>(PemsJson.Options) is { } own ? own : Stale;   // SCRUM-1250 (Tasks): the action's own refusal text
                     refused = expectedVersion is not null && (version is null || ModelViews.VersionColumnOf(type) is null) ? ActionOutcome.Refused(stale)   // SCRUM-1311: no version column, nothing to check against
@@ -226,12 +230,13 @@ public static class RecordWrites
 
     /// <summary>The defaults for what the post left empty: the action's own (<c>defaults</c>), then the record type's (SCRUM-1233), then each field's.</summary>
     /// <remarks>SCRUM-1250 (E5): <paramref name="employee"/> is the signed-in user's employee id, the value of the default <c>"$employee"</c> (<see cref="RecordValues.EmployeeDefault"/>).</remarks>
-    internal static ActionOutcome? ApplyDefaults(RecordType type, JsonObject? parameters, Dictionary<string, object?> row, string? userName, int? employee = null, int? userId = null)
+    internal static ActionOutcome? ApplyDefaults(RecordType type, JsonObject? parameters, Dictionary<string, object?> row, string? userName, int? employee = null, int? userId = null, string? fullName = null)
     {
         foreach (var (name, v) in parameters?["defaults"] as JsonObject ?? [])
             if (row.GetValueOrDefault(name) is null or "")
                 row[name] = FieldDefault(EntityJson.Str(v)) is { } others   // SCRUM-1250 (wave 2): "$field:a|b", the first of the row's own fields a, b that has a value
                     ? others.Select(o => row.GetValueOrDefault(o)).FirstOrDefault(x => x is not (null or ""))
+                    : EntityJson.Str(v) == UserFullName ? fullName   // SCRUM-1080
                     : Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee, userId));
         foreach (var (name, v) in type.Defaults ?? [])   // SCRUM-1233: the record type's defaults
             if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee));
@@ -253,6 +258,10 @@ public static class RecordWrites
     /// <summary>SCRUM-1250 (wave 2): whether an action default is <c>"$userId"</c>, so the user id is read once, and only then.</summary>
     public static bool AsksUserId(JsonObject? parameters)
         => (parameters?["defaults"] as JsonObject ?? []).Any(p => EntityJson.Str(p.Value) == RecordValues.UserIdDefault);
+
+    /// <summary>SCRUM-1080: the default <c>"$userFullName"</c> of an action: the full name of who does it (the user name when there is none), read only when a default asks it.</summary>
+    public const string UserFullName = "$userFullName";
+    public static bool AsksFullName(JsonObject? parameters) => (parameters?["defaults"] as JsonObject ?? []).Any(p => EntityJson.Str(p.Value) == UserFullName);
 
     /// <summary>A converted default, or null when it does not fit (the definition check reports it).</summary>
     internal static object? Fitting(object? value) => value is EntityJson.NotConvertible ? null : value;
@@ -519,7 +528,8 @@ public static class RecordWrites
     public static async Task<(ActionOutcome? Refusal, IReadOnlyDictionary<string, string>? Tokens)> NumberingAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters,
         Dictionary<string, object?> row, CancellationToken ct, string? userName = null)
     {
-        if (type.Fields.FirstOrDefault(f => f.Numbering is not null && row.GetValueOrDefault(f.Name) is null or "") is not { } numbered) return (null, null);
+        if (type.Fields.FirstOrDefault(f => f.Numbering is not null && row.GetValueOrDefault(f.Name) is null or "") is not { } found) return (null, null);
+        var numbered = found.NumberingCases is null ? found : found with { Numbering = found.NumberingOf(row) };   // SCRUM-1130
         if (services.GetService<PEMS.Application.Interfaces.INumberingService>() is { } schemes && await schemes.ResolveNumberAsync(type.Key, null) is { Length: > 0 } number)
         {
             row[numbered.Name] = number;

@@ -223,6 +223,8 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.read");
     /// <summary>SCRUM-1250 (ERP round 1): <c>"optional": true</c> - a match that finds no row is not a refusal: the step is done with <c>found</c> = false and no field (a later step's <c>when</c> reads it).</summary>
     public const string Optional = "optional", Found = "found";
+    /// <summary>SCRUM-1069: <c>"allRows": true</c> - a match reads the rows its where keeps, whoever may see them (a check over records of other users), as <c>allRows</c> of a grid source; the read right of the model is still asked.</summary>
+    private static bool AllRows(JsonObject p) => p["allRows"] is JsonValue v && v.TryGetValue<bool>(out var all) && all;
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
@@ -245,6 +247,8 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         // SCRUM-1250 (wave 2): "missing": { fa, en } - what the step answers when no row of the match fits the where (a read that is a check: "a review is running")
         // SCRUM-1250 (ERP round 1): and without a match, what the step answers when the posted id names no row the user sees (in place of "The record no longer exists.")
         if (parameters["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, "/missing", errors);
+        if (parameters["allRows"] is { } every && (parameters["match"] is null || parameters["where"] is null || !(every is JsonValue ev && ev.TryGetValue<bool>(out _))))
+            errors.Add(new("/allRows", "wrong-type", "Def_Err_Type", "allRows is true or false, on a read with match and a where that says which rows may be read."));
         if (parameters[Optional] is { } optional && (parameters["match"] is null || parameters["missing"] is not null || !(optional is JsonValue ov && ov.TryGetValue<bool>(out _))))
             errors.Add(new("/" + Optional, "wrong-type", "Def_Err_Type", "optional is true or false, on a read with match and without missing: no row is then not a refusal."));
         return errors;
@@ -273,7 +277,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
     {
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
-        RecordRowAccess.Apply(filter, type, roles, userName);
+        if (!AllRows(p)) RecordRowAccess.Apply(filter, type, roles, userName);   // SCRUM-1069
         filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, p["where"] as JsonObject, key => values.GetValueOrDefault(key), ct), userName);
         return Pick(type, p, values, userName, filter, parameters);
     }

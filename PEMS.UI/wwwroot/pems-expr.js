@@ -24,8 +24,9 @@
         number: [1, 1], text: [1, 1], round: [1, 2], abs: [1, 1], min: [1, Infinity], max: [1, Infinity], sum: [1, 1], coalesce: [1, Infinity], 'if': [3, 3],
         today: [0, 0], year: [1, 1], month: [1, 1], day: [1, 1], addDays: [2, 2], diffDays: [2, 2], jalaliYear: [1, 1], jalaliMonth: [1, 1], jalaliDay: [1, 1],
         tokens: [1, Infinity], except: [2, 2],   // SCRUM-1145
+        fillTokens: [3, Infinity], fillTokensHtml: [3, Infinity],   // SCRUM-1080
         // SCRUM-1250 (wave 2, P10)
-        addWorkingDays: [2, 3], now: [0, 0], left: [2, 2], right: [2, 2], padLeft: [2, 3], digits: [1, 1], collapse: [1, 1],
+        addWorkingDays: [2, 3], now: [0, 0], left: [2, 2], right: [2, 2], padLeft: [2, 3], digits: [1, 1], collapse: [1, 1], plainText: [1, 1],
         before: [2, 2], after: [2, 2], matches: [2, 2], isUrl: [1, 1], hasRole: [1, 1], hasPermission: [1, 1],
         addHours: [2, 2],   // SCRUM-1250 (wave 3)
         replace: [3, 3],   // SCRUM-1350
@@ -367,7 +368,11 @@
                 }
                 case 'abs': return a[0] === null ? null : Math.abs(num(a[0], 'abs'));
                 case 'min': case 'max': {
-                    var nums = a.filter(function (e) { return e !== null; }).map(function (e) { return num(e, n.name); });
+                    var given = a.filter(function (e) { return e !== null; });
+                    if (given.length > 0 && given.every(function (e) { return typeof e === 'string'; })) {   // SCRUM-1082: of texts, so of dates too
+                        return given.reduce(function (best, e) { return (n.name === 'min' ? e < best : e > best) ? e : best; });
+                    }
+                    var nums = given.map(function (e) { return num(e, n.name); });
                     return nums.length === 0 ? null : n.name === 'min' ? Math.min.apply(null, nums) : Math.max.apply(null, nums);
                 }
                 case 'sum': return Array.isArray(a[0]) ? a[0].filter(function (e) { return e !== null; }).reduce(function (s, e) { return s + num(e, 'sum'); }, 0) : null;
@@ -420,6 +425,22 @@
                     if (a[0] === null) return null;
                     var rin = str(a[0], 'replace'), rfind = str(a[1], 'replace');
                     return rfind.length === 0 ? rin : rin.split(rfind).join(str(a[2], 'replace'));
+                }
+                case 'fillTokens': case 'fillTokensHtml': {   // SCRUM-1080: as the server engine
+                    if (a[0] === null) return null;
+                    if (a.length % 2 === 0) throw new ExprError('arity', n.name + ' needs a text and then pairs of a name and a value.');
+                    var fills = Object.create(null);
+                    for (var fi = 1; fi < a.length; fi += 2) if (a[fi + 1] !== null) fills[str(a[fi], n.name).toLowerCase()] = str(a[fi + 1], n.name);
+                    return str(a[0], n.name).replace(/\{\{\s*([A-Za-z]+)\s*\}\}/g, function (whole, token) {
+                        var fill = fills[token.toLowerCase()];
+                        if (fill === undefined) return whole;
+                        return n.name === 'fillTokens' ? fill : fill.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                    });
+                }
+                case 'plainText': {   // SCRUM-1082: the words of a rich text, as HtmlText of the server engine
+                    if (a[0] === null) return null;
+                    return str(a[0], 'plainText').replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+                        .split(/\s+/).filter(function (x) { return x.length > 0; }).join(' ');
                 }
                 case 'collapse': return a[0] === null ? null : str(a[0], 'collapse').split(/\s+/).filter(function (x) { return x.length > 0; }).join(' ');
                 case 'before': case 'after': {
