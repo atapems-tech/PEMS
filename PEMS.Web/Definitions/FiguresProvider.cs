@@ -14,7 +14,7 @@ namespace PEMS.Web.Definitions;
 //       "figures": { "orders":   { "source": "orders-open", "column": "number", "else": 0 },
 //                    "newest":   { "source": "orders-newest", "column": "title", "join": " | " },
 //                    "progress": { "expr": "round(figures.orders * 100 / 20, 0)" } },
-//       "rows": [ { "when": "hasPermission('Order.View') && figures.orders > 0",
+//       "rows": [ { "when": "hasPermission('Order.View') and figures.orders > 0",
 //                   "columns": { "name": { "en": "{orders} open orders", "fa": "..." }, "count": "figures.orders", "url": "'/p/orders'" } } ] } }
 // A figure is the column of the first row of its source, or with "join" that column of all its rows as one text. Each source is read as the signed-in user, with its own permission, gate and
 // row access. A source the user may not read, one without a row and one that fails give the figure "else" (nothing when left out): one figure never takes the others along.
@@ -47,12 +47,6 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
         }
 
         var names = new HashSet<string>(StringComparer.Ordinal);
-        void Words(JsonObject text, string at)
-        {
-            DataSourceDefinitionKind.CheckLabel(text, at, errors);
-            foreach (var asked in text.SelectMany(t => Placeholder.Matches(EntityJson.Str(t.Value) ?? "")).Select(m => m.Groups[1].Value).Where(n => !names.Contains(n)).Distinct())
-                errors.Add(new(at, "unknown-field", "Def_Err_UnknownField", $"'{asked}' is not one of the figures."));
-        }
 
         if (parameters is null) { errors.Add(new("/figures", "required", "Def_Err_Required", "figures is required.")); return errors; }
         Known(parameters, Parameters, "");
@@ -78,27 +72,49 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
                     Wrong(at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
                 if (figure["join"] is { } join && EntityJson.Str(join) is not { Length: > 0 and <= 10 }) Wrong(at + "/join", "join is the text between the values, 1 to 10 characters.");
             }
-        if (parameters["rows"] is not { } rowsNode) return errors;
-        if (rowsNode is not JsonArray { Count: > 0 and <= MaxRows } rows) { Wrong("/rows", $"rows is a list of 1 to {MaxRows} rows."); return errors; }
+        if (parameters["rows"] is { } rows) errors.AddRange(CheckRows(rows, "/rows", names));
+        return errors;
+    }
+
+    /// <summary>The check of a list of rows (<see cref="Rows"/>), also for a part of another engine with the same list; <paramref name="names"/> are the figures a text may show (null: not checked).</summary>
+    public static List<DefinitionFieldError> CheckRows(JsonNode node, string place, IReadOnlySet<string>? names)
+    {
+        var errors = new List<DefinitionFieldError>();
+        void Wrong(string at, string message) => errors.Add(new(at, "wrong-type", "Def_Err_Type", message));
+        void Known(JsonObject given, string at) { foreach (var name in RowInputs.Unknown(given)) errors.Add(new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not an input here.")); }
+        void Expression(JsonNode? given, string at)
+        {
+            if (EntityJson.Str(given) is not { Length: > 0 } source) Wrong(at, "An expression over figures, param and user is expected.");
+            else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
+        }
+        void Words(JsonObject text, string at)
+        {
+            DataSourceDefinitionKind.CheckLabel(text, at, errors);
+            if (names is null) return;
+            foreach (var asked in text.SelectMany(t => Placeholder.Matches(EntityJson.Str(t.Value) ?? "")).Select(m => m.Groups[1].Value).Where(n => !names.Contains(n)).Distinct())
+                errors.Add(new(at, "unknown-field", "Def_Err_UnknownField", $"'{asked}' is not one of the figures."));
+        }
+
+        if (node is not JsonArray { Count: > 0 and <= MaxRows } rows) { Wrong(place, $"rows is a list of 1 to {MaxRows} rows."); return errors; }
         for (var i = 0; i < rows.Count; i++)
         {
-            var at = $"/rows/{i}";
+            var at = $"{place}/{i}";
             if (rows[i] is not JsonObject row) { Wrong(at, "A row is an object of columns and when."); continue; }
-            Known(row, RowInputs, at);
+            Known(row, at);
             if (row["when"] is { } when) Expression(when, at + "/when");
             if (row["columns"] is not JsonObject { Count: > 0 and <= MaxColumns } columns || columns.Any(c => !Name.IsMatch(c.Key))) { Wrong(at + "/columns", $"columns is an object of 1 to {MaxColumns} columns."); continue; }
-            foreach (var (name, node) in columns)
+            foreach (var (name, value) in columns)
             {
-                var place = $"{at}/columns/{name}";
-                if (node is JsonObject text) Words(text, place);
-                else if (node is JsonArray texts)
+                var column = $"{at}/columns/{name}";
+                if (value is JsonObject text) Words(text, column);
+                else if (value is JsonArray texts)
                     for (var t = 0; t < texts.Count; t++)
                     {
-                        if (texts[t] is not JsonObject part) { Wrong($"{place}/{t}", "A text of a list is { when, en, fa }."); continue; }
-                        if (part["when"] is { } stands) Expression(stands, $"{place}/{t}/when");
-                        Words(Plain(part), $"{place}/{t}");
+                        if (texts[t] is not JsonObject part) { Wrong($"{column}/{t}", "A text of a list is { when, en, fa }."); continue; }
+                        if (part["when"] is { } stands) Expression(stands, $"{column}/{t}/when");
+                        Words(Plain(part), $"{column}/{t}");
                     }
-                else Expression(node, place);
+                else Expression(value, column);
             }
         }
         return errors;
@@ -117,7 +133,7 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
             using var scope = ActionScope.Open(scopes);
             var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
             var under = request.Parameters.GetValueOrDefault(RecordAccess.Permission);
-            var held = await HeldAsync(scope.ServiceProvider, figures, rows, request.Roles);
+            var held = await HeldAsync(scope.ServiceProvider, figures.Select(f => EntityJson.Str(f.Value?["expr"])).Concat(Expressions(rows)), request.Roles);
             var param = given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.Ordinal);
             var user = new Dictionary<string, object?> { ["roles"] = request.Roles.ToList(), ["name"] = request.UserName };
 
@@ -193,11 +209,12 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
         IReadOnlyCollection<string> permissions)
         => new(new Dictionary<string, object?> { ["figures"] = figures, ["param"] = param, ["user"] = user, ["site"] = site }, DateTime.Now) { Permissions = permissions };
 
-    private static object? Value(string expression, ExpressionContext context)
+    /// <summary>The value of an expression; nothing when it cannot be worked out.</summary>
+    internal static object? Value(string expression, ExpressionContext context, IReadOnlyCollection<string>? roots = null)
     {
         try
         {
-            var value = ExpressionCompiler.Compile(expression, Roots).Evaluate(context);
+            var value = ExpressionCompiler.Compile(expression, roots ?? Roots).Evaluate(context);
             return value is double n && !double.IsFinite(n) ? null : value;
         }
         catch (ExpressionException) { return null; }
@@ -209,14 +226,16 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
         catch (ExpressionException) { return false; }
     }
 
-    // the permissions the expressions ask for, resolved once
-    private static async Task<IReadOnlyCollection<string>> HeldAsync(IServiceProvider services, JsonObject figures, JsonArray? rows, IReadOnlyCollection<string> roles)
+    // the texts of the rows that may ask hasPermission
+    private static IEnumerable<string?> Expressions(JsonArray? rows)
+        => (rows ?? []).OfType<JsonObject>().SelectMany(r => (r["columns"] as JsonObject ?? [])
+            .SelectMany(c => c.Value is JsonArray texts ? texts.OfType<JsonObject>().Select(t => EntityJson.Str(t["when"])) : [c.Value is JsonObject ? null : EntityJson.Str(c.Value)]).Append(EntityJson.Str(r["when"])));
+
+    /// <summary>The permissions the expressions ask for and the reader holds, each resolved once.</summary>
+    internal static async Task<IReadOnlyCollection<string>> HeldAsync(IServiceProvider services, IEnumerable<string?> expressions, IReadOnlyCollection<string> roles)
     {
-        var expressions = figures.Select(f => EntityJson.Str(f.Value?["expr"]))
-            .Concat((rows ?? []).OfType<JsonObject>().SelectMany(r => (r["columns"] as JsonObject ?? [])
-                .SelectMany(c => c.Value is JsonArray texts ? texts.OfType<JsonObject>().Select(t => EntityJson.Str(t["when"])) : [c.Value is JsonObject ? null : EntityJson.Str(c.Value)]).Append(EntityJson.Str(r["when"]))));
         var held = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var asked in expressions.OfType<string>().SelectMany(e => ExpressionCompiler.TryCompile(e, out var compiled, out _, Roots) ? compiled!.Permissions : []).Distinct(StringComparer.Ordinal))
+        foreach (var asked in expressions.OfType<string>().SelectMany(e => ExpressionCompiler.TryCompile(e, out var compiled, out _) ? compiled!.Permissions : []).Distinct(StringComparer.Ordinal))
             if (asked.Split('.') is [var module, var action] && await services.GetRequiredService<IPermissionService>().HasPermissionAsync(roles, module, action)) held.Add(asked);
         return held;
     }

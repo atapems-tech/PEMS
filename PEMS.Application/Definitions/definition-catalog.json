@@ -283,6 +283,27 @@
       "mark": { "type": "string", "required": true, "description": { "en": "What the notification becomes: read or dismissed.", "fa": "اعلان چه می‌شود: read یا dismissed." } },
       "all": { "type": "boolean", "description": { "en": "All notifications of the user instead of the posted one.", "fa": "همه اعلان‌های کاربر به‌جای اعلان فرستاده‌شده." } }
     } },
+    "source:object-json": { "type": "object", "description": { "en": "The parameters of the provider object-json: one JSON object at /x/ put together from grid sources.", "fa": "پارامترهای تأمین‌کننده object-json: یک شیء JSON در نشانی /x/ از چند منبع جدولی." }, "properties": {
+      "object": { "type": "object", "required": true, "description": { "en": "The parts of the answer in order: a name to an expression, or to an object, rows or a list.", "fa": "بخش‌های پاسخ به ترتیب: نام به یک عبارت، یا به یک شیء، ردیف‌ها یا فهرست." } },
+      "failed": { "type": "string", "description": { "en": "The property that lists the names of the parts that could not be read.", "fa": "ویژگی‌ای که نام بخش‌های خوانده‌نشده را فهرست می‌کند." } }
+    } },
+    "object-json.part": { "type": "object", "description": { "en": "A part of the answer of object-json.", "fa": "یک بخش از پاسخ object-json." }, "properties": {
+      "object": { "description": { "en": "The parts of an object of its own.", "fa": "بخش‌های یک شیء جدا." } },
+      "from": { "description": { "en": "The sources whose first rows an object starts with: { source, args }.", "fa": "منبع‌هایی که شیء با ردیف اولشان آغاز می‌شود: { source, args }." } },
+      "rows": { "description": { "en": "The key of the grid data source whose rows are listed.", "fa": "کلید منبع جدولی که ردیف‌هایش فهرست می‌شود." } },
+      "args": { "description": { "en": "Filters handed to the source: its name to param:name, param:name? or literal:text.", "fa": "فیلترهایی که به منبع داده می‌شود: نام آن به param:name، param:name? یا literal:text." } },
+      "columns": { "description": { "en": "The columns of a row: a name to an expression over row.", "fa": "ستون‌های هر ردیف: نام به عبارتی روی row." } },
+      "maxRows": { "description": { "en": "The most rows listed.", "fa": "بیشترین تعداد ردیف." } },
+      "list": { "description": { "en": "Rows worked out from the parts before it: { when, columns }, as the rows of figures.", "fa": "ردیف‌هایی که از بخش‌های پیشین به دست می‌آیند: { when, columns }، مانند rows در figures." } },
+      "sort": { "description": { "en": "The order of a list: column names, with - for descending.", "fa": "ترتیب فهرست: نام ستون‌ها، با - برای نزولی." } },
+      "when": { "description": { "en": "The part is empty while this condition does not hold.", "fa": "تا این شرط برقرار نباشد بخش خالی است." } },
+      "permission": { "description": { "en": "One Module.Action or a list, of which the reader holds one; the sources inside are read under it.", "fa": "یک Module.Action یا فهرستی که خواننده یکی را دارد؛ منبع‌های داخل زیر آن خوانده می‌شوند." } },
+      "name": { "description": { "en": "A part that cannot be read is left empty and named in failed.", "fa": "بخشی که خوانده نشود خالی می‌ماند و نامش در failed می‌آید." } }
+    } },
+    "object-json.from": { "type": "object", "description": { "en": "A source an object starts with.", "fa": "منبعی که شیء با آن آغاز می‌شود." }, "properties": {
+      "source": { "description": { "en": "The key of the grid data source whose first row is read.", "fa": "کلید منبع جدولی که ردیف اولش خوانده می‌شود." } },
+      "args": { "description": { "en": "Filters handed to the source: its name to param:name, param:name? or literal:text.", "fa": "فیلترهایی که به منبع داده می‌شود: نام آن به param:name، param:name? یا literal:text." } }
+    } },
     "source:rows-json": { "type": "object", "description": { "en": "The parameters of the provider rows-json: rows of a grid source as JSON at /x/.", "fa": "پارامترهای تأمین‌کننده rows-json: ردیف‌های یک منبع جدولی به شکل JSON در نشانی /x/." }, "properties": {
       "source": { "type": "string", "required": true, "description": { "en": "The key of the grid data source.", "fa": "کلید منبع داده جدولی." } },
       "args": { "type": "object", "description": { "en": "A filter of the source to param:name, param:name? or literal:text.", "fa": "فیلتری از منبع به param:name یا param:name? یا literal:text." } },
@@ -1302,6 +1323,7 @@
     "where.when": { "type": "object", "description": { "en": "The inputs of where.when.", "fa": "ورودی‌های where.when." }, "properties": {
       "param": { "description": { "en": "The request parameter that is compared.", "fa": "پارامتر درخواستی که مقایسه می‌شود." } },
       "equals": { "description": { "en": "The value the parameter must equal.", "fa": "مقداری که پارامتر باید با آن برابر باشد." } },
+      "without": { "description": { "en": "A permission (Module.Action): the condition narrows the read for a user who does not hold it. In place of param.", "fa": "یک مجوز (Module.Action): شرط، خواندن کاربری را که آن را ندارد محدود می‌کند. به جای param." } },
       "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } }
     } },
     "workflow": { "type": "object", "description": { "en": "The inputs of workflow.", "fa": "ورودی‌های workflow." }, "properties": {
@@ -2072,6 +2094,7 @@
       "with": { "type": "object", "description": { "en": "Aliases, each a pick of one child value.", "fa": "نام‌های مستعار، هرکدام برداشت یک مقدار فرزند." } },
       "bucket": { "type": "string", "description": { "en": "The time bucket rows are grouped in.", "fa": "بازه زمانی که ردیف‌ها در آن گروه می‌شوند." } },
       "months": { "type": "number", "description": { "en": "How many months the buckets cover.", "fa": "بازه‌ها چند ماه را پوشش می‌دهند." } },
+      "emptyMonths": { "type": "boolean", "description": { "en": "With bucket month: every month between the first and the last one is present, one without rows counts 0.", "fa": "با bucket ماهانه: همه ماه‌های بین اولین و آخرین می‌آیند و ماه بدون ردیف صفر است." } },
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the rows are read under in place of the read right and row access of the model.", "fa": "مجوزی (Module.Action) که ردیف‌ها به‌جای حق خواندن و دسترسی ردیفی مدل با آن خوانده می‌شوند." } }
     } },
     "source:record-attachments": { "type": "object", "description": { "en": "The parameters of the data provider record-attachments.", "fa": "پارامترهای فراهم‌کننده داده record-attachments." }, "properties": {

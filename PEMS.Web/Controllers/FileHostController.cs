@@ -24,12 +24,12 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
         if (!KeyShape.IsMatch(key)) return NotFound();
         var roles = User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
         var published = await store.GetPublishedAsync("data-source", key, "core", ct);
-        if (published is null || JsonNode.Parse(published.PayloadJson) is not JsonObject root || DataSourceDefinitionKind.Str(root["provider"]) is not ("operation-file" or "pdf" or RecordObjectProvider.ProviderKey or RowsJsonProvider.ProviderKey or LinkToProvider.ProviderKey)) return NotFound();
+        if (published is null || JsonNode.Parse(published.PayloadJson) is not JsonObject root || DataSourceDefinitionKind.Str(root["provider"]) is not ("operation-file" or "pdf" or RecordObjectProvider.ProviderKey or RowsJsonProvider.ProviderKey or LinkToProvider.ProviderKey or ObjectJsonProvider.ProviderKey)) return NotFound();
         if (!await access.CanOpenAsync("data-source", key, DataSourceDefinitionKind.Str(root["permission"]), roles, ct)) return Forbid();
 
         if (DataSourceDefinitionKind.Str(root["provider"]) == "pdf") return await PdfAsync(root, roles, ct);
-        // SCRUM-1087: the rows of a grid source as JSON, or the page of a notification or document
-        if (DataSourceDefinitionKind.Str(root["provider"]) is RowsJsonProvider.ProviderKey or LinkToProvider.ProviderKey)
+        // SCRUM-1087: the rows of a grid source as JSON, an object put together from several, or the page something leads to
+        if (DataSourceDefinitionKind.Str(root["provider"]) is RowsJsonProvider.ProviderKey or LinkToProvider.ProviderKey or ObjectJsonProvider.ProviderKey)
         {
             var given = new DataSourceRequest(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, roles, currentUser.UserName, new Dictionary<string, string?>(),
                 Request.Query.ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal));
@@ -37,6 +37,11 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
             Response.Headers.CacheControl = "no-store";
             if (DataSourceDefinitionKind.Str(root["provider"]) == LinkToProvider.ProviderKey)
                 return await LinkToProvider.PathAsync(HttpContext.RequestServices, inputs, given, ct) is { } path && Url.IsLocalUrl(path) ? LocalRedirect(path) : NotFound();
+            if (DataSourceDefinitionKind.Str(root["provider"]) == ObjectJsonProvider.ProviderKey)
+            {
+                var (whole, barred) = await ObjectJsonProvider.ReadAsync(HttpContext.RequestServices, inputs, given, ct);
+                return barred ? Forbid() : whole is null ? NotFound() : Json(whole);
+            }
             var (rows, refused) = await RowsJsonProvider.ReadAsync(HttpContext.RequestServices, inputs, given, ct);
             return refused ? Forbid() : rows is null ? NotFound() : Json(rows);
         }

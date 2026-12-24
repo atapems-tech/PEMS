@@ -2142,8 +2142,6 @@
   <data name="Exec_PurchaseOrders" xml:space="preserve"><value>Purchase orders</value></data>
   <data name="Exec_Bids" xml:space="preserve"><value>Bids</value></data>
   <data name="Exec_Ntps" xml:space="preserve"><value>NTPs issued</value></data>
-  <data name="Exec_Mr_Draft" xml:space="preserve"><value>Draft</value></data>
-  <data name="Exec_Mr_Closed" xml:space="preserve"><value>Closed</value></data>
   <data name="Exec_MaterialRequisitions" xml:space="preserve"><value>Material requisitions</value></data>
   <data name="Exec_AttentionTitle" xml:space="preserve"><value>Needs management attention</value></data>
   <data name="Exec_AttentionSub" xml:space="preserve"><value>Ordered by severity; each item opens the matching list</value></data>

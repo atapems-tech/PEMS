@@ -6,7 +6,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1341 (W5-S): the operations of the warehouse intake, the replenishment, the global search, the chat, the executive dashboard,
+/// SCRUM-1341 (W5-S): the operations of the warehouse intake, the replenishment, the global search, the chat,
 /// the KPI pages and the reports run from the named-function home (PEMS.Web.Functions.Warehouse, .Workspace, .Indicators) with the model, action and permission each had on its
 /// deleted *Operations interface. The moved services are served by the home as their contracts, and the moved search providers
 /// stay out of the home's scan: Program.cs registers them, in its own order.
@@ -32,7 +32,6 @@ public class WorkspaceWarehouseIndicatorsHomeTests
         { "ChatAssistant", "History", null, "Workspace" },
         { "ChatAssistant", "Ask", null, "Workspace" },
         { "ChatAssistant", "Clear", null, "Workspace" },
-        { "ExecutiveDashboard", "Data", null, "Workspace" },
         { "Kpi", "Dashboard", "Reliability.View", "Indicators" },
         { "Kpi", "Tiles", "Reliability.View", "Indicators" },
         { "Kpi", "Overview", "Reliability.View", "Indicators" },
@@ -64,9 +63,8 @@ public class WorkspaceWarehouseIndicatorsHomeTests
         foreach (var contract in new[]
                  {
                      typeof(IWarehouseIntakeService), typeof(IReplenishmentRecommendationService), typeof(INetDemandService), typeof(IUsableStockService),
-                     typeof(IGlobalSearchService), typeof(IExecutiveDashboardService), 
-                     typeof(ICorrespondenceReportService), typeof(ICmmsReportService),
-                     typeof(IProcurementReportService),
+                     typeof(IGlobalSearchService), 
+                     typeof(ICorrespondenceReportService),
                      typeof(IExecutiveKpiService), typeof(IKpiService), typeof(IKpiTargetService),
                  })
             Assert.Single(home, t => EngineRegistrations.ModuleContracts(t).Contains(contract));

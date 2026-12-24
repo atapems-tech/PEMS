@@ -877,12 +877,12 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
     public static IReadOnlyList<string> GroupNames(string? text) => text is null ? Array.Empty<string>() : GroupNames(JsonValue.Create(text));
 
     /// <summary>SCRUM-1250 (E6): the group field is a date taken by month (<c>yyyy-MM</c>); with <see cref="Months"/> only the last months up to the one of <see cref="Now"/> are kept, a month without rows counting 0.</summary>
-    public sealed record MonthBucket(int? Months, DateTime Now);
+    public sealed record MonthBucket(int? Months, DateTime Now, bool Empty = false);   // SCRUM-1087: Empty, every month between the first and the last
 
     /// <summary>SCRUM-1250 (E6): <c>"bucket": "month"</c> (and <c>"months": n</c>) of the parameters; null when the source does not bucket.</summary>
     private static MonthBucket? BucketOf(IReadOnlyDictionary<string, string?> parameters)
         => parameters.GetValueOrDefault("bucket") == "month"
-            ? new MonthBucket(int.TryParse(parameters.GetValueOrDefault("months"), CultureInfo.InvariantCulture, out var window) ? Math.Clamp(window, 1, EntityAggregateProvider.MaxMonths) : null, DateTime.Now) : null;
+            ? new MonthBucket(int.TryParse(parameters.GetValueOrDefault("months"), CultureInfo.InvariantCulture, out var window) ? Math.Clamp(window, 1, EntityAggregateProvider.MaxMonths) : null, DateTime.Now, parameters.GetValueOrDefault("emptyMonths") == "true") : null;
 
     /// <summary>A measure worked out from other measures after the grouping: share of the total of <c>Of</c>, or <c>Of</c> divided by <c>By</c>.</summary>
     public sealed record DerivedMeasure(string Name, string Function, string Of, string? By, string? Expr = null, string? Settings = null);
@@ -902,7 +902,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
             if (result.Count == 0) result.Add(measures.ToDictionary(m => m.Name, m => m.Function == "count" ? (object?)0 : null, StringComparer.Ordinal));
         }
         else if (groups.Count == 1)
-            result = bucket is null ? EntityAggregateProvider.Aggregate(rows, groups[0], measures) : EntityAggregateProvider.Months(rows, groups[0], measures, bucket.Months, bucket.Now);   // SCRUM-1250 (E6)
+            result = bucket is null ? EntityAggregateProvider.Aggregate(rows, groups[0], measures) : EntityAggregateProvider.Months(rows, groups[0], measures, bucket.Months, bucket.Now, bucket.Empty);   // SCRUM-1250 (E6)
         else
         {
             const string sep = "\u001F", key = "\u001Fgroup";
@@ -986,6 +986,8 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
             errors.Add(new("/groupBy", "invalid-name", "Def_Err_Key", "groupBy is a field name or a list of two different field names; left out, the result is one row of totals."));
         if (parameters?["bucket"] is { } bucketNode && (EntityJson.Str(bucketNode) != "month" || groups.Count != 1))   // SCRUM-1250 (E6)
             errors.Add(new("/bucket", "wrong-type", "Def_Err_Type", "bucket is \"month\" and groups the one date field of groupBy by month (yyyy-MM)."));
+        if (parameters?["emptyMonths"] is { } emptyNode && (parameters["bucket"] is null || parameters["months"] is not null || !(emptyNode is JsonValue ev && ev.TryGetValue<bool>(out _))))   // SCRUM-1087
+            errors.Add(new("/emptyMonths", "wrong-type", "Def_Err_Type", "emptyMonths is true or false, with bucket \"month\" and without months: a month without rows between the first and the last one counts 0."));
         if (parameters?["months"] is { } monthsNode && (parameters["bucket"] is null || !(monthsNode is JsonValue mo && mo.TryGetValue<int>(out var months) && months is >= 1 and <= EntityAggregateProvider.MaxMonths)))
             errors.Add(new("/months", "range", "Def_Err_Range", $"months is a whole number from 1 to {EntityAggregateProvider.MaxMonths}, with bucket \"month\": the last months up to the current one, a month without rows counting 0."));
         if (parameters?["maxRows"] is { } mr && !(mr is JsonValue mv && mv.TryGetValue<int>(out var max) && max is >= 1 and <= EntityAggregateProvider.AbsoluteMaxRows)) errors.Add(new("/maxRows", "range", "Def_Err_Range", $"maxRows is a whole number from 1 to {EntityAggregateProvider.AbsoluteMaxRows}."));

@@ -13,6 +13,7 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.NotificationMarkAction>();
         services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.RowsJsonProvider>();   // SCRUM-1087: answers of GET /x/{key} without an operation
         services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.LinkToProvider>();
+        services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.ObjectJsonProvider>();
         services.AddSingleton<PEMS.Web.Definitions.ILinkTarget, PEMS.Web.Definitions.NotificationLinkTarget>();   // SCRUM-1087: what link-to can lead to
         services.AddSingleton<PEMS.Web.Definitions.ILinkTarget, PEMS.Web.Helpers.DocumentLinkTarget>();
         services.AddScoped<PEMS.Application.Interfaces.IMyWorkSource, PEMS.Web.Definitions.ModelInboxSource>();   // SCRUM-1303 (C3): the tasks of model flows in MyWork

@@ -2933,8 +2933,6 @@
   <data name="Exec_PurchaseOrders" xml:space="preserve"><value>سفارش‌های خرید</value></data>
   <data name="Exec_Bids" xml:space="preserve"><value>پیشنهادها</value></data>
   <data name="Exec_Ntps" xml:space="preserve"><value>ابلاغ شروع (NTP)</value></data>
-  <data name="Exec_Mr_Draft" xml:space="preserve"><value>پیش‌نویس</value></data>
-  <data name="Exec_Mr_Closed" xml:space="preserve"><value>بسته</value></data>
   <data name="Exec_MaterialRequisitions" xml:space="preserve"><value>درخواست مواد</value></data>
   <data name="Exec_AttentionTitle" xml:space="preserve"><value>نیازمند توجه مدیریت</value></data>
   <data name="Exec_AttentionSub" xml:space="preserve"><value>به ترتیب شدت؛ هر مورد فهرست مربوطه را باز می‌کند</value></data>

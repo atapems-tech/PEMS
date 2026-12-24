@@ -87,6 +87,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
 
     public const int DefaultMaxRows = 50000;
     public const int AbsoluteMaxRows = 200000;
+    public const int MostMonths = 480;   // of a bucket without gaps
     public const int MaxMonths = 120;
     public const int MaxLookups = 10;
     private static readonly HashSet<string> Functions = new(StringComparer.Ordinal) { "count", "sum", "avg", "min", "max" };
@@ -371,9 +372,10 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
 
     /// <summary>
     /// SCRUM-1104: groups by the month (<c>yyyy-MM</c>) of the date in the first column; rows without a date are left out. With <paramref name="months"/>, only the months that end with the month of
-    /// <paramref name="now"/> are kept, each one present (a month without rows counts 0), oldest first.
+    /// <paramref name="now"/> are kept, each one present (a month without rows counts 0), oldest first. SCRUM-1087: with <paramref name="empty"/> every month between the first and the last one with
+    /// rows is present too, so a chart over time and a running total have no gap.
     /// </summary>
-    public static List<Dictionary<string, object?>> Months(IEnumerable<object?[]> rows, string groupName, IReadOnlyList<AggregateMeasure> measures, int? months, DateTime now)
+    public static List<Dictionary<string, object?>> Months(IEnumerable<object?[]> rows, string groupName, IReadOnlyList<AggregateMeasure> measures, int? months, DateTime now, bool empty = false)
     {
         static string? Month(object? value) => value switch
         {
@@ -385,13 +387,22 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         var byMonth = rows.Select(r => (Key: Month(r[0]), Row: r)).Where(p => p.Key is not null).GroupBy(p => p.Key!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Select(p => p.Row).ToList(), StringComparer.Ordinal);
         var keys = months is int n
             ? Enumerable.Range(0, n).Select(i => new DateTime(now.Year, now.Month, 1).AddMonths(i - n + 1).ToString("yyyy-MM", CultureInfo.InvariantCulture)).ToList()
-            : byMonth.Keys.Order(StringComparer.Ordinal).ToList();
+            : empty && byMonth.Count > 0 ? Between(byMonth.Keys.Min(StringComparer.Ordinal)!, byMonth.Keys.Max(StringComparer.Ordinal)!) : byMonth.Keys.Order(StringComparer.Ordinal).ToList();
         return keys.Select(k =>
         {
             var row = new Dictionary<string, object?>(StringComparer.Ordinal) { [groupName] = k };
             Measure(row, byMonth.GetValueOrDefault(k) ?? [], measures);
             return row;
         }).ToList();
+    }
+
+    // the months from the first to the last; dates further apart than a chart can show (a mistyped year) keep only the last ones
+    private static List<string> Between(string first, string last)
+    {
+        static DateTime Day(string month) => DateTime.ParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var (from, to) = (Day(first), Day(last));
+        var count = Math.Min((to.Year - from.Year) * 12 + to.Month - from.Month + 1, MostMonths);
+        return Enumerable.Range(0, count).Select(i => to.AddMonths(i - count + 1).ToString("yyyy-MM", CultureInfo.InvariantCulture)).ToList();
     }
 
     /// <summary>Sorting (by the group or a measure column; the group ascending when nothing is asked) and the page of the standard grid request; the total is the number of groups.</summary>

@@ -20,6 +20,1426 @@
         "key": "executive-dashboard"
       }
     },
+    "sources": {
+      "executive-documents": {
+        "version": 1,
+        "title": {
+          "en": "Engineering documents in numbers",
+          "fa": "مدارک مهندسی به عدد"
+        },
+        "description": {
+          "en": "The active documents the reader may see, by management state",
+          "fa": "مدارک فعالی که خواننده می‌بیند، به تفکیک وضعیت مدیریتی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.item",
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      {
+                        "discipline": "$userDisciplines"
+                      },
+                      {
+                        "discipline": null
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "measures": [
+              {
+                "name": "total",
+                "fn": "count"
+              },
+              {
+                "name": "approved",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "in": [
+                      "Approved",
+                      "Issued",
+                      "Client Approved"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "inReview",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "in": [
+                      "Submitted",
+                      "Checked",
+                      "IDC Review"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "returned",
+                "fn": "count",
+                "where": {
+                  "status": "Rejected"
+                }
+              },
+              {
+                "name": "draft",
+                "fn": "count",
+                "where": {
+                  "status": "Draft"
+                }
+              },
+              {
+                "name": "other",
+                "fn": "expr",
+                "expr": "measures.total - measures.approved - measures.inReview - measures.returned - measures.draft"
+              },
+              {
+                "name": "approvedPercent",
+                "fn": "expr",
+                "expr": "if(measures.total > 0, round(measures.approved * 100 / measures.total, 0), 0)"
+              },
+              {
+                "name": "projectCount",
+                "fn": "countDistinct",
+                "field": "project"
+              },
+              {
+                "name": "rejectedTrue",
+                "fn": "count",
+                "where": {
+                  "status": "Rejected",
+                  "$or": [
+                    {
+                      "comment-status": null
+                    },
+                    {
+                      "comment-status": {
+                        "in": [
+                          "",
+                          "RE"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "returnedWithComments",
+                "fn": "count",
+                "where": {
+                  "status": "Rejected",
+                  "comment-status": {
+                    "in": [
+                      "CO",
+                      "AC"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "overdue",
+                "fn": "count",
+                "where": {
+                  "planned-date": {
+                    "null": false,
+                    "lt": "$now"
+                  },
+                  "actual-date": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "executive-completeness": {
+        "version": 1,
+        "title": {
+          "en": "Completeness of the documents",
+          "fa": "کامل‌بودن مدارک"
+        },
+        "description": {
+          "en": "Completeness of the documents",
+          "fa": "کامل‌بودن مدارک"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.item",
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      {
+                        "discipline": "$userDisciplines"
+                      },
+                      {
+                        "discipline": null
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "measures": [
+              {
+                "name": "total",
+                "fn": "count"
+              },
+              {
+                "name": "withDiscipline",
+                "fn": "count",
+                "where": {
+                  "discipline": {
+                    "null": false
+                  }
+                }
+              },
+              {
+                "name": "withPlanned",
+                "fn": "count",
+                "where": {
+                  "planned-date": {
+                    "null": false
+                  }
+                }
+              },
+              {
+                "name": "withResponse",
+                "fn": "count",
+                "where": {
+                  "comment-status": {
+                    "null": false,
+                    "ne": ""
+                  }
+                }
+              },
+              {
+                "name": "withIssued",
+                "fn": "count",
+                "where": {
+                  "exists": {
+                    "model": "documents.revision",
+                    "match": {
+                      "document": "id"
+                    },
+                    "expr": "not isEmpty(row['issued-date'])"
+                  }
+                }
+              },
+              {
+                "name": "withDisciplinePercent",
+                "fn": "expr",
+                "expr": "if(measures.total > 0, round(measures.withDiscipline * 100 / measures.total, 0), 0)"
+              },
+              {
+                "name": "withPlannedDatePercent",
+                "fn": "expr",
+                "expr": "if(measures.total > 0, round(measures.withPlanned * 100 / measures.total, 0), 0)"
+              },
+              {
+                "name": "withClientResponsePercent",
+                "fn": "expr",
+                "expr": "if(measures.total > 0, round(measures.withResponse * 100 / measures.total, 0), 0)"
+              },
+              {
+                "name": "withIssuedRevisionPercent",
+                "fn": "expr",
+                "expr": "if(measures.total > 0, round(measures.withIssued * 100 / measures.total, 0), 0)"
+              }
+            ]
+          }
+        }
+      },
+      "executive-disciplines": {
+        "version": 1,
+        "title": {
+          "en": "Documents of the disciplines",
+          "fa": "مدارک دیسیپلین‌ها"
+        },
+        "description": {
+          "en": "The ten disciplines with the most documents",
+          "fa": "ده دیسیپلین با بیشترین مدرک"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.item",
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      {
+                        "discipline": "$userDisciplines"
+                      },
+                      {
+                        "discipline": null
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "groupBy": "discipline",
+            "lookups": [
+              {
+                "name": "name",
+                "field": "discipline",
+                "label": "Name"
+              }
+            ],
+            "sort": [
+              "-total"
+            ],
+            "limit": 10,
+            "measures": [
+              {
+                "name": "total",
+                "fn": "count"
+              },
+              {
+                "name": "approved",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "in": [
+                      "Approved",
+                      "Issued",
+                      "Client Approved"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "inReview",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "in": [
+                      "Submitted",
+                      "Checked",
+                      "IDC Review"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "returned",
+                "fn": "count",
+                "where": {
+                  "status": "Rejected"
+                }
+              },
+              {
+                "name": "draft",
+                "fn": "count",
+                "where": {
+                  "status": "Draft"
+                }
+              },
+              {
+                "name": "approvedPercent",
+                "fn": "expr",
+                "expr": "if(measures.total > 0, round(measures.approved * 100 / measures.total, 0), 0)"
+              }
+            ]
+          }
+        }
+      },
+      "executive-projects": {
+        "version": 1,
+        "title": {
+          "en": "Documents of the projects",
+          "fa": "مدارک پروژه‌ها"
+        },
+        "description": {
+          "en": "Documents of the projects",
+          "fa": "مدارک پروژه‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.item",
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      {
+                        "discipline": "$userDisciplines"
+                      },
+                      {
+                        "discipline": null
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "groupBy": "project",
+            "lookups": [
+              {
+                "name": "name",
+                "field": "project",
+                "label": "ProjectName"
+              },
+              {
+                "name": "code",
+                "field": "project",
+                "label": "ProjectCode"
+              }
+            ],
+            "sort": [
+              "-total"
+            ],
+            "measures": [
+              {
+                "name": "total",
+                "fn": "count"
+              },
+              {
+                "name": "approved",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "in": [
+                      "Approved",
+                      "Issued",
+                      "Client Approved"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "executive-top-projects": {
+        "version": 1,
+        "title": {
+          "en": "Largest projects",
+          "fa": "بزرگ‌ترین پروژه‌ها"
+        },
+        "description": {
+          "en": "Up to five projects with at least one percent of the documents, and one row for the others",
+          "fa": "تا پنج پروژه با دست‌کم یک درصد مدارک، و یک ردیف برای بقیه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "executive-projects",
+            "stages": [
+              {
+                "window": {
+                  "order": [
+                    "-total"
+                  ],
+                  "columns": {
+                    "place": {
+                      "calc": "rank"
+                    },
+                    "all": {
+                      "calc": "sum",
+                      "of": "total"
+                    }
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "key": "if(row.place == 1 or (row.place <= 5 and row.total * 100 >= row.all), row.project, 0)"
+                }
+              },
+              {
+                "compute": {
+                  "label": "if(row.key == 0, '', coalesce(row.name, '#' + text(row.project)))",
+                  "rest": "if(row.key == 0, 1, 0)"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "key",
+                    "label",
+                    "rest"
+                  ],
+                  "measures": {
+                    "total": {
+                      "calc": "sum",
+                      "of": "total"
+                    },
+                    "approved": {
+                      "calc": "sum",
+                      "of": "approved"
+                    },
+                    "projects": {
+                      "calc": "count"
+                    }
+                  }
+                }
+              },
+              {
+                "sort": [
+                  "rest",
+                  "-total"
+                ]
+              },
+              {
+                "compute": {
+                  "approvedPercent": "round(row.approved * 100 / row.total, 0)",
+                  "othersCount": "if(row.key == 0, row.projects, 0)"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "executive-responses": {
+        "version": 1,
+        "title": {
+          "en": "Client responses",
+          "fa": "پاسخ‌های کارفرما"
+        },
+        "description": {
+          "en": "Client responses",
+          "fa": "پاسخ‌های کارفرما"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.item",
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "comment-status": {
+                "null": false,
+                "ne": ""
+              },
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      {
+                        "discipline": "$userDisciplines"
+                      },
+                      {
+                        "discipline": null
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "groupBy": "comment-status",
+            "sort": [
+              "-number"
+            ],
+            "limit": 8,
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "executive-revisions": {
+        "version": 1,
+        "title": {
+          "en": "Revisions of the documents",
+          "fa": "بازنگری‌های مدارک"
+        },
+        "description": {
+          "en": "Revisions of the documents",
+          "fa": "بازنگری‌های مدارک"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.revision",
+            "where": {
+              "is-active": true,
+              "document.is-active": true,
+              "document.project": "param:projectId?",
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      {
+                        "document.discipline": "$userDisciplines"
+                      },
+                      {
+                        "document.discipline": null
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "measures": [
+              {
+                "name": "totalRevisions",
+                "fn": "count"
+              },
+              {
+                "name": "issuedRevisions",
+                "fn": "count",
+                "where": {
+                  "issued-date": {
+                    "null": false
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "executive-issued": {
+        "version": 1,
+        "title": {
+          "en": "Revisions issued by month",
+          "fa": "بازنگری‌های صادرشده در هر ماه"
+        },
+        "description": {
+          "en": "Revisions issued by month",
+          "fa": "بازنگری‌های صادرشده در هر ماه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.revision",
+            "where": {
+              "is-active": true,
+              "document.is-active": true,
+              "document.project": "param:projectId?",
+              "issued-date": {
+                "null": false
+              },
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      {
+                        "document.discipline": "$userDisciplines"
+                      },
+                      {
+                        "document.discipline": null
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "groupBy": "issued-date",
+            "bucket": "month",
+            "emptyMonths": true,
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "executive-issuance": {
+        "version": 1,
+        "title": {
+          "en": "Issuance of revisions",
+          "fa": "صدور بازنگری‌ها"
+        },
+        "description": {
+          "en": "The rows of each month and the running total",
+          "fa": "ردیف‌های هر ماه و جمع تجمعی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "executive-issued",
+            "args": {
+              "projectId": "param:projectId?"
+            },
+            "stages": [
+              {
+                "window": {
+                  "order": [
+                    "issued-date"
+                  ],
+                  "columns": {
+                    "cumulative": {
+                      "calc": "runningSum",
+                      "of": "number"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "executive-pressure": {
+        "version": 1,
+        "title": {
+          "en": "Documents with the most revisions",
+          "fa": "مدارک با بیشترین بازنگری"
+        },
+        "description": {
+          "en": "Documents with the most revisions",
+          "fa": "مدارک با بیشترین بازنگری"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.revision",
+            "where": {
+              "is-active": true,
+              "document.is-active": true,
+              "document.project": "param:projectId?",
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      {
+                        "document.discipline": "$userDisciplines"
+                      },
+                      {
+                        "document.discipline": null
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "groupBy": "document",
+            "lookups": [
+              {
+                "name": "number-text",
+                "field": "document",
+                "label": "document-no"
+              },
+              {
+                "name": "title",
+                "field": "document",
+                "label": "title"
+              },
+              {
+                "name": "state",
+                "field": "document",
+                "label": "status"
+              }
+            ],
+            "sort": [
+              "-number",
+              "document"
+            ],
+            "limit": 8,
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "executive-packages": {
+        "version": 1,
+        "title": {
+          "en": "Procurement packages",
+          "fa": "بسته‌های تدارکات"
+        },
+        "description": {
+          "en": "Procurement packages",
+          "fa": "بسته‌های تدارکات"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "core.procurement-package",
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?"
+            },
+            "measures": [
+              {
+                "name": "packages",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "executive-tenders": {
+        "version": 1,
+        "title": {
+          "en": "Tenders of the packages",
+          "fa": "مناقصه‌های بسته‌ها"
+        },
+        "description": {
+          "en": "Tenders of the packages",
+          "fa": "مناقصه‌های بسته‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "core.tender",
+            "where": {
+              "package": {
+                "inRows": {
+                  "model": "core.procurement-package",
+                  "where": {
+                    "is-active": true,
+                    "project": "param:projectId?"
+                  }
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "tenders",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "executive-bids": {
+        "version": 1,
+        "title": {
+          "en": "Bids of the packages",
+          "fa": "پیشنهادهای بسته‌ها"
+        },
+        "description": {
+          "en": "Bids of the packages",
+          "fa": "پیشنهادهای بسته‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "core.bid",
+            "where": {
+              "tender": {
+                "inRows": {
+                  "model": "core.tender",
+                  "where": {
+                    "package": {
+                      "inRows": {
+                        "model": "core.procurement-package",
+                        "where": {
+                          "is-active": true,
+                          "project": "param:projectId?"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "bids",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "executive-contracts": {
+        "version": 1,
+        "title": {
+          "en": "Contracts of the packages",
+          "fa": "قراردادهای بسته‌ها"
+        },
+        "description": {
+          "en": "Contracts of the packages",
+          "fa": "قراردادهای بسته‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "supply.contract",
+            "where": {
+              "id": {
+                "inRows": {
+                  "model": "core.tender",
+                  "take": "contract",
+                  "where": {
+                    "package": {
+                      "inRows": {
+                        "model": "core.procurement-package",
+                        "where": {
+                          "is-active": true,
+                          "project": "param:projectId?"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "contracts",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "executive-ntps": {
+        "version": 1,
+        "title": {
+          "en": "Notices to proceed of the packages",
+          "fa": "ابلاغ‌های شروع کار بسته‌ها"
+        },
+        "description": {
+          "en": "Notices to proceed of the packages",
+          "fa": "ابلاغ‌های شروع کار بسته‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "supply.contract-ntp",
+            "where": {
+              "contract": {
+                "inRows": {
+                  "model": "core.tender",
+                  "take": "contract",
+                  "where": {
+                    "package": {
+                      "inRows": {
+                        "model": "core.procurement-package",
+                        "where": {
+                          "is-active": true,
+                          "project": "param:projectId?"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "ntpsIssued",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "executive-requisitions": {
+        "version": 1,
+        "title": {
+          "en": "Material requisitions",
+          "fa": "درخواست‌های مواد"
+        },
+        "description": {
+          "en": "Material requisitions",
+          "fa": "درخواست‌های مواد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "supply.material-requisition",
+            "where": {
+              "is-active": true,
+              "project-id": "param:projectId?"
+            },
+            "measures": [
+              {
+                "name": "materialRequisitions",
+                "fn": "count"
+              },
+              {
+                "name": "openMaterialRequisitions",
+                "fn": "count",
+                "where": {
+                  "state": {
+                    "notIn": [
+                      "closed",
+                      "cancelled"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "draftRequisitions",
+                "fn": "count",
+                "where": {
+                  "state": "draft"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "executive-requisition-states": {
+        "version": 1,
+        "title": {
+          "en": "Material requisitions by status",
+          "fa": "درخواست‌های مواد به تفکیک وضعیت"
+        },
+        "description": {
+          "en": "Material requisitions by status",
+          "fa": "درخواست‌های مواد به تفکیک وضعیت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "supply.material-requisition",
+            "where": {
+              "is-active": true,
+              "project-id": "param:projectId?"
+            },
+            "groupBy": "state",
+            "sort": [
+              "-number"
+            ],
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "executive-orders": {
+        "version": 1,
+        "title": {
+          "en": "Purchase orders",
+          "fa": "سفارش‌های خرید"
+        },
+        "description": {
+          "en": "Purchase orders",
+          "fa": "سفارش‌های خرید"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "core.purchase-order",
+            "where": {
+              "is-active": true,
+              "project-id": "param:projectId?",
+              "state": {
+                "notIn": [
+                  "draft",
+                  "cancelled"
+                ]
+              }
+            },
+            "measures": [
+              {
+                "name": "purchaseOrders",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "executive-order-value": {
+        "version": 1,
+        "title": {
+          "en": "Value of the purchase orders by currency",
+          "fa": "ارزش سفارش‌های خرید به تفکیک ارز"
+        },
+        "description": {
+          "en": "Value of the purchase orders by currency",
+          "fa": "ارزش سفارش‌های خرید به تفکیک ارز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "core.purchase-order",
+            "where": {
+              "is-active": true,
+              "project-id": "param:projectId?",
+              "state": {
+                "notIn": [
+                  "draft",
+                  "cancelled"
+                ]
+              }
+            },
+            "groupBy": "currency",
+            "sort": [
+              "-amount"
+            ],
+            "measures": [
+              {
+                "name": "amount",
+                "fn": "sum",
+                "field": "value"
+              },
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "executive-transmittals": {
+        "version": 1,
+        "title": {
+          "en": "Transmittals",
+          "fa": "ترنسمیتال‌ها"
+        },
+        "description": {
+          "en": "Transmittals",
+          "fa": "ترنسمیتال‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.transmittal",
+            "where": {
+              "is-active": true,
+              "project-id": "param:projectId?"
+            },
+            "measures": [
+              {
+                "name": "total",
+                "fn": "count"
+              },
+              {
+                "name": "sent",
+                "fn": "count",
+                "where": {
+                  "state": "sent"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "executive-transmittal-months": {
+        "version": 1,
+        "title": {
+          "en": "Transmittals by month",
+          "fa": "ترنسمیتال‌ها در هر ماه"
+        },
+        "description": {
+          "en": "Transmittals by month",
+          "fa": "ترنسمیتال‌ها در هر ماه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.transmittal",
+            "where": {
+              "is-active": true,
+              "project-id": "param:projectId?"
+            },
+            "groupBy": "transmittal-date",
+            "bucket": "month",
+            "emptyMonths": true,
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "executive-transmittal-series": {
+        "version": 1,
+        "title": {
+          "en": "Transmittals over time",
+          "fa": "ترنسمیتال‌ها در طول زمان"
+        },
+        "description": {
+          "en": "The rows of each month and the running total",
+          "fa": "ردیف‌های هر ماه و جمع تجمعی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "executive-transmittal-months",
+            "args": {
+              "projectId": "param:projectId?"
+            },
+            "stages": [
+              {
+                "window": {
+                  "order": [
+                    "transmittal-date"
+                  ],
+                  "columns": {
+                    "cumulative": {
+                      "calc": "runningSum",
+                      "of": "number"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "executive-work-orders": {
+        "version": 1,
+        "title": {
+          "en": "Work orders in numbers",
+          "fa": "دستورکارها به عدد"
+        },
+        "description": {
+          "en": "Work orders in numbers",
+          "fa": "دستورکارها به عدد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "work.work-order",
+            "where": {
+              "is-active": true
+            },
+            "measures": [
+              {
+                "name": "totalWorkOrders",
+                "fn": "count"
+              },
+              {
+                "name": "openWorkOrders",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "in": [
+                      "Open",
+                      "InProgress",
+                      "Assigned"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "criticalWorkOrders",
+                "fn": "count",
+                "where": {
+                  "priority": "Critical"
+                }
+              },
+              {
+                "name": "avgCompletionDays",
+                "fn": "avg",
+                "days": {
+                  "from": "created-at",
+                  "to": "completion-date"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "executive-work-order-priorities": {
+        "version": 1,
+        "title": {
+          "en": "Work orders by priority",
+          "fa": "دستورکارها به تفکیک اولویت"
+        },
+        "description": {
+          "en": "Work orders by priority",
+          "fa": "دستورکارها به تفکیک اولویت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "work.work-order",
+            "where": {
+              "is-active": true
+            },
+            "groupBy": "priority",
+            "sort": [
+              "-number"
+            ],
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "executive-equipment": {
+        "version": 1,
+        "title": {
+          "en": "Number of equipment",
+          "fa": "تعداد تجهیزات"
+        },
+        "description": {
+          "en": "All equipment",
+          "fa": "همه تجهیزات"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "Equipment",
+            "measures": [
+              {
+                "name": "equipment",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "executive-letters": {
+        "version": 1,
+        "title": {
+          "en": "Letters in numbers",
+          "fa": "نامه‌ها به عدد"
+        },
+        "description": {
+          "en": "Letters in numbers",
+          "fa": "نامه‌ها به عدد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?"
+            },
+            "measures": [
+              {
+                "name": "total",
+                "fn": "count"
+              },
+              {
+                "name": "incoming",
+                "fn": "count",
+                "where": {
+                  "letter-type": "Incoming"
+                }
+              },
+              {
+                "name": "outgoing",
+                "fn": "count",
+                "where": {
+                  "letter-type": "Outgoing"
+                }
+              },
+              {
+                "name": "overdueResponses",
+                "fn": "count",
+                "where": {
+                  "response-required": true,
+                  "response-due-date": {
+                    "null": false,
+                    "lt": "$today"
+                  },
+                  "status": {
+                    "notIn": [
+                      "Closed",
+                      "Rejected"
+                    ]
+                  },
+                  "notExists": {
+                    "model": "correspondence.letter",
+                    "match": {
+                      "parent-letter": "id"
+                    },
+                    "expr": "row['is-active'] == true and (row.status == 'Issued' or row.status == 'Sent' or row.status == 'Acknowledged' or row.status == 'Closed' or row.status == 'Registered' or row.status == 'UnderReview' or row.status == 'Referred')"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "executive-referrals": {
+        "version": 1,
+        "title": {
+          "en": "Overdue referrals",
+          "fa": "ارجاعات سررسیدگذشته"
+        },
+        "description": {
+          "en": "Overdue referrals",
+          "fa": "ارجاعات سررسیدگذشته"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "correspondence.letter-referral",
+            "where": {
+              "letter.is-active": true,
+              "letter.project": "param:projectId?",
+              "status": {
+                "ne": "Completed"
+              },
+              "due-date": {
+                "null": false,
+                "lt": "$now"
+              }
+            },
+            "measures": [
+              {
+                "name": "overdueReferrals",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      }
+    },
     "pages": {
       "executive-dashboard": {
         "version": 1,
@@ -252,14 +1672,6 @@
                       "en": "Material requisitions",
                       "fa": "درخواست مواد"
                     },
-                    "Exec_Mr_Closed": {
-                      "en": "Closed",
-                      "fa": "بسته"
-                    },
-                    "Exec_Mr_Draft": {
-                      "en": "Draft",
-                      "fa": "پیش‌نویس"
-                    },
                     "Exec_NavTitle": {
                       "en": "Executive Dashboard",
                       "fa": "داشبورد مدیریتی"
@@ -439,6 +1851,34 @@
                     "Exec_Wf_UnderReview": {
                       "en": "Under review",
                       "fa": "در حال بازبینی"
+                    },
+                    "Exec_Mr_draft": {
+                      "en": "Draft",
+                      "fa": "پیش‌نویس"
+                    },
+                    "Exec_Mr_submitted": {
+                      "en": "Submitted",
+                      "fa": "ارسال‌شده"
+                    },
+                    "Exec_Mr_technical-review": {
+                      "en": "Under technical review",
+                      "fa": "در حال بررسی فنی"
+                    },
+                    "Exec_Mr_approved": {
+                      "en": "Approved",
+                      "fa": "تأییدشده"
+                    },
+                    "Exec_Mr_issued": {
+                      "en": "Issued to procurement",
+                      "fa": "صادرشده برای خرید"
+                    },
+                    "Exec_Mr_closed": {
+                      "en": "Closed",
+                      "fa": "بسته"
+                    },
+                    "Exec_Mr_cancelled": {
+                      "en": "Cancelled",
+                      "fa": "لغوشده"
                     }
                   },
                   "note": {
