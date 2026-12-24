@@ -38,7 +38,8 @@
           "hire-date": "HireDate",
           "location": "Location",
           "shift": "Shift",
-          "home-address": "HomeAddress"
+          "home-address": "HomeAddress",
+          "signature": "SignaturePath"
         },
         "system": {
           "is-active": "IsActive",
@@ -300,6 +301,18 @@
         "write": [
           "SystemAdmin",
           "EngineeringManager"
+        ]
+      },
+      {
+        "slug": "signature",
+        "type": "text",
+        "title": {
+          "fa": "تصویر امضا",
+          "en": "Signature image"
+        },
+        "maxLength": 500,
+        "write": [
+          "SystemAdmin"
         ]
       }
     ],

@@ -30,6 +30,7 @@
         before: [2, 2], after: [2, 2], matches: [2, 2], isUrl: [1, 1], hasRole: [1, 1], hasPermission: [1, 1],
         diffHours: [2, 2],   // SCRUM-1373
         addHours: [2, 2],   // SCRUM-1250 (wave 3)
+        localTime: [1, 1],   // SCRUM-1133
         replace: [3, 3],   // SCRUM-1350
         firstMatch: [2, 2],   // SCRUM-1349
         grouped: [1, 2]   // SCRUM-1364
@@ -416,6 +417,10 @@
                     var hm = moment(a[0]);
                     if (hm === null || typeof a[1] !== 'number') return null;
                     return new Date(hm + Math.round(a[1] * 3600000)).toISOString().slice(0, 19);
+                }
+                case 'localTime': {   // SCRUM-1133: a universal date-time in the local time, as yyyy-MM-ddTHH:mm:ss
+                    var um = typeof a[0] === 'string' && a[0].length > 10 ? moment(a[0]) : null;
+                    return um === null ? null : new Date(um - new Date(um).getTimezoneOffset() * 60000).toISOString().slice(0, 19);
                 }
                 case 'now': return state.now || (today.length > 10 ? today : today + 'T00:00:00');
                 case 'left': case 'right': {

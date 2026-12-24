@@ -19,6 +19,7 @@ namespace PEMS.Web.Definitions;
 //   "$or": [ { ... }, { ... } ]         2 to 10 groups, each a where of this grammar without "$or"
 //   "exists" / "notExists": { "model": "m.x" | "entity": "Name", "match": { memberField: ownField }, "user" | "userId" | "employee": memberField, "where": { memberField: value }, "activeEmployee": true }
 //                                       a membership sub-select; without a user column a plain existence
+//                                       SCRUM-1133: a value of its "where" may be one of the user words above ("$userDisciplines": the member row is of the reader's discipline)
 //                                       SCRUM-1250 (ERP round 1): without "match" (then "where" is required) the existence does not depend on the row: any member row with those values
 //   "candidate": true                   the user is a selected candidate of the open flow task of the row, "waiting for me" (SCRUM-1069)
 //   "work-space.owner-department": 5    one level through a lookup to a model: the rows whose lookup points to a row of the target with that value (it filters, it shows nothing)
@@ -298,17 +299,10 @@ public static class RecordWhere
             filter.Add($"{RecordSql.Column(type, parts[0])} IN (SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {inner.Condition})");
             return true;
         }
-        if (value is JsonValue && EntityJson.Str(value) is RecordRowAccess.UserEmployee or RecordRowAccess.UserId or RecordRowAccess.UserDepartment or RecordRowAccess.UserDisciplines)
+        if (value is JsonValue && EntityJson.Str(value) is { } userWord && IsUserWord(userWord))
         {
             if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
-            var column = RecordSql.Column(type, name);
-            filter.Add(userName is null ? "1 = 0" : EntityJson.Str(value) switch   // the sub-selects of the row access, word for word
-            {
-                RecordRowAccess.UserDepartment => $"{column} IN (SELECT e.[DepartmentId] FROM [Employees] e INNER JOIN [AspNetUsers] u ON u.[EmployeeId] = e.[EmployeeId] WHERE u.[UserName] = {filter.Param(userName)})",
-                RecordRowAccess.UserDisciplines => $"{column} IN (SELECT e.[DisciplineId] FROM [Employees] e INNER JOIN [AspNetUsers] u ON u.[EmployeeId] = e.[EmployeeId] WHERE u.[UserName] = {filter.Param(userName)})",   // SCRUM-1087
-                RecordRowAccess.UserId => $"{column} IN (SELECT u.[Id] FROM [AspNetUsers] u WHERE u.[UserName] = {filter.Param(userName)} AND u.[Id] IS NOT NULL)",
-                _ => $"{column} IN (SELECT u.[EmployeeId] FROM [AspNetUsers] u WHERE u.[UserName] = {filter.Param(userName)} AND u.[EmployeeId] IS NOT NULL)",
-            });
+            filter.Add(UserWordSql(RecordSql.Column(type, name), userWord, userName, filter.Param));
             return true;
         }
         if (value is JsonObject { Count: 1 } inTree && inTree[RecordTreeWhere.Key] is JsonObject tree)   // SCRUM-1250 (ERP round 1)
@@ -411,6 +405,7 @@ public static class RecordWhere
         {
             if (memberColumn(member) is not { } whereCol || !RecordWhereGroups.MemberShape(value)) return "1 = 0";
             if (value is JsonObject operators) { conditions.Add(RecordWhereGroups.MemberCondition(Member(whereCol), operators, param)); continue; }   // SCRUM-1082
+            if (value is JsonValue && EntityJson.Str(value) is { } userWord && IsUserWord(userWord)) { conditions.Add(UserWordSql(Member(whereCol), userWord, userName, param)); continue; }   // SCRUM-1133
             object? plain = value is JsonValue v ? (v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v)) : null;
             conditions.Add(plain is null ? $"{Member(whereCol)} IS NULL" : $"{Member(whereCol)} = {param(plain)}");
         }
@@ -432,6 +427,20 @@ public static class RecordWhere
         if (exists[RecordRowAccess.ActiveEmployee] is JsonValue aev && aev.TryGetValue<bool>(out var activeEmployee) && activeEmployee) conditions.Add(RecordRowAccess.ActiveEmployeeCondition(userName, param));
         return $"EXISTS (SELECT 1 FROM {table} w_m WHERE {string.Join(" AND ", conditions)})";
     }
+
+    /// <summary>One of the words that stand for the reader: $userEmployee, $userId, $userDepartment, $userDisciplines.</summary>
+    private static bool IsUserWord(string word)
+        => word is RecordRowAccess.UserEmployee or RecordRowAccess.UserId or RecordRowAccess.UserDepartment or RecordRowAccess.UserDisciplines;
+
+    /// <summary>The column holds what the word says of the reader (the sub-selects of the row access, word for word); nothing without a reader.</summary>
+    private static string UserWordSql(string column, string word, string? userName, Func<object?, string> param)
+        => userName is null ? "1 = 0" : word switch
+        {
+            RecordRowAccess.UserDepartment => $"{column} IN (SELECT e.[DepartmentId] FROM [Employees] e INNER JOIN [AspNetUsers] u ON u.[EmployeeId] = e.[EmployeeId] WHERE u.[UserName] = {param(userName)})",
+            RecordRowAccess.UserDisciplines => $"{column} IN (SELECT e.[DisciplineId] FROM [Employees] e INNER JOIN [AspNetUsers] u ON u.[EmployeeId] = e.[EmployeeId] WHERE u.[UserName] = {param(userName)})",   // SCRUM-1087
+            RecordRowAccess.UserId => $"{column} IN (SELECT u.[Id] FROM [AspNetUsers] u WHERE u.[UserName] = {param(userName)} AND u.[Id] IS NOT NULL)",
+            _ => $"{column} IN (SELECT u.[EmployeeId] FROM [AspNetUsers] u WHERE u.[UserName] = {param(userName)} AND u.[EmployeeId] IS NOT NULL)",
+        };
 
     /// <summary>
     /// SCRUM-1250 (wave 2, P7): the distinct values of the member field of a one-pair <c>match</c> over the member rows that hold the <c>where</c> values (an option list leaves the rows

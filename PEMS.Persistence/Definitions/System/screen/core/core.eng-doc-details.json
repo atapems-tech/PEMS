@@ -73,7 +73,7 @@
                       "sectionIcon": "bi-card-list"
                     },
                     {
-                      "key": "project",
+                      "key": "projectName",
                       "label": {
                         "en": "Project",
                         "fa": "پروژه"
@@ -84,7 +84,7 @@
                       }
                     },
                     {
-                      "key": "discipline",
+                      "key": "disciplineName",
                       "label": {
                         "en": "Discipline",
                         "fa": "دیسیپلین"
@@ -241,7 +241,7 @@
                       }
                     },
                     {
-                      "key": "equipment",
+                      "key": "equipmentTag",
                       "label": {
                         "en": "Related equipment",
                         "fa": "تجهیز مرتبط"
@@ -253,7 +253,7 @@
                       "hrefTemplate": "/p/equipment-passport?id={{equipmentId}}"
                     },
                     {
-                      "key": "contract",
+                      "key": "contractNo",
                       "label": {
                         "en": "Related contract",
                         "fa": "قرارداد مرتبط"
@@ -1027,7 +1027,7 @@
                       }
                     },
                     {
-                      "key": "action",
+                      "key": "title",
                       "width": 140,
                       "header": {
                         "en": "Action",
@@ -1048,14 +1048,6 @@
                       "header": {
                         "en": "To",
                         "fa": "به"
-                      }
-                    },
-                    {
-                      "key": "decision",
-                      "width": 110,
-                      "header": {
-                        "en": "Decision",
-                        "fa": "تصمیم"
                       }
                     },
                     {
@@ -1217,8 +1209,12 @@
                   "idField": "id",
                   "columns": [
                     {
-                      "key": "discipline",
-                      "width": 200
+                      "key": "disciplineName",
+                      "width": 200,
+                      "header": {
+                        "fa": "دیسیپلین",
+                        "en": "Discipline"
+                      }
                     },
                     {
                       "key": "status",
@@ -1383,7 +1379,7 @@
                           "key": "submit",
                           "url": "/f/eng-doc-submit?id={id}",
                           "method": "get",
-                          "showWhen": "row.canSubmit == true",
+                          "showWhen": "row.status == 'Draft' || row.status == 'Rejected' || row.status == 'Revise & Resubmit'",
                           "label": {
                             "en": "Submit",
                             "fa": "ارسال"
@@ -1393,7 +1389,7 @@
                           "key": "check",
                           "url": "/a/eng-doc-check",
                           "method": "post",
-                          "showWhen": "row.canCheck == true",
+                          "showWhen": "row.status == 'Submitted'",
                           "label": {
                             "en": "Check",
                             "fa": "بررسی"
@@ -1403,19 +1399,19 @@
                           "key": "approve",
                           "url": "/a/eng-doc-approve",
                           "method": "post",
-                          "showWhen": "row.canApprove == true"
+                          "showWhen": "row.status == 'Checked'"
                         },
                         {
                           "key": "reject",
                           "url": "/a/eng-doc-reject",
                           "method": "post",
-                          "showWhen": "row.canReject == true"
+                          "showWhen": "row.status == 'Submitted' || row.status == 'Checked'"
                         },
                         {
                           "key": "revise",
                           "url": "/f/eng-doc-revise-resubmit?id={id}",
                           "method": "get",
-                          "showWhen": "row.canRevise == true",
+                          "showWhen": "row.status == 'Submitted' || row.status == 'Checked'",
                           "label": {
                             "en": "Revise",
                             "fa": "اصلاح"
@@ -1456,7 +1452,7 @@
                           "key": "issue",
                           "url": "/f/eng-doc-issue?id={id}",
                           "method": "get",
-                          "showWhen": "row.canIssue == true",
+                          "showWhen": "row.status == 'Approved'",
                           "label": {
                             "en": "Issue",
                             "fa": "صدور"
@@ -1466,7 +1462,7 @@
                           "key": "client-response",
                           "url": "/f/eng-doc-client-response?id={id}",
                           "method": "get",
-                          "showWhen": "row.canClient == true",
+                          "showWhen": "row.status == 'Issued' && row.clientResponse == null",
                           "label": {
                             "en": "Client response",
                             "fa": "پاسخ کارفرما"
@@ -1476,7 +1472,7 @@
                           "key": "new-revision",
                           "url": "/f/eng-doc-create-revision?id={id}",
                           "method": "get",
-                          "showWhen": "row.canNewRevision == true",
+                          "showWhen": "row.status == 'Approved' || row.status == 'Issued'",
                           "label": {
                             "en": "New revision",
                             "fa": "ویرایش جدید"
@@ -1486,13 +1482,13 @@
                           "key": "edit",
                           "url": "/f/eng-doc-edit?id={id}",
                           "method": "get",
-                          "showWhen": "row.canAssign == true"
+                          "showWhen": "row.frozen != true && row.status != 'Issued'"
                         },
                         {
                           "key": "analyze",
                           "url": "/a/eng-doc-analyze",
                           "method": "post",
-                          "showWhen": "row.canAssign == true",
+                          "showWhen": "row.frozen != true && row.status != 'Issued'",
                           "label": {
                             "en": "Analyze",
                             "fa": "تحلیل"
@@ -1502,7 +1498,7 @@
                           "key": "freeze",
                           "url": "/f/eng-doc-freeze?id={id}",
                           "method": "get",
-                          "showWhen": "row.canFreeze == true",
+                          "showWhen": "row.frozen != true && row.mayFreeze == true",
                           "label": {
                             "en": "Freeze",
                             "fa": "انجماد"
@@ -1522,7 +1518,7 @@
                           "key": "hold",
                           "url": "/f/eng-doc-hold?id={id}",
                           "method": "get",
-                          "showWhen": "row.canHold == true",
+                          "showWhen": "row.onHold != true && row.frozen != true && row.status != 'Issued' && row.mayHold == true",
                           "label": {
                             "en": "Hold",
                             "fa": "نگه‌داشتن"
@@ -1532,7 +1528,7 @@
                           "key": "release",
                           "url": "/f/eng-doc-release-hold?id={id}",
                           "method": "get",
-                          "showWhen": "row.canRelease == true",
+                          "showWhen": "row.onHold == true && row.mayRelease == true",
                           "label": {
                             "en": "Release",
                             "fa": "آزادسازی"
@@ -1600,6 +1596,13 @@
                       }
                     },
                     {
+                      "key": "idcAwaited",
+                      "label": {
+                        "fa": "دیسیپلین‌های در انتظار پاسخ (IDC)",
+                        "en": "Disciplines still to answer (IDC)"
+                      }
+                    },
+                    {
                       "key": "frozen",
                       "label": {
                         "en": "Frozen",
@@ -1626,20 +1629,28 @@
                   "hero": {
                     "titleKey": "documentNo",
                     "subtitleKey": "title",
-                    "metaTemplate": "{{project}} · {{discipline}}",
+                    "metaTemplate": "{{projectName}} · {{disciplineName}}",
                     "badges": [
                       {
-                        "key": "status",
+                        "key": "statusText",
                         "tone": "neutral",
                         "tones": {
                           "Approved": "success",
                           "Issued": "success",
                           "Client Approved": "success",
                           "Rejected": "danger",
-                          "Revise & resubmit": "danger",
+                          "Revise & Resubmit": "danger",
                           "Submitted": "warning",
                           "IDC Review": "warning",
-                          "Checked": "info"
+                          "Checked": "info",
+                          "تاییدشده": "success",
+                          "صادرشده": "success",
+                          "تایید کارفرما": "success",
+                          "ردشده": "danger",
+                          "اصلاح و ارسال مجدد": "danger",
+                          "ارسال‌شده": "warning",
+                          "بازبینی IDC": "warning",
+                          "بررسی‌شده": "info"
                         }
                       },
                       {
@@ -3314,50 +3325,6 @@
           "permission": "EngineeringDocuments.View"
         }
       },
-      "eng-doc-head": {
-        "version": 1,
-        "title": {
-          "en": "Engineering document",
-          "fa": "مدرک مهندسی"
-        },
-        "description": {
-          "en": "Engineering document",
-          "fa": "مدرک مهندسی"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EngDocDetail",
-            "action": "Head",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "eng-doc-history": {
-        "version": 1,
-        "title": {
-          "en": "Workflow history",
-          "fa": "تاریخچه گردش"
-        },
-        "description": {
-          "en": "Workflow history",
-          "fa": "تاریخچه گردش"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EngDocDetail",
-            "action": "History",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
       "eng-doc-holds": {
         "version": 1,
         "title": {
@@ -3411,28 +3378,6 @@
               "held": "created-at",
               "released": "release-date",
               "releaseReason": "release-reason"
-            }
-          }
-        }
-      },
-      "eng-doc-idc": {
-        "version": 1,
-        "title": {
-          "en": "IDC review",
-          "fa": "بازبینی IDC"
-        },
-        "description": {
-          "en": "IDC review",
-          "fa": "بازبینی IDC"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EngDocDetail",
-            "action": "Idc",
-            "args": {
-              "id": "param:id"
             }
           }
         }
@@ -3608,52 +3553,6 @@
           }
         }
       },
-      "eng-doc-stages": {
-        "version": 1,
-        "title": {
-          "en": "Workflow stages",
-          "fa": "مراحل گردش"
-        },
-        "description": {
-          "en": "Workflow stages",
-          "fa": "مراحل گردش"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EngDocDetail",
-            "action": "Stages",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "eng-doc-submit-disciplines-opts": {
-        "version": 1,
-        "title": {
-          "en": "Disciplines for the IDC",
-          "fa": "دیسیپلین‌های IDC"
-        },
-        "description": {
-          "en": "Disciplines for the IDC",
-          "fa": "دیسیپلین‌های IDC"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "EngDocDetail",
-            "action": "SubmitDisciplines",
-            "value": "value",
-            "label": "label",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
       "eng-doc-alike": {
         "version": 1,
         "title": {
@@ -3803,110 +3702,6 @@
           "success": {
             "en": "The relationship analysis finished; see the Relationship Explorer.",
             "fa": "تحلیل روابط انجام شد؛ در Relationship Explorer ببینید."
-          },
-          "redirect": "/p/eng-doc-details?id={id}"
-        }
-      },
-      "eng-doc-approve": {
-        "version": 1,
-        "title": {
-          "en": "Approve the document",
-          "fa": "تأیید مدرک"
-        },
-        "description": {
-          "en": "Approve the document",
-          "fa": "تأیید مدرک"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EngineeringDocument",
-            "action": "Approve",
-            "args": {
-              "id": "field:id",
-              "comment": "field:comment",
-              "actorEmployeeId": "context:employeeId",
-              "actorRoles": "context:roles",
-              "ipAddress": "context:ip",
-              "userAgent": "context:userAgent"
-            },
-            "guard": {
-              "resource": "EngineeringDocuments",
-              "action": "Approve",
-              "resourceId": "field:id",
-              "mode": "sod"
-            }
-          },
-          "success": {
-            "en": "Document approved.",
-            "fa": "مدرک تأیید شد."
-          },
-          "redirect": "/p/eng-doc-details?id={id}"
-        }
-      },
-      "eng-doc-check": {
-        "version": 1,
-        "title": {
-          "en": "Check the document",
-          "fa": "بررسی مدرک"
-        },
-        "description": {
-          "en": "Check the document",
-          "fa": "بررسی مدرک"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EngineeringDocument",
-            "action": "Check",
-            "args": {
-              "id": "field:id",
-              "comment": "field:comment",
-              "actorEmployeeId": "context:employeeId",
-              "actorRoles": "context:roles",
-              "ipAddress": "context:ip",
-              "userAgent": "context:userAgent"
-            }
-          },
-          "success": {
-            "en": "Document checked - ready for approval.",
-            "fa": "مدرک بررسی شد؛ آماده‌ی تأیید."
-          },
-          "redirect": "/p/eng-doc-details?id={id}"
-        }
-      },
-      "eng-doc-client-response": {
-        "version": 1,
-        "title": {
-          "en": "Record the client response",
-          "fa": "ثبت پاسخ کارفرما"
-        },
-        "description": {
-          "en": "Record the client response",
-          "fa": "ثبت پاسخ کارفرما"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EngineeringDocument",
-            "action": "RecordClientResponse",
-            "args": {
-              "id": "field:id",
-              "clientStatus": "field:clientStatus",
-              "incomingLetterId": "field:incomingLetterId",
-              "clientComment": "field:clientComment",
-              "actorEmployeeId": "context:employeeId",
-              "actorRoles": "context:roles",
-              "ipAddress": "context:ip",
-              "userAgent": "context:userAgent"
-            }
-          },
-          "success": {
-            "en": "Client response recorded.",
-            "fa": "پاسخ کارفرما ثبت شد."
           },
           "redirect": "/p/eng-doc-details?id={id}"
         }
@@ -4322,110 +4117,6 @@
           "redirect": "/p/eng-doc-details?id={id}"
         }
       },
-      "eng-doc-idc-respond": {
-        "version": 1,
-        "title": {
-          "en": "Answer the inter-discipline check",
-          "fa": "پاسخ به بازبینی بین‌دیسیپلینی"
-        },
-        "description": {
-          "en": "Answer the inter-discipline check",
-          "fa": "پاسخ به بازبینی بین‌دیسیپلینی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EngineeringDocument",
-            "action": "IdcRespond",
-            "args": {
-              "id": "field:id",
-              "decision": "field:decision",
-              "comment": "field:comment",
-              "actorEmployeeId": "context:employeeId",
-              "actorDisciplineId": "context:disciplineId",
-              "ipAddress": "context:ip",
-              "userAgent": "context:userAgent"
-            }
-          },
-          "success": {
-            "en": "Your review answer was recorded.",
-            "fa": "پاسخ بازبینی شما ثبت شد."
-          },
-          "redirect": "/p/eng-doc-details?id={id}"
-        }
-      },
-      "eng-doc-issue": {
-        "version": 1,
-        "title": {
-          "en": "Issue the document",
-          "fa": "صدور مدرک"
-        },
-        "description": {
-          "en": "Issue the document",
-          "fa": "صدور مدرک"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EngineeringDocument",
-            "action": "Issue",
-            "args": {
-              "id": "field:id",
-              "comment": "field:comment",
-              "deliveryUnitType": "field:deliveryUnitType",
-              "deliveryDepartmentId": "field:deliveryDepartmentId",
-              "externalReceiverName": "field:externalReceiverName",
-              "letterNumber": "field:letterNumber",
-              "letterSubject": "field:letterSubject",
-              "letterBody": "field:letterBody",
-              "issuePurpose": "field:issuePurpose",
-              "actorEmployeeId": "context:employeeId",
-              "actorRoles": "context:roles",
-              "ipAddress": "context:ip",
-              "userAgent": "context:userAgent"
-            }
-          },
-          "success": {
-            "en": "Document issued.",
-            "fa": "مدرک صادر شد."
-          },
-          "redirect": "/p/eng-doc-details?id={id}"
-        }
-      },
-      "eng-doc-reject": {
-        "version": 1,
-        "title": {
-          "en": "Reject the document",
-          "fa": "رد مدرک"
-        },
-        "description": {
-          "en": "Reject the document",
-          "fa": "رد مدرک"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EngineeringDocument",
-            "action": "Reject",
-            "args": {
-              "id": "field:id",
-              "comment": "field:comment",
-              "actorEmployeeId": "context:employeeId",
-              "actorRoles": "context:roles",
-              "ipAddress": "context:ip",
-              "userAgent": "context:userAgent"
-            }
-          },
-          "success": {
-            "en": "Document rejected.",
-            "fa": "مدرک رد شد."
-          },
-          "redirect": "/p/eng-doc-details?id={id}"
-        }
-      },
       "eng-doc-release-hold": {
         "version": 1,
         "title": {
@@ -4518,71 +4209,6 @@
           "success": {
             "en": "The hold of the document is released.",
             "fa": "Hold مدرک رفع شد."
-          },
-          "redirect": "/p/eng-doc-details?id={id}"
-        }
-      },
-      "eng-doc-revise-resubmit": {
-        "version": 1,
-        "title": {
-          "en": "Return the document for revision",
-          "fa": "بازگرداندن مدرک برای اصلاح"
-        },
-        "description": {
-          "en": "Return the document for revision",
-          "fa": "بازگرداندن مدرک برای اصلاح"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EngineeringDocument",
-            "action": "ReviseAndResubmit",
-            "args": {
-              "id": "field:id",
-              "comment": "field:comment",
-              "actorEmployeeId": "context:employeeId",
-              "actorRoles": "context:roles",
-              "ipAddress": "context:ip",
-              "userAgent": "context:userAgent"
-            }
-          },
-          "success": {
-            "en": "Document returned for revision.",
-            "fa": "مدرک برای اصلاح بازگردانده شد."
-          },
-          "redirect": "/p/eng-doc-details?id={id}"
-        }
-      },
-      "eng-doc-submit": {
-        "version": 1,
-        "title": {
-          "en": "Submit the document for review",
-          "fa": "ارسال مدرک برای بازبینی"
-        },
-        "description": {
-          "en": "Submit the document for review",
-          "fa": "ارسال مدرک برای بازبینی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EngineeringDocument",
-            "action": "Submit",
-            "args": {
-              "id": "field:id",
-              "comment": "field:comment",
-              "idcDisciplineIds": "field:idcDisciplineIds",
-              "actorEmployeeId": "context:employeeId",
-              "actorRoles": "context:roles",
-              "ipAddress": "context:ip",
-              "userAgent": "context:userAgent"
-            }
-          },
-          "success": {
-            "en": "The document was submitted for review.",
-            "fa": "مدرک برای بازبینی ارسال شد."
           },
           "redirect": "/p/eng-doc-details?id={id}"
         }

@@ -641,6 +641,18 @@
    "expect": "2026-11-17T00:00:00"
   },
   {
+   "expr": "localTime(null)",
+   "expect": null
+  },
+  {
+   "expr": "localTime('2026-01-01')",
+   "expect": null
+  },
+  {
+   "expr": "localTime('not a time at all')",
+   "expect": null
+  },
+  {
    "expr": "addHours(null, 4)",
    "expect": null
   },
