@@ -18,4 +18,10 @@ internal static class KindChecks
     }
 
     public static string? Str(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : null;
+
+    /// <summary>True only for the value <c>true</c>.</summary>
+    public static bool IsTrue(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.True;
+
+    /// <summary>A whole number, or null for anything else.</summary>
+    public static int? Int(JsonNode? node) => node is JsonValue v && v.TryGetValue<int>(out var number) ? number : null;
 }

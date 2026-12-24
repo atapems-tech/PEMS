@@ -8,6 +8,8 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
+using static PEMS.Web.Definitions.EntityChecks;
+using static PEMS.Web.Definitions.EntityExpressions;
 
 namespace PEMS.Web.Definitions;
 
@@ -85,41 +87,38 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
-        var entity = catalog.Get(EntityJson.Str(parameters?["entity"]));
-        if (entity is null) return [new("/entity", "unknown-entity", "Def_Err_UnknownEntity", $"parameters.entity must be one of: {string.Join(", ", catalog.Names)}.")];
+        if (catalog.Get(EntityJson.Str(parameters?["entity"])) is not { } entity) return [NoEntity(catalog)];
         var errors = new List<DefinitionFieldError>();
         if (EntityRows.CheckPurpose(entity, parameters!["rows"]) is { } wrongRows) errors.Add(wrongRows);   // SCRUM-1184
-        if (!entity.Readable.Contains(EntityJson.Str(parameters!["value"]) ?? "")) errors.Add(new("/value", "not-readable", "Def_Err_NotReadable", $"parameters.value must be a readable property of {entity.Name}."));
+        if (!entity.Readable.Contains(EntityJson.Str(parameters["value"]) ?? "")) errors.Add(NotReadable("/value", $"parameters.value must be a readable property of {entity.Name}."));
         var label = EntityJson.Str(parameters["label"]);
         if (!EntityLabel.IsWellFormed(label) || EntityLabel.Fields(label).Any(f => EntityLabel.IsRelated(f) ? Related(entity, f, catalog) is null : !entity.Readable.Contains(f)))
-            errors.Add(new("/label", "not-readable", "Def_Err_NotReadable", $"parameters.label must be a readable property of {entity.Name} or a template of readable properties ({{Code}} - {{Name}}); a placeholder may name a readable property of a related row, one reference away, whose entity has no row scope ({{Discipline.Name}})."));
+            errors.Add(NotReadable("/label", $"parameters.label must be a readable property of {entity.Name} or a template of readable properties ({{Code}} - {{Name}}); a placeholder may name a readable property of a related row, one reference away, whose entity has no row scope ({{Discipline.Name}})."));
         if (parameters["labelFallback"] is JsonNode lf && (EntityJson.Str(lf) is not { } fallback || !entity.Readable.Contains(fallback)))
-            errors.Add(new("/labelFallback", "not-readable", "Def_Err_NotReadable", $"parameters.labelFallback must be a readable property of {entity.Name}."));
+            errors.Add(NotReadable("/labelFallback", $"parameters.labelFallback must be a readable property of {entity.Name}."));
         if (parameters["active"] is not null && entity.ClrType.GetProperty(EntityJson.Str(parameters["active"]) ?? "")?.PropertyType != typeof(bool)) errors.Add(new("/active", "not-bool", "Def_Err_Type", "parameters.active must be a bool property."));
         // SCRUM-1054 (E4): the grid's fixed where, an order and a cap
         if (parameters["where"] is { } where)
         {
             if (where is JsonObject w) errors.AddRange(EntityFilters.Validate(entity, w, "/where", catalog, allowParams: true));   // SCRUM-1191: param:<name> from the field's optionsArgs
-            else errors.Add(new("/where", "wrong-type", "Def_Err_Type", "parameters.where is an object (the entity grid's where)."));
+            else errors.Add(Wrong("/where", "parameters.where is an object (the entity grid's where)."));
         }
         if (parameters["orderBy"] is { } orderBy)
         {
             IReadOnlyList<string> names = orderBy is JsonArray ? EntityJson.Names(orderBy) : EntityJson.Str(orderBy) is { } one ? [one] : [];
-            if (names.Count == 0) errors.Add(new("/orderBy", "wrong-type", "Def_Err_Type", "parameters.orderBy is a property or a list of properties (\"-\" for descending)."));
+            if (names.Count == 0) errors.Add(Wrong("/orderBy", "parameters.orderBy is a property or a list of properties (\"-\" for descending)."));
             foreach (var n in names)
-                if (!entity.Readable.Contains(n.TrimStart('-')) || !EntityJson.Supported(entity.ClrType.GetProperty(n.TrimStart('-'))?.PropertyType ?? typeof(object)))
-                    errors.Add(new("/orderBy", "not-readable", "Def_Err_NotReadable", $"'{n}' is not a readable property of {entity.Name}."));
+                if (!entity.Readable.Contains(n.TrimStart('-')) || Settable(entity, n.TrimStart('-')) is null) errors.Add(NotReadable("/orderBy", $"'{n}' is not a readable property of {entity.Name}."));
         }
-        if (parameters["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var max) && max is >= 1 and <= MaxRows))
-            errors.Add(new("/limit", "wrong-type", "Def_Err_Type", $"parameters.limit is a whole number from 1 to {MaxRows}."));
+        if (parameters["limit"] is { } limit && KindChecks.Int(limit) is not (>= 1 and <= MaxRows)) errors.Add(Wrong("/limit", $"parameters.limit is a whole number from 1 to {MaxRows}."));
         // SCRUM-1250 (E6b): model and field come together: the model (module.model) and its lookup field that reads its label with the model's right
         if ((parameters[ModelParameter] is null) != (parameters[FieldParameter] is null)
             || parameters[ModelParameter] is { } throughModel && (!RecordSql.IsModelKey(EntityJson.Str(throughModel) ?? "", out _, out _) || !Slug.IsValid(EntityJson.Str(parameters[FieldParameter]))))
-            errors.Add(new("/" + ModelParameter, "wrong-type", "Def_Err_Type", "parameters.model (module.model) and parameters.field (its lookup field with labelWith model) come together."));
+            errors.Add(Wrong("/" + ModelParameter, "parameters.model (module.model) and parameters.field (its lookup field with labelWith model) come together."));
         // SCRUM-1250 (wave 2, P7): fixed options before the rows, and the rows that have a row of another model (or entity) left out; the match is to the value of the options
         OptionInputs.CheckFirst(parameters, errors);
         OptionInputs.CheckExclude(parameters, errors, single: true, ownValue: EntityJson.Str(parameters["value"]));
-        OptionInputs.CheckOnly(parameters, errors, n => entity.ClrType.GetProperty(n) is { } pi && EntityJson.Supported(pi.PropertyType));   // SCRUM-1250 (wave 2d)
+        OptionInputs.CheckOnly(parameters, errors, n => Settable(entity, n) is not null);   // SCRUM-1250 (wave 2d)
         OptionInputs.CheckKeepCurrent(parameters, errors);
         return errors;
     }
@@ -216,7 +215,6 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         }
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct, catalog: catalog, purpose: p.GetValueOrDefault("rows"));   // SCRUM-1154, SCRUM-1184
-        var method = typeof(EntityOptionsProvider).GetMethod(nameof(Load), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
         try
         {
             // SCRUM-1250 (wave 2d): only puts the sets' branches into the where; their properties only filter, so the reader's read set is widened by them for this read
@@ -224,8 +222,8 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
             if (request.Parameters.GetValueOrDefault("only") is not null && restricted is null) return [];
             var read = owns.Count == 0 ? readable : new HashSet<string>(readable.Concat(owns), StringComparer.Ordinal);
             Task<IReadOnlyList<FieldOption>> Read(JsonObject? whereOf, string? active, IReadOnlySet<string> allowed, int take)
-                => (Task<IReadOnlyList<FieldOption>>)method.Invoke(null, [db, entity, p.GetValueOrDefault("value")!, label, p.GetValueOrDefault("labelFallback"), active, whereOf, orderBy, take,
-                    visible, catalog, allowed, SignedInUser.From(scope.ServiceProvider, request.UserName), shown, request.Search, ct])!;
+                => Call<Task<IReadOnlyList<FieldOption>>>(typeof(EntityOptionsProvider), nameof(Load), [entity.ClrType], db, entity, p.GetValueOrDefault("value"), label, p.GetValueOrDefault("labelFallback"),
+                    active, whereOf, orderBy, take, visible, catalog, allowed, SignedInUser.From(scope.ServiceProvider, request.UserName), shown, request.Search, ct);
             var options = await Read(restricted, p.GetValueOrDefault("active"), read, limit);
             // SCRUM-1250 (wave 2, P7): without the inputs the options are returned as they were read
             if (p.GetValueOrDefault("exclude") is null && p.GetValueOrDefault("first") is null && p.GetValueOrDefault("keepCurrent") is null) return options;
@@ -265,36 +263,21 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         LambdaExpression? visible, EntityCatalog entities, IReadOnlySet<string> readable, SignedInUser user, IReadOnlyDictionary<string, (PropertyInfo Navigation, PropertyInfo Property)> shown,
         OptionSearch? search, CancellationToken ct) where T : class
     {
-        IQueryable<T> query = EntityRows.Of<T>(db, visible);
+        var query = EntityRows.Of<T>(db, visible);
         foreach (var navigation in shown.Values.Select(s => s.Navigation.Name).Distinct(StringComparer.Ordinal)) query = query.Include(navigation);   // SCRUM-1177 (B9): the related rows a label reads
         var x = Expression.Parameter(typeof(T), "x");
-        if (!string.IsNullOrEmpty(active))
-            query = query.Where(Expression.Lambda<Func<T, bool>>(Expression.Property(x, active), x));
+        if (!string.IsNullOrEmpty(active)) query = query.Where(Where<T>(Expression.Property(x, active), x));
         // SCRUM-1054 (E4): the grid's fixed where: a plain value is equality, the other forms (operators, a path, the signed-in user's values, a computed comparison) go through EntityFilters
-        if (where is not null)
-        {
-            foreach (var (name, v) in where.Where(w => !EntityFilters.IsFilterForm(w.Key, w.Value)))
-            {
-                var pi = typeof(T).GetProperty(name)!;
-                query = query.Where(Expression.Lambda<Func<T, bool>>(Expression.Equal(Expression.Property(x, pi), Expression.Constant(EntityJson.Convert(pi.PropertyType, v), pi.PropertyType)), x));
-            }
-            query = EntityFilters.Apply(query, entity, EntityFilters.FromWhere(where, user), entities, readable);
-        }
+        if (AllSame(x, EntityFilters.PlainEntries(where)) is { } plain) query = query.Where(Where<T>(plain, x));
+        query = EntityFilters.Apply(query, entity, EntityFilters.FromWhere(where, user), entities, readable);
         if (search is not null) query = search.Narrow(query, value, label, shown);
-        IOrderedQueryable<T>? ordered = null;
-        foreach (var o in orderBy)
-        {
-            var pi = typeof(T).GetProperty(o.TrimStart('-'))!;
-            var key = Expression.Lambda(Expression.Property(x, pi), x);
-            var name = (ordered is null ? nameof(Queryable.OrderBy) : nameof(Queryable.ThenBy)) + (o.StartsWith('-') ? "Descending" : "");
-            ordered = (IOrderedQueryable<T>)typeof(Queryable).GetMethods().Single(m => m.Name == name && m.GetParameters().Length == 2).MakeGenericMethod(typeof(T), pi.PropertyType).Invoke(null, [ordered ?? query, key])!;
-        }
+        for (var i = 0; i < orderBy.Length; i++) query = Ordered(query, orderBy[i], then: i > 0);
         var vp = typeof(T).GetProperty(value)!;
-        var rows = await (ordered ?? query).Take(limit).ToListAsync(ct);
+        var rows = await query.Take(limit).ToListAsync(ct);
         string? Text(T r, string f) => !EntityLabel.IsRelated(f) ? System.Convert.ToString(typeof(T).GetProperty(f)!.GetValue(r), CultureInfo.InvariantCulture)
             : shown.TryGetValue(f, out var s) && s.Navigation.GetValue(r) is { } parent ? System.Convert.ToString(s.Property.GetValue(parent), CultureInfo.InvariantCulture) : null;
         var options = rows.Select(r => new FieldOption { Value = System.Convert.ToString(vp.GetValue(r), CultureInfo.InvariantCulture) ?? "", Label = TranslatableText.Literal(EntityLabel.Format(label, f => Text(r, f), fallback)) });
         // without an order of the definition the options read by label, as before
-        return ordered is null ? options.OrderBy(o => o.Label.ToString(), StringComparer.CurrentCultureIgnoreCase).ToList() : options.ToList();
+        return orderBy.Length == 0 ? options.OrderBy(o => o.Label.ToString(), StringComparer.CurrentCultureIgnoreCase).ToList() : options.ToList();
     }
 }

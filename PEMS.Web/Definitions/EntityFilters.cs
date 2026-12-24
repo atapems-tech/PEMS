@@ -1,13 +1,13 @@
 using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
-using System.Runtime.ExceptionServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Application.Grids;
 using PEMS.Application.Interfaces;
+using static PEMS.Web.Definitions.EntityExpressions;
 
 namespace PEMS.Web.Definitions;
 
@@ -132,12 +132,7 @@ public static class EntityFilters
     public static GridFields<T> Fields<T>(EntityRegistration entity, IReadOnlySet<string>? readable = null) where T : class
     {
         var fields = new GridFields<T>();
-        var add = typeof(GridFields<T>).GetMethod(nameof(GridFields<T>.Add))!;
-        foreach (var pi in ReadableProperties(typeof(T), entity, readable))
-        {
-            var p = Expression.Parameter(typeof(T), "x");
-            add.MakeGenericMethod(pi.PropertyType).Invoke(fields, [EntityCatalog.Camel(pi.Name), Expression.Lambda(Expression.Property(p, pi), p), false]);
-        }
+        foreach (var pi in ReadableProperties(typeof(T), entity, readable)) EntityExpressions.Add(fields, pi);
         fields.TieBreak(EntityCatalog.Camel(entity.KeyProperty));
         return fields;
     }
@@ -182,15 +177,26 @@ public static class EntityFilters
         while (expression is MethodCallExpression { Method.Name: nameof(Queryable.Where) } call)
         {
             var lambda = (LambdaExpression)((UnaryExpression)call.Arguments[1]).Operand;
-            var part = new Rebind(lambda.Parameters[0], x).Visit(lambda.Body);
+            var part = Inline(lambda, x);
             body = body is null ? part : Expression.AndAlso(part, body);
             expression = call.Arguments[0];
         }
         return body is null ? null : Expression.Lambda<Func<T, bool>>(body, x);
     }
 
-    /// <summary>The body of <paramref name="predicate"/> over the parameter <paramref name="x"/> of another expression (to project it as a column, a filtered measure).</summary>
-    public static Expression Inline<T>(Expression<Func<T, bool>> predicate, ParameterExpression x) => new Rebind(predicate.Parameters[0], x).Visit(predicate.Body);
+    /// <summary><see cref="Predicate{T}"/> for an entity whose type is known at run time only.</summary>
+    public static LambdaExpression? PredicateOf(EntityRegistration entity, IReadOnlyList<GridFilter> filters, EntityCatalog? catalog)
+        => Call<LambdaExpression?>(typeof(EntityFilters), nameof(Predicate), [entity.ClrType], entity, filters, catalog, null);
+
+    /// <summary>The body of <paramref name="predicate"/> with <paramref name="x"/> in place of its parameter (to project it as a column, or to test a related row).</summary>
+    public static Expression Inline(LambdaExpression predicate, Expression x) => new Rebind(predicate.Parameters[0], x).Visit(predicate.Body);
+
+    /// <summary>The entries of a fixed <c>where</c> that <see cref="FromWhere"/> leaves to the caller: a property with a plain value, which is equality.</summary>
+    public static IEnumerable<KeyValuePair<string, JsonNode?>> PlainEntries(JsonObject? where) => where?.Where(w => !IsFilterForm(w.Key, w.Value)) ?? [];
+
+    /// <summary>Every entry of a fixed <c>where</c> as filters: those of <see cref="FromWhere"/>, then the plain values as <c>eq</c>.</summary>
+    public static List<GridFilter> AllFromWhere(JsonObject? where, SignedInUser? user = null)
+        => [.. FromWhere(where, user), .. PlainEntries(where).Select(w => new GridFilter(w.Key, "eq", Text(w.Value)))];
 
     /// <summary>
     /// The conditions of a fixed <c>where</c> that this grammar applies, as filters: the object form (<c>{ "Status": { "notIn": ["Closed", "Completed"] } }</c> becomes two <c>ne</c> filters),
@@ -206,7 +212,7 @@ public static class EntityFilters
         {
             if (IsComputed(name)) { filters.Add(new GridFilter(name, Computed, Text(node))); continue; }
             // SCRUM-1194: the branches of an OR group, with the user values written in (AnyOf has no user)
-            if (name == OrKey) { filters.Add(new GridFilter(name, Or, new JsonArray((node as JsonArray ?? []).Select(b => (JsonNode?)(b is JsonObject branch ? WithUser(branch, user) : b?.DeepClone())).ToArray()).ToJsonString())); continue; }
+            if (name == OrKey) { filters.Add(new GridFilter(name, Or, WithUser(node as JsonArray ?? [], user).ToJsonString())); continue; }
             if (node is not JsonObject ops)
             {
                 if (IsUserValue(node) || IsPath(name)) Add(filters, name, "eq", Text(node), user);
@@ -344,13 +350,15 @@ public static class EntityFilters
         else if (op != "ne") filters.Add(new GridFilter(name, Nothing, ""));
     }
 
+    private static JsonArray WithUser(JsonArray branches, SignedInUser? user) => new(branches.Select(b => b is JsonObject branch ? WithUser(branch, user) : b?.DeepClone()).ToArray());
+
     // the conditions of a "none" test with the user values the user has written in (the ones the user does not have stay, and match nothing there)
     private static JsonObject WithUser(JsonObject conditions, SignedInUser? user)
     {
         var copy = (JsonObject)conditions.DeepClone();
         foreach (var (name, node) in conditions)
         {
-            if (name == OrKey && node is JsonArray branches) { copy[name] = new JsonArray(branches.Select(b => (JsonNode?)(b is JsonObject branch ? WithUser(branch, user) : b?.DeepClone())).ToArray()); continue; }   // SCRUM-1194
+            if (name == OrKey && node is JsonArray branches) { copy[name] = WithUser(branches, user); continue; }   // SCRUM-1194
             if (IsUserValue(node) && user?.Value((string)node!) is { } plain) copy[name] = plain;
             else if (node is JsonObject ops)
                 foreach (var (op, value) in ops)
@@ -377,7 +385,7 @@ public static class EntityFilters
             if (node is JsonObject test && test.ContainsKey(None)) { errors.AddRange(ValidateNone(entity, name, test, at, catalog, allowParams)); continue; }
             var pi = entity.Readable.Contains(name) ? entity.ClrType.GetProperty(name) : null;
             if (pi is null) { errors.Add(new(at, "not-readable", "Def_Err_NotReadable", $"'{name}' is not a readable property of {entity.Name}.")); continue; }
-            var under = Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType;
+            var under = Plain(pi.PropertyType);
             if (node is not JsonObject ops)
             {
                 if (allowParams && IsParamValue(node)) { }   // SCRUM-1191: a parameter, converted to the property's type when the request gives it
@@ -393,7 +401,7 @@ public static class EntityFilters
                 if (op == IsNull)   // SCRUM-1194
                 {
                     if (value is not JsonValue nv || nv.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False)) errors.Add(new(opAt, "wrong-type", "Def_Err_Type", "'null' is true (no value) or false (a value)."));
-                    else if (pi.PropertyType.IsValueType && Nullable.GetUnderlyingType(pi.PropertyType) is null) errors.Add(new(opAt, "wrong-type", "Def_Err_Type", $"'{name}' always has a value, so 'null' cannot test it."));
+                    else if (!CanBeEmpty(pi.PropertyType)) errors.Add(new(opAt, "wrong-type", "Def_Err_Type", $"'{name}' always has a value, so 'null' cannot test it."));
                     continue;
                 }
                 if (EntityFilterDays.Is(op))   // SCRUM-1250 (ERP round 1)
@@ -501,9 +509,7 @@ public static class EntityFilters
         navigation = entity.ClrType.GetProperty(name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
         var type = navigation?.PropertyType;
         if (type is null || !type.IsClass || type == typeof(string) || typeof(System.Collections.IEnumerable).IsAssignableFrom(type)) return null;
-        var entities = catalog ?? ProductCatalog.Value;
-        var related = entities.Names.Select(entities.Get).FirstOrDefault(e => e!.ClrType == type);
-        if (related is null) return null;
+        if (Registered(type, catalog) is not { } related) return null;
         var nav = navigation!;
         var keys = new List<string> { nav.Name + "Id" };
         if (nav.GetCustomAttribute<System.ComponentModel.DataAnnotations.Schema.ForeignKeyAttribute>() is { } fk) keys.Add(fk.Name);
@@ -519,17 +525,10 @@ public static class EntityFilters
         var related = Parent(entity, filter.Field[..dot], catalog, out var navigation);
         if (related is null || dot == filter.Field.Length - 1)
             throw new GridQueryException($"\"{filter.Field}\" does not go through a reference of {entity.Name} to a registered entity whose key is readable.");
-        LambdaExpression condition;
-        try
-        {
-            condition = (LambdaExpression?)typeof(EntityFilters).GetMethod(nameof(Predicate))!.MakeGenericMethod(related.ClrType)
-                .Invoke(null, [related, new List<GridFilter> { filter with { Field = filter.Field[(dot + 1)..] } }, catalog, null])
-                ?? throw new GridQueryException($"\"{filter.Field}\" has no condition.");
-        }
-        catch (TargetInvocationException e) when (e.InnerException is not null) { ExceptionDispatchInfo.Capture(e.InnerException).Throw(); throw; }   // a refused condition stays a GridQueryException
+        var condition = PredicateOf(related, [filter with { Field = filter.Field[(dot + 1)..] }], catalog) ?? throw new GridQueryException($"\"{filter.Field}\" has no condition.");
         var x = Expression.Parameter(typeof(T), "x");
         var parent = Expression.Property(x, navigation!);
-        return Expression.Lambda<Func<T, bool>>(Expression.AndAlso(Expression.NotEqual(parent, Expression.Constant(null, parent.Type)), new Rebind(condition.Parameters[0], parent).Visit(condition.Body)), x);
+        return Expression.Lambda<Func<T, bool>>(Expression.AndAlso(Expression.NotEqual(parent, Expression.Constant(null, parent.Type)), Inline(condition, parent)), x);
     }
 
     /// <summary>
@@ -559,9 +558,14 @@ public static class EntityFilters
         var element = navigation is null || navigation.PropertyType == typeof(string) ? null
             : navigation.PropertyType.IsGenericType && navigation.PropertyType.GetGenericTypeDefinition() == typeof(IEnumerable<>) ? navigation.PropertyType.GetGenericArguments()[0]
             : navigation.PropertyType.GetInterfaces().FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEnumerable<>))?.GetGenericArguments()[0];
-        if (element is null || !element.IsClass || element == typeof(string)) return null;
+        return element is null || !element.IsClass || element == typeof(string) ? null : Registered(element, catalog);
+    }
+
+    // the registration of the rows of this type
+    private static EntityRegistration? Registered(Type type, EntityCatalog? catalog)
+    {
         var entities = catalog ?? ProductCatalog.Value;
-        return entities.Names.Select(entities.Get).FirstOrDefault(e => e!.ClrType == element);
+        return entities.Names.Select(entities.Get).FirstOrDefault(e => e!.ClrType == type);
     }
 
     /// <summary><c>x =&gt; !x.Navigation.Any()</c>, or <c>!x.Navigation.Any(conditions)</c> with the conditions over the related entity's readable properties.</summary>
@@ -575,9 +579,7 @@ public static class EntityFilters
         if (!string.IsNullOrEmpty(test.Value))
         {
             var conditions = JsonNode.Parse(test.Value) as JsonObject ?? throw new GridQueryException("The conditions of 'none' are an object.");
-            var filters = FromWhere(conditions).Concat(conditions.Where(c => !IsFilterForm(c.Key, c.Value)).Select(c => new GridFilter(c.Key, "eq", Text(c.Value)))).ToList();
-            try { condition = (LambdaExpression?)typeof(EntityFilters).GetMethod(nameof(Predicate))!.MakeGenericMethod(related.ClrType).Invoke(null, [related, filters, catalog, null]); }
-            catch (TargetInvocationException e) when (e.InnerException is not null) { ExceptionDispatchInfo.Capture(e.InnerException).Throw(); throw; }   // a refused condition stays a GridQueryException
+            condition = PredicateOf(related, AllFromWhere(conditions), catalog);
         }
         var any = condition is null
             ? Expression.Call(typeof(Enumerable), nameof(Enumerable.Any), [related.ClrType], rows)
@@ -622,7 +624,7 @@ public static class EntityFilters
         var property = EntityJson.Str(lookup["property"]) ?? "";
         var pi = source.Readable.Contains(property) ? source.ClrType.GetProperty(property) : null;
         if (pi is null) return [new($"{at}/property", "not-readable", "Def_Err_NotReadable", $"'{property}' is not a readable property of {source.Name}.")];
-        if ((Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType) != under) return [new($"{at}/property", "wrong-type", "Def_Err_Type", $"'{source.Name}.{property}' is not of the type of '{name}'.")];
+        if (Plain(pi.PropertyType) != under) return [new($"{at}/property", "wrong-type", "Def_Err_Type", $"'{source.Name}.{property}' is not of the type of '{name}'.")];
         var key = lookup["key"];
         if (ParamOf(key) is { } param)
         {
@@ -639,9 +641,9 @@ public static class EntityFilters
     {
         var pi = ReadableProperties(typeof(T), entity, readable).FirstOrDefault(p => string.Equals(p.Name, test.Field, StringComparison.OrdinalIgnoreCase))
             ?? throw new GridQueryException($"'{test.Field}' is not readable.");
-        if (pi.PropertyType.IsValueType && Nullable.GetUnderlyingType(pi.PropertyType) is null) throw new GridQueryException($"'{test.Field}' always has a value.");
+        if (!CanBeEmpty(pi.PropertyType)) throw new GridQueryException($"'{test.Field}' always has a value.");
         var x = Expression.Parameter(typeof(T), "x");
-        Expression empty = Expression.Equal(Expression.Property(x, pi), Expression.Constant(null, pi.PropertyType));
+        var empty = Same(x, pi, null);
         return Expression.Lambda<Func<T, bool>>(test.Value == "false" ? Expression.Not(empty) : empty, x);
     }
 
@@ -653,10 +655,8 @@ public static class EntityFilters
         Expression? any = null;
         foreach (var branch in branches.OfType<JsonObject>())
         {
-            var filters = FromWhere(branch).Concat(branch.Where(c => !IsFilterForm(c.Key, c.Value)).Select(c => new GridFilter(c.Key, "eq", Text(c.Value)))).ToList();
-            var predicate = Predicate<T>(entity, filters, catalog, readable);
-            var part = predicate is null ? Expression.Constant(true) : Inline(predicate, x);
-            any = any is null ? part : Expression.OrElse(any, part);
+            var predicate = Predicate<T>(entity, AllFromWhere(branch), catalog, readable);
+            any = EntityExpressions.Or(any, predicate is null ? Expression.Constant(true) : Inline(predicate, x));
         }
         return Expression.Lambda<Func<T, bool>>(any ?? Expression.Constant(false), x);
     }
