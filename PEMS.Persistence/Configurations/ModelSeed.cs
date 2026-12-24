@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PEMS.Domain.Entities;
 
-namespace PEMS.Persistence.Seed;
+namespace PEMS.Persistence.Configurations;
 
 /// <summary>
 /// The rows the database model itself ships (EF seed data: a change here is a new migration). The code lists follow the "VENDOR DOCUMENTATION MANAGEMENT PROCEDURE", Appendix 1 to 3.

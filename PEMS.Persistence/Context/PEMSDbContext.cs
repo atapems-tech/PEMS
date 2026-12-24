@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Configurations;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Seed;
 using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
