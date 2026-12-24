@@ -21,7 +21,7 @@ public class UserAuthorizationSummaryServiceTests
 {
     private static async Task<(PEMS.Persistence.Context.PEMSDbContext ctx, UserAuthorizationSummaryService summary, AccessControlService access)> SeedAsync(string dbName)
     {
-        var ctx = PemsDbContextFactory.CreateInMemory(dbName);
+        var ctx = PemsDbContextFactory.CreateInMemory(nameof(UserAuthorizationSummaryServiceTests) + dbName);
 
         foreach (var roleName in SystemRoles.All)
             ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
