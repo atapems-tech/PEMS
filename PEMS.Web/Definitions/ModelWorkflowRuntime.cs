@@ -506,8 +506,8 @@ public static class ModelFlows
     /// Runs in the caller's transaction; a refusal means the caller undoes everything.
     /// </summary>
     public static async Task<ActionOutcome?> EnterAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type, Dictionary<string, object?> row, string? left, string status,
-        int? initiator, ActionInvocation invocation, CancellationToken ct, FlowTransition? by = null)
-        => await ModelFlowActors.EnterAsync(flow, left, status, new FlowEntry(services, db, type, row, ModelFlow.StatusField(type)!, initiator, invocation) { Flow = flow }, ct)
+        int? initiator, ActionInvocation invocation, CancellationToken ct, FlowTransition? by = null, int? also = null)
+        => await ModelFlowActors.EnterAsync(flow, left, status, new FlowEntry(services, db, type, row, ModelFlow.StatusField(type)!, initiator, invocation) { Flow = flow, Also = also }, ct)
             ?? await ModelFlowRouting.SettledAsync(services, db, flow, type, row, left, by, invocation, ct);   // SCRUM-1069: the enter effects of the status it settled in
 
     /// <summary>The entry into a status of a record on SQL (SCRUM-1304 B2, B10: its task, its owner's candidates, its skips).</summary>
@@ -517,6 +517,8 @@ public static class ModelFlows
         private int Id => Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
         /// <summary>SCRUM-1069: the flow, for its facts.</summary>
         public ModelFlow? Flow { get; init; }
+        /// <summary>SCRUM-1386: an employee who may take the step besides those its rule finds.</summary>
+        public int? Also { get; init; }
         private Dictionary<string, object?>? _facts;
         private int? _task;   // SCRUM-1304 (E1-B11): the task OpenAsync wrote, for the votes on it
 
@@ -544,7 +546,9 @@ public static class ModelFlows
                 await RecordDb.ExecuteAsync(db, ModelFlowActors.VoteInsert, [task, module, model, Id, status.Slug, voter, invocation.UserName], ct);
         }
 
-        public async Task<FlowResolution> ResolveAsync(FlowStatus status, CancellationToken ct)
+        public async Task<FlowResolution> ResolveAsync(FlowStatus status, CancellationToken ct) => (await ByRuleAsync(status, ct)).With(Also);
+
+        private async Task<FlowResolution> ByRuleAsync(FlowStatus status, CancellationToken ct)
         {
             // SCRUM-1304 (E1-B10): the first entry whose when holds; none skips the status, as the old engine skipped a stage whose EntryCondition was false (WorkflowRuntimeService.cs:523-524)
             if (status.Actors.Count == 0) return new(FlowResolutionKind.Failed, PEMS.Application.ActorResolution.ActorResolutionStates.NoConfiguration, []);

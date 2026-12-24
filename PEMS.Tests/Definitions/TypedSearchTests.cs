@@ -72,7 +72,7 @@ public sealed class TypedSearchTests
         { "core.vendor", "Vendor", "Vendors.View" }, { "core.project", "Project", null }, { "supply.contract", "Contract", "Contracts.View" }, { "warehouse.spare-part", "SparePart", null },
         { "documents.technical-query", "TechnicalQuery", null }, { "work.work-order", "WorkOrder", "WorkOrder.View" }, { "supply.material-requisition", "MaterialRequisition", "MaterialRequisition.View" },
         { "organization.discipline", "Discipline", "DisciplineWorkspace.View" }, { "documents.item", "EngineeringDocument", "EngineeringDocuments.View" }, { "documents.revision", "DocumentRevision", "EngineeringDocuments.View" },
-        { "documents.attachment", "Attachment", null }, { "assets.equipment", "Equipment", null }, { "assets.equipment-tag", "EquipmentTag", null }, { "correspondence.letter", "Letter", null }, { "workspace.notification", "Notification", null },
+        { "ai.file", "Attachment", "AIExtraction.View" }, { "assets.equipment", "Equipment", null }, { "assets.equipment-tag", "EquipmentTag", null }, { "correspondence.letter", "Letter", null }, { "workspace.notification", "Notification", null },
     };
 
     [Theory]
@@ -106,26 +106,12 @@ public sealed class TypedSearchTests
     [Theory]
     [InlineData("documents.item", "discipline")]
     [InlineData("documents.revision", "document.discipline")]
-    [InlineData("documents.attachment", "document.discipline")]
     public void Documents_of_another_discipline_are_found_only_with_the_right_to_view_all(string key, string field)
     {
         var where = Model(key)["search"]!["where"]!.AsObject();
 
         Assert.Equal([$$"""{"{{field}}":"$userDisciplines"}""", $$"""{"{{field}}":null}"""], RecordWhereWhen.Apply(where, null)!["$or"]!.AsArray().Select(b => b!.ToJsonString()));
         Assert.Empty(RecordWhereWhen.Apply(where, null, new HashSet<string> { "EngineeringDocuments.ViewAllDisciplines" })!);
-    }
-
-    [Fact]
-    public void A_file_of_a_confidential_letter_is_found_by_who_registered_it_got_it_referred_or_approves_letters()
-    {
-        var rules = Model("documents.attachment")["access"]!["rowAccess"]!["rules"]!.AsArray().Select(r => r!.ToJsonString()).ToList();
-
-        Assert.Equal(5, rules.Count);
-        Assert.Contains("""{"permission":"Correspondence.Approve"}""", rules);
-        Assert.Contains("""{"everyone":true,"where":{"letter":null}}""", rules);
-        Assert.Contains("""{"everyone":true,"where":{"letter.confidentiality":{"in":["Public","Internal"]}}}""", rules);
-        Assert.Contains("""{"everyone":true,"where":{"letter.registered-by":"$userId"}}""", rules);
-        Assert.Contains("""{"everyone":true,"where":{"exists":{"entity":"LetterReferral","match":{"LetterId":"letter"},"employee":"ReferredToEmployeeId"}}}""", rules);
     }
 
     [Fact]

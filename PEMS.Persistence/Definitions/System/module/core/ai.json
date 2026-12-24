@@ -1114,7 +1114,8 @@
                   "pass": [
                     "id"
                   ],
-                  "failed": "intake-failed"
+                  "failed": "intake-failed",
+                  "tries": 3
                 },
                 "values": {
                   "id": "field:id"
@@ -1538,7 +1539,8 @@
                   "pass": [
                     "id"
                   ],
-                  "failed": "ai-file-failed"
+                  "failed": "ai-file-failed",
+                  "tries": 3
                 },
                 "values": {
                   "id": "field:id"

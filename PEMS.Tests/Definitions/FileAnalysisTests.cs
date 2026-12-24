@@ -160,9 +160,34 @@ public sealed class FileAnalysisTests
 
     [Theory]
     [InlineData("""{ "action": "scan-read", "pass": ["id"], "failed": "scan-failed" }""", true)]
+    [InlineData("""{ "action": "scan-read", "pass": ["id"], "tries": 3 }""", true)]
+    [InlineData("""{ "action": "scan-read", "pass": ["id"], "tries": 9 }""", false)]
+    [InlineData("""{ "action": "scan-read", "pass": ["id"], "tries": "3" }""", false)]
     [InlineData("""{ "action": "scan-read" }""", false)]
     [InlineData("""{ "action": "Scan Read", "pass": ["id"] }""", false)]
     public void A_queued_action_names_what_it_is_given(string parameters, bool valid) => Assert.Equal(valid, new ActionQueueStep(null!).ValidateParameters(Obj(parameters)).Count == 0);
+
+    [Fact]
+    public async Task A_run_that_broke_is_started_again_until_its_tries_are_used_up()   // SCRUM-1386
+    {
+        var jobs = new Jobs();
+        // an executor without services: every run breaks
+        var job = new QueuedActionJob(null!, jobs, Microsoft.Extensions.Logging.Abstractions.NullLogger<QueuedActionJob>.Instance);
+        await job.TryAsync("scan-read", null, new() { ["id"] = "7" }, "en", ["Viewer"], "sara", 3, 1);
+        await job.TryAsync("scan-read", null, new() { ["id"] = "7" }, "en", ["Viewer"], "sara", 3, 2);
+        Assert.Equal([2, 3], jobs.Runs);
+        await Assert.ThrowsAnyAsync<Exception>(() => job.TryAsync("scan-read", null, [], "en", ["Viewer"], "sara", 3, 3));   // the last one: it is a failed job
+        await Assert.ThrowsAnyAsync<Exception>(() => job.RunAsync("scan-read", null, [], "en", ["Viewer"], "sara"));         // once when tries is left out
+        Assert.Equal(2, jobs.Runs.Count);
+    }
+
+    /// <summary>Notes the number of the run each planned job stands for.</summary>
+    private sealed class Jobs : Hangfire.IBackgroundJobClient
+    {
+        public List<int> Runs { get; } = [];
+        public string Create(Hangfire.Common.Job job, Hangfire.States.IState state) { Assert.IsType<Hangfire.States.ScheduledState>(state); Runs.Add((int)job.Args[^1]); return "1"; }
+        public bool ChangeState(string jobId, Hangfire.States.IState state, string expectedState) => true;
+    }
 
     [Fact]
     public void An_upload_of_many_files_names_the_steps_of_one()
