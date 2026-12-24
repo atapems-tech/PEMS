@@ -53,10 +53,10 @@ KIND_MEMBER = {"page": "pages", "form": "forms", "data-source": "sources", "acti
                "route": "routes", "reference-data": "seed"}
 HEAD = {"model": "model", "flow": "flow", "screen": "screen", "module": "module"}
 SECTION_ORDER = {
-    "model": ["model", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search", "index",
+    "model": ["model", "menu", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search", "index",
               "defaults", "seed", "import", "link", "palette", "pages", "forms", "sources", "actions"],
     "flow": ["flow", "facts", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],
-    "screen": ["screen", "pages", "forms", "sources", "actions"],
+    "screen": ["screen", "menu", "pages", "forms", "sources", "actions"],
     "module": ["module", "contents", "menu", "permissions", "settings", "routes", "seed", "pages", "forms", "sources", "actions"],
 }
 
@@ -754,9 +754,12 @@ def load_inputs(source_ref: str | None) -> tuple[dict, dict]:
 
 
 # SCRUM-1250 (N1): a module's menu section is the source of its sidebar section (MenuSection.cs reads it); these are the properties it reads
-MENU_SECTION_PROPS = {"order", "titleKey", "title", "icon", "rule", "badge", "activeControllers", "activeArea", "hidden", "menuTitle", "linkSuffix", "items"}
+MENU_SECTION_PROPS = {"order", "titleKey", "title", "icon", "rule", "badge", "activeControllers", "activeArea", "hidden", "menuTitle", "servedAs", "linkSuffix", "items"}
 MENU_ITEM_PROPS = {"key", "parent", "kind", "order", "titleKey", "title", "icon", "rule", "page", "form", "url", "newTab", "badge", "activeControllers",
-                   "activeArea", "hidden"}
+                   "activeArea", "hidden", "permission", "roles"}
+# SCRUM-1387: a model or a screen writes its place: { in, order }, or links with several places (MenuSection.PlaceProperties)
+MENU_TARGETS = ("page", "form", "model", "screen", "url")
+MENU_PLACE_PROPS = {"in", "key", "order", "title", "icon", "hidden", "badge", "newTab", "permission", "roles", *MENU_TARGETS}
 
 
 def menu_problems(path: str, menu, pages: set[str]) -> list[str]:
@@ -779,6 +782,46 @@ def menu_problems(path: str, menu, pages: set[str]) -> list[str]:
         if key in keys:
             out.append(f"{path}: menu.items[{i}] uses the key {key} twice")
         keys.add(key)
+    return out
+
+
+def place_problems(path: str, doc: dict, pages: set[str], submenus: set[str], used: dict[str, str]) -> list[str]:
+    """SCRUM-1387: what is wrong with the place of a model or a screen in the side menu: a property nothing reads, a submenu no module has, a page
+    no container holds, a key another entry has (`used`: key -> where)."""
+    menu = doc["payload"]["menu"]
+    links = menu.get("links", [menu]) if isinstance(menu, dict) else None
+    if not isinstance(links, list) or not all(isinstance(p, dict) for p in links):
+        return [f"{path}: menu is a place {{ in, order }} or {{ links: [places] }}"]
+    out = []
+    for i, place in enumerate(links):
+        at = f"{path}: menu.links[{i}]" if "links" in menu else f"{path}: menu"
+        out += [f"{at}.{p} is not a property of a place" for p in place if p not in MENU_PLACE_PROPS]
+        if "in" in place and place["in"] not in submenus:
+            out.append(f"{at}: no module has the submenu {place['in']}")
+        if not isinstance(place.get("order"), int):
+            out.append(f"{at}: order is a whole number")
+        own = list(doc["payload"].get("pages") or {})
+        target = next((t for t in MENU_TARGETS if t in place), None)
+        opened = place[target] if target else own[0] if len(own) == 1 else doc["key"]
+        if (target == "page" or target is None and len(own) == 1) and opened not in pages:
+            out.append(f"{at}: no container holds the page {opened}")
+        key = place.get("key", opened)
+        if key in used:
+            out.append(f"{at}: the key {key} is already in {used[key]}")
+        used[key] = path
+    return out
+
+
+def menus_of(files: dict[str, str]) -> dict[str, dict]:
+    """The containers with a menu section, by path (a file that is not valid JSON is told elsewhere)."""
+    out = {}
+    for path, text in sorted(files.items()):
+        try:
+            doc = json.loads(text)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(doc, dict) and isinstance(doc.get("payload"), dict) and doc["payload"].get("menu") is not None:
+            out[path] = doc
     return out
 
 
@@ -822,14 +865,16 @@ def check_containers(files: dict[str, str], menus: dict[str, dict] | None = None
         if len(paths) > 1:
             problems.append(f"{kind} {key}: held by {len(paths)} containers {paths}")
     pages = {key for (kind, key) in held if kind == "page"}
-    for path, text in sorted(files.items()):
+    placed = menus_of(files)
+    submenus, used = set(), {}
+    for path, doc in placed.items():
         if path.startswith("module/"):
-            try:
-                menu = json.loads(text).get("payload", {}).get("menu")
-            except (json.JSONDecodeError, AttributeError):
-                continue
-            if menu is not None:
-                problems += menu_problems(path, menu, pages)
+            problems += menu_problems(path, doc["payload"]["menu"], pages)
+            menu = doc["payload"]["menu"] if isinstance(doc["payload"]["menu"], dict) else {}
+            submenus.update([doc["key"], *(i.get("key") for i in menu.get("items") or [] if isinstance(i, dict) and i.get("kind", "link") != "link")])
+    for path, doc in placed.items():
+        if not path.startswith("module/"):
+            problems += place_problems(path, doc, pages, submenus, used)
     for module, menu in sorted((menus or {}).items()):
         path = f"module/core/{module}.json"
         try:
