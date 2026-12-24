@@ -11,6 +11,8 @@ namespace PEMS.Web.Definitions;
 /// SCRUM-1304 (E1-B12 of SCRUM-1250): the timers of the model flows. A record is in a status since the earliest <c>entered-at</c> of its open <c>[admin].[workflow-task]</c> rows for it
 /// (as B3 reads it); a timer is due <c>afterHours</c> later and again every <c>repeatHours</c>. A due timer notifies its roles once per window (de-duplicated by the notification's related
 /// type, as the record reminders are) or takes its transition as the system. A record that left the status has no open task there, so its timers stop.
+/// <para>SCRUM-1080: a timer with a <c>where</c> does not look at a status: <c>{ "where": { "letter-date": { "lt": "param:cutoff" } }, "age": { "setting": "Letters:ArchiveAfterYears", "unit": "years" },
+/// "transition": "archive" }</c> takes the transition, as the system, on the rows of the where. <c>param:cutoff</c> is now minus the age; a setting that is missing or below 1 turns the timer off.</para>
 /// </summary>
 public static class ModelFlowTimers
 {
@@ -52,6 +54,7 @@ public static class ModelFlowTimers
             for (var i = 0; i < flow.Timers.Count; i++)
             {
                 var timer = flow.Timers[i];
+                if (timer.Where is not null) { acted += await RowsAsync(services, db, type, timer, DateTime.Now, ct); continue; }
                 List<Dictionary<string, object?>> open;
                 try { open = await RecordDb.RowsAsync(db, OpenInStatusSelect, [module, model, timer.Status], ["record", "entered-at"], ct); }
                 catch (DbException) { continue; }   // the task table is not made yet
@@ -69,6 +72,28 @@ public static class ModelFlowTimers
                 }
             }
         }
+        return acted;
+    }
+
+    /// <summary>SCRUM-1080: now minus the age the timer's setting names; null when the setting is missing or below 1.</summary>
+    public static DateTime? Cutoff(FlowTimer timer, string? setting, DateTime now)
+        => !int.TryParse(setting, NumberStyles.None, CultureInfo.InvariantCulture, out var age) || age is < 1 or > 10000 ? null
+            : timer.AgeUnit switch { "years" => now.AddYears(-Math.Min(age, 1000)), "months" => now.AddMonths(-age), _ => now.AddDays(-age) };
+
+    private static async Task<int> RowsAsync(IServiceProvider services, PEMSDbContext db, RecordType type, FlowTimer timer, DateTime now, CancellationToken ct)
+    {
+        if (Cutoff(timer, timer.AgeSetting is { } key ? services.GetService<IConfiguration>()?[key] : null, now) is not { } cutoff) return 0;
+        var parameters = new List<object?>();
+        var filter = new RecordFilter(type, parameters);
+        filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
+        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, timer.Where, name => name == "cutoff" ? cutoff.ToString("s", CultureInfo.InvariantCulture) : null, ct), null);
+        var id = RecordSql.Sys(type, "id");
+        List<Dictionary<string, object?>> rows;
+        try { rows = await RecordDb.RowsAsync(db, $"SELECT TOP ({MaxRecordsPerTimer}) {id} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {id};", parameters, ["id"], ct); }
+        catch (DbException) { return 0; }   // the table is not made yet
+        var acted = 0;
+        foreach (var row in rows)
+            if (RecordLookups.Id(row["id"]) is { } record && (await ModelFlows.TakeAsSystemAsync(services, type, record, timer.Transition!, ct)).Ok) acted++;
         return acted;
     }
 

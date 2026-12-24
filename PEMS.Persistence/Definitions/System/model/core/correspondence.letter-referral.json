@@ -1,0 +1,631 @@
+{
+  "kind": "model",
+  "key": "correspondence.letter-referral",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارجاع نامه",
+    "en": "Letter referral"
+  },
+  "description": {
+    "fa": "ارجاع نامه",
+    "en": "Letter referral"
+  },
+  "payload": {
+    "model": {
+      "module": "correspondence",
+      "slug": "letter-referral"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "LetterReferral",
+        "table": {
+          "name": "LetterReferrals",
+          "key": "LetterReferralId"
+        },
+        "columns": {
+          "letter": "LetterId",
+          "employee": "ReferredToEmployeeId",
+          "department": "ReferredToDepartmentId",
+          "instructions": "Instructions",
+          "due-date": "DueDate",
+          "status": "Status",
+          "is-read": "IsRead",
+          "read-date": "ReadDate",
+          "referred-by": "ReferredByName",
+          "response-note": "ResponseNote",
+          "completed-date": "CompletedDate",
+          "referral-letter": "ReferralLetterId"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "ReferredDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "letter",
+        "type": "lookup",
+        "title": {
+          "fa": "نامه",
+          "en": "Letter"
+        },
+        "target": "correspondence.letter",
+        "required": true
+      },
+      {
+        "slug": "employee",
+        "type": "lookup",
+        "title": {
+          "fa": "کارمند",
+          "en": "Employee"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "department",
+        "type": "lookup",
+        "title": {
+          "fa": "دپارتمان",
+          "en": "Department"
+        },
+        "target": "entity:Department",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "instructions",
+        "type": "text",
+        "title": {
+          "fa": "دستورالعمل",
+          "en": "Instructions"
+        }
+      },
+      {
+        "slug": "due-date",
+        "type": "datetime",
+        "title": {
+          "fa": "سررسید",
+          "en": "Due"
+        }
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 20
+      },
+      {
+        "slug": "is-read",
+        "type": "bool",
+        "title": {
+          "fa": "خوانده‌شده",
+          "en": "Read"
+        }
+      },
+      {
+        "slug": "read-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ خواندن",
+          "en": "Read on"
+        }
+      },
+      {
+        "slug": "referred-by",
+        "type": "text",
+        "title": {
+          "fa": "ارجاع‌دهنده",
+          "en": "Referred by"
+        }
+      },
+      {
+        "slug": "response-note",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت پاسخ",
+          "en": "Response note"
+        }
+      },
+      {
+        "slug": "completed-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ تکمیل",
+          "en": "Completed on"
+        }
+      },
+      {
+        "slug": "referral-letter",
+        "type": "number",
+        "title": {
+          "fa": "نامه‌ی ارجاع",
+          "en": "Referral letter"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "from": "letter"
+          }
+        ]
+      }
+    },
+    "sources": {
+      "letter-referrals": {
+        "version": 1,
+        "title": {
+          "fa": "ارجاع‌های نامه",
+          "en": "Letter referrals"
+        },
+        "description": {
+          "fa": "ارجاع‌های نامه",
+          "en": "Letter referrals"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.letter-referral",
+            "fields": [
+              "id",
+              "letter",
+              "instructions",
+              "due-date",
+              "status",
+              "is-read",
+              "referred-by",
+              "response-note",
+              "created-at",
+              { "name": "employee", "hidden": true },
+              { "name": "department", "hidden": true }
+            ],
+            "where": {
+              "letter": "param:id"
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "lookups": [
+              {
+                "name": "employeeName",
+                "field": "employee",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "departmentName",
+                "field": "department",
+                "label": "Name"
+              }
+            ],
+            "computed": [
+              {
+                "name": "to",
+                "expression": "if(not isEmpty(row.employeeName), row.employeeName, coalesce(row.departmentName, ''))"
+              },
+              {
+                "name": "overdue",
+                "expression": "row.status != 'Completed' and not isEmpty(row['due-date']) and row['due-date'] < now()"
+              },
+              {
+                "name": "canComplete",
+                "expression": "row.status != 'Completed'"
+              }
+            ],
+            "as": {
+              "letterId": "letter",
+              "due": "due-date",
+              "isRead": "is-read",
+              "referredBy": "referred-by",
+              "responseNote": "response-note",
+              "referred": "created-at"
+            }
+          },
+          "permission": "Correspondence.View"
+        }
+      },
+      "letter-events-referrals": {
+        "version": 1,
+        "title": {
+          "fa": "رویدادهای ارجاع‌ها",
+          "en": "Events of the referrals"
+        },
+        "description": {
+          "fa": "ارجاع، خواندن و انجام هر ارجاع؛ یک ردیف برای هر رویداد.",
+          "en": "Each referral made, read and completed; one row per event."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.letter-referral",
+            "fields": [
+              "id",
+              "letter",
+              "employee",
+              "department",
+              "instructions",
+              "status",
+              "is-read",
+              "referred-by",
+              "response-note",
+              "created-at",
+              "read-date",
+              "completed-date"
+            ],
+            "where": {
+              "letter": "param:id"
+            },
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "employeeName",
+                "field": "employee",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "departmentName",
+                "field": "department",
+                "label": "{Name}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "person",
+                "expression": "if(!isEmpty(row.employeeName), row.employeeName, if(!isEmpty(row.departmentName), row.departmentName, '-'))"
+              },
+              {
+                "name": "targetIs",
+                "relation": "employee"
+              }
+            ],
+            "rowsFrom": {
+              "columns": [
+                "created-at",
+                "read-date",
+                "completed-date"
+              ],
+              "name": "event",
+              "value": "when",
+              "skipEmpty": true,
+              "with": {
+                "who": [
+                  "nobody",
+                  "targetIs",
+                  "targetIs"
+                ]
+              }
+            }
+          },
+          "permission": "Correspondence.View"
+        }
+      },
+      "letter-dashboard-referrals": {
+        "version": 1,
+        "title": {
+          "fa": "شمار ارجاع‌های باز",
+          "en": "Open referral counts"
+        },
+        "description": {
+          "fa": "ارجاع‌های باز نامه‌هایی که خواننده می‌بیند.",
+          "en": "The open referrals of the letters the reader may see."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter-referral",
+            "where": {
+              "letter.is-active": true,
+              "status": {
+                "ne": "Completed"
+              }
+            },
+            "measures": [
+              {
+                "name": "openReferrals",
+                "fn": "count"
+              },
+              {
+                "name": "overdueReferrals",
+                "fn": "count",
+                "where": {
+                  "due-date": {
+                    "lt": "$now"
+                  }
+                }
+              },
+              {
+                "name": "myOpenReferrals",
+                "fn": "count",
+                "where": {
+                  "employee": "$userEmployee"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-report-referrals": {
+        "version": 1,
+        "title": {
+          "fa": "ارجاع‌های من در بازه",
+          "en": "My referrals of the period"
+        },
+        "description": {
+          "fa": "ارجاع‌های من در بازه",
+          "en": "My referrals of the period"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter-referral",
+            "where": {
+              "created-at": {
+                "range": {
+                  "from": "param:from",
+                  "to": "param:to",
+                  "days": 90,
+                  "max": 730
+                }
+              },
+              "employee": "$userEmployee"
+            },
+            "measures": [
+              {
+                "name": "openReferrals",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "ne": "Completed"
+                  }
+                }
+              },
+              {
+                "name": "overdueReferrals",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "ne": "Completed"
+                  },
+                  "due-date": {
+                    "lt": "$now"
+                  }
+                }
+              },
+              {
+                "name": "completedReferrals",
+                "fn": "count",
+                "where": {
+                  "status": "Completed"
+                }
+              },
+              {
+                "name": "avgReferral",
+                "fn": "avg",
+                "days": {
+                  "from": "created-at",
+                  "to": "completed-date"
+                },
+                "where": {
+                  "status": "Completed",
+                  "completed-date": {
+                    "null": false
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-report-people-referrals": {
+        "version": 1,
+        "title": {
+          "fa": "ارجاع‌های هر کارمند در بازه",
+          "en": "Referrals of each employee in the period"
+        },
+        "description": {
+          "fa": "ارجاع‌های هر کارمند در بازه",
+          "en": "Referrals of each employee in the period"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter-referral",
+            "where": {
+              "created-at": {
+                "range": {
+                  "from": "param:from",
+                  "to": "param:to",
+                  "days": 90,
+                  "max": 730
+                }
+              },
+              "letter.is-active": true
+            },
+            "groupBy": "employee",
+            "measures": [
+              {
+                "name": "openReferrals",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "ne": "Completed"
+                  }
+                }
+              },
+              {
+                "name": "overdueReferrals",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "ne": "Completed"
+                  },
+                  "due-date": {
+                    "lt": "$now"
+                  }
+                }
+              },
+              {
+                "name": "completedReferrals",
+                "fn": "count",
+                "where": {
+                  "status": "Completed"
+                }
+              },
+              {
+                "name": "avgReferral",
+                "fn": "avg",
+                "days": {
+                  "from": "created-at",
+                  "to": "completed-date"
+                },
+                "where": {
+                  "status": "Completed",
+                  "completed-date": {
+                    "null": false
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "report-correspondence-referrals": {
+        "version": 1,
+        "title": {
+          "fa": "شمارش‌های گزارش مکاتبات",
+          "en": "Counts of the correspondence report"
+        },
+        "description": {
+          "fa": "شمارش‌های گزارش مکاتبات",
+          "en": "Counts of the correspondence report"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "correspondence.letter-referral",
+            "allRows": true,
+            "where": {
+              "letter.is-active": true,
+              "letter.project": "param:projectId?",
+              "letter.discipline": "param:disciplineId?",
+              "letter.letter-date": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "OverdueReferrals",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "ne": "Completed"
+                  },
+                  "due-date": {
+                    "lt": "$now"
+                  }
+                }
+              },
+              {
+                "name": "average",
+                "fn": "avg",
+                "days": {
+                  "from": "created-at",
+                  "to": "completed-date"
+                },
+                "where": {
+                  "status": "Completed",
+                  "completed-date": {
+                    "null": false
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "reminders": [
+      {
+        "name": "referral-overdue",
+        "daily": "LetterReminders:Enabled",
+        "where": {
+          "status": {
+            "ne": "Completed"
+          },
+          "due-date": {
+            "lt": "$now"
+          },
+          "exists": {
+            "model": "correspondence.letter",
+            "match": {
+              "id": "letter"
+            },
+            "where": {
+              "is-active": true,
+              "status": {
+                "notIn": [
+                  "Closed",
+                  "Rejected"
+                ]
+              }
+            }
+          }
+        },
+        "to": [
+          "employee",
+          "letter.registered-by"
+        ],
+        "title": {
+          "fa": "Reminder: referral overdue",
+          "en": "Reminder: referral overdue"
+        },
+        "show": {
+          "days": "max(1, diffDays(today(), values['due-date']))"
+        },
+        "message": {
+          "fa": "{letter.letter-number} - {letter.subject}: {days} day(s) overdue since {due-date}",
+          "en": "{letter.letter-number} - {letter.subject}: {days} day(s) overdue since {due-date}"
+        },
+        "url": "/p/letter-details?id={letter}"
+      }
+    ]
+  }
+}

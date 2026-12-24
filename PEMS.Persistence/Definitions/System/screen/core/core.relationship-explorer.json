@@ -6564,14 +6564,14 @@
                 }
               },
               {
-                "handler": "entity.update",
+                "handler": "record.update",
                 "when": "steps.found.kind == 'MR'",
                 "parameters": {
-                  "entity": "Equipment",
-                  "permission": "Relationship.Approve",
+                  "recordType": "assets.equipment",
                   "map": {
-                    "requisition": "RelatedMRId"
-                  }
+                    "requisition": "related-mr"
+                  },
+                  "permission": "Relationship.Approve"
                 },
                 "values": {
                   "id": "step:found.equipment",

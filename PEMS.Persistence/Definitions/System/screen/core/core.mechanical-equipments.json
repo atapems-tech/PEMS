@@ -292,10 +292,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
+          "handler": "record.toggle",
           "parameters": {
-            "entity": "MechanicalEquipment",
-            "property": "IsActive"
+            "recordType": "assets.mechanical-equipment"
           },
           "success": {
             "en": "Mechanical equipment updated.",

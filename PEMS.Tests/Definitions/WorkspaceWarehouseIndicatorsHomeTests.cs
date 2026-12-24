@@ -15,19 +15,6 @@ public class WorkspaceWarehouseIndicatorsHomeTests
 {
     public static TheoryData<string, string, string?, string> Operations => new()
     {
-        { "WarehouseIntake", "Header", "StoreRequisition.View", "Warehouse" },
-        { "WarehouseIntake", "Lines", "StoreRequisition.View", "Warehouse" },
-        { "WarehouseIntake", "SourceAll", "StoreRequisition.Create", "Warehouse" },
-        { "WarehouseIntake", "SourceLine", "StoreRequisition.Create", "Warehouse" },
-        { "Replenishment", "List", "ReplenishmentRecommendation.View", "Warehouse" },
-        { "Replenishment", "LastRun", "ReplenishmentRecommendation.View", "Warehouse" },
-        { "Replenishment", "Notes", "ReplenishmentRecommendation.View", "Warehouse" },
-        { "Replenishment", "Detail", "ReplenishmentRecommendation.View", "Warehouse" },
-        { "Replenishment", "Sources", "ReplenishmentRecommendation.View", "Warehouse" },
-        { "Replenishment", "History", "ReplenishmentRecommendation.View", "Warehouse" },
-        { "Replenishment", "Run", "ReplenishmentRecommendation.Create", "Warehouse" },
-        { "Replenishment", "Dismiss", "ReplenishmentRecommendation.Edit", "Warehouse" },
-        { "Replenishment", "Reopen", "ReplenishmentRecommendation.Edit", "Warehouse" },
         { "GlobalSearch", "Search", null, "Workspace" },
         { "Home", "Kpis", null, "Workspace" },
         { "Home", "DocumentsByStatus", null, "Workspace" },
@@ -52,7 +39,6 @@ public class WorkspaceWarehouseIndicatorsHomeTests
         { "Kpi", "Targets", "Reliability.View", "Indicators" },
         { "Kpi", "TargetChoices", "Reliability.View", "Indicators" },
         { "Kpi", "SaveTarget", "Reliability.Edit", "Indicators" },
-        { "Report", "Correspondence", null, "Workspace" },
         { "Report", "Engineering", null, "Workspace" },
         { "Report", "Cmms", null, "Workspace" },
         { "Report", "Procurement", "ProcurementPackage.View", "Workspace" },
@@ -83,7 +69,6 @@ public class WorkspaceWarehouseIndicatorsHomeTests
 
         foreach (var contract in new[]
                  {
-                     typeof(IWarehouseIntakeService), typeof(IReplenishmentRecommendationService), typeof(INetDemandService), typeof(IUsableStockService),
                      typeof(IGlobalSearchService), typeof(IUserDashboardService), typeof(IExecutiveDashboardService), typeof(ISetupService), typeof(IMyWorkService),
                      typeof(ICorrespondenceReportService), typeof(IEngineeringReportService), typeof(ICmmsReportService),
                      typeof(IProcurementReportService), typeof(IOperationsReportService),
@@ -102,7 +87,6 @@ public class WorkspaceWarehouseIndicatorsHomeTests
 
         Assert.Contains(providers, t => t.Name == "LetterSearchProvider");
         Assert.Contains(providers, t => t.Name == "EngineeringDocumentSearchProvider");
-        Assert.Contains(providers, t => t.Name == "PartCatalogueRequestSearchProvider");
         Assert.All(providers, t => Assert.DoesNotContain(t, home));
         Assert.All(providers, t => Assert.DoesNotContain(typeof(ISearchableEntityProvider), EngineRegistrations.ModuleContracts(t)));
     }
@@ -112,7 +96,7 @@ public class WorkspaceWarehouseIndicatorsHomeTests
     [
         "EquipmentSearchProvider", "EngineeringDocumentSearchProvider", "LetterSearchProvider", "VendorSearchProvider",
         "ProjectSearchProvider", "EmployeeSearchProvider", "DepartmentSearchProvider", "DisciplineSearchProvider", "MaterialRequisitionSearchProvider",
-        "WorkOrderSearchProvider", "ContractSearchProvider", "DocumentRevisionSearchProvider", "TechnicalQuerySearchProvider", "PartCatalogueRequestSearchProvider",
+        "WorkOrderSearchProvider", "ContractSearchProvider", "DocumentRevisionSearchProvider", "TechnicalQuerySearchProvider",
         "SparePartSearchProvider", "EquipmentTagSearchProvider", "AttachmentSearchProvider", "NotificationSearchProvider",
     ];
 

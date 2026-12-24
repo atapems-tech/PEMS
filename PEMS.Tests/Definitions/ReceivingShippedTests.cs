@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
-using PEMS.Application.Inventory;
+using PEMS.Tests.Procurement;
 using PEMS.Domain.Entities;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;

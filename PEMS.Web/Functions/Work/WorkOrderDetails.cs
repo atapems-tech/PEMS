@@ -4,6 +4,7 @@ using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
+using PEMS.Web.Definitions;
 using PEMS.Web.Resources;
 using PEMS.Web.Security;
 using PEMS.WorkflowPlatform.Interfaces;
@@ -31,6 +32,8 @@ public sealed record WorkOrderSpareRow(int Id, string Material, decimal Quantity
 public sealed record WorkOrderTaskRow(int Id, int Number, string Title, string? Description, bool Done, string? CompletedBy, DateTime? CompletedDate, bool CanComplete, bool CanReopen);
 public sealed record WorkOrderSkillRow(int Id, string Skill, string? MinimumLevel, decimal? PlannedHours, bool CanRemove);
 public sealed record WorkOrderMaterialRow(int Id, string Material, decimal RequiredQuantity, string SupplyCode, string Sourced, string? Requisitions, bool CanSetSupply, bool CanRemove);
+/// <summary>A material line as the shipped source work-order-intake-lines gives it.</summary>
+public sealed record WorkOrderIntakeLine(int WorkOrderMaterialId, string Supply, decimal Unsourced, string Progress, string RequisitionNumbers, bool IntakeOpen, string Refusal);
 public sealed record WorkOrderIntakeRow(int Id, string State, bool CanRequest, bool IsOpen);
 public sealed record WorkOrderCrewRow(int Id, string Code, string Name, string Members);
 public sealed record WorkOrderReviewRow(int Id, string Discipline, string Status, bool CanRespond);
@@ -42,7 +45,7 @@ public sealed record WorkOrderChoiceRow(string Value, string Label);
 /// Contract: SCRUM-831: the read side of WorkOrderController.Details, in sections (the page is a definition over these rows; the commands are the existing work-order-* actions). WorkOrder.View is the right the controller checked.
 /// </summary>
 public sealed class WorkOrderDetailsFunctions(PEMSDbContext context, ICurrentUserService currentUser, IPermissionService permissions, IWorkOrderLifecycleService lifecycle, IWorkOrderReviewService review,
-    IWorkOrderLaborService labor, IWorkOrderSectionGuard sectionGuard, IWarehouseIntakeService warehouseIntake, IStrategyAssignmentService strategyAssignments, IStringLocalizer<SharedResource> localizer)
+    IWorkOrderLaborService labor, IWorkOrderSectionGuard sectionGuard, IDefinedReads reads, IStrategyAssignmentService strategyAssignments, IStringLocalizer<SharedResource> localizer)
 {
 
     private static readonly string[] StatusFlow = { "Open", "Assigned", "InProgress", "Completed", "Closed" };
@@ -197,28 +200,24 @@ public sealed class WorkOrderDetailsFunctions(PEMSDbContext context, ICurrentUse
     {
         var page = await PageAsync(id);
         var can = page != null && page.Controls(WoSection.RequiredMaterials);
-        var intake = await warehouseIntake.GetAsync(id);
+        var intake = await reads.RowsAsync<WorkOrderIntakeLine>("work-order-intake-lines", new { id });
         var rows = await context.WorkOrderMaterials.AsNoTracking().Include(x => x.MaterialItem).Where(x => x.WorkOrderId == id).ToListAsync();
         return rows.Select(rm =>
         {
-            var il = intake?.Lines.FirstOrDefault(l => l.WorkOrderMaterialId == rm.WorkOrderMaterialId);
-            var sourcedAlready = il != null && il.Requisitions.Count > 0;
-            var sourced = il != null && rm.SupplyCode == PEMS.Domain.Entities.WorkOrderMaterialSupplyCodes.Stock ? il.SourcedQuantity.ToString("0.###") + " / " + il.RequiredQuantity.ToString("0.###") : "-";
-            return new WorkOrderMaterialRow(rm.WorkOrderMaterialId, rm.MaterialItem != null ? rm.MaterialItem.MaterialCode + " - " + rm.MaterialItem.Description : "-", rm.RequiredQuantity, T("Whi_Supply_" + rm.SupplyCode), sourced,
-                il == null ? null : string.Join(", ", il.Requisitions.Select(r => r.RequisitionNumber + " (" + r.WarehouseCode + ")")), can && !sourcedAlready, can);
+            var il = intake.FirstOrDefault(l => l.WorkOrderMaterialId == rm.WorkOrderMaterialId);
+            return new WorkOrderMaterialRow(rm.WorkOrderMaterialId, rm.MaterialItem != null ? rm.MaterialItem.MaterialCode + " - " + rm.MaterialItem.Description : "-", rm.RequiredQuantity, T("Whi_Supply_" + rm.SupplyCode), il?.Progress ?? "-",
+                il?.RequisitionNumbers, can && string.IsNullOrEmpty(il?.RequisitionNumbers), can);
         }).ToList();
     }
 
     [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "Intake", "WorkOrder.View")]
     public async Task<List<WorkOrderIntakeRow>> IntakeAsync(int id)
     {
-        var intake = await warehouseIntake.GetAsync(id);
-        if (intake == null || intake.Lines.Count == 0) return [];
-        var unsourced = intake.Lines.Where(l => l.UnsourcedQuantity > 0).ToList();
-        var hasDirect = intake.Lines.Any(l => l.SupplyCode == PEMS.Domain.Entities.WorkOrderMaterialSupplyCodes.DirectPurchase);
+        var lines = await reads.RowsAsync<WorkOrderIntakeLine>("work-order-intake-lines", new { id });
+        if (lines.Count == 0) return [];
         var canEdit = await permissions.HasPermissionAsync(currentUser.Roles, "WorkOrder", "Edit");
-        if (intake.IsOpen) return [new WorkOrderIntakeRow(id, T("Whi_State_Open"), false, true)];
-        if (unsourced.Count == 0 && !hasDirect) return [new WorkOrderIntakeRow(id, T("Whi_State_Sourced"), false, false)];
+        if (lines[0].IntakeOpen) return [new WorkOrderIntakeRow(id, T("Whi_State_Open"), false, true)];
+        if (!lines.Any(l => l.Unsourced > 0 || l.Supply == PEMS.Domain.Entities.WorkOrderMaterialSupplyCodes.DirectPurchase)) return [new WorkOrderIntakeRow(id, T("Whi_State_Sourced"), false, false)];
         return [new WorkOrderIntakeRow(id, T("Whi_State_NotRequested"), canEdit, false)];
     }
 

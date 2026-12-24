@@ -45,7 +45,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- مرجع‌های IFS ماژول Part Catalogue (Seed ایدمپوتنت): داخل Assembly تا مسیر فایل/Deploy مسئله نشود -->
-    <EmbeddedResource Include="Seed\Data\PartCatalogue\*.xlsx" LogicalName="PEMS.Seed.PartCatalogue.%(Filename)%(Extension)" />  </ItemGroup>
+    <!-- SCRUM-1070: the data files a reference-data list names with "file" -->
+    <EmbeddedResource Include="Definitions\Data\*.xlsx" LogicalName="PEMS.DefinitionData.%(Filename)%(Extension)" />
+  </ItemGroup>
 
 </Project>

@@ -14,7 +14,6 @@ using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
 using PEMS.Web.Hubs;
-using PEMS.Web.Functions.Correspondence;
 
 namespace PEMS.Tests.Notifications;
 
@@ -234,28 +233,6 @@ public class NotificationLifecycleTests
 
         Assert.True((await svc.GetForUserAsync(1)).Single().IsRead);   // هنوز در صندوق فعال
         Assert.Equal(1, await svc.GetUnreadCountAsync(2));
-    }
-
-    [Fact]
-    public async Task LetterReferral_Create_Read_Complete_Lifecycle()
-    {
-        var (svc, ctx, bc) = Create(nameof(LetterReferral_Create_Read_Complete_Lifecycle));
-        ctx.Users.Add(new ApplicationUser { Id = 21, UserName = "u21", EmployeeId = 200 });
-        ctx.Letters.Add(new Letter { LetterNumber = "L-1", Subject = "s", LetterType = "Internal", Status = "Registered" });
-        await ctx.SaveChangesAsync();
-        var letterId = ctx.Letters.Single().LetterId;
-        var referrals = new LetterReferralService(ctx, svc);
-
-        var referralId = await referrals.CreateAsync(letterId, 200, null, "act", null, "boss");
-        Assert.Equal(21, bc.Sent.Single().UserId);
-        Assert.Equal(1, await svc.GetUnreadCountAsync(21));
-
-        await referrals.MarkReadAsync(referralId, 21);                  // گیرنده نامه را باز کرد
-        Assert.Equal(0, await svc.GetUnreadCountAsync(21));
-        Assert.Single(await svc.GetForUserAsync(21));                   // Read، نه Dismissed
-
-        await referrals.CompleteAsync(referralId, "ok");                // ارجاع انجام شد
-        Assert.Empty(await svc.GetForUserAsync(21));
     }
 
     // ---------------- SignalR ----------------

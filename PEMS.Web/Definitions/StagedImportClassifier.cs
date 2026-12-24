@@ -236,7 +236,7 @@ public static class StagedImportClassifier
                     foreach (var (name, v) in onCreate)
                         if (mapped.GetValueOrDefault(name) is null or "" && RecordFields.Of(target, name) is { } cf && RecordValues.Default(cf, v is JsonValue tv && tv.TryGetValue<string>(out var template) && StagedImportTemplates.Expand(template, n => mapped.GetValueOrDefault(n)) is { } expanded ? JsonValue.Create(EntityJson.Show(expanded)) : v, data.UserName) is var cv2 and not EntityJson.NotConvertible)
                             mapped[name] = cv2;
-                bool Kept(string name) => held is not null && (mode == Modes.Confirm && !written.Contains(name)   // SCRUM-1086: a sheet that only sets some fields never asks for another one, also when the record has none
+                bool Kept(string name) => held is not null && (mode is Modes.Confirm or Modes.Skip && !written.Contains(name)   // SCRUM-1086: a sheet that only sets some fields never asks for another one, also when the record has none; a skipped record is not written at all
                     || !Blank(held.Values.GetValueOrDefault(name)) && (mode == Modes.FillBlanks || mode == Modes.Update && keepWhenBlank.Contains(name)));
                 foreach (var req in required)
                     if (mapped.GetValueOrDefault(req) is null or "" && !creates.ContainsKey(req) && !Kept(req) && !messages.Any(m => m.Field == req && m.Level == Levels.Error))

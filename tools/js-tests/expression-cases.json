@@ -378,6 +378,26 @@
    "expect": null
   },
   {
+   "expr": "grouped(1234567.5)",
+   "expect": "1,234,568"
+  },
+  {
+   "expr": "grouped(-1234.5, 2)",
+   "expect": "-1,234.50"
+  },
+  {
+   "expr": "grouped(999)",
+   "expect": "999"
+  },
+  {
+   "expr": "grouped(-0.2)",
+   "expect": "0"
+  },
+  {
+   "expr": "grouped(null)",
+   "expect": null
+  },
+  {
    "expr": "abs(-4)",
    "expect": 4
   },
@@ -388,6 +408,14 @@
   {
    "expr": "max(3, 1, 2)",
    "expect": 3
+  },
+  {
+   "expr": "max('2026-01-02T08:00:00', null, '2026-01-10T07:00:00')",
+   "expect": "2026-01-10T07:00:00"
+  },
+  {
+   "expr": "min('2026-01-02', '2025-12-31')",
+   "expect": "2025-12-31"
   },
   {
    "expr": "sum([1,2,3.5])",
@@ -694,6 +722,30 @@
   },
   {
    "expr": "collapse(null)",
+   "expect": null
+  },
+  {
+   "expr": "plainText('<p>Dear <b>all</b>,</p><p>A&nbsp;&amp;&nbsp;B 1 &lt; 2</p>')",
+   "expect": "Dear all , A & B 1 < 2"
+  },
+  {
+   "expr": "plainText('a < b')",
+   "expect": "a < b"
+  },
+  {
+   "expr": "fillTokens('Re {{parentNumber}} of {{ Date }}: {{Nobody}} {{UserName}}', 'ParentNumber', 'L-1', 'Date', '2026-12-24', 'UserName', null)",
+   "expect": "Re L-1 of 2026-12-24: {{Nobody}} {{UserName}}"
+  },
+  {
+   "expr": "fillTokensHtml('<p>{{UserName}}</p>', 'UserName', 'A & <b>')",
+   "expect": "<p>A &amp; &lt;b&gt;</p>"
+  },
+  {
+   "expr": "fillTokens(null, 'Date', 'x')",
+   "expect": null
+  },
+  {
+   "expr": "plainText(null)",
    "expect": null
   },
   {

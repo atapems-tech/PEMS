@@ -50,8 +50,7 @@ public class EngineeringWorkflowHistorySqlServerDiagnosticTests
             await ShippedFlows.ShipAsync(provider, ShippedFlows.EngineeringDocument);
 
             var runtime = new WorkflowRuntimeService(ctx);
-            var letters = new FakeLetterService();
-            var workflowService = new DocumentWorkflowService(ctx, runtime, letters, new FakeRecordCreator(), new AccessControlService(ctx));
+            var workflowService = new DocumentWorkflowService(ctx, runtime, new FakeRecordCreator(), new AccessControlService(ctx));
 
             var doc = new EngineeringDocument
             {

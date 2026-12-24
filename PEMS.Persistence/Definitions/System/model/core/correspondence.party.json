@@ -1,0 +1,127 @@
+{
+  "kind": "model",
+  "key": "correspondence.party",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "طرف مکاتبه",
+    "en": "Correspondent party"
+  },
+  "description": {
+    "fa": "سازمان‌های بیرونی که با آن‌ها نامه‌نگاری می‌شود (جدول CorrespondentParties)؛ طرفی که هنگام ثبت نامه‌ی وارده ساخته شود موقت است.",
+    "en": "The outside organisations letters are exchanged with (the CorrespondentParties table); one made while an incoming letter is registered is provisional."
+  },
+  "payload": {
+    "model": {
+      "module": "correspondence",
+      "slug": "party",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "CorrespondentParty",
+        "table": {
+          "name": "CorrespondentParties",
+          "key": "CorrespondentPartyId"
+        },
+        "columns": {
+          "name": "Name",
+          "code": "Code",
+          "party-type": "PartyType",
+          "vendor": "VendorId",
+          "is-provisional": "IsProvisional"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      },
+      "follows": {
+        "entity": "Vendor",
+        "field": "vendor",
+        "values": {
+          "name": "{Name}",
+          "code": "{VendorCode}",
+          "party-type": "Vendor"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "fa": "نام",
+          "en": "Name"
+        },
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "party-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "required": true,
+        "maxLength": 30
+      },
+      {
+        "slug": "vendor",
+        "type": "lookup",
+        "target": "entity:Vendor",
+        "title": {
+          "fa": "فروشنده",
+          "en": "Vendor"
+        }
+      },
+      {
+        "slug": "is-provisional",
+        "type": "bool",
+        "title": {
+          "fa": "موقت",
+          "en": "Provisional"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Correspondence.Create"
+          },
+          {
+            "permission": "Correspondence.View"
+          }
+        ]
+      }
+    }
+  }
+}

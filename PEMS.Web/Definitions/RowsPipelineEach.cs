@@ -23,11 +23,11 @@ public static class RowsPipelineEach
     /// them once for each different combination.
     /// </summary>
     public static async Task<List<Dictionary<string, object?>>> RunAsync(JsonArray stages, List<Dictionary<string, object?>> rows, IReadOnlyDictionary<string, string?> given, DateTime now, int maxRows,
-        Func<string, List<KeyValuePair<string, string?>>, Task<List<Dictionary<string, object?>>>> read)
+        Func<string, List<KeyValuePair<string, string?>>, Task<List<Dictionary<string, object?>>>> read, string? culture = null)
     {
         var param = given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.Ordinal);
         List<Dictionary<string, object?>> One(JsonNode stage, List<Dictionary<string, object?>> over, List<Dictionary<string, object?>>? joined)
-            => RowsPipelineStages.Run(new JsonArray(stage.DeepClone()), over, joined is null ? new Dictionary<int, List<Dictionary<string, object?>>>() : new() { [0] = joined }, param, now);
+            => RowsPipelineStages.Run(new JsonArray(stage.DeepClone()), over, joined is null ? new Dictionary<int, List<Dictionary<string, object?>>>() : new() { [0] = joined }, param, now, culture);
 
         foreach (var stage in stages.OfType<JsonObject>())
         {

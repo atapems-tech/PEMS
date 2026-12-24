@@ -185,6 +185,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
         foreach (var field in ModelRecords.Parse(module, slug, root).Fields)
         {
             var node = (root["fields"] as JsonArray ?? []).OfType<JsonObject>().First(f => EntityJson.Str(f["slug"]) == field.Name);
+            if (node["derived"] is JsonValue shown && shown.TryGetValue<bool>(out var onPages) && !onPages) continue;   // SCRUM-1080: "derived": false - only the definitions that name the field read it
             var fieldKey = key + "." + field.Name;
             var choices = (field.Choices ?? []).Select(c => (c.Slug, ModelTexts.Text(fieldKey + "." + c.Slug, new JsonObject { ["en"] = c.En, ["fa"] = c.Fa }, c.Slug, lookup))).ToList();
             var help = node["help"] is { } h ? ModelTexts.Text(fieldKey + ".help", h, "", lookup) : null;
