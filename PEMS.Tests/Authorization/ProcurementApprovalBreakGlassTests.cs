@@ -30,7 +30,7 @@ public class ProcurementApprovalBreakGlassTests
         await ctx.SaveChangesAsync();
 
         var accessControl = new AccessControlService(ctx);
-        await new PermissionService(ctx, accessControl).SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);

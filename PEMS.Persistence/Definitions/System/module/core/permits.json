@@ -15,6 +15,219 @@
     "module": {
       "slug": "permits"
     },
+    "permissions": {
+      "permits-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Default access of permits",
+          "fa": "دسترسی پیش‌فرض مجوزهای کار"
+        },
+        "payload": {
+          "module": "Permits",
+          "actions": [
+            {
+              "module": "Permit",
+              "roles": [
+                "MaintenanceEngineer"
+              ],
+              "actions": [
+                "View",
+                "Create",
+                "Edit",
+                "Submit",
+                "Approve",
+                "Reject",
+                "Cancel"
+              ]
+            },
+            {
+              "module": "Permit",
+              "roles": [
+                "EngineeringSupervisor"
+              ],
+              "actions": [
+                "View",
+                "Create",
+                "Edit",
+                "Submit",
+                "Approve",
+                "Reject",
+                "Issue",
+                "Suspend",
+                "Resume",
+                "Cancel"
+              ]
+            },
+            {
+              "module": "Permit",
+              "roles": [
+                "EngineeringManager"
+              ],
+              "actions": [
+                "View",
+                "Create",
+                "Edit",
+                "Submit",
+                "Approve",
+                "Reject",
+                "Issue",
+                "Suspend",
+                "Resume",
+                "Close",
+                "Cancel",
+                "Revoke"
+              ]
+            },
+            {
+              "module": "Permit",
+              "roles": [
+                "QAManager"
+              ],
+              "actions": [
+                "View",
+                "Approve",
+                "Reject"
+              ]
+            },
+            {
+              "module": "Permit",
+              "roles": [
+                "Viewer"
+              ],
+              "actions": [
+                "View"
+              ]
+            },
+            {
+              "module": "LOTO",
+              "roles": [
+                "MaintenanceEngineer"
+              ],
+              "actions": [
+                "View",
+                "Create",
+                "Isolate",
+                "Deisolate",
+                "Cancel"
+              ]
+            },
+            {
+              "module": "LOTO",
+              "roles": [
+                "EngineeringSupervisor",
+                "EngineeringManager"
+              ],
+              "actions": [
+                "View",
+                "Create",
+                "Isolate",
+                "Verify",
+                "Deisolate",
+                "Cancel"
+              ]
+            },
+            {
+              "module": "LOTO",
+              "roles": [
+                "QAManager",
+                "Viewer"
+              ],
+              "actions": [
+                "View"
+              ]
+            },
+            {
+              "module": "GasTest",
+              "roles": [
+                "MaintenanceEngineer"
+              ],
+              "actions": [
+                "View",
+                "Create"
+              ]
+            },
+            {
+              "module": "GasTest",
+              "roles": [
+                "EngineeringSupervisor",
+                "EngineeringManager"
+              ],
+              "actions": [
+                "View",
+                "Create",
+                "Invalidate"
+              ]
+            },
+            {
+              "module": "GasTest",
+              "roles": [
+                "QAManager",
+                "Viewer"
+              ],
+              "actions": [
+                "View"
+              ]
+            },
+            {
+              "module": "Simops",
+              "roles": [
+                "MaintenanceEngineer"
+              ],
+              "actions": [
+                "View",
+                "Create"
+              ]
+            },
+            {
+              "module": "Simops",
+              "roles": [
+                "EngineeringSupervisor",
+                "EngineeringManager"
+              ],
+              "actions": [
+                "View",
+                "Create",
+                "Confirm",
+                "Resolve",
+                "AcceptRisk"
+              ]
+            },
+            {
+              "module": "Simops",
+              "roles": [
+                "QAManager",
+                "Viewer"
+              ],
+              "actions": [
+                "View"
+              ]
+            },
+            {
+              "module": "ExecutionGate",
+              "roles": [
+                "MaintenanceEngineer",
+                "QAManager",
+                "Viewer"
+              ],
+              "actions": [
+                "View"
+              ]
+            },
+            {
+              "module": "ExecutionGate",
+              "roles": [
+                "EngineeringSupervisor",
+                "EngineeringManager"
+              ],
+              "actions": [
+                "View",
+                "StartWork"
+              ]
+            }
+          ]
+        }
+      }
+    },
     "seed": {
       "permits-execution-requirement": {
         "version": 1,

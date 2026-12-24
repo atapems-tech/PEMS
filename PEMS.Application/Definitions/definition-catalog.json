@@ -952,6 +952,8 @@
       "grants": { "type": "array", "items": { "$ref": "#/inputs/permission-set.grant" }, "description": { "en": "Which roles get which permission.", "fa": "کدام نقش‌ها کدام مجوز را می‌گیرند." } },
       "separationOfDuties": { "type": "array", "items": { "$ref": "#/inputs/permission-set.separation" }, "description": { "en": "Pairs of permissions one user may not hold together.", "fa": "جفت مجوزهایی که یک کاربر نباید هم‌زمان داشته باشد." } },
       "replaces": { "type": "array", "items": { "$ref": "#/inputs/permission-set.replacement" }, "description": { "en": "What this definition takes over from an older one.", "fa": "آنچه این تعریف از تعریف قدیمی‌تر بر عهده می‌گیرد." } },
+      "actions": { "type": "array", "items": { "$ref": "#/inputs/permission-set.action" }, "description": { "en": "The named actions of a module, given while the module has none.", "fa": "کنش‌های نام‌دار یک ماژول؛ تا وقتی ماژول هیچ‌کدام را ندارد داده می‌شود." } },
+      "viewWithAny": { "type": "array", "description": { "en": "Modules where a role that may do anything may also view.", "fa": "ماژول‌هایی که هر نقش دارای یک مجوز، مشاهده را هم می‌گیرد." } },
       "matrix": { "description": { "en": "The permissions matrix: one row per role and module with its flags.", "fa": "ماتریس دسترسی: برای هر نقش و ماژول یک ردیف با نشانه‌هایش." } }
     } },
     "permission-set.permission": { "type": "object", "description": { "en": "The inputs of permission-set.permission.", "fa": "ورودی‌های permission-set.permission." }, "properties": {
@@ -972,7 +974,14 @@
     } },
     "permission-set.matrix": { "type": "object", "description": { "en": "The inputs of permission-set.matrix.", "fa": "ورودی‌های permission-set.matrix." }, "properties": {
       "role": { "description": { "en": "The role of the matrix row.", "fa": "نقش این ردیف ماتریس." } },
-      "module": { "description": { "en": "The slug of the module that owns the part.", "fa": "نامک ماژولی که مالک این بخش است." } }
+      "module": { "description": { "en": "The slug of the module that owns the part.", "fa": "نامک ماژولی که مالک این بخش است." } },
+      "only": { "type": "string", "description": { "en": "Narrows when the row is added: new-module (no role has a row of the module yet) or new-role (the role is new).", "fa": "زمان افزودن ردیف را محدود می‌کند: new-module (هنوز هیچ نقشی ردیفی از ماژول ندارد) یا new-role (نقش تازه است)." } }
+    } },
+    "permission-set.action": { "type": "object", "description": { "en": "The inputs of permission-set.action.", "fa": "ورودی‌های permission-set.action." }, "properties": {
+      "module": { "type": "string", "required": true, "description": { "en": "The module, in PascalCase.", "fa": "ماژول، به شکل PascalCase." } },
+      "roles": { "type": "array", "description": { "en": "The roles that get the actions.", "fa": "نقش‌هایی که کنش‌ها را می‌گیرند." } },
+      "flag": { "type": "string", "description": { "en": "Instead of roles: every role whose matrix row of the module has this flag.", "fa": "به‌جای نقش‌ها: هر نقشی که ردیف ماتریسش در این ماژول این نشانه را دارد." } },
+      "actions": { "type": "array", "required": true, "description": { "en": "The names of the actions.", "fa": "نام کنش‌ها." } }
     } },
     "permission-set.replacement": { "type": "object", "description": { "en": "The inputs of permission-set.replacement.", "fa": "ورودی‌های permission-set.replacement." }, "properties": {
       "permission": { "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } },

@@ -401,6 +401,168 @@
             }
           ]
         }
+      },
+      "supply-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Default access of procurement",
+          "fa": "دسترسی پیش‌فرض تدارکات"
+        },
+        "payload": {
+          "module": "Supply",
+          "matrix": [
+            {
+              "role": "ContractManager",
+              "module": "Vendors",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "MaterialRequisition",
+              "create": true,
+              "edit": true,
+              "approve": true
+            },
+            {
+              "role": "DisciplineEngineer",
+              "module": "MaterialRequisition",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "DisciplineEngineer",
+              "module": "ProcurementPackage",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "ContractManager",
+              "module": "ProcurementPackage",
+              "create": true,
+              "edit": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "ProcurementPackage",
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "ProcurementPackage"
+            },
+            {
+              "role": "DisciplineEngineer",
+              "module": "Tender",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "ContractManager",
+              "module": "Tender",
+              "create": true,
+              "edit": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "Tender",
+              "edit": true
+            },
+            {
+              "role": "QAManager",
+              "module": "Tender",
+              "edit": true
+            },
+            {
+              "role": "Finance",
+              "module": "Tender",
+              "edit": true
+            },
+            {
+              "role": "Viewer",
+              "module": "Tender"
+            },
+            {
+              "role": "ContractManager",
+              "module": "PurchaseOrder",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "Viewer",
+              "module": "PurchaseOrder"
+            },
+            {
+              "role": "PRC.Buyer",
+              "module": "PurchaseOrder",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "PRC.Manager",
+              "module": "PurchaseOrder",
+              "approve": true
+            }
+          ],
+          "viewWithAny": [
+            "Vendors",
+            "Contracts",
+            "IRN",
+            "StoreRequisition",
+            "MaterialItem",
+            "ProcurementPackage"
+          ]
+        }
+      },
+      "supply-role-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Access of a new procurement role",
+          "fa": "دسترسی نقش تازه‌ی تدارکات"
+        },
+        "payload": {
+          "module": "Supply",
+          "matrix": [
+            {
+              "role": "PRC.Buyer",
+              "module": "MaterialRequisition",
+              "only": "new-role",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "PRC.Manager",
+              "module": "MaterialRequisition",
+              "only": "new-role",
+              "edit": true
+            },
+            {
+              "role": "PRC.Buyer",
+              "module": "ProcurementPackage",
+              "only": "new-role"
+            },
+            {
+              "role": "PRC.Manager",
+              "module": "ProcurementPackage",
+              "only": "new-role"
+            },
+            {
+              "role": "PRC.Buyer",
+              "module": "PreProcurement",
+              "only": "new-role",
+              "edit": true
+            },
+            {
+              "role": "PRC.Manager",
+              "module": "PreProcurement",
+              "only": "new-role",
+              "edit": true,
+              "approve": true
+            }
+          ]
+        }
       }
     },
     "seed": {

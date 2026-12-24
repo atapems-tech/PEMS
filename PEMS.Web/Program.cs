@@ -773,21 +773,11 @@ using (var scope = app.Services.CreateScope())
     // خالی می‌شوند و UI مربوط به default items/discipline list هیچ آیتمی نشان نمی‌دهد.
     await PEMS.Persistence.Seed.DisciplineSeeder.SeedAsync(scope.ServiceProvider);
 
-    var permissionService = scope.ServiceProvider.GetRequiredService<IPermissionService>();
-    await permissionService.SeedDefaultsAsync();
-
-    // طبق CMMS-10a ADR-02: پایه‌ی مجوزدهی عمومی Role/Module/Action - فقط برای Permit
-    var roleModuleActionService = scope.ServiceProvider.GetRequiredService<IRoleModuleActionService>();
-    await roleModuleActionService.SeedDefaultsAsync();
-
     // Role Catalog: نقش‌های پایه + متادیتا (فقط افزودنی، Idempotent) - باید قبل از SeedFromLegacyAsync
     // اجرا شود تا RolePermission های نقش‌های تازه‌ساخته‌شده به Grant همگام شوند.
     var roleCatalogResult = await PEMS.Persistence.Seed.RoleCatalogSeeder.SeedAsync(scope.ServiceProvider);
     foreach (var (custom, baseline) in roleCatalogResult.PossibleDuplicates)
         app.Logger.LogWarning("Role Catalog: custom role '{Custom}' looks like baseline role '{Baseline}' (not merged).", custom, baseline);
-
-    // P0-09: هر نقشی که روی ماژول‌های خرید/انبار مجوز دارد View هم بگیرد (فقط افزایشی) - قبل از SeedFromLegacyAsync
-    await PEMS.Persistence.Seed.ProcurementReadViewSeeder.SeedAsync(scope.ServiceProvider);
 
     // طبق سند RBAC-ABAC Authorization Architecture (فاز ۱): داده‌ی RolePermission/
     // RoleModuleAction/AspNetUserRoles بالا را به مدل عمومی جدید (Permission/RolePermissionGrant/

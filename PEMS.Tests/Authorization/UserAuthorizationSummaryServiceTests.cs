@@ -29,7 +29,7 @@ public class UserAuthorizationSummaryServiceTests
 
         var access = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, access);
-        await permissionService.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);

@@ -15,6 +15,64 @@
     "module": {
       "slug": "maintenance"
     },
+    "permissions": {
+      "maintenance-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Default access of maintenance data",
+          "fa": "دسترسی پیش‌فرض داده‌های نگهداری"
+        },
+        "payload": {
+          "module": "Maintenance",
+          "matrix": [
+            {
+              "role": "MaintenanceEngineer",
+              "module": "Crew",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "Crew",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "Crew",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "Viewer",
+              "module": "Crew"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "MaintenanceMasterData",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "MaintenanceMasterData",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "MaintenanceMasterData",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "Viewer",
+              "module": "MaintenanceMasterData"
+            }
+          ]
+        }
+      }
+    },
     "contents": {
       "models": [
         "maintenance.failure-mode",

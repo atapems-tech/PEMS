@@ -21,6 +21,18 @@ public static class ShippedPermissionSets
         "contracts-governance", "procurement-package-governance", "purchase-order-governance",
     ];
 
+    /// <summary>SCRUM-1348: the default access rows of the modules (before: PermissionService and RoleModuleActionService.SeedDefaultsAsync), without the rows of a new role.</summary>
+    public static readonly string[] ModuleDefaults =
+    [
+        "admin-defaults", "ai-defaults", "assets-defaults", "barcode-defaults", "correspondence-defaults", "imports-defaults", "maintenance-defaults", "permits-defaults",
+        "production-defaults", "reliability-defaults", "supply-defaults", "warehouse-access", "work-defaults",
+    ];
+
+    /// <summary>SCRUM-1348: the access rows a role of the catalogue gets when it is new (before: DefaultPermissions of RoleCatalog); apply them before the role is made.</summary>
+    public static readonly string[] NewRoleDefaults = ["supply-role-defaults", "warehouse-role-defaults"];
+
+    public static Task ApplyDefaultsAsync(PEMSDbContext db, params string[] more) => ApplyAsync(db, [.. ModuleDefaults, .. more]);
+
     public static async Task ApplyAsync(PEMSDbContext db, params string[] keys)
     {
         // SCRUM-1313: each permission set as its own file, whether it ships as one or is held in a container (the package itself holds containers of every kind)

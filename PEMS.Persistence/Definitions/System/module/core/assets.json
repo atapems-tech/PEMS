@@ -135,6 +135,38 @@
             {
               "role": "Viewer",
               "module": "FunctionalLocationImport"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "Inspection",
+              "only": "new-module",
+              "create": true
+            },
+            {
+              "role": "QAManager",
+              "module": "Inspection",
+              "only": "new-module",
+              "create": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "Inspection",
+              "only": "new-module",
+              "create": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "Inspection",
+              "only": "new-module",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "Inspection",
+              "only": "new-module"
             }
           ]
         }

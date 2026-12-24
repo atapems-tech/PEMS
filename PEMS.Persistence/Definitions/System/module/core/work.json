@@ -2715,6 +2715,121 @@
             }
           ]
         }
+      },
+      "work-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Default access of work management",
+          "fa": "دسترسی پیش‌فرض مدیریت کار"
+        },
+        "payload": {
+          "module": "Work",
+          "matrix": [
+            {
+              "role": "MaintenanceEngineer",
+              "module": "WorkRequest",
+              "only": "new-module",
+              "create": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "WorkRequest",
+              "only": "new-module",
+              "create": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "WorkRequest",
+              "only": "new-module",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "DisciplineEngineer",
+              "module": "WorkRequest",
+              "only": "new-module",
+              "create": true
+            },
+            {
+              "role": "Viewer",
+              "module": "WorkRequest",
+              "only": "new-module"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "JobPlan",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "JobPlan",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "JobPlan",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "Viewer",
+              "module": "JobPlan"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "MaintenancePlan",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "MaintenancePlan",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "MaintenancePlan",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "Viewer",
+              "module": "MaintenancePlan"
+            }
+          ],
+          "actions": [
+            {
+              "module": "ShiftHandover",
+              "roles": [
+                "MaintenanceEngineer",
+                "EngineeringSupervisor",
+                "EngineeringManager"
+              ],
+              "actions": [
+                "View",
+                "Create",
+                "Prepare",
+                "Acknowledge",
+                "Complete"
+              ]
+            },
+            {
+              "module": "ShiftHandover",
+              "roles": [
+                "QAManager",
+                "Viewer"
+              ],
+              "actions": [
+                "View"
+              ]
+            }
+          ]
+        }
       }
     },
     "settings": {

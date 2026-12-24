@@ -28,5 +28,4 @@ public class FakePermissionService : IPermissionService
 
     public Task SetPermissionsAsync(string roleName, IEnumerable<ModulePermissionInput> permissions) => Task.CompletedTask;
 
-    public Task SeedDefaultsAsync() => Task.CompletedTask;
 }

@@ -174,6 +174,229 @@
               "module": "ReplenishmentRecommendation",
               "create": true,
               "edit": true
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "IRN",
+              "create": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "IRN",
+              "create": true
+            },
+            {
+              "role": "Viewer",
+              "module": "IRN"
+            },
+            {
+              "role": "QAManager",
+              "module": "IRN",
+              "edit": true,
+              "approve": true
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "MaterialItem",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "MaterialItem",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "MaterialItem",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "Viewer",
+              "module": "MaterialItem"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "StoreRequisition",
+              "only": "new-module",
+              "create": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "StoreRequisition",
+              "only": "new-module",
+              "create": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "StoreRequisition",
+              "only": "new-module",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "StoreRequisition",
+              "only": "new-module"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "InventoryMasterData",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "InventoryMasterData",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "InventoryMasterData",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "Viewer",
+              "module": "InventoryMasterData"
+            }
+          ],
+          "actions": [
+            {
+              "module": "StoreRequisition",
+              "flag": "view",
+              "actions": [
+                "View"
+              ]
+            },
+            {
+              "module": "StoreRequisition",
+              "flag": "create",
+              "actions": [
+                "Create",
+                "Submit"
+              ]
+            },
+            {
+              "module": "StoreRequisition",
+              "flag": "approve",
+              "actions": [
+                "Approve",
+                "Reject",
+                "SetApprovedQuantity",
+                "Reserve",
+                "Issue",
+                "Close",
+                "CloseShort",
+                "Cancel"
+              ]
+            },
+            {
+              "module": "StoreRequisition",
+              "roles": [
+                "WH.Manager"
+              ],
+              "actions": [
+                "View",
+                "Create",
+                "Submit",
+                "Approve",
+                "Reject",
+                "SetApprovedQuantity",
+                "Reserve",
+                "Issue",
+                "Close",
+                "CloseShort",
+                "Cancel"
+              ]
+            },
+            {
+              "module": "StoreRequisition",
+              "roles": [
+                "WH.Storekeeper"
+              ],
+              "actions": [
+                "View",
+                "Create",
+                "Submit",
+                "Reserve",
+                "Issue",
+                "Close"
+              ]
+            }
+          ]
+        }
+      },
+      "warehouse-role-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Access of a new warehouse role",
+          "fa": "دسترسی نقش تازه‌ی انبار"
+        },
+        "payload": {
+          "module": "Warehouse",
+          "matrix": [
+            {
+              "role": "WH.Manager",
+              "module": "IRN",
+              "only": "new-role",
+              "edit": true
+            },
+            {
+              "role": "WH.Storekeeper",
+              "module": "IRN",
+              "only": "new-role",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "PRC.Buyer",
+              "module": "IRN",
+              "only": "new-role"
+            },
+            {
+              "role": "WH.Manager",
+              "module": "MaterialItem",
+              "only": "new-role",
+              "edit": true
+            },
+            {
+              "role": "WH.Storekeeper",
+              "module": "MaterialItem",
+              "only": "new-role",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "WH.Manager",
+              "module": "StoreRequisition",
+              "only": "new-role",
+              "approve": true
+            },
+            {
+              "role": "WH.Storekeeper",
+              "module": "StoreRequisition",
+              "only": "new-role",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "WH.Manager",
+              "module": "InventoryMasterData",
+              "only": "new-role",
+              "edit": true
+            },
+            {
+              "role": "WH.Storekeeper",
+              "module": "InventoryMasterData",
+              "only": "new-role",
+              "create": true,
+              "edit": true
             }
           ]
         }

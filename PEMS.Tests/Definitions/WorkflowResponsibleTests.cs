@@ -95,7 +95,6 @@ public sealed class WorkflowResponsibleTests
     private sealed class NoActions : IRoleModuleActionService
     {
         public Task<bool> HasActionAsync(IEnumerable<string> userRoles, string module, string action) => Task.FromResult(false);
-        public Task SeedDefaultsAsync() => Task.CompletedTask;
     }
 
     [Fact]

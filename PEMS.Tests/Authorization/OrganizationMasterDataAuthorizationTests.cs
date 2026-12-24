@@ -33,7 +33,7 @@ public class OrganizationMasterDataAuthorizationTests
 
         var accessControl = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, accessControl);
-        await permissionService.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);

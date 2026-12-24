@@ -15,6 +15,47 @@
     "module": {
       "slug": "production"
     },
+    "permissions": {
+      "production-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Default access of production",
+          "fa": "دسترسی پیش‌فرض تولید"
+        },
+        "payload": {
+          "module": "Production",
+          "matrix": [
+            {
+              "role": "MaintenanceEngineer",
+              "module": "Production",
+              "create": true,
+              "edit": true,
+              "hold": true,
+              "releaseHold": true
+            },
+            {
+              "role": "QAManager",
+              "module": "Production",
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "Production",
+              "create": true,
+              "edit": true,
+              "delete": true,
+              "approve": true,
+              "hold": true,
+              "releaseHold": true
+            },
+            {
+              "role": "Viewer",
+              "module": "Production"
+            }
+          ]
+        }
+      }
+    },
     "forms": {
       "production-work-center-create": {
         "version": 1,

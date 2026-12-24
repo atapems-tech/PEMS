@@ -51,8 +51,7 @@ public class PermissionSeedHardeningTests
     {
         var service = CreateService($"S1_{module}", out var ctx);
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults", "contracts-governance", "assets-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance");
 
         var seededRoles = ctx.RolePermissions.Where(x => x.ModuleName == module).Select(x => x.RoleName).ToList();
 
@@ -68,13 +67,11 @@ public class PermissionSeedHardeningTests
     {
         var service = CreateService($"S2_{module}", out var ctx);
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults", "contracts-governance", "assets-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance");
         var countAfterFirst = ctx.RolePermissions.Count(x => x.ModuleName == module);
         Assert.Equal(expectedRoles.Length, countAfterFirst);
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults", "contracts-governance", "assets-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance");
         var countAfterSecond = ctx.RolePermissions.Count(x => x.ModuleName == module);
 
         Assert.Equal(countAfterFirst, countAfterSecond);
@@ -102,8 +99,7 @@ public class PermissionSeedHardeningTests
         ctx.RolePermissions.Add(preExisting);
         await ctx.SaveChangesAsync();
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults", "contracts-governance", "assets-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance");
 
         var rows = ctx.RolePermissions.Where(x => x.ModuleName == module).ToList();
 
@@ -123,13 +119,11 @@ public class PermissionSeedHardeningTests
     {
         var service = CreateService(nameof(Scenario4_ExistingWorkOrderSeed_WorkOrderUnchanged_AllHardenedModulesReconciled), out var ctx);
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults", "contracts-governance", "assets-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance");
         var workOrderCountAfterFirst = ctx.RolePermissions.Count(x => x.ModuleName == "WorkOrder");
         Assert.True(workOrderCountAfterFirst > 0);
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults", "contracts-governance", "assets-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance");
         var workOrderCountAfterSecond = ctx.RolePermissions.Count(x => x.ModuleName == "WorkOrder");
         Assert.Equal(workOrderCountAfterFirst, workOrderCountAfterSecond);
 
@@ -150,8 +144,7 @@ public class PermissionSeedHardeningTests
     {
         var service = CreateService(nameof(AllHardenedModules_SeedDefaultsAsync_OnlyCreatesRolePermissions_NotGrants), out var ctx);
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults", "contracts-governance", "assets-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance");
 
         Assert.Equal(0, ctx.RolePermissionGrants.Count());
         Assert.True(ctx.RolePermissions.Count(x => x.ModuleName == "Contracts") > 0);

@@ -32,8 +32,7 @@ public class PermissionSeedGapFixTests
         var ctx = PemsDbContextFactory.CreateInMemory(nameof(SeedDefaultsAsync_OnEmptyDatabase_SeedsAllPreviouslyDeadModules));
         var service = new PermissionService(ctx, new AccessControlService(ctx));
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults", "contracts-governance", "assets-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance");
 
         foreach (var module in PreviouslyDeadModules)
         {
@@ -50,8 +49,7 @@ public class PermissionSeedGapFixTests
         var ctx = PemsDbContextFactory.CreateInMemory(nameof(SeedDefaultsAsync_OnEmptyDatabase_StillSeedsAlreadyWorkingModules));
         var service = new PermissionService(ctx, new AccessControlService(ctx));
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults", "contracts-governance", "assets-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance");
 
         foreach (var module in AlreadyWorkingModules)
         {
@@ -66,13 +64,11 @@ public class PermissionSeedGapFixTests
         var ctx = PemsDbContextFactory.CreateInMemory(nameof(SeedDefaultsAsync_CalledTwice_DoesNotDuplicateRows));
         var service = new PermissionService(ctx, new AccessControlService(ctx));
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults", "contracts-governance", "assets-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance");
         var countsAfterFirstRun = (PreviouslyDeadModules.Concat(AlreadyWorkingModules))
             .ToDictionary(m => m, m => ctx.RolePermissions.Count(x => x.ModuleName == m));
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults", "contracts-governance", "assets-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance");
 
         foreach (var module in PreviouslyDeadModules.Concat(AlreadyWorkingModules))
         {
@@ -90,8 +86,7 @@ public class PermissionSeedGapFixTests
         var ctx = PemsDbContextFactory.CreateInMemory(nameof(SeedDefaultsAsync_OnDatabaseWithOnlyWorkOrderSeeded_StillAddsTheOtherEightModules));
         var service = new PermissionService(ctx, new AccessControlService(ctx));
 
-        await service.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults", "contracts-governance", "assets-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "contracts-governance");
         Assert.True(ctx.RolePermissions.Count(x => x.ModuleName == "WorkOrder") > 0);
 
         foreach (var module in PreviouslyDeadModules)

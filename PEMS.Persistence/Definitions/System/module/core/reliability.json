@@ -16,6 +16,140 @@
       "slug": "reliability",
       "enabled": true
     },
+    "permissions": {
+      "reliability-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Default access of reliability",
+          "fa": "دسترسی پیش‌فرض قابلیت اطمینان"
+        },
+        "payload": {
+          "module": "Reliability",
+          "matrix": [
+            {
+              "role": "MaintenanceEngineer",
+              "module": "EquipmentCriticality",
+              "create": true
+            },
+            {
+              "role": "QAManager",
+              "module": "EquipmentCriticality",
+              "create": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "EquipmentCriticality",
+              "create": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "EquipmentCriticality",
+              "create": true
+            },
+            {
+              "role": "Viewer",
+              "module": "EquipmentCriticality"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "CriticalityAssessment",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "CriticalityAssessment",
+              "create": true,
+              "edit": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "CriticalityAssessment",
+              "create": true,
+              "edit": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "CriticalityAssessment"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "RCMFMEA",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "RCMFMEA",
+              "create": true,
+              "edit": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "RCMFMEA",
+              "create": true,
+              "edit": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "RCMFMEA"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "Reliability",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "Reliability",
+              "create": true,
+              "edit": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "Reliability",
+              "create": true,
+              "edit": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "Reliability"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "MaintenanceStrategy",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "MaintenanceStrategy",
+              "create": true,
+              "edit": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "MaintenanceStrategy",
+              "create": true,
+              "edit": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "MaintenanceStrategy"
+            }
+          ]
+        }
+      }
+    },
     "contents": {
       "models": [
         "reliability.ai-insight",

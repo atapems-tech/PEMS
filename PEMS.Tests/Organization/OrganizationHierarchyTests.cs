@@ -16,7 +16,6 @@ public class OrganizationHierarchyTests
     private sealed class NoActions : IRoleModuleActionService
     {
         public Task<bool> HasActionAsync(IEnumerable<string> userRoles, string module, string action) => Task.FromResult(true);
-        public Task SeedDefaultsAsync() => Task.CompletedTask;
     }
 
     private static PEMSDbContext NewDb() => PemsDbContextFactory.CreateInMemory("org_" + Guid.NewGuid().ToString("N"));

@@ -14,6 +14,4 @@ public interface IPermissionService
     Task SetPermissionsAsync(string roleName, IEnumerable<ModulePermissionInput> permissions);
 
     Task<bool> HasPermissionAsync(IEnumerable<string> userRoles, string moduleName, string action);
-
-    Task SeedDefaultsAsync();
 }

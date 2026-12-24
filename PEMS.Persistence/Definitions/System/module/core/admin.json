@@ -25,6 +25,24 @@
         ]
       }
     },
+    "permissions": {
+      "admin-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Default access of setup",
+          "fa": "دسترسی پیش‌فرض راه‌اندازی"
+        },
+        "payload": {
+          "module": "Admin",
+          "matrix": [
+            {
+              "role": "EngineeringManager",
+              "module": "Setup"
+            }
+          ]
+        }
+      }
+    },
     "contents": {
       "models": [
         "admin.change-set",
