@@ -615,9 +615,12 @@
           "fa": "Reminder: referral overdue",
           "en": "Reminder: referral overdue"
         },
+        "show": {
+          "days": "max(1, diffDays(today(), values['due-date']))"
+        },
         "message": {
-          "fa": "{letter.letter-number} - {letter.subject}: overdue since {due-date}",
-          "en": "{letter.letter-number} - {letter.subject}: overdue since {due-date}"
+          "fa": "{letter.letter-number} - {letter.subject}: {days} day(s) overdue since {due-date}",
+          "en": "{letter.letter-number} - {letter.subject}: {days} day(s) overdue since {due-date}"
         },
         "url": "/p/letter-details?id={letter}"
       }

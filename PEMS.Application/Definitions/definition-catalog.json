@@ -811,6 +811,7 @@
       "when": { "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } },
       "to": { "description": { "en": "The end: the status reached, the field written, or who is told.", "fa": "پایان: وضعیتی که به آن می‌رسد، فیلدی که نوشته می‌شود، یا کسی که خبردار می‌شود." } },
       "title": { "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } },
+      "show": { "type": "object", "description": { "en": "Values worked out for the text: a name to an expression; {name} in the text shows it.", "fa": "مقدارهایی که برای متن حساب می‌شوند: نام به عبارت؛ {name} در متن آن را نشان می‌دهد." } },
       "message": { "description": { "en": "The text shown to the user, in fa and en.", "fa": "متنی که به کاربر نشان داده می‌شود، به فارسی و انگلیسی." } },
       "url": { "description": { "en": "A local address.", "fa": "یک نشانی محلی." } },
       "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
@@ -872,6 +873,7 @@
     } },
     "rule": { "type": "object", "description": { "en": "The inputs of rule.", "fa": "ورودی‌های rule." }, "properties": {
       "when": { "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } },
+      "show": { "type": "object", "description": { "en": "Values worked out for the text: a name to an expression; {name} in the text shows it.", "fa": "مقدارهایی که برای متن حساب می‌شوند: نام به عبارت؛ {name} در متن آن را نشان می‌دهد." } },
       "message": { "description": { "en": "The text shown to the user, in fa and en.", "fa": "متنی که به کاربر نشان داده می‌شود، به فارسی و انگلیسی." } },
       "field": { "description": { "en": "The field this part reads or writes.", "fa": "فیلدی که این بخش می‌خواند یا می‌نویسد." } },
       "settings": { "description": { "en": "The settings of the part: values fixed by the definition.", "fa": "تنظیمات این بخش: مقدارهایی که تعریف ثابت می‌کند." } },

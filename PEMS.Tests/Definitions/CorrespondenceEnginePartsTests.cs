@@ -122,6 +122,39 @@ public sealed class CorrespondenceEnginePartsTests
     [InlineData("""{ "entity": "Vendor", "field": "vendor" }""", "/follows/values")]
     public void A_wrong_follows_is_named(string follows, string pointer) => Assert.Contains(Follow(follows), e => e.Pointer == pointer);
 
+    // ---------------------------------------------------------------- values worked out for a text
+    [Fact]
+    public void A_refusal_names_what_the_rule_found()
+    {
+        const string rules = """[ { "when": "!isEmpty(except(tokens(values.name), ['Date']))", "show": { "found": "except(tokens(values.name), ['Date'])" }, "message": { "fa": "ناشناخته: {found}", "en": "Unknown: {found}" } } ]""";
+        var errors = new List<DefinitionFieldError>();
+        RecordRules.Validate(JsonNode.Parse(rules), Model(Party), errors);
+        Assert.Empty(errors);
+        var none = new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>();
+        var settings = new Dictionary<string, IReadOnlyDictionary<string, object?>>();
+        var broken = RecordRules.Broken(RecordRules.Parse(JsonNode.Parse(rules))!, new Dictionary<string, object?> { ["name"] = "{{Bogus}} {{Date}} {{Other}}" }, settings, none, DateTime.Now);
+        Assert.Equal("Unknown: Bogus, Other", RecordRules.MessageOf(broken!).Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
+        Assert.Null(RecordRules.Broken(RecordRules.Parse(JsonNode.Parse(rules))!, new Dictionary<string, object?> { ["name"] = "{{Date}}" }, settings, none, DateTime.Now));
+        MessageValues.Validate(JsonNode.Parse("""{ "Bad-Name": "1", "ok": "nothing(" }"""), "/x", RecordRules.Roots, errors);
+        Assert.Equal(["/x/show/Bad-Name", "/x/show/ok"], errors.Select(e => e.Pointer));
+    }
+
+    // ---------------------------------------------------------------- user choices
+    [Fact]
+    public void Choices_by_relation_show_managers_then_peers_then_the_people_below()
+    {
+        var relations = new PEMS.Application.Organization.OrgRelations([1], [new(4, "Bo", null, 1)], [3]);
+        Assert.Equal([0, 1, 2, 3, 3], new int?[] { 1, 3, 4, 9, null }.Select(e => UserOptionsProvider.RelationRank(relations, e)));
+    }
+
+    [Fact]
+    public void A_gate_belongs_to_a_source_of_one_row()
+    {
+        static IEnumerable<string> Check(string where) => new RecordGridProvider(null!).ValidateParameters(JsonNode.Parse($$"""{ "recordType": "shop.order", "fields": ["name"], "gate": "edit", "where": {{where}} }""")!.AsObject()).Select(e => e.Pointer);
+        Assert.DoesNotContain("/gate", Check("""{ "id": "param:id" }"""));
+        Assert.Contains("/gate", Check("""{ "name": "x" }"""));
+    }
+
     // ---------------------------------------------------------------- the daily run
     [Theory]
     [InlineData("07:30", 7, 30)]

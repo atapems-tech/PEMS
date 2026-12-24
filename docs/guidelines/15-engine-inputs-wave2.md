@@ -863,6 +863,8 @@ This replaces the "Not done here" line of the section "Definition editor: one ca
 - **Where `thread`** - `"id": { "thread": { "parent": "parent-letter", "of": "param:id" } }`: every row of the conversation of that row; with `"up": true` only the row and those above it. **Count `thread`** - `"thread": true` with `parent`: how many rows of the conversation the reader may see. **Rule count `holder`** - `{ "holder": { "user": "approvers", "permission": "X.Approve" } }`: 1 when the user in the field holds the right. **Counts with `measure` min or max and `of`** give a value instead of a number.
 - **`exists`** - `where` takes the operators of a where (`eq ne gt gte lt lte in notIn null`); `department` names the member field with the reader's department; `onBehalf` `{ model, giver, taker, expr }` also counts rows of somebody who handed over their work; `under` finds a row of a tree or one below it. **`range`** on a date field - `{ "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } }`: the period of a report, whole days; without a first day the last `days` days.
 - **`derived: false`** on a field: the derived pages, forms and exports leave it out.
+- **`gate` of a source of one row** (`RecordData.cs`) - `"where": { "id": "param:id" }, "gate": "edit"`: the row is read only when that gate of the model lets it through, so an edit form does not open for a user whose save would be refused.
+- **`user-options` `byRelation`** (`RecordEntityLookups.cs`) - `true`: the reader's managers first, then peers, then the people below, then the others, each by name.
 
 *Writing*
 - **`action.run`** - `{ "action": "<other action>" }` as a step: a shared part of several actions; its answers are read as `step:as.inner.key` (in `when`: `steps.as['inner.key']`).
@@ -873,6 +875,9 @@ This replaces the "Not done here" line of the section "Definition editor: one ca
 - **`numberingWhen`** on a numbered field - `[ { "when": { "letter-type": "Incoming", "receipt-channel": "*" }, "numbering": "..." } ]`: the first case that holds gives the pattern (`*`: any value); else `numbering`.
 - **Number tokens** - `{jyyyy:received-date}` (a date part of a date field), `{field:project.ProjectCode:code:GEN}` (any path as a code), `{user:department.Code@sender-department:GEN}` (the department of a field, else of the user).
 - **Expressions** - `replace(text, old, new)`, `fillTokensHtml`. `diffDays(a, b)` is a MINUS b: "a is after b" is `diffDays(a, b) >= 1`.
+
+*Texts*
+- **`show`** on a save rule and on a reminder (`MessageValues.cs`) - `"show": { "days": "max(1, diffDays(today(), values['due-date']))" }`, then `{days}` in the text: a value worked out for the message (a list is shown with commas). It changes the text only, never what is refused or sent. Use it instead of a general sentence when the old text named what was wrong.
 
 *Time*
 - **Reminder** - `daily`: false (only by `reminders.run`) or the name of an app setting that turns its daily run on; `where` with exists; `to` fields. **`reminders.run`** `{ "recordTypes": [ ... ] }` sends them by hand and gives `sent`.

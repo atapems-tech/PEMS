@@ -39,6 +39,9 @@ public sealed record RecordReminder(string Name, string When, IReadOnlyList<stri
 
     /// <summary>SCRUM-1080: the app setting (true or false, false when it is missing) that turns the daily run of this reminder on.</summary>
     public string? DailySetting { get; init; }
+
+    /// <summary>SCRUM-1080: the named values of its texts (<see cref="MessageValues"/>).</summary>
+    public IReadOnlyDictionary<string, string> Show { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 }
 
 public static class RecordReminders
@@ -59,7 +62,7 @@ public static class RecordReminders
             var to = EntityJson.Names(o["to"]).Where(n => n.Length > 0).ToList();
             if (EntityJson.Str(o["name"]) is not { } name || (EntityJson.Str(o["when"]) ?? (o["at"] is null && o["where"] is null ? null : "true")) is not { } when || (EntityJson.Str(o["url"]) ?? defaultUrl) is not { } url || to.Count == 0
                 || Text(o["title"]) is not { } title || Text(o["message"]) is not { } message) continue;
-            list.Add(new(name, when, to, title, message, url, o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null) { At = EntityJson.Str(o["at"]), Stamp = EntityJson.Str(o["stamp"]), DailySetting = EntityJson.Str(o["daily"]), Daily = !(o["daily"] is JsonValue daily && daily.TryGetValue<bool>(out var everyDay) && !everyDay) });
+            list.Add(new(name, when, to, title, message, url, o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null) { Show = MessageValues.Parse(o[MessageValues.Property]), At = EntityJson.Str(o["at"]), Stamp = EntityJson.Str(o["stamp"]), DailySetting = EntityJson.Str(o["daily"]), Daily = !(o["daily"] is JsonValue daily && daily.TryGetValue<bool>(out var everyDay) && !everyDay) });
         }
         return list.Count == 0 ? null : list;
     }
@@ -96,8 +99,9 @@ public static class RecordReminders
                 else DataSourceDefinitionKind.CheckLabel(o[k], $"{at}/{k}", errors);
             if ((o["url"] is not null || !type.IsModel) && (EntityJson.Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || url.Length > 300))   // SCRUM-1260: a model's reminder leads to /m/x/{id} by default
                 errors.Add(new($"{at}/url", "required", "Def_Err_Required", "url is a local address; {field} is the row's value, for example /p/x-details?id={id}."));
+            MessageValues.Validate(o[MessageValues.Property], at, Roots, errors);   // SCRUM-1080
             foreach (var k in new[] { "title", "message", "url" })
-                foreach (var n in Placeholders(o[k], type.IsModel))
+                foreach (var n in Placeholders(o[k], type.IsModel).Where(x => k == "url" || (o[MessageValues.Property] as JsonObject)?.ContainsKey(x) != true))
                     if (!(n.Split('.') is [var lookup, _] ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModelKey(l.Target ?? "", out _, out _) : type.Readable(n))) errors.Add(new($"{at}/{k}", "unknown-field", "Def_Err_UnknownField", $"'{{{n}}}' is not a field of the record type."));
             if (o["where"] is null) continue;
             if (o["where"] is not JsonObject where) { errors.Add(new($"{at}/where", "wrong-type", "Def_Err_Type", "where is an object: field to value.")); continue; }
@@ -136,8 +140,7 @@ public static class RecordReminders
             object? hit;
             try
             {
-                var values = row.ToDictionary(r => r.Key, r => r.Value is DateTime d ? (object?)d.ToString("s", CultureInfo.InvariantCulture) : r.Value is DBNull ? null : r.Value, StringComparer.Ordinal);
-                hit = compiled.Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["values"] = values }, now));
+                hit = compiled.Evaluate(Context(row, now));
             }
             catch (ExpressionException) { continue; }
             if (hit is not true || row.GetValueOrDefault("id") is not { } rawId) continue;
@@ -146,6 +149,21 @@ public static class RecordReminders
                 result.Add((id, user));
         }
         return result;
+    }
+
+    private static ExpressionContext Context(IReadOnlyDictionary<string, object?> row, DateTime now)
+        => new(new Dictionary<string, object?>
+        {
+            ["values"] = row.ToDictionary(r => r.Key, r => r.Value is DateTime d ? (object?)d.ToString("s", CultureInfo.InvariantCulture) : r.Value is DBNull ? null : r.Value, StringComparer.Ordinal),
+        }, now);
+
+    /// <summary>SCRUM-1080: the row with the named values of the reminder's texts beside its fields. Pure.</summary>
+    public static IReadOnlyDictionary<string, object?> WithShown(RecordReminder reminder, IReadOnlyDictionary<string, object?> row, DateTime now)
+    {
+        if (reminder.Show.Count == 0) return row;
+        var shown = new Dictionary<string, object?>(row, StringComparer.Ordinal);
+        foreach (var (name, value) in MessageValues.Of(reminder.Show, Context(row, now), Roots)) shown[name] = value;
+        return shown;
     }
 
     /// <summary>{field} in <paramref name="text"/> replaced by the row's value (a date as yyyy-MM-dd; the Persian twin for a Persian reader); <paramref name="escape"/> for an address. Pure.</summary>
@@ -217,7 +235,7 @@ public static class RecordReminders
                     foreach (var (id, user) in due)
                     {
                         if (!users.TryGetValue(user, out var userId)) continue;
-                        var row = byId[id];
+                        var row = WithShown(reminder, byId[id], now);
                         if (!timed) await notifications.ResolveRelatedAsync(userId, related, id);   // yesterday's reminder of this row gives way to today's
                         await notifications.CreateAsync(userId, Fill(reminder.Title.Resolve(culture), row, culture), Fill(reminder.Message.Resolve(culture), row, culture),
                             Fill(reminder.Url, row, culture, escape: true), related, id);

@@ -52,6 +52,9 @@ public sealed record RecordRule(string When, JsonNode? Message, string? Field, s
 
     /// <summary>SCRUM-1250 (wave 2): <c>"missing": true</c> = the rule holds (refuses) when a lookup field it names holds a value whose row does not exist (the <c>when</c> is not read then).</summary>
     public bool Missing { get; init; }
+
+    /// <summary>SCRUM-1080: the named values of the message (<see cref="MessageValues"/>).</summary>
+    public IReadOnlyDictionary<string, string> Show { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 }
 
 public static class RecordRules
@@ -72,6 +75,7 @@ public static class RecordRules
                       Measure = EntityJson.Str(c.Value!["measure"]), Of = EntityJson.Str(c.Value!["of"]), HolderField = EntityJson.Str((c.Value!["holder"] as JsonObject)?["user"]), HolderRight = EntityJson.Str((c.Value!["holder"] as JsonObject)?["permission"]) }).ToList())
                 { Lookups = (r["lookups"] as JsonObject ?? []).Where(l => EntityJson.Str(l.Value) is not null).ToDictionary(l => l.Key, l => EntityJson.Str(l.Value)!, StringComparer.Ordinal),
                   On = EntityJson.Str(r["on"]) is "create" or "update" or "delete" ? EntityJson.Str(r["on"]) : null,
+                  Show = MessageValues.Parse(r[MessageValues.Property]),
                   Missing = r["missing"] is JsonValue mv && mv.TryGetValue<bool>(out var missing) && missing }).ToList()
             : null;
 
@@ -89,6 +93,7 @@ public static class RecordRules
             var when = EntityJson.Str(r["when"]);
             if (string.IsNullOrWhiteSpace(when)) errors.Add(new($"{at}/when", "required", "Def_Err_Required", "A rule needs a condition (when) over values, settings and counts."));
             else if (!ExpressionCompiler.TryCompile(when, out _, out var ex, Roots)) errors.Add(new($"{at}/when", ex!.Code, "Def_Err_Expression", ex.Message));
+            MessageValues.Validate(r[MessageValues.Property], at, Roots, errors);   // SCRUM-1080
             if (r["message"] is null) errors.Add(new($"{at}/message", "required", "Def_Err_Required", "A rule needs a message in fa and en."));
             else DataSourceDefinitionKind.CheckLabel(r["message"], $"{at}/message", errors);
             if (r["missing"] is { } missingNode && !(missingNode is JsonValue missingValue && missingValue.TryGetValue<bool>(out _))) errors.Add(new($"{at}/missing", "wrong-type", "Def_Err_Type", "missing is true or false: the rule holds when a lookup it names has a value without a row."));   // SCRUM-1250
@@ -200,7 +205,11 @@ public static class RecordRules
                 ["lookups"] = looked is null ? new Dictionary<string, object?>() : looked.ToDictionary(x => x.Key, x => (object?)Shown(x.Value), StringComparer.Ordinal),
                 ["row"] = stored is null ? new Dictionary<string, object?>() : Shown(stored),
             }, now);
-            try { if (ExpressionCompiler.Compile(rule.When, Roots).EvaluateCondition(ctx)) return rule; }
+            try
+            {
+                if (ExpressionCompiler.Compile(rule.When, Roots).EvaluateCondition(ctx))
+                    return rule.Show.Count == 0 ? rule : rule with { Message = JsonSerializer.SerializeToNode(RecordWrites.Fill(MessageOf(rule), MessageValues.Of(rule.Show, ctx, Roots)), PemsJson.Options) };   // SCRUM-1080
+            }
             catch (ExpressionException) { }   // a value the condition cannot compare (an empty setting): the rule does not hold
         }
         return null;

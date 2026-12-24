@@ -11033,9 +11033,12 @@
           "fa": "Reminder: response overdue",
           "en": "Reminder: response overdue"
         },
+        "show": {
+          "days": "max(1, diffDays(today(), values['response-due-date']))"
+        },
         "message": {
-          "fa": "{letter-number} - {subject}: overdue since {response-due-date}",
-          "en": "{letter-number} - {subject}: overdue since {response-due-date}"
+          "fa": "{letter-number} - {subject}: {days} day(s) overdue since {response-due-date}",
+          "en": "{letter-number} - {subject}: {days} day(s) overdue since {response-due-date}"
         },
         "url": "/p/letter-details?id={id}"
       }

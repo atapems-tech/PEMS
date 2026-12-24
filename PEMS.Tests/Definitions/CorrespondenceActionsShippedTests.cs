@@ -132,7 +132,8 @@ public sealed class CorrespondenceActionsShippedTests
     public async Task A_reply_is_never_less_restricted_than_the_letter_it_answers(string parent, string? own, bool allowed)
     {
         var refusal = (await Compute("letter-compose-check", "v", Draft(("parentId", "5"), ("parentConfidentiality", parent), ("confidentialityLevel", own)))).Refusal;
-        Assert.Equal(allowed ? null : $"A reply cannot be less restricted than the original letter ({parent}).", refusal);
+        var level = parent == "HighlyConfidential" ? "Highly confidential" : parent;
+        Assert.Equal(allowed ? null : $"A reply cannot be less restricted than the original letter ({level}).", refusal);
     }
 
     [Fact]
@@ -173,6 +174,28 @@ public sealed class CorrespondenceActionsShippedTests
     }
 
     [Fact]
+    public void A_reminder_says_how_many_days_the_answer_is_late()
+    {
+        var reminder = Assert.Single(ModelRecords.Parse("correspondence", "letter", ShippedDefinitions.Payload("model", "correspondence.letter").ToJsonString()).Reminders!);
+        var row = new Dictionary<string, object?> { ["id"] = 3, ["letter-number"] = "L-1", ["subject"] = "Pump", ["response-due-date"] = new DateTime(2026, 12, 20) };
+        var english = CultureInfo.GetCultureInfo("en");
+        Assert.Equal("L-1 - Pump: 4 day(s) overdue since 2026-12-20", RecordReminders.Fill(reminder.Message.Resolve(english), RecordReminders.WithShown(reminder, row, new DateTime(2026, 12, 24, 7, 0, 0)), english));
+    }
+
+    [Theory]
+    [InlineData("correspondence.tag", "cartable-tag-row")]
+    [InlineData("correspondence.contact-group", "cartable-group-row")]
+    public void An_edit_form_opens_only_for_a_row_the_user_may_change(string model, string source)
+    {
+        Assert.Equal("edit", (string?)ShippedDefinitions.Payload("data-source", source)["parameters"]!["gate"]);
+        Assert.NotNull(Section("model", model, "access")["gates"]!["edit"]);
+    }
+
+    [Fact]
+    public void A_personal_reminder_is_hidden_when_its_letter_is()
+        => Assert.All(Section("model", "correspondence.letter-reminder", "access")["rowAccess"]!["rules"]!.AsArray(), r => Assert.Equal("letter", (string?)r!["from"]));
+
+    [Fact]
     public void Sending_the_reminders_by_hand_runs_the_same_reminders_for_an_administrator()
     {
         var action = ShippedDefinitions.Payload("action", "letter-send-reminders");
@@ -183,7 +206,7 @@ public sealed class CorrespondenceActionsShippedTests
     [Fact]
     public void An_old_letter_is_archived_by_its_flow_after_the_years_of_the_setting()
     {
-        var flow = ModelFlow.Parse("correspondence.letter", ShippedDefinitions.Text("workflow", "correspondence.letter") is var text && JsonNode.Parse(text)!["payload"] is { } payload ? payload.ToJsonString() : text)!;
+        var flow = ModelFlow.Parse("correspondence.letter", ShippedDefinitions.Payload("workflow", "correspondence.letter").ToJsonString())!;
         var timer = Assert.Single(flow.Timers);
         Assert.Equal(("LetterReminders:AutoArchiveAfterYears", "years", "archive"), (timer.AgeSetting, timer.AgeUnit, timer.Transition));
         Assert.Contains("param:cutoff", timer.Where!.ToJsonString());

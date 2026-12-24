@@ -177,9 +177,12 @@
         },
         {
           "when": "!isEmpty(except(tokens(lower(values.subject), lower(values.body)), ['date', 'username', 'lettertype', 'sendername', 'sendertitle', 'senderdepartment', 'parentnumber', 'parentsubject', 'parentdate', 'counterparty', 'parentproject']))",
+          "show": {
+            "found": "except(tokens(lower(values.subject), lower(values.body)), ['date', 'username', 'lettertype', 'sendername', 'sendertitle', 'senderdepartment', 'parentnumber', 'parentsubject', 'parentdate', 'counterparty', 'parentproject'])"
+          },
           "message": {
-            "fa": "نشانه‌ی جایگزینی ناشناخته - نشانه‌های مجاز: {{Date}}, {{UserName}}, {{LetterType}}, {{SenderName}}, {{SenderTitle}}, {{SenderDepartment}}, {{ParentNumber}}, {{ParentSubject}}, {{ParentDate}}, {{Counterparty}}, {{ParentProject}}",
-            "en": "Unknown placeholder - allowed placeholders: {{Date}}, {{UserName}}, {{LetterType}}, {{SenderName}}, {{SenderTitle}}, {{SenderDepartment}}, {{ParentNumber}}, {{ParentSubject}}, {{ParentDate}}, {{Counterparty}}, {{ParentProject}}"
+            "fa": "نشانه‌ی جایگزینی ناشناخته: {found} - نشانه‌های مجاز: {{Date}}, {{UserName}}, {{LetterType}}, {{SenderName}}, {{SenderTitle}}, {{SenderDepartment}}, {{ParentNumber}}, {{ParentSubject}}, {{ParentDate}}, {{Counterparty}}, {{ParentProject}}",
+            "en": "Unknown placeholder: {found} - allowed placeholders: {{Date}}, {{UserName}}, {{LetterType}}, {{SenderName}}, {{SenderTitle}}, {{SenderDepartment}}, {{ParentNumber}}, {{ParentSubject}}, {{ParentDate}}, {{Counterparty}}, {{ParentProject}}"
           }
         }
       ],
