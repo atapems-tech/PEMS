@@ -220,7 +220,7 @@ PEMS.Domain/Entities/StoreRequisitionLine.cs | clean | 85fb6ee924 |  |
 PEMS.Domain/Entities/StoreRequisitionStatusHistory.cs | clean | 57798a2984 |  | 
 PEMS.Domain/Entities/StoreRequisitionStatuses.cs | clean | 291ecf5882 |  | 
 PEMS.Domain/Entities/TableExtractionBatch.cs | clean | d2fc4a369c |  | 
-PEMS.Domain/Entities/TableExtractionRow.cs | clean | 85d4b08553 |  | 
+PEMS.Domain/Entities/TableExtractionRow.cs | clean | c70f581083 |  | 
 PEMS.Domain/Entities/Tag.cs | clean | bd0a31c4df |  | 
 PEMS.Domain/Entities/Team.cs | clean | 9a02f4701c |  | 
 PEMS.Domain/Entities/TeamMember.cs | clean | 96d772ccf5 |  | 

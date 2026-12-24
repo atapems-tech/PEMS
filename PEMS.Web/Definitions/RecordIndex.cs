@@ -10,34 +10,59 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1250 (wave 2f): the model section "index": a record is kept in the knowledge base (the semantic search) when it is written.
 //   "index": { "target": "knowledge-base", "type": "Letter", "text": ["letter-number", "subject", "body"], "plain": ["body"] }
 // "when": "not isEmpty(row['received-at'])" (SCRUM-1374) keeps an entry only for a record it holds for (an expression over row): a table that holds more than one kind of rows, some of them confidential.
+// "parents" (SCRUM-1342) names the records the row belongs to; the entry is found when they are (RecordFindable).
 // After the record is written (a create, an update, in any pipeline: a form action, a flow effect, an import) the texts of the listed fields, in that order and joined by one space, are given to
 // the knowledge base as the entry (type, id) of the record; a text that is empty or only white space is left out and a record with no text keeps its old entry. "plain" names the fields whose HTML
 // is reduced to its text first (a rich-text body): every tag becomes one space. Best effort, as the search is not the record: a knowledge base that is not set up, an embedding service that is
 // down or any failure of the entry never refuses or undoes the write of the record. The write only queues the entry (RecordIndexQueue): a background service makes it in its own scope, after the commit.
 
 /// <summary>The index input of a model: the entry type, the fields whose texts make the entry and which of them hold HTML.</summary>
-public sealed record RecordIndexSpec(string Type, IReadOnlyList<string> Text, IReadOnlySet<string> Plain, string? When = null);
+public sealed record RecordIndexSpec(string Type, IReadOnlyList<string> Text, IReadOnlySet<string> Plain, string? When = null)
+{
+    public IReadOnlyList<RecordIndexParent> Parents { get; init; } = [];
+}
 
 public static class RecordIndex
 {
     public const string KnowledgeBase = "knowledge-base";
     public const int MaxText = 10, MaxType = 50;
     private static readonly string[] Roots = ["row"];
+    private static readonly CatalogInputs ParentInputs = CatalogInputs.Of("index.parent");
     private static readonly Regex Tag = new("<.*?>", RegexOptions.Compiled);
 
     /// <summary>The index input of a payload, null when there is none or it is not valid (<see cref="Validate"/> reports why).</summary>
-    public static RecordIndexSpec? Parse(JsonNode? node)
+    public static RecordIndexSpec? Parse(JsonNode? node, IReadOnlyList<RecordField> fields)
     {
         if (node is not JsonObject o || EntityJson.Str(o["target"]) != KnowledgeBase || EntityJson.Str(o["type"]) is not { Length: > 0 } type) return null;
         var text = EntityJson.Names(o["text"]);
-        return text.Count == 0 ? null : new RecordIndexSpec(type, text, EntityJson.Names(o["plain"]).ToHashSet(StringComparer.Ordinal), EntityJson.Str(o["when"]));
+        return text.Count == 0 ? null : new RecordIndexSpec(type, text, EntityJson.Names(o["plain"]).ToHashSet(StringComparer.Ordinal), EntityJson.Str(o["when"])) { Parents = ParentsOf(o["parents"], fields) };
+    }
+
+    /// <summary>The parents of the input; one that names no model hides its rows.</summary>
+    private static List<RecordIndexParent> ParentsOf(JsonNode? node, IReadOnlyList<RecordField> fields)
+        => (node as JsonArray ?? []).OfType<JsonObject>().Select(p => (Entry: p, Field: EntityJson.Str(p["field"]) ?? ""))
+            .Select(p => new RecordIndexParent(p.Field, EntityJson.Str(p.Entry["model"]) ?? fields.FirstOrDefault(f => f.Name == p.Field)?.Target ?? "", p.Entry["where"] as JsonObject)).ToList();
+
+    private static void ValidateParents(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
+    {
+        if (node is null) return;
+        if (node is not JsonArray { Count: > 0 } parents) { errors.Add(new("/index/parents", "wrong-type", "Def_Err_Type", "parents is a list of { field, model, where }.")); return; }
+        for (var i = 0; i < parents.Count; i++)
+        {
+            var parent = parents[i] as JsonObject ?? [];
+            var field = type.Field(EntityJson.Str(parent["field"]) ?? "");
+            foreach (var name in ParentInputs.Unknown(parent)) errors.Add(new($"/index/parents/{i}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property of a parent."));
+            if (field is not { Type: "lookup" or "number" }) errors.Add(new($"/index/parents/{i}/field", "unknown-field", "Def_Err_UnknownField", "field is a lookup or a number of the model with the id of the parent."));
+            if (!RecordSql.IsModelKey(EntityJson.Str(parent["model"]) ?? field?.Target, out _, out _)) errors.Add(new($"/index/parents/{i}/model", "required", "Def_Err_Required", "model is the model of the parent (module.model); a lookup to a model needs none."));
+            if (parent["where"] is { } where && !RecordWhere.IsWhere(where, requireEntry: true)) errors.Add(new($"/index/parents/{i}/where", "wrong-type", "Def_Err_Type", "where is a condition on the fields of the row."));
+        }
     }
 
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonObject o) { errors.Add(new("/index", "wrong-type", "Def_Err_Type", "index is { target, type, text, plain, when }.")); return; }
-        foreach (var p in o.Select(x => x.Key).Where(k => k is not ("target" or "type" or "text" or "plain" or "when")))
+        if (node is not JsonObject o) { errors.Add(new("/index", "wrong-type", "Def_Err_Type", "index is { target, type, text, plain, when, parents }.")); return; }
+        foreach (var p in o.Select(x => x.Key).Where(k => k is not ("target" or "type" or "text" or "plain" or "when" or "parents")))
             errors.Add(new($"/index/{p}", "unknown-property", "Def_Err_UnknownProperty", $"'{p}' is not a property of index."));
         if (EntityJson.Str(o["target"]) != KnowledgeBase) errors.Add(new("/index/target", "invalid", "Def_Err_Type", $"target is '{KnowledgeBase}' (the only place a record is indexed in today)."));
         if (EntityJson.Str(o["type"]) is not { Length: > 0 and <= MaxType }) errors.Add(new("/index/type", "required", "Def_Err_Required", $"type is the name of the entry type (1 to {MaxType} characters)."));
@@ -50,6 +75,7 @@ public static class RecordIndex
         if (o["plain"] is { } && o["plain"] is not JsonArray) errors.Add(new("/index/plain", "wrong-type", "Def_Err_Type", "plain is a list of fields of text."));
         if (o["when"] is { } when && EntityJson.Str(when) is var condition && (condition is not { Length: > 0 } || !ExpressionCompiler.TryCompile(condition, out _, out _, Roots)))
             errors.Add(new("/index/when", "wrong-type", "Def_Err_Expression", "when is an expression over row."));
+        ValidateParents(o["parents"], type, errors);
         foreach (var name in plain.Where(n => !text.Contains(n))) errors.Add(new("/index/plain", "unknown-field", "Def_Err_UnknownField", $"'{name}' of plain is not one of text."));
     }
 

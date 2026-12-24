@@ -34,6 +34,7 @@
         "payload": {
           "layout": "detail-page",
           "route": "ai-insights",
+          "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
           "regions": {
             "content": [
               {
@@ -426,6 +427,7 @@
         "payload": {
           "kind": "grid",
           "provider": "steps-row",
+          "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
           "parameters": {
             "steps": [
               {
@@ -531,6 +533,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
           "parameters": {
             "source": "ai-insights-delayed",
             "maxRows": 50000,
@@ -588,6 +591,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
           "parameters": {
             "source": "ai-insights-delayed",
             "maxRows": 50000,
@@ -645,6 +649,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
           "parameters": {
             "source": "ai-insights-delayed",
             "maxRows": 50000,
@@ -710,6 +715,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
           "parameters": {
             "source": "ai-insights-ncr-rows",
             "stages": [
@@ -814,6 +820,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
           "parameters": {
             "recordType": "quality.ncr",
             "fields": [
@@ -870,6 +877,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
           "parameters": {
             "source": "ai-insights-ncr-rows",
             "stages": [
@@ -924,6 +932,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
           "parameters": {
             "recordType": "moc.change",
             "fields": [
@@ -961,6 +970,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
           "parameters": {
             "recordType": "documents.item",
             "fields": [
@@ -1005,6 +1015,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
           "parameters": {
             "recordType": "vdr.item",
             "fields": [
@@ -1058,6 +1069,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
           "parameters": {
             "source": "ai-insights-planned-documents",
             "maxRows": 50000,
@@ -1112,6 +1124,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
           "parameters": {
             "source": "ai-insights-delayed",
             "maxRows": 50000,

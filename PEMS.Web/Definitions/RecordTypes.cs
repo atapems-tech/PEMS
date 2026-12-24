@@ -900,7 +900,7 @@ public static class ModelRecords
             Search = RecordSearch.Parse(root["search"], titleField, detail),
             Reminders = RecordReminders.Parse(root["reminders"], detail),
             Follows = RecordFollows.Parse(root["follows"]),   // SCRUM-1130
-            Index = RecordIndex.Parse(root["index"]),   // SCRUM-1250 (wave 2f)
+            Index = RecordIndex.Parse(root["index"], fields),   // SCRUM-1250 (wave 2f)
             UniqueRules = RecordTypeKind.ParseUnique(root["unique"]),   // SCRUM-1284: the model's unique rules over several fields, read by the engine's unique check as a record type's
         };
     }

@@ -214,15 +214,16 @@ public sealed class MenuDefinitionsTests
         var counts = items.GroupBy(i => i.ParentKey ?? i.Key).ToDictionary(g => g.Key, g => g.Count());
         Assert.Equal(new Dictionary<string, int>
         {
+            ["ai"] = 1, ["sec.ai"] = 4, ["part-catalogue"] = 1, ["proc.sub.warehouse"] = 3,   // SCRUM-1070, SCRUM-1342: links that moved to the menu of their module
             ["corp-strategy"] = 42, ["definition-studio"] = 11, ["erm"] = 28, ["indicators"] = 4, ["km"] = 24,
             ["maturity"] = 3, ["productivity"] = 19, ["services"] = 29, ["supply"] = 20, ["survey"] = 5, ["sec.projctrl"] = 2, ["tasks"] = 1, ["sec.eng"] = 1, ["vdr"] = 1, ["admin.sub.access"] = 1,
         }, counts);
         var lines = items.Select(i => string.Join("|", i.Key, i.ParentKey ?? "", i.Kind, i.SortOrder, i.TitleKey, i.Icon ?? "", i.VisibilityRule,
             i.Kind == NavigationMenuItemKinds.Link ? i.ExternalPath ?? "" : "", i.HiddenByDefault ? "1" : "0", i.TitleEn ?? "", i.TitleFa ?? ""));
         var text = string.Join("\n", lines);
-        Assert.Equal(191, items.Count);
-        Assert.Equal("corp-strategy||Section|910|Strategic management|bi-compass|Perm:CorpStrategy.View||1|Strategic management|\u0645\u062f\u06cc\u0631\u06cc\u062a \u0627\u0633\u062a\u0631\u0627\u062a\u0698\u06cc\u06a9", text.Split('\n')[0]);
-        Assert.Equal("466510f058ca9a16c29730f341b5462af13409acab50b3356d3aa73a0897673f",
+        Assert.Equal(200, items.Count);
+        Assert.Equal("corp-strategy||Section|910|Strategic management|bi-compass|Perm:CorpStrategy.View||1|Strategic management|\u0645\u062f\u06cc\u0631\u06cc\u062a \u0627\u0633\u062a\u0631\u0627\u062a\u0698\u06cc\u06a9", text.Split('\n').Single(l => l.StartsWith("corp-strategy|", StringComparison.Ordinal)));
+        Assert.Equal("fb716cbb5d3ed402a2a11ff1d10928732b0b9d4bd1930912a222c55e31f47543",
             Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text))).ToLowerInvariant());
         Assert.False(items.Any(i => i.ParentKey == null && i.Key is "definition-studio" or "survey" && i.HiddenByDefault));
     }

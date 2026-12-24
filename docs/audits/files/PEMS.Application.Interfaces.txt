@@ -22,7 +22,7 @@ PEMS.Application/Interfaces/IFunctionalLocationService.cs | clean | 81224bcf27 |
 PEMS.Application/Interfaces/IGlobalSearchService.cs | clean | f6b6746d7d |  | 
 PEMS.Application/Interfaces/IInventoryTransactionService.cs | fix | 01f97743c3 | module-code 9 | 
 PEMS.Application/Interfaces/IKindDesigner.cs | clean | 841b4aee02 |  | 
-PEMS.Application/Interfaces/IKnowledgeBaseService.cs | clean | 61f7d6cd92 |  | 
+PEMS.Application/Interfaces/IKnowledgeBaseService.cs | ok | 04ac79f085 |  | SCRUM-1342
 PEMS.Application/Interfaces/ILicencePageService.cs | clean | 5ad46ebbd5 |  | 
 PEMS.Application/Interfaces/IMaterialStockService.cs | fix | 154eb7833b | module-code 29 | 
 PEMS.Application/Interfaces/IMigratorCenter.cs | clean | fc9e93da29 |  | 

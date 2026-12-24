@@ -4,7 +4,7 @@ namespace PEMS.Domain.Entities;
 
 /// <summary>
 /// یک ردیف خام استخراج‌شده از جدول (Wiring Diagram/Instrument Index/...) پیش از تایید. مقادیر همان
-/// چیزی هستند که DeterministicTableExtractor/AI برگردانده - این‌جا فقط برای بازبینی نگه داشته می‌شوند.
+/// چیزی هستند که خواندن فایل (منبع file-analysis) برگردانده - این‌جا فقط برای بازبینی نگه داشته می‌شوند.
 /// </summary>
 public class TableExtractionRow
 {

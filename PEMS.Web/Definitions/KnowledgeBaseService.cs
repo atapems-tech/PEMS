@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using PEMS.AI.Interfaces;
 using PEMS.Application.DTOs;
+using PEMS.Application.Grids;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
@@ -12,8 +13,10 @@ namespace PEMS.Web.Definitions;
 /// The semantic search: the local model turns a text into numbers (an embedding), which are kept with the text in the database, and a search compares them in memory (cosine similarity), so no vector
 /// database is needed. What is kept is said by the models (<see cref="RecordIndex"/>), what is asked by the data source <see cref="SemanticSearchProvider"/>. Without the model nothing is kept and
 /// nothing is found: the work around it is never stopped.
+/// SCRUM-1342: this is the only reader of the entries, and it reads only those of records the asking user may find (<see cref="RecordFindable"/>), with one query for each model. The entry of a type
+/// that no model keeps is never read, and the texts are read last, only of the entries that are answered.
 /// </summary>
-public sealed class KnowledgeBaseService(PEMSDbContext context, IOllamaService model) : IKnowledgeBaseService
+public sealed class KnowledgeBaseService(IServiceProvider services, PEMSDbContext context, IOllamaService model, ILogger<KnowledgeBaseService> log) : IKnowledgeBaseService
 {
     public async Task IndexAsync(string sourceType, int sourceId, string content)
     {
@@ -26,13 +29,41 @@ public sealed class KnowledgeBaseService(PEMSDbContext context, IOllamaService m
         await context.SaveChangesAsync();
     }
 
-    public async Task<List<KnowledgeBaseSearchResultDto>> SearchAsync(string query, int topK = 5)
+    public async Task<List<KnowledgeBaseSearchResultDto>> SearchAsync(KnowledgeBaseQuestion question, CancellationToken ct = default)
     {
-        if (await EmbeddingAsync(query) is not { } asked) return [];
-        var entries = await context.KnowledgeBaseEntries.AsNoTracking().ToListAsync();
-        return entries.Select(entry => (Entry: entry, Embedding: Read(entry.EmbeddingJson))).Where(e => e.Embedding?.Length == asked.Length)
-            .Select(e => new KnowledgeBaseSearchResultDto { SourceType = e.Entry.SourceType, SourceId = e.Entry.SourceId, Content = e.Entry.Content, SimilarityScore = Similarity(asked, e.Embedding!) })
-            .OrderByDescending(r => r.SimilarityScore).Take(topK).ToList();
+        if (await EmbeddingAsync(question.Text) is not { } asked) return [];
+        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var near = new List<(int Entry, double Score)>();
+        foreach (var kept in Keepers((await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct))).Where(k => question.Types.Count == 0 || question.Types.Contains(k.Key)))
+            foreach (var row in await FoundAsync(kept.Key, kept.ToList(), new RecordFinder(question.Roles, question.UserName), ct))
+                if (Read((string)row["embedding"]!) is { } embedding && embedding.Length == asked.Length && Similarity(asked, embedding) is var score && score >= question.Least) near.Add(((int)row["entry"]!, score));
+
+        var best = near.OrderByDescending(n => n.Score).Take(question.Top).ToList();
+        var ids = best.Select(n => n.Entry).ToList();
+        var entries = await context.KnowledgeBaseEntries.AsNoTracking().Where(e => ids.Contains(e.KnowledgeBaseEntryId)).ToDictionaryAsync(e => e.KnowledgeBaseEntryId, ct);
+        return best.Where(n => entries.ContainsKey(n.Entry)).Select(n => (Entry: entries[n.Entry], n.Score))
+            .Select(n => new KnowledgeBaseSearchResultDto { SourceType = n.Entry.SourceType, SourceId = n.Entry.SourceId, Content = n.Entry.Content, SimilarityScore = n.Score }).ToList();
+    }
+
+    /// <summary>The models behind each entry type: the one that keeps the entries (<c>index</c>) and the one whose search asks for them (<c>search.meaning</c>), often the same.</summary>
+    public static ILookup<string, RecordType> Keepers(IEnumerable<RecordType> types)
+        => types.SelectMany(t => new[] { t.Index?.Type, t.Search?.Typed?.Meaning }.OfType<string>().Distinct(StringComparer.Ordinal).Select(name => (name, t))).ToLookup(k => k.name, k => k.t, StringComparer.Ordinal);
+
+    /// <summary>The entries of one type whose record the reader may find by every model behind it; none when a model cannot be asked.</summary>
+    private async Task<List<Dictionary<string, object?>>> FoundAsync(string entryType, IReadOnlyList<RecordType> keepers, RecordFinder finder, CancellationToken ct)
+    {
+        try
+        {
+            var parameters = new List<object?> { entryType };
+            var sql = "SELECT [KnowledgeBaseEntryId], [EmbeddingJson] FROM [KnowledgeBaseEntries] WHERE [SourceType] = @p0";
+            foreach (var keeper in keepers) sql += $" AND [SourceId] IN ({await RecordFindable.IdsAsync(services, keeper, finder, parameters, ct)})";
+            return await RecordDb.RowsAsync(context, sql + ";", parameters, ["entry", "embedding"], ct);
+        }
+        catch (Exception ex) when (ex is GridQueryException or System.Data.Common.DbException)
+        {
+            log.LogWarning(ex, "The entries of {Type} were not searched.", entryType);
+            return [];
+        }
     }
 
     /// <summary>The numbers of a text; null for an empty text and when the model is not installed or cannot be reached.</summary>

@@ -53,7 +53,11 @@ PEMS.Web/Definitions/EntityWhereUnless.cs | clean | ecf58ee43c |  |
 PEMS.Web/Definitions/ErrorShape.cs | clean | 8081a75d6b |  | 
 PEMS.Web/Definitions/FiguresProvider.cs | clean | 4720d9a908 |  | 
 PEMS.Web/Definitions/FileActions.cs | clean | 1240a608c4 |  | 
-PEMS.Web/Definitions/FileAnalysisSource.cs | clean | 860f9a2806 |  | 
+PEMS.Web/Definitions/FileAnalysisSource.cs | ok | 66855105c9 |  | SCRUM-1342
+PEMS.Web/Definitions/FileAsk.cs | ok | ee3f66550b |  | SCRUM-1342
+PEMS.Web/Definitions/FileReading.cs | ok | e6c5afc6f5 |  | SCRUM-1342
+PEMS.Web/Definitions/FileReadingSetup.cs | ok | 95f4995a67 |  | SCRUM-1342
+PEMS.Web/Definitions/FileTable.cs | ok | 2b373007d0 |  | SCRUM-1342
 PEMS.Web/Definitions/FileUploadEach.cs | clean | f44c5a3d1c |  | 
 PEMS.Web/Definitions/FlowStatusesProvider.cs | clean | fb19e637d9 |  | 
 PEMS.Web/Definitions/FlowStepOverride.cs | clean | 4ddff49e38 |  | 
@@ -69,7 +73,7 @@ PEMS.Web/Definitions/GridRows.cs | clean | 1e7ef62fbc |  |
 PEMS.Web/Definitions/GridViewActions.cs | clean | 801d4a04fc |  | 
 PEMS.Web/Definitions/HostDiagnostics.cs | clean | eeee7fa0e5 |  | 
 PEMS.Web/Definitions/KindChecks.cs | clean | 327087d062 |  | 
-PEMS.Web/Definitions/KnowledgeBaseService.cs | clean | 8a9944af83 |  | 
+PEMS.Web/Definitions/KnowledgeBaseService.cs | ok | a113f6b937 |  | SCRUM-1342
 PEMS.Web/Definitions/LayoutDefinitionKind.cs | clean | 4140b67d27 |  | 
 PEMS.Web/Definitions/MessageValues.cs | clean | 516db4cd19 |  | 
 PEMS.Web/Definitions/ModelAddresses.cs | clean | a5a891cbf8 |  | 
@@ -139,13 +143,14 @@ PEMS.Web/Definitions/RecordEndlessWhere.cs | clean | 1e30b5f201 |  |
 PEMS.Web/Definitions/RecordEntityLookups.cs | clean | 719c20b064 |  | 
 PEMS.Web/Definitions/RecordFieldInputs.cs | clean | 87b756f2b0 |  | 
 PEMS.Web/Definitions/RecordFiles.cs | clean | 6922addb76 |  | 
+PEMS.Web/Definitions/RecordFindable.cs | ok | 77387349d1 |  | SCRUM-1342
 PEMS.Web/Definitions/RecordFollows.cs | clean | b6a8cdfc80 |  | 
 PEMS.Web/Definitions/RecordFormInputs.cs | clean | de23aa233e |  | 
 PEMS.Web/Definitions/RecordGates.cs | clean | 9467f4a499 |  | 
 PEMS.Web/Definitions/RecordHtml.cs | clean | a8b2f0dfca |  | 
 PEMS.Web/Definitions/RecordImport.cs | clean | 219ea23d27 |  | 
 PEMS.Web/Definitions/RecordImportLookups.cs | clean | 4ace725fa4 |  | 
-PEMS.Web/Definitions/RecordIndex.cs | clean | 3de74ade80 |  | 
+PEMS.Web/Definitions/RecordIndex.cs | ok | f7f15e527f |  | SCRUM-1342
 PEMS.Web/Definitions/RecordLabelColumns.cs | clean | 0479e38740 |  | 
 PEMS.Web/Definitions/RecordLabelTemplates.cs | clean | 15514753d5 |  | 
 PEMS.Web/Definitions/RecordLines.cs | clean | 478b94099b |  | 
@@ -192,7 +197,7 @@ PEMS.Web/Definitions/RecordRowsIn.cs | clean | eb1369698f |  |
 PEMS.Web/Definitions/RecordRuleTable.cs | clean | 99e469ca2c |  | 
 PEMS.Web/Definitions/RecordRules.cs | clean | ddaf90fab7 |  | 
 PEMS.Web/Definitions/RecordSearch.cs | clean | 32e65f34b3 |  | 
-PEMS.Web/Definitions/RecordSearchProvider.cs | clean | e3b04d1645 |  | 
+PEMS.Web/Definitions/RecordSearchProvider.cs | clean | f62b2333e2 |  | 
 PEMS.Web/Definitions/RecordSearchTyped.cs | clean | 7053157960 |  | 
 PEMS.Web/Definitions/RecordSearchWords.cs | clean | f489ed89ba |  | 
 PEMS.Web/Definitions/RecordSets.cs | clean | 907b285a85 |  | 
@@ -208,7 +213,7 @@ PEMS.Web/Definitions/RecordThreads.cs | clean | ce58b1ad40 |  |
 PEMS.Web/Definitions/RecordTransaction.cs | clean | c66cd37d76 |  | 
 PEMS.Web/Definitions/RecordTreeWhere.cs | clean | c4d31ddef5 |  | 
 PEMS.Web/Definitions/RecordTrees.cs | clean | 10dac6f079 |  | 
-PEMS.Web/Definitions/RecordTypes.cs | clean | 68f42c9da0 |  | 
+PEMS.Web/Definitions/RecordTypes.cs | clean | fa9418e5b6 |  | 
 PEMS.Web/Definitions/RecordUpdateWhere.cs | clean | b39f32f82b |  | 
 PEMS.Web/Definitions/RecordUpserts.cs | clean | 61f2eeb0d8 |  | 
 PEMS.Web/Definitions/RecordWhere.cs | clean | fa10c93047 |  | 
@@ -235,7 +240,7 @@ PEMS.Web/Definitions/RowsUnionProvider.cs | clean | d735449d22 |  |
 PEMS.Web/Definitions/RuntimeValues.cs | clean | b473a07f35 |  | 
 PEMS.Web/Definitions/ScreenViews.cs | clean | 9a5fa70ded |  | 
 PEMS.Web/Definitions/SeedFiles.cs | clean | d6540de160 |  | 
-PEMS.Web/Definitions/SemanticSearchSource.cs | clean | e419fc00f9 |  | 
+PEMS.Web/Definitions/SemanticSearchSource.cs | ok | f9d4f58a2d |  | SCRUM-1342
 PEMS.Web/Definitions/SiteAnswers.cs | clean | cee545b482 |  | 
 PEMS.Web/Definitions/SlugAvailableProvider.cs | clean | 7f5b50d92d |  | 
 PEMS.Web/Definitions/SlugWorkflowShape.cs | fix | 1447383cd1 | module-names 1 | 

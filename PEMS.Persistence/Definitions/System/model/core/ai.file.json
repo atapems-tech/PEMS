@@ -25,6 +25,7 @@
         },
         "columns": {
           "document": "DocumentId",
+          "letter": "LetterId",
           "project": "IntakeProjectId",
           "file-name": "FileName",
           "file-extension": "FileExtension",
@@ -66,6 +67,15 @@
           "fa": "مدرک"
         },
         "target": "documents.item"
+      },
+      {
+        "slug": "letter",
+        "type": "lookup",
+        "title": {
+          "en": "Letter",
+          "fa": "نامه"
+        },
+        "target": "correspondence.letter"
       },
       {
         "slug": "project",
@@ -319,7 +329,22 @@
         "ai-keywords",
         "ai-tags"
       ],
-      "when": "not isEmpty(row['intake-stage'])"
+      "when": "not isEmpty(row['intake-stage'])",
+      "parents": [
+        {
+          "field": "document"
+        },
+        {
+          "field": "letter"
+        },
+        {
+          "field": "routed-id",
+          "model": "vdr.item",
+          "where": {
+            "routed-module": "VDR"
+          }
+        }
+      ]
     },
     "sources": {
       "eng-doc-files": {

@@ -34,6 +34,7 @@
         "payload": {
           "layout": "detail-page",
           "route": "ai-search",
+          "permission": "EngineeringDocuments.View",
           "regions": {
             "content": [
               {
@@ -197,6 +198,7 @@
         "payload": {
           "kind": "grid",
           "provider": "entity",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
             "entity": "Discipline",
             "fields": [
@@ -225,6 +227,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
             "source": "ai-search-document-types-used",
             "stages": [
@@ -258,6 +261,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
             "source": "ai-search-documents",
             "args": {
@@ -353,6 +357,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
             "source": "ai-search-statuses-used",
             "stages": [
@@ -386,6 +391,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
             "recordType": "documents.item",
             "groupBy": "document-type",
@@ -417,6 +423,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
             "recordType": "documents.item",
             "groupBy": "status",
@@ -448,6 +455,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
             "recordType": "documents.item",
             "fields": [
@@ -493,6 +501,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
             "recordType": "documents.attachment",
             "fields": [
@@ -543,6 +552,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
             "source": "ai-search-files",
             "args": {

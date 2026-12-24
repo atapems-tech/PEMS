@@ -7,7 +7,7 @@ PEMS.Application/DTOs/DocumentAttachmentDto.cs | clean | 88e53101c4 |  |
 PEMS.Application/DTOs/DocumentRevisionDto.cs | clean | af1e08e903 |  | 
 PEMS.Application/DTOs/FunctionalLocationDto.cs | clean | a748f3dbaf |  | 
 PEMS.Application/DTOs/GlobalSearchDtos.cs | clean | b841b1891e |  | 
-PEMS.Application/DTOs/KnowledgeBaseDtos.cs | clean | 528260dc85 |  | 
+PEMS.Application/DTOs/KnowledgeBaseDtos.cs | ok | 40570658fd |  | SCRUM-1342
 PEMS.Application/DTOs/MaterialItemDtos.cs | clean | b075f8f2b0 |  | 
 PEMS.Application/DTOs/MyWorkDtos.cs | clean | 4e5cc2b3a6 |  | 
 PEMS.Application/DTOs/NavigationMenuDtos.cs | clean | d24a23418a |  | 

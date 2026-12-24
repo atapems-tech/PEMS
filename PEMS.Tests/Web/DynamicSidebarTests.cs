@@ -56,7 +56,7 @@ public class DynamicSidebarTests
     private static readonly IReadOnlyList<NavigationMenuItemDefinition> Shown =
     [
         .. NavigationMenuDefaults.All,
-        .. MenuDefinitions.From(ShippedDefinitions.All("menu").Where(d => d.Held && d.Key == MenuSection.KeyOf("part-catalogue"))
+        .. MenuDefinitions.From(ShippedDefinitions.All("menu").Where(d => d.Held && (d.Key == MenuSection.KeyOf("part-catalogue") || d.Key == MenuSection.KeyOf("ai")))
             .Select(d => new PublishedDefinition("menu", d.Key, d.AppKey, 1, d.PayloadJson, "h"))).Where(i => i.ParentKey is not null),
     ];
 
