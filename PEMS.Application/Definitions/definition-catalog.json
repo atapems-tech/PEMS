@@ -784,7 +784,17 @@
       "source": { "type": "string", "description": { "en": "The key of the grid data source whose rows are counted; one the reader may not read counts 0.", "fa": "کلید منبع داده جدولی که ردیف‌هایش شمرده می‌شوند؛ منبعی که خواننده اجازه‌اش را ندارد صفر شمرده می‌شود." } },
       "column": { "type": "string", "description": { "en": "The column of the counted rows that holds the id of the row.", "fa": "ستونی از ردیف‌های شمرده‌شده که شناسه این ردیف را دارد." } },
       "on": { "type": "string", "description": { "en": "A field of the row that is matched instead of its id.", "fa": "فیلدی از ردیف که به‌جای شناسه آن مقایسه می‌شود." } },
+      "match": { "type": "object", "description": { "en": "Instead of column: request parameters of the source, each a field of the row; every row of the answer is counted.", "fa": "به‌جای column: پارامترهای درخواست منبع، هرکدام فیلدی از ردیف؛ همه ردیف‌های پاسخ شمرده می‌شوند." } },
       "where": { "type": "string", "description": { "en": "An expression over row: which rows of the source are counted.", "fa": "عبارتی روی row: کدام ردیف‌های منبع شمرده می‌شوند." } }
+    } },
+    "nearestColumn": { "type": "object", "description": { "en": "A column with the id of the record whose number is nearest to a text of the row.", "fa": "ستونی با شناسه رکوردی که شماره‌اش نزدیک‌ترین شماره به متنی از ردیف است." }, "properties": {
+      "name": { "type": "string", "description": { "en": "The name of the new column.", "fa": "نام ستون جدید." } },
+      "field": { "type": "string", "description": { "en": "The field of the row whose text is compared.", "fa": "فیلدی از ردیف که متنش مقایسه می‌شود." } },
+      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) the record is looked for in.", "fa": "مدل یا نوع رکوردی (module.slug) که رکورد در آن جست‌وجو می‌شود." } },
+      "code": { "type": "string", "description": { "en": "The field of that record that holds its number.", "fa": "فیلدی از آن رکورد که شماره‌اش را دارد." } },
+      "match": { "type": "object", "description": { "en": "Fields of that record that must equal a field of the row.", "fa": "فیلدهایی از آن رکورد که باید با فیلدی از ردیف برابر باشند." } },
+      "where": { "type": "object", "description": { "en": "A condition on the records that are looked at: field to value or operator.", "fa": "شرطی روی رکوردهای بررسی‌شده: فیلد به مقدار یا عملگر." } },
+      "everyRow": { "type": "boolean", "description": { "en": "Also a record the reader may not see; only its id is given.", "fa": "رکوردی که خواننده نمی‌بیند هم؛ فقط شناسه‌اش داده می‌شود." } }
     } },
     "source:record-pairs": { "type": "object", "description": { "en": "The parameters of the data provider record-pairs.", "fa": "پارامترهای فراهم‌کننده داده record-pairs." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
@@ -1796,6 +1806,7 @@
       "computed": { "type": "array", "description": { "en": "Columns computed per row: name, expression, sortable.", "fa": "ستون‌هایی که برای هر ردیف حساب می‌شوند: name، expression، sortable." } },
       "counts": { "type": "array", "description": { "en": "Named counts of child rows the part may use.", "fa": "شمارش‌های نام‌دار از ردیف‌های فرزند که این بخش به‌کار می‌برد." } },
       "sourceCounts": { "type": "array", "description": { "en": "Columns that count the rows of another grid data source that name the row.", "fa": "ستون‌هایی که ردیف‌های منبع داده دیگری را که به این ردیف اشاره می‌کنند می‌شمارند." } },
+      "nearest": { "type": "array", "description": { "en": "Columns with the id of the record whose number is nearest to a text of the row.", "fa": "ستون‌هایی با شناسه رکوردی که شماره‌اش نزدیک‌ترین شماره به متنی از ردیف است." } },
       "limit": { "type": "number", "description": { "en": "The largest number of rows.", "fa": "بیشترین تعداد ردیف." } },
       "searchParam": { "type": "string", "description": { "en": "The request parameter whose text searches the grid.", "fa": "پارامتر درخواستی که متنش جدول را جست‌وجو می‌کند." } },
       "asStored": { "type": "boolean", "description": { "en": "The fields as they are stored, without the Persian twin.", "fa": "فیلدها همان‌گونه که ذخیره شده‌اند، بدون جفت فارسی." } },

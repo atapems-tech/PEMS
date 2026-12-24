@@ -14,7 +14,7 @@ public static class RecordWholeList
     public static IReadOnlyList<string> Added(IReadOnlyDictionary<string, string?> parameters)
     {
         var names = new List<string>();
-        foreach (var list in new[] { "lookups", "counts", RecordSourceCounts.Property, "labels", "computed" })
+        foreach (var list in new[] { "lookups", "counts", RecordSourceCounts.Property, RecordNearest.Property, "labels", "computed" })
             foreach (var column in (parameters.GetValueOrDefault(list) is { Length: > 0 } json ? JsonNode.Parse(json) as JsonArray ?? [] : []).OfType<JsonObject>())
             {
                 if (EntityJson.Str(column["name"]) is { } name) names.Add(name);
