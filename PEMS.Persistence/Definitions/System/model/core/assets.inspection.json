@@ -194,7 +194,8 @@
         "delete",
         "export",
         "toggle",
-        "transition"
+        "transition",
+        "read"
       ]
     },
     "forms": {

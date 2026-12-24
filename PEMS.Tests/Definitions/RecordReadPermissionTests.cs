@@ -128,6 +128,20 @@ public sealed class RecordReadPermissionTests
         Assert.True(wide.Count == 0, "Name the permission on the step, source or lookup that reads the rows, not in the rowAccess of: " + string.Join(", ", wide));
     }
 
+    /// <summary>
+    /// "everyone": ["read"] only lets the model's own sources and steps read, each with its right. Without a row rule it also opens the derived addresses (/api/m/..., /d/m....) to every signed-in user,
+    /// so such a model turns them off ("derivedOff": "read"). The seven below were open before this rule; no model may join them.
+    /// </summary>
+    [Fact]
+    public void A_model_every_user_may_read_has_a_row_rule_or_no_derived_reads()
+    {
+        string[] known = ["help.category", "moc.change", "quality.itp", "quality.itp-line", "quality.ncr", "tasks.attendee", "tasks.meeting"];
+        static bool Has(JsonNode? access, string list) => access?[list] is JsonArray verbs && verbs.Any(v => (string?)v == "read");
+        var open = Directory.GetFiles(Path.Combine(ShippedDefinitions.Folder, "model", "core"), "*.json").Select(f => Path.GetFileNameWithoutExtension(f)!)
+            .Where(k => Payload(k)["access"] is { } access && Has(access, "everyone") && !Has(access, "derivedOff") && access["rowAccess"] is null).Except(known).ToList();
+        Assert.True(open.Count == 0, "Add \"read\" to derivedOff (or a rowAccess) of: " + string.Join(", ", open));
+    }
+
     [Theory]
     [InlineData(Demand)]
     [InlineData(Order)]

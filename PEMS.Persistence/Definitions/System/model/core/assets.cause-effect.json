@@ -110,7 +110,8 @@
         "delete",
         "export",
         "toggle",
-        "transition"
+        "transition",
+        "read"
       ]
     },
     "sources": {
