@@ -9,12 +9,6 @@ PEMS.Web/Security/HangfireDashboardAuthFilter.cs | clean | bcebd8daed |  |
 PEMS.Web/Security/ICurrentUserService.cs | clean | a3905f2e80 |  | 
 PEMS.Web/Security/IdentitySeeder.cs | clean | 0bfcb61aba |  | 
 PEMS.Web/Security/LocalizedIdentityErrorDescriber.cs | clean | 8faec222ac |  | 
-PEMS.Web/Security/MenuAccess.cs | clean | 5d3a18aef5 |  | 
-PEMS.Web/Security/NavigationCatalog.cs | clean | 515099564b |  | 
-PEMS.Web/Security/NavigationVisibilityResolver.cs | clean | 5d048504bc |  | 
-PEMS.Web/Security/NavigationVisibilityRowDescription.cs | clean | 3d0620fa3b |  | 
-PEMS.Web/Security/NavigationVisibilitySnapshot.cs | clean | 1f03e08c9f |  | 
-PEMS.Web/Security/NavigationVisibilityTree.cs | clean | bd754282b1 |  | 
 PEMS.Web/Security/PasswordChangeGateFilter.cs | clean | 6b6d8154a4 |  | 
 PEMS.Web/Security/PasswordHistory.cs | clean | 3f2b0c3a6b |  | 
 PEMS.Web/Security/ProtectedActionGuard.cs | clean | f1fd3acc37 |  | 

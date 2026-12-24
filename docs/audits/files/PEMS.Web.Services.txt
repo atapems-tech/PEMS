@@ -6,8 +6,8 @@ PEMS.Web/Services/DocumentService.cs | fix | 3f7f28dfef | module-names 1 |
 PEMS.Web/Services/LetterheadSettings.cs | clean | 63ea5f75c3 |  | 
 PEMS.Web/Services/LicencePageService.cs | clean | ed47409c84 |  | 
 PEMS.Web/Services/MigratorCenter.cs | clean | f163f4494f |  | 
-PEMS.Web/Services/NavigationMenuPageService.cs | clean | c70efb8952 |  | 
-PEMS.Web/Services/NavigationVisibilityPageService.cs | clean | 06510f08c8 |  | 
+PEMS.Web/Services/NavigationMenuPageService.cs | clean | 5b0ec7a9a2 |  | 
+PEMS.Web/Services/NavigationVisibilityPageService.cs | ok | 32a115ab87 |  | SCRUM-1387
 PEMS.Web/Services/NumberingPageService.cs | clean | 359eb04bc6 |  | 
 PEMS.Web/Services/PackageBuilder.cs | clean | c914b8590e |  | 
 PEMS.Web/Services/PermissionMatrixPageService.cs | clean | 43f11187d3 |  | 

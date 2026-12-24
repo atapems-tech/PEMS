@@ -18,7 +18,7 @@ PEMS.Persistence/Servises/EnterpriseFileStorageService.cs | clean | ffa5059e7c |
 PEMS.Persistence/Servises/FtpUploadService.cs | clean | e40b5617ef |  | 
 PEMS.Persistence/Servises/HashingStream.cs | clean | 6327ac5cdf |  | 
 PEMS.Persistence/Servises/KindDesigner.cs | clean | bb81ff1cbe |  | 
-PEMS.Persistence/Servises/NavigationMenuService.cs | fix | b562444591 | module-names 1 | 
+PEMS.Persistence/Servises/NavigationMenuService.cs | clean | 8fae26dbe7 |  | 
 PEMS.Persistence/Servises/NavigationVisibilityOverrideService.cs | clean | e12db99683 |  | 
 PEMS.Persistence/Servises/NotificationService.cs | clean | 07981006d2 |  | 
 PEMS.Persistence/Servises/NumberingSchemeService.cs | clean | b887d87b73 |  | 

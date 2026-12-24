@@ -76,10 +76,10 @@ PEMS.Web/Definitions/KindChecks.cs | clean | 327087d062 |  |
 PEMS.Web/Definitions/KnowledgeBaseService.cs | ok | a113f6b937 |  | SCRUM-1342
 PEMS.Web/Definitions/LayoutDefinitionKind.cs | clean | 4140b67d27 |  | 
 PEMS.Web/Definitions/MessageValues.cs | clean | 516db4cd19 |  | 
-PEMS.Web/Definitions/ModelAddresses.cs | clean | a5a891cbf8 |  | 
+PEMS.Web/Definitions/ModelAddresses.cs | clean | 3aca3e4f78 |  | 
 PEMS.Web/Definitions/ModelAdoption.cs | clean | 0f8005d7bb |  | 
-PEMS.Web/Definitions/ModelAttachments.cs | fix | bae70f837e | module-names 7 | 
-PEMS.Web/Definitions/ModelDefaults.cs | clean | 97d1ca4e10 |  | 
+PEMS.Web/Definitions/ModelAttachments.cs | clean | b58cb86ad2 |  | 
+PEMS.Web/Definitions/ModelDefaults.cs | clean | f6072dc3e6 |  | 
 PEMS.Web/Definitions/ModelDefinitionKind.cs | clean | 7c5d4e0c7c |  | 
 PEMS.Web/Definitions/ModelFlowActors.cs | clean | 767b1bf040 |  | 
 PEMS.Web/Definitions/ModelFlowAuthority.cs | clean | 061d7b2e13 |  | 
@@ -100,7 +100,7 @@ PEMS.Web/Definitions/ModelSystemTables.cs | clean | a61118929b |  |
 PEMS.Web/Definitions/ModelTransitionOptions.cs | clean | 941e5790c4 |  | 
 PEMS.Web/Definitions/ModelViews.cs | clean | de53189ede |  | 
 PEMS.Web/Definitions/ModelWorkflowRuntime.cs | clean | 7e38706e36 |  | 
-PEMS.Web/Definitions/ModuleDataAppliers.cs | clean | d3388e043d |  | 
+PEMS.Web/Definitions/ModuleDataAppliers.cs | clean | 3d8c797a80 |  | 
 PEMS.Web/Definitions/ModuleDefinitionKind.cs | clean | 23df633cdf |  | 
 PEMS.Web/Definitions/NamedArgs.cs | clean | acf01ce7d1 |  | 
 PEMS.Web/Definitions/NamedCode.cs | clean | be0c4a61b3 |  | 

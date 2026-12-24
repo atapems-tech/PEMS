@@ -7,6 +7,6 @@ PEMS.Persistence/Seed/FailureCauseMechanismSeeder.cs | clean | 3e90be6c09 |  |
 PEMS.Persistence/Seed/FailureModeSeeder.cs | clean | 8b14fec82e |  | 
 PEMS.Persistence/Seed/NumberingBackfillSeeder.cs | clean | 3013271acb |  | 
 PEMS.Persistence/Seed/OperationsOrganizationSeeder.cs | clean | 423bdef1e9 |  | 
-PEMS.Persistence/Seed/RoleCatalogSeeder.cs | clean | aab5147ca3 |  | 
+PEMS.Persistence/Seed/RoleCatalogSeeder.cs | clean | eec9d4af6f |  | 
 PEMS.Persistence/Seed/SystemDefinitionSeeder.cs | clean | 785dad8c7e |  | 
 PEMS.Persistence/Seed/WorkflowBindingBackfillSeeder.cs | clean | 82c33e8c4f |  | 
