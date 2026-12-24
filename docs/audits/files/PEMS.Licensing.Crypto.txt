@@ -1,0 +1,4 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Licensing/Crypto/Ed25519.cs | clean | 68fa1fa048 |  | 
+PEMS.Licensing/Crypto/InstallKey.cs | clean | b6b533cbc1 |  | 
+PEMS.Licensing/Crypto/TrustedKeySet.cs | clean | 74f3be9083 |  | 

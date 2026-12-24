@@ -62,6 +62,24 @@ Database (definitions + records)  ->  Engines (page, form, data, action, workflo
 
 The lock (section 4a) checks points 2 to 4 for `main`.
 
+### 0.2c Every edit improves the file; an audit is stored once (owner 2026-12-24, SCRUM-1371)
+
+**No non-generic, non-reusable line except in definitions; definitions come from the database, except those of the accepted pages, which come from their own folder (`PEMS.Web/AcceptedPages/`).** This holds for every job, every goal and every agent:
+
+1. **A refactor job reaches its goal completely.** Its module or part ends with no module C#, no module name and no call to module C#. A rest is not left "for later"; what cannot be done is an issue with its reason.
+2. **Every other job improves what it edits.** A feature, a bug fix or a text change also leaves each file it edits better in the direction of the pattern, in the size that fits the job: a list moved to the definition, a name replaced by an input, a dead branch removed. It does not rewrite the file. A file that is **ok** needs no improvement and only stays ok.
+3. **Problems are read before the edit and compared after it.** Before: `python tools/module-guard/file_audit.py <files>` (the stored result, at once). After: `python tools/module-guard/file_audit.py --changed` (each edited file: better, same, worse). The two results stand in the Jira comment of the job.
+4. **No file is audited twice.** The results are stored per file in `docs/audits/files/`:
+
+   | State | Meaning | What to do at an edit |
+   |---|---|---|
+   | `ok` | read and found generic and reusable | nothing; after a change read only the change (the tool names the diff) |
+   | `clean` | the script finds nothing, nobody has read it | read it once, then mark it: `--ok <file> --key SCRUM-n`, or write what is wrong: `--problem <file> "what" --key SCRUM-n` |
+   | `fix` | it has a problem (numbers of the script, or a reader's note) | improve it in this job |
+
+   Read for what a script does not see: a list, label, limit, role or column of one module written in the code, a branch for one case, a component made for one page. Do not audit files the job does not edit.
+5. **The guard protects ok files.** `file_audit.py --check` runs for every pull request to `main`: an ok file that gets a problem is red, and so is an ok mark on a file with one. An edited file that did not get better is a note; the pull request says why. A merge conflict in the lists is solved by `file_audit.py --update`; the merge train runs it once before it merges.
+
 ### 0.3 Where a need goes
 
 | The need | The layer | How |

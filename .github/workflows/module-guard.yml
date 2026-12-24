@@ -96,6 +96,14 @@ jobs:
           LOCK_APPROVAL: ${{ needs.module-code-lock.outputs.approval }}
         run: python3 tools/module-guard/guard.py --base "$PR_BASE_SHA"
 
+      # File audit (SCRUM-1371): a file marked ok in docs/audits/files gets no problem again; an edited file that is not better is a note
+      - name: Self-test of the file audit
+        run: python3 tools/module-guard/file_audit.py --self-test
+
+      - name: Files marked ok stay ok
+        if: github.event_name == 'pull_request' || github.event_name == 'pull_request_review'
+        run: python3 tools/module-guard/file_audit.py --check --base HEAD^1 --head HEAD
+
       # G3 ratchet (SCRUM-1099): no new Persian-only string literal in C#; the per-file counts in g3-baseline.json only go down
       - name: Self-test of the G3 literal check
         run: python3 tools/module-guard/g3_literals.py --self-test

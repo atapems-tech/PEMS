@@ -1,0 +1,11 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.WorkflowPlatform/Services/ApprovalOutcome.cs | clean | a15e405e55 |  | 
+PEMS.WorkflowPlatform/Services/WorkflowActionRegistry.cs | clean | f0237f760b |  | 
+PEMS.WorkflowPlatform/Services/WorkflowBindingService.cs | clean | 1fd5c8443e |  | 
+PEMS.WorkflowPlatform/Services/WorkflowConditionEvaluator.cs | clean | 6f6ad9c7be |  | 
+PEMS.WorkflowPlatform/Services/WorkflowDefinitionService.cs | clean | a418178eef |  | 
+PEMS.WorkflowPlatform/Services/WorkflowModuleContractRegistry.cs | clean | 1475d8822b |  | 
+PEMS.WorkflowPlatform/Services/WorkflowReadModelService.cs | clean | 227fe373a7 |  | 
+PEMS.WorkflowPlatform/Services/WorkflowRuntimeService.cs | clean | 1483671b17 |  | 
+PEMS.WorkflowPlatform/Services/WorkflowVersionImmutabilityGuard.cs | clean | 935e0cc29d |  | 
+PEMS.WorkflowPlatform/Services/WorkflowVersionValidator.cs | clean | 1efea328c9 |  | 

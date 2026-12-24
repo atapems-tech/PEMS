@@ -1,0 +1,14 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Web/Api/ApiControllerBase.cs | clean | 9c04cbc437 |  | 
+PEMS.Web/Api/ApiETag.cs | clean | 092ffb401b |  | 
+PEMS.Web/Api/ApiFields.cs | clean | d68074d755 |  | 
+PEMS.Web/Api/ApiIdempotency.cs | clean | e39825e89b |  | 
+PEMS.Web/Api/ApiListQuery.cs | clean | 2a3e0d14cb |  | 
+PEMS.Web/Api/ApiOpenApi.cs | clean | 0297a5b92d |  | 
+PEMS.Web/Api/ApiPermission.cs | clean | 56b8c57711 |  | 
+PEMS.Web/Api/ApiProblem.cs | clean | 5ba5b4bb93 |  | 
+PEMS.Web/Api/ApiServiceCollectionExtensions.cs | clean | 4156bf588a |  | 
+PEMS.Web/Api/V1/DefinitionApiModels.cs | clean | c520fc3912 |  | 
+PEMS.Web/Api/V1/DefinitionsApiController.cs | clean | 0eca138fac |  | 
+PEMS.Web/Api/V1/DisciplineApiModels.cs | clean | 7d4ca755f3 |  | 
+PEMS.Web/Api/V1/DisciplinesApiController.cs | clean | 03bb0ce7d6 |  | 
