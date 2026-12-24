@@ -61,7 +61,8 @@ public class RoleCatalogTests
             Assert.DoesNotContain(d.Name, new[] { "", " " });
         });
         // همه‌ی نقش‌های SystemRoles و MNT/OPS در کاتالوگ هستند
-        var workOrderRoles = ((System.Text.Json.Nodes.JsonArray)ShippedDefinitions.Payload("permission-set", "work-order-access")["roles"]!).Select(r => (string)r!["name"]!).ToList();
+        var workOrderRoles = ((System.Text.Json.Nodes.JsonArray)ShippedDefinitions.Payload("permission-set", "work-order-access")["grants"]!).SelectMany(g => (System.Text.Json.Nodes.JsonArray)g!["roles"]!)
+            .Select(r => (string)r!).Where(r => r.StartsWith("MNT.", StringComparison.Ordinal) || r.StartsWith("OPS.", StringComparison.Ordinal)).Distinct().ToList();
         Assert.Equal(7, workOrderRoles.Count);
         foreach (var n in SystemRoles.All.Concat(workOrderRoles))
             Assert.NotNull(RoleCatalog.Find(n));
