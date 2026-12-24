@@ -140,6 +140,7 @@ public static class SlugWorkflowShape
                         errors.Add(new(at + "/check", "invalid-name", "Def_Err_Key", "check names a function (lowercase slugs joined by dots, for example permits.check-approver-authority)."));
                     if (t["gate"] is { } gateNode && !Slug.IsValid(KindChecks.Str(gateNode)))   // SCRUM-1250 (G2): the name of a gate of the model's access
                         errors.Add(new(at + "/gate", "invalid-name", "Def_Err_Key", "gate names a row gate of the model (a slug)."));
+                    if (t["authority"] is { } authority) ModelFlowAuthority.Check(authority, at + "/authority", errors);   // SCRUM-1250 (ERP round 1)
                     if (t["lifecycle"] is { } lifecycle && KindChecks.Str(lifecycle) is not (ModelFlowActors.FlowLifecycle or ModelFlowActors.LegacyLifecycle))   // SCRUM-1323 (G-2LEG)
                         errors.Add(new(at + "/lifecycle", "wrong-type", "Def_Err_Type", "lifecycle is flow (only a record started in this flow) or legacy (only a record carried over without a start)."));
                     foreach (var flag in new[] { "retired", "forbidInitiator", "start", "requirePermission", "inbox" })

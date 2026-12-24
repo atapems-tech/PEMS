@@ -22,37 +22,6 @@ public sealed class ProductionCreateDefinitionsTests
     private static readonly EntityCatalog Entities = EntityCatalog.Default();
 
     [Fact]
-    public async Task Order_create_from_shipped_action_keeps_equipment_warehouse_material_and_catalog_product_separate()
-    {
-        using var host = NewHost();
-        using var scope = host.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var product = new ProductionProduct { ProductionProductId = 42, Code = "CAT-42", Name = "Catalog product" };
-        var material = new MaterialItem { MaterialItemId = 12, MaterialCode = "MAT-12", Description = "Warehouse material", IsActive = true };
-        var center = new ProductionWorkCenter { Code = "WC-1", Name = "Line 1", IsActive = true };
-        var equipment = new Equipment { TagNumber = "EQ-1", Name = "Mixer", IsActive = true };
-        db.AddRange(product, material, center, equipment);
-        await db.SaveChangesAsync();
-
-        var fields = Payload("form", "production-order-create")["fields"]!.AsArray();
-        Assert.Contains(fields, f => (string?)f!["name"] == "equipmentId" && (string?)f["optionsFrom"] == "production-equipment");
-        Assert.Contains(fields, f => (string?)f!["name"] == "materialItemId" && (bool?)f["required"] == true);
-        var result = await Submit(host, "production-order-create", ("materialItemId", Id(material.MaterialItemId)),
-            ("productionWorkCenterId", Id(center.ProductionWorkCenterId)), ("plannedQuantity", "10"),
-            ("equipmentId", Id(equipment.EquipmentId)), ("productionProductId", Id(product.ProductionProductId)));
-        Assert.True(result);
-
-        var saved = await db.ProductionOrders.AsNoTracking().SingleAsync();
-        Assert.Equal(material.MaterialItemId, saved.MaterialItemId);
-        Assert.Equal(equipment.EquipmentId, saved.EquipmentId);
-        Assert.Equal(product.ProductionProductId, saved.ProductionProductId);
-        var reopened = Assert.Single(await scope.ServiceProvider.GetRequiredService<ProductionReads>().OrderHeadAsync(saved.ProductionOrderId));
-        Assert.Equal("CAT-42 - Catalog product", reopened.CatalogProduct);
-        Assert.Equal("EQ-1", reopened.Equipment);
-        Assert.Contains("MAT-12", reopened.Material);
-    }
-
-    [Fact]
     public async Task Recipe_create_from_shipped_action_keeps_catalog_link_and_legacy_product_text()
     {
         using var host = NewHost();
@@ -126,11 +95,7 @@ public sealed class ProductionCreateDefinitionsTests
         var option = Assert.Single(await provider.LoadAsync(new DataSourceRequest("en", [], "planner", parameters), CancellationToken.None));
         Assert.Equal(Id(available.ProductionProductId), option.Value);
         Assert.Equal("ACTIVE - Available", option.Label.Resolve(new CultureInfo("en")));
-        Assert.False(await Submit(host, "production-order-create", ("materialItemId", Id(material.MaterialItemId)),
-            ("productionWorkCenterId", Id(center.ProductionWorkCenterId)), ("plannedQuantity", "10"),
-            ("productionProductId", Id(inactive.ProductionProductId))));
         Assert.False((await CreateRecipe(host, ("code", "R-1"), ("name", "Recipe"), ("baseOutputQuantity", "10"), ("productionProductId", Id(inactive.ProductionProductId)))).Ok);
-        Assert.Empty(await db.ProductionOrders.ToListAsync());
         Assert.Empty(await db.ProductionRecipes.ToListAsync());
     }
 
@@ -207,17 +172,11 @@ public sealed class ProductionCreateDefinitionsTests
             .AddScoped(_ => PemsDbContextFactory.CreateInMemory(dbName))
             .AddSingleton<IDefinitionAccess, AllowDefinitions>()
             .AddSingleton<INumberingService, FixedNumbering>()
-            .AddScoped<IProductionOrderService, ProductionOrderService>()
-            .AddScoped<IProductionRecipeService, ProductionRecipeService>()
-            .AddScoped(services => new ProductionReads(
-                services.GetRequiredService<IProductionOrderService>(), null!,
-                services.GetRequiredService<IProductionRecipeService>(),
-                null!, services.GetRequiredService<PEMSDbContext>()))
-            .AddSingleton(Catalog)   // SCRUM-1072: the validation operation of recipe create
+            .AddSingleton(Catalog)
             .BuildServiceProvider();
     }
 
-    // Robust DEC B2 (SCRUM-1072): recipe create runs on entity.create, with ValidateCreate as its validation operation
+    // Robust DEC B2 (SCRUM-1072): recipe create runs on entity.create; an inactive catalog product is refused by its exists rule
     private static async Task<ActionOutcome> CreateRecipe(ServiceProvider host, params (string Name, string? Value)[] fields)
     {
         var action = Payload("action", "production-recipe-create");
@@ -235,15 +194,6 @@ public sealed class ProductionCreateDefinitionsTests
         var page = await new EntityGridProvider(host.GetRequiredService<IServiceScopeFactory>(), Entities).QueryAsync(
             new GridDataRequest(GridRequest.FromQuery(query.Select(q => new KeyValuePair<string, string?>(q.Name, q.Value))), "en", [], "planner", parameters), CancellationToken.None);
         return page.Items.Cast<Dictionary<string, object?>>().ToList();
-    }
-
-    private static async Task<bool> Submit(ServiceProvider host, string key, params (string Name, string? Value)[] fields)
-    {
-        var handler = new OperationInvokeAction(host.GetRequiredService<IServiceScopeFactory>(), Catalog);
-        var action = Payload("action", key);
-        Assert.Equal("field:productionProductId", (string?)action["parameters"]!["args"]!["productionProductId"]);
-        return (await handler.ExecuteAsync(new ActionInvocation(fields.ToDictionary(x => x.Name, x => x.Value),
-            "en", [], null, action["parameters"]!.AsObject()), CancellationToken.None)).Ok;
     }
 
     private static JsonObject Payload(string kind, string key)

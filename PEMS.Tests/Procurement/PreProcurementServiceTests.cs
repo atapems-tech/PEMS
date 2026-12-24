@@ -54,7 +54,7 @@ public class PreProcurementServiceTests
 
         var perms = new FakePermissionService();
         var runtime = new FakeWorkflowRuntime();
-        var service = new PreProcurementService(db, runtime, perms, new MaterialRequisitionService(db));
+        var service = new PreProcurementService(db, runtime, perms);
         var replenishment = new ReplenishmentRecommendationService(db,
             new NetDemandService(new NetDemandCollector(db), new UsableStockService(db), perms), perms, service);
         return new Env
@@ -88,7 +88,20 @@ public class PreProcurementServiceTests
         return r.Id!.Value;
     }
 
-    private static NewRequisitionInput NewMr(Env e, string number = "MR-100") => new(number, e.Project, e.Discipline, null, null);
+    /// <summary>What the buyer's decision "add to a new requisition" of the model supply.demand leaves in the tables (PreProcurementDefinitionTests checks the action itself): a Draft
+    /// requisition with one line of the demand, the demand Converted and linked to it.</summary>
+    private static async Task<int> ConvertedAsync(Env e, int demandId)
+    {
+        var demand = await e.Db.ProcurementDemands.SingleAsync(d => d.ProcurementDemandId == demandId);
+        var mr = new MaterialRequisition { MRNumber = "MR-100", ProjectId = e.Project, DisciplineId = e.Discipline, Description = demand.Description, Status = "Draft" };
+        mr.Items.Add(new MaterialRequisitionItem { ItemDescription = demand.Description, MaterialItemId = demand.MaterialItemId, Quantity = (double)demand.Quantity, ProcurementDemandId = demandId });
+        e.Db.MaterialRequisitions.Add(mr);
+        await e.Db.SaveChangesAsync();
+        demand.Status = ProcurementDemandStatuses.Converted;
+        demand.MaterialRequisitionId = mr.MRId;
+        await e.Db.SaveChangesAsync();
+        return mr.MRId;
+    }
 
     // ------------------------------------------------------------ recommendation -> queue
 
@@ -156,8 +169,8 @@ public class PreProcurementServiceTests
     {
         var e = await NewAsync();
         var demandId = await SentDemandAsync(e);
-        Assert.True((await e.Service.DismissAsync(demandId, "stock arrives from the other site", Buyer)).Success);
-        Assert.Equal("Cancelled", (await e.Runtime.GetInstanceAsync(PreProcurementFlow.BusinessObjectType, demandId))!.Status);
+        (await e.Db.ProcurementDemands.SingleAsync(d => d.ProcurementDemandId == demandId)).Status = ProcurementDemandStatuses.Dismissed;   // the buyer's decision "dismiss" of the model
+        await e.Db.SaveChangesAsync();
 
         var run = await RunAsync(e);
 
@@ -170,12 +183,11 @@ public class PreProcurementServiceTests
     {
         var e = await NewAsync();
         var demandId = await SentDemandAsync(e);
-        var converted = await e.Service.ConvertToRequisitionAsync(demandId, null, NewMr(e), Buyer);
-        Assert.True(converted.Success, converted.Error);
+        var mrId = await ConvertedAsync(e, demandId);
 
         Assert.Equal(0, (await RunAsync(e)).Created);   // MR in Draft: still in procurement
 
-        var mr = await e.Db.MaterialRequisitions.SingleAsync(m => m.MRId == converted.Id);
+        var mr = await e.Db.MaterialRequisitions.SingleAsync(m => m.MRId == mrId);
         mr.Status = "Cancelled";
         await e.Db.SaveChangesAsync();
 
@@ -192,9 +204,8 @@ public class PreProcurementServiceTests
         // once ordered on an issued PO, the quantity is incoming supply of the PO line; counting it here too would count it twice
         var e = await NewAsync();
         var demandId = await SentDemandAsync(e);
-        var converted = await e.Service.ConvertToRequisitionAsync(demandId, null, NewMr(e), Buyer);
-        Assert.True(converted.Success, converted.Error);
-        var mrItem = await e.Db.MaterialRequisitionItems.SingleAsync(i => i.MRId == converted.Id);
+        var mrId = await ConvertedAsync(e, demandId);
+        var mrItem = await e.Db.MaterialRequisitionItems.SingleAsync(i => i.MRId == mrId);
         var po = new PurchaseOrder { PoNumber = "PO-473", ProjectId = e.Project, VendorId = 1, Status = poStatus, IsActive = true };
         po.Lines.Add(new PurchaseOrderLine { LineNo = 1, MaterialRequisitionItemId = mrItem.MRItemId, MaterialItemId = e.Item, Description = "x", Quantity = 4 });
         e.Db.PurchaseOrders.Add(po);
@@ -203,82 +214,6 @@ public class PreProcurementServiceTests
         var planned = await e.Service.GetPlannedSupplyAsync(null);
 
         Assert.Equal(expectedPlanned, Assert.Single(planned).Value);
-    }
-
-    // ------------------------------------------------------------ buyer decisions on a material demand
-
-    [Fact]
-    public async Task Converting_raises_a_new_MR_whose_line_links_back_to_the_demand_and_the_registered_part()
-    {
-        var e = await NewAsync();
-        var demandId = await SentDemandAsync(e);
-
-        var r = await e.Service.ConvertToRequisitionAsync(demandId, null, NewMr(e), Buyer);
-
-        Assert.True(r.Success, r.Error);
-        var mr = await e.Db.MaterialRequisitions.Include(m => m.Items).SingleAsync(m => m.MRId == r.Id);
-        Assert.Equal(("MR-100", "Draft", e.Project, e.Discipline), (mr.MRNumber, mr.Status, mr.ProjectId, mr.DisciplineId));
-        var line = Assert.Single(mr.Items);
-        Assert.Equal((demandId, (int?)e.Item, 5d, "M-1", "Each"), (line.ProcurementDemandId!.Value, line.MaterialItemId, line.Quantity, line.PartNumber, line.Unit));
-        var demand = await e.Db.ProcurementDemands.SingleAsync();
-        Assert.Equal((ProcurementDemandStatuses.Converted, (int?)mr.MRId, "buyer"), (demand.Status, demand.MaterialRequisitionId, demand.DecidedByUserName));
-        Assert.Equal("Completed", (await e.Runtime.GetInstanceAsync(PreProcurementFlow.BusinessObjectType, demandId))!.Status);
-    }
-
-    [Fact]
-    public async Task Converting_into_an_existing_draft_MR_adds_a_line_and_a_non_draft_MR_is_refused()
-    {
-        var e = await NewAsync();
-        var demandId = await SentDemandAsync(e);
-        var draft = new MaterialRequisition { MRNumber = "MR-7", ProjectId = e.Project, DisciplineId = e.Discipline, Description = "Spares", Status = "Draft" };
-        var submitted = new MaterialRequisition { MRNumber = "MR-8", ProjectId = e.Project, DisciplineId = e.Discipline, Description = "Other", Status = "Submitted" };
-        e.Db.MaterialRequisitions.AddRange(draft, submitted);
-        await e.Db.SaveChangesAsync();
-        e.Db.ChangeTracker.Clear();
-
-        Assert.Equal("Ppr_Err_MrNotDraft", (await e.Service.ConvertToRequisitionAsync(demandId, submitted.MRId, null, Buyer)).Error);
-        var r = await e.Service.ConvertToRequisitionAsync(demandId, draft.MRId, null, Buyer);
-
-        Assert.True(r.Success, r.Error);
-        Assert.Single(e.Db.MaterialRequisitionItems.Where(i => i.MRId == draft.MRId && i.ProcurementDemandId == demandId));
-    }
-
-    [Fact]
-    public async Task A_decided_demand_cannot_be_decided_again()
-    {
-        var e = await NewAsync();
-        var demandId = await SentDemandAsync(e);
-        Assert.True((await e.Service.ConvertToRequisitionAsync(demandId, null, NewMr(e), Buyer)).Success);
-        e.Db.ChangeTracker.Clear();
-
-        Assert.Equal("Ppr_Err_AlreadyDecided", (await e.Service.ConvertToRequisitionAsync(demandId, null, NewMr(e, "MR-101"), Buyer)).Error);
-        Assert.Equal("Ppr_Err_AlreadyDecided", (await e.Service.DismissAsync(demandId, "late", Buyer)).Error);
-        Assert.Single(e.Db.MaterialRequisitions);
-    }
-
-    [Fact]
-    public async Task A_refused_new_MR_leaves_the_demand_open_and_writes_nothing()
-    {
-        var e = await NewAsync();
-        var demandId = await SentDemandAsync(e);
-
-        var r = await e.Service.ConvertToRequisitionAsync(demandId, null, new NewRequisitionInput("MR-X", 999, e.Discipline, null, null), Buyer);
-
-        Assert.False(r.Success);
-        Assert.Empty(e.Db.MaterialRequisitions);
-        Assert.Equal(ProcurementDemandStatuses.Open, (await e.Db.ProcurementDemands.SingleAsync()).Status);
-    }
-
-    [Fact]
-    public async Task Dismissing_needs_a_reason_and_deciding_needs_the_pre_procurement_permission()
-    {
-        var e = await NewAsync();
-        var demandId = await SentDemandAsync(e);
-
-        Assert.Equal("Ppr_Err_ReasonRequired", (await e.Service.DismissAsync(demandId, " ", Buyer)).Error);
-        e.Perms.Denied.Add(("PreProcurement", "Edit"));
-        Assert.Equal("Ppr_Err_Forbidden", (await e.Service.DismissAsync(demandId, "no", Buyer)).Error);
-        Assert.Equal("Ppr_Err_Forbidden", (await e.Service.ConvertToRequisitionAsync(demandId, null, NewMr(e), Buyer)).Error);
     }
 
     // ------------------------------------------------------------ work-order direct purchase
@@ -303,8 +238,6 @@ public class PreProcurementServiceTests
         Assert.Equal(0, second.Count);
         var d = await e.Db.ProcurementDemands.SingleAsync();
         Assert.Equal((ProcurementDemandSources.WorkOrderDirectPurchase, (int?)wo.WorkOrderId, 2m), (d.SourceType, d.WorkOrderId, d.Quantity));
-        var row = Assert.Single(await e.Service.GetQueueAsync(ProcurementDemandStatuses.Open, null));
-        Assert.Equal("WO-9", row.SourceNumber);
     }
 
     [Fact]
@@ -316,64 +249,5 @@ public class PreProcurementServiceTests
         await e.Db.SaveChangesAsync();
 
         Assert.Equal("Whi_Err_NotReleased", (await e.Service.RaiseDirectPurchaseLinesAsync(wo.WorkOrderId, Buyer)).Error);
-    }
-
-    // ------------------------------------------------------------ engineering MR
-
-    private static async Task<int> IssuedMrDemandAsync(Env e)
-    {
-        var mr = new MaterialRequisition { MRNumber = "MR-ENG", ProjectId = e.Project, DisciplineId = e.Discipline, Description = "Pump spares", Status = "Issued to Procurement" };
-        e.Db.MaterialRequisitions.Add(mr);
-        await e.Db.SaveChangesAsync();
-        e.Db.ChangeTracker.Clear();
-        var r = await e.Service.RaiseMaterialRequisitionAsync(mr.MRId, Buyer);
-        Assert.True(r.Success, r.Error);
-        e.Db.ChangeTracker.Clear();
-        return r.Id!.Value;
-    }
-
-    [Fact]
-    public async Task An_issued_engineering_MR_enters_the_queue_and_can_be_accepted()
-    {
-        var e = await NewAsync();
-        var demandId = await IssuedMrDemandAsync(e);
-
-        Assert.Equal("Ppr_Err_NotMaterialDemand", (await e.Service.ConvertToRequisitionAsync(demandId, null, NewMr(e), Buyer)).Error);
-        var r = await e.Service.AcceptAsync(demandId, Buyer);
-
-        Assert.True(r.Success, r.Error);
-        Assert.Equal(ProcurementDemandStatuses.Accepted, (await e.Db.ProcurementDemands.SingleAsync()).Status);
-        Assert.Equal("Issued to Procurement", (await e.Db.MaterialRequisitions.SingleAsync()).Status);
-    }
-
-    [Fact]
-    public async Task Returning_an_engineering_MR_puts_it_back_to_Approved_with_the_reason()
-    {
-        var e = await NewAsync();
-        var demandId = await IssuedMrDemandAsync(e);
-
-        var r = await e.Service.DismissAsync(demandId, "datasheet missing", Buyer);
-
-        Assert.True(r.Success, r.Error);
-        Assert.Equal("Approved", (await e.Db.MaterialRequisitions.SingleAsync()).Status);
-        var d = await e.Db.ProcurementDemands.SingleAsync();
-        Assert.Equal((ProcurementDemandStatuses.Dismissed, "datasheet missing"), (d.Status, d.DecisionReason));
-    }
-
-    [Fact]
-    public async Task Only_an_MR_issued_to_procurement_is_raised_and_only_once()
-    {
-        var e = await NewAsync();
-        var draft = new MaterialRequisition { MRNumber = "MR-D", ProjectId = e.Project, DisciplineId = e.Discipline, Description = "x", Status = "Draft" };
-        e.Db.MaterialRequisitions.Add(draft);
-        await e.Db.SaveChangesAsync();
-
-        Assert.Equal("Ppr_Err_MrNotIssued", (await e.Service.RaiseMaterialRequisitionAsync(draft.MRId, Buyer)).Error);
-        var demandId = await IssuedMrDemandAsync(e);
-        var mrId = (await e.Db.ProcurementDemands.SingleAsync(d => d.ProcurementDemandId == demandId)).SourceId;
-        var again = await e.Service.RaiseMaterialRequisitionAsync(mrId, Buyer);
-        Assert.Equal(0, again.Count);
-        Assert.Single(e.Db.ProcurementDemands);
-        Assert.Equal("Ppr_Err_NotMrDemand", (await e.Service.AcceptAsync(await SentDemandAsync(e), Buyer)).Error);
     }
 }

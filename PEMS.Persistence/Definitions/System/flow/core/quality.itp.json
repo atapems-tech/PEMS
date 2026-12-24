@@ -1,0 +1,80 @@
+{
+  "kind": "flow",
+  "key": "quality.itp",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گردش‌کار ITP",
+    "en": "ITP workflow"
+  },
+  "description": {
+    "fa": "پیش‌نویس، سپس تأیید و فعال‌سازی؛ وضعیت بسته‌شده را فقط داده‌های موجود دارند.",
+    "en": "Draft, then approval and activation; only existing data holds the closed status."
+  },
+  "payload": {
+    "flow": {
+      "slug": "itp",
+      "model": "itp",
+      "origin": {
+        "kind": "workflow",
+        "key": "quality.itp",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "draft",
+        "title": {
+          "fa": "پیش‌نویس",
+          "en": "Draft"
+        },
+        "initial": true
+      },
+      {
+        "slug": "active",
+        "title": {
+          "fa": "فعال",
+          "en": "Active"
+        }
+      },
+      {
+        "slug": "closed",
+        "title": {
+          "fa": "بسته",
+          "en": "Closed"
+        }
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve",
+        "title": {
+          "fa": "تأیید و فعال‌سازی",
+          "en": "Approve and activate"
+        },
+        "from": [
+          "draft"
+        ],
+        "to": "active",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "approved-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "approved-by",
+            "value": "employee"
+          }
+        ]
+      }
+    ]
+  }
+}

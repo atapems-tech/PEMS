@@ -27,7 +27,7 @@ public static class PemsWorkflowContracts
             new[] { S("Check"), S("IDC", Parallel), S("Approval"), S("Issue") },
             new[] { T(null, "Start", "Check"), T("Check", "Approve", "IDC") }),
 
-        // ContractWorkflowService: reviewing disciplines are passed at start.
+        // the contract flow definition: reviewing disciplines are passed at start.
         new WorkflowModuleContract(ContractFlow.Module, ContractFlow.Category, ContractFlow.BusinessObjectType,
             new[] { "Approve", "Reject" },
             new[] { S("DisciplineReview", Parallel) },
@@ -41,10 +41,6 @@ public static class PemsWorkflowContracts
 
         // PermitService: decision is Approve/Reject on the current stage; the permit status follows the instance outcome.
         new WorkflowModuleContract(PermitFlow.Module, PermitFlow.Category, PermitFlow.BusinessObjectType,
-            new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
-
-        // QCController (NCR disposition).
-        new WorkflowModuleContract(NcrApprovalFlow.Module, NcrApprovalFlow.Category, "NonConformanceReport",
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
         // IrnReceiptController (IRN disposition).
@@ -78,13 +74,13 @@ public static class PemsWorkflowContracts
         new WorkflowModuleContract(PreProcurementFlow.Module, PreProcurementFlow.Category, PreProcurementFlow.BusinessObjectType,
             new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
-        // PurchaseOrderApprovalService (SCRUM-470): the approver role of the PO authority rule is passed at start; Approve or Reject.
+        // The actions of the model core.purchase-order (SCRUM-470, SCRUM-1350): the approver role of the PO authority rule is passed at start; Approve or Reject.
         new WorkflowModuleContract(PurchaseOrderApprovalFlow.Module, PurchaseOrderApprovalFlow.Category, PurchaseOrderApprovalFlow.BusinessObjectType,
             new[] { "Approve", "Reject" },
             new[] { S(PurchaseOrderApprovalFlow.StageName, Parallel) },
             new[] { T(null, "Start", PurchaseOrderApprovalFlow.StageName) }),
 
-        // PurchaseOrderReceivingService (SCRUM-473, D7): Complete when every Hold of the IRN is resolved; Cancel is not used by the service.
+        // The actions of the model warehouse.irn (SCRUM-473 D7, SCRUM-1350): Complete when the warehouse manager resolved the last Hold of the IRN, Cancel when someone else did.
         new WorkflowModuleContract(IrnHoldResolutionFlow.Module, IrnHoldResolutionFlow.Category, IrnHoldResolutionFlow.BusinessObjectType,
             new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 

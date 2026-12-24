@@ -1,0 +1,31 @@
+{
+  "kind": "model",
+  "key": "core.procurement-settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Procurement settings",
+    "fa": "تنظیمات تدارکات"
+  },
+  "description": {
+    "en": "One row of switches of procurement. Catalogue only: every line of a purchase order must be a catalogued part (it replaces the server option Procurement__CatalogueOnlyLines); without a row the switch is off.",
+    "fa": "یک ردیف از کلیدهای تدارکات. فقط کاتالوگ: هر ردیف سفارش خرید باید قطعه‌ی کاتالوگ‌شده باشد (جایگزین گزینه‌ی سرور Procurement__CatalogueOnlyLines)؛ بدون ردیف، کلید خاموش است."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "procurement-settings",
+      "singleton": true
+    },
+    "fields": [
+      {
+        "slug": "catalogue-only-lines",
+        "type": "bool",
+        "title": {
+          "en": "Catalogue parts only on purchase orders",
+          "fa": "فقط قطعه‌ی کاتالوگ‌شده در سفارش خرید"
+        }
+      }
+    ]
+  }
+}

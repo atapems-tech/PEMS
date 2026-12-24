@@ -81,6 +81,7 @@ public static class RecordLookups
                 errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type", $"A lookup is {{ name, field (a lookup, choice or status field among the {among}), label (a field of the target, or a readable property of a platform entity, or a template of them such as \"{{FirstName}} {{LastName}}\", or {{ fa, en }} of these; optional for a choice or status field) }}."));
             else
             {
+                RecordAccess.CheckPermission(l[RecordAccess.Permission], $"/lookups/{i}/permission", errors);   // SCRUM-1364: the target model is read under this permission
                 // SCRUM-1250 (wave 2, P6): more columns of the target row, and the yes/no column of a target the reader may not see
                 var taken = lookups.OfType<JsonObject>().Select(x => EntityJson.Str(x["name"])).Concat(fields).ToList();
                 if (l["columns"] is { } columns && (columns is not JsonObject map || map.Count is 0 or > MaxColumns
@@ -228,18 +229,22 @@ public static class RecordLookups
             Dictionary<int, object?>? labels;
             if (RecordEntityLookups.EntityName(source.Target) is { } entityName)
                 // SCRUM-1006: the label of a platform entity, read through the catalog with the entity's own read rights
-                labels = await RecordEntityLookups.LabelsAsync(services, entityName, label, ids, roles, ct, byModel: ModelLabelWith.Covers(source, entityName, label));   // SCRUM-1250 (E6b): or the model's
+                labels = await RecordEntityLookups.LabelsAsync(services, entityName, label, ids, roles, ct, byModel: ModelLabelWith.Covers(source, entityName, label) || await NamedAsync(services, l, roles, ct));   // SCRUM-1250 (E6b): or the model's; SCRUM-1364: or the lookup's permission
             else
             {
                 var target = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct);
                 if (target is null || RecordFields.Of(target, label) is null) throw new GridQueryException($"The lookup '{column}' is not set up.");
-                target = await RecordRowAccess.BindAsync(services, target, roles, ct);   // SCRUM-1310: the row grant of the reader
+                // SCRUM-1310: the row grant of the reader; SCRUM-1364: or the permission the lookup names
                 // SCRUM-1263: a label field of the target the reader may not read gives no label
-                labels = await RecordAccess.CanReadAsync(services, target, roles, ct) && target.Field(label)?.CanRead(roles) != false ? await LabelsAsync(db, target, label, ids, roles, userName, culture, ct) : null;
+                labels = await RecordAccess.ReaderAsync(services, target, EntityJson.Str(l[RecordAccess.Permission]), roles, ct) is { } seen && seen.Field(label)?.CanRead(roles) != false ? await LabelsAsync(db, seen, label, ids, roles, userName, culture, ct) : null;
             }
             foreach (var row in rows) row[column] = labels is not null && Id(row.GetValueOrDefault(source.Name)) is { } id ? labels.GetValueOrDefault(id) : null;
         }
     }
+
+    /// <summary>SCRUM-1364: whether the lookup names a <c>permission</c> and the reader holds it: the named label and columns of a platform entity are then read without the entity's own right.</summary>
+    private static async Task<bool> NamedAsync(IServiceProvider services, JsonObject lookup, IReadOnlyCollection<string> roles, CancellationToken ct)
+        => EntityJson.Str(lookup[RecordAccess.Permission]) is { Length: > 0 } named && await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(named, roles, ct);
 
     private static bool IsPersian(string? culture) => culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
 
@@ -283,16 +288,18 @@ public static class RecordLookups
         if (RecordEntityLookups.EntityName(source.Target) is { } entityName)
         {
             // the label under the entity's rights, or the model's when the lookup's own targetLabel covers what it reads; the columns always under the entity's rights
-            labelRows = await RecordEntityLookups.ValuesAsync(services, entityName, labelNames, ids, roles, ct, byModel: ModelLabelWith.Covers(source, entityName, labelNames));
-            columnRows = columns.Count == 0 ? [] : await RecordEntityLookups.ValuesAsync(services, entityName, columns.Values.Distinct(StringComparer.Ordinal).ToList(), ids, roles, ct);
+            var named = await NamedAsync(services, lookup, roles, ct);   // SCRUM-1364
+            labelRows = await RecordEntityLookups.ValuesAsync(services, entityName, labelNames, ids, roles, ct, byModel: named || ModelLabelWith.Covers(source, entityName, labelNames));
+            columnRows = columns.Count == 0 ? [] : await RecordEntityLookups.ValuesAsync(services, entityName, columns.Values.Distinct(StringComparer.Ordinal).ToList(), ids, roles, ct, byModel: named);
             if (visibleAs is not null) existing = labelRows is null ? [.. ids] : [.. labelRows.Keys];   // an entity has no row rule here: what the reader may not read is not visible
         }
         else
         {
             var target = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct);
             if (target is null || labelNames.Concat(columns.Values).Any(n => RecordFields.Of(target, n) is null)) throw new GridQueryException($"The lookup '{column}' is not set up.");
-            target = await RecordRowAccess.BindAsync(services, target, roles, ct);
-            var readable = await RecordAccess.CanReadAsync(services, target, roles, ct);
+            var seen = await RecordAccess.ReaderAsync(services, target, EntityJson.Str(lookup[RecordAccess.Permission]), roles, ct);   // SCRUM-1364: or under the permission the lookup names
+            var readable = seen is not null;
+            target = seen ?? target;
             bool Can(string name) => target.Field(name)?.CanRead(roles) != false;
             var all = readable ? await ValuesAsync(db, target, labelNames.Concat(columns.Values).Where(Can).Distinct(StringComparer.Ordinal).ToList(), ids, roles, userName, culture, ct) : null;
             labelRows = all is not null && labelNames.All(Can) ? all : null;

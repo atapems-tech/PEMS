@@ -1,0 +1,427 @@
+{
+  "kind": "flow",
+  "key": "production.order",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گردش‌کار سفارش تولید",
+    "en": "Production order workflow"
+  },
+  "description": {
+    "fa": "پیش‌نویس، برنامه‌ریزی، Release، در جریان (با شروع نخستین اجرا)، تکمیل و بستن؛ تعلیق وضعیت پیشین را نگه می‌دارد و ازسرگیری به همان بازمی‌گردد.",
+    "en": "Draft, planned, released, in progress (when its first run starts), completed and closed; a hold keeps the status before it and a resume returns to it."
+  },
+  "payload": {
+    "flow": {
+      "slug": "order",
+      "model": "order",
+      "origin": {
+        "kind": "workflow",
+        "key": "production.order",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "draft",
+        "title": {
+          "fa": "پیش‌نویس",
+          "en": "Draft"
+        },
+        "initial": true
+      },
+      {
+        "slug": "planned",
+        "title": {
+          "fa": "برنامه‌ریزی‌شده",
+          "en": "Planned"
+        }
+      },
+      {
+        "slug": "released",
+        "title": {
+          "fa": "Release‌شده",
+          "en": "Released"
+        }
+      },
+      {
+        "slug": "in-progress",
+        "title": {
+          "fa": "در جریان",
+          "en": "InProgress"
+        }
+      },
+      {
+        "slug": "on-hold",
+        "title": {
+          "fa": "معلق",
+          "en": "OnHold"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        }
+      },
+      {
+        "slug": "closed",
+        "title": {
+          "fa": "بسته",
+          "en": "Closed"
+        }
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "fa": "لغوشده",
+          "en": "Cancelled"
+        }
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "plan",
+        "title": {
+          "fa": "برنامه‌ریزی",
+          "en": "Plan"
+        },
+        "from": [
+          "draft"
+        ],
+        "to": "planned",
+        "gate": "edit",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'OrderPlanned'",
+              "employee": "user.employee"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "release",
+        "title": {
+          "fa": "Release",
+          "en": "Release"
+        },
+        "from": [
+          "planned",
+          "on-hold"
+        ],
+        "to": "released",
+        "gate": "approve",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "pre-hold-status"
+          },
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'OrderReleased'",
+              "employee": "user.employee"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "hold",
+        "title": {
+          "fa": "تعلیق",
+          "en": "Hold"
+        },
+        "from": [
+          "released"
+        ],
+        "to": "on-hold",
+        "gate": "hold",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "pre-hold-status",
+            "value": "released"
+          },
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'OrderHeld'",
+              "employee": "user.employee",
+              "details": "record['hold-reason']"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "hold-running",
+        "title": {
+          "fa": "تعلیق",
+          "en": "Hold"
+        },
+        "from": [
+          "in-progress"
+        ],
+        "to": "on-hold",
+        "gate": "hold",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "pre-hold-status",
+            "value": "in-progress"
+          },
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'OrderHeld'",
+              "employee": "user.employee",
+              "details": "record['hold-reason']"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "resume",
+        "title": {
+          "fa": "ازسرگیری",
+          "en": "Resume"
+        },
+        "from": [
+          "on-hold"
+        ],
+        "to": "released",
+        "gate": "release-hold",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "pre-hold-status"
+          },
+          {
+            "kind": "set-field",
+            "field": "hold-reason"
+          },
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'OrderResumed'",
+              "employee": "user.employee"
+            }
+          }
+        ],
+        "condition": "record['pre-hold-status'] == 'released'"
+      },
+      {
+        "slug": "resume-running",
+        "title": {
+          "fa": "ازسرگیری",
+          "en": "Resume"
+        },
+        "from": [
+          "on-hold"
+        ],
+        "to": "in-progress",
+        "gate": "release-hold",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "pre-hold-status"
+          },
+          {
+            "kind": "set-field",
+            "field": "hold-reason"
+          },
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'OrderResumed'",
+              "employee": "user.employee"
+            }
+          }
+        ],
+        "condition": "record['pre-hold-status'] == 'in-progress'"
+      },
+      {
+        "slug": "cancel",
+        "title": {
+          "fa": "لغو",
+          "en": "Cancel"
+        },
+        "from": [
+          "draft",
+          "planned",
+          "released",
+          "on-hold"
+        ],
+        "to": "cancelled",
+        "gate": "delete",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'OrderCancelled'",
+              "employee": "user.employee",
+              "details": "record['cancellation-reason']"
+            }
+          }
+        ],
+        "guards": [
+          {
+            "when": "counts.active > 0",
+            "message": {
+              "fa": "این سفارش دارای اجرای فعال است - ابتدا اجراها را کامل/لغو کنید.",
+              "en": "This order has an active run; complete or cancel the runs first."
+            },
+            "counts": {
+              "active": {
+                "recordType": "production.run",
+                "match": {
+                  "order": "id"
+                },
+                "where": {
+                  "status": {
+                    "in": [
+                      "in-progress",
+                      "paused"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "slug": "complete",
+        "title": {
+          "fa": "تکمیل",
+          "en": "Complete"
+        },
+        "from": [
+          "in-progress"
+        ],
+        "to": "completed",
+        "gate": "approve",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "actual-finish",
+            "value": "now"
+          },
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'OrderCompleted'",
+              "employee": "user.employee"
+            }
+          }
+        ],
+        "guards": [
+          {
+            "when": "counts.unfinished > 0",
+            "message": {
+              "fa": "این سفارش دارای اجرای ناتمام است - همه‌ی اجراها باید Completed یا Cancelled باشند.",
+              "en": "This order has an unfinished run; every run must be completed or cancelled."
+            },
+            "counts": {
+              "unfinished": {
+                "recordType": "production.run",
+                "match": {
+                  "order": "id"
+                },
+                "where": {
+                  "status": {
+                    "in": [
+                      "planned",
+                      "in-progress",
+                      "paused",
+                      "on-hold"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "slug": "close",
+        "title": {
+          "fa": "بستن",
+          "en": "Close"
+        },
+        "from": [
+          "completed"
+        ],
+        "to": "closed",
+        "gate": "approve",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'OrderClosed'",
+              "employee": "user.employee"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "start",
+        "title": {
+          "fa": "شروع نخستین اجرا",
+          "en": "First run started"
+        },
+        "from": [
+          "released"
+        ],
+        "to": "in-progress",
+        "gate": "create",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "update-records",
+            "model": "production.order",
+            "match": {
+              "id": "id"
+            },
+            "set": {
+              "actual-start": "coalesce(record['actual-start'], now())"
+            }
+          },
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'OrderInProgress'",
+              "details": "'اولین اجرا شروع شد.'"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

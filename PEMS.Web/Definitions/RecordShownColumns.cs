@@ -53,13 +53,13 @@ public static class RecordShownColumns
         var measure = EntityJson.Str(count["measure"]) ?? "count";
         var number = RecordFields.Of(child, RecordSql.SystemName(child, "id"))!;
         var field = EntityJson.Str(count["field"]);
-        var valued = measure == "count" || field is null ? number : RecordFields.Of(child, field) ?? number;
+        var valued = count["expr"] is not null ? number with { Type = "decimal" } : measure == "count" || field is null ? number : RecordFields.Of(child, field) ?? number;   // the sum of an expression may have a fraction
         var none = new Column(measure is "count" or "sum" ? Zero : NoValue, valued);
         var on = EntityJson.Str(count["on"]);
         // the rules of the column itself (RecordReadColumns.ApplyAsync): without the right to the counted rows, or to the field they are matched on, every row has the empty value
         if (on is not null && !readable.Contains(on)) return none;
-        if (!await RecordAccess.CanReadAsync(services, child, roles, ct) || field is not null && child.Field(field)?.CanRead(roles) == false) return none;
-        child = await RecordRowAccess.BindAsync(services, child, roles, ct);
+        if (field is not null && child.Field(field)?.CanRead(roles) == false || await RecordAccess.ReaderAsync(services, child, EntityJson.Str(count[RecordAccess.Permission]), roles, ct) is not { } seen) return none;
+        child = seen;
         if (!RecordReadColumns.EveryRow(count) && !RecordRowAccess.Reaches(child, roles)) return none;
         var probe = new RecordFilter(child, []);
         var where = await RecordWhere.PrepareAsync(services, probe, child, count["where"] as JsonObject, parameter, ct);
@@ -84,8 +84,8 @@ public static class RecordShownColumns
         var label = RecordLookups.LabelFor(lookup["label"], culture);
         if (field is null || field != "id" && !readable.Contains(field) || await RecordLookupPaths.TargetAsync(services, type, field, ct) is not { } target
             || RecordLookupPaths.ParentOf(target) is not { } parent || label is not { Length: > 0 } || RecordFields.Of(target, label) is not { } shown) return null;
-        if (!await RecordAccess.CanReadAsync(services, target, roles, ct) || target.Field(label)?.CanRead(roles) == false) return new Column(NoValue, shown);
-        target = await RecordRowAccess.BindAsync(services, target, roles, ct);
+        if (target.Field(label)?.CanRead(roles) == false || await RecordAccess.ReaderAsync(services, target, EntityJson.Str(lookup[RecordAccess.Permission]), roles, ct) is not { } seen) return new Column(NoValue, shown);
+        target = seen;
         string Param(object? value) { sqlParameters.Add(value); return "@p" + (sqlParameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
         var visible = RecordRowAccess.Condition(target, roles, userName, Param);
         return new Column(PathValue(target, parent, label, culture, visible, Param(RecordLookupPaths.Separator(lookup[RecordLookupPaths.Property])), field == "id" ? RecordSql.Sys(type, "id") : RecordSql.Column(type, field)), shown);

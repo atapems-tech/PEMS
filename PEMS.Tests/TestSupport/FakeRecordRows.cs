@@ -25,9 +25,11 @@ public sealed class FakeRecordRows : IRecordRows, IRecordCreator
     }
 
     /// <summary>The record type each role stands for, as the shipped module definitions name it (settings.roles).</summary>
-    public Dictionary<string, string> Roles { get; } = new() { ["vendor-document"] = "vdr.item", ["vendor-submission"] = "vdr.submission" };
+    public Dictionary<string, string> Roles { get; } = new() { ["vendor-document"] = "vdr.item", ["vendor-submission"] = "vdr.submission", ["vendor"] = "core.vendor" };
 
     public Task<string> RecordTypeOfAsync(string role, CancellationToken ct = default) => Task.FromResult(Roles[role]);
+
+    public async Task<int> IdByTitleAsync(string role, string title, CancellationToken ct = default) => (await FindOrCreateByTitleAsync(Roles[role], title, null, ct)).Id ?? throw new InvalidOperationException(Refusal);
 
     private IEnumerable<Dictionary<string, object?>> Of(string type, JsonObject? where) => (Rows.TryGetValue(type, out var list) ? list : []).Where(r => Matches(r, where));
 
@@ -114,5 +116,14 @@ public sealed class FakeRecordRows : IRecordRows, IRecordCreator
         foreach (var (k, v) in values) row[k] = v;
         row["created-at"] = DateTime.Now;
         return Task.FromResult(new RecordCreateResult(id, null));
+    }
+
+    /// <summary>SCRUM-1350: the row whose <c>name</c> holds the title (any case), else a new one.</summary>
+    public Task<RecordCreateResult> FindOrCreateByTitleAsync(string recordType, string title, string? userName = null, CancellationToken ct = default)
+    {
+        var found = Rows.GetValueOrDefault(recordType)?.FirstOrDefault(r => string.Equals(r.GetValueOrDefault("name") as string, title.Trim(), StringComparison.OrdinalIgnoreCase));
+        return found is not null
+            ? Task.FromResult(new RecordCreateResult(Convert.ToInt32(found["id"], CultureInfo.InvariantCulture), null))
+            : CreateAsync(recordType, new Dictionary<string, object?> { ["name"] = title.Trim() }, userName, null, ct);
     }
 }

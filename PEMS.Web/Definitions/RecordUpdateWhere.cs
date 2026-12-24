@@ -17,13 +17,12 @@ namespace PEMS.Web.Definitions;
 // order. The user needs the edit right of the record type and changes only rows the row access shows. No row is a success (count 0); more than MaxRows refuses; a refusal of any row is
 // the refusal of the step. It returns count, so a later step reads step:{as}.count.
 
-public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys
+public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.update-where";
     public const int MaxRows = 500;
-    public static readonly IReadOnlyCollection<string> Roots = ["values", "row"];
+    public static readonly IReadOnlyCollection<string> Roots = RecordRowFind.Roots;   // SCRUM-1350: found, the row a find gave for the matched row (RecordRowFind)
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.update-where");
-    private static readonly CatalogInputs FirstProperties = CatalogInputs.Of("action:record.update-where.first");
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     private static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
 
@@ -46,8 +45,10 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
             if (EntityJson.Str(node) is not { Length: > 0 and <= 2000 } expression) errors.Add(new("/set/" + name, "wrong-type", "Def_Err_Type", "A set value is an expression over values and row."));
             else if (!ExpressionCompiler.TryCompile(expression, out _, out var error, Roots)) errors.Add(new("/set/" + name, error!.Code, "Def_Err_Expression", error.Message));
         }
-        if (parameters["first"] is { } first && (first is not JsonObject f || !RecordSql.IsName(EntityJson.Str(f["order"])) || FirstProperties.Unknown(f).Any() || (f["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _)))))
+        if (parameters["first"] is { } first && (first is not JsonObject f || !RecordSql.IsName(EntityJson.Str(f["order"])) || f.Any(x => !CatalogInputs.Of("action:record.update-where.first").Contains(x.Key)) || (f["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _)))))
             errors.Add(new("/first", "wrong-type", "Def_Err_Type", "first is { order: field, desc: true or false }: only the first matched row in that order changes."));
+        RecordRowFind.Check(parameters, errors);
+        RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
         return errors;
     }
 
@@ -64,12 +65,14 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
     /// The changes of one matched row: each <c>set</c> expression over the step's values and the row, converted as a write converts a posted text. The reason when a field is unknown, an
     /// expression cannot be worked out or a value does not fit its field. Pure.
     /// </summary>
-    public static (Dictionary<string, object?>? Changes, TranslatableText? Problem) Changes(RecordType type, JsonObject set, IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, object?> row, string? userName)
+    public static (Dictionary<string, object?>? Changes, TranslatableText? Problem) Changes(RecordType type, JsonObject set, IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, object?> row, string? userName,
+        IReadOnlyDictionary<string, object?>? found = null)
     {
         var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["values"] = values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal),
             ["row"] = row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal),
+            [RecordRowFind.Found] = found ?? new Dictionary<string, object?>(StringComparer.Ordinal),
         }, DateTime.Now);
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
         var active = RecordSql.SystemName(type, "isActive");
@@ -93,17 +96,37 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         return (changes, null);
     }
 
+    /// <summary>SCRUM-1283: the checks before the run, no row read: the parameters and the record type (else not set up), then a system model and the edit right of the type (else denied).</summary>
+    private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+    {
+        var p = invocation.Parameters;
+        if (p?["set"] is not JsonObject set || p["where"] is not JsonObject) return (null, GateResult.Stop(NotSetUp()));
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type) return (null, GateResult.Stop(NotSetUp()));
+        if (ModelSystemTables.Refuse(type) is { } kept) return (null, GateResult.Deny(kept));
+        if (ModelAdoptions.LacksActive(type) && set.ContainsKey(RecordSql.SystemName(type, "isActive"))) return (null, GateResult.Stop(NotSetUp()));
+        if (!await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct))
+            return (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+        // SCRUM-1364: the rows bound to the reader, or every row the where keeps for a holder of the permission the step names (the edit right still decides)
+        return await RecordAccess.RowsForAsync(services, type, EntityJson.Str(p[RecordAccess.Permission]), invocation.Roles, ct) is { } rows
+            ? (rows, GateResult.Pass)
+            : (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+    }
+
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        return !(await GateAsync(scope.ServiceProvider, invocation, ct)).Gate.Denied;
+    }
+
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var p = invocation.Parameters;
-        if (p?["set"] is not JsonObject set || p["where"] is not JsonObject where) return NotSetUp();
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type) return NotSetUp();
-        if (ModelSystemTables.Refuse(type) is { } kept) return kept;
-        if (ModelAdoptions.LacksActive(type) && set.ContainsKey(RecordSql.SystemName(type, "isActive"))) return NotSetUp();
-        if (!await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
-        type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
+        var (gated, gate) = await GateAsync(services, invocation, ct);
+        if (gate.Refusal is { } denied) return denied;
+        var (set, where) = ((JsonObject)p!["set"]!, (JsonObject)p["where"]!);
+        var type = gated!;
         var db = services.GetRequiredService<PEMSDbContext>();
 
         var parameters = new List<object?>();
@@ -121,7 +144,12 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         foreach (var matched in ids)
         {
             if (await RecordFields.RowAsync(db, type, matched, ct) is not { } current) continue;
-            var (changes, problem) = Changes(type, set, invocation.Values, current, invocation.UserName);
+            // SCRUM-1350: the row a find gives for this row, then the refusals over it, before the change
+            var posted = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal);
+            var shown = current.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal);
+            if (await RecordRowFind.FoundAsync(services, p, posted, shown, invocation, ct) is not { } found) return NotSetUp();
+            if (RecordRowFind.Refused(p, posted, shown, found, DateTime.Now) is { } refusal) return ActionOutcome.Refused(refusal);
+            var (changes, problem) = Changes(type, set, invocation.Values, current, invocation.UserName, found);
             if (changes is null) return ActionOutcome.Refused(problem!);
             if (await RecordWrites.UpdateAsync(services, db, type, matched, current, changes, invocation.UserName, ct) is { } refused) return refused;
             changed++;
