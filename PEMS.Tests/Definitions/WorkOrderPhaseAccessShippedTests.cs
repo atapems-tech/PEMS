@@ -485,7 +485,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         var permissionService = new PermissionService(Ctx, accessControl);
         var currentUser = new FakeCurrentUserService { UserId = userId, UserName = "tester", Roles = who.Roles.ToList() };
         var controller = new WorkOrderController(Ctx, currentUser, permissionService,
-            null!, null!, _guard).WithTempData();
+            null!, _guard).WithTempData();
         controller.ControllerContext.HttpContext.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("10.0.0.9");
         if (ajax) controller.ControllerContext.HttpContext.Request.Headers["X-Requested-With"] = "XMLHttpRequest";
         return controller.As(this, who);

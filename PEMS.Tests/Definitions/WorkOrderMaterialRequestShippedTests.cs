@@ -8,7 +8,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1350: the required materials of a work order on their model: which direct-purchase lines go to procurement, when the request is refused, and the flow each new demand starts
-/// (record.create-rows start). In place of the operations of the work order page and the raise of PreProcurementService. Pure: the reads against SQL Server are not covered here.
+/// (record.create-rows start). In place of the operations of the work order page. Pure: the reads against SQL Server are not covered here.
 /// </summary>
 public sealed class WorkOrderMaterialRequestShippedTests
 {

@@ -480,7 +480,6 @@ builder.Services.AddScoped<IWorkflowReadModelService, WorkflowReadModelService>(
 
 
 // طبق «PEMS Dynamic Maintenance Organization»
-builder.Services.AddScoped<IOrganizationStructureService, OrganizationStructureService>();
 builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationHierarchyService, OrganizationHierarchyService>();
 builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationResolver, OrganizationResolver>();
 
@@ -504,8 +503,6 @@ builder.Services.AddScoped<IWebAuthnService, WebAuthnService>();
 
 
 
-builder.Services.AddScoped<IMaterialStockService, MaterialStockService>();
-builder.Services.AddScoped<IInventoryTransactionService, InventoryTransactionService>();
 
 // The search of the command palette, the search page and the form pickers: its types are declared by the models (search.type, SCRUM-1087)
 builder.Services.AddScoped<IGlobalSearchService, PEMS.Web.Navigation.GlobalSearchService>();
