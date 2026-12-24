@@ -1210,3 +1210,8 @@ A page of one module may need a few values of a model its user may not open. The
 - **Sort and filter by a lookup column** (`RecordLabelColumns.cs`, `RecordLabelTemplates.cs`; test `RecordLabelTemplatesTests.cs`): the user's sort or filter of a record grid may name a lookup of the grid; the value
   compared is the text the column shows, one plain label or a template (`"{FirstName} {LastName}"`, every part a text). It is refused when the reader may not see the label. So leave `sortable` and `filterable`
   of such a column out. Used by `core.work-orders`, `core.work-orders-mine` and `core.work-requests`.
+- **`target` next to `path` of a lookup** (`RecordLookupTree.cs`, over `RecordLookupPaths.cs`; test `RecordLookupTreeTests.cs`): `{ "name": "location", "field": "location", "target": "plant.location", "label": "code",
+  "path": true, "permission": "Shop.View" }` gives the path from the root ("A / B / C") when the field points to an entity and the tree is a model on the same table; another table is refused. With `from` the id is
+  what an earlier lookup gave. Used by `work-request-head`.
+- **`path` and `maxRows` of `record-options`** (`RecordOptionRows.cs`): the choices of a tree model by their path, in its order; `maxRows` (2000 when left out, at most 20000) is for a longer list. Used by
+  `work-request-locations`.

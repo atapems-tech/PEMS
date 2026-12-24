@@ -1063,12 +1063,13 @@
       "name": { "type": "string", "description": { "en": "The column the label is given in.", "fa": "ستونی که برچسب در آن داده می‌شود." } },
       "field": { "type": "string", "description": { "en": "The lookup, choice or status field of the row the label belongs to.", "fa": "فیلد ارجاعی، انتخابی یا وضعیتِ ردیف که برچسب مال آن است." } },
       "from": { "type": "string", "description": { "en": "In place of field: an earlier lookup, or one of its columns, whose value is the id of the row to label.", "fa": "به جای field: جست‌وجوی پیشین یا یکی از ستون‌های آن که مقدارش شناسه ردیفِ برچسب‌دار است." } },
-      "target": { "type": "string", "description": { "en": "With from: the model (module.model) or entity (entity:Name) the id belongs to.", "fa": "همراه from: مدل (module.model) یا موجودیتی (entity:Name) که شناسه مال آن است." } },
+      "target": { "type": "string", "description": { "en": "With from: the model (module.model) or entity (entity:Name) the id belongs to. With field and path: the tree model on the table of the field's entity.", "fa": "همراه from: مدل (module.model) یا موجودیتی (entity:Name) که شناسه مال آن است. همراه field و path: مدل درختی روی جدول موجودیتِ فیلد." } },
       "label": { "description": { "en": "A field of the related row, a template of its fields, or one per language.", "fa": "یک فیلد ردیف مرتبط، الگویی از فیلدهای آن، یا یکی برای هر زبان." } },
       "columns": { "type": "object", "description": { "en": "More columns of the related row: a new column name to its field.", "fa": "ستون‌های دیگرِ ردیف مرتبط: نام ستون تازه به فیلد آن." } },
       "visibleAs": { "type": "string", "description": { "en": "A yes/no column: false when the related row exists and the reader may not see it.", "fa": "ستونی بله/خیر: خیر وقتی ردیف مرتبط هست و خواننده اجازه دیدنش را ندارد." } },
       "labelAccess": { "type": "string", "description": { "en": "grid: the label and the columns are read with the permission of the source, not the target's own rights.", "fa": "grid: برچسب و ستون‌ها با مجوز خود منبع خوانده می‌شوند، نه با حق‌های مقصد." } },
-      "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the related row is read under in place of the read right and row access of its model.", "fa": "مجوزی (Module.Action) که ردیف مرتبط به‌جای حق خواندن و دسترسی ردیفی مدلش با آن خوانده می‌شود." } }
+      "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the related row is read under in place of the read right and row access of its model.", "fa": "مجوزی (Module.Action) که ردیف مرتبط به‌جای حق خواندن و دسترسی ردیفی مدلش با آن خوانده می‌شود." } },
+      "path": { "description": { "en": "The label of the related row and of its ancestors in a tree model, root first: true, or { separator }.", "fa": "برچسب ردیف مرتبط و نیاکانش در مدل درختی، از ریشه: true یا { separator }." } }
     } },
     "reminder": { "type": "object", "description": { "en": "The inputs of reminder.", "fa": "ورودی‌های reminder." }, "properties": {
       "name": { "description": { "en": "The name of the part.", "fa": "نام این بخش." } },
@@ -2056,7 +2057,9 @@
       "order": { "type": "string", "description": { "en": "The order: a number, or the field rows are ordered by.", "fa": "ترتیب: یک عدد، یا فیلدی که ردیف‌ها با آن مرتب می‌شوند." } },
       "activeOnly": { "type": "boolean", "description": { "en": "Only active rows (true when left out).", "fa": "فقط ردیف‌های فعال (اگر نوشته نشود، true است)." } },
       "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
-      "first": { "type": "array", "description": { "en": "The first: options put first, the first matched row, or the first permission of a pair.", "fa": "نخست: گزینه‌های ابتدای فهرست، نخستین ردیف تطبیق‌یافته، یا مجوز اول یک جفت." } }
+      "first": { "type": "array", "description": { "en": "The first: options put first, the first matched row, or the first permission of a pair.", "fa": "نخست: گزینه‌های ابتدای فهرست، نخستین ردیف تطبیق‌یافته، یا مجوز اول یک جفت." } },
+      "path": { "description": { "en": "Labels each option of a tree model with its path, root first: true, or { separator }.", "fa": "هر گزینه مدل درختی را با مسیر آن از ریشه نشان می‌دهد: true یا { separator }." } },
+      "maxRows": { "type": "integer", "description": { "en": "The most options given (2000 when left out, at most 20000).", "fa": "بیشترین تعداد گزینه‌ها (اگر نوشته نشود ۲۰۰۰، حداکثر ۲۰۰۰۰)." } }
     } },
     "source:record-similar": { "type": "object", "description": { "en": "The parameters of the data provider record-similar.", "fa": "پارامترهای فراهم‌کننده داده record-similar." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },

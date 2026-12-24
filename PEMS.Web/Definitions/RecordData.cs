@@ -737,6 +737,8 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         if (parameters?["exclude"] is not null && (parameters["where"] as JsonObject)?[RecordWhere.NotExists] is not null)
             errors.Add(new("/exclude", "overlap", "Def_Err_Overlap", "A source has an exclude or a notExists in its where, not both."));
         if (parameters?["distinct"] is { } distinct && !(distinct is JsonValue dv && dv.TryGetValue<bool>(out _))) errors.Add(new("/distinct", "wrong-type", "Def_Err_Type", "distinct is true or false."));
+        RecordLookupPaths.CheckOptions(parameters, errors);   // SCRUM-1250 (ERP round 1): options labelled by their path in a tree model
+        RecordOptionRows.Check(parameters, errors);   // SCRUM-1350: more than the usual 2000 options
         return errors;
     }
 
@@ -758,13 +760,13 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
     /// rows of <paramref name="filterSql"/>, in the order field's order, then the label's, then the id's; <paramref name="distinct"/> reads each set of values once (its order is then
     /// the order field when the options read it, and the columns).
     /// </summary>
-    public static string OptionsSql(RecordType type, IReadOnlyList<string> columns, string filterSql, string? orderColumn, IReadOnlyList<string> labelColumns, bool distinct)
+    public static string OptionsSql(RecordType type, IReadOnlyList<string> columns, string filterSql, string? orderColumn, IReadOnlyList<string> labelColumns, bool distinct, int max = MaxOptions)
     {
         if (!distinct)
-            return $"SELECT TOP ({MaxOptions}) {string.Join(", ", columns)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY {string.Join(", ", new[] { orderColumn }.OfType<string>().Concat(labelColumns).Append(RecordSql.Sys(type, "id")))};";
+            return $"SELECT TOP ({max}) {string.Join(", ", columns)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY {string.Join(", ", new[] { orderColumn }.OfType<string>().Concat(labelColumns).Append(RecordSql.Sys(type, "id")))};";
         // a distinct read orders by what it selects only
         var ordered = orderColumn is not null && columns.Contains(orderColumn, StringComparer.Ordinal) ? new[] { orderColumn }.Concat(labelColumns) : labelColumns;
-        return $"SELECT DISTINCT TOP ({MaxOptions}) {string.Join(", ", columns)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY {string.Join(", ", ordered.Concat(columns).Where(c => c != "NULL").Distinct(StringComparer.Ordinal))};";
+        return $"SELECT DISTINCT TOP ({max}) {string.Join(", ", columns)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY {string.Join(", ", ordered.Concat(columns).Where(c => c != "NULL").Distinct(StringComparer.Ordinal))};";
     }
 
     /// <summary>SCRUM-1250 (wave 2, P7): one option of a read row: a template label drops its empty parts (as a lookup label), a template value keeps every part where it stands (a composite key).</summary>
@@ -799,16 +801,20 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
             name => request.Query?.GetValueOrDefault(name), ct), request.UserName);   // SCRUM-1250 (P8): the parameters of the request; (wave 2, P7): exclude
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var distinct = request.Parameters.GetValueOrDefault("distinct") is "true";
+        var max = RecordOptionRows.Of(request.Parameters);
+        // SCRUM-1250 (ERP round 1): the options of a tree model labelled by their path among the options read, in the order of the path
+        if (JsonNode.Parse(request.Parameters.GetValueOrDefault(RecordLookupPaths.Property) ?? "null") is { } path && RecordLookupPaths.IsPath(path) && RecordLookupPaths.ParentOf(type) is { } treeParent)
+            return OptionInputs.WithFirst(first, await RecordLookupPaths.OptionsAsync(db, type, treeParent, value, label, filter.Sql, parameters, RecordLookupPaths.Separator(path), request.Culture, max, ct));
         if (EntityLabel.IsTemplate(value) || EntityLabel.IsTemplate(label) || distinct)
         {
             // SCRUM-1250 (wave 2, P7): every field the value and the label read, once; the label's fields as a Persian reader sees them, a hidden one empty
             var names = Reads(value).Concat(Reads(label)).Distinct(StringComparer.Ordinal).ToList();
             string Read(string n) => hidden.Contains(n) ? "NULL" : Reads(value).Contains(n) ? RecordSql.Column(type, n) : RecordFields.Shown(type, n, request.Culture);
-            var wide = OptionsSql(type, names.Select(Read).ToList(), filter.Sql, order is null ? null : RecordSql.Column(type, order), Reads(label).Where(n => !hidden.Contains(n)).Select(Read).ToList(), distinct);
+            var wide = OptionsSql(type, names.Select(Read).ToList(), filter.Sql, order is null ? null : RecordSql.Column(type, order), Reads(label).Where(n => !hidden.Contains(n)).Select(Read).ToList(), distinct, max);
             return OptionInputs.WithFirst(first, (await RecordDb.RowsAsync(db, wide, parameters, names, ct)).Select(r => Option(value, label, r)).ToList());
         }
         var shown = RecordFields.Shown(type, label, request.Culture);   // SCRUM-1003: the Persian twin of the label for a Persian reader
-        var sql = $"SELECT TOP ({MaxOptions}) {RecordSql.Column(type, value)}, {shown} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {(order is null ? "" : RecordSql.Column(type, order) + ", ")}{shown}, {RecordSql.Sys(type, "id")};";
+        var sql = $"SELECT TOP ({max}) {RecordSql.Column(type, value)}, {shown} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {(order is null ? "" : RecordSql.Column(type, order) + ", ")}{shown}, {RecordSql.Sys(type, "id")};";
         var rows = await RecordDb.RowsAsync(db, sql, parameters, ["value", "label"], ct);
         return OptionInputs.WithFirst(first, rows.Select(r => new FieldOption { Value = EntityJson.Show(r["value"]), Label = TranslatableText.Literal(EntityJson.Show(r["label"])) }).ToList());
     }

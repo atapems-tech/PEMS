@@ -48,7 +48,6 @@ public class AssetReliabilityWorkHomeTests
         { "EquipmentClassification", "Summary", "MaintenanceMasterData.View" },
         { "EquipmentClassification", "Breakdown", "MaintenanceMasterData.View" },
         { "EquipmentClassification", "ReviewQueue", "MaintenanceMasterData.View" },
-        { "WorkRequestPage", "LocationChoices", "WorkRequest.Create" },
     };
 
     [Theory]

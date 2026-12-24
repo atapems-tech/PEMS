@@ -1367,12 +1367,15 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
+          "permission": "WorkRequest.Create",
           "parameters": {
-            "model": "WorkRequestPage",
-            "action": "LocationChoices",
-            "value": "value",
-            "label": "label"
+            "recordType": "assets.functional-location",
+            "value": "id",
+            "label": "code",
+            "path": true,
+            "maxRows": 20000,
+            "permission": "WorkRequest.Create"
           }
         }
       }

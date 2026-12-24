@@ -1,0 +1,137 @@
+{
+  "kind": "model",
+  "key": "assets.functional-location",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Functional location",
+    "fa": "محل عملکردی"
+  },
+  "description": {
+    "en": "The functional location tree on the FunctionalLocations table, read side: the path from the root in the forms and pages of other modules. Nothing is written through it.",
+    "fa": "درخت محل‌های عملکردی روی جدول FunctionalLocations، سمت خواندن: مسیر از ریشه در فرم‌ها و صفحه‌های ماژول‌های دیگر. چیزی از این مدل نوشته نمی‌شود."
+  },
+  "payload": {
+    "model": {
+      "module": "assets",
+      "slug": "functional-location",
+      "titleField": "code"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "FunctionalLocation",
+        "table": {
+          "name": "FunctionalLocations",
+          "key": "FunctionalLocationId"
+        },
+        "columns": {
+          "code": "Code",
+          "name": "Name",
+          "plant": "Plant",
+          "area": "Area",
+          "unit": "Unit",
+          "parent": "ParentId",
+          "description": "Description"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "plant",
+        "type": "text",
+        "title": {
+          "en": "Plant",
+          "fa": "کارخانه"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "area",
+        "type": "text",
+        "title": {
+          "en": "Area",
+          "fa": "ناحیه"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "unit",
+        "type": "text",
+        "title": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "parent",
+        "type": "lookup",
+        "title": {
+          "en": "Parent",
+          "fa": "والد"
+        },
+        "target": "assets.functional-location",
+        "tree": true,
+        "maxDepth": 20
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "توضیحات"
+        },
+        "maxLength": 2000,
+        "multiline": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "FunctionalLocation.View"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -863,8 +863,10 @@
               {
                 "name": "location",
                 "field": "functional-location",
-                "label": "{Code} - {Name}",
-                "labelAccess": "grid"
+                "target": "assets.functional-location",
+                "label": "code",
+                "path": true,
+                "permission": "WorkRequest.View"
               },
               {
                 "name": "failureModeName",
