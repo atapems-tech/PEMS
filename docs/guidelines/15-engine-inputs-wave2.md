@@ -1204,3 +1204,6 @@ A page of one module may need a few values of a model its user may not open. The
   row as before. Used by `work.work-order` (`work-order-number`, scheme type `WorkOrder`).
 - **`batch` of `entity.createMany`** (`EntityCreateManyBatches.cs`; test `EntityCreateManyBatchesTests.cs`): `"batch": 1000` writes any number of rows, 1000 in one save, all inside the one transaction of the action;
   a failure leaves nothing. Without it the step is one save of at most 5000 rows. `limit` still caps it when given. Used by `shift-handover-prepare`.
+- **`over: "all"` of an entity grid overlap column** (`EntityGridOverlaps.cs`; test `MaintenanceCalendarShippedTests.cs`): the row is compared with every row the list holds (its where, parameters, filters and row
+  scope), not only with the rows of the page; the others are read once more, without paging, only when the page does not hold the whole list. An unknown property of an overlap column is now refused at load. Used by
+  `maintenance-calendar-items` and `calendar-my-work`.

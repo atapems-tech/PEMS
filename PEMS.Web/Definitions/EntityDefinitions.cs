@@ -1161,8 +1161,9 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         // SCRUM-1076 (B2): the cap and the order it is taken in (the definition's sort, then the key)
         var limit = int.TryParse(request.Parameters.GetValueOrDefault("limit"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var capRows) && capRows is >= 1 and <= EntityOptionsProvider.MaxRows ? capRows : (int?)null;
         var capSort = Names("sort").Select(s => new GridSort(EntityCatalog.Camel(s.TrimStart('-')), s.StartsWith('-'))).ToList();
-        var (items, total) = await (Task<(List<Dictionary<string, object?>>, int)>)method.Invoke(null, [db, grid, fields, Names("search").ToHashSet(StringComparer.Ordinal), entity, whereJson, request.Parameters.GetValueOrDefault("presets"), Names("apply"), visible,
+        Task<(List<Dictionary<string, object?>> Items, int Total)> ReadAsync(GridRequest asked) => (Task<(List<Dictionary<string, object?>>, int)>)method.Invoke(null, [db, asked, fields, Names("search").ToHashSet(StringComparer.Ordinal), entity, whereJson, request.Parameters.GetValueOrDefault("presets"), Names("apply"), visible,
             catalog, readable, SignedInUser.From(scope.ServiceProvider, request.UserName), computed.Where(c => c.Sortable).Select(c => (c.Name, c.Expression)).ToList(), limit, capSort, ct])!;
+        var (items, total) = await ReadAsync(grid);
 
         // related counts: one grouped query per count for the rows of this page only
         SignedInUser? countUser = null;
@@ -1225,7 +1226,9 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         // SCRUM-1146: the {{name}} tokens of the template fields, filled from the definition's values (fields already read and covered above)
         if (JsonNode.Parse(request.Parameters.GetValueOrDefault("template") ?? "null") is JsonObject textTemplate)
             foreach (var row in items) TextTemplate.Fill(textTemplate, row, request.Culture);
-        EntityGridColumns.Overlaps(request.Parameters.GetValueOrDefault("overlaps"), items);   // SCRUM-1250 (ERP round 1)
+        // SCRUM-1250 (ERP round 1); SCRUM-1350: a rule that says "over": "all" also compares the rows of the list that are not on this page
+        var overlaps = request.Parameters.GetValueOrDefault("overlaps");
+        EntityGridColumns.Overlaps(overlaps, items, await EntityGridOverlaps.OthersAsync(overlaps, items, total, grid, EntityCatalog.Camel(entity.KeyProperty), async asked => (await ReadAsync(asked)).Items));
         // SCRUM-1250 (ERP round 1): the phase columns of the record each row belongs to; a computed column may read them
         var phase = JsonNode.Parse(request.Parameters.GetValueOrDefault(PhaseColumns.Property) ?? "null");
         await PhaseColumns.FillAsync(scope.ServiceProvider, phase, entity, items, request.Roles, request.Culture);

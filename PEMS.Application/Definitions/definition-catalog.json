@@ -1598,6 +1598,14 @@
       "redirect": { "type": "string", "description": { "en": "The local address the user goes to afterwards.", "fa": "نشانی محلی که کاربر پس از آن به آنجا می‌رود." } },
       "notesField": { "description": { "en": "The field that takes the notes of the import.", "fa": "فیلدی که یادداشت‌های ایمپورت را می‌گیرد." } }
     } },
+    "grid.overlap": { "type": "object", "description": { "en": "A yes/no column: the row's span overlaps the span of another row with the same value.", "fa": "ستون بله/خیر: بازه‌ی ردیف با بازه‌ی ردیف دیگری با همان مقدار هم‌پوشانی دارد." }, "properties": {
+      "name": { "type": "string", "required": true, "description": { "en": "The key of the column.", "fa": "کلید ستون." } },
+      "by": { "type": "string", "required": true, "description": { "en": "The field two rows must share, such as the assigned person.", "fa": "فیلدی که دو ردیف باید در آن یکسان باشند، مانند فرد تخصیص‌یافته." } },
+      "start": { "type": "string", "required": true, "description": { "en": "The field with the start of the span.", "fa": "فیلد آغاز بازه." } },
+      "end": { "type": "string", "required": true, "description": { "en": "The field with the end of the span.", "fa": "فیلد پایان بازه." } },
+      "except": { "type": "object", "description": { "en": "Rows left out: field to the list of its values.", "fa": "ردیف‌هایی که کنار گذاشته می‌شوند: فیلد به فهرست مقدارهایش." } },
+      "over": { "type": "string", "description": { "en": "page (the default): the rows of the page; all: every row the list holds, whatever the page.", "fa": "page (پیش‌فرض): ردیف‌های همین صفحه؛ all: همه‌ی ردیف‌های فهرست، جدا از صفحه." } }
+    } },
     "action:entity.createMany": { "type": "object", "description": { "en": "The inputs of action:entity.createMany.", "fa": "ورودی‌های action:entity.createMany." }, "properties": {
       "sources": { "type": "array", "items": { "$ref": "#/inputs/action:entity.createMany.source" }, "description": { "en": "The sources rows are read from, each with its own map.", "fa": "منبع‌هایی که ردیف‌ها از آن‌ها خوانده می‌شوند، هرکدام با نگاشت خود." } },
       "limit": { "type": "integer", "description": { "en": "The most rows created; more refuses the step (5000 when left out, none with batch).", "fa": "بیشترین ردیفی که ساخته می‌شود؛ بیشتر گام را رد می‌کند (بدون آن ۵۰۰۰، همراه batch بدون سقف)." } },
@@ -1908,7 +1916,7 @@
       "labels": { "type": "array", "description": { "en": "Label columns added for lookups.", "fa": "ستون‌های برچسب که برای جست‌وجوها افزوده می‌شوند." } },
       "presets": { "type": "object", "description": { "en": "Named filters the grid offers.", "fa": "پالایه‌های نام‌داری که جدول عرضه می‌کند." } },
       "apply": { "type": "array", "description": { "en": "Steps applied to the rows after they are read.", "fa": "گام‌هایی که پس از خواندن روی ردیف‌ها اعمال می‌شوند." } },
-      "overlaps": { "type": "array", "description": { "en": "Yes/no columns: the row's span overlaps another row of the same owner.", "fa": "ستون‌های بله/خیر: بازه ردیف با ردیف دیگری از همان مالک هم‌پوشانی دارد." } },
+      "overlaps": { "type": "array", "items": { "$ref": "#/inputs/grid.overlap" }, "description": { "en": "Yes/no columns: the row's span overlaps another row of the same owner.", "fa": "ستون‌های بله/خیر: بازه ردیف با ردیف دیگری از همان مالک هم‌پوشانی دارد." } },
       "whereUnless": { "type": "object", "description": { "en": "Conditions that hold until the request gives the named parameter.", "fa": "شرط‌هایی که تا وقتی درخواست پارامتر نام‌برده را ندهد برقرارند." } },
       "phase": { "$ref": "#/inputs/entity.phase", "description": { "en": "Columns from the phase access of the record a row belongs to.", "fa": "ستون‌هایی از دسترسی مرحله‌ای رکوردی که ردیف به آن تعلق دارد." } },
       "joins": { "type": "array", "description": { "en": "Text columns that join the related child rows of each row: name, entity, foreign key, text.", "fa": "ستون‌های متنی که ردیف‌های فرزند مرتبط هر ردیف را در یک متن کنار هم می‌گذارند." } }
