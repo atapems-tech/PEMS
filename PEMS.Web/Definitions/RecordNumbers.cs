@@ -117,6 +117,8 @@ public static class RecordNumbers
         foreach (var part in NumberTokens.UserParts(parts))   // SCRUM-1250 (wave 2f): the code of the user's department, whole pattern and counter scopes
             if (await UserCodeAsync(services, db, part, userName, ct, row) is { } userCode) resolved[part] = userCode;
             else return (null, NotSetUp);
+        foreach (var part in parts.Where(p => p.Kind == "random"))   // SCRUM-1374: from the generator of the system for keys, so a printed code cannot be guessed from another one
+            resolved[part] = System.Security.Cryptography.RandomNumberGenerator.GetString(NumberTokens.RandomAlphabet, part.Width);
         var id = row.GetValueOrDefault("id") is { } rowId ? EntityJson.Show(rowId) : null;
         foreach (var part in parts.Where(p => p.Kind == "field" && p.Mode is null))   // a plain field part is never empty in a number (as the lookup tokens of an insert)
             if (values.GetValueOrDefault(part.Text) is null or "") return (null, Empty(part.Text));

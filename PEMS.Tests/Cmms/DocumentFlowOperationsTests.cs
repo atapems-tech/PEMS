@@ -145,11 +145,10 @@ public class DocumentFlowOperationsTests
     public void TheOperationsKeepTheFloorOfTheOldController(string model, string action, string permission)
         => Assert.Equal(permission, Catalog.Get(model, action)!.Permission);
 
-    /// <summary>SCRUM-1320: the OCR reads and the retry moved to the module documents and keep the floor of the old controller; the revision and approval reads named none.</summary>
+    /// <summary>SCRUM-1320: the OCR reads moved to the module documents and keep the floor of the old controller; the revision and approval reads named none.</summary>
     [Fact]
-    public void TheNamedQueriesAndTheRetryKeepTheFloorOfTheOldController()
+    public void TheNamedQueriesKeepTheFloorOfTheOldController()
     {
-        Assert.Equal("OCRProcessing.Create", new OcrRetryAction().Permission(new Dictionary<string, object?>()));
         Assert.Equal("OCRProcessing.View", new OcrQueueQuery().Permission(new Dictionary<string, object?>()));
         Assert.Equal("OCRProcessing.View", new OcrCountsQuery().Permission(new Dictionary<string, object?>()));
         Assert.Null(new DocumentRevisionsQuery().Permission(new Dictionary<string, object?>()));
@@ -157,7 +156,7 @@ public class DocumentFlowOperationsTests
         Assert.Null(new DocumentWorkflowHistoryQuery().Permission(new Dictionary<string, object?>()));
     }
 
-    /// <summary>SCRUM-1320: the three screens read the named queries (the shipped sources name them), and the retry button runs the named action.</summary>
+    /// <summary>SCRUM-1320: the three screens read the named queries (the shipped sources name them).</summary>
     [Theory]
     [InlineData("document-revisions", "documents.revisions")]
     [InlineData("document-revisions-documents-filter", "documents.revision-documents")]
@@ -173,11 +172,11 @@ public class DocumentFlowOperationsTests
     }
 
     [Fact]
-    public void TheRetryButtonRunsTheNamedAction()
+    public void TheRetryButtonRunsTheAnalysisWithTheRightItHad()
     {
         var payload = Shipped("action", "ocr-retry");
-        Assert.Equal("function.call", (string?)payload["handler"]);
-        Assert.Equal("documents.retry-ocr", (string?)payload["parameters"]!["function"]);
+        Assert.Equal("OCRProcessing.Create", (string?)payload["permission"]);
+        Assert.Equal("ai-file-analyse", (string?)payload["parameters"]!["steps"]![0]!["parameters"]!["action"]);
     }
 
     [Fact]

@@ -148,35 +148,44 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
+          "permission": "TableExtraction.View",
           "parameters": {
-            "entity": "DocumentAttachment",
+            "recordType": "ai.file",
+            "permission": "TableExtraction.View",
             "fields": [
-              "AttachmentId",
-              "FileName",
-              "FileExtension",
-              "UploadDate",
-              "AIStatus"
+              "id",
+              "file-name",
+              "file-extension",
+              "created-at",
+              "ai-status"
             ],
             "search": [
-              "FileName",
-              "FileExtension",
-              "AIStatus"
+              "file-name",
+              "file-extension",
+              "ai-status"
             ],
             "where": {
-              "IsActive": true
+              "is-active": true
             },
+            "sort": [
+              "-created-at",
+              "-id"
+            ],
+            "limit": 2000,
             "computed": [
               {
                 "name": "canNoAi",
-                "expression": "lower(FileExtension) == '.pdf'"
+                "expression": "lower(row['file-extension']) == '.pdf'"
               }
             ],
-            "sort": [
-              "-UploadDate",
-              "-AttachmentId"
-            ],
-            "limit": 2000
+            "as": {
+              "attachmentId": "id",
+              "fileName": "file-name",
+              "fileExtension": "file-extension",
+              "uploadDate": "created-at",
+              "aiStatus": "ai-status"
+            }
           }
         }
       }

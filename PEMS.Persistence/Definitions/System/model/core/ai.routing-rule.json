@@ -1,0 +1,263 @@
+{
+  "kind": "model",
+  "key": "ai.routing-rule",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "AI routing rule",
+    "fa": "قاعده‌ی مسیریابی"
+  },
+  "description": {
+    "en": "The module a category of files goes to, and whether that may happen without a person (table RoutingRules).",
+    "fa": "ماژولی که هر دسته از فایل‌ها به آن می‌رود و این‌که بدون انسان انجام شود یا نه (جدول RoutingRules)."
+  },
+  "payload": {
+    "model": {
+      "module": "ai",
+      "slug": "routing-rule",
+      "titleField": "category"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "RoutingRules",
+          "key": "RoutingRuleId"
+        },
+        "columns": {
+          "category": "DocumentCategory",
+          "target-module": "TargetModule",
+          "auto-route": "AllowAutoRouting",
+          "description": "Description"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "category",
+        "type": "text",
+        "title": {
+          "en": "Category",
+          "fa": "دسته"
+        },
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "slug": "target-module",
+        "type": "text",
+        "title": {
+          "en": "Target module",
+          "fa": "ماژول مقصد"
+        },
+        "required": true,
+        "maxLength": 50
+      },
+      {
+        "slug": "auto-route",
+        "type": "bool",
+        "title": {
+          "en": "Automatic routing",
+          "fa": "مسیریابی خودکار"
+        },
+        "default": false
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "توضیحات"
+        },
+        "maxLength": 500
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          }
+        ]
+      }
+    },
+    "seed": {
+      "ai-routing-rules": {
+        "version": 1,
+        "title": {
+          "en": "AI routing rules",
+          "fa": "قواعد مسیریابی هوش مصنوعی"
+        },
+        "payload": {
+          "list": "ai-routing-rules",
+          "owner": "platform",
+          "recordType": "ai.routing-rule",
+          "addMissing": [
+            "category"
+          ],
+          "onlyEmpty": true,
+          "rows": [
+            {
+              "key": "Engineering-Drawing",
+              "values": {
+                "category": "Engineering Drawing",
+                "target-module": "MDR",
+                "auto-route": true
+              }
+            },
+            {
+              "key": "Calculation",
+              "values": {
+                "category": "Calculation",
+                "target-module": "MDR",
+                "auto-route": true
+              }
+            },
+            {
+              "key": "Specification",
+              "values": {
+                "category": "Specification",
+                "target-module": "MDR",
+                "auto-route": true
+              }
+            },
+            {
+              "key": "Vendor-Drawing",
+              "values": {
+                "category": "Vendor Drawing",
+                "target-module": "VDR",
+                "auto-route": true
+              }
+            },
+            {
+              "key": "Vendor-Datasheet",
+              "values": {
+                "category": "Vendor Datasheet",
+                "target-module": "VDR",
+                "auto-route": true
+              }
+            },
+            {
+              "key": "Vendor-Manual",
+              "values": {
+                "category": "Vendor Manual",
+                "target-module": "VDR",
+                "auto-route": true
+              }
+            },
+            {
+              "key": "Material-Requisition",
+              "values": {
+                "category": "Material Requisition",
+                "target-module": "MR",
+                "auto-route": false
+              }
+            },
+            {
+              "key": "Material-Requisition-Query",
+              "values": {
+                "category": "Material Requisition Query",
+                "target-module": "MRQ",
+                "auto-route": false
+              }
+            },
+            {
+              "key": "Technical-Bid",
+              "values": {
+                "category": "Technical Bid",
+                "target-module": "MRQ",
+                "auto-route": false
+              }
+            },
+            {
+              "key": "Purchase-Order",
+              "values": {
+                "category": "Purchase Order",
+                "target-module": "MR",
+                "auto-route": false
+              }
+            },
+            {
+              "key": "Contract",
+              "values": {
+                "category": "Contract",
+                "target-module": "Contract",
+                "auto-route": false
+              }
+            },
+            {
+              "key": "Inspection-Report",
+              "values": {
+                "category": "Inspection Report",
+                "target-module": "CMMS",
+                "auto-route": false
+              }
+            },
+            {
+              "key": "Commissioning-Report",
+              "values": {
+                "category": "Commissioning Report",
+                "target-module": "CMMS",
+                "auto-route": false
+              }
+            },
+            {
+              "key": "Construction-Package",
+              "values": {
+                "category": "Construction Package",
+                "target-module": "CMMS",
+                "auto-route": false
+              }
+            },
+            {
+              "key": "Correspondence",
+              "values": {
+                "category": "Correspondence",
+                "target-module": "Unrouted",
+                "auto-route": false
+              }
+            },
+            {
+              "key": "Meeting-Minutes",
+              "values": {
+                "category": "Meeting Minutes",
+                "target-module": "Unrouted",
+                "auto-route": false
+              }
+            },
+            {
+              "key": "Other",
+              "values": {
+                "category": "Other",
+                "target-module": "Unrouted",
+                "auto-route": false
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

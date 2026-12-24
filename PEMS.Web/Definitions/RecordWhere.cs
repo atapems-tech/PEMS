@@ -13,6 +13,7 @@ namespace PEMS.Web.Definitions;
 // access already use. Every part is optional: a where without them reads exactly as before.
 //   "work-space": "param:id"            the request's parameter, bound on the server as the entity grid binds it (EntityFilters.BindParams): a missing required one reads no row,
 //   "sprint": "param:sprintId?"         a missing optional one drops only its condition
+//   "id": { "in": "param:ids" }         a list the request gives as one text (RecordWhereLists.cs)
 //   "due-date": { "lt": "$today" }      the day of the read ("$now": its time, as before)
 //   "assigned-to": "$userEmployee"      the user's employee; "$userId" the user's id; "$userDepartment" the department and "$userDisciplines" the discipline of the user's employee (the row-access words)
 //   "$or": [ { ... }, { ... } ]         2 to 10 groups, each a where of this grammar without "$or"
@@ -185,7 +186,7 @@ public static class RecordWhere
             {
                 var fits = op switch
                 {
-                    "in" or "notIn" => operand is JsonArray list && list.Count is >= 1 and <= 50 && list.All(Plain),
+                    "in" or "notIn" => operand is JsonArray list && list.Count is >= 1 and <= 50 && list.All(Plain) || RecordWhereLists.IsShape(operand),   // SCRUM-1374: or a list of the request
                     EntityFilters.IsNull => operand is JsonValue b && b.TryGetValue<bool>(out _),
                     RecordThreads.Key => !inOr && ops.Count == 1 && RecordThreads.IsShape(operand),   // SCRUM-1082
                     RecordDateRange.Key => !inOr && ops.Count == 1 && RecordDateRange.IsShape(operand),   // SCRUM-1082
@@ -216,7 +217,8 @@ public static class RecordWhere
         where = ExpandByParam(where, parameter);   // SCRUM-1250 (wave 2c)
         where = RecordDateRange.Resolve(await RecordThreads.ResolveAsync(services, type, where, parameter, ct), parameter, DateTime.Today);   // SCRUM-1082
         if (where is not null) where = await RecordRowsIn.ResolveAsync(services, filter, RecordPeriodWhere.Resolve(where, parameter, DateTime.Now), parameter, ct);   // SCRUM-1087: before the parameters are bound, both read their own
-        if (EntityFilters.HasParam(where) && (where = EntityFilters.BindParams(where, parameter ?? (_ => null))) is null)
+        if (where is not null && RecordWhereLists.Has(where)) where = RecordWhereLists.Resolve(where, parameter);   // SCRUM-1374: before the parameters are bound, a list reads its own
+        if (where is null || EntityFilters.HasParam(where) && (where = EntityFilters.BindParams(where, parameter ?? (_ => null))) is null)
         {
             filter.Add("1 = 0");
             return null;

@@ -457,15 +457,60 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "TableExtraction.View",
           "parameters": {
-            "model": "TablePage",
-            "action": "Analysis",
+            "source": "table-extraction-read-head",
             "args": {
-              "attachmentId": "param:attachmentId",
-              "mode": "param:mode",
-              "hint": "param:hint"
-            }
+              "id": "param:attachmentId",
+              "mode": "param:mode?",
+              "hint": "param:hint?"
+            },
+            "permission": "TableExtraction.View",
+            "stages": [
+              {
+                "join": {
+                  "source": "table-extraction-file",
+                  "args": {
+                    "id": "param:attachmentId"
+                  },
+                  "columns": {
+                    "file": "file-name",
+                    "fileId": "id"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "shown": "text(round(row.confidence * 100, 0)) + ' %'",
+                  "ocr": "row.usedOcr ? 'Yes' : 'No'",
+                  "place": "row.described ? (isEmpty(row.area) ? 'N/A' : row.area) + ' / ' + (isEmpty(row.unit) ? 'N/A' : row.unit) : ''",
+                  "canStage": "row.success and row.rowCount > 0"
+                }
+              },
+              {
+                "select": {
+                  "id": "fileId",
+                  "file": "file",
+                  "success": "success",
+                  "error": "error",
+                  "summary": "summary",
+                  "rows": "rowCount",
+                  "confidence": "shown",
+                  "usedOcr": "ocr",
+                  "warnings": "warningCount",
+                  "documentNo": "documentNo",
+                  "title": "title",
+                  "type": "documentType",
+                  "discipline": "discipline",
+                  "revision": "revisionNo",
+                  "vendor": "vendorName",
+                  "areaUnit": "place",
+                  "system": "system",
+                  "canStage": "canStage"
+                }
+              }
+            ]
           }
         }
       },
@@ -481,15 +526,51 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "TableExtraction.View",
           "parameters": {
-            "model": "TablePage",
-            "action": "AnalysisRows",
+            "source": "table-extraction-read-rows",
             "args": {
-              "attachmentId": "param:attachmentId",
-              "mode": "param:mode",
-              "hint": "param:hint"
-            }
+              "id": "param:attachmentId",
+              "mode": "param:mode?",
+              "hint": "param:hint?"
+            },
+            "permission": "TableExtraction.View",
+            "stages": [
+              {
+                "compute": {
+                  "tag": "(isEmpty(row.tagNumber) ? '-' : row.tagNumber)",
+                  "about": "isEmpty(row.description) ? (isEmpty(row.service) ? '-' : row.service) : row.description",
+                  "signal": "trim((isEmpty(row.signalType) ? '-' : row.signalType) + (isEmpty(row.signalClass) ? '' : ' (' + row.signalClass + ')'))",
+                  "box": "(isEmpty(row.junctionBox) ? '-' : row.junctionBox) + ' / ' + (isEmpty(row.terminal) ? '-' : row.terminal)",
+                  "cable": "(isEmpty(row.cableNo) ? '-' : row.cableNo)",
+                  "cabinet": "(isEmpty(row.marshallingCabinet) ? '-' : row.marshallingCabinet) + ' / ' + (isEmpty(row.marshallingTerminal) ? '-' : row.marshallingTerminal)",
+                  "card": "(isEmpty(row.ioCard) ? '-' : row.ioCard) + ' / ' + (isEmpty(row.ioChannel) ? '-' : row.ioChannel)",
+                  "loop": "(isEmpty(row.loopNo) ? '-' : row.loopNo)",
+                  "sys": "(isEmpty(row.system) ? '-' : row.system)",
+                  "spare": "row.spareOrHotSpare == true ? 'Yes' : '-'",
+                  "note": "(isEmpty(row.remarks) ? '-' : row.remarks)",
+                  "extra": "(isEmpty(row.rawExtraText) ? '-' : row.rawExtraText)"
+                }
+              },
+              {
+                "select": {
+                  "id": "id",
+                  "tag": "tag",
+                  "description": "about",
+                  "signal": "signal",
+                  "junctionBoxTerminal": "box",
+                  "cable": "cable",
+                  "marshalling": "cabinet",
+                  "ioCard": "card",
+                  "loop": "loop",
+                  "system": "sys",
+                  "spare": "spare",
+                  "remarks": "note",
+                  "rawExtra": "extra"
+                }
+              }
+            ]
           }
         }
       },
@@ -505,15 +586,259 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "TableExtraction.View",
           "parameters": {
-            "model": "TablePage",
-            "action": "AnalysisWarnings",
+            "source": "table-extraction-read-warnings",
             "args": {
-              "attachmentId": "param:attachmentId",
-              "mode": "param:mode",
-              "hint": "param:hint"
+              "id": "param:attachmentId",
+              "mode": "param:mode?",
+              "hint": "param:hint?"
+            },
+            "permission": "TableExtraction.View",
+            "stages": [
+              {
+                "select": {
+                  "id": "id",
+                  "warning": "text"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "table-extraction-file": {
+        "version": 1,
+        "title": {
+          "en": "File to read",
+          "fa": "فایلی که خوانده می‌شود"
+        },
+        "description": {
+          "en": "File to read",
+          "fa": "فایلی که خوانده می‌شود"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "TableExtraction.View",
+          "parameters": {
+            "recordType": "ai.file",
+            "permission": "TableExtraction.View",
+            "fields": [
+              "id",
+              "file-name",
+              "file-path"
+            ],
+            "where": {
+              "id": "param:id"
             }
+          }
+        }
+      },
+      "table-extraction-read-head": {
+        "version": 1,
+        "title": {
+          "en": "What was read: result",
+          "fa": "آنچه خوانده شد: نتیجه"
+        },
+        "description": {
+          "en": "What was read: result",
+          "fa": "آنچه خوانده شد: نتیجه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "file-analysis",
+          "permission": "TableExtraction.View",
+          "parameters": {
+            "source": "table-extraction-file",
+            "args": {
+              "id": "param:id"
+            },
+            "permission": "TableExtraction.View",
+            "file": "file-path",
+            "name": "file-name",
+            "read": "table",
+            "readWhen": {
+              "table-text": "param.mode == 'nai'"
+            },
+            "hint": "hint",
+            "part": "head"
+          }
+        }
+      },
+      "table-extraction-read-rows": {
+        "version": 1,
+        "title": {
+          "en": "What was read: rows",
+          "fa": "آنچه خوانده شد: ردیف‌ها"
+        },
+        "description": {
+          "en": "What was read: rows",
+          "fa": "آنچه خوانده شد: ردیف‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "file-analysis",
+          "permission": "TableExtraction.View",
+          "parameters": {
+            "source": "table-extraction-file",
+            "args": {
+              "id": "param:id"
+            },
+            "permission": "TableExtraction.View",
+            "file": "file-path",
+            "name": "file-name",
+            "read": "table",
+            "readWhen": {
+              "table-text": "param.mode == 'nai'"
+            },
+            "hint": "hint",
+            "part": "rows"
+          }
+        }
+      },
+      "table-extraction-read-warnings": {
+        "version": 1,
+        "title": {
+          "en": "What was read: warnings",
+          "fa": "آنچه خوانده شد: هشدارها"
+        },
+        "description": {
+          "en": "What was read: warnings",
+          "fa": "آنچه خوانده شد: هشدارها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "file-analysis",
+          "permission": "TableExtraction.View",
+          "parameters": {
+            "source": "table-extraction-file",
+            "args": {
+              "id": "param:id"
+            },
+            "permission": "TableExtraction.View",
+            "file": "file-path",
+            "name": "file-name",
+            "read": "table",
+            "readWhen": {
+              "table-text": "param.mode == 'nai'"
+            },
+            "hint": "hint",
+            "part": "warnings"
+          }
+        }
+      },
+      "table-extraction-equipment": {
+        "version": 1,
+        "title": {
+          "en": "Equipment by tag",
+          "fa": "تجهیزات بر پایه تگ"
+        },
+        "description": {
+          "en": "Equipment by tag",
+          "fa": "تجهیزات بر پایه تگ"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "TableExtraction.View",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "permission": "TableExtraction.View",
+            "fields": [
+              "id",
+              "tag-number"
+            ],
+            "sort": [
+              "id"
+            ],
+            "counts": [
+              {
+                "name": "instruments",
+                "recordType": "assets.instrument",
+                "parent": "equipment",
+                "permission": "TableExtraction.View",
+                "everyRow": true
+              }
+            ]
+          }
+        }
+      },
+      "table-extraction-equipment-keys": {
+        "version": 1,
+        "title": {
+          "en": "Equipment by the letters and digits of the tag",
+          "fa": "تجهیزات بر پایه حروف و ارقام تگ"
+        },
+        "description": {
+          "en": "Equipment by the letters and digits of the tag",
+          "fa": "تجهیزات بر پایه حروف و ارقام تگ"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "TableExtraction.View",
+          "parameters": {
+            "source": "table-extraction-equipment",
+            "permission": "TableExtraction.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "key": "upper(alphanumeric(coalesce(row['tag-number'], '')))"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "table-extraction-staged-rows": {
+        "version": 1,
+        "title": {
+          "en": "Rows to review",
+          "fa": "ردیف‌های آماده بازبینی"
+        },
+        "description": {
+          "en": "Rows to review",
+          "fa": "ردیف‌های آماده بازبینی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "TableExtraction.View",
+          "parameters": {
+            "source": "table-extraction-read-rows",
+            "args": {
+              "id": "param:id",
+              "mode": "param:mode?",
+              "hint": "param:hint?"
+            },
+            "permission": "TableExtraction.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "key": "upper(alphanumeric(coalesce(row['tagNumber'], '')))"
+                }
+              },
+              {
+                "join": {
+                  "source": "table-extraction-equipment-keys",
+                  "match": {
+                    "key": "key"
+                  },
+                  "columns": {
+                    "equipment": "id",
+                    "instruments": "instruments"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "status": "isEmpty(row.equipment) ? 'Unmatched' : (row.instruments > 0 ? 'MatchedHasInstrument' : 'MatchedNoInstrument')"
+                }
+              }
+            ]
           }
         }
       }
@@ -531,20 +856,130 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "TableExtraction.Create",
           "parameters": {
-            "model": "TableExtraction",
-            "action": "StageForReview",
-            "args": {
-              "attachmentId": "field:attachmentId",
-              "employeeId": "context:employeeId"
-            }
+            "steps": [
+              {
+                "as": "f",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "permission": "TableExtraction.Create",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The file was not found.",
+                    "fa": "فایل پیدا نشد."
+                  }
+                },
+                "values": {
+                  "id": "field:attachmentId"
+                }
+              },
+              {
+                "as": "h",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "table-extraction-read-head",
+                  "args": {
+                    "id": "param:id",
+                    "mode": "param:mode"
+                  },
+                  "first": {
+                    "success": "success",
+                    "error": "error",
+                    "rows": "rowCount"
+                  }
+                },
+                "values": {
+                  "id": "field:attachmentId",
+                  "mode": "literal:nai"
+                }
+              },
+              {
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "lower(values.success) != 'true'",
+                      "message": {
+                        "en": "The table could not be read: {error}",
+                        "fa": "جدول خوانده نشد: {error}"
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "success": "step:h.success",
+                  "error": "step:h.error"
+                }
+              },
+              {
+                "as": "b",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "ai.table-batch",
+                  "map": {
+                    "file": "file",
+                    "name": "file-name",
+                    "rows": "total-rows"
+                  }
+                },
+                "values": {
+                  "file": "field:attachmentId",
+                  "name": "step:f.file-name",
+                  "rows": "step:h.rows"
+                }
+              },
+              {
+                "handler": "record.create-rows",
+                "parameters": {
+                  "recordType": "ai.table-row",
+                  "source": "table-extraction-staged-rows",
+                  "args": {
+                    "id": "param:id",
+                    "mode": "param:mode"
+                  },
+                  "maxRows": 5000,
+                  "values": {
+                    "batch": "number(values.batch)",
+                    "tag-number": "row.tagNumber",
+                    "description": "row.description",
+                    "junction-box": "row.junctionBox",
+                    "terminal": "row.terminal",
+                    "cable-no": "row.cableNo",
+                    "marshalling-cabinet": "row.marshallingCabinet",
+                    "marshalling-terminal": "row.marshallingTerminal",
+                    "system-cabinet": "row.systemCabinet",
+                    "io-card": "row.ioCard",
+                    "io-channel": "row.ioChannel",
+                    "io-address": "row.ioAddress",
+                    "dcs-tag-no": "row.dcsTagNo",
+                    "loop-no": "row.loopNo",
+                    "system": "row.system",
+                    "signal-class": "row.signalClass",
+                    "spare": "row.spareOrHotSpare",
+                    "remarks": "row.remarks",
+                    "raw-extra": "row.rawExtra",
+                    "equipment": "row.equipment",
+                    "match-status": "row.status"
+                  }
+                },
+                "values": {
+                  "id": "field:attachmentId",
+                  "mode": "literal:nai",
+                  "batch": "step:b.id"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Done.",
             "fa": "انجام شد."
           },
-          "redirect": "/p/table-extraction-review?batchId={result}"
+          "redirect": "/p/table-extraction-review?batchId={b.id}"
         }
       }
     }

@@ -105,6 +105,43 @@ public sealed class WorkbookAndImportTests
         if (pointer is null) Assert.Empty(errors); else Assert.Contains(errors, e => e.Pointer == pointer);
     }
 
+    [Theory]
+    [InlineData("""{ "recordType": "shop.item", "columns": ["colour", "-", "note", "-"], "key": "colour", "existing": "fill", "lookups": { "colour": { "code": "Code", "name": "Name", "aliases": "OtherNames" } } }""", null)]
+    [InlineData("""{ "recordType": "shop.item", "columns": ["code", "colour"], "key": "code", "keyOptional": true }""", null)]
+    [InlineData("""{ "recordType": "shop.item", "columns": ["code", "colour"], "key": "code", "keyOptional": "yes" }""", "/keyOptional")]
+    [InlineData("""{ "recordType": "shop.item", "columns": ["code"], "key": "code", "lookups": { "colour": { "name": "Name" } } }""", "/lookups/colour")]
+    [InlineData("""{ "recordType": "shop.item", "columns": ["code"], "key": "code", "lookups": { "code": { "label": "Name" } } }""", "/lookups/code/label")]
+    [InlineData("""{ "recordType": "shop.item", "columns": ["-", "code"], "key": "-" }""", "/key")]
+    public void The_lookup_columns_of_the_import_are_checked(string json, string? pointer)
+    {
+        var errors = new RecordImportAction(null!, null!).ValidateParameters(Obj(json));
+        if (pointer is null) Assert.Empty(errors); else Assert.Contains(errors, e => e.Pointer == pointer);
+    }
+
+    [Theory]
+    [InlineData("pnt", "1", null)]            // the code, without case
+    [InlineData("Deep  Blue", "2", null)]     // the name, with a double space
+    [InlineData("navy", "2", null)]           // another name
+    [InlineData("", "", null)]                // an empty cell stays empty
+    [InlineData("Grey", null, "\"Grey\" was not found or is inactive")]
+    [InlineData("Old", null, "\"Old\" was not found or is inactive")]
+    [InlineData("Twin", null, "\"Twin\" fits several rows")]
+    public void A_lookup_cell_names_exactly_one_active_row(string text, string? id, string? problem)
+    {
+        StagedImportClassifier.LookupCandidate[] colours = [new(1, "PNT", "Paint"), new(2, "B2", "Deep Blue", ["Navy"]), new(3, "C3", "Old", Active: false), new(4, "T1", "Twin"), new(5, "T2", "Twin")];
+        var (cells, wrong) = RecordImportLookups.Resolve(["code", "colour"], ["X1", text], new Dictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>> { ["colour"] = colours });
+        Assert.Equal(problem, wrong?.Texts["en"]);
+        if (problem is null) Assert.Equal(["X1", id!], cells);
+    }
+
+    [Fact]
+    public void Filling_a_held_row_writes_only_its_empty_fields()
+    {
+        var held = new Dictionary<string, object?> { ["kind"] = "Pump", ["loop"] = "", ["system"] = null, ["interval"] = null };
+        var missing = RecordImportLookups.Missing(held, new Dictionary<string, object?> { ["kind"] = "Valve", ["loop"] = "L-1", ["system"] = null, ["interval"] = 12 });
+        Assert.Equal(["interval", "loop"], missing.Keys.Order());
+    }
+
     // ---- record.read
 
     [Theory]

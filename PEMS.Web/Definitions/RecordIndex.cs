@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 using PEMS.Application.Interfaces;
 using PEMS.UI.Abstractions;
 
@@ -8,18 +9,20 @@ namespace PEMS.Web.Definitions;
 
 // SCRUM-1250 (wave 2f): the model section "index": a record is kept in the knowledge base (the semantic search) when it is written.
 //   "index": { "target": "knowledge-base", "type": "Letter", "text": ["letter-number", "subject", "body"], "plain": ["body"] }
+// "when": "not isEmpty(row['received-at'])" (SCRUM-1374) keeps an entry only for a record it holds for (an expression over row): a table that holds more than one kind of rows, some of them confidential.
 // After the record is written (a create, an update, in any pipeline: a form action, a flow effect, an import) the texts of the listed fields, in that order and joined by one space, are given to
 // the knowledge base as the entry (type, id) of the record; a text that is empty or only white space is left out and a record with no text keeps its old entry. "plain" names the fields whose HTML
 // is reduced to its text first (a rich-text body): every tag becomes one space. Best effort, as the search is not the record: a knowledge base that is not set up, an embedding service that is
 // down or any failure of the entry never refuses or undoes the write of the record. The write only queues the entry (RecordIndexQueue): a background service makes it in its own scope, after the commit.
 
 /// <summary>The index input of a model: the entry type, the fields whose texts make the entry and which of them hold HTML.</summary>
-public sealed record RecordIndexSpec(string Type, IReadOnlyList<string> Text, IReadOnlySet<string> Plain);
+public sealed record RecordIndexSpec(string Type, IReadOnlyList<string> Text, IReadOnlySet<string> Plain, string? When = null);
 
 public static class RecordIndex
 {
     public const string KnowledgeBase = "knowledge-base";
     public const int MaxText = 10, MaxType = 50;
+    private static readonly string[] Roots = ["row"];
     private static readonly Regex Tag = new("<.*?>", RegexOptions.Compiled);
 
     /// <summary>The index input of a payload, null when there is none or it is not valid (<see cref="Validate"/> reports why).</summary>
@@ -27,14 +30,14 @@ public static class RecordIndex
     {
         if (node is not JsonObject o || EntityJson.Str(o["target"]) != KnowledgeBase || EntityJson.Str(o["type"]) is not { Length: > 0 } type) return null;
         var text = EntityJson.Names(o["text"]);
-        return text.Count == 0 ? null : new RecordIndexSpec(type, text, EntityJson.Names(o["plain"]).ToHashSet(StringComparer.Ordinal));
+        return text.Count == 0 ? null : new RecordIndexSpec(type, text, EntityJson.Names(o["plain"]).ToHashSet(StringComparer.Ordinal), EntityJson.Str(o["when"]));
     }
 
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonObject o) { errors.Add(new("/index", "wrong-type", "Def_Err_Type", "index is { target, type, text, plain }.")); return; }
-        foreach (var p in o.Select(x => x.Key).Where(k => k is not ("target" or "type" or "text" or "plain")))
+        if (node is not JsonObject o) { errors.Add(new("/index", "wrong-type", "Def_Err_Type", "index is { target, type, text, plain, when }.")); return; }
+        foreach (var p in o.Select(x => x.Key).Where(k => k is not ("target" or "type" or "text" or "plain" or "when")))
             errors.Add(new($"/index/{p}", "unknown-property", "Def_Err_UnknownProperty", $"'{p}' is not a property of index."));
         if (EntityJson.Str(o["target"]) != KnowledgeBase) errors.Add(new("/index/target", "invalid", "Def_Err_Type", $"target is '{KnowledgeBase}' (the only place a record is indexed in today)."));
         if (EntityJson.Str(o["type"]) is not { Length: > 0 and <= MaxType }) errors.Add(new("/index/type", "required", "Def_Err_Required", $"type is the name of the entry type (1 to {MaxType} characters)."));
@@ -45,6 +48,8 @@ public static class RecordIndex
             errors.Add(new("/index/text", "unknown-field", "Def_Err_UnknownField", $"'{name}' is not a text field of the model."));
         var plain = EntityJson.Names(o["plain"]);
         if (o["plain"] is { } && o["plain"] is not JsonArray) errors.Add(new("/index/plain", "wrong-type", "Def_Err_Type", "plain is a list of fields of text."));
+        if (o["when"] is { } when && EntityJson.Str(when) is var condition && (condition is not { Length: > 0 } || !ExpressionCompiler.TryCompile(condition, out _, out _, Roots)))
+            errors.Add(new("/index/when", "wrong-type", "Def_Err_Expression", "when is an expression over row."));
         foreach (var name in plain.Where(n => !text.Contains(n))) errors.Add(new("/index/plain", "unknown-field", "Def_Err_UnknownField", $"'{name}' of plain is not one of text."));
     }
 
@@ -56,13 +61,21 @@ public static class RecordIndex
             return spec.Plain.Contains(n) && !string.IsNullOrWhiteSpace(value) ? Tag.Replace(value, " ") : value;
         }).Where(s => !string.IsNullOrWhiteSpace(s)));
 
+    /// <summary>Whether the record has an entry; a condition that cannot be worked out keeps it out.</summary>
+    private static bool Kept(RecordIndexSpec spec, IReadOnlyDictionary<string, object?> row)
+    {
+        if (spec.When is not { } when) return true;
+        try { return ExpressionCompiler.Compile(when, Roots).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = row.ToDictionary(c => c.Key, c => (object?)RecordValues.Shown(c.Value), StringComparer.Ordinal) }, DateTime.Now)); }
+        catch (ExpressionException) { return false; }
+    }
+
     /// <summary>
     /// The entry of the written row, null for a type without the input, a record without an id or a text. Pure: nothing is awaited and nothing is written, so the write pipeline never waits on the
     /// embedding service (SCRUM-1250, review finding 7).
     /// </summary>
     public static RecordIndexEntry? Plan(RecordType type, IReadOnlyDictionary<string, object?> row)
     {
-        if (type.Index is not { } spec || RecordLookups.Id(row.GetValueOrDefault("id")) is not { } id) return null;
+        if (type.Index is not { } spec || RecordLookups.Id(row.GetValueOrDefault("id")) is not { } id || !Kept(spec, row)) return null;
         var content = Content(spec, row);
         return content.Length > 0 ? new RecordIndexEntry(spec.Type, id, content) : null;
     }

@@ -8,11 +8,10 @@ PEMS.Web/Security/DevAdminPasswordReset.cs | clean | 5c799de5bc |  |
 PEMS.Web/Security/HangfireDashboardAuthFilter.cs | clean | bcebd8daed |  | 
 PEMS.Web/Security/ICurrentUserService.cs | clean | a3905f2e80 |  | 
 PEMS.Web/Security/IdentitySeeder.cs | clean | 0bfcb61aba |  | 
-PEMS.Web/Security/ImportCatalog.cs | clean | 4b355f330a |  | 
 PEMS.Web/Security/LocalizedIdentityErrorDescriber.cs | clean | 8faec222ac |  | 
-PEMS.Web/Security/MenuAccess.cs | clean | 9a6d158993 |  | 
+PEMS.Web/Security/MenuAccess.cs | clean | 5d3a18aef5 |  | 
 PEMS.Web/Security/NavigationCatalog.cs | clean | 515099564b |  | 
-PEMS.Web/Security/NavigationVisibilityResolver.cs | clean | 1447a7b254 |  | 
+PEMS.Web/Security/NavigationVisibilityResolver.cs | clean | 5d048504bc |  | 
 PEMS.Web/Security/NavigationVisibilityRowDescription.cs | clean | 3d0620fa3b |  | 
 PEMS.Web/Security/NavigationVisibilitySnapshot.cs | clean | 1f03e08c9f |  | 
 PEMS.Web/Security/NavigationVisibilityTree.cs | clean | bd754282b1 |  | 

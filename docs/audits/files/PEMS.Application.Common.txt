@@ -4,8 +4,6 @@ PEMS.Application/Common/AdminAccountRules.cs | clean | e8940ed30e |  |
 PEMS.Application/Common/BreakGlassRules.cs | clean | 83df9b4d86 |  | 
 PEMS.Application/Common/DataGridPageSize.cs | clean | 3cc3a4d863 |  | 
 PEMS.Application/Common/JalaliDate.cs | clean | 4ec0d9e085 |  | 
-PEMS.Application/Common/KpiCatalog.cs | clean | 280188b565 |  | 
-PEMS.Application/Common/KpiStatusCalculator.cs | clean | 5e0799f1c0 |  | 
 PEMS.Application/Common/OperationFile.cs | clean | beb54434aa |  | 
 PEMS.Application/Common/PemsOperationAttribute.cs | clean | 3315ec3192 |  | 
 PEMS.Application/Common/RcmRules.cs | clean | 687d7b31d2 |  | 

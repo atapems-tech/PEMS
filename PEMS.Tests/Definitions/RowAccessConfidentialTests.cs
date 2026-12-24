@@ -56,12 +56,25 @@ public sealed class RowAccessConfidentialTests
     [InlineData("{ \"everyone\": false }", "/rowAccess/rules/0/everyone", "wrong-type")]
     [InlineData("{ \"everyone\": true, \"where\": { \"subject\": \"$userId\" } }", "/rowAccess/rules/0/where/subject", "wrong-type")]
     [InlineData("{ \"everyone\": true, \"where\": { \"status\": { \"notIn\": [] } } }", "/rowAccess/rules/0/where/status", "wrong-type")]
+    [InlineData("{ \"everyone\": true, \"where\": { \"status\": { \"null\": \"no\" } } }", "/rowAccess/rules/0/where/status", "wrong-type")]
     [InlineData("{ \"everyone\": true, \"where\": { \"exists\": { \"entity\": \"LetterReferral\", \"match\": { \"LetterId\": \"id\" } } } }", "/rowAccess/rules/0/where/exists/user", "required")]
     [InlineData("{ \"everyone\": true, \"where\": { \"exists\": { \"entity\": \"Letter-Referral\", \"match\": { \"LetterId\": \"id\" }, \"employee\": \"ReferredToEmployeeId\" } } }", "/rowAccess/rules/0/where/exists/entity", "required")]
     public void A_wrong_rule_is_refused(string rule, string pointer, string code)
     {
         var payload = Note[..Note.IndexOf("\"rowAccess\"", StringComparison.Ordinal)] + "\"rowAccess\": { \"default\": \"none\", \"rules\": [ " + rule + " ] } }";
         Assert.Contains(new ModelDefinitionKind().Validate(payload, new DefinitionLimits()), e => e.Pointer == pointer && e.Code == code);
+    }
+
+    [Theory]   // SCRUM-1374
+    [InlineData("false", "(([status] IS NOT NULL))")]
+    [InlineData("true", "(([status] IS NULL))")]
+    public void A_rule_may_ask_that_a_field_is_empty_or_not(string empty, string expected)
+    {
+        var payload = Note[..Note.IndexOf("\"rowAccess\"", StringComparison.Ordinal)] + "\"rowAccess\": { \"default\": \"none\", \"rules\": [ { \"everyone\": true, \"where\": { \"status\": { \"null\": " + empty + " } } } ] } }";
+        Assert.Empty(new ModelDefinitionKind().Validate(payload, new DefinitionLimits()));
+        var (sql, values) = Condition(Type(payload), "Clerk", "ali");
+        Assert.Equal(expected, sql);
+        Assert.Empty(values);
     }
 
     [Fact]

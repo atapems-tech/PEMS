@@ -23,7 +23,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
 {
     public const string HandlerKey = "record.create-rows";
     public const string Start = "start";
-    public const int DefaultRows = 500, MaxRows = 2000;
+    public const int DefaultRows = 500, MaxRows = 5000;
     public static readonly IReadOnlyCollection<string> Roots = ["row", "values"];
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.create-rows"), LineProperties = CatalogInputs.Of("action:record.create-rows.lines"),
         StartProperties = CatalogInputs.Of("action:record.create-rows.start");

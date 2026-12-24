@@ -5,7 +5,7 @@ namespace PEMS.Tests.TestSupport;
 
 /// <summary>
 /// The rows of a SHIPPED rows-pipeline source over rows the test gives: every pipeline it stands on, joins or adds is run from its shipped definition, and a source that is read from the database
-/// is answered with the rows of the test (already narrowed as its own filters would). Pure: no database, no rights.
+/// is answered with the rows of the test (already narrowed as its own filters would). A figures source (SCRUM-1374) is worked out the same way. Pure: no database, no rights.
 /// </summary>
 public sealed class ShippedRows(DateTime now, Dictionary<string, List<Dictionary<string, object?>>> stored)
 {
@@ -20,6 +20,10 @@ public sealed class ShippedRows(DateTime now, Dictionary<string, List<Dictionary
     /// <summary>Answers a stored source the test gives no rows for (the in-memory tables: <see cref="InMemoryRecordSteps.Rows"/>); null: the source is refused.</summary>
     public Func<string, IReadOnlyDictionary<string, string?>, List<Dictionary<string, object?>>>? ReadStored { get; init; }
 
+    /// <summary>The roles and permissions (Module.Action) of the reader, for the conditions of a figures source.</summary>
+    public string[] Roles { get; init; } = [];
+    public string[] Permissions { get; init; } = [];
+
     public static Dictionary<string, object?> Row(params (string Name, object? Value)[] columns) => columns.ToDictionary(c => c.Name, c => c.Value, StringComparer.Ordinal);
 
     public static JsonObject Source(string key) => Sources.Value[key];
@@ -32,6 +36,7 @@ public sealed class ShippedRows(DateTime now, Dictionary<string, List<Dictionary
         if ((Answers.TryGetValue(key, out var answer) ? answer(given) : stored.GetValueOrDefault(key)) is { } rows) return rows.Select(r => new Dictionary<string, object?>(r, StringComparer.Ordinal)).ToList();
         var source = Sources.Value[key];
         if ((string?)source["provider"] == StepsRowProvider.ProviderKey) return [Computed((JsonObject)source["parameters"]!, given)];
+        if ((string?)source["provider"] == FiguresProvider.ProviderKey) return Figures((JsonObject)source["parameters"]!, given);
         if ((string?)source["provider"] != RowsPipelineProvider.ProviderKey && ReadStored is not null) return ReadStored(key, given);
         if ((string?)source["provider"] != RowsPipelineProvider.ProviderKey) throw new InvalidOperationException($"The test gives no rows for the stored source '{key}'.");
         var parameters = (JsonObject)source["parameters"]!;
@@ -40,6 +45,24 @@ public sealed class ShippedRows(DateTime now, Dictionary<string, List<Dictionary
         if (Asked(parameters["args"], given) is not { } asked) return [];
         var from = Read((string)parameters["source"]!, asked);
         return RowsPipelineEach.RunAsync(stages, from, given, now, RowsPipelineProvider.MaxRows, (other, narrowed) => Task.FromResult(Read(other, Plain(narrowed)))).GetAwaiter().GetResult();
+    }
+
+    /// <summary>The rows of a figures source; its today is the day the test runs, as FiguresProvider.Context takes it.</summary>
+    private List<Dictionary<string, object?>> Figures(JsonObject parameters, IReadOnlyDictionary<string, string?> given)
+    {
+        var param = given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.Ordinal);
+        var values = new Dictionary<string, object?>(StringComparer.Ordinal);
+        var none = new Dictionary<string, object?>();
+        var user = new Dictionary<string, object?>(StringComparer.Ordinal) { ["roles"] = Roles };
+        var read = new Dictionary<string, Dictionary<string, object?>?>(StringComparer.Ordinal);
+        foreach (var (name, node) in parameters["figures"] as JsonObject ?? [])
+        {
+            if ((string?)node!["expr"] is { } expression) { values[name] = PEMS.Application.Expressions.ExpressionCompiler.Compile(expression, FiguresProvider.Roots).Evaluate(FiguresProvider.Context(values, param, user, none, Permissions)); continue; }
+            var source = (string)node["source"]!;
+            if (!read.ContainsKey(source)) read[source] = Asked(node["args"], given) is { } asked ? Read(source, asked).FirstOrDefault() : null;
+            values[name] = read[source]?.GetValueOrDefault((string)node["column"]!);
+        }
+        return parameters["rows"] is JsonArray rows ? FiguresProvider.Rows(rows, values, FiguresProvider.Context(values, param, user, none, Permissions), "en") : [values];
     }
 
     /// <summary>The one row of a steps-row source whose only step works out values (no read).</summary>

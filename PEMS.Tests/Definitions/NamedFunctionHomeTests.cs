@@ -46,7 +46,7 @@ namespace PEMS.Tests.Definitions
         }
 
         [Theory]
-        [InlineData("Kpi", "Dashboard", "Reliability.View")]
+        [InlineData("DocumentPage", "RegisterList", "DocumentRegister.View")]
         public void SCRUM_1319_the_product_scan_runs_an_operation_of_the_home_on_its_class_with_the_permission_it_had(string model, string action, string permission)
         {
             var operation = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly).Get(model, action);

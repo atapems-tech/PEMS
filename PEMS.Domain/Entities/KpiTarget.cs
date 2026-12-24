@@ -3,16 +3,13 @@ using PEMS.Domain.Common;
 namespace PEMS.Domain.Entities;
 
 /// <summary>
-/// هدف قابل‌ویرایش یک شاخص (KPI) داشبورد مدیریتی. تعریف شاخص‌ها (کلید، واحد، جهت «بیشتر بهتر/کمتر بهتر») در کد است
-/// (KpiCatalog)؛ این جدول فقط مقدار هدف و آستانه‌ی «نزدیک به هدف» را برای هر کلید نگه می‌دارد. اگر برای کلیدی ردیف
-/// نباشد، پیش‌فرض کاتالوگ اعمال می‌شود. ردیف جدید با ذخیره از صفحه‌ی داشبورد ساخته/به‌روز می‌شود، هرگز حذف فیزیکی نمی‌شود
-/// (IsActive=false یعنی «هدفی تعیین نشده»).
+/// The table of the model reliability.kpi-target: the target set for a KPI. The KPIs themselves (key, unit, direction, default target) are the rows of the data source kpi-catalog.
 /// </summary>
 public class KpiTarget : BaseEntity
 {
     public int KpiTargetId { get; set; }
 
-    /// <summary>کلید یکتای شاخص در KpiCatalog (مثلاً pm_compliance).</summary>
+    /// <summary>The key of the KPI in kpi-catalog (pm_compliance).</summary>
     public string KpiKey { get; set; } = string.Empty;
 
     public decimal TargetValue { get; set; }

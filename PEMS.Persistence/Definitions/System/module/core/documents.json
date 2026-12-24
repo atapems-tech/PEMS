@@ -734,20 +734,82 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager",
+            "DisciplineEngineer",
+            "DocumentController",
+            "ContractManager"
+          ],
           "parameters": {
-            "model": "DocumentUpload",
-            "action": "Upload",
-            "args": {
-              "projectId": "field:projectId",
-              "files": "file:files",
-              "employeeId": "context:employeeId",
-              "userRoles": "context:roles"
-            },
-            "upload": {
-              "profile": "attachment",
-              "maxFileMb": 50
-            }
+            "steps": [
+              {
+                "as": "files",
+                "handler": "file.upload-each",
+                "parameters": {
+                  "field": "files",
+                  "profile": "attachment",
+                  "folder": "intake",
+                  "maxFileMb": 50,
+                  "required": true,
+                  "steps": [
+                    {
+                      "as": "row",
+                      "handler": "record.create",
+                      "parameters": {
+                        "recordType": "ai.file",
+                        "map": {
+                          "project": "project",
+                          "key": "file-path",
+                          "fileName": "file-name",
+                          "extension": "file-extension",
+                          "size": "file-size",
+                          "contentType": "mime-type",
+                          "hash": "file-hash"
+                        },
+                        "defaults": {
+                          "intake-stage": "Uploaded",
+                          "ai-status": "Pending",
+                          "official": false,
+                          "uploaded-by": "$employee"
+                        }
+                      },
+                      "values": {
+                        "project": "field:projectId"
+                      }
+                    },
+                    {
+                      "handler": "action.queue",
+                      "parameters": {
+                        "action": "intake-start",
+                        "pass": [
+                          "id"
+                        ]
+                      },
+                      "values": {
+                        "id": "step:row.id"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "count": "values.count"
+                  },
+                  "message": {
+                    "en": "{count} file(s) uploaded to the AI Intake Queue and are being classified.",
+                    "fa": "{count} فایل در صف ورودی هوشمند بارگذاری شد و در حال طبقه‌بندی است."
+                  }
+                },
+                "values": {
+                  "count": "step:files.count"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Uploaded.",
@@ -809,12 +871,20 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "function.call",
+          "handler": "action.steps",
+          "permission": "OCRProcessing.Create",
           "parameters": {
-            "function": "documents.retry-ocr",
-            "args": {
-              "id": "field:id"
-            }
+            "steps": [
+              {
+                "handler": "action.run",
+                "parameters": {
+                  "action": "ai-file-analyse"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Re-analysis started in the background.",

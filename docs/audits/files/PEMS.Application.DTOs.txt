@@ -1,9 +1,7 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.Application/DTOs/AccessControlDtos.cs | clean | b621f5d1d8 |  | 
 PEMS.Application/DTOs/AdminResetDtos.cs | clean | f167d09c75 |  | 
-PEMS.Application/DTOs/BarcodeDtos.cs | fix | ed7878a7ee | module-code 38 | 
 PEMS.Application/DTOs/BreakGlassDtos.cs | clean | 791e9e653b |  | 
-PEMS.Application/DTOs/ChatMessageDto.cs | clean | 7b6d312650 |  | 
 PEMS.Application/DTOs/DatabaseUpdateDtos.cs | clean | 9a6ac84f43 |  | 
 PEMS.Application/DTOs/DisciplineWorkspaceDtos.cs | clean | ea39adfcf3 |  | 
 PEMS.Application/DTOs/DocumentAttachmentDto.cs | clean | 88e53101c4 |  | 
@@ -11,18 +9,14 @@ PEMS.Application/DTOs/DocumentRegisterFilter.cs | clean | 8290390a99 |  |
 PEMS.Application/DTOs/DocumentRegisterFilterOptionsDto.cs | clean | ab93580a10 |  | 
 PEMS.Application/DTOs/DocumentRevisionDto.cs | clean | af1e08e903 |  | 
 PEMS.Application/DTOs/DocumentWorkflowDto.cs | clean | f36b982b7e |  | 
-PEMS.Application/DTOs/EngineeringCopilotDtos.cs | clean | 3a4d173e0b |  | 
 PEMS.Application/DTOs/EngineeringDocumentDto.cs | clean | 085a4abf70 |  | 
 PEMS.Application/DTOs/EngineeringDocumentIntelligenceDtos.cs | clean | 6274bb08de |  | 
 PEMS.Application/DTOs/EngineeringDocumentListFilter.cs | clean | d129f98b3d |  | 
 PEMS.Application/DTOs/EngineeringDocumentSummaryCountsDto.cs | clean | 5ca1209eea |  | 
 PEMS.Application/DTOs/EngineeringRevisionQualityDto.cs | clean | 3287099a1d |  | 
-PEMS.Application/DTOs/ExecutiveKpiDtos.cs | clean | 09ad2b799b |  | 
 PEMS.Application/DTOs/FunctionalLocationDto.cs | clean | a748f3dbaf |  | 
 PEMS.Application/DTOs/GlobalSearchDtos.cs | clean | b841b1891e |  | 
-PEMS.Application/DTOs/IntakeDtos.cs | clean | 8f5af78fb0 |  | 
 PEMS.Application/DTOs/KnowledgeBaseDtos.cs | clean | 528260dc85 |  | 
-PEMS.Application/DTOs/KpiDto.cs | clean | ef8ffbb04f |  | 
 PEMS.Application/DTOs/MaterialItemDtos.cs | clean | b075f8f2b0 |  | 
 PEMS.Application/DTOs/MyWorkDtos.cs | clean | 4e5cc2b3a6 |  | 
 PEMS.Application/DTOs/NavigationMenuDtos.cs | clean | d24a23418a |  | 
@@ -40,7 +34,6 @@ PEMS.Application/DTOs/SavedFilterDto.cs | clean | cea43f73ad |  |
 PEMS.Application/DTOs/SearchAccessRule.cs | clean | 513dd63166 |  | 
 PEMS.Application/DTOs/SparePartListDto.cs | fix | 337edc4b3a | module-code 16 | 
 PEMS.Application/DTOs/StorageProviderDto.cs | clean | 694f323879 |  | 
-PEMS.Application/DTOs/TableExtractionImportDtos.cs | clean | f5a7e2c231 |  | 
 PEMS.Application/DTOs/ThreadMessageDto.cs | clean | e8396be7b7 |  | 
 PEMS.Application/DTOs/TransmittalDto.cs | fix | 880c1bdf16 | module-code 8 | 
 PEMS.Application/DTOs/UserAuthorizationSummaryDtos.cs | clean | f379256d09 |  | 

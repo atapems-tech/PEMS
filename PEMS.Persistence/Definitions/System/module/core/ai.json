@@ -15,6 +15,19 @@
     "module": {
       "slug": "ai"
     },
+    "contents": {
+      "models": [
+        "ai.chat-message",
+        "ai.classification",
+        "ai.confidence-setting",
+        "ai.extracted-spec",
+        "ai.extracted-tag",
+        "ai.file",
+        "ai.routing-rule",
+        "ai.table-batch",
+        "ai.table-row"
+      ]
+    },
     "forms": {
       "chat-ask": {
         "version": 1,
@@ -72,13 +85,377 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "ChatAssistant",
-            "action": "History",
-            "args": {
-              "userName": "context:userName"
+            "recordType": "ai.chat-message",
+            "fields": [
+              "id",
+              "role",
+              "content",
+              "created-at"
+            ],
+            "where": {
+              "owner": "$userId"
+            },
+            "sort": [
+              "id"
+            ],
+            "computed": [
+              {
+                "name": "createdDate",
+                "expression": "replace(left(text(row['created-at']), 16), 'T', ' ')"
+              }
+            ]
+          }
+        }
+      },
+      "intake-read-file": {
+        "version": 1,
+        "title": {
+          "en": "Intake file to read",
+          "fa": "فایل دریافتی برای خواندن"
+        },
+        "description": {
+          "en": "Intake file to read",
+          "fa": "فایل دریافتی برای خواندن"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager",
+            "DisciplineEngineer",
+            "DocumentController",
+            "ContractManager"
+          ],
+          "parameters": {
+            "recordType": "ai.file",
+            "fields": [
+              "id",
+              "file-name",
+              "file-path"
+            ],
+            "where": {
+              "id": "param:id",
+              "intake-stage": {
+                "null": false
+              }
             }
+          }
+        }
+      },
+      "intake-read-head": {
+        "version": 1,
+        "title": {
+          "en": "What was read in an intake file",
+          "fa": "آنچه در فایل دریافتی خوانده شد"
+        },
+        "description": {
+          "en": "What was read in an intake file",
+          "fa": "آنچه در فایل دریافتی خوانده شد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "file-analysis",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager",
+            "DisciplineEngineer",
+            "DocumentController",
+            "ContractManager"
+          ],
+          "parameters": {
+            "source": "intake-read-file",
+            "args": {
+              "id": "param:id"
+            },
+            "file": "file-path",
+            "name": "file-name",
+            "read": "document",
+            "part": "head"
+          }
+        }
+      },
+      "ai-file-content": {
+        "version": 1,
+        "title": {
+          "en": "File to analyse",
+          "fa": "فایل برای تحلیل"
+        },
+        "description": {
+          "en": "File to analyse",
+          "fa": "فایل برای تحلیل"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "ai.file",
+            "fields": [
+              "id",
+              "file-name",
+              "file-path"
+            ],
+            "where": {
+              "id": "param:id"
+            },
+            "gate": "analyse",
+            "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
+          }
+        }
+      },
+      "ai-file-read-head": {
+        "version": 1,
+        "title": {
+          "en": "What was read in a file: result",
+          "fa": "آنچه در فایل خوانده شد: نتیجه"
+        },
+        "description": {
+          "en": "What was read in a file: result",
+          "fa": "آنچه در فایل خوانده شد: نتیجه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "file-analysis",
+          "parameters": {
+            "source": "ai-file-content",
+            "args": {
+              "id": "param:id"
+            },
+            "file": "file-path",
+            "name": "file-name",
+            "read": "document",
+            "part": "head"
+          }
+        }
+      },
+      "ai-file-read-tags": {
+        "version": 1,
+        "title": {
+          "en": "What was read in a file: equipment tags",
+          "fa": "آنچه در فایل خوانده شد: تگ‌های تجهیز"
+        },
+        "description": {
+          "en": "What was read in a file: equipment tags",
+          "fa": "آنچه در فایل خوانده شد: تگ‌های تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "file-analysis",
+          "parameters": {
+            "source": "ai-file-content",
+            "args": {
+              "id": "param:id"
+            },
+            "file": "file-path",
+            "name": "file-name",
+            "read": "document",
+            "part": "tags"
+          }
+        }
+      },
+      "ai-file-read-specifications": {
+        "version": 1,
+        "title": {
+          "en": "What was read in a file: specifications",
+          "fa": "آنچه در فایل خوانده شد: مشخصات"
+        },
+        "description": {
+          "en": "What was read in a file: specifications",
+          "fa": "آنچه در فایل خوانده شد: مشخصات"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "file-analysis",
+          "parameters": {
+            "source": "ai-file-content",
+            "args": {
+              "id": "param:id"
+            },
+            "file": "file-path",
+            "name": "file-name",
+            "read": "document",
+            "part": "specifications"
+          }
+        }
+      },
+      "ai-file-known-tags": {
+        "version": 1,
+        "title": {
+          "en": "Read tags that are in the register",
+          "fa": "تگ‌های خوانده‌شده که در فهرست هستند"
+        },
+        "description": {
+          "en": "Read tags that are in the register",
+          "fa": "تگ‌های خوانده‌شده که در فهرست هستند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "ai-file-read-tags",
+            "args": {
+              "id": "param:id"
+            },
+            "stages": [
+              {
+                "join": {
+                  "source": "ai-tag-register",
+                  "args": {
+                    "tag": "row:tagNumber"
+                  },
+                  "match": {
+                    "tagNumber": "tag-number"
+                  },
+                  "columns": {
+                    "tag": "id"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.tag)"
+              }
+            ]
+          }
+        }
+      },
+      "ai-tag-register": {
+        "version": 1,
+        "title": {
+          "en": "Active equipment tags by number",
+          "fa": "تگ‌های فعال تجهیز بر پایه شماره"
+        },
+        "description": {
+          "en": "Active equipment tags by number",
+          "fa": "تگ‌های فعال تجهیز بر پایه شماره"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.equipment-tag",
+            "fields": [
+              "id",
+              "tag-number"
+            ],
+            "where": {
+              "tag-number": "param:tag",
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "limit": 1
+          }
+        }
+      },
+      "chat-documents-by-status": {
+        "version": 1,
+        "title": {
+          "en": "Documents by status",
+          "fa": "مدارک به تفکیک وضعیت"
+        },
+        "description": {
+          "en": "Documents by status",
+          "fa": "مدارک به تفکیک وضعیت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.item",
+            "groupBy": "status",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ],
+            "limit": 100
+          }
+        }
+      },
+      "chat-active-projects": {
+        "version": 1,
+        "title": {
+          "en": "Ten active projects",
+          "fa": "ده پروژه فعال"
+        },
+        "description": {
+          "en": "Ten active projects",
+          "fa": "ده پروژه فعال"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "core.project",
+            "fields": [
+              "id",
+              "project-code",
+              "project-name",
+              "status"
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "limit": 10
+          }
+        }
+      },
+      "chat-newest-documents": {
+        "version": 1,
+        "title": {
+          "en": "The five newest documents",
+          "fa": "پنج مدرک جدیدتر"
+        },
+        "description": {
+          "en": "The five newest documents",
+          "fa": "پنج مدرک جدیدتر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "documents.item",
+            "fields": [
+              "id",
+              "document-no",
+              "title",
+              "status",
+              "revision-no",
+              {
+                "name": "created-at",
+                "hidden": true
+              }
+            ],
+            "sort": [
+              "-created-at"
+            ],
+            "limit": 5
+          }
+        }
+      },
+      "chat-alike": {
+        "version": 1,
+        "title": {
+          "en": "Records near in meaning to a question",
+          "fa": "رکوردهای هم‌معنا با یک پرسش"
+        },
+        "description": {
+          "en": "Records near in meaning to a question",
+          "fa": "رکوردهای هم‌معنا با یک پرسش"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "semantic-search",
+          "parameters": {
+            "text": "q",
+            "top": 3
           }
         }
       }
@@ -96,14 +473,340 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "ChatAssistant",
-            "action": "Ask",
-            "args": {
-              "userName": "context:userName",
-              "message": "field:message"
-            }
+            "steps": [
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "isEmpty(values.message)",
+                      "message": {
+                        "en": "Write your question.",
+                        "fa": "پرسش خود را بنویسید."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "q": "trim(values.message)"
+                  }
+                },
+                "values": {
+                  "message": "field:message"
+                }
+              },
+              {
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "ai.chat-message",
+                  "map": {
+                    "content": "content"
+                  },
+                  "defaults": {
+                    "owner": "$userId",
+                    "role": "User"
+                  }
+                },
+                "values": {
+                  "content": "step:c.q"
+                }
+              },
+              {
+                "as": "foc",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "relationship-context",
+                  "args": {
+                    "q": "param:q"
+                  },
+                  "maxRows": 5000,
+                  "optional": true,
+                  "first": {
+                    "rootType": "rootType",
+                    "rootId": "rootId",
+                    "root": "label"
+                  },
+                  "texts": {
+                    "documents": {
+                      "row": "{label} [{subLabel}]",
+                      "separator": " | ",
+                      "where": "row.list == 'documents'",
+                      "limit": 200
+                    },
+                    "vendorDocuments": {
+                      "row": "{label} [{subLabel}]",
+                      "separator": " | ",
+                      "where": "row.list == 'vendorDocuments'",
+                      "limit": 200
+                    },
+                    "equipment": {
+                      "row": "{label} ({subLabel})",
+                      "separator": " | ",
+                      "where": "row.list == 'equipment'",
+                      "limit": 200
+                    },
+                    "vendors": {
+                      "row": "{label} (risk: {subLabel})",
+                      "separator": " | ",
+                      "where": "row.list == 'vendors'",
+                      "limit": 200
+                    },
+                    "contracts": {
+                      "row": "{label} [{subLabel}]",
+                      "separator": " | ",
+                      "where": "row.list == 'contracts'",
+                      "limit": 200
+                    },
+                    "orders": {
+                      "row": "{label} [{subLabel}]",
+                      "separator": " | ",
+                      "where": "row.list == 'orders'",
+                      "limit": 200
+                    },
+                    "requisitions": {
+                      "row": "{label} [{subLabel}]",
+                      "separator": " | ",
+                      "where": "row.list == 'requisitions'",
+                      "limit": 200
+                    },
+                    "quotations": {
+                      "row": "{label} [{subLabel}]",
+                      "separator": " | ",
+                      "where": "row.list == 'quotations'",
+                      "limit": 200
+                    },
+                    "workOrders": {
+                      "row": "{label} [{subLabel}]",
+                      "separator": " | ",
+                      "where": "row.list == 'workOrders'",
+                      "limit": 200
+                    }
+                  }
+                },
+                "values": {
+                  "q": "step:c.q"
+                }
+              },
+              {
+                "as": "near",
+                "handler": "rows.read",
+                "when": "steps.foc.count == '0'",
+                "parameters": {
+                  "source": "chat-alike",
+                  "args": {
+                    "q": "param:q"
+                  },
+                  "optional": true,
+                  "texts": {
+                    "lines": {
+                      "row": "- [{sourceType} #{sourceId}, relevance {percent} %] {content}",
+                      "separator": "\n"
+                    }
+                  }
+                },
+                "values": {
+                  "q": "step:c.q"
+                }
+              },
+              {
+                "as": "states",
+                "handler": "rows.read",
+                "when": "steps.foc.count == '0' and steps.near.count == '0'",
+                "parameters": {
+                  "source": "chat-documents-by-status",
+                  "optional": true,
+                  "texts": {
+                    "line": {
+                      "row": "{status}: {count}",
+                      "separator": ", "
+                    }
+                  }
+                }
+              },
+              {
+                "as": "projects",
+                "handler": "rows.read",
+                "when": "steps.foc.count == '0' and steps.near.count == '0'",
+                "parameters": {
+                  "source": "chat-active-projects",
+                  "optional": true,
+                  "texts": {
+                    "line": {
+                      "row": "{project-code} - {project-name} ({status})",
+                      "separator": " | "
+                    }
+                  }
+                }
+              },
+              {
+                "as": "newest",
+                "handler": "rows.read",
+                "when": "steps.foc.count == '0' and steps.near.count == '0'",
+                "parameters": {
+                  "source": "chat-newest-documents",
+                  "optional": true,
+                  "texts": {
+                    "line": {
+                      "row": "{document-no} - {title} ({status}, Rev {revision-no})",
+                      "separator": " | "
+                    }
+                  }
+                }
+              },
+              {
+                "as": "open",
+                "handler": "record.measure",
+                "when": "steps.foc.count == '0' and steps.near.count == '0'",
+                "parameters": {
+                  "measures": [
+                    {
+                      "name": "mrs",
+                      "recordType": "supply.material-requisition",
+                      "where": {
+                        "state": {
+                          "notIn": [
+                            "closed",
+                            "cancelled"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "name": "orders",
+                      "recordType": "work.work-order",
+                      "where": {
+                        "is-active": true,
+                        "status": {
+                          "notIn": [
+                            "Closed",
+                            "Completed"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "name": "files",
+                      "recordType": "ai.file",
+                      "where": {
+                        "$all": [
+                          {
+                            "intake-stage": {
+                              "null": false
+                            }
+                          },
+                          {
+                            "intake-stage": {
+                              "notIn": [
+                                "Routed",
+                                "Rejected"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "as": "focused",
+                "handler": "values.compute",
+                "when": "steps.foc.count != '0'",
+                "parameters": {
+                  "values": {
+                    "data": "'Focused on: ' + values.rootType + ' \"' + values.root + '\" (id ' + values.rootId + ')' + '\nEngineering Documents: ' + (isEmpty(values.documents) ? 'none' : left(values.documents, 1000)) + '\nVendor Documents (VDR): ' + (isEmpty(values.vendorDocuments) ? 'none' : left(values.vendorDocuments, 1000)) + '\nRelated Equipment: ' + (isEmpty(values.equipment) ? 'none' : left(values.equipment, 1000)) + '\nVendors: ' + (isEmpty(values.vendors) ? 'none' : left(values.vendors, 1000)) + '\nContracts: ' + (isEmpty(values.contracts) ? 'none' : left(values.contracts, 1000)) + '\nPurchase Orders: ' + (isEmpty(values.orders) ? 'none' : left(values.orders, 1000)) + '\nMaterial Requisitions: ' + (isEmpty(values.requisitions) ? 'none' : left(values.requisitions, 1000)) + '\nQuotations (MRQ): ' + (isEmpty(values.quotations) ? 'none' : left(values.quotations, 1000)) + '\nMaintenance / Work Orders: ' + (isEmpty(values.workOrders) ? 'none' : left(values.workOrders, 1000))"
+                  }
+                },
+                "values": {
+                  "rootType": "step:foc.rootType",
+                  "root": "step:foc.root",
+                  "rootId": "step:foc.rootId",
+                  "documents": "step:foc.documents",
+                  "vendorDocuments": "step:foc.vendorDocuments",
+                  "equipment": "step:foc.equipment",
+                  "vendors": "step:foc.vendors",
+                  "contracts": "step:foc.contracts",
+                  "orders": "step:foc.orders",
+                  "requisitions": "step:foc.requisitions",
+                  "quotations": "step:foc.quotations",
+                  "workOrders": "step:foc.workOrders"
+                }
+              },
+              {
+                "as": "general",
+                "handler": "values.compute",
+                "when": "steps.foc.count == '0' and steps.near.count == '0'",
+                "parameters": {
+                  "values": {
+                    "data": "'Documents by status: ' + coalesce(values.states, '') + '\nActive projects: ' + (isEmpty(values.projects) ? 'none' : left(values.projects, 1000)) + '\nOpen Material Requisitions (MR): ' + values.mrs + '\nOpen Work Orders (CMMS): ' + values.orders + '\nFiles pending in AI Intake Queue: ' + values.files + '\nMost recent documents: ' + (isEmpty(values.newest) ? 'none' : left(values.newest, 1000))"
+                  }
+                },
+                "values": {
+                  "states": "step:states.line",
+                  "projects": "step:projects.line",
+                  "newest": "step:newest.line",
+                  "mrs": "step:open.mrs",
+                  "orders": "step:open.orders",
+                  "files": "step:open.files"
+                }
+              },
+              {
+                "as": "d",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "data": "isEmpty(values.focused) ? (isEmpty(values.general) ? 'Semantically relevant records:\n' : values.general) : values.focused"
+                  }
+                },
+                "values": {
+                  "focused": "step:focused.data",
+                  "general": "step:general.data"
+                }
+              },
+              {
+                "as": "ai",
+                "handler": "text.generate",
+                "parameters": {
+                  "part": "grounded-answer",
+                  "prompt": "You are the PEMS Engineering Assistant for a petrochemical engineering management system.\nAnswer the user's question using ONLY the data below. If the answer is not in the data, say\nclearly that you don't have that information yet in the system rather than guessing. Be concise\n(max 6 sentences) and professional. Answer in the same language as the question.\n\nDATA:\n{data}{near}\n\nQUESTION:\n{question}\n",
+                  "temperature": 0.3,
+                  "maxTokens": 300,
+                  "optional": true,
+                  "noAnswer": {
+                    "en": "No response was received from the AI engine. Please try again.",
+                    "fa": "پاسخی از موتور هوش مصنوعی دریافت نشد. لطفاً دوباره تلاش کنید."
+                  },
+                  "failure": {
+                    "en": "The local AI engine (Ollama) is currently unreachable or an error occurred. Technical detail: {detail}",
+                    "fa": "متاسفانه در حال حاضر امکان ارتباط با موتور هوش مصنوعی محلی (Ollama) وجود ندارد یا خطایی رخ داد. جزئیات فنی: {detail}"
+                  }
+                },
+                "values": {
+                  "data": "step:d.data",
+                  "near": "step:near.lines",
+                  "question": "step:c.q"
+                }
+              },
+              {
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "ai.chat-message",
+                  "map": {
+                    "content": "content"
+                  },
+                  "defaults": {
+                    "owner": "$userId",
+                    "role": "Assistant"
+                  }
+                },
+                "values": {
+                  "content": "step:ai.text"
+                }
+              }
+            ],
+            "transaction": false
           },
           "success": {
             "en": "Answered.",
@@ -124,19 +827,915 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "record.update-where",
           "parameters": {
-            "model": "ChatAssistant",
-            "action": "Clear",
-            "args": {
-              "userName": "context:userName"
-            }
+            "recordType": "ai.chat-message",
+            "where": {
+              "owner": "$userId"
+            },
+            "delete": true,
+            "maxRows": 5000
           },
           "success": {
             "en": "The chat was cleared.",
             "fa": "گفتگو پاک شد."
           },
           "redirect": "/p/chat-assistant"
+        }
+      },
+      "intake-start": {
+        "version": 1,
+        "title": {
+          "en": "Read an intake file",
+          "fa": "خواندن فایل دریافتی"
+        },
+        "description": {
+          "en": "Read an intake file",
+          "fa": "خواندن فایل دریافتی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager",
+            "DisciplineEngineer",
+            "DocumentController",
+            "ContractManager"
+          ],
+          "parameters": {
+            "steps": [
+              {
+                "as": "f",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The file is not in the intake queue.",
+                    "fa": "فایل در صف دریافت نیست."
+                  },
+                  "where": {
+                    "intake-stage": "Uploaded"
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "ai-status": "'Processing'",
+                    "intake-stage": "'Classifying'"
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "action.queue",
+                "parameters": {
+                  "action": "intake-classify",
+                  "pass": [
+                    "id"
+                  ],
+                  "failed": "intake-failed"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The file is being read.",
+            "fa": "فایل در حال خوانده شدن است."
+          }
+        }
+      },
+      "intake-failed": {
+        "version": 1,
+        "title": {
+          "en": "Note a failed reading of an intake file",
+          "fa": "ثبت خطای خواندن فایل دریافتی"
+        },
+        "description": {
+          "en": "Note a failed reading of an intake file",
+          "fa": "ثبت خطای خواندن فایل دریافتی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager",
+            "DisciplineEngineer",
+            "DocumentController",
+            "ContractManager"
+          ],
+          "parameters": {
+            "steps": [
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "where": {
+                    "id": "param:id",
+                    "intake-stage": "Classifying"
+                  },
+                  "set": {
+                    "ai-status": "'Failed'",
+                    "ai-error": "values.reason",
+                    "ai-processed-at": "now()",
+                    "intake-stage": "'PendingManualClassification'"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "reason": "field:reason"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Noted.",
+            "fa": "ثبت شد."
+          }
+        }
+      },
+      "intake-classify": {
+        "version": 1,
+        "title": {
+          "en": "Classify an intake file",
+          "fa": "طبقه‌بندی فایل دریافتی"
+        },
+        "description": {
+          "en": "Classify an intake file",
+          "fa": "طبقه‌بندی فایل دریافتی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager",
+            "DisciplineEngineer",
+            "DocumentController",
+            "ContractManager"
+          ],
+          "parameters": {
+            "steps": [
+              {
+                "as": "f",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The file is not in the intake queue.",
+                    "fa": "فایل در صف دریافت نیست."
+                  },
+                  "where": {
+                    "intake-stage": "Classifying"
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "h",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "intake-read-head",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "first": {
+                    "success": "success",
+                    "described": "described",
+                    "error": "error",
+                    "summary": "summary",
+                    "confidence": "confidence",
+                    "keywords": "keywords",
+                    "tags": "tags",
+                    "category": "category",
+                    "documentType": "documentType",
+                    "discipline": "discipline",
+                    "area": "area",
+                    "revisionNo": "revisionNo",
+                    "issuePurpose": "issuePurpose",
+                    "vendorName": "vendorName",
+                    "relatedMRNumber": "relatedMRNumber",
+                    "documentNo": "documentNo"
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "lower(values.success) != 'true' and not isEmpty(values.error)",
+                      "message": {
+                        "en": "{error}",
+                        "fa": "{error}"
+                      }
+                    },
+                    {
+                      "when": "lower(values.success) != 'true' or lower(values.described) != 'true'",
+                      "message": {
+                        "en": "Nothing was recognised in the file.",
+                        "fa": "چیزی در فایل تشخیص داده نشد."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "category": "isEmpty(values.read) ? 'Other' : values.read"
+                  }
+                },
+                "values": {
+                  "success": "step:h.success",
+                  "described": "step:h.described",
+                  "error": "step:h.error",
+                  "read": "step:h.category"
+                }
+              },
+              {
+                "as": "r",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.routing-rule",
+                  "match": {
+                    "category": "category"
+                  },
+                  "where": {
+                    "is-active": true
+                  },
+                  "allRows": true,
+                  "optional": true
+                },
+                "values": {
+                  "category": "step:c.category"
+                }
+              },
+              {
+                "as": "m",
+                "handler": "record.measure",
+                "parameters": {
+                  "measures": [
+                    {
+                      "name": "high",
+                      "recordType": "ai.confidence-setting",
+                      "where": {
+                        "high": {
+                          "lte": "param:confidence"
+                        }
+                      }
+                    },
+                    {
+                      "name": "medium",
+                      "recordType": "ai.confidence-setting",
+                      "where": {
+                        "medium": {
+                          "lte": "param:confidence"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "confidence": "step:h.confidence"
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "level": "number(values.high) > 0 ? 'High' : (number(values.medium) > 0 ? 'Medium' : 'Low')",
+                    "target": "isEmpty(values.routed) ? 'Unrouted' : values.routed",
+                    "stage": "number(values.high) == 0 and number(values.medium) > 0 ? 'PendingEngineeringReview' : 'PendingManualClassification'"
+                  }
+                },
+                "values": {
+                  "high": "step:m.high",
+                  "medium": "step:m.medium",
+                  "routed": "step:r.target-module"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "ai-status": "'Completed'",
+                    "ai-error": "''",
+                    "ai-summary": "values.summary",
+                    "ai-keywords": "values.keywords",
+                    "ai-tags": "values.tags",
+                    "ai-confidence": "values.confidence",
+                    "ai-processed-at": "now()",
+                    "intake-stage": "values.stage"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "summary": "step:h.summary",
+                  "keywords": "step:h.keywords",
+                  "tags": "step:h.tags",
+                  "confidence": "step:h.confidence",
+                  "stage": "step:v.stage"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.classification",
+                  "where": {
+                    "file": "param:id",
+                    "review-status": "Draft"
+                  },
+                  "delete": true,
+                  "maxRows": 5000
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "record.create-rows",
+                "parameters": {
+                  "recordType": "ai.classification",
+                  "source": "intake-read-head",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "maxRows": 1,
+                  "values": {
+                    "file": "number(values.id)",
+                    "document-type": "row.documentType",
+                    "discipline-code": "row.discipline",
+                    "revision-no": "row.revisionNo",
+                    "issue-purpose": "row.issuePurpose",
+                    "vendor-name": "row.vendorName",
+                    "mr-number": "row.relatedMRNumber",
+                    "confidence": "row.confidence",
+                    "review-status": "'Draft'",
+                    "category": "values.category",
+                    "project-hint": "row.projectHint",
+                    "area": "row.area",
+                    "unit": "row.unit",
+                    "system": "row.system",
+                    "subsystem": "row.subsystem",
+                    "equipment-tag": "row.firstTag",
+                    "confidence-level": "values.level",
+                    "target-module": "values.target"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "category": "step:c.category",
+                  "level": "step:v.level",
+                  "target": "step:v.target"
+                }
+              },
+              {
+                "handler": "action.queue",
+                "when": "steps.v.level == 'High' and lower(steps.r['auto-route']) == 'true' and steps.v.target in ['MDR', 'VDR'] and not isEmpty(steps.h.documentNo)",
+                "parameters": {
+                  "action": "intake-route",
+                  "pass": [
+                    "attachmentId",
+                    "targetModule",
+                    "category",
+                    "documentType",
+                    "disciplineCode",
+                    "projectId",
+                    "area",
+                    "revisionNo",
+                    "issuePurpose",
+                    "vendorName",
+                    "mrNumber"
+                  ]
+                },
+                "values": {
+                  "attachmentId": "field:id",
+                  "targetModule": "step:v.target",
+                  "category": "step:c.category",
+                  "documentType": "step:h.documentType",
+                  "disciplineCode": "step:h.discipline",
+                  "projectId": "step:f.project",
+                  "area": "step:h.area",
+                  "revisionNo": "step:h.revisionNo",
+                  "issuePurpose": "step:h.issuePurpose",
+                  "vendorName": "step:h.vendorName",
+                  "mrNumber": "step:h.relatedMRNumber"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The file was classified.",
+            "fa": "فایل طبقه‌بندی شد."
+          }
+        }
+      },
+      "ai-file-analyse": {
+        "version": 1,
+        "title": {
+          "en": "Analyse a file again",
+          "fa": "تحلیل دوباره فایل"
+        },
+        "description": {
+          "en": "Analyse a file again",
+          "fa": "تحلیل دوباره فایل"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "f",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The file was not found.",
+                    "fa": "فایل پیدا نشد."
+                  },
+                  "gate": "analyse",
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "ai-status": "'Processing'"
+                  },
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "documents.item",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "ai-stage": "'AIProcessing'"
+                  }
+                },
+                "values": {
+                  "id": "step:f.document"
+                },
+                "when": "not isEmpty(steps.f.document)"
+              },
+              {
+                "handler": "action.queue",
+                "parameters": {
+                  "action": "ai-file-read",
+                  "pass": [
+                    "id"
+                  ],
+                  "failed": "ai-file-failed"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Re-analysis started in the background.",
+            "fa": "تحلیل مجدد در پس‌زمینه شروع شد."
+          }
+        }
+      },
+      "ai-file-failed": {
+        "version": 1,
+        "title": {
+          "en": "Note a failed analysis of a file",
+          "fa": "ثبت خطای تحلیل فایل"
+        },
+        "description": {
+          "en": "Note a failed analysis of a file",
+          "fa": "ثبت خطای تحلیل فایل"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "f",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The file was not found.",
+                    "fa": "فایل پیدا نشد."
+                  },
+                  "where": {
+                    "ai-status": "Processing"
+                  },
+                  "gate": "analyse",
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "ai-status": "'Failed'",
+                    "ai-error": "values.reason",
+                    "ai-processed-at": "now()"
+                  },
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
+                },
+                "values": {
+                  "id": "field:id",
+                  "reason": "field:reason"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "documents.item",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "ai-stage": "'Uploaded'"
+                  }
+                },
+                "values": {
+                  "id": "step:f.document"
+                },
+                "when": "not isEmpty(steps.f.document)"
+              }
+            ]
+          },
+          "success": {
+            "en": "Noted.",
+            "fa": "ثبت شد."
+          }
+        }
+      },
+      "ai-file-read": {
+        "version": 1,
+        "title": {
+          "en": "Read a file and note what was found",
+          "fa": "خواندن فایل و ثبت یافته‌ها"
+        },
+        "description": {
+          "en": "Read a file and note what was found",
+          "fa": "خواندن فایل و ثبت یافته‌ها"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "f",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The file was not found.",
+                    "fa": "فایل پیدا نشد."
+                  },
+                  "where": {
+                    "ai-status": "Processing"
+                  },
+                  "gate": "analyse",
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "h",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "ai-file-read-head",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "first": {
+                    "success": "success",
+                    "described": "described",
+                    "error": "error",
+                    "summary": "summary",
+                    "confidence": "confidence",
+                    "keywords": "keywords",
+                    "tags": "tags",
+                    "category": "category",
+                    "documentType": "documentType",
+                    "discipline": "discipline",
+                    "area": "area",
+                    "revisionNo": "revisionNo",
+                    "issuePurpose": "issuePurpose",
+                    "vendorName": "vendorName",
+                    "relatedMRNumber": "relatedMRNumber",
+                    "documentNo": "documentNo"
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "lower(values.success) != 'true' and not isEmpty(values.error)",
+                      "message": {
+                        "en": "{error}",
+                        "fa": "{error}"
+                      }
+                    },
+                    {
+                      "when": "lower(values.success) != 'true'",
+                      "message": {
+                        "en": "Nothing was recognised in the file.",
+                        "fa": "چیزی در فایل تشخیص داده نشد."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "success": "step:h.success",
+                  "described": "step:h.described",
+                  "error": "step:h.error"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "ai-status": "'Completed'",
+                    "ai-error": "''",
+                    "ai-summary": "values.summary",
+                    "ai-keywords": "values.keywords",
+                    "ai-tags": "values.tags",
+                    "ai-confidence": "values.confidence",
+                    "ai-processed-at": "now()"
+                  },
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
+                },
+                "values": {
+                  "id": "field:id",
+                  "summary": "step:h.summary",
+                  "keywords": "step:h.keywords",
+                  "tags": "step:h.tags",
+                  "confidence": "step:h.confidence"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.extracted-tag",
+                  "where": {
+                    "file": "param:id",
+                    "review-status": "Draft"
+                  },
+                  "delete": true,
+                  "maxRows": 5000,
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.extracted-spec",
+                  "where": {
+                    "file": "param:id",
+                    "review-status": "Draft"
+                  },
+                  "delete": true,
+                  "maxRows": 5000,
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "record.create-rows",
+                "parameters": {
+                  "recordType": "ai.extracted-tag",
+                  "source": "ai-file-read-tags",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "maxRows": 5000,
+                  "values": {
+                    "file": "number(values.id)",
+                    "tag-number": "row.tagNumber",
+                    "tag-type": "row.tagType",
+                    "area": "row.area",
+                    "service": "row.service",
+                    "description": "row.description",
+                    "confidence": "number(values.confidence)",
+                    "review-status": "'Draft'"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "confidence": "step:h.confidence"
+                }
+              },
+              {
+                "handler": "record.create-rows",
+                "parameters": {
+                  "recordType": "ai.extracted-spec",
+                  "source": "ai-file-read-specifications",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "maxRows": 5000,
+                  "values": {
+                    "file": "number(values.id)",
+                    "related-tag": "row.relatedTagNumber",
+                    "field-name": "row.fieldName",
+                    "field-value": "row.fieldValue",
+                    "unit": "row.unit",
+                    "confidence": "number(values.confidence)",
+                    "review-status": "'Draft'"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "confidence": "step:h.confidence"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "when": "not isEmpty(steps.f.document)",
+                "parameters": {
+                  "recordType": "ai.classification",
+                  "where": {
+                    "file": "param:id",
+                    "review-status": "Draft"
+                  },
+                  "delete": true,
+                  "maxRows": 5000,
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "record.create-rows",
+                "when": "not isEmpty(steps.f.document)",
+                "parameters": {
+                  "recordType": "ai.classification",
+                  "source": "ai-file-read-head",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "maxRows": 1,
+                  "values": {
+                    "file": "number(values.id)",
+                    "document-type": "row.documentType",
+                    "discipline-code": "row.discipline",
+                    "revision-no": "row.revisionNo",
+                    "issue-purpose": "row.issuePurpose",
+                    "vendor-name": "row.vendorName",
+                    "mr-number": "row.relatedMRNumber",
+                    "confidence": "row.confidence",
+                    "review-status": "'Draft'",
+                    "document": "number(values.document)",
+                    "confidence-level": "'Low'"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "document": "step:f.document"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "when": "not isEmpty(steps.f.document)",
+                "parameters": {
+                  "recordType": "documents.tag-link",
+                  "where": {
+                    "document": "param:document",
+                    "ai-proposed": true,
+                    "review-status": "Draft"
+                  },
+                  "delete": true,
+                  "maxRows": 5000
+                },
+                "values": {
+                  "document": "step:f.document"
+                }
+              },
+              {
+                "handler": "record.create-rows",
+                "when": "not isEmpty(steps.f.document)",
+                "parameters": {
+                  "recordType": "documents.tag-link",
+                  "source": "ai-file-known-tags",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "maxRows": 5000,
+                  "values": {
+                    "document": "number(values.document)",
+                    "tag": "row.tag",
+                    "ai-proposed": "true",
+                    "review-status": "'Draft'",
+                    "confidence": "number(values.confidence)"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "document": "step:f.document",
+                  "confidence": "step:h.confidence"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "when": "not isEmpty(steps.f.document)",
+                "parameters": {
+                  "recordType": "documents.item",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "ai-stage": "'Classified'"
+                  }
+                },
+                "values": {
+                  "id": "step:f.document"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The file was analysed.",
+            "fa": "فایل تحلیل شد."
+          }
         }
       }
     }

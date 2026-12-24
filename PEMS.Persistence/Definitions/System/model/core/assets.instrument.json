@@ -403,7 +403,21 @@
         "toggle",
         "transition",
         "read"
-      ]
+      ],
+      "gates": {
+        "import": {
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager",
+            "MaintenanceEngineer",
+            "EngineeringSupervisor"
+          ],
+          "message": {
+            "en": "Only the roles that see this import in the import center may run it.",
+            "fa": "فقط نقش‌هایی که این ایمپورت را در مرکز ورود اطلاعات می‌بینند می‌توانند آن را اجرا کنند."
+          }
+        }
+      }
     },
     "sources": {
       "instrument-grid": {

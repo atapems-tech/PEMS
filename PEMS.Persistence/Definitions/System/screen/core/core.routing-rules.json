@@ -378,23 +378,33 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "RoutingRule",
+            "recordType": "ai.routing-rule",
             "fields": [
-              "DocumentCategory",
-              "TargetModule",
-              "AllowAutoRouting",
-              "Description"
+              "id",
+              "category",
+              "target-module",
+              "auto-route",
+              "description"
             ],
+            "where": {
+              "is-active": true
+            },
             "search": [
-              "DocumentCategory",
-              "TargetModule",
-              "Description"
+              "category",
+              "target-module",
+              "description"
             ],
             "sort": [
-              "DocumentCategory"
-            ]
+              "category"
+            ],
+            "as": {
+              "routingRuleId": "id",
+              "documentCategory": "category",
+              "targetModule": "target-module",
+              "allowAutoRouting": "auto-route"
+            }
           }
         }
       }
@@ -412,25 +422,26 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "record.save",
+          "roles": [
+            "SystemAdmin"
+          ],
           "parameters": {
-            "model": "RoutingRule",
-            "action": "Set",
-            "args": {
-              "category": "field:documentCategory",
-              "targetModule": "field:targetModule",
-              "allowAutoRouting": "field:allowAutoRouting",
-              "description": "field:description"
+            "recordType": "ai.routing-rule",
+            "map": {
+              "documentCategory": "category",
+              "targetModule": "target-module",
+              "allowAutoRouting": "auto-route",
+              "description": "description"
             },
-            "load": {
-              "entity": "RoutingRule",
+            "update": {
               "map": {
-                "documentCategory": "DocumentCategory",
-                "targetModule": "TargetModule",
-                "allowAutoRouting": "AllowAutoRouting",
-                "description": "Description"
+                "targetModule": "target-module",
+                "allowAutoRouting": "auto-route",
+                "description": "description"
               }
-            }
+            },
+            "create": false
           },
           "success": {
             "en": "Routing rule saved.",

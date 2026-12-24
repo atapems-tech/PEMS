@@ -1,0 +1,118 @@
+{
+  "kind": "model",
+  "key": "ai.table-batch",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Extracted table",
+    "fa": "جدول استخراج‌شده"
+  },
+  "description": {
+    "en": "The rows of a table read from a file, kept for review (table TableExtractionBatches).",
+    "fa": "ردیف‌های جدولی که از یک فایل خوانده و برای بازبینی نگه داشته شده (جدول TableExtractionBatches)."
+  },
+  "payload": {
+    "model": {
+      "module": "ai",
+      "slug": "table-batch",
+      "titleField": "file-name"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "TableExtractionBatches",
+          "key": "TableExtractionBatchId"
+        },
+        "columns": {
+          "file": "SourceAttachmentId",
+          "file-name": "SourceFileName",
+          "method": "ExtractionMethod",
+          "total-rows": "TotalRows",
+          "staged-by": "CreatedById"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "file",
+        "type": "lookup",
+        "title": {
+          "en": "File",
+          "fa": "فایل"
+        },
+        "target": "ai.file",
+        "required": true
+      },
+      {
+        "slug": "file-name",
+        "type": "text",
+        "title": {
+          "en": "File name",
+          "fa": "نام فایل"
+        }
+      },
+      {
+        "slug": "method",
+        "type": "text",
+        "title": {
+          "en": "Method",
+          "fa": "روش"
+        },
+        "default": "Deterministic"
+      },
+      {
+        "slug": "total-rows",
+        "type": "number",
+        "title": {
+          "en": "Rows",
+          "fa": "ردیف‌ها"
+        },
+        "default": 0
+      },
+      {
+        "slug": "staged-by",
+        "type": "lookup",
+        "title": {
+          "en": "Staged by",
+          "fa": "ثبت‌کننده"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model",
+        "default": "$employee"
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "TableExtraction.View"
+          }
+        ]
+      }
+    }
+  }
+}

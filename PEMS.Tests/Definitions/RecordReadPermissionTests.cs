@@ -64,7 +64,7 @@ public sealed class RecordReadPermissionTests
     public void The_permission_is_checked_when_the_definition_is_saved()
     {
         static JsonObject Obj(string json) => JsonNode.Parse(json)!.AsObject();
-        foreach (var (good, bad) in new[] { ("Shop.Edit", "edit it"), ("Shop.View", "") })
+        foreach (var (good, bad) in new[] { ("Shop.Edit", "edit it"), ("Shop.View", ""), ("Shop.View|Shop.Edit", "Shop.View|") })
         {
             Assert.DoesNotContain(new RecordReadAction(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.line", "permission": "{{good}}" }""")), e => e.Pointer == "/permission");
             Assert.Contains(new RecordReadAction(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.line", "permission": "{{bad}}" }""")), e => e.Pointer == "/permission");

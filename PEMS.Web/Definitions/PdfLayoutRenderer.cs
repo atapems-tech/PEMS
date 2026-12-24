@@ -17,12 +17,12 @@ namespace PEMS.Web.Definitions;
 /// and the blocks of the header, the body and the footer. One renderer draws every PDF of the product from such a layout; a form or page gets its PDF by naming the layout's key, and the layout is a stored definition that the form editor can edit later.
 ///
 /// Blocks (field <c>type</c>): <c>text</c>, <c>heading</c> (text, size, bold, align, color), <c>keyValue</c> (rows of label and value), <c>table</c> (dataset, columns with header, field, width, align), <c>html</c> (rich text drawn as plain text),
-/// <c>row</c> (items with a width and blocks), <c>line</c>, <c>spacer</c> (height), <c>pageNumber</c>, <c>image</c> (a base64 value). A text may hold <c>{{dataset.field}}</c> (the first row of the dataset), inside a table cell <c>{{field}}</c> is the row;
+/// <c>row</c> (items with a width and blocks), <c>line</c>, <c>spacer</c> (height), <c>pageNumber</c>, <c>image</c> (a base64 value), <c>svg</c> (a picture as SVG text), <c>code</c> (field: the text drawn as a barcode or QR code; symbology: one of <see cref="CodeSymbols.Names"/>, or <c>{{field}}</c>). A text may hold <c>{{dataset.field}}</c> (the first row of the dataset), inside a table cell <c>{{field}}</c> is the row;
 /// a block with <c>showWhen</c> ("dataset.field") is drawn only when that value is not empty or false. A text is a translatable text (<c>{"en", "fa"}</c>) or a plain string.
 /// </summary>
 public static class PdfLayoutRenderer
 {
-    private static readonly string[] Types = ["text", "heading", "keyValue", "table", "html", "row", "line", "spacer", "pageNumber", "image", "svg"];
+    private static readonly string[] Types = ["text", "heading", "keyValue", "table", "html", "row", "line", "spacer", "pageNumber", "image", "svg", "code"];
     private static readonly Regex Merge = new(@"\{\{([A-Za-z0-9_.]{1,80})\}\}", RegexOptions.Compiled);
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
@@ -45,6 +45,8 @@ public static class PdfLayoutRenderer
             var type = Str(b["type"]);
             if (type is null || !Types.Contains(type)) { errors.Add(new($"{at}/{i}/type", "wrong-value", "Def_Err_Type", $"The block type must be one of: {string.Join(", ", Types)}.")); continue; }
             if (type == "table" && (Str(b["dataset"]) is not { } d || !datasets.Contains(d))) errors.Add(new($"{at}/{i}/dataset", "unknown-dataset", "Def_Err_UnknownField", "A table names one of the datasets of the layout."));
+            if (type == "code" && (Str(b["field"]) is not { Length: > 0 } || Str(b["symbology"]) is { } symbology && !symbology.Contains("{{") && !CodeSymbols.IsKnown(symbology)))
+                errors.Add(new($"{at}/{i}", "wrong-value", "Def_Err_Type", $"A code names the field that holds its text, and its symbology: {string.Join(", ", CodeSymbols.Names)}, or a field that holds one as {{{{field}}}}."));
             if (type == "table" && b["columns"] is not JsonArray) errors.Add(new($"{at}/{i}/columns", "required", "Def_Err_Required", "A table needs columns."));
             if (type == "row" && b["items"] is JsonArray items)
                 for (var j = 0; j < items.Count; j++)
@@ -258,6 +260,12 @@ public static class PdfLayoutRenderer
             {
                 var raw = ctx.Value(Str(b["field"]) ?? "");
                 if (raw.Length > 0) container.Height(Num(b["height"], 55f)).AlignCenter().Svg(raw).FitArea();
+                break;
+            }
+            case "code":   // SCRUM-1374: a text as a barcode or a QR code
+            {
+                var text = ctx.Value(Str(b["field"]) ?? "");
+                if (text.Length > 0) container.Height(Num(b["height"], 55f)).AlignCenter().Svg(CodeSymbols.Svg(text, ctx.Text(b["symbology"]))).FitArea();
                 break;
             }
             case "image":

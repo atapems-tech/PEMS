@@ -221,12 +221,100 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "Intake",
-            "action": "Queue",
+            "source": "intake-queue-read",
             "args": {
-              "stage": "param:stage"
+              "stage": "param:stage?"
+            },
+            "stages": [
+              {
+                "sort": [
+                  "-uploadDate"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "intake-queue-read": {
+        "version": 1,
+        "title": {
+          "en": "AI intake queue (read)",
+          "fa": "صف دریافت هوشمند (خواندن)"
+        },
+        "description": {
+          "en": "AI intake queue (read)",
+          "fa": "صف دریافت هوشمند (خواندن)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "ai.file",
+            "fields": [
+              "id",
+              "file-name",
+              "project",
+              "ai-status",
+              "intake-stage",
+              "routed-module",
+              "ai-confidence",
+              "created-at"
+            ],
+            "where": {
+              "intake-stage": "param:stage?",
+              "$all": [
+                {
+                  "intake-stage": {
+                    "null": false
+                  }
+                }
+              ]
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "lookups": [
+              {
+                "name": "projectName",
+                "field": "project",
+                "label": "ProjectName",
+                "labelAccess": "grid"
+              }
+            ],
+            "counts": [
+              {
+                "name": "predictedCategory",
+                "recordType": "ai.classification",
+                "parent": "file",
+                "measure": "latest",
+                "field": "category",
+                "everyRow": true
+              },
+              {
+                "name": "suggestedModule",
+                "recordType": "ai.classification",
+                "parent": "file",
+                "measure": "latest",
+                "field": "target-module",
+                "everyRow": true
+              }
+            ],
+            "computed": [
+              {
+                "name": "confidence",
+                "expression": "isEmpty(row['ai-confidence']) ? '' : text(round(row['ai-confidence'] * 100, 0)) + ' %'"
+              }
+            ],
+            "as": {
+              "attachmentId": "id",
+              "fileName": "file-name",
+              "project": "projectName",
+              "aiStatus": "ai-status",
+              "stage": "intake-stage",
+              "routedModule": "routed-module",
+              "uploadDate": "created-at"
             }
           }
         }

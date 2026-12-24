@@ -42,44 +42,6 @@ public class AIPipelineAuthorizationTests
         return (ctx, permissionService, currentUser);
     }
 
-    private class FakeDocumentAIIngestionService : IDocumentAIIngestionService
-    {
-        public bool ApproveTagCalled;
-        public bool RejectTagCalled;
-        public Task ProcessAttachmentAsync(int attachmentId) => Task.CompletedTask;
-        public Task ApproveExtractedTagAsync(int extractedTagId, int equipmentId, int? reviewedById = null) { ApproveTagCalled = true; return Task.CompletedTask; }
-        public Task RejectExtractedTagAsync(int extractedTagId, string? comment = null, int? reviewedById = null) { RejectTagCalled = true; return Task.CompletedTask; }
-        public Task ApproveExtractedSpecificationAsync(int extractedSpecificationId, int? reviewedById = null) => Task.CompletedTask;
-        public Task RejectExtractedSpecificationAsync(int extractedSpecificationId, string? comment = null, int? reviewedById = null) => Task.CompletedTask;
-    }
-
-    private class FakeTableExtractionImportService : ITableExtractionImportService
-    {
-        public bool ConfirmRowCalled;
-        public bool BulkConfirmCalled;
-        public Task<int> StageAsync(int attachmentId, string extractionMethod, List<TableExtractionRowInput> rows, int? createdById) => Task.FromResult(1);
-        public Task ConfirmRowAsync(int rowId, int equipmentId, int? reviewedById) { ConfirmRowCalled = true; return Task.CompletedTask; }
-        public Task RejectRowAsync(int rowId, int? reviewedById, string? comment) => Task.CompletedTask;
-        public Task<(int Confirmed, List<string> Errors)> BulkConfirmMatchedAsync(List<int> rowIds, int? reviewedById)
-        { BulkConfirmCalled = true; return Task.FromResult<(int, List<string>)>((rowIds.Count, new List<string>())); }
-    }
-
-    private class FakeEngineeringDocumentIntelligenceService : IEngineeringDocumentIntelligenceService
-    {
-        public bool ApproveClassificationCalled;
-        public bool ApproveTagLinkCalled;
-        public bool AdvanceStageCalled;
-        public Task<DocumentIntelligenceDashboardDto> GetDashboardAsync() => Task.FromResult(new DocumentIntelligenceDashboardDto());
-        public Task<List<DocumentIntelligenceDetailDto>> GetPendingReviewAsync() => Task.FromResult(new List<DocumentIntelligenceDetailDto>());
-        public Task<DocumentIntelligenceDetailDto?> GetDetailAsync(int documentId) => Task.FromResult<DocumentIntelligenceDetailDto?>(null);
-        public Task ApproveClassificationAsync(int classificationId, bool applyDiscipline, bool applyVendor, bool applyMR, bool applyRevision, bool applyIssuePurpose, int? reviewedById = null)
-        { ApproveClassificationCalled = true; return Task.CompletedTask; }
-        public Task RejectClassificationAsync(int classificationId, int? reviewedById = null) => Task.CompletedTask;
-        public Task ApproveTagLinkAsync(int tagLinkId, int? reviewedById = null) { ApproveTagLinkCalled = true; return Task.CompletedTask; }
-        public Task RejectTagLinkAsync(int tagLinkId, int? reviewedById = null) => Task.CompletedTask;
-        public Task AdvanceStageAsync(int documentId, string newStage) { AdvanceStageCalled = true; return Task.CompletedTask; }
-    }
-
     // ================= OCRProcessing =================
     // طبق ممیزی: OCRProcessingController.Retry مستقیم Hangfire.BackgroundJob.Enqueue (استاتیک، به
     // JobStorage.Current وابسته) را صدا می‌زند - در تست واحد بدون Storage واقعی قابل‌فراخوانی

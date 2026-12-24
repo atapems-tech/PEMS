@@ -135,11 +135,9 @@ public class DynamicSidebarBuilder
     private async Task<NavigationRuleEvaluator> CreateEvaluatorAsync(ClaimsPrincipal user, IReadOnlyList<string> roles)
     {
         var canSeeQuickSetup = await _permissions.HasPermissionAsync(roles, "Setup", "View");
-        var canSeeImportCenter = ImportCatalog.VisibleByRole(user).Any();
         var snapshot = await _visibility.ResolveAsync(roles, new Dictionary<string, bool>
         {
-            ["QuickSetup"] = canSeeQuickSetup,
-            ["ImportCenter"] = canSeeImportCenter
+            ["QuickSetup"] = canSeeQuickSetup
         });
 
         var flags = new Dictionary<string, bool>(StringComparer.Ordinal)

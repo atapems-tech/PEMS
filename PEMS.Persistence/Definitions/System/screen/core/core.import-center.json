@@ -142,13 +142,346 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "figures",
           "parameters": {
-            "model": "ImportCenter",
-            "action": "Entries",
-            "args": {
-              "userRoles": "context:roles"
-            }
+            "rows": [
+              {
+                "when": "hasPermission('MDRImport.View') and (hasRole('SystemAdmin') or hasRole('EngineeringManager') or hasRole('DocumentController') or hasRole('Viewer'))",
+                "columns": {
+                  "key": "'Mdr'",
+                  "category": {
+                    "en": "Engineering Data",
+                    "fa": "داده‌های مهندسی"
+                  },
+                  "title": {
+                    "en": "MDR Import",
+                    "fa": "ایمپورت MDR"
+                  },
+                  "description": {
+                    "en": "Import the Master Document Register from Excel.",
+                    "fa": "ایمپورت رجیستر مدارک اصلی (MDR) از اکسل."
+                  },
+                  "fileTypes": "'.xlsx'",
+                  "flow": {
+                    "en": "Upload → Review → Commit / Discard. Includes discipline re-match and legacy-status repair tools.",
+                    "fa": "آپلود ← بازبینی ← ثبت نهایی / دور انداختن. شامل ابزار اصلاح تطبیق دیسیپلین و وضعیت‌های قدیمی."
+                  },
+                  "url": "'/p/mdr-import'"
+                }
+              },
+              {
+                "when": "hasPermission('VDR.View') and (hasRole('SystemAdmin') or hasRole('EngineeringManager') or hasRole('DocumentController') or hasRole('Viewer'))",
+                "columns": {
+                  "key": "'Vdr'",
+                  "category": {
+                    "en": "Engineering Data",
+                    "fa": "داده‌های مهندسی"
+                  },
+                  "title": {
+                    "en": "VDR Import",
+                    "fa": "ایمپورت VDR"
+                  },
+                  "description": {
+                    "en": "Import the Vendor Document Register from Excel.",
+                    "fa": "ایمپورت رجیستر مدارک فروشنده (VDR) از اکسل."
+                  },
+                  "fileTypes": "'.xlsx'",
+                  "flow": {
+                    "en": "Upload → Review → Commit / Discard.",
+                    "fa": "آپلود ← بازبینی ← ثبت نهایی / دور انداختن."
+                  },
+                  "url": "'/p/vdr-import'"
+                }
+              },
+              {
+                "when": "hasPermission('EquipmentImport.View') and (hasRole('SystemAdmin') or hasRole('EngineeringManager') or hasRole('MaintenanceEngineer'))",
+                "columns": {
+                  "key": "'Equipment'",
+                  "category": {
+                    "en": "CMMS / Maintenance",
+                    "fa": "نگهداری و تعمیرات (CMMS)"
+                  },
+                  "title": {
+                    "en": "Equipment Import",
+                    "fa": "ایمپورت تجهیزات"
+                  },
+                  "description": {
+                    "en": "Import equipment from Excel, or scan tag numbers from a PDF.",
+                    "fa": "ایمپورت تجهیزات از اکسل، یا استخراج شماره تگ از PDF."
+                  },
+                  "fileTypes": "'.xlsx, .pdf (tag scan)'",
+                  "flow": {
+                    "en": "Upload → Review → Commit / Discard. The PDF tag scan creates equipment from confirmed tags.",
+                    "fa": "آپلود ← بازبینی ← ثبت نهایی / دور انداختن. اسکن PDF از تگ‌های تاییدشده تجهیز می‌سازد."
+                  },
+                  "url": "'/p/equipment-import'"
+                }
+              },
+              {
+                "when": "hasPermission('FunctionalLocationImport.View') and (hasRole('SystemAdmin') or hasRole('EngineeringManager') or hasRole('MaintenanceEngineer'))",
+                "columns": {
+                  "key": "'FunctionalLocation'",
+                  "category": {
+                    "en": "CMMS / Maintenance",
+                    "fa": "نگهداری و تعمیرات (CMMS)"
+                  },
+                  "title": {
+                    "en": "Functional Location Import",
+                    "fa": "ایمپورت مکان‌های عملکردی"
+                  },
+                  "description": {
+                    "en": "Import the functional location hierarchy from Excel.",
+                    "fa": "ایمپورت سلسله‌مراتب مکان‌های عملکردی از اکسل."
+                  },
+                  "fileTypes": "'.xlsx'",
+                  "flow": {
+                    "en": "Upload → Review → Commit / Discard.",
+                    "fa": "آپلود ← بازبینی ← ثبت نهایی / دور انداختن."
+                  },
+                  "url": "'/p/fl-import'"
+                }
+              },
+              {
+                "when": "hasPermission('EquipmentFunctionalLocationAssignment.View') and (hasRole('SystemAdmin') or hasRole('EngineeringManager') or hasRole('MaintenanceEngineer'))",
+                "columns": {
+                  "key": "'EquipmentFlAssignment'",
+                  "category": {
+                    "en": "CMMS / Maintenance",
+                    "fa": "نگهداری و تعمیرات (CMMS)"
+                  },
+                  "title": {
+                    "en": "Equipment ↔ Functional Location Assignment",
+                    "fa": "انتساب تجهیز ↔ مکان عملکردی"
+                  },
+                  "description": {
+                    "en": "Bulk-assign equipment to functional locations from Excel.",
+                    "fa": "انتساب انبوه تجهیزات به مکان‌های عملکردی از اکسل."
+                  },
+                  "fileTypes": "'.xlsx'",
+                  "flow": {
+                    "en": "Upload → Review (replace-existing decisions) → Commit / Discard.",
+                    "fa": "آپلود ← بازبینی (تصمیم جایگزینی موارد موجود) ← ثبت نهایی / دور انداختن."
+                  },
+                  "url": "'/p/efla'"
+                }
+              },
+              {
+                "when": "hasPermission('MaintenanceHistoryImport.View') and (hasRole('SystemAdmin') or hasRole('EngineeringManager') or hasRole('MaintenanceEngineer'))",
+                "columns": {
+                  "key": "'MaintenanceHistory'",
+                  "category": {
+                    "en": "CMMS / Maintenance",
+                    "fa": "نگهداری و تعمیرات (CMMS)"
+                  },
+                  "title": {
+                    "en": "Maintenance History Import",
+                    "fa": "ایمپورت تاریخچه‌ی نگهداری"
+                  },
+                  "description": {
+                    "en": "Import historical maintenance records from Excel.",
+                    "fa": "ایمپورت سوابق تاریخی نگهداری از اکسل."
+                  },
+                  "fileTypes": "'.xlsx'",
+                  "flow": {
+                    "en": "Upload → Review (paged) → Commit / Discard.",
+                    "fa": "آپلود ← بازبینی (صفحه‌بندی‌شده) ← ثبت نهایی / دور انداختن."
+                  },
+                  "url": "'/p/history-import'"
+                }
+              },
+              {
+                "when": "hasPermission('ConditionReadingImport.View') and (hasRole('SystemAdmin') or hasRole('EngineeringManager') or hasRole('MaintenanceEngineer'))",
+                "columns": {
+                  "key": "'ConditionReading'",
+                  "category": {
+                    "en": "CMMS / Maintenance",
+                    "fa": "نگهداری و تعمیرات (CMMS)"
+                  },
+                  "title": {
+                    "en": "Condition Reading Import",
+                    "fa": "ایمپورت قرائت‌های پایش وضعیت"
+                  },
+                  "description": {
+                    "en": "Import historical condition monitoring readings from Excel.",
+                    "fa": "ایمپورت سوابق تاریخی قرائت‌های پایش وضعیت از اکسل."
+                  },
+                  "fileTypes": "'.xlsx'",
+                  "flow": {
+                    "en": "Upload → Review (paged) → Commit / Discard.",
+                    "fa": "آپلود ← بازبینی (صفحه‌بندی‌شده) ← ثبت نهایی / دور انداختن."
+                  },
+                  "url": "'/p/reading-import'"
+                }
+              },
+              {
+                "when": "hasPermission('MaintenanceStrategy.View') and (hasRole('SystemAdmin') or hasRole('EngineeringManager') or hasRole('MaintenanceEngineer'))",
+                "columns": {
+                  "key": "'RcmStrategy'",
+                  "category": {
+                    "en": "CMMS / Maintenance",
+                    "fa": "نگهداری و تعمیرات (CMMS)"
+                  },
+                  "title": {
+                    "en": "Maintenance Strategy Import",
+                    "fa": "ایمپورت استراتژی نگهداری"
+                  },
+                  "description": {
+                    "en": "Import class-level RCM strategy templates and tag assignments from Excel.",
+                    "fa": "ایمپورت الگوهای استراتژی RCM کلاس‌محور و تخصیص تگ‌ها از اکسل."
+                  },
+                  "fileTypes": "'.xlsx'",
+                  "flow": {
+                    "en": "Upload → Validate (row report) → Commit valid rows; strategies are created as drafts.",
+                    "fa": "آپلود ← اعتبارسنجی (گزارش ردیفی) ← ثبت ردیف‌های معتبر؛ استراتژی‌ها پیش‌نویس ساخته می‌شوند."
+                  },
+                  "url": "'/p/strategy-import'"
+                }
+              },
+              {
+                "when": "hasRole('SystemAdmin') or hasRole('EngineeringManager') or hasRole('MaintenanceEngineer') or hasRole('EngineeringSupervisor')",
+                "columns": {
+                  "key": "'Instrument'",
+                  "category": {
+                    "en": "CMMS / Maintenance",
+                    "fa": "نگهداری و تعمیرات (CMMS)"
+                  },
+                  "title": {
+                    "en": "Instrument Import",
+                    "fa": "ایمپورت ابزار دقیق"
+                  },
+                  "description": {
+                    "en": "Create or update instrument passports from Excel (same columns as Export).",
+                    "fa": "ایجاد یا به‌روزرسانی پاسپورت ابزار دقیق از اکسل (همان ستون‌های Export)."
+                  },
+                  "fileTypes": "'.xlsx'",
+                  "flow": {
+                    "en": "Direct import from here with a result summary - no staging step.",
+                    "fa": "ایمپورت مستقیم از همین‌جا با گزارش نتیجه - بدون مرحله‌ی Staging."
+                  },
+                  "url": "'/f/instrument-import'"
+                }
+              },
+              {
+                "when": "hasPermission('MrsImport.View') and (hasRole('SystemAdmin') or hasRole('EngineeringManager') or hasRole('MaintenanceEngineer'))",
+                "columns": {
+                  "key": "'Mrs'",
+                  "category": {
+                    "en": "Inventory & Materials",
+                    "fa": "انبار و مواد"
+                  },
+                  "title": {
+                    "en": "MRS Import",
+                    "fa": "ایمپورت MRS"
+                  },
+                  "description": {
+                    "en": "Import materials from a Material Requisition Slip workbook.",
+                    "fa": "ایمپورت مواد از فایل اکسل درخواست مواد (MRS)."
+                  },
+                  "fileTypes": "'.xlsx, .xlsm'",
+                  "flow": {
+                    "en": "Upload (optional sheet name) → Review → Bulk commit / reject.",
+                    "fa": "آپلود (نام شیت اختیاری) ← بازبینی ← ثبت یا رد گروهی."
+                  },
+                  "url": "'/p/mrs-import'"
+                }
+              },
+              {
+                "when": "hasRole('SystemAdmin')",
+                "columns": {
+                  "key": "'Department'",
+                  "category": {
+                    "en": "Organization",
+                    "fa": "سازمان"
+                  },
+                  "title": {
+                    "en": "Departments Import",
+                    "fa": "ایمپورت دپارتمان‌ها"
+                  },
+                  "description": {
+                    "en": "Add departments from Excel; duplicate names are skipped.",
+                    "fa": "افزودن دپارتمان‌ها از اکسل؛ نام‌های تکراری رد می‌شوند."
+                  },
+                  "fileTypes": "'.xlsx'",
+                  "flow": {
+                    "en": "Direct import from here - no staging step.",
+                    "fa": "ایمپورت مستقیم از همین‌جا - بدون Staging."
+                  },
+                  "url": "'/f/departments-import'"
+                }
+              },
+              {
+                "when": "hasRole('SystemAdmin')",
+                "columns": {
+                  "key": "'Employee'",
+                  "category": {
+                    "en": "Organization",
+                    "fa": "سازمان"
+                  },
+                  "title": {
+                    "en": "Employees Import",
+                    "fa": "ایمپورت کارکنان"
+                  },
+                  "description": {
+                    "en": "Add employees from Excel; duplicates and invalid rows are skipped.",
+                    "fa": "افزودن کارکنان از اکسل؛ موارد تکراری و نامعتبر رد می‌شوند."
+                  },
+                  "fileTypes": "'.xlsx'",
+                  "flow": {
+                    "en": "Direct import from here - no staging step.",
+                    "fa": "ایمپورت مستقیم از همین‌جا - بدون Staging."
+                  },
+                  "url": "'/f/employee-import'"
+                }
+              },
+              {
+                "when": "hasRole('SystemAdmin')",
+                "columns": {
+                  "key": "'OrganizationStructure'",
+                  "category": {
+                    "en": "Organization",
+                    "fa": "سازمان"
+                  },
+                  "title": {
+                    "en": "Organization Structure Import",
+                    "fa": "ایمپورت ساختار سازمانی"
+                  },
+                  "description": {
+                    "en": "Import positions, the managerial hierarchy (parent positions), holders and effective dates from Excel.",
+                    "fa": "ایمپورت سمت‌ها، سلسله‌مراتب مدیریتی (سمت مافوق)، دارندگان و تاریخ‌های اعتبار از اکسل."
+                  },
+                  "fileTypes": "'.xlsx'",
+                  "flow": {
+                    "en": "Upload → Validate the whole file → Confirm (all-or-nothing). Nothing is guessed or back-filled.",
+                    "fa": "آپلود ← اعتبارسنجی کل فایل ← تأیید (همه یا هیچ). هیچ چیز حدس زده یا پر نمی‌شود."
+                  },
+                  "url": "'/p/organization-import'"
+                }
+              },
+              {
+                "when": "hasRole('SystemAdmin') or hasRole('EngineeringManager') or hasRole('DisciplineEngineer') or hasRole('DocumentController') or hasRole('ContractManager')",
+                "columns": {
+                  "key": "'DocumentUpload'",
+                  "category": {
+                    "en": "AI & Knowledge",
+                    "fa": "هوش مصنوعی و دانش"
+                  },
+                  "title": {
+                    "en": "Document Upload (AI intake)",
+                    "fa": "آپلود مدارک (ورودی هوش مصنوعی)"
+                  },
+                  "description": {
+                    "en": "Upload engineering documents for AI extraction and indexing.",
+                    "fa": "آپلود مدارک مهندسی برای استخراج و نمایه‌سازی توسط هوش مصنوعی."
+                  },
+                  "fileTypes": "'.pdf, .docx, .xlsx, images'",
+                  "flow": {
+                    "en": "Multi-file upload into the AI intake pipeline.",
+                    "fa": "آپلود چندفایلی به خط پردازش ورودی هوش مصنوعی."
+                  },
+                  "url": "'/f/document-upload'"
+                }
+              }
+            ]
           }
         }
       }

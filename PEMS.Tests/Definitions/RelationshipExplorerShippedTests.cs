@@ -1,5 +1,6 @@
+using System.Text.Json.Nodes;
 using PEMS.Tests.TestSupport;
-using PEMS.Web.Functions.Ai;
+using PEMS.Web.Definitions;
 using static PEMS.Tests.TestSupport.ShippedRows;
 
 namespace PEMS.Tests.Definitions;
@@ -187,9 +188,14 @@ public sealed class RelationshipExplorerShippedTests
         => Assert.Equal(drawing, World().Read("relationship-pid", ("kind", "equipment"), ("id", equipment)).SingleOrDefault()?["label"]);
 
     [Fact]
-    public void The_assistant_is_told_the_start_point_a_question_names_and_its_lists()
+    public async Task The_assistant_is_told_the_start_point_a_question_names_and_its_lists()
     {
-        var text = ChatAssistantService.BuildFocusedContext(World().Read("relationship-context", ("q", "status of P-101")));
+        var steps = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("action", "chat-ask")["parameters"]!["steps"]!.AsArray();
+        JsonObject Step(string name) => (JsonObject)steps.Single(s => (string?)s!["as"] == name)!["parameters"]!;
+
+        var found = RowsReadStep.Returned(Step("foc"), World().Read("relationship-context", ("q", "status of P-101")));
+        var told = await new ValuesComputeStep().ExecuteAsync(new ActionInvocation(found, "en", [], "tester", Step("focused")), CancellationToken.None);
+        var text = told.Returned!["data"];
         Assert.StartsWith("Focused on: Equipment \"P-101 - Pump\" (id 1)\nEngineering Documents: D-10 - Data sheet [IFA] | ", text);
         Assert.Contains("\nRelated Equipment: P-101 (Pump)\nVendors: Acme Pumps (risk: Low)\n", text);
         Assert.EndsWith("Maintenance / Work Orders: WO-100 [Open]", text);

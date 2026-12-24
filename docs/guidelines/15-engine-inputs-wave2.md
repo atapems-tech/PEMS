@@ -1110,7 +1110,7 @@ Pattern: a second, read-only model on the same table shows another module only t
 
 `{ "handler": "record.read", "parameters": { "recordType": "m.request", "permission": "Buying.Edit" }, "values": { "id": "step:d.request" } }`
 
-Rule: never add another module's permission to the `rowAccess` of a model so that a step or a list of that module can read it. Such a rule also opens the model's derived lists, options, search and every lookup to it. Name the permission on the part. The value is the permission the action or source itself asks.
+Rule: never add another module's permission to the `rowAccess` of a model so that a step or a list of that module can read it. Such a rule also opens the model's derived lists, options, search and every lookup to it. Name the permission on the part. The value is the permission the action or source itself asks. When two rights open the same part, name both with `|`: `"permission": "OCRProcessing.Create|EngineeringDocuments.Edit"` (SCRUM-1374); the reader holds one of them.
 
 Fixed with it: `workflow.start` and the source of `record.createFrom` asked row access on a type that was not bound to the reader, so a model with a `permission` rule let nobody through.
 
@@ -1538,3 +1538,53 @@ In a `where`, `"$when": [ { "without": "Module.Action", "where": { … } } ]` ad
 - **Expression function `diffHours(a, b)`** (`Expression.cs`, `pems-expr.js`) - the hours from b to a with the time of day; `diffDays` counts whole days. An open interval: `diffHours(coalesce(row.ended, now()), row.started)`.
 - **Pattern: a calculation over several models has no service.** One source of `record-sets` in the model it is about: the period, the reads, a group per child, one join, the columns. A sum over grandchildren is a group per child first and a group of those after; a comparison of two lists is two groups on the same key, a join, and the rows of the second that found no line.
 - Used by: `production.order` (production-schedule, production-work-center-load, production-order-shortage), `production.run` (production-run-variance, production-oee).
+
+## The one-step import names rows by their text (SCRUM-1374)
+
+`record.import` has four more inputs (`PEMS.Web/Definitions/RecordImportLookups.cs`; spec tests `WorkbookAndImportTests.cs`, `ImportCenterShippedTests.cs`):
+
+```json
+{ "handler": "record.import", "parameters": { "recordType": "shop.item", "gate": "import", "columns": ["code", "colour", "-", "note"], "key": "code", "keyOptional": true, "existing": "fill",
+  "lookups": { "colour": { "code": "Code", "name": "Name", "aliases": "OtherNames" } } } }
+```
+
+- `lookups`: a lookup column holds the code, the name or another name of a row; exactly one active row must fit, else the line is a problem of the import. A lookup may be the `key`.
+- `"-"` in `columns` is a column of the sheet that is not read.
+- `existing: "fill"` writes only the empty fields of a held row.
+- `keyOptional: true` adds a row that has no key; without it such a row is skipped.
+
+The answer names the first lines with a problem, also when other lines were written. The import asks no right of its own beyond the create right of the model: name a `gate` with the roles.
+
+## Codes that are printed and scanned (SCRUM-1374)
+
+Used by the model `barcode.identity`; spec tests `BarcodeShippedTests.cs`.
+
+- **`{random:N}` in a `numbering`** (`NumberTokens.cs`): N characters (4 to 32) from the key generator of the system, without 0, O, 1, I and L: `"numbering": "TAG-{random:16}"`. For a code that must not be guessed from another one.
+- **Source `code-image`** (`CodeSymbols.cs`): `GET /x/{key}` answers the text of a column as a barcode or QR picture: `{ "source": "tool-tags", "args": { "id": "param:id" }, "code": "tag", "symbology": "kind", "format": "svg" }`. The symbology is Code128, Code39 or QR.
+- **PDF block `code`**: `{ "type": "code", "field": "code", "symbology": "{{symbology}}", "height": 55 }` draws the same in a layout.
+- **A list of the request in a record `where`** (`RecordWhereLists.cs`): `"id": { "in": "param:ids" }` takes the ticked rows of a grid (`1,2,3`). A missing required list keeps no row; more than 1000 values are refused. An `in` list was cut to 50 values without a word before.
+- **A lookup `from` a plain id field**: `{ "name": "toolName", "from": "target-id", "target": "entity:Tool", "label": "{Code} - {Name}" }` labels a row whose id field points to a record of any kind (the kind stands in another field). Give one lookup per kind and choose by the kind in a `compute` stage.
+
+## What the AI reads in a file, and work in the background (SCRUM-1374)
+
+Used by the intake, the files of the documents and the table extraction (module `ai`); spec tests `FileAnalysisTests.cs`.
+
+- **Source `file-analysis`** (`FileAnalysisSource.cs`): the AI reads the stored file a row of another source names: `{ "source": "scan-file", "args": { "id": "param:id" }, "file": "file-path", "name": "file-name", "read": "document", "part": "head" }`.
+  - `read`: `document`, `table` or `table-text`; `readWhen` chooses another way by an expression over `param`; `hint` names a column with a word for the reader.
+  - `part`: `head` (one row: what the file is, `success`, `error`, `confidence`), `tags`, `specifications`, `rows`, `warnings`. The parts of one file share one reading (kept for ten minutes).
+  - Who may read the file is the right of the named source: give it a `gate`, `roles` or a `permission`.
+- **Step `action.queue`** (`ActionQueueStep.cs`): `{ "action": "scan-read", "pass": ["id"], "failed": "scan-failed" }` runs another action after the commit, in the background, as the same user. A refusal or an error runs `failed` with the same values and `reason`. It is not tried again. Set the state in the action that queues and check it in the action that runs, so no lock is held during a long reading.
+- **Step `file.upload-each`** (`FileUploadEach.cs`): stores every file of a field and runs `steps` once per file; a step reads `field:key`, `fileName`, `size`, `contentType`, `extension`, `hash`. A `key` that was posted is never used.
+- **`action.run` with `askWhenRun: true`**: the right of the other action is asked when the step runs, not beforehand: for a step with a `when` whose right most users do not need.
+- **Model `index.when`**: an expression over `row`; only a record it holds for is found by the semantic search. Use it when a table also holds confidential rows.
+- `rows.read` returns up to 30 values per section (was 10); `record.create-rows` makes up to 5000 rows (was 2000).
+
+## Records near in meaning, and an AI text that may be missing (SCRUM-1374)
+
+Used by the assistant, the insights, the semantic search page and the links proposed for a document; spec tests `AiAssistantShippedTests.cs`.
+
+- **Source `semantic-search`** (`SemanticSearchSource.cs`): the entries of the model input `index` that are near in meaning to a text: `{ "text": "q", "top": 8, "types": ["Item"], "least": 0.6 }`. `text` names the filter with the text; without it the search box of the grid is the text. Columns: `sourceType`, `sourceId`, `content`, `similarityScore`, `percent`. An entry does not know the row access of its reader: give a source over confidential types a permission.
+- **`text.generate` with `optional: true`**: a missing answer does not refuse; `text` is the text of `noAnswer` or `failure`, and `answered` is `false`.
+- **`rows.read` with `optional: true`**: a source the user may not read, or that cannot be read, gives no rows.
+- **`steps-row` may use `rows.read` and `text.generate`**: a row of figures with a written summary. Read the figures of a page from a pipeline of their own, so only the summary waits for the model.
+- **Row rules, gates and conditions of a model: `{ "null": false }`**: the field is not empty (`true`: it is empty), also behind a path: `"file.intake-stage": { "null": false }`. It is the word of a source's `where`; before, a row rule refused it.

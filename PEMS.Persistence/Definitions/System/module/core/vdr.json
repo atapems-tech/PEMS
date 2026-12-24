@@ -105,8 +105,7 @@
     "settings": {
       "roles": {
         "vendor-document": "vdr.item",
-        "vendor-submission": "vdr.submission",
-        "intake-create-vdr": "vdr-intake-create"
+        "vendor-submission": "vdr.submission"
       }
     }
   }

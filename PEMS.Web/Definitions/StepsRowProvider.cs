@@ -22,7 +22,8 @@ public sealed class StepsRowProvider(IServiceProvider services) : IGridDataProvi
     public const int MaxColumns = 40;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:steps-row");
     /// <summary>The step handlers that only read: the only ones a data source may run.</summary>
-    public static readonly IReadOnlySet<string> ReadHandlers = new HashSet<string>(StringComparer.Ordinal) { RecordReadAction.HandlerKey, EntityReadAction.HandlerKey, ValuesComputeStep.HandlerKey };
+    public static readonly IReadOnlySet<string> ReadHandlers = new HashSet<string>(StringComparer.Ordinal) { RecordReadAction.HandlerKey, EntityReadAction.HandlerKey, ValuesComputeStep.HandlerKey, RowsReadStep.HandlerKey, AiTextStep.HandlerKey };
+    private static readonly AsyncLocal<int> Depth = new();   // rows.read may read another source, one that reads itself ends here
     private static readonly Regex ColumnName = new("^[a-z][A-Za-z0-9]{0,60}$", RegexOptions.Compiled);
 
     public string Key => ProviderKey;
@@ -87,7 +88,13 @@ public sealed class StepsRowProvider(IServiceProvider services) : IGridDataProvi
         return row;
     }
 
-    public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => Steps().MayAsync(Invocation(request), ct);
+    public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
+    {
+        if (Depth.Value >= RowsPipelineProvider.MaxDepth) return false;
+        Depth.Value++;
+        try { return await Steps().MayAsync(Invocation(request), ct); }
+        finally { Depth.Value--; }
+    }
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
@@ -95,7 +102,10 @@ public sealed class StepsRowProvider(IServiceProvider services) : IGridDataProvi
         var invocation = Invocation(request);
         var steps = Steps();
         if (!await steps.MayAsync(invocation, ct)) return ([], 0);
-        var outcome = await steps.ExecuteAsync(invocation, ct);
+        ActionOutcome outcome;
+        Depth.Value++;
+        try { outcome = await steps.ExecuteAsync(invocation, ct); }
+        finally { Depth.Value--; }
         if (!outcome.Ok) return ([], 0);
         return ([Row(columns, invocation.Values, outcome.Returned ?? new Dictionary<string, string?>())], 1);
     }

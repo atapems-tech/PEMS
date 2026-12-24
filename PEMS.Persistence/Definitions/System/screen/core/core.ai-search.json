@@ -175,7 +175,7 @@
                       ]
                     }
                   ],
-                  "url": "/d/ai-search-grid?q={{params.q|url}}&f.discipline={{params.discipline|url}}&f.documentType={{params.documentType|url}}&f.status={{params.status|url}}"
+                  "url": "/d/ai-search-grid?f.q={{params.q|url}}&f.discipline={{params.discipline|url}}&f.documentType={{params.documentType|url}}&f.status={{params.status|url}}"
                 }
               }
             ]
@@ -196,10 +196,19 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity",
           "parameters": {
-            "model": "AiSearch",
-            "action": "Disciplines"
+            "entity": "Discipline",
+            "fields": [
+              "Name"
+            ],
+            "search": [],
+            "computed": [
+              {
+                "name": "value",
+                "expression": "Name"
+              }
+            ]
           }
         }
       },
@@ -215,10 +224,24 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "AiSearch",
-            "action": "DocumentTypes"
+            "source": "ai-search-document-types-used",
+            "stages": [
+              {
+                "where": "not isEmpty(row['document-type'])"
+              },
+              {
+                "select": {
+                  "value": "document-type"
+                }
+              },
+              {
+                "sort": [
+                  "value"
+                ]
+              }
+            ]
           }
         }
       },
@@ -234,16 +257,86 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "AiSearch",
-            "action": "Search",
+            "source": "ai-search-documents",
             "args": {
-              "direction": "param:search",
-              "discipline": "param:discipline",
-              "documentType": "param:documentType",
-              "status": "param:status"
-            }
+              "documentType": "param:documentType?",
+              "status": "param:status?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "not (isEmpty(param.q) and isEmpty(param.discipline) and isEmpty(param.documentType) and isEmpty(param.status))"
+              },
+              {
+                "where": "isEmpty(param.discipline) or contains(lower(coalesce(row.disciplineName, '')), lower(param.discipline))"
+              },
+              {
+                "join": {
+                  "source": "ai-search-file-hits",
+                  "args": {
+                    "q": "param:q?"
+                  },
+                  "match": {
+                    "id": "document"
+                  },
+                  "columns": {
+                    "summary": "summary",
+                    "keywords": "keywords",
+                    "tags": "tags"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "term": "lower(trim(coalesce(param.q, '')))"
+                }
+              },
+              {
+                "compute": {
+                  "number": "row.term == '' ? 0 : (lower(coalesce(row['document-no'], '')) == row.term ? 1 : (contains(lower(coalesce(row['document-no'], '')), row.term) ? 0.7 : 0))",
+                  "inTitle": "row.term != '' and contains(lower(coalesce(row['title'], '')), row.term) ? 0.6 : 0",
+                  "inDescription": "row.term != '' and contains(lower(coalesce(row['description'], '')), row.term) ? 0.3 : 0"
+                }
+              },
+              {
+                "compute": {
+                  "score": "row.term == '' ? 0.2 : row.number + row.inTitle + row.inDescription + coalesce(row.summary, 0) + coalesce(row.keywords, 0) + coalesce(row.tags, 0)"
+                }
+              },
+              {
+                "where": "row.score > 0"
+              },
+              {
+                "compute": {
+                  "relevance": "round(min(row.score, 1) * 100, 0)",
+                  "why": "row.term == '' ? 'matched by filters, ' : (row.number == 1 ? 'exact document number match, ' : '') + (row.number > 0 and row.number < 1 ? 'document number contains query, ' : '') + (row.inTitle > 0 ? 'title match, ' : '') + (row.inDescription > 0 ? 'description match, ' : '') + (coalesce(row.summary, 0) > 0 ? 'AI summary match, ' : '') + (coalesce(row.keywords, 0) > 0 ? 'AI keyword match, ' : '') + (coalesce(row.tags, 0) > 0 ? 'AI-extracted tag match, ' : '')"
+                }
+              },
+              {
+                "compute": {
+                  "reason": "left(row.why, len(row.why) - 2)"
+                }
+              },
+              {
+                "sort": [
+                  "-relevance"
+                ]
+              },
+              {
+                "limit": 50
+              },
+              {
+                "select": {
+                  "documentId": "id",
+                  "documentNumber": "document-no",
+                  "title": "title",
+                  "reason": "reason",
+                  "relevance": "relevance"
+                }
+              }
+            ]
           }
         }
       },
@@ -259,10 +352,233 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "AiSearch",
-            "action": "Statuses"
+            "source": "ai-search-statuses-used",
+            "stages": [
+              {
+                "where": "not isEmpty(row['status'])"
+              },
+              {
+                "select": {
+                  "value": "status"
+                }
+              },
+              {
+                "sort": [
+                  "value"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "ai-search-document-types-used": {
+        "version": 1,
+        "title": {
+          "en": "Document types (used)",
+          "fa": "انواع مدرک (به‌کاررفته)"
+        },
+        "description": {
+          "en": "Document types (used)",
+          "fa": "انواع مدرک (به‌کاررفته)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.item",
+            "groupBy": "document-type",
+            "where": {
+              "document-type": {
+                "null": false
+              }
+            },
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ],
+            "limit": 500
+          }
+        }
+      },
+      "ai-search-statuses-used": {
+        "version": 1,
+        "title": {
+          "en": "Statuses (used)",
+          "fa": "وضعیت‌ها (به‌کاررفته)"
+        },
+        "description": {
+          "en": "Statuses (used)",
+          "fa": "وضعیت‌ها (به‌کاررفته)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.item",
+            "groupBy": "status",
+            "where": {
+              "status": {
+                "null": false
+              }
+            },
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ],
+            "limit": 500
+          }
+        }
+      },
+      "ai-search-documents": {
+        "version": 1,
+        "title": {
+          "en": "Documents to search",
+          "fa": "مدارک برای جستجو"
+        },
+        "description": {
+          "en": "Documents to search",
+          "fa": "مدارک برای جستجو"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "documents.item",
+            "fields": [
+              "id",
+              "document-no",
+              "title",
+              "description",
+              {
+                "name": "discipline",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "document-type": {
+                "contains": "param:documentType?"
+              },
+              "status": "param:status?"
+            },
+            "lookups": [
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "{Name}"
+              }
+            ],
+            "sort": [
+              "id"
+            ]
+          }
+        }
+      },
+      "ai-search-files": {
+        "version": 1,
+        "title": {
+          "en": "Files whose AI findings hold the text",
+          "fa": "فایل‌هایی که یافته‌های هوش مصنوعی آن‌ها متن را دارد"
+        },
+        "description": {
+          "en": "Files whose AI findings hold the text",
+          "fa": "فایل‌هایی که یافته‌های هوش مصنوعی آن‌ها متن را دارد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "documents.attachment",
+            "fields": [
+              "id",
+              "document",
+              "ai-summary",
+              "ai-keywords",
+              "ai-tags"
+            ],
+            "where": {
+              "document": {
+                "null": false
+              },
+              "$or": [
+                {
+                  "ai-summary": {
+                    "contains": "param:q"
+                  }
+                },
+                {
+                  "ai-keywords": {
+                    "contains": "param:q"
+                  }
+                },
+                {
+                  "ai-tags": {
+                    "contains": "param:q"
+                  }
+                }
+              ]
+            },
+            "sort": [
+              "id"
+            ]
+          }
+        }
+      },
+      "ai-search-file-hits": {
+        "version": 1,
+        "title": {
+          "en": "What the files of a document add to its score",
+          "fa": "سهم فایل‌های مدرک در امتیاز آن"
+        },
+        "description": {
+          "en": "What the files of a document add to its score",
+          "fa": "سهم فایل‌های مدرک در امتیاز آن"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "ai-search-files",
+            "args": {
+              "q": "param:q"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "summary": "contains(lower(coalesce(row['ai-summary'], '')), lower(trim(param.q))) ? 0.5 : 0",
+                  "keywords": "contains(lower(coalesce(row['ai-keywords'], '')), lower(trim(param.q))) ? 0.4 : 0",
+                  "tags": "contains(lower(coalesce(row['ai-tags'], '')), lower(trim(param.q))) ? 0.5 : 0"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "document"
+                  ],
+                  "measures": {
+                    "summary": {
+                      "calc": "sum",
+                      "of": "summary"
+                    },
+                    "keywords": {
+                      "calc": "sum",
+                      "of": "keywords"
+                    },
+                    "tags": {
+                      "calc": "sum",
+                      "of": "tags"
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       }

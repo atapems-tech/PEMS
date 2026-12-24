@@ -33,11 +33,7 @@ public class NavigationVisibilityResolver
 
     /// <param name="roleNames">نقش‌های کاربر جاری (CurrentUserService.Roles).</param>
     /// <param name="precomputedModuleDefaults">
-    /// طبق تصمیم صریح: QuickSetup و ImportCenter از قبل، همین امروز، یک محاسبه‌ی دقیق و واقعی
-    /// دارند (canSeeQuickSetup مجوزمحور از PermissionService، canSeeImportCenter از
-    /// ImportCatalog.VisibleByRole) - این Resolver عمداً آن‌ها را از نو بازتولید نمی‌کند (ریسک
-    /// انحراف از منبع واقعی)، فقط همان دو مقدار از قبل محاسبه‌شده را به‌عنوان پیش‌فرض می‌پذیرد تا
-    /// روی آن‌ها هم Override اعمال شود.
+    /// The defaults a caller worked out itself (QuickSetup, from its permission); an override of a role still applies to them.
     /// </param>
     public async Task<NavigationVisibilitySnapshot> ResolveAsync(
         IReadOnlyList<string> roleNames,
@@ -162,7 +158,7 @@ public class NavigationVisibilityResolver
             else
             {
                 defaultVisible = ModuleDefaultByMenuAccess(moduleKey, new List<string> { roleName });
-                source = moduleKey == "ImportCenter" ? "ImportCatalog role set" : "MenuAccess role list";
+                source = "MenuAccess role list";
             }
 
             var ov = overrideRows.FirstOrDefault(o => o.ModuleKey == moduleKey && o.ItemKey == null);
@@ -235,7 +231,7 @@ public class NavigationVisibilityResolver
         "CmmsIntegration" or "Inventory" => roles.Any(MenuAccess.CmmsIntegration.Contains),
         "Operations" => roles.Any(MenuAccess.Operations.Contains),
         "Administration" => roles.Any(MenuAccess.Administration.Contains),
-        "ImportCenter" => roles.Any(MenuAccess.ImportCenter.Contains),
+        "ImportCenter" => roles.Any(MenuAccess.ImportStart.Contains),
         _ => false
     };
 }

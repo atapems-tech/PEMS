@@ -19,7 +19,7 @@ public class EngineeringDocumentOperationsTests
     {
         var ctx = PemsDbContextFactory.CreateInMemory("EngDocOps_" + name);
         // a refused rule never reaches a service, so the services are not needed here
-        return (new EngineeringDocumentFunctions(ctx, null!, null!, null!, null!, null!), ctx);
+        return (new EngineeringDocumentFunctions(ctx, null!, null!, null!, null!), ctx);
     }
 
     private static async Task<int> AddAsync(PEMS.Persistence.Context.PEMSDbContext ctx, string status)

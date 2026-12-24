@@ -16,6 +16,4 @@ public class FakeKnowledgeBaseService : IKnowledgeBaseService
 
     public Task<List<KnowledgeBaseSearchResultDto>> SearchAsync(string query, int topK = 5) =>
         Task.FromResult(new List<KnowledgeBaseSearchResultDto>());
-
-    public Task<int> GetEntryCountAsync() => Task.FromResult(0);
 }

@@ -1,0 +1,114 @@
+{
+  "kind": "model",
+  "key": "ai.confidence-setting",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "AI confidence thresholds",
+    "fa": "آستانه‌های اطمینان هوش مصنوعی"
+  },
+  "description": {
+    "en": "From which confidence an AI classification counts as high or medium (one row, table AIConfidenceSettings).",
+    "fa": "از چه اطمینانی طبقه‌بندی هوش مصنوعی بالا یا متوسط به حساب می‌آید (یک ردیف، جدول AIConfidenceSettings)."
+  },
+  "payload": {
+    "model": {
+      "module": "ai",
+      "slug": "confidence-setting"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "AIConfidenceSettings",
+          "key": "AIConfidenceSettingsId"
+        },
+        "columns": {
+          "high": "HighThreshold",
+          "medium": "MediumThreshold"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": "ModifiedDate",
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "high",
+        "type": "decimal",
+        "title": {
+          "en": "High threshold",
+          "fa": "آستانه‌ی بالا"
+        },
+        "required": true,
+        "default": 0.85,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "slug": "medium",
+        "type": "decimal",
+        "title": {
+          "en": "Medium threshold",
+          "fa": "آستانه‌ی متوسط"
+        },
+        "required": true,
+        "default": 0.5,
+        "min": 0,
+        "max": 1
+      }
+    ],
+    "access": {
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          }
+        ]
+      }
+    },
+    "seed": {
+      "ai-confidence-settings": {
+        "version": 1,
+        "title": {
+          "en": "AI confidence thresholds",
+          "fa": "آستانه‌های اطمینان هوش مصنوعی"
+        },
+        "payload": {
+          "list": "ai-confidence-settings",
+          "owner": "platform",
+          "recordType": "ai.confidence-setting",
+          "addMissing": [
+            "high"
+          ],
+          "onlyEmpty": true,
+          "rows": [
+            {
+              "key": "default",
+              "values": {
+                "high": 0.85,
+                "medium": 0.5
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -142,16 +142,3 @@ public sealed class OcrCountsQuery : INamedQuery, ICodePermission
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
         => DocumentFlowReads.Answer(await DocumentFlowReads.CountsAsync(call.Services.GetRequiredService<PEMSDbContext>()));
 }
-
-/// <summary>Queues a background job to analyse the attachment again (old OcrPage.Retry: it uses the server and the AI model, so the create permission is the floor).</summary>
-public sealed class OcrRetryAction : NamedCommand
-{
-    public override string Name => "documents.retry-ocr";
-    protected override string? Right => "OCRProcessing.Create";
-    public override Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
-    {
-        var id = NamedArgs.Value<int>(Texts(call), "id");
-        Hangfire.BackgroundJob.Enqueue<IDocumentAIIngestionService>(x => x.ProcessAttachmentAsync(id));
-        return Task.FromResult(NamedFunctionResult.Done);
-    }
-}

@@ -50,7 +50,7 @@ PEMS.Persistence/Configurations/NumberingSchemeConfiguration.cs | clean | 7834f4
 PEMS.Persistence/Configurations/NumberingSequenceConfiguration.cs | clean | 0fba225495 |  | 
 PEMS.Persistence/Configurations/OperationsFoundationConfigurations.cs | clean | bfe0e9c7f1 |  | 
 PEMS.Persistence/Configurations/OrganizationStructureConfigurations.cs | clean | 248d3fdc4b |  | 
-PEMS.Persistence/Configurations/PartCatalogueConfigurations.cs | clean | 90cfe3d15e |  | 
+PEMS.Persistence/Configurations/PartCatalogueConfigurations.cs | clean | e55673dfad |  | 
 PEMS.Persistence/Configurations/PasswordHistoryEntryConfiguration.cs | clean | 3518ec01f7 |  | 
 PEMS.Persistence/Configurations/PredictiveMaintenanceConfiguration.cs | clean | 3afbcda990 |  | 
 PEMS.Persistence/Configurations/ProcurementConfigurations.cs | clean | 5b85d40f86 |  | 

@@ -11,8 +11,6 @@ using PEMS.Persistence.Workflow;
 using PEMS.Application.AI.Interfaces;
 using PEMS.Application.AI.OCR;
 using PEMS.Application.AI.Parser;
-using PEMS.Application.AI.Search.Interfaces;
-using PEMS.Application.AI.Search.Services;
 using PEMS.Application.AI.Services;
 
 using PEMS.AI.Interfaces;
@@ -730,8 +728,6 @@ builder.Services.AddScoped<IDocumentTextExtractorFactory, DocumentTextExtractorF
 builder.Services.AddScoped<IDocumentAIService, DocumentAIService>();
 
 
-builder.Services.AddScoped<IDocumentSearchAIService, DocumentSearchAIService>();
-
 
 var ollamaUrl = PEMS.Web.Configuration.PemsConfigurationExtensions.Required(builder.Configuration, "Ollama:Url");
 if (!ollamaUrl.EndsWith('/')) ollamaUrl += "/";
@@ -820,9 +816,6 @@ using (var scope = app.Services.CreateScope())
     // RoleModuleAction/AspNetUserRoles بالا را به مدل عمومی جدید (Permission/RolePermissionGrant/
     // RoleAssignment) کپی می‌کند - باید بعد از دو Seed بالا اجرا شود
     await PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(scope.ServiceProvider);
-
-    var routingRuleService = scope.ServiceProvider.GetRequiredService<IRoutingRuleService>();
-    await routingRuleService.SeedDefaultsAsync();
 
     // Phase C: documents already in progress that have no workflow instance get one. SCRUM-1250 (U2): the workflow is the flow
     // documents.engineering-document-approval, installed before this by ModuleDataAppliers (the C# seeder is deleted).

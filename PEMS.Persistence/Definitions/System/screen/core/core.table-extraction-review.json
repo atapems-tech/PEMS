@@ -502,58 +502,72 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
+          "permission": "TableExtraction.View",
           "parameters": {
-            "entity": "TableExtractionBatch",
+            "recordType": "ai.table-batch",
+            "permission": "TableExtraction.View",
             "fields": [
-              "SourceFileName",
-              "ExtractionMethod",
-              "TotalRows",
-              "CreatedDate"
+              "id",
+              "file-name",
+              "method",
+              "total-rows",
+              "created-at"
             ],
-            "search": [],
             "counts": [
               {
                 "name": "unmatched",
-                "entity": "TableExtractionRow",
-                "foreignKey": "TableExtractionBatchId",
+                "recordType": "ai.table-row",
+                "parent": "batch",
+                "permission": "TableExtraction.View",
                 "where": {
-                  "MatchStatus": "Unmatched"
+                  "match-status": "Unmatched"
                 }
               },
               {
                 "name": "matchedNoInstrument",
-                "entity": "TableExtractionRow",
-                "foreignKey": "TableExtractionBatchId",
+                "recordType": "ai.table-row",
+                "parent": "batch",
+                "permission": "TableExtraction.View",
                 "where": {
-                  "MatchStatus": "MatchedNoInstrument"
+                  "match-status": "MatchedNoInstrument"
                 }
               },
               {
                 "name": "matchedHasInstrument",
-                "entity": "TableExtractionRow",
-                "foreignKey": "TableExtractionBatchId",
+                "recordType": "ai.table-row",
+                "parent": "batch",
+                "permission": "TableExtraction.View",
                 "where": {
-                  "MatchStatus": "MatchedHasInstrument"
+                  "match-status": "MatchedHasInstrument"
                 }
               },
               {
                 "name": "confirmed",
-                "entity": "TableExtractionRow",
-                "foreignKey": "TableExtractionBatchId",
+                "recordType": "ai.table-row",
+                "parent": "batch",
+                "permission": "TableExtraction.View",
                 "where": {
-                  "MatchStatus": "Confirmed"
+                  "match-status": "Confirmed"
                 }
               },
               {
                 "name": "rejected",
-                "entity": "TableExtractionRow",
-                "foreignKey": "TableExtractionBatchId",
+                "recordType": "ai.table-row",
+                "parent": "batch",
+                "permission": "TableExtraction.View",
                 "where": {
-                  "MatchStatus": "Rejected"
+                  "match-status": "Rejected"
                 }
               }
-            ]
+            ],
+            "as": {
+              "tableExtractionBatchId": "id",
+              "sourceFileName": "file-name",
+              "extractionMethod": "method",
+              "totalRows": "total-rows",
+              "createdDate": "created-at"
+            }
           }
         }
       },
@@ -569,63 +583,114 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
+          "permission": "TableExtraction.View",
           "parameters": {
-            "entity": "TableExtractionRow",
+            "recordType": "ai.table-row",
+            "permission": "TableExtraction.View",
             "fields": [
-              "TagNumber",
-              "Description",
-              "JunctionBox",
-              "CableNo",
-              "DcsTagNo",
-              "MatchStatus",
-              "MatchedEquipmentId",
-              "ResultInstrumentId"
+              "id",
+              "tag-number",
+              "description",
+              "junction-box",
+              "cable-no",
+              "dcs-tag-no",
+              "match-status",
+              "equipment",
+              "instrument"
             ],
             "search": [
-              "TagNumber",
-              "Description",
-              "JunctionBox",
-              "CableNo",
-              "DcsTagNo"
+              "tag-number",
+              "description",
+              "junction-box",
+              "cable-no",
+              "dcs-tag-no"
             ],
             "where": {
-              "TableExtractionBatchId": "param:batchId"
+              "batch": "param:batchId"
             },
-            "computed": [
+            "lookups": [
               {
-                "name": "tag",
-                "expression": "coalesce(TagNumber, '-')",
-                "sortable": true
-              },
+                "name": "equipmentTag",
+                "field": "equipment",
+                "label": "TagNumber",
+                "labelAccess": "grid"
+              }
+            ],
+            "orderBy": [
               {
-                "name": "reviewed",
-                "expression": "MatchStatus == 'Confirmed' or MatchStatus == 'Rejected'",
-                "sortable": true
-              },
-              {
-                "name": "instrument",
-                "expression": "if(ResultInstrumentId == null, '', '#' + text(ResultInstrumentId))"
-              },
-              {
-                "name": "canConfirm",
-                "expression": "MatchStatus == 'MatchedNoInstrument' or MatchStatus == 'MatchedHasInstrument'"
-              },
-              {
-                "name": "canLink",
-                "expression": "MatchStatus == 'Unmatched'"
+                "expression": "row['match-status'] == 'Confirmed' or row['match-status'] == 'Rejected'"
               }
             ],
             "sort": [
-              "reviewed",
-              "tag"
+              "tag-number"
             ],
-            "lookups": [
+            "computed": [
               {
-                "name": "equipment",
-                "entity": "Equipment",
-                "foreignKey": "MatchedEquipmentId",
-                "label": "TagNumber"
+                "name": "reviewed",
+                "expression": "row['match-status'] == 'Confirmed' or row['match-status'] == 'Rejected'"
+              },
+              {
+                "name": "instrumentNo",
+                "expression": "isEmpty(row.instrument) ? '' : '#' + text(row.instrument)"
+              },
+              {
+                "name": "canConfirm",
+                "expression": "row['match-status'] == 'MatchedNoInstrument' or row['match-status'] == 'MatchedHasInstrument'"
+              },
+              {
+                "name": "canLink",
+                "expression": "row['match-status'] == 'Unmatched'"
+              }
+            ],
+            "as": {
+              "tableExtractionRowId": "id",
+              "tag": "tag-number",
+              "junctionBox": "junction-box",
+              "cableNo": "cable-no",
+              "dcsTagNo": "dcs-tag-no",
+              "matchStatus": "match-status",
+              "matchedEquipmentId": "equipment",
+              "equipment": "equipmentTag",
+              "resultInstrumentId": "instrument",
+              "instrument": "instrumentNo"
+            }
+          }
+        }
+      },
+      "table-extraction-chosen": {
+        "version": 1,
+        "title": {
+          "en": "Chosen rows of the extracted table",
+          "fa": "ردیف‌های انتخاب‌شده‌ی جدول"
+        },
+        "description": {
+          "en": "Chosen rows of the extracted table",
+          "fa": "ردیف‌های انتخاب‌شده‌ی جدول"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "TableExtraction.Approve",
+          "parameters": {
+            "recordType": "ai.table-row",
+            "permission": "TableExtraction.Approve",
+            "fields": [
+              "id",
+              "tag-number"
+            ],
+            "where": {
+              "id": {
+                "in": "param:ids"
+              }
+            },
+            "sort": [
+              "id"
+            ],
+            "computed": [
+              {
+                "name": "label",
+                "expression": "coalesce(row['tag-number'], '#' + text(row.id))"
               }
             ]
           }
@@ -645,13 +710,25 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "record.bulk",
+          "permission": "TableExtraction.Approve",
           "parameters": {
-            "model": "TableExtraction",
-            "action": "BulkConfirm",
+            "source": "table-extraction-chosen",
             "args": {
-              "selectedRowIds": "field:ids",
-              "employeeId": "context:employeeId"
+              "ids": "param:ids"
+            },
+            "maxRows": 500,
+            "action": "table-extraction-confirm-match",
+            "label": {
+              "column": "label"
+            },
+            "result": {
+              "en": "{done} rows were confirmed and linked to their instrument.",
+              "fa": "{done} ردیف تأیید و به ابزار دقیق وصل شد."
+            },
+            "partial": {
+              "en": "{done} rows were confirmed. {failed} rows were not: {reasons}",
+              "fa": "{done} ردیف تأیید شد. {failed} ردیف انجام نشد: {reasons}"
             }
           },
           "success": {
@@ -673,19 +750,165 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "TableExtraction.Approve",
           "parameters": {
-            "model": "TableExtraction",
-            "action": "ConfirmRow",
-            "args": {
-              "rowId": "field:rowId",
-              "equipmentId": "field:equipmentId",
-              "employeeId": "context:employeeId"
-            }
+            "steps": [
+              {
+                "as": "r",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.table-row",
+                  "permission": "TableExtraction.Approve",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The row was not found.",
+                    "fa": "ردیف پیدا نشد."
+                  }
+                },
+                "values": {
+                  "id": "field:rowId"
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.status == 'Confirmed'",
+                      "message": {
+                        "en": "This row was already confirmed.",
+                        "fa": "این ردیف قبلاً تأیید شده است."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "type": "isEmpty(values.signalClass) ? 'Unspecified' : values.signalClass"
+                  }
+                },
+                "values": {
+                  "status": "step:r.match-status",
+                  "signalClass": "step:r.signal-class"
+                }
+              },
+              {
+                "as": "e",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "assets.equipment",
+                  "permission": "TableExtraction.Approve",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The selected equipment was not found.",
+                    "fa": "تجهیز انتخاب‌شده پیدا نشد."
+                  }
+                },
+                "values": {
+                  "id": "field:equipmentId"
+                }
+              },
+              {
+                "as": "i",
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "assets.instrument",
+                  "key": [
+                    "equipment"
+                  ],
+                  "onExisting": "keep",
+                  "map": {
+                    "equipment": "equipment",
+                    "type": "instrument-type"
+                  }
+                },
+                "values": {
+                  "equipment": "field:equipmentId",
+                  "type": "step:v.type"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "assets.instrument",
+                  "permission": "TableExtraction.Approve",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "junction-box": "coalesce(row['junction-box'], values.junctionBox)",
+                    "marshalling-cabinet": "coalesce(row['marshalling-cabinet'], values.marshallingCabinet)",
+                    "cable-number": "coalesce(row['cable-number'], values.cable)",
+                    "system-cabinet": "coalesce(row['system-cabinet'], values.systemCabinet)",
+                    "loop-number": "coalesce(row['loop-number'], values.loop)",
+                    "system": "coalesce(row['system'], values.system)",
+                    "signal-class": "coalesce(row['signal-class'], values.signalClass)"
+                  }
+                },
+                "values": {
+                  "id": "step:i.id",
+                  "junctionBox": "step:r.junction-box",
+                  "marshallingCabinet": "step:r.marshalling-cabinet",
+                  "cable": "step:r.cable-no",
+                  "systemCabinet": "step:r.system-cabinet",
+                  "loop": "step:r.loop-no",
+                  "system": "step:r.system",
+                  "signalClass": "step:r.signal-class"
+                }
+              },
+              {
+                "when": "not isEmpty(steps.r['tag-number'])",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "assets.io-point",
+                  "map": {
+                    "instrument": "instrument",
+                    "tag": "tag-number",
+                    "type": "io-type",
+                    "channel": "channel",
+                    "address": "address",
+                    "description": "description"
+                  }
+                },
+                "values": {
+                  "instrument": "step:i.id",
+                  "tag": "step:r.tag-number",
+                  "type": "step:r.signal-class",
+                  "channel": "step:r.io-channel",
+                  "address": "step:r.io-address",
+                  "description": "step:r.description"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.table-row",
+                  "permission": "TableExtraction.Approve",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "match-status": "'Confirmed'",
+                    "instrument": "values.instrument",
+                    "reviewed-by": "values.actor",
+                    "reviewed-at": "now()"
+                  }
+                },
+                "values": {
+                  "id": "field:rowId",
+                  "instrument": "step:i.id",
+                  "actor": "context:employeeId"
+                }
+              }
+            ]
           },
           "success": {
-            "en": "Done.",
-            "fa": "انجام شد."
+            "en": "Confirmed and linked to the instrument.",
+            "fa": "تأیید شد و به ابزار دقیق وصل شد."
           },
           "redirect": "/p/table-extraction-review?batchId={batchId}"
         }
@@ -702,19 +925,43 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "TableExtraction.Approve",
           "parameters": {
-            "model": "TableExtraction",
-            "action": "ConfirmRowManual",
-            "args": {
-              "rowId": "field:rowId",
-              "equipmentTagNumber": "field:equipmentTagNumber",
-              "employeeId": "context:employeeId"
-            }
+            "steps": [
+              {
+                "as": "e",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "assets.equipment",
+                  "permission": "TableExtraction.Approve",
+                  "match": {
+                    "tag-number": "tag"
+                  },
+                  "missing": {
+                    "en": "No equipment has this tag.",
+                    "fa": "هیچ تجهیزی با این تگ پیدا نشد."
+                  }
+                },
+                "values": {
+                  "tag": "field:equipmentTagNumber"
+                }
+              },
+              {
+                "handler": "action.run",
+                "parameters": {
+                  "action": "table-extraction-confirm-row"
+                },
+                "values": {
+                  "rowId": "field:rowId",
+                  "equipmentId": "step:e.id"
+                }
+              }
+            ]
           },
           "success": {
-            "en": "Done.",
-            "fa": "انجام شد."
+            "en": "Confirmed and linked to the instrument.",
+            "fa": "تأیید شد و به ابزار دقیق وصل شد."
           },
           "redirect": "/p/table-extraction-review?batchId={batchId}"
         }
@@ -731,21 +978,125 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "TableExtraction.Create",
           "parameters": {
-            "model": "TableExtraction",
-            "action": "RejectRow",
-            "args": {
-              "rowId": "field:rowId",
-              "comment": "field:comment",
-              "employeeId": "context:employeeId"
-            }
+            "steps": [
+              {
+                "as": "r",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.table-row",
+                  "permission": "TableExtraction.Create",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The row was not found.",
+                    "fa": "ردیف پیدا نشد."
+                  }
+                },
+                "values": {
+                  "id": "field:rowId"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.table-row",
+                  "permission": "TableExtraction.Create",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "match-status": "'Rejected'",
+                    "review-comment": "values.comment",
+                    "reviewed-by": "values.actor",
+                    "reviewed-at": "now()"
+                  }
+                },
+                "values": {
+                  "id": "field:rowId",
+                  "comment": "field:comment",
+                  "actor": "context:employeeId"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Done.",
             "fa": "انجام شد."
           },
           "redirect": "/p/table-extraction-review?batchId={batchId}"
+        }
+      },
+      "table-extraction-confirm-match": {
+        "version": 1,
+        "title": {
+          "en": "Confirm a row with its matched equipment",
+          "fa": "تأیید ردیف با تجهیز تطبیق‌یافته"
+        },
+        "description": {
+          "en": "Confirm a row with its matched equipment",
+          "fa": "تأیید ردیف با تجهیز تطبیق‌یافته"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "TableExtraction.Approve",
+          "parameters": {
+            "steps": [
+              {
+                "as": "r",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.table-row",
+                  "permission": "TableExtraction.Approve",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The row was not found.",
+                    "fa": "ردیف پیدا نشد."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "isEmpty(values.equipment)",
+                      "message": {
+                        "en": "The row has no matched equipment.",
+                        "fa": "ردیف تجهیز تطبیق‌یافته ندارد."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "equipment": "step:r.equipment"
+                }
+              },
+              {
+                "handler": "action.run",
+                "parameters": {
+                  "action": "table-extraction-confirm-row"
+                },
+                "values": {
+                  "rowId": "field:id",
+                  "equipmentId": "step:r.equipment"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Confirmed and linked to the instrument.",
+            "fa": "تأیید شد و به ابزار دقیق وصل شد."
+          }
         }
       }
     }

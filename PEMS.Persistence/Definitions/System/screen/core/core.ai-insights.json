@@ -173,7 +173,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/ai-insights-delay",
+                    "source": "/d/ai-insights-delay-totals",
                     "first": true,
                     "map": {
                       "value": "totalDelayedDocuments"
@@ -196,7 +196,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/ai-insights-delay",
+                    "source": "/d/ai-insights-delay-totals",
                     "first": true,
                     "map": {
                       "value": "averageDelayDays"
@@ -425,10 +425,96 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "steps-row",
           "parameters": {
-            "model": "AiInsights",
-            "action": "DelaySummary"
+            "steps": [
+              {
+                "as": "t",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "ai-insights-delay-totals",
+                  "first": {
+                    "total": "totalDelayedDocuments",
+                    "average": "averageDelayDays"
+                  }
+                }
+              },
+              {
+                "as": "d",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "ai-insights-delay-discipline",
+                  "texts": {
+                    "line": {
+                      "row": "{groupName} ({count} مورد، میانگین {avgDelayDays} روز)",
+                      "limit": 1
+                    }
+                  }
+                }
+              },
+              {
+                "as": "g",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "ai-insights-delay-stage",
+                  "texts": {
+                    "line": {
+                      "row": "{groupName} ({count} مورد)",
+                      "limit": 1
+                    }
+                  }
+                }
+              },
+              {
+                "as": "v",
+                "handler": "rows.read",
+                "parameters": {
+                  "source": "ai-insights-delay-vendor",
+                  "texts": {
+                    "line": {
+                      "row": "{groupName} ({count} مورد)",
+                      "limit": 1
+                    }
+                  }
+                }
+              },
+              {
+                "as": "ai",
+                "handler": "text.generate",
+                "when": "steps.t.total != '0'",
+                "parameters": {
+                  "part": "grounded-answer",
+                  "prompt": "طبق داده‌ی واقعی سیستم PEMS، تحلیل کوتاه (حداکثر ۴ جمله، فارسی) از الگوی تاخیر مدارک بنویس. فقط از همین ارقام استفاده کن، هیچ عدد جدیدی نساز:\n- تعداد کل مدارک با تاخیر: {total}\n- میانگین تاخیر: {average} روز\n- بیشترین تاخیر به تفکیک دیسیپلین: {discipline}\n- بیشترین تاخیر به تفکیک وضعیت: {stage}\n- بیشترین تاخیر به تفکیک وندور: {vendor}",
+                  "temperature": 0.1,
+                  "optional": true
+                },
+                "values": {
+                  "total": "step:t.total",
+                  "average": "step:t.average",
+                  "discipline": "step:d.line",
+                  "stage": "step:g.line",
+                  "vendor": "step:v.line"
+                }
+              },
+              {
+                "as": "n",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "told": "values.answered == 'true' ? values.text : ''"
+                  }
+                },
+                "values": {
+                  "answered": "step:ai.answered",
+                  "text": "step:ai.text"
+                }
+              }
+            ],
+            "row": {
+              "totalDelayedDocuments": "step:t.total",
+              "averageDelayDays": "step:t.average",
+              "narrativeSummary": "step:n.told"
+            }
           }
         }
       },
@@ -444,10 +530,48 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "AiInsights",
-            "action": "DelayByDiscipline"
+            "source": "ai-insights-delayed",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [
+                    "disciplineName"
+                  ],
+                  "measures": {
+                    "count": {
+                      "calc": "count"
+                    },
+                    "average": {
+                      "calc": "avg",
+                      "of": "days"
+                    }
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "avgDelayDays": "round(row.average, 1)"
+                }
+              },
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "limit": 10
+              },
+              {
+                "select": {
+                  "groupName": "disciplineName",
+                  "count": "count",
+                  "avgDelayDays": "avgDelayDays"
+                }
+              }
+            ]
           }
         }
       },
@@ -463,10 +587,48 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "AiInsights",
-            "action": "DelayByStage"
+            "source": "ai-insights-delayed",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [
+                    "status"
+                  ],
+                  "measures": {
+                    "count": {
+                      "calc": "count"
+                    },
+                    "average": {
+                      "calc": "avg",
+                      "of": "days"
+                    }
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "avgDelayDays": "round(row.average, 1)"
+                }
+              },
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "limit": 10
+              },
+              {
+                "select": {
+                  "groupName": "status",
+                  "count": "count",
+                  "avgDelayDays": "avgDelayDays"
+                }
+              }
+            ]
           }
         }
       },
@@ -482,10 +644,56 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "AiInsights",
-            "action": "DelayByVendor"
+            "source": "ai-insights-delayed",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "row.kind == 'vendor'"
+              },
+              {
+                "compute": {
+                  "vendorName": "isEmpty(row.vendorName) ? 'نامشخص' : row.vendorName"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "vendorName"
+                  ],
+                  "measures": {
+                    "count": {
+                      "calc": "count"
+                    },
+                    "average": {
+                      "calc": "avg",
+                      "of": "days"
+                    }
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "avgDelayDays": "round(row.average, 1)"
+                }
+              },
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "limit": 10
+              },
+              {
+                "select": {
+                  "groupName": "vendorName",
+                  "count": "count",
+                  "avgDelayDays": "avgDelayDays"
+                }
+              }
+            ]
           }
         }
       },
@@ -501,10 +709,439 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "AiInsights",
-            "action": "NcrPatterns"
+            "source": "ai-insights-ncr-rows",
+            "stages": [
+              {
+                "group": {
+                  "by": [
+                    "equipment",
+                    "tag",
+                    "equipmentName"
+                  ],
+                  "measures": {
+                    "ncrCount": {
+                      "calc": "count"
+                    },
+                    "ncrNumbers": {
+                      "calc": "join",
+                      "of": "ncr-number",
+                      "separator": ", "
+                    }
+                  }
+                }
+              },
+              {
+                "where": "row.ncrCount >= 3"
+              },
+              {
+                "join": {
+                  "source": "ai-insights-ncr-disciplines",
+                  "match": {
+                    "equipment": "equipment"
+                  },
+                  "columns": {
+                    "dominantQcDiscipline": "qc"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "ai-insights-open-mocs",
+                  "match": {
+                    "equipment": "related-equipment"
+                  },
+                  "columns": {
+                    "moc": "id"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "hasOpenMoc": "not isEmpty(row.moc)",
+                  "advice": "isEmpty(row.moc) ? 'propose' : 'open'"
+                }
+              },
+              {
+                "texts": {
+                  "suggestion": {
+                    "of": "advice",
+                    "texts": {
+                      "open": {
+                        "en": "An open MOC already exists for this equipment; consider this pattern in it.",
+                        "fa": "یک MOC باز از قبل برای این تجهیز وجود دارد - این الگو رو در نظر بگیر."
+                      },
+                      "propose": {
+                        "en": "Repeated NCRs in the last 180 days: register an MOC for a root cause review of this equipment.",
+                        "fa": "تکرار NCR در ۱۸۰ روز اخیر - پیشنهاد می‌شود یک MOC برای بررسی ریشه‌ای این تجهیز ثبت شود."
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "sort": [
+                  "-ncrCount"
+                ]
+              },
+              {
+                "select": {
+                  "equipmentId": "equipment",
+                  "equipmentTagNumber": "tag",
+                  "equipmentName": "equipmentName",
+                  "ncrCount": "ncrCount",
+                  "ncrNumbers": "ncrNumbers",
+                  "dominantQcDiscipline": "dominantQcDiscipline",
+                  "hasOpenMoc": "hasOpenMoc",
+                  "suggestion": "suggestion"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "ai-insights-ncr-rows": {
+        "version": 1,
+        "title": {
+          "en": "NCRs of equipment in the last 180 days",
+          "fa": "NCRهای تجهیزات در ۱۸۰ روز اخیر"
+        },
+        "description": {
+          "en": "NCRs of equipment in the last 180 days",
+          "fa": "NCRهای تجهیزات در ۱۸۰ روز اخیر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "quality.ncr",
+            "fields": [
+              "id",
+              "ncr-number",
+              "equipment",
+              {
+                "name": "discipline",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "equipment": {
+                "null": false
+              },
+              "raised-date": {
+                "gte": "$today-180d"
+              }
+            },
+            "lookups": [
+              {
+                "name": "tag",
+                "field": "equipment",
+                "label": "{TagNumber}"
+              },
+              {
+                "name": "equipmentName",
+                "field": "equipment",
+                "label": "{Name}"
+              },
+              {
+                "name": "qc",
+                "field": "discipline",
+                "label": "{Name}"
+              }
+            ],
+            "sort": [
+              "id"
+            ]
+          }
+        }
+      },
+      "ai-insights-ncr-disciplines": {
+        "version": 1,
+        "title": {
+          "en": "The discipline with the most NCRs of each equipment",
+          "fa": "دیسیپلین دارای بیشترین NCR هر تجهیز"
+        },
+        "description": {
+          "en": "The discipline with the most NCRs of each equipment",
+          "fa": "دیسیپلین دارای بیشترین NCR هر تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "ai-insights-ncr-rows",
+            "stages": [
+              {
+                "where": "not isEmpty(row.qc)"
+              },
+              {
+                "group": {
+                  "by": [
+                    "equipment",
+                    "qc"
+                  ],
+                  "measures": {
+                    "count": {
+                      "calc": "count"
+                    }
+                  }
+                }
+              },
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "group": {
+                  "by": [
+                    "equipment"
+                  ],
+                  "measures": {
+                    "qc": {
+                      "calc": "first",
+                      "of": "qc"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "ai-insights-open-mocs": {
+        "version": 1,
+        "title": {
+          "en": "Equipment with an open MOC",
+          "fa": "تجهیزات دارای MOC باز"
+        },
+        "description": {
+          "en": "Equipment with an open MOC",
+          "fa": "تجهیزات دارای MOC باز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "moc.change",
+            "fields": [
+              "id",
+              "related-equipment"
+            ],
+            "where": {
+              "is-active": true,
+              "related-equipment": {
+                "null": false
+              },
+              "status": {
+                "notIn": [
+                  "closed",
+                  "rejected"
+                ]
+              }
+            },
+            "sort": [
+              "id"
+            ]
+          }
+        }
+      },
+      "ai-insights-planned-documents": {
+        "version": 1,
+        "title": {
+          "en": "Engineering documents with a planned date",
+          "fa": "مدارک مهندسی دارای تاریخ برنامه‌ای"
+        },
+        "description": {
+          "en": "Engineering documents with a planned date",
+          "fa": "مدارک مهندسی دارای تاریخ برنامه‌ای"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "documents.item",
+            "fields": [
+              "id",
+              "status",
+              "planned-date",
+              "actual-date",
+              {
+                "name": "discipline",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "planned-date": {
+                "null": false
+              }
+            },
+            "lookups": [
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "{Name}"
+              }
+            ],
+            "sort": [
+              "id"
+            ]
+          }
+        }
+      },
+      "ai-insights-planned-vendor-documents": {
+        "version": 1,
+        "title": {
+          "en": "Vendor documents with a planned date",
+          "fa": "مدارک فروشنده دارای تاریخ برنامه‌ای"
+        },
+        "description": {
+          "en": "Vendor documents with a planned date",
+          "fa": "مدارک فروشنده دارای تاریخ برنامه‌ای"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "vdr.item",
+            "fields": [
+              "id",
+              "status",
+              "planned-date",
+              "actual-date",
+              {
+                "name": "discipline",
+                "hidden": true
+              },
+              {
+                "name": "vendor",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "planned-date": {
+                "null": false
+              }
+            },
+            "lookups": [
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "{Name}"
+              },
+              {
+                "name": "vendorName",
+                "field": "vendor",
+                "label": "{Name}"
+              }
+            ],
+            "sort": [
+              "id"
+            ]
+          }
+        }
+      },
+      "ai-insights-delayed": {
+        "version": 1,
+        "title": {
+          "en": "Delayed documents",
+          "fa": "مدارک دارای تاخیر"
+        },
+        "description": {
+          "en": "Delayed documents",
+          "fa": "مدارک دارای تاخیر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "ai-insights-planned-documents",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "kind": "'document'"
+                }
+              },
+              {
+                "union": {
+                  "source": "ai-insights-planned-vendor-documents",
+                  "columns": {
+                    "id": "id",
+                    "status": "status",
+                    "planned-date": "planned-date",
+                    "actual-date": "actual-date",
+                    "disciplineName": "disciplineName",
+                    "vendorName": "vendorName"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "kind": "coalesce(row.kind, 'vendor')",
+                  "days": "diffDays(isEmpty(row['actual-date']) ? now() : row['actual-date'], row['planned-date'])",
+                  "disciplineName": "isEmpty(row.disciplineName) ? 'نامشخص' : row.disciplineName"
+                }
+              },
+              {
+                "where": "row.days >= 1"
+              },
+              {
+                "compute": {
+                  "days": "round(row.days - 0.5, 0)"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "ai-insights-delay-totals": {
+        "version": 1,
+        "title": {
+          "en": "Delayed documents in total",
+          "fa": "جمع مدارک دارای تاخیر"
+        },
+        "description": {
+          "en": "Delayed documents in total",
+          "fa": "جمع مدارک دارای تاخیر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "ai-insights-delayed",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "count": {
+                      "calc": "count"
+                    },
+                    "average": {
+                      "calc": "avg",
+                      "of": "days"
+                    }
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "averageDelayDays": "round(coalesce(row.average, 0), 1)"
+                }
+              },
+              {
+                "select": {
+                  "totalDelayedDocuments": "count",
+                  "averageDelayDays": "averageDelayDays"
+                }
+              }
+            ]
           }
         }
       }

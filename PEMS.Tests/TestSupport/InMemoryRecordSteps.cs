@@ -331,13 +331,15 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         return ActionOutcome.Done(null, null, returned);
     }
 
-    /// <summary>record.save by its key: the row that holds the key values is changed, else a new one is written.</summary>
+    /// <summary>record.save by its key (and keyWhere): the row that holds the key values is changed, or only named with onExisting keep; else a new one is written.</summary>
     private static async Task<ActionOutcome> SaveAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         var model = new Model(db, (string)p["recordType"]!);
         var map = (JsonObject)p["map"]!;
         string? Posted(string slug) => invocation.Values.GetValueOrDefault(map.Single(m => (string?)m.Value == slug).Key);
-        var entity = model.Rows(db).FirstOrDefault(e => p["key"]!.AsArray().All(k => Same(model.Row(e)[(string)k!], Posted((string)k!))));
+        var entity = model.Rows(db).FirstOrDefault(e => p["key"]!.AsArray().All(k => Same(model.Row(e)[(string)k!], Posted((string)k!)))
+            && Fits(db, model.Row(e), p["keyWhere"] as JsonObject, name => invocation.Values.GetValueOrDefault(name)));
+        if (entity is not null && (string?)p["onExisting"] == "keep") return ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { ["id"] = Texts(model.Row(entity))["id"] });
         if (entity is null) db.Add(entity = model.New());
         foreach (var (value, slug) in map) model.Set(entity, (string)slug!, invocation.Values.GetValueOrDefault(value));
         await db.SaveChangesAsync(ct);

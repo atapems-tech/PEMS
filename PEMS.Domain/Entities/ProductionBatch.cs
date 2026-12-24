@@ -17,7 +17,7 @@ namespace PEMS.Domain.Entities;
 ///
 /// شناسه‌ی بارکد/QR این بچ به‌صورت مستقیم روی این Entity نگه داشته نمی‌شود - طبق الگوی موجود
 /// Equipment/MaterialItem (که آن‌ها هم فیلد BarcodeIdentityId ندارند)، از طریق
-/// IBarcodeService.GetActiveByTargetAsync("ProductionBatch", ProductionBatchId) به‌صورت معکوس
+/// مدل barcode.identity (target-type = ProductionBatch، target-id = ProductionBatchId) به‌صورت معکوس
 /// Resolve می‌شود.
 /// </summary>
 public class ProductionBatch : BaseEntity

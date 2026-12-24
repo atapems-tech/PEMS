@@ -183,10 +183,31 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "Barcode.View",
           "parameters": {
-            "model": "Barcode",
-            "action": "Recent"
+            "recordType": "barcode.identity",
+            "fields": [
+              "id",
+              "code",
+              "symbology",
+              "target-type",
+              "target-id",
+              "status",
+              "created-at",
+              "print-count"
+            ],
+            "sort": [
+              "-created-at"
+            ],
+            "limit": 50,
+            "as": {
+              "barcodeIdentityId": "id",
+              "targetType": "target-type",
+              "targetId": "target-id",
+              "createdDate": "created-at",
+              "printCount": "print-count"
+            }
           }
         }
       }

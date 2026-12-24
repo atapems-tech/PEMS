@@ -25,7 +25,7 @@ public sealed class FakeRecordRows : IRecordRows, IRecordCreator
     }
 
     /// <summary>The record type each role stands for, as the shipped module definitions name it (settings.roles).</summary>
-    public Dictionary<string, string> Roles { get; } = new() { ["vendor-document"] = "vdr.item", ["ai-link"] = "reliability.engineering-relationship", ["vendor-submission"] = "vdr.submission", ["vendor"] = "core.vendor" };
+    public Dictionary<string, string> Roles { get; } = new() { ["vendor-document"] = "vdr.item", ["vendor-submission"] = "vdr.submission", ["vendor"] = "core.vendor" };
 
     public Task<string> RecordTypeOfAsync(string role, CancellationToken ct = default) => Task.FromResult(Roles[role]);
 

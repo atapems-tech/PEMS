@@ -330,17 +330,36 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "record.import",
           "parameters": {
-            "model": "ImportCenter",
-            "action": "ImportEmployees",
-            "args": {
-              "file": "file:file",
-              "userRoles": "context:roles"
-            },
-            "upload": {
-              "profile": "spreadsheet",
-              "maxFileMb": 20
+            "recordType": "organization.employee",
+            "gate": "import",
+            "file": "file",
+            "maxFileMb": 20,
+            "maxRows": 100000,
+            "columns": [
+              "personnel-code",
+              "first-name",
+              "last-name",
+              "job-title",
+              "email",
+              "phone",
+              "department",
+              "discipline"
+            ],
+            "key": "personnel-code",
+            "keyOptional": true,
+            "existing": "keep",
+            "lookups": {
+              "department": {
+                "code": "Code",
+                "name": "Name"
+              },
+              "discipline": {
+                "code": "Code",
+                "name": "Name",
+                "aliases": "ImportAliases"
+              }
             }
           },
           "success": {

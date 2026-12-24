@@ -224,6 +224,7 @@
       "limit": { "type": "integer", "description": { "en": "The most lines taken.", "fa": "بیشترین خطی که برداشته می‌شود." } }
     } },
     "action:rows.read": { "type": "object", "description": { "en": "The parameters of the action handler rows.read.", "fa": "پارامترهای هندلر کنش rows.read." }, "properties": {
+      "optional": { "type": "boolean", "description": { "en": "A source the reader may not read, or that cannot be read, gives no rows instead of a refusal.", "fa": "منبعی که خواننده حق خواندنش را ندارد یا خوانده نمی‌شود، به‌جای رد، هیچ ردیفی نمی‌دهد." } },
       "source": { "type": "string", "description": { "en": "The key of the grid data source whose rows are read.", "fa": "کلید منبع داده‌ی جدولی که ردیف‌هایش خوانده می‌شود." } },
       "args": { "type": "object", "description": { "en": "A filter of the source to param:value (a value of the step), param:value? or literal:text.", "fa": "فیلتر منبع به param:value (مقدار گام)، param:value? یا literal:text." } },
       "maxRows": { "type": "integer", "description": { "en": "The most rows read; more is refused.", "fa": "بیشترین ردیفی که خوانده می‌شود؛ بیشتر رد می‌شود." } },
@@ -239,6 +240,7 @@
       "more": { "type": "string", "description": { "en": "The text after a list that limit cut; {more} is the number of rows left out.", "fa": "متن پس از فهرستی که limit کوتاه کرده؛ {more} شمار ردیف‌های نیامده است." } }
     } },
     "action:text.generate": { "type": "object", "description": { "en": "The parameters of the action handler text.generate.", "fa": "پارامترهای هندلر کنش text.generate." }, "properties": {
+      "optional": { "type": "boolean", "description": { "en": "A missing text does not refuse: the text of noAnswer or failure is returned and answered is false.", "fa": "نبود متن باعث رد نمی‌شود: متن noAnswer یا failure برمی‌گردد و answered نادرست است." } },
       "part": { "type": "string", "description": { "en": "The key of the named part of the AI engine.", "fa": "کلید بخش نام‌دار موتور هوش مصنوعی." } },
       "prompt": { "type": "string", "description": { "en": "The wording of the question, with {value} for a value of the step.", "fa": "متن پرسش، با {value} برای مقدار گام." } },
       "temperature": { "type": "number", "description": { "en": "How free the answer is, from 0 to 1.", "fa": "میزان آزادی پاسخ، از ۰ تا ۱." } },
@@ -331,6 +333,13 @@
       "maxRows": { "type": "integer", "description": { "en": "The most rows answered.", "fa": "بیشترین شمار ردیف‌های پاسخ." } },
       "first": { "type": "boolean", "description": { "en": "The first row as one object.", "fa": "ردیف نخست به شکل یک شیء." } },
       "texts": { "type": "object", "description": { "en": "More columns: a text with {column} in it.", "fa": "ستون‌های بیشتر: متنی با {column} در آن." } }
+    } },
+    "source:code-image": { "type": "object", "description": { "en": "The parameters of the provider code-image: a stored text as the picture of a barcode or QR code at /x/.", "fa": "پارامترهای تأمین‌کننده code-image: یک متن ذخیره‌شده به شکل تصویر بارکد یا QR در نشانی /x/." }, "properties": {
+      "source": { "type": "string", "required": true, "description": { "en": "The key of the grid data source; its first row is drawn.", "fa": "کلید منبع داده جدولی؛ ردیف نخست آن کشیده می‌شود." } },
+      "args": { "type": "object", "description": { "en": "A filter of the source to param:name, param:name? or literal:text.", "fa": "فیلتری از منبع به param:name یا param:name? یا literal:text." } },
+      "code": { "type": "string", "required": true, "description": { "en": "The column that holds the text to draw.", "fa": "ستونی که متن کشیدنی را دارد." } },
+      "symbology": { "type": "string", "description": { "en": "The column that holds Code128 (when left out), Code39 or QR.", "fa": "ستونی که Code128 (پیش‌فرض)، Code39 یا QR را دارد." } },
+      "format": { "type": "string", "description": { "en": "svg (when left out) or png.", "fa": "svg (پیش‌فرض) یا png." } }
     } },
     "source:link-to": { "type": "object", "description": { "en": "The parameters of the provider link-to: leads on to a page.", "fa": "پارامترهای تأمین‌کننده link-to: رفتن به یک صفحه." }, "properties": {
       "target": { "type": "string", "required": true, "description": { "en": "What to lead to: the key of a registered target (notification, document).", "fa": "مقصد: کلید یک مقصد ثبت‌شده (notification، document)." } },
@@ -2138,15 +2147,22 @@
       "file": { "type": "string", "description": { "en": "The form field with the posted sheet.", "fa": "فیلد فرم که فایل در آن فرستاده می‌شود." } },
       "maxFileMb": { "type": "integer", "description": { "en": "The largest file in MB.", "fa": "بزرگ‌ترین حجم فایل به مگابایت." } },
       "maxRows": { "type": "integer", "description": { "en": "The most rows of the sheet.", "fa": "بیشترین تعداد ردیف فایل." } },
-      "columns": { "type": "array", "description": { "en": "The field of each column, in the order of the sheet.", "fa": "فیلد هر ستون، به ترتیب ستون‌های فایل." } },
+      "columns": { "type": "array", "description": { "en": "The field of each column, in the order of the sheet; - is a column that is not read.", "fa": "فیلد هر ستون، به ترتیب ستون‌های فایل؛ - ستونی است که خوانده نمی‌شود." } },
       "required": { "type": "array", "description": { "en": "Columns without which a row is skipped.", "fa": "ستون‌هایی که ردیف بدون آن‌ها رد می‌شود." } },
       "key": { "type": "string", "description": { "en": "The column that identifies a row.", "fa": "ستونی که ردیف را مشخص می‌کند." } },
       "skipRows": { "type": "integer", "description": { "en": "The heading rows left out.", "fa": "تعداد ردیف‌های عنوان که خوانده نمی‌شوند." } },
       "header": { "type": "array", "description": { "en": "Words that mark the first row as a heading.", "fa": "واژه‌هایی که ردیف نخست را عنوان می‌کنند." } },
       "values": { "type": "object", "description": { "en": "Worked out values: field to an expression over row.", "fa": "مقدارهای محاسبه‌شده: فیلد به عبارتی روی row." } },
-      "existing": { "type": "string", "description": { "en": "update brings a held row up to date, keep leaves it.", "fa": "update ردیف موجود را به‌روز می‌کند، keep آن را نگه می‌دارد." } },
+      "existing": { "type": "string", "description": { "en": "update brings a held row up to date, fill writes only its empty fields, keep leaves it.", "fa": "update ردیف موجود را به‌روز می‌کند، fill فقط فیلدهای خالی آن را پر می‌کند، keep آن را نگه می‌دارد." } },
+      "lookups": { "type": "object", "additionalProperties": { "$ref": "#/inputs/record.import.lookup" }, "description": { "en": "The columns that name a row of another list by its text.", "fa": "ستون‌هایی که ردیفی از فهرست دیگر را با متنش نام می‌برند." } },
+      "keyOptional": { "type": "boolean", "description": { "en": "A row without the key is added.", "fa": "ردیف بدون کلید افزوده می‌شود." } },
       "restore": { "type": "object", "description": { "en": "Fixed values a held row is brought back to.", "fa": "مقدارهای ثابتی که ردیف موجود به آن‌ها برمی‌گردد." } },
       "settle": { "type": "object", "description": { "en": "Fixed values written together with another change.", "fa": "مقدارهای ثابتی که همراه تغییر دیگر نوشته می‌شوند." } }
+    } },
+    "record.import.lookup": { "type": "object", "description": { "en": "How a column of the sheet names a row of another list.", "fa": "ستون فایل چگونه ردیفی از فهرست دیگر را نام می‌برد." }, "properties": {
+      "code": { "type": "string", "description": { "en": "The field or property with the code.", "fa": "فیلد یا ویژگی کد." } },
+      "name": { "type": "string", "description": { "en": "The field or property with the name.", "fa": "فیلد یا ویژگی نام." } },
+      "aliases": { "type": "string", "description": { "en": "The field or property with other names, separated by commas.", "fa": "فیلد یا ویژگی نام‌های دیگر، جداشده با ویرگول." } }
     } },
     "source:actor-findings": { "type": "object", "description": { "en": "The parameters of the data source provider actor-findings.", "fa": "پارامترهای ارائه‌دهنده منبع داده actor-findings." }, "properties": {} },
     "source:actor-resolution": { "type": "object", "description": { "en": "The parameters of the data source provider actor-resolution.", "fa": "پارامترهای ارائه‌دهنده منبع داده actor-resolution." }, "properties": {
@@ -2187,8 +2203,40 @@
     "action:reminders.run": { "type": "object", "description": { "en": "The parameters of the action handler reminders.run.", "fa": "پارامترهای هندلر کنش reminders.run." }, "properties": {
       "recordTypes": { "type": "array", "description": { "en": "The models whose reminders are sent now.", "fa": "مدل‌هایی که یادآورهایشان اکنون فرستاده می‌شود." } }
     } },
+    "source:semantic-search": { "type": "object", "description": { "en": "The parameters of the provider semantic-search: the records near in meaning to a text.", "fa": "پارامترهای تأمین‌کننده semantic-search: رکوردهایی که معنایشان به یک متن نزدیک است." }, "properties": {
+      "text": { "type": "string", "description": { "en": "The filter of the request with the text; without it the search box of a grid.", "fa": "فیلتر درخواست که متن را دارد؛ بدون آن، کادر جستجوی جدول." } },
+      "top": { "type": "integer", "description": { "en": "How many of the nearest entries are asked for (1 to 100, default 10).", "fa": "شمار نزدیک‌ترین مدخل‌های خواسته‌شده (۱ تا ۱۰۰، پیش‌فرض ۱۰)." } },
+      "types": { "type": "array", "description": { "en": "The entry types that are kept.", "fa": "نوع مدخل‌هایی که نگه داشته می‌شود." } },
+      "least": { "type": "number", "description": { "en": "The least similarity that is kept, 0 to 1.", "fa": "کمترین شباهتی که نگه داشته می‌شود، ۰ تا ۱." } }
+    } },
+    "source:file-analysis": { "type": "object", "description": { "en": "The parameters of the provider file-analysis: what the analyser found in one stored file.", "fa": "پارامترهای تأمین‌کننده file-analysis: آنچه تحلیلگر در یک فایل ذخیره‌شده یافته است." }, "properties": {
+      "source": { "type": "string", "description": { "en": "The data source whose one row names the file.", "fa": "منبع داده‌ای که یک ردیف آن فایل را نام می‌برد." } },
+      "args": { "type": "object", "description": { "en": "The filters handed to the source.", "fa": "فیلترهایی که به منبع داده می‌شود." } },
+      "file": { "type": "string", "description": { "en": "The column with the storage key of the file.", "fa": "ستون کلید ذخیره‌سازی فایل." } },
+      "name": { "type": "string", "description": { "en": "The column with the name of the file.", "fa": "ستون نام فایل." } },
+      "read": { "type": "string", "enum": [ "document", "table", "table-text" ], "description": { "en": "How the file is read: a document or a table by the AI, or a table from the text of a PDF.", "fa": "شیوه خواندن فایل: سند یا جدول با هوش مصنوعی، یا جدول از متن PDF." } },
+      "readWhen": { "type": "object", "description": { "en": "Another way to read, each with a condition over param; the first that holds is used.", "fa": "شیوه‌های دیگر خواندن، هر یک با شرطی روی param؛ نخستین شرط برقرار به کار می‌رود." } },
+      "hint": { "type": "string", "description": { "en": "The request parameter whose text helps the AI.", "fa": "پارامتر درخواستی که متن آن به هوش مصنوعی کمک می‌کند." } },
+      "part": { "type": "string", "enum": [ "head", "tags", "specifications", "rows", "warnings" ], "description": { "en": "Which part of the analysis the rows are.", "fa": "ردیف‌ها کدام بخش تحلیل‌اند." } },
+      "permission": { "type": "string", "description": { "en": "The right the source is read under.", "fa": "مجوزی که منبع با آن خوانده می‌شود." } }
+    } },
+    "action:action.queue": { "type": "object", "description": { "en": "The parameters of the action handler action.queue: another action, run in the background after the commit.", "fa": "پارامترهای هندلر کنش action.queue: کنشی دیگر که پس از ثبت، در پس‌زمینه اجرا می‌شود." }, "properties": {
+      "action": { "type": "string", "description": { "en": "The key of the action to run.", "fa": "کلید کنشی که اجرا می‌شود." } },
+      "pass": { "type": "array", "description": { "en": "The values of the step the action is given.", "fa": "مقدارهایی از گام که به کنش داده می‌شود." } },
+      "failed": { "type": "string", "description": { "en": "The action that notes a refusal or a failure of the queued one, with its reason.", "fa": "کنشی که رد یا خطای کنش صف‌شده را با دلیل آن ثبت می‌کند." } }
+    } },
+    "action:file.upload-each": { "type": "object", "description": { "en": "The parameters of the action handler file.upload-each: every file of a field is stored and the steps run for each.", "fa": "پارامترهای هندلر کنش file.upload-each: هر فایل فیلد ذخیره و برای هر یک گام‌ها اجرا می‌شوند." }, "properties": {
+      "field": { "type": "string", "description": { "en": "The form field of the files.", "fa": "فیلد فرم فایل‌ها." } },
+      "profile": { "type": "string", "description": { "en": "The upload profile.", "fa": "نمایه بارگذاری." } },
+      "folder": { "type": "string", "description": { "en": "The logical folder files are kept in.", "fa": "پوشه منطقی که فایل‌ها در آن نگه داشته می‌شوند." } },
+      "maxFileMb": { "type": "number", "description": { "en": "The largest file, in megabytes.", "fa": "بزرگ‌ترین فایل، به مگابایت." } },
+      "maxFiles": { "type": "integer", "description": { "en": "The most files at a time.", "fa": "بیشترین تعداد فایل در هر بار." } },
+      "required": { "type": "boolean", "description": { "en": "At least one file is needed.", "fa": "دست‌کم یک فایل لازم است." } },
+      "steps": { "type": "array", "description": { "en": "The steps that run for each stored file, as those of action.steps.", "fa": "گام‌هایی که برای هر فایل ذخیره‌شده اجرا می‌شوند، مانند گام‌های action.steps." } }
+    } },
     "action:action.run": { "type": "object", "description": { "en": "The parameters of the action handler action.run.", "fa": "پارامترهای هندلر کنش action.run." }, "properties": {
-      "action": { "type": "string", "description": { "en": "The key of the action to run.", "fa": "کلید کنشی که اجرا می‌شود." } }
+      "action": { "type": "string", "description": { "en": "The key of the action to run.", "fa": "کلید کنشی که اجرا می‌شود." } },
+      "askWhenRun": { "type": "boolean", "description": { "en": "The right to the action is asked when the step runs, not before the whole action.", "fa": "مجوز کنش هنگام اجرای گام پرسیده می‌شود، نه پیش از کل کنش." } }
     } },
     "pipeline.union": { "type": "object", "description": { "en": "The inputs of pipeline.union.", "fa": "ورودی‌های pipeline.union." }, "properties": {
       "source": { "type": "string", "description": { "en": "The key of a grid data source.", "fa": "کلید یک منبع داده‌ی جدولی." } },
@@ -2268,6 +2316,8 @@
       "recordType": { "type": "string", "description": { "en": "The model (module.slug) of the record the posted id names.", "fa": "مدل (module.slug) رکوردی که شناسه ارسالی به آن اشاره می‌کند." } }
     } },
     "action:record.save": { "type": "object", "description": { "en": "The parameters of the action handler record.save.", "fa": "پارامترهای هندلر کنش record.save." }, "properties": {
+      "create": { "description": { "en": "false refuses a save without a row (no form offers it); { map } writes only these fields on a new row, in place of map.", "fa": "false یعنی ذخیره بدون ردیف رد می‌شود؛ { map } در ردیف تازه به‌جای map فقط این فیلدها را می‌نویسد." } },
+      "update": { "description": { "en": "false refuses a save of an existing row; { map } writes only these fields on an existing row, in place of map.", "fa": "false یعنی ذخیره روی ردیف موجود رد می‌شود؛ { map } در ردیف موجود به‌جای map فقط این فیلدها را می‌نویسد." } },
       "rules": { "type": "string", "description": { "en": "The rule set of the model (rules with this set) the write asks, after the rules without a set.", "fa": "مجموعه قاعده مدل (قاعده‌هایی با این set) که نوشتن پس از قاعده‌های بدون مجموعه می‌پرسد." } },
       "changes": { "type": "object", "description": { "en": "Returns the changed fields as text lines (label: old -> new) for a later step.", "fa": "فیلدهای تغییرکرده را به‌صورت خط‌های متن (برچسب: قدیم -> جدید) برای گام بعدی برمی‌گرداند." } },
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },

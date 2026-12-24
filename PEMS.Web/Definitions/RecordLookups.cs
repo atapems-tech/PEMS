@@ -19,7 +19,8 @@ namespace PEMS.Web.Definitions;
 /// target's rights), and <c>"visibleAs": "otherVisible"</c> adds a yes/no column that is false when the target row exists and the reader may not see it.
 /// SCRUM-1250 (ERP round 1), the two words of the entity grid's lookups: <c>"labelAccess": "grid"</c> reads the label and the columns of a lookup (nothing else of the target) under the permission of the
 /// source, not under the target's own rights and row access; <c>"from": "groupId", "target": "entity:Group"</c> in place of <c>field</c> labels a row two steps away: the id is the value an
-/// earlier lookup of the list gave (its name or one of its <c>columns</c>), and <c>target</c> says of what (a model or a platform entity).
+/// earlier lookup of the list gave (its name or one of its <c>columns</c>), and <c>target</c> says of what (a model or a platform entity). SCRUM-1374: <c>from</c> may also name a field of the rows
+/// that holds a plain id (a record of any kind, with the kind in another field): one lookup per kind, and the reader of the rows takes the one of its kind.
 /// </summary>
 public static class RecordLookups
 {
@@ -103,8 +104,8 @@ public static class RecordLookups
                 if (l["from"] is { } fromNode)
                 {
                     var given = lookups.Take(i).OfType<JsonObject>().SelectMany(e => ((e["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? []).Append(EntityJson.Str(e["name"]))).Append("id");   // SCRUM-1120: or the id of the row itself (another model or entity over the same table)
-                    if (l["field"] is not null || EntityJson.Str(fromNode) is not { } from || !given.Contains(from, StringComparer.Ordinal))
-                        errors.Add(new($"/lookups/{i}/from", "unknown-field", "Def_Err_UnknownField", "from names an earlier lookup of this list, one of its columns, or id (the row itself), whose value is the id of the row to label; it is given in place of field."));
+                    if (l["field"] is not null || EntityJson.Str(fromNode) is not { } from || !given.Contains(from, StringComparer.Ordinal) && !fields.Contains(from))   // SCRUM-1374: or a plain id field
+                        errors.Add(new($"/lookups/{i}/from", "unknown-field", "Def_Err_UnknownField", "from names an earlier lookup of this list, one of its columns, id (the row itself), or a field among the fields, whose value is the id of the row to label; it is given in place of field."));
                     if (l["label"] is null) errors.Add(new($"/lookups/{i}/label", "required", "Def_Err_Required", "A lookup with from names its label."));
                 }
                 if (l["from"] is null ? l["target"] is not null && !RecordLookupTree.Names(l) : EntityJson.Str(l["target"]) is not { } target || !(RecordEntityLookups.EntityTarget.IsMatch(target) || RecordSql.IsTypeKey(target)))
