@@ -372,6 +372,8 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         foreach (var s in EntityJson.Names(parameters?["search"])) if (!fields.Contains(s) && !(LabelSort(s) is { } sl && fields.Contains(sl.Lookup))) errors.Add(new("/search", "not-exposed", "Def_Err_NotReadable", $"The searched '{s}' must be one of the fields, or lookup.property of a lookup field among them."));   // SCRUM-1250 (G5)
         if (parameters?["searchParam"] is { } sparam && !(EntityJson.Str(sparam) is { } spn && RecordLookups.Label.IsMatch(spn))) errors.Add(new("/searchParam", "wrong-type", "Def_Err_Type", "searchParam names the request parameter whose text searches the grid (letters and digits)."));
         RecordRowsFrom.Check(parameters, fields, errors);   // SCRUM-1250 (G7)
+        if (parameters?["gate"] is { } gateNode && (EntityJson.Str(gateNode) is not { Length: > 0 } || (parameters["where"] as JsonObject)?["id"] is null))   // SCRUM-1080
+            errors.Add(new("/gate", "wrong-type", "Def_Err_Type", "gate is the name of a gate of the model, on a source of one row (its where names the id)."));
         // SCRUM-1250 (wave 2): "category.name" orders by a field of the record a lookup field (one of the fields) points to
         foreach (var s in EntityJson.Names(parameters?["sort"])) if (!fields.Contains(s.TrimStart('-')) && !(LabelSort(s) is { } label && fields.Contains(label.Lookup))) errors.Add(new("/sort", "not-exposed", "Def_Err_NotReadable", $"The default sort '{s}' must be one of the fields, or lookup.field: a field of the record a lookup field of the grid points to."));
         RecordOrderBy.Check(parameters, errors);   // SCRUM-1069
@@ -587,6 +589,13 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             var sql = $"SELECT {string.Join(", ", fields.Select(Read))}{from} ORDER BY {string.Join(", ", order)} OFFSET @p{paged.Count - 2} ROWS FETCH NEXT @p{paged.Count - 1} ROWS ONLY;";
             rows = await RecordDb.RowsAsync(db, sql, paged, fields, ct);
             foreach (var row in rows) foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
+        }
+
+        // SCRUM-1080: "gate": a source of one row (an edit form) reads the row only when the gate of the model lets it through; else it finds none, as for a row the reader may not see
+        if (request.Parameters.GetValueOrDefault("gate") is { Length: > 0 } gateName && rows.Count > 0)
+        {
+            var passed = await RecordGates.AllowedAsync(scope.ServiceProvider, db, type, gateName, rows.Select(r => RecordLookups.Id(r.GetValueOrDefault("id"))).OfType<int>().ToList(), request.Roles, request.UserName, ct);
+            total -= rows.RemoveAll(r => RecordLookups.Id(r.GetValueOrDefault("id")) is not { } rowId || !passed.Contains(rowId));
         }
 
         // SCRUM-1250 (wave 2, P22): the other side and the direction of a two-sided link row, before the lookups (one lookup labels the other side)
