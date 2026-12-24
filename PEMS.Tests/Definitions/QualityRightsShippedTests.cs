@@ -34,7 +34,13 @@ public sealed class QualityRightsShippedTests
     private static readonly string[] Models = ["itp", "itp-line", "ncr"];
     private static readonly string[] Screens = ["core.qc", "core.qc-kpi", "core.qc-itps", "core.qc-itp-details", "core.qc-ncrs", "core.qc-ncr-details"];
 
-    private static RecordType Type(string slug) => ModelRecords.Parse("quality", slug, ShippedDefinitions.Payload("model", "quality." + slug).ToJsonString());
+    private static RecordType Type(string slug)
+    {
+        var type = ModelRecords.Parse("quality", slug, ShippedDefinitions.Payload("model", "quality." + slug).ToJsonString());
+        using var db = PemsDbContextFactory.CreateInMemory("quality-rights-" + Guid.NewGuid());
+        Assert.Empty(ModelAdoptions.Register(type, EntityCatalog.Default(), db.Model));   // the columns of the adopted table, as at start
+        return type;
+    }
 
     private static IEnumerable<(string Key, string? Right)> Rights(string section) => Models.Select(m => ShippedDefinitions.ContainerPayload("model", "quality." + m))
         .Concat(Screens.Select(s => ShippedDefinitions.ContainerPayload("screen", s)))

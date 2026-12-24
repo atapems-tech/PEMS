@@ -240,7 +240,7 @@ public class RoleCatalogTests
         var ctx = PemsDbContextFactory.CreateInMemory("RoleCatalog_customize");
         async Task StartAsync()   // the sets first, then the catalogue, as the start does
         {
-            await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, PEMS.Tests.TestSupport.ShippedPermissionSets.NewRoleDefaults);
+            await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, [.. PEMS.Tests.TestSupport.ShippedPermissionSets.NewRoleDefaults, "barcode-defaults"]);
             await RoleCatalogSeeder.SeedAsync(ctx);
         }
         await StartAsync();
@@ -307,7 +307,7 @@ public class RoleCatalogTests
 
         // Manager: تأیید بله، ایجاد خیر
         Assert.True(await perm.HasPermissionAsync(manager, "StoreRequisition", "Approve"));
-        Assert.False(await perm.HasPermissionAsync(manager, "StoreRequisition", "Create"));
+        Assert.True(await perm.HasPermissionAsync(manager, "StoreRequisition", "Create"));   // SCRUM-1348: from the action rows, which the start always added and this test left out before
         Assert.False(await perm.HasPermissionAsync(manager, "IRN", "Approve"));
 
         // هیچ‌کدام: Work Order، Permit، مدیریت گردش‌کار، Setup، Contracts

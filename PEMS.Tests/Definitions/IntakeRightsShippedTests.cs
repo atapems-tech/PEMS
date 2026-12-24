@@ -11,10 +11,12 @@ public sealed class IntakeRightsShippedTests
     private const string Right = "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create";
 
     private static RecordType Shipped(string model, string[] held, params RecordType[] targets)
-        => ModelRecords.Parse("ai", model, ShippedDefinitions.Payload("model", "ai." + model)) with
-        {
-            RowBound = new RowAccessBound(held.ToHashSet(), new Dictionary<string, AdoptedTable?>()) { Targets = targets.ToDictionary(t => t.Key, t => t) }
-        };
+    {
+        var type = ModelRecords.Parse("ai", model, ShippedDefinitions.Payload("model", "ai." + model));
+        using var db = PemsDbContextFactory.CreateInMemory("intake-rights-" + Guid.NewGuid());
+        Assert.Empty(ModelAdoptions.Register(type, EntityCatalog.Default(), db.Model));   // the columns of the adopted table, as at start
+        return type with { RowBound = new RowAccessBound(held.ToHashSet(), new Dictionary<string, AdoptedTable?>()) { Targets = targets.ToDictionary(t => t.Key, t => t) } };
+    }
 
     private static string? Condition(RecordType type, string? user)
     {
