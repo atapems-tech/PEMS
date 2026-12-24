@@ -3,6 +3,8 @@ using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Tests.TestSupport;
+using PEMS.UI.Manifest;
+using PEMS.UI.Rendering;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -178,11 +180,31 @@ public sealed partial class PartCatalogueRequestShippedTests
         Assert.DoesNotContain("Viewer", Roles("Create"));
     }
 
+    /// <summary>The containers of the module: its models, flow, module and screens.</summary>
+    private static List<string> Files() => Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)
+        .Where(f => Path.GetFileName(f) is var name && (name.StartsWith("part-catalogue", StringComparison.Ordinal) || name.StartsWith("core.pc-", StringComparison.Ordinal))).ToList();
+
+    [Fact]
+    public void Every_container_of_the_module_passes_the_checks_of_all_its_parts()
+    {
+        // the ship of a start names the first problem of a container only: this names them all
+        var registry = new PemsComponentRegistry();
+        var kinds = ShippedKinds.Build(registry, new ComponentManifestCatalog(registry)).ToDictionary(k => k.Key, StringComparer.Ordinal);
+        var problems = new List<string>();
+        foreach (var file in Files())
+        {
+            var envelope = JsonNode.Parse(File.ReadAllText(file))!;
+            var errors = DefinitionMembers.ContainerErrors(envelope["kind"]!.GetValue<string>(), envelope["payload"]!.ToJsonString(), kinds, new DefinitionLimits());
+            Assert.NotNull(errors);
+            problems.AddRange(errors!.Select(e => $"{Path.GetFileName(file)} {e.Pointer}: {e.Message}"));
+        }
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
     [Fact]
     public void No_part_catalogue_definition_calls_module_code_and_no_module_class_is_left()
     {
-        var files = Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)
-            .Where(f => Path.GetFileName(f) is var name && (name.StartsWith("part-catalogue", StringComparison.Ordinal) || name.StartsWith("core.pc-", StringComparison.Ordinal))).ToList();
+        var files = Files();
         Assert.True(files.Count > 15, "The part catalogue has its models, flow and screens.");
         Assert.All(files, f => Assert.DoesNotMatch(CallsCode(), File.ReadAllText(f)));
         Assert.DoesNotContain(typeof(EngineRegistrations).Assembly.GetTypes(), t => t.Namespace == "PEMS.Web.Functions.PartCatalogue");

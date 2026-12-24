@@ -27,7 +27,7 @@ sec.correspondence | section |  | bi-envelope-paper | CorrespondenceDocControl |
 sec.quality | section |  | bi-patch-check | QualityControl | Module:QualityControl
   quality.qc | link | /p/qc | bi-patch-check | QC / QA | Always
   quality.moc | link | /moc/change | bi-arrow-repeat | MOC | Always
-sec.procurement | section |  | bi-cart3 | Nav_ProcurementSupplyChain | Module:EngineeringManagement|Module:ContractManagement|Module:Inventory|Flag:PartCatalogue|Flag:PartCatalogueReports
+sec.procurement | section |  | bi-cart3 | Nav_ProcurementSupplyChain | Module:EngineeringManagement|Module:ContractManagement|Module:Inventory|RoleAction:PartCatalogue.View|RoleAction:PartCatalogue.Create|RoleAction:PartCatalogue.Review|RoleAction:PartCatalogue.Approve|RoleAction:PartCatalogue.Admin
   proc.vendors | link | /p/vendors | bi-building | Vendors | Module:ContractManagement&Perm:Vendors.View
   proc.sub.avl | subheading |  |  | Nav_Proc_Avl | Perm:Avl.View
     proc.avl.entries | link | /p/avl | bi-patch-check | Nav_Proc_AvlEntries | Perm:Avl.View
@@ -51,9 +51,9 @@ sec.procurement | section |  | bi-cart3 | Nav_ProcurementSupplyChain | Module:En
     proc.wh.sr | link | /p/store-requisitions | bi-clipboard-check | Store Requisitions | Module:Inventory&Perm:StoreRequisition.View
     proc.wh.replenishment | link | /p/replenishment | bi-cart-plus | Repl_Menu | Module:Inventory&Perm:ReplenishmentRecommendation.View
     proc.wh.masterdata | link | /p/inventory-master-data | bi-collection | Master Data | Module:Inventory&Perm:InventoryMasterData.View
-    proc.wh.partcatalogue | link | /p/pc-requests | bi-journal-plus | Pc_Menu | Flag:PartCatalogue
-    proc.wh.partcatalogue.reports | link | /p/pc-report | bi-bar-chart-line | PcRpt_Menu | Flag:PartCatalogueReports
-    proc.wh.partcatalogue.admin | link | /p/pc-admin | bi-sliders | Pc_Title_Admin | Flag:PartCatalogueAdmin
+    proc.wh.partcatalogue | link | /p/pc-requests | bi-journal-plus | Part Catalogue | RoleAction:PartCatalogue.Create|RoleAction:PartCatalogue.Review|RoleAction:PartCatalogue.Approve|RoleAction:PartCatalogue.Admin
+    proc.wh.partcatalogue.reports | link | /p/pc-report | bi-bar-chart-line | Part Catalogue reports | RoleAction:PartCatalogue.View|RoleAction:PartCatalogue.Review|RoleAction:PartCatalogue.Approve|RoleAction:PartCatalogue.Admin
+    proc.wh.partcatalogue.admin | link | /p/pc-admin | bi-sliders | Part Catalogue Administration | RoleAction:PartCatalogue.Admin
 sec.projctrl | section |  | bi-sliders | ProjectControls | Module:ProjectControls
   proj.meetings | link | /p/meetings | bi-people | Meetings | Always
   proj.reports | link | /p/report-correspondence | bi-graph-up | Reports | Always
