@@ -457,9 +457,11 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
             foreach (var (column, expression) in add) row[column] = Value(expression.Evaluate(Context(at)));
             if (codes.Count > 0)
             {
-                var context = Context(at);
                 foreach (var (column, entries) in codes)
+                {
+                    var context = Context(at);   // of its own: a column of codes may read the codes written before it
                     row[column] = Listed(row.GetValueOrDefault(column)).Concat(entries.Where(e => e.When?.EvaluateCondition(context) != false).SelectMany(e => e.Of is { } of ? Listed(Value(of.Evaluate(context))) : [e.Code!])).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+                }
             }
             foreach (var (column, columns) in digest) row[column] = Digest(columns.Select(c => row.GetValueOrDefault(c)));
             if (when is null || when.EvaluateCondition(Context(at))) kept.Add((row, at));

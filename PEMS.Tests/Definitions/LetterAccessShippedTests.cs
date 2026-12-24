@@ -61,7 +61,7 @@ public sealed class LetterAccessShippedTests
 
     [Fact]
     public void The_model_offers_no_export_and_no_change_of_its_own()
-        => Assert.Equal(["create", "delete", "edit", "export", "toggle", "transition"], ShippedDefinitions.ContainerPayload("model", "correspondence.letter")["access"]!["derivedOff"]!.AsArray().Select(v => (string)v!).Order(StringComparer.Ordinal));
+        => Assert.Equal(["create", "delete", "edit", "export", "read", "toggle", "transition"], ShippedDefinitions.ContainerPayload("model", "correspondence.letter")["access"]!["derivedOff"]!.AsArray().Select(v => (string)v!).Order(StringComparer.Ordinal));
 
     [Theory]
     [InlineData("mr-letters", "MaterialRequisition.View", "related-mr")]

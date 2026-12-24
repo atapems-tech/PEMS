@@ -30,7 +30,21 @@ public sealed class ShippedPackageWorld
     public ShippedPackageWorld()
     {
         Shipped = NewEditor().Definitions.ShipAsync(Package, "system").GetAwaiter().GetResult();
+        // a start adds the reference rows of the modules after the definitions; a flow names its owners by these responsibilities
+        using var db = PemsDbContextFactory.CreateInMemory(_database);
+        db.AddRange(Package.Where(p => p.Kind == "module").SelectMany(p => Responsibilities(JsonNode.Parse(p.PayloadJson))).Distinct(StringComparer.Ordinal)
+            .Select(key => new PEMS.Domain.Entities.WorkflowActorResponsibility { ResponsibilityKey = key, DisplayName = key }));
+        db.SaveChanges();
     }
+
+    /// <summary>The keys of the responsibilities the reference rows of a module add.</summary>
+    private static IEnumerable<string> Responsibilities(JsonNode? node) => node switch
+    {
+        JsonObject o => (o["recordType"] is JsonValue type && type.ToString() == "part-catalogue.responsibility" && o["rows"] is JsonArray rows
+            ? rows.Select(r => r?["values"]?["responsibility-key"]?.ToString()).OfType<string>() : []).Concat(o.SelectMany(p => Responsibilities(p.Value))),
+        JsonArray a => a.SelectMany(Responsibilities),
+        _ => [],
+    };
 
     public sealed record Editor(DefinitionService Definitions, DefinitionStore Store, PEMSDbContext Db, DefinitionImpactService Impact, DerivedDefinitions Derived, ChangeSetService Sets);
 

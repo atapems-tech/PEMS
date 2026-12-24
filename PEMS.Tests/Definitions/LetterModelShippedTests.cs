@@ -120,10 +120,10 @@ public sealed class LetterModelShippedTests
         Assert.Equal("Incoming", parameters["defaults"]!["letter-type"]!.GetValue<string>());
         Assert.Equal("Registered", parameters["defaults"]!["status"]!.GetValue<string>());
         Assert.Equal(new[] { "subject", "sender" }, parameters["required"]!.AsArray().Select(n => n!.GetValue<string>()));
-        // the action's own permission decides: the model asks no second right for a create (no role would hold it), and reading keeps its right
+        // the action's own permission decides: the model asks no second right for a create (no role would hold it), and every source, step and row rule names the right of its read
         Assert.Null(Type().CreatePermission);
-        Assert.NotNull(Type().ReadPermission);
-        Assert.Contains("create", Flat()["derivedOff"]!.AsArray().Select(n => n!.GetValue<string>()));
+        Assert.Null(Type().ReadPermission);
+        Assert.Subset(Flat()["derivedOff"]!.AsArray().Select(n => n!.GetValue<string>()).ToHashSet(), new HashSet<string> { "create", "read" });   // no address of the model gives rows without that right
         Assert.DoesNotContain("RegisterIncoming", File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core.letters.json")));   // the old operation no longer has a caller
     }
 
