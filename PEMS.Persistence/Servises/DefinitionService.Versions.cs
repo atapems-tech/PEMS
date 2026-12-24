@@ -146,12 +146,15 @@ public sealed partial class DefinitionService
         Touch(def, def.Revision);
     }
 
-    /// <summary>The other instances read the definitions of <paramref name="kind"/> again once this is saved.</summary>
+    /// <summary>
+    /// The other instances read the definitions of <paramref name="kind"/> again once this is saved. Once per save: a publish that goes into a container of the same kind asks twice, and a second
+    /// step would compare with a value the database does not have yet.
+    /// </summary>
     private async Task BumpStampAsync(string kind, CancellationToken ct)
     {
-        var stamp = await _db.DefinitionStamps.FirstOrDefaultAsync(s => s.Kind == kind, ct);
+        var stamp = await _db.DefinitionStamps.FindAsync([kind], ct);
         if (stamp == null) _db.DefinitionStamps.Add(new DefinitionStamp { Kind = kind, Value = 1 });
-        else { _db.Entry(stamp).Property(s => s.Value).OriginalValue = stamp.Value; stamp.Value++; }
+        else if (_db.Entry(stamp).State == EntityState.Unchanged) stamp.Value++;
     }
 
     private void Touch(Definition d, long expected)
