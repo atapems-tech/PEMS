@@ -125,11 +125,9 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
 
     private static bool Flag(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
 
-    private static ActionOutcome Refuse(JsonNode? message, IReadOnlyDictionary<string, string?> values)
-    {
-        string Fill(string text) => values.Aggregate(text, (t, v) => t.Replace("{" + v.Key + "}", v.Value ?? ""));
-        return ActionOutcome.Refused(TranslatableText.Of(("en", Fill((string)message!["en"]!)), ("fa", Fill((string)message["fa"]!))));
-    }
+    private static ActionOutcome Refuse(JsonNode? message, IReadOnlyDictionary<string, string?> values, Dictionary<string, object?>? rows = null)
+        => ActionOutcome.Refused(RefusalTexts.Fill(TranslatableText.Of(("en", (string)message!["en"]!), ("fa", (string)message["fa"]!)), new Dictionary<string, object?>(StringComparer.Ordinal)
+            { ["values"] = values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["rows"] = rows ?? [] }, "values"));
 
     private static Dictionary<string, string?> Texts(Dictionary<string, object?> row) => row.ToDictionary(r => r.Key, r => RecordPosting.Text(r.Value), StringComparer.Ordinal);
 
@@ -170,7 +168,8 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         }
         if (rows.Count == 0 && Flag(p["optional"])) return ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { ["found"] = "false" });
         if (rows.Count == 0) return p["missing"] is { } missing ? Refuse(missing, invocation.Values) : model.Kind.NotFound();
-        if (p["agree"] is JsonObject agree && rows.Any(r => agree["fields"]!.AsArray().Any(f => !Same(r[(string)f!], rows[0][(string)f!])))) return Refuse(agree["message"], invocation.Values);
+        if (p["agree"] is JsonObject agree && agree["fields"]!.AsArray().Select(f => (string)f!).ToList() is var fields && rows.Any(r => fields.Any(f => !Same(r[f], rows[0][f]))))
+            return Refuse(agree["message"], invocation.Values, fields.ToDictionary(f => f, f => (object?)string.Join(", ", rows.Select(r => RecordPosting.Text(r[f])).Where(t => !string.IsNullOrEmpty(t)).Distinct())));
         var returned = new Dictionary<string, string?>(Texts(rows[0]), StringComparer.Ordinal) { ["found"] = "true" };
         foreach (var slug in model.Worded) returned[slug + ".stored"] = RecordPosting.Text(model.Stored(slug, rows[0][slug]));   // as the engine returns it (SCRUM-1120)
         return ActionOutcome.Done(null, null, returned);

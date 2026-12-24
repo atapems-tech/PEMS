@@ -393,7 +393,8 @@
               "progress",
               "requisitionNumbers",
               "intakeOpen",
-              "refusal"
+              "refusal",
+              "material"
             ]
           },
           "permission": "WorkOrder.View"
