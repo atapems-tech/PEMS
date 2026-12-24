@@ -47,10 +47,10 @@ public static class RecordAccess
     /// </summary>
     public const string Permission = "permission";
 
-    /// <summary>The definition check of <see cref="Permission"/>.</summary>
+    /// <summary>The definition check of <see cref="Permission"/>: Module.Action, or several with | between them, of which the reader holds one (SCRUM-1374).</summary>
     public static void CheckPermission(JsonNode? permission, string at, List<DefinitionFieldError> errors)
     {
-        if (permission is not null && !(EntityJson.Str(permission) is { } named && RecordSql.Permission.IsMatch(named))) errors.Add(new(at, "invalid-name", "Def_Err_Key", "permission is Module.Action."));
+        if (permission is not null && !(EntityJson.Str(permission) is { } named && named.Split('|').All(p => RecordSql.Permission.IsMatch(p)))) errors.Add(new(at, "invalid-name", "Def_Err_Key", "permission is Module.Action, or several with | between them."));
     }
 
     /// <summary>The rows of the type as the part sees them: bound to the reader, or every row for a holder of the named <paramref name="permission"/>; null when the reader does not hold it. No read right is asked without one.</summary>

@@ -7,14 +7,21 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>The operations of the test: one answers a file, one an object.</summary>
-public sealed class FileHostSample
+public interface IFileHostSample
+{
+    [PemsOperation("FileHostTest", "Picture", "Sample.View")]
+    Task<FileHostSample.Answer> PictureAsync(int id);
+
+    [PemsOperation("FileHostTest", "Found", "Sample.View")]
+    Task<object> FoundAsync(string code);
+}
+
+public sealed class FileHostSample : IFileHostSample
 {
     public sealed record Answer(bool Success, string? Error, byte[] Bytes, string FileName, string ContentType);
 
-    [PemsOperation("FileHostTest", "Picture", "Sample.View")]
     public Task<Answer> PictureAsync(int id) => Task.FromResult(new Answer(true, null, "abc"u8.ToArray(), id + ".svg", "image/svg+xml"));
 
-    [PemsOperation("FileHostTest", "Found", "Sample.View")]
     public Task<object> FoundAsync(string code) => Task.FromResult<object>(new { success = false, code });
 }
 
@@ -29,7 +36,7 @@ public class FileHostTests
     }
 
     private static OperationReader Reader(bool allowed)
-        => new(new ServiceCollection().AddSingleton(new FileHostSample()).AddSingleton<IDefinitionAccess>(new Access(allowed)).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(), Operations);
+        => new(new ServiceCollection().AddSingleton<IFileHostSample>(new FileHostSample()).AddSingleton<IDefinitionAccess>(new Access(allowed)).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(), Operations);
 
     private static Dictionary<string, string?> Parameters(string action, string args) => new() { ["model"] = "FileHostTest", ["action"] = action, ["args"] = args };
 

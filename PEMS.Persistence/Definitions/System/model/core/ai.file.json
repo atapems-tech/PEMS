@@ -277,23 +277,9 @@
             "permission": "AIExtraction.View"
           },
           {
-            "permission": "TableExtraction.View"
-          },
-          {
             "everyone": true,
             "where": {
               "intake-stage": {
-                "null": false
-              }
-            }
-          },
-          {
-            "permission": "OCRProcessing.Create"
-          },
-          {
-            "permission": "EngineeringDocuments.Edit",
-            "where": {
-              "document": {
                 "null": false
               }
             }

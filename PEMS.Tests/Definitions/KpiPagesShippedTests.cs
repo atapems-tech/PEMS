@@ -198,7 +198,7 @@ public sealed class KpiPagesShippedTests
         var (outcome, _) = await CheckedAsync(key, target, warn);
 
         Assert.False(outcome.Ok);
-        Assert.Equal(message, outcome.Message!.Texts["en"]);
+        Assert.Equal(message, outcome.FormError!.Texts["en"]);
     }
 
     [Theory]

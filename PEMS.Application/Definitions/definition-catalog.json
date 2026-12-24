@@ -2316,6 +2316,8 @@
       "recordType": { "type": "string", "description": { "en": "The model (module.slug) of the record the posted id names.", "fa": "مدل (module.slug) رکوردی که شناسه ارسالی به آن اشاره می‌کند." } }
     } },
     "action:record.save": { "type": "object", "description": { "en": "The parameters of the action handler record.save.", "fa": "پارامترهای هندلر کنش record.save." }, "properties": {
+      "create": { "description": { "en": "false refuses a save without a row (no form offers it); { map } writes only these fields on a new row, in place of map.", "fa": "false یعنی ذخیره بدون ردیف رد می‌شود؛ { map } در ردیف تازه به‌جای map فقط این فیلدها را می‌نویسد." } },
+      "update": { "description": { "en": "false refuses a save of an existing row; { map } writes only these fields on an existing row, in place of map.", "fa": "false یعنی ذخیره روی ردیف موجود رد می‌شود؛ { map } در ردیف موجود به‌جای map فقط این فیلدها را می‌نویسد." } },
       "rules": { "type": "string", "description": { "en": "The rule set of the model (rules with this set) the write asks, after the rules without a set.", "fa": "مجموعه قاعده مدل (قاعده‌هایی با این set) که نوشتن پس از قاعده‌های بدون مجموعه می‌پرسد." } },
       "changes": { "type": "object", "description": { "en": "Returns the changed fields as text lines (label: old -> new) for a later step.", "fa": "فیلدهای تغییرکرده را به‌صورت خط‌های متن (برچسب: قدیم -> جدید) برای گام بعدی برمی‌گرداند." } },
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },

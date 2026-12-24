@@ -1110,7 +1110,7 @@ Pattern: a second, read-only model on the same table shows another module only t
 
 `{ "handler": "record.read", "parameters": { "recordType": "m.request", "permission": "Buying.Edit" }, "values": { "id": "step:d.request" } }`
 
-Rule: never add another module's permission to the `rowAccess` of a model so that a step or a list of that module can read it. Such a rule also opens the model's derived lists, options, search and every lookup to it. Name the permission on the part. The value is the permission the action or source itself asks.
+Rule: never add another module's permission to the `rowAccess` of a model so that a step or a list of that module can read it. Such a rule also opens the model's derived lists, options, search and every lookup to it. Name the permission on the part. The value is the permission the action or source itself asks. When two rights open the same part, name both with `|`: `"permission": "OCRProcessing.Create|EngineeringDocuments.Edit"` (SCRUM-1374); the reader holds one of them.
 
 Fixed with it: `workflow.start` and the source of `record.createFrom` asked row access on a type that was not bound to the reader, so a model with a `permission` rule let nobody through.
 

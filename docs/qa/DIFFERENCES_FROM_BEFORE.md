@@ -201,3 +201,39 @@ Checked against the code of main on 2026-12-24. R3 is gone: the refusals of the 
 | PP2 | Improvement | A shortage check of an order whose recipe has a base quantity of zero ended in an error | the needed quantity is zero | - |
 | PP3 | Improvement | A period with a wrong date text gave no useful answer (not checked what it showed) | the default period is shown | - |
 | PP4 | Improvement | A percentage exactly between two values was rounded to the even one | it is rounded up, as everywhere else | - |
+
+## AI, indicators, barcode and imports (B10: SCRUM-1060, 1087, 1374)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| IN1 | Improvement | The small text under a KPI tile, and names such as Material Cost, Planned (Preventive), Unassigned and Unknown, were English on the Persian page | They are shown in the language of the page | - |
+| IN2 | Improvement | A target typed with Persian digits was refused | It is accepted | - |
+| IN3 | Improvement | A percentage exactly between two values was rounded to the even one | It is rounded up, as everywhere else | - |
+| IN4 | Improvement | The equipment without a functional location stood under "Unassigned" in English only | The name follows the language | - |
+| IN5 | Limitation | With the reliability module switched off, the KPI pages left only the reliability figures empty | The KPI pages show no figures at all, because the targets and the fleet figures are in that module | Decide only if an installation runs without reliability |
+| IN6 | Limitation | A target written as "5." or "+5" was accepted | "Enter numbers only." is shown; 5, 5.0 and .5 are accepted | accept? |
+| IM1 | Improvement | The result of the employee and instrument import gave only counts | It also names the first five lines with a problem and why | - |
+| IM2 | Improvement | A calibration interval that is not a number was silently left empty | The line is named as a problem | - |
+| IM3 | Improvement | The role matrix showed the import center as hidden for some roles that did see it | It shows the same as the menu | - |
+| IM4 | Limitation | An instrument row without a type was created with an empty type | The line is refused, as on the instrument form | accept? |
+| IM5 | Limitation | A tag that stands on two active equipment took the first one | The line is refused: nothing is guessed | accept? |
+| IM6 | Limitation | The page Import preview and its two actions | Nothing opened it any more; imports with a review use the staged import | accept? |
+| BA1 | Improvement | Scanning a disabled, revoked or replaced code | The answer says that the code is disabled or revoked; before it gave only the error code | - |
+| BA2 | Improvement | Bulk barcodes when every chosen equipment has one | The page says so; before it led to an empty label file | - |
+| BA3 | Limitation | Print count of a bulk run | A new code counts its first print when it is made; opening the label sheet again no longer adds a print | accept? |
+| BA4 | Improvement | Filter "discipline" of the bulk page | It lists the disciplines that have active equipment, not every discipline | - |
+| BA5 | Limitation | Bulk barcodes | At most 1000 equipment in one run (the page itself shows 200) | accept? |
+| AI1 | Improvement | Of an approved or rejected AI tag or specification only the time was stored | Who decided is stored too | - |
+| AI2 | Improvement | The AI intake queue got only the 100 newest files | It shows up to 5000 files and sorts and filters on every column | - |
+| AI3 | Limitation (closes a gap) | Any signed-in user could open the AI details of any stored file by its number on the intake review page | Only a file of the intake queue opens there | accept? |
+| AI4 | Improvement | The refusals of the table review were in Persian only | They follow the language | - |
+| AI5 | Improvement | The AI looked for uploaded files in the public web folder, but they are kept in the protected storage, so the analysis failed with "file not found" | It reads them from the protected storage | - |
+| AI6 | Improvement | The links proposed after routing could name records the user may not see | Only records the user may see are proposed | - |
+| AI7 | Limitation | A failed AI analysis was tried again by the background service | The failure and its reason are noted at once; the file waits for a person | The person starts it again on the OCR queue page |
+| AI8 | Improvement | A file that already had a record could be routed again and got a second record | The second routing is refused | - |
+| AI9 | Improvement | The table staged for review was read by the AI a second time | The rows shown are the rows staged (one reading is kept for ten minutes) | - |
+| AI10 | Improvement | The insights page asked the AI model for each of its parts, also for the plain figures | The figures come at once; only the summary waits for the model | - |
+| AI11 | Limitation (closes a gap) | The AI search, the delay insights and the assistant showed documents to any signed-in user | They use only the documents the user may see (engineering documents, vendor documents) | accept? |
+| AI12 | Limitation | The assistant got every linked record of an equipment or document as text | It gets the first 1000 characters of each list | accept? |
+| AI13 | Improvement | The suggestion of an NCR pattern and the errors of the assistant were in Persian only | They follow the language | - |
+| AI14 | Limitation | The suggestion of an NCR pattern repeated the number of NCRs | The number stands in its own column only | accept? |

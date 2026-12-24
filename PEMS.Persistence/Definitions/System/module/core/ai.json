@@ -200,7 +200,8 @@
             "where": {
               "id": "param:id"
             },
-            "gate": "analyse"
+            "gate": "analyse",
+            "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
           }
         }
       },
@@ -1281,7 +1282,8 @@
                     "en": "The file was not found.",
                     "fa": "فایل پیدا نشد."
                   },
-                  "gate": "analyse"
+                  "gate": "analyse",
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
                 },
                 "values": {
                   "id": "field:id"
@@ -1296,7 +1298,8 @@
                   },
                   "set": {
                     "ai-status": "'Processing'"
-                  }
+                  },
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
                 },
                 "values": {
                   "id": "field:id"
@@ -1369,7 +1372,8 @@
                   "where": {
                     "ai-status": "Processing"
                   },
-                  "gate": "analyse"
+                  "gate": "analyse",
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
                 },
                 "values": {
                   "id": "field:id"
@@ -1386,7 +1390,8 @@
                     "ai-status": "'Failed'",
                     "ai-error": "values.reason",
                     "ai-processed-at": "now()"
-                  }
+                  },
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
                 },
                 "values": {
                   "id": "field:id",
@@ -1447,7 +1452,8 @@
                   "where": {
                     "ai-status": "Processing"
                   },
-                  "gate": "analyse"
+                  "gate": "analyse",
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
                 },
                 "values": {
                   "id": "field:id"
@@ -1525,7 +1531,8 @@
                     "ai-tags": "values.tags",
                     "ai-confidence": "values.confidence",
                     "ai-processed-at": "now()"
-                  }
+                  },
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
                 },
                 "values": {
                   "id": "field:id",
@@ -1544,7 +1551,8 @@
                     "review-status": "Draft"
                   },
                   "delete": true,
-                  "maxRows": 5000
+                  "maxRows": 5000,
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
                 },
                 "values": {
                   "id": "field:id"
@@ -1559,7 +1567,8 @@
                     "review-status": "Draft"
                   },
                   "delete": true,
-                  "maxRows": 5000
+                  "maxRows": 5000,
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
                 },
                 "values": {
                   "id": "field:id"
@@ -1624,7 +1633,8 @@
                     "review-status": "Draft"
                   },
                   "delete": true,
-                  "maxRows": 5000
+                  "maxRows": 5000,
+                  "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
                 },
                 "values": {
                   "id": "field:id"

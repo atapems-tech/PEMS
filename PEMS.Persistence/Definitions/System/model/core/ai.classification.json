@@ -261,12 +261,6 @@
                 "null": false
               }
             }
-          },
-          {
-            "permission": "OCRProcessing.Create"
-          },
-          {
-            "permission": "EngineeringDocuments.Edit"
           }
         ]
       }
