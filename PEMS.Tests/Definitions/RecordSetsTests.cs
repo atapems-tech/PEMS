@@ -110,7 +110,8 @@ public sealed class RecordSetsTests
 
         var run = await RunAsync(sets, []);
         var period = Assert.Single(run["period"]);
-        Assert.Equal((3m, "x", true, null, "2026-12-21"), ((decimal)period["days"]!, (string)period["name"]!, (bool)period["open"]!, period["none"], (string)period["start"]!));
+        Assert.Null(period["none"]);
+        Assert.Equal((3m, "x", true, "2026-12-21"), ((decimal)period["days"]!, (string)period["name"]!, (bool)period["open"]!, (string)period["start"]!));
         Assert.Equal("2026-12-01", Assert.Single((await RunAsync(sets, [], new() { ["start"] = "2026-12-01" }))["period"])["start"]);
     }
 

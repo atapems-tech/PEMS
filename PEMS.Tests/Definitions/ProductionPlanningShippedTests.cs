@@ -104,7 +104,7 @@ public sealed class ProductionPlanningShippedTests
         return rows.Select(r => Line(r, "materialCode", "unit", "plannedGrossQuantity", "actualInputQuantity", "varianceQuantity", "variancePercent", "status"));
     }
 
-    private static Dictionary<string, object?> Input(int id, int material, int? unit, int quantity) => Row(("id", id), ("material", material), ("uom", unit is { } u ? (decimal)u : null), ("quantity", quantity));
+    private static Dictionary<string, object?> Input(int id, int material, int? unit, int quantity) => Row(("id", id), ("material", material), ("uom", unit is { } u ? (object?)(decimal)u : null), ("quantity", quantity));
 
     [Fact]
     public async Task A_variance_is_per_material_and_unit_and_never_over_two_units()   // SCRUM-898
@@ -135,7 +135,7 @@ public sealed class ProductionPlanningShippedTests
         Assert.Equal(["WC-FAST 1 60 6 80 20 80 90 - 80 - Unavailable", "WC-IDLE 0 0 0 0 0 - 0 - 0 - NoData", "WC-SLOW 2 660 0 80 0 60 100 - 100 - Unavailable"], rows.Select(r => Line(r, columns)));   // the order of two runs counts once
 
         static Dictionary<string, object?> Center(int id, string code) => Row(("id", id), ("code", code), ("name", code));
-        static Dictionary<string, object?> Run(int id, int order, int? center, string started, string? ended) => Row(("id", id), ("order", order), ("center", center is { } c ? (decimal)c : null), ("started", started), ("ended", ended));
+        static Dictionary<string, object?> Run(int id, int order, int? center, string started, string? ended) => Row(("id", id), ("order", order), ("center", center is { } c ? (object?)(decimal)c : null), ("started", started), ("ended", ended));
     }
 
     [Fact]
