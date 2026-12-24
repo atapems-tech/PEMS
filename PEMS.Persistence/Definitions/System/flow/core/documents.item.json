@@ -574,7 +574,7 @@
           "issued"
         ],
         "to": "client-approved",
-        "gate": "clientResponse",
+        "gate": "client-response",
         "inbox": false,
         "effects": [
           {
@@ -634,7 +634,7 @@
           "issued"
         ],
         "to": "rejected",
-        "gate": "clientResponse",
+        "gate": "client-response",
         "inbox": false,
         "effects": [
           {

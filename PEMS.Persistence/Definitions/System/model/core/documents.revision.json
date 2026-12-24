@@ -673,7 +673,7 @@
                   },
                   "desc": true,
                   "optional": true,
-                  "orderExpr": "matches(coalesce(row['revision-no'], ''), '[0-9]+') ? number(row['revision-no']) : -1"
+                  "orderExpr": "contains(coalesce(row['revision-no'], ''), '.') ? -1 : coalesce(number(row['revision-no']), -1)"
                 },
                 "values": {
                   "document": "field:id"

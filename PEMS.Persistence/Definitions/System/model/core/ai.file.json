@@ -518,7 +518,11 @@
             "limit": 1,
             "fields": [
               "id",
-              "file-name"
+              "file-name",
+              {
+                "name": "created-at",
+                "hidden": true
+              }
             ],
             "computed": [
               {

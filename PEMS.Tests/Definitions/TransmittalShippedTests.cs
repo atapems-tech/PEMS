@@ -4,6 +4,7 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Tests.TestSupport;
 using PEMS.UI.Abstractions;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 

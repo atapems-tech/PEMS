@@ -589,7 +589,7 @@
             "en": "You can only approve documents in your own discipline"
           }
         },
-        "clientResponse": {
+        "client-response": {
           "permission": "Document.RecordClientResponse",
           "message": {
             "fa": "شما مجاز به ثبت پاسخ کارفرما نیستید.",
@@ -3253,6 +3253,10 @@
               },
               {
                 "name": "discipline",
+                "hidden": true
+              },
+              {
+                "name": "updated-at",
                 "hidden": true
               }
             ],

@@ -37,7 +37,7 @@ public sealed class RecordFindableTests
     [Fact]
     public async Task A_model_without_a_rule_about_its_readers_gives_nothing()
     {
-        var type = Type("""{ "access": { "everyone": ["read"] },""" + Fields + "}");
+        var type = Type("""{ "everyone": ["read"],""" + Fields + "}");
         Assert.EndsWith("WHERE 1 = 0", await RecordFindable.IdsAsync(new ServiceCollection().BuildServiceProvider(), type, new RecordFinder(["SystemAdmin"], "x"), [], default));
     }
 

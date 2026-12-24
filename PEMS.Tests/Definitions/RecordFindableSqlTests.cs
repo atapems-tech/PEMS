@@ -94,13 +94,14 @@ public sealed class RecordFindableSqlTests
                 => (await search.SearchAsync(new KnowledgeBaseQuestion("hidden", top, [role], user) { Types = types.Select(t => h.Module + t).ToList(), Least = least })).Select(f => f.Content).Order(StringComparer.Ordinal).ToArray();
 
             string[] everyone = ["file of another place", "file of no letter", "file of the plain letter", "plain letter"];
+            string[] boss = [.. everyone.Take(3), "hidden file", "hidden file by place", "hidden file of two letters", "hidden letter", "plain letter"];
             Assert.Equal(everyone, await Find("Reader", "sara"));
-            Assert.Equal([.. everyone.Take(3), "hidden file", "hidden file by place", "hidden file of two letters", "hidden letter", "plain letter"], await Find("Reader", "boss"));
+            Assert.Equal(boss, await Find("Reader", "boss"));
             Assert.Empty(await Find("NoRight", "boss"));
             Assert.Empty(await Find("Guest", "sara"));
             Assert.Single(await Find("Reader", "sara", top: 1));                     // a hidden record that is nearer takes no place
             Assert.Empty(await Find("Reader", "sara", least: 0.9));
-            Assert.Equal(["plain letter"], await Find("Reader", "sara", types: "L"));
+            Assert.Equal(everyone[3..], await Find("Reader", "sara", types: "L"));
             Assert.Empty(await Find("Reader", "boss", types: "X"));
         }
         finally { await db.KnowledgeBaseEntries.Where(e => e.SourceType.StartsWith(h.Module)).ExecuteDeleteAsync(); }

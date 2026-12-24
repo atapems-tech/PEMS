@@ -129,6 +129,7 @@ public sealed class SupplyDifferencesTests
         Assert.Equal("ISNULL(CHARINDEX(N'@' COLLATE Latin1_General_BIN2, [a]), 0) > 0", Sql("contains(row.a, '@')"));
         Assert.Equal("ISNULL(CHARINDEX(N'it''s' COLLATE Latin1_General_BIN2, [a]), 0) = 1", Sql("startsWith(row.a, 'it\\'s')"));
         Assert.Equal("(CASE WHEN CHARINDEX(N'@' COLLATE Latin1_General_BIN2, [a]) > 0 THEN LEFT([a], CHARINDEX(N'@' COLLATE Latin1_General_BIN2, [a]) - 1) ELSE [a] END)", Sql("before(row.a, '@')"));
+        Assert.Equal("TRY_CAST(NULLIF(LTRIM(RTRIM([a])), N'') AS float)", Sql("number(row.a)"));
         Assert.Contains("SUBSTRING([a], ", Sql("after(row.a, '@')"));
         Assert.Throws<ExpressionException>(() => Sql("contains(row.a, row.b)"));
         Assert.Throws<ExpressionException>(() => Sql("contains(row.a, '')"));

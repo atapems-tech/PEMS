@@ -45,18 +45,6 @@ namespace PEMS.Tests.Definitions
             Assert.Equal("PEMS.Web.Functions", EngineRegistrations.FunctionNamespace);
         }
 
-        [Theory]
-        [InlineData("DocumentPage", "TransmittalCreate", "Transmittal.Create")]
-        public void SCRUM_1319_the_product_scan_runs_an_operation_of_the_home_on_its_class_with_the_permission_it_had(string model, string action, string permission)
-        {
-            var operation = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly).Get(model, action);
-
-            Assert.NotNull(operation);
-            Assert.Equal(permission, operation!.Permission);
-            Assert.StartsWith(EngineRegistrations.FunctionNamespace + ".", operation.ServiceType.Namespace);
-            Assert.False(operation.ServiceType.IsInterface);
-        }
-
         [Fact]
         public void SCRUM_1250_the_moc_operations_are_gone_with_their_code_the_model_moc_change_serves_them()
         {

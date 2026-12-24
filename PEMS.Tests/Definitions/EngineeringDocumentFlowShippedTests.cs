@@ -72,8 +72,8 @@ public sealed class EngineeringDocumentFlowShippedTests
         Assert.Equal(["approveAll", "approveOwn"], Texts(gates["approve"]!["anyOf"]));
         Assert.Equal("EngineeringDocuments.ApproveAllDisciplines", (string?)gates["approveAll"]!["permission"]);
         Assert.Equal("""[{"discipline":"$userDisciplines"},{"discipline":null}]""", gates["approveOwn"]!["where"]!["$or"]!.ToJsonString());
-        foreach (var slug in new[] { "client-approve", "client-return" }) Assert.Equal("clientResponse", (string?)Transitions[slug]["gate"]);
-        Assert.Equal("Document.RecordClientResponse", (string?)gates["clientResponse"]!["permission"]);
+        foreach (var slug in new[] { "client-approve", "client-return" }) Assert.Equal("client-response", (string?)Transitions[slug]["gate"]);
+        Assert.Equal("Document.RecordClientResponse", (string?)gates["client-response"]!["permission"]);
     }
 
     [Theory]
