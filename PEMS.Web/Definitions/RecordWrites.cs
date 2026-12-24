@@ -378,7 +378,7 @@ public static class RecordWrites
     /// <summary>SCRUM-1007: the first broken save rule, refused on the form field that carries the rule's field when the action maps it.</summary>
     private static async Task<ActionOutcome?> RulesAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters, IReadOnlyDictionary<string, object?> row, int? id, string? userName, CancellationToken ct,
         IReadOnlyDictionary<string, object?>? stored = null)
-        => await RecordRules.CheckAsync(services, db, type, row, id, userName, ct, stored) is { } broken ? Refusal(parameters, broken, row) : null;
+        => await RecordRules.CheckAsync(services, db, type, row, id, userName, ct, stored, set: EntityJson.Str(parameters?[RecordRules.SetParameter])) is { } broken ? Refusal(parameters, broken, row) : null;
 
     /// <summary>SCRUM-1007: the refusal of a broken record rule, on the form field that carries the rule's field when the form maps it.</summary>
     internal static ActionOutcome Refusal(JsonObject? parameters, RecordRule rule, IReadOnlyDictionary<string, object?>? row = null)

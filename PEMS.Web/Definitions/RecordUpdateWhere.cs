@@ -23,6 +23,9 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
 {
     public const string HandlerKey = "record.update-where";
     public const int MaxRows = 500;
+    /// <summary>SCRUM-1350: the most a step may ask for with <c>maxRows</c> (a move of every child row of a record, which the default would refuse).</summary>
+    public const int MostRows = 5000;
+    private static bool IsRows(JsonNode? node, out int rows) { rows = 0; return node is JsonValue v && v.TryGetValue(out rows) && rows is >= 1 and <= MostRows; }
     public static readonly IReadOnlyCollection<string> Roots = RecordRowFind.Roots;   // SCRUM-1350: found, the row a find gave for the matched row (RecordRowFind)
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.update-where");
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
@@ -56,6 +59,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         if (parameters["first"] is { } first && (first is not JsonObject f || !RecordSql.IsName(EntityJson.Str(f["order"])) || f.Any(x => !CatalogInputs.Of("action:record.update-where.first").Contains(x.Key)) || (f["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _)))))
             errors.Add(new("/first", "wrong-type", "Def_Err_Type", "first is { order: field, desc: true or false }: only the first matched row in that order changes."));
         RecordRowFind.Check(parameters, errors);
+        if (parameters["maxRows"] is { } asked && !IsRows(asked, out _)) errors.Add(new("/maxRows", "out-of-range", "Def_Err_Range", $"maxRows is a whole number from 1 to {MostRows}."));   // SCRUM-1350
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
         return errors;
     }
@@ -147,8 +151,9 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         var id = RecordSql.Sys(type, "id");
         var (top, order) = FirstOrder(type, p);
         var count = Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {table}{filter.Sql};", parameters, ct), CultureInfo.InvariantCulture);
-        if (top.Length == 0 && count > MaxRows)
-            return ActionOutcome.Refused(Msg($"This step would change {count} records, more than {MaxRows}; it is refused.", $"این گام {count} رکورد را تغییر می‌داد، بیش از {MaxRows}؛ پذیرفته نشد."));
+        var most = IsRows(p["maxRows"], out var asked) ? asked : MaxRows;   // SCRUM-1350
+        if (top.Length == 0 && count > most)
+            return ActionOutcome.Refused(Msg($"This step would change {count} records, more than {most}; it is refused.", $"این گام {count} رکورد را تغییر می‌داد، بیش از {most}؛ پذیرفته نشد."));
         var ids = (await RecordDb.RowsAsync(db, $"SELECT {top}{id} FROM {table}{filter.Sql} ORDER BY {order};", parameters, ["id"], ct)).Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).ToList();
         var changed = 0;
         foreach (var matched in ids)

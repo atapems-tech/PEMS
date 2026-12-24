@@ -363,6 +363,10 @@ public static class StagedImportClassifier
     private static string Pascal(string? field)
         => field is null ? "" : string.Concat(field.Split(['-', '_', '.'], StringSplitOptions.RemoveEmptyEntries).Select(s => char.ToUpperInvariant(s[0]) + s[1..]));
 
+    /// <summary>SCRUM-1350: the text of a column of the file as the classifier reads it: after the profile's normalizer and value map of that name.</summary>
+    public static string CellText(JsonObject parameters, string name, string? text)
+        => Legacy(parameters["values"] as JsonObject, name, StagedImportParser.Normalize(text ?? "", EntityJson.Str((parameters["normalizers"] as JsonObject)?[name])));
+
     private static string Legacy(JsonObject? legacy, string field, string text)
     {
         if (text.Length == 0 || legacy?[field] is not JsonObject map) return text;

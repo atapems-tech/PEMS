@@ -8,6 +8,7 @@ using PEMS.Application.Expressions;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
+using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Tests.TestSupport;
 
@@ -18,7 +19,7 @@ namespace PEMS.Tests.TestSupport;
 /// It stands in for the SQL only: row access, locks and the write pipeline are tested with the engine. With an <see cref="InMemoryFlowBook"/> among the services a move also reads and writes the flow
 /// history: the step of a shared stored status, the lifecycle a record belongs to, the steps the user has taken and who started it.
 /// </summary>
-public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string handler) : IActionHandler
+public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, string handler) : IActionHandler
 {
     public string Key => handler;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -28,14 +29,15 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         => [new InMemoryRecordSteps(scopes, "record.read"), new InMemoryRecordSteps(scopes, "record.create"), new InMemoryRecordSteps(scopes, "record.post"),
             new InMemoryRecordSteps(scopes, "record.update"), new InMemoryRecordSteps(scopes, "record.update-where"), new InMemoryRecordSteps(scopes, "view.move"), new InMemoryRecordSteps(scopes, "workflow.start"),
             new InMemoryRecordSteps(scopes, "workflow.transition"), new InMemoryRecordSteps(scopes, "record.measure"), new InMemoryRecordSteps(scopes, "record.save"),
-            new InMemoryRecordSteps(scopes, "record.create-rows"), new InMemoryRecordSteps(scopes, "workflow.cancel")];
+            new InMemoryRecordSteps(scopes, "record.create-rows"), new InMemoryRecordSteps(scopes, "workflow.cancel"), new InMemoryRecordSteps(scopes, "workflow.execute"), new InMemoryRecordSteps(scopes, "rows.read")];
 
     /// <summary>A shipped model and the entity type of its table.</summary>
     private sealed class Model
     {
         private readonly JsonObject _columns;
-        private readonly string? _active;
-        private readonly string? _created;
+        private readonly string? _active, _created, _maker;
+        /// <summary>The property that holds the row version (<c>adopt.system.row-version</c>), or null.</summary>
+        public System.Reflection.PropertyInfo? Version { get; }
         private readonly string _id;
         public Type Clr { get; }
         public RecordType Kind { get; }
@@ -53,6 +55,8 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
             foreach (var links in _columns.Where(c => c.Value is JsonObject map && map["column"] is null).Select(c => c.Key).ToList()) _columns.Remove(links);   // a list of links has no column
             _active = (string?)adopt["system"]?["is-active"];
             _created = (string?)adopt["system"]?["created-at"];
+            _maker = (string?)adopt["system"]?["created-by"];
+            Version = (string?)adopt["system"]?["row-version"] is { } version ? Clr.GetProperty(version) : null;
             var own = (JsonObject)payload.DeepClone();
             own.Remove("adopt");
             var dot = key.IndexOf('.');
@@ -68,6 +72,7 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
             row["id"] = Property("id").GetValue(entity);
             if (_active is not null) row["is-active"] = Property("is-active").GetValue(entity);
             if (_created is not null) row["created-at"] = Clr.GetProperty(_created)?.GetValue(entity);
+            if (_maker is not null) row["created-by"] = Clr.GetProperty(_maker)!.GetValue(entity);
             return row;
         }
 
@@ -93,6 +98,7 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         var text = RecordPosting.Text(value);
         if (string.IsNullOrEmpty(text)) return plain == typeof(string) || plain != type ? null : throw new InvalidOperationException("A value is required.");
         if (plain == typeof(DateTime)) return text == "$now" ? DateTime.Now : DateTime.Parse(text, CultureInfo.InvariantCulture);
+        if (plain == typeof(Guid)) return Guid.Parse(text);
         if (plain == typeof(int)) return (int)decimal.Parse(text, CultureInfo.InvariantCulture);
         return Convert.ChangeType(text, plain, CultureInfo.InvariantCulture);
     }
@@ -104,15 +110,6 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
             ? x == y : string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>What a where asks of a field: a plain value, <c>$now</c> or the value of the step it names (<c>param:name</c>).</summary>
-    private static object? Asked(JsonNode? node, IReadOnlyDictionary<string, string?> values)
-    {
-        if (node is not JsonValue value) return null;
-        if (value.TryGetValue<bool>(out var on)) return on;
-        if (!value.TryGetValue<string>(out var text)) return value.ToJsonString();
-        return text == "$now" ? DateTime.Now.ToString("s", CultureInfo.InvariantCulture) : text.StartsWith("param:", StringComparison.Ordinal) ? values.GetValueOrDefault(text[6..]) : text;
-    }
-
     /// <summary>Which of two values is first: numbers as numbers, anything else (a date is ISO text) as text; null when one is empty.</summary>
     private static int? Order(object? held, object? asked)
     {
@@ -121,21 +118,6 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         return decimal.TryParse(a, NumberStyles.Number, CultureInfo.InvariantCulture, out var x) && decimal.TryParse(b, NumberStyles.Number, CultureInfo.InvariantCulture, out var y)
             ? x.CompareTo(y) : string.CompareOrdinal(a, b);
     }
-
-    /// <summary>Whether a row fits a where: the plain values, the operators the shipped steps of a work order use, and <c>$or</c>.</summary>
-    private static bool Fits(Dictionary<string, object?> row, JsonObject? where, IReadOnlyDictionary<string, string?> values)
-        => where is null || where.All(w => w.Key == "$or" ? w.Value!.AsArray().OfType<JsonObject>().Any(o => Fits(row, o, values)) : Holds(row[w.Key], w.Value, values));
-
-    private static bool Holds(object? held, JsonNode? asked, IReadOnlyDictionary<string, string?> values)
-        => asked is not JsonObject tests ? Same(held, Asked(asked, values)) : tests.All(t => t.Key switch
-        {
-            "ne" => !Same(held, Asked(t.Value, values)),
-            "gt" => Order(held, Asked(t.Value, values)) > 0,
-            "gte" => Order(held, Asked(t.Value, values)) >= 0,
-            "lte" => Order(held, Asked(t.Value, values)) <= 0,
-            "null" => string.IsNullOrEmpty(RecordPosting.Text(held)) == Flag(t.Value),
-            _ => throw new NotSupportedException($"The operator {t.Key} has no stand-in."),
-        });
 
     private static bool Flag(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
 
@@ -154,11 +136,16 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         var p = invocation.Parameters!;
         if ((string?)p["permission"] is { } permission && !await scope.ServiceProvider.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, invocation.Roles, ct))
             return ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")));
+        if (handler is "workflow.start" or "workflow.execute" && scope.ServiceProvider.GetService<IWorkflowRuntime>() is { } runtime) return await OnRuntimeAsync(runtime, db, p, invocation, handler == "workflow.start");
         if (handler == "workflow.start") return await StartAsync(db, p, invocation);
+        if (handler == "rows.read")
+            return ActionOutcome.Done(null, null, RowsReadStep.Returned(p, RowsPipelineProvider.Filters(p["args"] as JsonObject, invocation.Values) is { } filters
+                ? Rows(db, (string)p["source"]!, filters.ToDictionary(f => f.Key[2..], f => f.Value, StringComparer.OrdinalIgnoreCase)) : [], invocation.Values));
+        if (handler == "record.create-rows") return await CreateRowsAsync(db, p, invocation, ct);
         if (handler == "workflow.transition") return await MoveAsync(scope.ServiceProvider, db, p, invocation, ct);
         if (handler == "workflow.cancel") return await CancelAsync(db, p, invocation, ct);
         return handler switch { "record.read" => Read(db, p, invocation), "record.measure" => Measure(db, p, invocation), "record.save" => await SaveAsync(db, p, invocation, ct),
-            "record.create-rows" => await CreateRowsAsync(db, p, invocation, ct), "record.create" => await CreateAsync(scope.ServiceProvider, db, p, invocation, ct),
+            "record.create" => await CreateAsync(scope.ServiceProvider, db, p, invocation, ct),
             "record.update" or "view.move" => await ChangeAsync(scope.ServiceProvider, db, p, invocation, ct), "record.update-where" => await ChangeWhereAsync(db, p, invocation, ct), _ => await PostAsync(db, p, invocation, ct) };
     }
 
@@ -167,9 +154,9 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         var model = new Model(db, (string)p["recordType"]!);
         var rows = model.Rows(db).Select(model.Row)
             .Where(r => p["match"] is JsonObject match ? match.All(m => Same(r[m.Key], invocation.Values.GetValueOrDefault((string)m.Value!))) : Same(r["id"], invocation.Values.GetValueOrDefault("id")))
-            .Where(r => Fits(r, p["where"] as JsonObject, invocation.Values))
+            .Where(r => Fits(db, r, p["where"] as JsonObject, name => invocation.Values.GetValueOrDefault(name)))
             .ToList();
-        if ((string?)p["order"] is { } by) rows = (Flag(p["desc"]) ? rows.OrderByDescending(r => r[by]) : rows.OrderBy(r => r[by])).ToList();
+        if ((string?)p["order"] is { } by) rows = (Flag(p["desc"]) ? rows.OrderByDescending(r => r[by], Comparer<object?>.Default) : rows.OrderBy(r => r[by], Comparer<object?>.Default)).ToList();
         if ((string?)p["orderExpr"] is { } source)
         {
             var order = ExpressionCompiler.Compile(source, ["row"]);
@@ -189,7 +176,7 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         foreach (var measure in p["measures"]!.AsArray().OfType<JsonObject>())
         {
             var model = new Model(db, (string)measure["recordType"]!);
-            var rows = model.Rows(db).Select(model.Row).Where(r => Fits(r, measure["where"] as JsonObject, invocation.Values)).ToList();
+            var rows = model.Rows(db).Select(model.Row).Where(r => Fits(db, r, measure["where"] as JsonObject, name => invocation.Values.GetValueOrDefault(name))).ToList();
             var name = (string)measure["name"]!;
             if ((string?)measure["measure"] != RecordMeasureAction.Sum) { returned[name] = rows.Count.ToString(CultureInfo.InvariantCulture); continue; }
             var source = (string)measure["expr"]!;
@@ -239,7 +226,7 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
             {
                 if (count.Parent is not { } parent) throw new NotSupportedException($"The count {count.Name} has no stand-in.");
                 var other = new Model(db, count.RecordType);
-                counted[count.Name] = other.Rows(db).Select(other.Row).Count(r => Same(r[parent], id) && Fits(r, count.Where, values));
+                counted[count.Name] = other.Rows(db).Select(other.Row).Count(r => Same(r[parent], id) && Fits(db, r, count.Where, name => values.GetValueOrDefault(name)));
             }
             counts[guard] = counted;
         }
@@ -324,35 +311,17 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
             if (field.Numbering is not null) model.Set(entity, field.Name, $"N-{model.Rows(db).Count + 1:D4}");
             else if (field.Type == "status" && Flow(key).Initial is { } first) model.Set(entity, field.Name, first.Slug);
             else if (field.Default is not null) model.Set(entity, field.Name, RecordValues.Default(field, field.Default, invocation.UserName, employee));
-        foreach (var (slug, fixedValue) in p["defaults"] as JsonObject ?? []) model.Set(entity, slug, (string?)fixedValue);
+        foreach (var (slug, fixedValue) in p["defaults"] as JsonObject ?? []) model.Set(entity, slug, (string?)fixedValue == "$employee" ? employee : (string?)fixedValue);
         foreach (var (value, slug) in (JsonObject)p["map"]!) model.Set(entity, (string)slug!, invocation.Values.GetValueOrDefault(value));
+        if (Checked(db, model, p, model.Row(entity), null) is { } refused) return refused;
         db.Add(entity);
         await db.SaveChangesAsync(ct);
         if (services.GetService<InMemoryFlowBook>() is { } book && ModelFlow.StatusField(model.Kind) is not null && Flow(key).Initial is { } initial)
             book.Start(key, Convert.ToInt32(model.Row(entity)["id"], CultureInfo.InvariantCulture), initial.Slug, employee);
-        return ActionOutcome.Done(null, null, Texts(model.Row(entity)));
-    }
-
-    /// <summary>record.create-rows over the lines of a text: one record for each line.</summary>
-    private static async Task<ActionOutcome> CreateRowsAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
-    {
-        var model = new Model(db, (string)p["recordType"]!);
-        var employee = await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
-        var lines = (invocation.Values.GetValueOrDefault((string)p["lines"]!["of"]!) ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        for (var i = 0; i < lines.Length; i++)
-        {
-            var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
-            {
-                ["row"] = new Dictionary<string, object?>(StringComparer.Ordinal) { ["text"] = lines[i], ["index"] = i + 1 },
-                ["values"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal),
-            }, DateTime.Now);
-            var entity = model.New();
-            foreach (var field in model.Kind.Fields.Where(f => f.Default is not null)) model.Set(entity, field.Name, RecordValues.Default(field, field.Default, invocation.UserName, employee));
-            foreach (var (slug, expression) in (JsonObject)p["values"]!) model.Set(entity, slug, ExpressionCompiler.Compile((string)expression!, ["row", "values"]).Evaluate(context));
-            db.Add(entity);
-        }
-        await db.SaveChangesAsync(ct);
-        return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["count"] = lines.Length.ToString(CultureInfo.InvariantCulture) });
+        var returned = Texts(model.Row(entity));
+        if ((string?)p["changes"]?["against"] is { } against && model.Rows(db).Select(model.Row).SingleOrDefault(r => Same(r["id"], invocation.Values.GetValueOrDefault(against))) is { } other)
+            returned["changes"] = RecordChanges.Text(p, other, model.Row(entity));
+        return ActionOutcome.Done(null, null, returned);
     }
 
     /// <summary>record.save by its key: the row that holds the key values is changed, else a new one is written.</summary>
@@ -390,16 +359,25 @@ public sealed class InMemoryRecordSteps(IServiceScopeFactory scopes, string hand
         }
         if (await FlowUser.DeniedAsync(db, p["deny"], RecordPosting.Shown(row), invocation.Values, invocation.UserName, invocation.Roles, ct) is { } denied) return ActionOutcome.Refused(denied);
         foreach (var (value, slug) in p["map"] as JsonObject ?? []) changes[(string)slug!] = invocation.Values.GetValueOrDefault(value);
+        if ((string?)p["version"] is { } held && model.Version is { } version && Word(invocation.Values.GetValueOrDefault(held)) is { } read
+            && !string.Equals(read, Convert.ToHexString(version.GetValue(entity) as byte[] ?? []), StringComparison.OrdinalIgnoreCase)) return Refuse(p["stale"], invocation.Values);
         foreach (var (slug, value) in changes) model.Set(entity, slug, value);
+        if (Checked(db, model, p, model.Row(entity), row) is { } refused)
+        {
+            db.Entry(entity).CurrentValues.SetValues(db.Entry(entity).OriginalValues);
+            return refused;
+        }
         await db.SaveChangesAsync(ct);
-        return ActionOutcome.Done(null, null, Texts(model.Row(entity)));
+        var returned = Texts(model.Row(entity));
+        if (RecordChanges.Has(p)) returned["changes"] = RecordChanges.Text(p, row, model.Row(entity));
+        return ActionOutcome.Done(null, null, returned);
     }
 
     /// <summary>record.update-where: the rows the where keeps (with <c>first</c> only the first of them); <c>delete</c> removes them, else the engine's own <see cref="RecordUpdateWhereAction.Changes"/> runs on every one; gives the count.</summary>
     private static async Task<ActionOutcome> ChangeWhereAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         var model = new Model(db, (string)p["recordType"]!);
-        var rows = model.Rows(db).Where(e => Fits(model.Row(e), (JsonObject)p["where"]!, invocation.Values)).ToList();
+        var rows = model.Rows(db).Where(e => Fits(db, model.Row(e), (JsonObject)p["where"]!, name => invocation.Values.GetValueOrDefault(name))).ToList();
         if (p["first"] is JsonObject first)
         {
             var by = (string)first["order"]!;

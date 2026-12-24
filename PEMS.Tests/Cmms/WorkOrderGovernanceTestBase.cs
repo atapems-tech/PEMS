@@ -12,9 +12,11 @@ using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
 using PEMS.WorkflowPlatform.Services;
-using PEMS.Web.Functions.Work;
 
 namespace PEMS.Tests.Cmms;
+
+/// <summary>Who runs a step in the work order tests: the employee and the roles.</summary>
+public sealed record WorkOrderActor(int? EmployeeId, IReadOnlyList<string> Roles);
 
 /// <summary>
 /// The base of the work order tests: organizations (Maintenance, Engineering, Operations), disciplines and people; the roles and their rights are the shipped permission set work-order-access, and every step
@@ -268,7 +270,6 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
             .AddSingleton<PEMS.WorkflowPlatform.Interfaces.IWorkflowReadModelService>(new WorkflowReadModelService(Ctx, registry: PemsWorkflowContracts.CreateActionRegistry()))
             .AddSingleton(PhaseAccess)
             .AddSingleton(Book)
-            .AddSingleton(new PEMS.Web.Functions.Work.WorkOrderTaskFunctions(Ctx, null!, null!))
             // SCRUM-1250: a child write that is steps of the page (the phase steps around the entity handlers) runs on the same database and phase access
             .AddSingleton<IEnumerable<PEMS.Web.Definitions.IActionHandler>>(sp =>
             {

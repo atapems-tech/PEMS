@@ -15,7 +15,6 @@ using PEMS.Tests.Cmms;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
 using PEMS.Web.Definitions;
-using PEMS.Web.Functions.Work;
 using Xunit.Abstractions;
 
 namespace PEMS.Tests.Definitions;
@@ -1075,6 +1074,6 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
             foreach (var (_, value) in o) Walk(value);
         }
         foreach (var file in Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)) Walk(JsonNode.Parse(File.ReadAllText(file)));
-        Assert.Equal(1 + 38 + 13, uses);   // the settings, the steps and the page tables
+        Assert.Equal(0 + 40 + 14, uses);   // the settings, the steps and the page tables
     }
 }

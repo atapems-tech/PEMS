@@ -1457,6 +1457,7 @@
                 "handler": "record.update-where",
                 "parameters": {
                   "recordType": "work.maintenance-history",
+                  "permission": "WorkOrder.FinalApprove",
                   "where": {
                     "work-order": "param:id",
                     "is-active": true

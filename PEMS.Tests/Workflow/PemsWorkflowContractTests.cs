@@ -242,7 +242,7 @@ public class PemsWorkflowContractTests : IDisposable
         edit.BusinessStatus = null;
         Assert.True((await _admin.UpdateStageAsync(_actor, v, null, edit)).Success);
 
-        var asked = await new WorkflowVersionValidator(_ctx, PemsWorkflowContracts.CreateActionRegistry(), new WorkflowConditionEvaluator(PartCatalogueWorkflow.Fields), null, contracts).ValidateAsync(v);
+        var asked = await new WorkflowVersionValidator(_ctx, PemsWorkflowContracts.CreateActionRegistry(), new WorkflowConditionEvaluator(), null, contracts).ValidateAsync(v);
         Assert.Contains(asked.Errors, e => e.Code == "CONTRACT_BUSINESS_STATUS_MISSING");
     }
 

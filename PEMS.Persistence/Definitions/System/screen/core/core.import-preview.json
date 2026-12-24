@@ -282,14 +282,6 @@
                   "blocks": [
                     {
                       "type": "link",
-                      "href": "/p/strategy-import",
-                      "text": {
-                        "en": "Strategy import",
-                        "fa": "ورود استراتژی‌ها"
-                      }
-                    },
-                    {
-                      "type": "link",
                       "href": "/p/organization-import",
                       "text": {
                         "en": "Organization import",

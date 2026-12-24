@@ -21,8 +21,11 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1350: texts (at most 20) are texts in two languages: each is returned in the language of the user who runs the action, as step:{as}.{name} (the wording of a message a later
 // step fills and stores; a refusal text kept on a row):
 //   "texts": { "subject": { "fa": "دعوت به {Number}", "en": "Invitation to {Number}" } }
-// With texts, values may be left out. The third root is site: the organisation that runs this installation (name, address, phone, website; the letterhead settings of the server), so a
+// With texts or refuse, values may be left out. The third root is site: the organisation that runs this installation (name, address, phone, website; the letterhead settings of the server), so a
 // text may carry its name: "values": { "company": "site.name" }. A setting that is not made reads as an empty text.
+// SCRUM-1350: message, { fa, en } with {name} for a value of the step or one it worked out: when this is the last step of the action, the message is shown in place of the success text of the
+// action (how many rows were written and how many were left out):
+//   "message": { "fa": "{made} ردیف ساخته شد", "en": "{made} rows were made" }
 
 public sealed class ValuesComputeStep(IConfiguration? configuration = null) : IActionHandler, IStepResultKeys
 {
@@ -76,7 +79,8 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null) : IA
                 }
             }
         }
-        if (hasTexts && parameters?["values"] is null) { }
+        // SCRUM-1350: a step that only refuses (a check of what the earlier steps returned) needs no values either
+        if ((hasTexts || parameters?["refuse"] is JsonArray { Count: > 0 }) && parameters?["values"] is null) { }
         else if (parameters?["values"] is not JsonObject { Count: > 0 } values || values.Count > MaxValues)
             errors.Add(new("/values", "required", "Def_Err_Required", $"values is an object of 1 to {MaxValues} names, each with an expression over values."));
         else
@@ -85,6 +89,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null) : IA
                 if (!RecordSql.IsName(name)) errors.Add(new($"/values/{name}", "invalid-name", "Def_Err_Key", "A value has a name of letters and digits."));
                 Expression(node, $"/values/{name}", errors);
             }
+        if (parameters?["message"] is { } message) DataSourceDefinitionKind.CheckLabel(message, "/message", errors);
         if (parameters?["refuse"] is { } refuseNode)
         {
             if (refuseNode is not JsonArray { Count: > 0 } refuse || refuse.Count > MaxRefusals || refuse.Any(r => r is not JsonObject))
@@ -128,7 +133,9 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null) : IA
                 returned[name] = EntityJson.Show(result);
             }
             foreach (var (name, text) in Texts(invocation.Parameters)) returned[name] = TextIn(text, invocation.Culture);   // SCRUM-1350
-            return Task.FromResult(ActionOutcome.Done(null, null, returned));
+            var shown = invocation.Parameters?["message"]?.Deserialize<TranslatableText>(PemsJson.Options) is { } message
+                ? RecordWrites.Fill(message, invocation.Values.Where(v => !returned.ContainsKey(v.Key)).Concat(returned).ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal)) : null;
+            return Task.FromResult(ActionOutcome.Done(shown, null, returned));
         }
         catch (ExpressionException) { return Task.FromResult(notWorkedOut); }
     }

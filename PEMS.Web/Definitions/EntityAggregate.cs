@@ -46,7 +46,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
     /// </summary>
     private async Task<IReadOnlySet<string>?> GateAsync(IServiceProvider services, EntityRegistration entity, GridDataRequest request, CancellationToken ct)
     {
-        var readable = await EntityAccess.ReadableAsync(services, entity, request.Roles, ct);
+        var readable = await EntityAccess.ReadableAsync(services, entity, request.Parameters, request.Roles, ct);
         if (readable is null) return null;
         if (request.Parameters.GetValueOrDefault("through") is { Length: > 0 } throughName && EntityFilters.Reference(entity, throughName, catalog, out _, out _) is { } parent
             && !await EntityAccess.CanReadAsync(services, parent, request.Roles, ct)) return null;
@@ -101,6 +101,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         if (entity is null) return [new("/entity", "unknown-entity", "Def_Err_UnknownEntity", $"parameters.entity must be one of: {string.Join(", ", catalog.Names)}.")];
         var errors = new List<DefinitionFieldError>();
         if (EntityRows.CheckPurpose(entity, parameters!["rows"]) is { } wrongRows) errors.Add(wrongRows);   // SCRUM-1184
+        RecordAccess.CheckPermission(parameters!["permission"], "/permission", errors);   // SCRUM-1350
         var groupBy = EntityJson.Str(parameters!["groupBy"]);
         if (parameters["groupBy"] is not null && (groupBy is null || !entity.Readable.Contains(groupBy))) errors.Add(new("/groupBy", "not-readable", "Def_Err_NotReadable", $"groupBy must be a readable property of {entity.Name}."));
         if (parameters["bucket"] is { } bucket)

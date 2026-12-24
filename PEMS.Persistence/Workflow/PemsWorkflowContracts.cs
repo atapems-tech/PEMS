@@ -47,7 +47,7 @@ public static class PemsWorkflowContracts
         new WorkflowModuleContract(IrnDispositionFlow.Module, IrnDispositionFlow.Category, IrnDispositionFlow.BusinessObjectType,
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
-        // MaintenanceStrategyCommandService.
+        // The steps submit, approve and reject of the model maintenance.strategy (core.strategy-details).
         new WorkflowModuleContract(MaintenanceStrategyFlow.Module, MaintenanceStrategyFlow.Category, MaintenanceStrategyFlow.BusinessObjectType,
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 

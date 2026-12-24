@@ -547,6 +547,9 @@ public static class SlugWorkflowShape
             if (transitions[t] is not JsonObject transition || transition["guards"] is not { } guards) continue;
             var found = new List<DefinitionFieldError>();
             RecordRules.Validate(guards, model, found);
+            // SCRUM-1350: a guard is always asked, so it belongs to no rule set
+            for (var g = 0; g < ((guards as JsonArray)?.Count ?? 0); g++)
+                if (guards[g] is JsonObject guard && guard[RecordRules.SetProperty] is not null) found.Add(new($"/rules/{g}/{RecordRules.SetProperty}", "not-allowed", "Def_Err_Type", "A guard of a step belongs to no rule set."));
             errors.AddRange(found.Select(e => e with { Pointer = Rebased(e.Pointer, t) }));
         }
         var statuses = root["statuses"] as JsonArray ?? [];

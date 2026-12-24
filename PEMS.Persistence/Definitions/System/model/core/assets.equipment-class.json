@@ -393,7 +393,7 @@
               {
                 "select": {
                   "classId": "equipmentClassId",
-                  "itemId": "id"
+                  "itemId": "pMTemplateId"
                 }
               },
               {
@@ -454,7 +454,7 @@
               {
                 "select": {
                   "classId": "equipmentClassId",
-                  "itemId": "id"
+                  "itemId": "jobPlanId"
                 }
               },
               {

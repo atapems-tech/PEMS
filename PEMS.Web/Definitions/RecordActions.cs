@@ -61,6 +61,8 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
         if (FindsRow) RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
         RecordEffects.Check(parameters, errors);   // SCRUM-1250 (wave 2, P21): "after"
         errors.AddRange(EntityJson.CheckDeny(parameters["deny"]));
+        RecordRules.CheckSetParameter(parameters, errors);   // SCRUM-1350: "rules" names a rule set of the model
+        RecordChanges.Check(parameters, errors);   // SCRUM-1350: "changes", the changed fields as a text for a later step
         RecordGates.CheckParameter(parameters, errors);   // SCRUM-1250 (wave 2, P19): "gate" names a row gate of the model
         RecordTakes.Check(parameters, errors);   // SCRUM-1250 (wave 2f): "takes", a posted value only a holder of a permission may send
         RecordResolve.Check(parameters, errors);   // SCRUM-1250 (wave 2): "resolve", a typed text to the id of the entity row it names
@@ -203,6 +205,7 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
                     ?? await RecordEffects.AfterAsync(services, db, type, p, RecordLookups.Id(row.GetValueOrDefault("id")) ?? 0, null, row, invocation, ct), done => done is null, ct)
                 : Create()) is { } refused) return refused;
         var returned = Shown(row).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
+        if (await RecordChanges.AgainstAsync(services, db, type, p, row, invocation, ct) is { } compared) returned[RecordChanges.Parameter] = compared;   // SCRUM-1350
         var redirect = EntityJson.Str(p["redirect"]);
         if (redirect is not null)
             foreach (var (name, value) in returned) redirect = redirect.Replace("{" + name + "}", Uri.EscapeDataString(value ?? ""), StringComparison.Ordinal);
@@ -386,6 +389,7 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         var hidden = type.HiddenFrom(invocation.Roles);
         var returned = Shown(saved).Where(r => !hidden.Contains(r.Key)).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
         returned["id"] = id.ToString(CultureInfo.InvariantCulture);
+        if (RecordChanges.Has(p)) returned[RecordChanges.Parameter] = RecordChanges.Text(p, current, saved, hidden);   // SCRUM-1350
         if (await RecordEffects.AfterAsync(services, db, type, p, id, current, saved, invocation, ct) is { } afterRefused) return afterRefused;   // SCRUM-1250 (wave 2, P21)
         return ActionOutcome.Done(null, null, returned);
     }

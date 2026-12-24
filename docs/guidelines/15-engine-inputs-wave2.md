@@ -1385,3 +1385,30 @@ A table that a model uses has no row in `EntityCatalogDefaults.cs`: the model ad
   "sort": "-valid-until", "limit": 50, "map": { "ReferenceId": { "from": "id" }, "Text": { "text": "{order.number} - {place} - until {valid-until:yyyy-MM-dd HH:mm}" } } }` in the list `sources`. `where` is the record
   where (`param:name` is a value of the step; a missing one copies nothing). `text` reads fields of the row, `{lookup.field}` of the row a lookup to a model points to, and a format after `:`. The `permission` of the step
   stands for every read of the source; without it each model asks its own read right and row access. Used by `shift-handover-prepare`.
+## Rule sets, changes and larger moves (SCRUM-1350, job e13 maintenance strategy, hamid; spec tests `PEMS.Tests/Definitions/RuleSetAndChangesTests.cs`; written, not built)
+
+- **A rule set** (`RecordRules.cs`): `"set": "content"` on a rule of a model, and `"rules": "content"` on `record.create`, `record.update` or `record.save`. A rule of a set is asked only by a write that names the
+  set, after the rules without a set. So the full check of a form, of a later step (submit) and of an import stands once in the model, while the other writers of the table keep their own checks. A set that no rule
+  has refuses the write. Used by `maintenance.strategy`.
+- **`changes` on `record.create` and `record.update`** (`RecordChanges.cs`): `{ "fields": { "<field>": "<label>" }, "empty": "null", "against": "<value with an id>" }` returns `step:{as}.changes`, one line
+  `label: old -> new` for each named field that differs, for the history row of the next step. `against` (create) compares the new row with another row of the model: the next version with the one it follows. Fields the
+  user may not read are left out.
+- **`maxRows` on `record.update-where`**: 1 to 5000, default 500: a move of every child row of a record. More rows still refuse the step.
+- **`values.compute` without `values`**: a step with `refuse` may only refuse.
+- **`counts` and narrowed `texts` on `rows.read`** (`RowsReadStep.cs`): `"counts": { "late": "row.days > 30" }` returns the number of rows an expression over `row` and `values` holds for; a text takes `where`, `limit` and
+  `more` (`" (+{more})"`, shown when `limit` left rows out). So one read of a plan (a pipeline that says for each chosen row what will happen to it, and why not) gives the refusal, the history line and the result.
+- **`message` on `values.compute`**: `{ fa, en }` with `{name}` for a value of the step or one it worked out; when the step is the last one, it is shown in place of the success text of the action: "3 made, 2 left out".
+- **`needs` on `rows-pipeline`**: `["classId", "area", "tag"]`: without one of these parameters there are no rows and nothing is read: a search over a large table that waits for a filter.
+- **`permission` in the parameters of an `entity` or `entity-aggregate` source** (`EntityAccess.ReadableAsync`): the twin of `permission` of a record source: who holds it reads the columns this source names. The row
+  scope of the entity still holds; paths, sorts and lookups through a reference keep asking the rights of the related entity (join a second source instead). A pipeline does not hand its permission to an entity source:
+  the source names it itself. No new line in the entity catalog is needed for a page of another module.
+- **The pattern of a bulk action** (`maintenance.strategy-assignment`): a pipeline that judges every row (`strategy-tag-fit`), the page over it (`strategy-candidates`), a plan over the posted ids (`strategy-assign-plan`),
+  and `rows.read` of the plan, a refusal, `record.create-rows` of the same plan, the history row, the message. Spec tests `RowsOfAnAssignmentTests.cs`, `RcmAssignmentTests.cs`.
+- **The key of an entity row** has its own name in a pipeline (`equipmentId`), not `id`; the rows of a record source do have `id`.
+- **An import that runs an action** (`StagedImportRuns.cs`; optional inputs of the `import` section of a model; spec tests `StagedImportRunsTests.cs`, `StrategyImportShippedTests.cs`): a workbook that does what a page
+  does shares the action of the page. `"commit": { "action": { "key": "strategy-create", "values": { "<posted name>": "<field>" }, "id": "n.id" } }` posts each staged row to the action in place of writing the table;
+  with `"mode": "group"` the rows of a group are posted once, differing values joined by commas, and `done` names the returned number of written rows. The action keeps its permission, rules and history, and works in the
+  transaction of the commit (`ActionScope.Join`); what it refuses is undone and the reason stays with the row. Without `existing` the stored rows are not compared.
+- **`find` in an import**: a lookup field found by several texts of the line, or by one of several ways, in a grid data source: `"by": [ { "strategy-id": "id" }, { "class-code": "classCode", "mode-code": "modeCode" } ]`
+  with the texts `blank`, `none` and `many`. **`rules`** names a rule set and **`check`** a data source (`match`, `refuse`: `when` over `row` and `values`): the review shows before the commit what the action would refuse.
+- **`compact`** in `normalizers`: a text without spaces, dashes, underscores and half spaces, for the keys of a value map of old labels. **`{column:text}`** in `previewTitle` and `previewSubtitle`: the text of the file.
