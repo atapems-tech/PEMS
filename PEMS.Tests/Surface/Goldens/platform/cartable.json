@@ -1,19 +1,41 @@
 {
   "addresses": {
     "/a/cartable-delegation-create": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "cartable-delegation-create",
       "kind": "action",
       "parameters": {
-        "action": "CreateDelegation",
-        "args": {
-          "delegateUserId": "field:delegateUserId",
-          "fromDate": "field:fromDate",
-          "note": "field:note",
-          "toDate": "field:toDate"
+        "after": [
+          {
+            "kind": "notify",
+            "link": "/Letter?folder=delegated",
+            "text": {
+              "en": "{actor}: {from-date} to {to-date}",
+              "fa": "{actor}: {from-date} تا {to-date}"
+            },
+            "title": {
+              "en": "A correspondence cartable was delegated to you",
+              "fa": "کارتابل نامه‌نگاری به شما تفویض شد"
+            },
+            "to": [
+              {
+                "user": "delegate"
+              }
+            ]
+          }
+        ],
+        "defaults": {
+          "active": true,
+          "delegator": "$userId"
         },
-        "model": "Cartable"
+        "map": {
+          "delegateUserId": "delegate",
+          "fromDate": "from-date",
+          "note": "note",
+          "toDate": "to-date"
+        },
+        "recordType": "correspondence.delegation"
       },
       "redirect": "/p/letter-delegations",
       "success": {
@@ -22,38 +44,29 @@
       }
     },
     "/a/cartable-delegation-revoke": {
-      "handler": "entity.update",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "cartable-delegation-revoke",
       "kind": "action",
       "parameters": {
-        "deny": [
+        "steps": [
           {
-            "message": {
-              "en": "The delegation was not found.",
-              "fa": "تفویض پیدا نشد."
+            "handler": "record.update",
+            "parameters": {
+              "defaults": {
+                "revoked-at": "$now"
+              },
+              "gate": "revoke",
+              "map": {
+                "active": "active"
+              },
+              "recordType": "correspondence.delegation"
             },
-            "when": "row.IsActive == false"
+            "values": {
+              "active": "literal:false"
+            }
           }
-        ],
-        "entity": "LetterDelegation",
-        "map": {
-          "isActive": "IsActive"
-        },
-        "transform": {
-          "IsActive": [
-            {
-              "expression": "false",
-              "kind": "compute"
-            }
-          ],
-          "RevokedDate": [
-            {
-              "kind": "default",
-              "value": "$now"
-            }
-          ]
-        }
+        ]
       },
       "success": {
         "en": "Saved.",
@@ -61,22 +74,23 @@
       }
     },
     "/a/cartable-group-delete": {
-      "handler": "entity.delete",
+      "handler": "record.delete",
       "handlerGate": true,
       "key": "cartable-group-delete",
       "kind": "action",
       "parameters": {
-        "deactivate": "IsActive",
+        "deactivate": true,
         "deny": [
           {
             "message": {
               "en": "The group was not found.",
               "fa": "گروه پیدا نشد."
             },
-            "when": "row.IsActive == false"
+            "when": "row['is-active'] == false"
           }
         ],
-        "entity": "LetterContactGroup"
+        "gate": "edit",
+        "recordType": "correspondence.contact-group"
       },
       "success": {
         "en": "Saved.",
@@ -84,20 +98,66 @@
       }
     },
     "/a/cartable-group-save": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "cartable-group-save",
       "kind": "action",
       "parameters": {
-        "action": "SaveGroup",
-        "args": {
-          "employeeIds": "field:employeeIds",
-          "groupId": "field:groupId",
-          "name": "field:name",
-          "partyIds": "field:partyIds",
-          "personal": "field:personal"
-        },
-        "model": "Cartable"
+        "steps": [
+          {
+            "as": "personal",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "owner": "$userId"
+              },
+              "map": {
+                "employeeIds": "employees",
+                "name": "name",
+                "partyIds": "parties"
+              },
+              "recordType": "correspondence.contact-group"
+            },
+            "when": "isEmpty(values.id) and values.personal == 'true'"
+          },
+          {
+            "as": "shared",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {},
+              "deny": [
+                {
+                  "message": {
+                    "en": "You are not allowed to change this group.",
+                    "fa": "اجازه‌ی تغییر این گروه را ندارید."
+                  },
+                  "when": "!hasPermission('Correspondence.Approve')"
+                }
+              ],
+              "map": {
+                "employeeIds": "employees",
+                "name": "name",
+                "partyIds": "parties"
+              },
+              "recordType": "correspondence.contact-group"
+            },
+            "when": "isEmpty(values.id) and values.personal != 'true'"
+          },
+          {
+            "as": "changed",
+            "handler": "record.update",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "employeeIds": "employees",
+                "name": "name",
+                "partyIds": "parties"
+              },
+              "recordType": "correspondence.contact-group"
+            },
+            "when": "!isEmpty(values.id)"
+          }
+        ]
       },
       "redirect": "/p/letter-contact-groups",
       "success": {
@@ -106,18 +166,42 @@
       }
     },
     "/a/cartable-reminder-add": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "cartable-reminder-add",
       "kind": "action",
       "parameters": {
-        "action": "AddReminder",
-        "args": {
-          "letterId": "field:letterId",
-          "note": "field:note",
-          "remindAt": "field:remindAt"
-        },
-        "model": "Cartable"
+        "steps": [
+          {
+            "as": "letter",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "correspondence.letter"
+            },
+            "values": {
+              "id": "field:letterId"
+            }
+          },
+          {
+            "as": "reminder",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "is-done": false,
+                "owner": "$userId"
+              },
+              "map": {
+                "letterId": "letter",
+                "note": "note",
+                "remindAt": "remind-at"
+              },
+              "recordType": "correspondence.letter-reminder"
+            },
+            "values": {
+              "id": "literal:"
+            }
+          }
+        ]
       },
       "redirect": "/p/letter-reminders",
       "success": {
@@ -126,22 +210,34 @@
       }
     },
     "/a/cartable-reminder-complete": {
-      "handler": "entity.toggle",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "cartable-reminder-complete",
       "kind": "action",
       "parameters": {
-        "deny": [
+        "steps": [
           {
-            "message": {
-              "en": "The reminder is already done.",
-              "fa": "یادآور از قبل انجام شده است."
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "The reminder is already done.",
+                    "fa": "یادآور از قبل انجام شده است."
+                  },
+                  "when": "row['is-done'] == true"
+                }
+              ],
+              "map": {
+                "done": "is-done"
+              },
+              "recordType": "correspondence.letter-reminder"
             },
-            "when": "row.IsDone == true"
+            "values": {
+              "done": "literal:true"
+            }
           }
-        ],
-        "entity": "LetterReminder",
-        "property": "IsDone"
+        ]
       },
       "success": {
         "en": "Saved.",
@@ -149,12 +245,12 @@
       }
     },
     "/a/cartable-reminder-delete": {
-      "handler": "entity.delete",
+      "handler": "record.delete",
       "handlerGate": true,
       "key": "cartable-reminder-delete",
       "kind": "action",
       "parameters": {
-        "entity": "LetterReminder"
+        "recordType": "correspondence.letter-reminder"
       },
       "success": {
         "en": "Saved.",
@@ -300,16 +396,23 @@
       }
     },
     "/a/cartable-tag-delete": {
-      "handler": "operation.invoke",
+      "handler": "record.delete",
       "handlerGate": true,
       "key": "cartable-tag-delete",
       "kind": "action",
       "parameters": {
-        "action": "DeleteTag",
-        "args": {
-          "id": "field:id"
-        },
-        "model": "Cartable"
+        "deactivate": true,
+        "deny": [
+          {
+            "message": {
+              "en": "The tag was not found.",
+              "fa": "برچسب پیدا نشد."
+            },
+            "when": "row['is-active'] == false"
+          }
+        ],
+        "gate": "edit",
+        "recordType": "correspondence.tag"
       },
       "success": {
         "en": "Saved.",
@@ -317,21 +420,70 @@
       }
     },
     "/a/cartable-tag-save": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "cartable-tag-save",
       "kind": "action",
       "parameters": {
-        "action": "SaveTag",
-        "args": {
-          "color": "field:color",
-          "name": "field:name",
-          "parentTagId": "field:parentTagId",
-          "personal": "field:personal",
-          "sortOrder": "field:sortOrder",
-          "tagId": "field:id"
-        },
-        "model": "Cartable"
+        "steps": [
+          {
+            "as": "personal",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "creator": "$userId",
+                "owner": "$userId"
+              },
+              "map": {
+                "color": "color",
+                "name": "name",
+                "parentTagId": "parent"
+              },
+              "recordType": "correspondence.tag"
+            },
+            "when": "isEmpty(values.id) and values.personal == 'true'"
+          },
+          {
+            "as": "shared",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "creator": "$userId"
+              },
+              "deny": [
+                {
+                  "message": {
+                    "en": "You are not allowed to change this tag.",
+                    "fa": "اجازه‌ی تغییر این برچسب را ندارید."
+                  },
+                  "when": "!hasPermission('Correspondence.Approve')"
+                }
+              ],
+              "map": {
+                "color": "color",
+                "name": "name",
+                "parentTagId": "parent"
+              },
+              "recordType": "correspondence.tag"
+            },
+            "when": "isEmpty(values.id) and values.personal != 'true'"
+          },
+          {
+            "as": "changed",
+            "handler": "record.update",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "color": "color",
+                "name": "name",
+                "parentTagId": "parent",
+                "sortOrder": "sort-order"
+              },
+              "recordType": "correspondence.tag"
+            },
+            "when": "!isEmpty(values.id)"
+          }
+        ]
       },
       "redirect": "/p/letter-tags",
       "success": {
@@ -343,25 +495,60 @@
       "key": "cartable-delegate-options",
       "kind": "data-source",
       "parameters": {
-        "action": "Delegations",
-        "label": "name",
-        "model": "Cartable",
-        "path": "Candidates",
-        "value": "userId"
+        "exceptSelf": true,
+        "value": "id",
+        "withEmployee": true
       },
-      "provider": "operation-options",
-      "providerGate": true,
+      "provider": "user-options",
       "serves": "provider"
     },
     "/d/cartable-delegations-given": {
       "key": "cartable-delegations-given",
       "kind": "data-source",
       "parameters": {
-        "action": "Delegations",
-        "model": "Cartable",
-        "path": "Given"
+        "as": {
+          "fromDate": "from-date",
+          "isActive": "active",
+          "letterDelegationId": "id",
+          "toDate": "to-date"
+        },
+        "computed": [
+          {
+            "expression": "row.active == true && diffDays(row['from-date'], today()) <= 0 && diffDays(row['to-date'], today()) >= 0",
+            "name": "isEffectiveNow"
+          }
+        ],
+        "fields": [
+          "id",
+          "delegate",
+          "from-date",
+          "to-date",
+          "note",
+          "active"
+        ],
+        "limit": 100,
+        "lookups": [
+          {
+            "field": "delegate",
+            "label": "{FullName}",
+            "name": "delegateName"
+          },
+          {
+            "field": "delegate",
+            "label": "{EmployeeId.Position}",
+            "name": "delegatePosition"
+          }
+        ],
+        "recordType": "correspondence.delegation",
+        "sort": [
+          "-from-date"
+        ],
+        "where": {
+          "delegator": "$userId"
+        }
       },
-      "provider": "operation",
+      "permission": "Correspondence.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -369,11 +556,44 @@
       "key": "cartable-delegations-received",
       "kind": "data-source",
       "parameters": {
-        "action": "Delegations",
-        "model": "Cartable",
-        "path": "Received"
+        "as": {
+          "fromDate": "from-date",
+          "isActive": "active",
+          "letterDelegationId": "id",
+          "toDate": "to-date"
+        },
+        "computed": [
+          {
+            "expression": "row.active == true && diffDays(row['from-date'], today()) <= 0 && diffDays(row['to-date'], today()) >= 0",
+            "name": "isEffectiveNow"
+          }
+        ],
+        "fields": [
+          "id",
+          "delegator",
+          "from-date",
+          "to-date",
+          "note",
+          "active"
+        ],
+        "limit": 100,
+        "lookups": [
+          {
+            "field": "delegator",
+            "label": "{FullName}",
+            "name": "delegatorName"
+          }
+        ],
+        "recordType": "correspondence.delegation",
+        "sort": [
+          "-from-date"
+        ],
+        "where": {
+          "delegate": "$userId"
+        }
       },
-      "provider": "operation",
+      "permission": "Correspondence.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -381,10 +601,85 @@
       "key": "cartable-group-list",
       "kind": "data-source",
       "parameters": {
-        "action": "Groups",
-        "model": "Cartable"
+        "as": {
+          "letterContactGroupId": "id"
+        },
+        "computed": [
+          {
+            "expression": "row.owner != null",
+            "name": "isPersonal"
+          },
+          {
+            "gate": "edit",
+            "name": "canEdit"
+          }
+        ],
+        "fields": [
+          "id",
+          "name",
+          "owner",
+          "employees",
+          "parties"
+        ],
+        "labels": [
+          {
+            "name": "memberNames",
+            "template": "{employeeNames}, {partyNames}"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "employees",
+            "name": "employeeNames"
+          },
+          {
+            "field": "parties",
+            "name": "partyNames"
+          }
+        ],
+        "recordType": "correspondence.contact-group",
+        "sort": [
+          "owner",
+          "name"
+        ],
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "Correspondence.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cartable-group-row": {
+      "key": "cartable-group-row",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "employeeIds": "employees",
+          "partyIds": "parties"
+        },
+        "computed": [
+          {
+            "expression": "row.owner != null",
+            "name": "personal"
+          }
+        ],
+        "fields": [
+          "id",
+          "name",
+          "owner",
+          "employees",
+          "parties"
+        ],
+        "recordType": "correspondence.contact-group",
+        "where": {
+          "id": "param:id",
+          "is-active": true
+        }
+      },
+      "permission": "Correspondence.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -392,10 +687,47 @@
       "key": "cartable-reminder-list",
       "kind": "data-source",
       "parameters": {
-        "action": "Reminders",
-        "model": "Cartable"
+        "as": {
+          "letterId": "letter",
+          "letterReminderId": "id",
+          "remindAt": "remind-at"
+        },
+        "computed": [
+          {
+            "expression": "row['remind-at'] <= now()",
+            "name": "isDue"
+          }
+        ],
+        "fields": [
+          "id",
+          "letter",
+          "remind-at",
+          "note"
+        ],
+        "limit": 200,
+        "lookups": [
+          {
+            "field": "letter",
+            "label": "letter-number",
+            "name": "letterNumber"
+          },
+          {
+            "field": "letter",
+            "label": "subject",
+            "name": "subject"
+          }
+        ],
+        "recordType": "correspondence.letter-reminder",
+        "sort": [
+          "remind-at"
+        ],
+        "where": {
+          "is-done": false,
+          "letter.is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "Correspondence.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -415,10 +747,58 @@
       "key": "cartable-tag-list",
       "kind": "data-source",
       "parameters": {
-        "action": "Tags",
-        "model": "Cartable"
+        "as": {
+          "parentTagId": "parent",
+          "sortOrder": "sort-order",
+          "tagId": "id"
+        },
+        "computed": [
+          {
+            "expression": "row.owner != null",
+            "name": "isPersonal"
+          },
+          {
+            "gate": "edit",
+            "name": "canEdit"
+          }
+        ],
+        "counts": [
+          {
+            "distinct": true,
+            "field": "letter",
+            "name": "letterCount",
+            "parent": "tag",
+            "recordType": "correspondence.letter-tag",
+            "tree": "parent",
+            "where": {
+              "letter.is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "name",
+          "color",
+          "parent",
+          "owner",
+          "sort-order"
+        ],
+        "recordType": "correspondence.tag",
+        "sort": [
+          "owner",
+          "sort-order",
+          "name"
+        ],
+        "tree": {
+          "label": "name",
+          "parent": "parent"
+        },
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "Correspondence.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -426,14 +806,48 @@
       "key": "cartable-tag-options",
       "kind": "data-source",
       "parameters": {
-        "action": "Tags",
         "label": "name",
-        "model": "Cartable",
-        "value": "tagId"
+        "order": "owner",
+        "recordType": "correspondence.tag",
+        "value": "id"
       },
-      "provider": "operation-options",
+      "permission": "Correspondence.View",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/d/cartable-tag-row": {
+      "key": "cartable-tag-row",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "parentTagId": "parent",
+          "sortOrder": "sort-order"
+        },
+        "computed": [
+          {
+            "expression": "row.owner != null",
+            "name": "personal"
+          }
+        ],
+        "fields": [
+          "id",
+          "name",
+          "color",
+          "parent",
+          "owner",
+          "sort-order"
+        ],
+        "recordType": "correspondence.tag",
+        "where": {
+          "id": "param:id",
+          "is-active": true
+        }
+      },
+      "permission": "Correspondence.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/f/cartable-delegation-create": {
       "fieldOrder": [
@@ -667,7 +1081,6 @@
     },
     "/f/cartable-group-create": {
       "fieldOrder": [
-        "groupId",
         "name",
         "personal",
         "employeeIds",
@@ -698,29 +1111,6 @@
           "searchable": false,
           "slugFrozen": false,
           "span": 2
-        },
-        "groupId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "number",
-          "label": {
-            "en": "Group",
-            "fa": "گروه"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "groupId",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
         },
         "name": {
           "autoFocus": false,
@@ -808,7 +1198,6 @@
     },
     "/f/cartable-group-create/{id}": {
       "fieldOrder": [
-        "groupId",
         "name",
         "personal",
         "employeeIds",
@@ -839,29 +1228,6 @@
           "searchable": false,
           "slugFrozen": false,
           "span": 2
-        },
-        "groupId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "number",
-          "label": {
-            "en": "Group",
-            "fa": "گروه"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "groupId",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
         },
         "name": {
           "autoFocus": false,
@@ -2904,10 +3270,12 @@
       "cartable-delegations-given",
       "cartable-delegations-received",
       "cartable-group-list",
+      "cartable-group-row",
       "cartable-reminder-list",
       "cartable-rule-list",
       "cartable-tag-list",
-      "cartable-tag-options"
+      "cartable-tag-options",
+      "cartable-tag-row"
     ],
     "form": [
       "cartable-delegation-create",
@@ -2943,13 +3311,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -2972,13 +3334,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3001,13 +3357,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3030,13 +3380,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3059,13 +3403,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3091,10 +3429,12 @@
         "/d/cartable-delegations-given": true,
         "/d/cartable-delegations-received": true,
         "/d/cartable-group-list": true,
+        "/d/cartable-group-row": true,
         "/d/cartable-reminder-list": true,
         "/d/cartable-rule-list": true,
         "/d/cartable-tag-list": true,
         "/d/cartable-tag-options": true,
+        "/d/cartable-tag-row": true,
         "/f/cartable-delegation-create": true,
         "/f/cartable-delegation-create/{id}": true,
         "/f/cartable-group-create": true,
@@ -3129,13 +3469,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3158,13 +3492,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3187,13 +3515,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3216,13 +3538,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3245,13 +3561,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3274,13 +3584,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3303,13 +3607,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3335,10 +3633,12 @@
         "/d/cartable-delegations-given": true,
         "/d/cartable-delegations-received": true,
         "/d/cartable-group-list": true,
+        "/d/cartable-group-row": true,
         "/d/cartable-reminder-list": true,
         "/d/cartable-rule-list": true,
         "/d/cartable-tag-list": true,
         "/d/cartable-tag-options": true,
+        "/d/cartable-tag-row": true,
         "/f/cartable-delegation-create": true,
         "/f/cartable-delegation-create/{id}": true,
         "/f/cartable-group-create": true,
@@ -3376,10 +3676,12 @@
         "/d/cartable-delegations-given": true,
         "/d/cartable-delegations-received": true,
         "/d/cartable-group-list": true,
+        "/d/cartable-group-row": true,
         "/d/cartable-reminder-list": true,
         "/d/cartable-rule-list": true,
         "/d/cartable-tag-list": true,
         "/d/cartable-tag-options": true,
+        "/d/cartable-tag-row": true,
         "/f/cartable-delegation-create": true,
         "/f/cartable-delegation-create/{id}": true,
         "/f/cartable-group-create": true,
@@ -3417,10 +3719,12 @@
         "/d/cartable-delegations-given": true,
         "/d/cartable-delegations-received": true,
         "/d/cartable-group-list": true,
+        "/d/cartable-group-row": true,
         "/d/cartable-reminder-list": true,
         "/d/cartable-rule-list": true,
         "/d/cartable-tag-list": true,
         "/d/cartable-tag-options": true,
+        "/d/cartable-tag-row": true,
         "/f/cartable-delegation-create": true,
         "/f/cartable-delegation-create/{id}": true,
         "/f/cartable-group-create": true,
@@ -3458,10 +3762,12 @@
         "/d/cartable-delegations-given": true,
         "/d/cartable-delegations-received": true,
         "/d/cartable-group-list": true,
+        "/d/cartable-group-row": true,
         "/d/cartable-reminder-list": true,
         "/d/cartable-rule-list": true,
         "/d/cartable-tag-list": true,
         "/d/cartable-tag-options": true,
+        "/d/cartable-tag-row": true,
         "/f/cartable-delegation-create": true,
         "/f/cartable-delegation-create/{id}": true,
         "/f/cartable-group-create": true,
@@ -3496,13 +3802,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3525,13 +3825,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3554,13 +3848,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3583,13 +3871,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3612,13 +3894,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3641,13 +3917,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3670,13 +3940,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3699,13 +3963,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3728,13 +3986,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3757,13 +4009,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3786,13 +4032,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3815,13 +4055,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3844,13 +4078,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3873,13 +4101,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3902,13 +4124,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3931,13 +4147,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3960,13 +4170,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -3989,13 +4193,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4018,13 +4216,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4047,13 +4239,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4076,13 +4262,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4105,13 +4285,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4134,13 +4308,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4163,13 +4331,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4192,13 +4354,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4221,13 +4377,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4250,13 +4400,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4279,13 +4423,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4308,13 +4446,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4337,13 +4469,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4366,13 +4492,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4395,13 +4515,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4424,13 +4538,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4453,13 +4561,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4482,13 +4584,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4511,13 +4607,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4540,13 +4630,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4569,13 +4653,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4598,13 +4676,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4627,13 +4699,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4656,13 +4722,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4685,13 +4745,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4714,13 +4768,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4743,13 +4791,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4772,13 +4814,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4801,13 +4837,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4830,13 +4860,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4859,13 +4883,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4888,13 +4906,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4917,13 +4929,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4946,13 +4952,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -4975,13 +4975,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -5004,13 +4998,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -5033,13 +5021,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -5062,13 +5044,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -5091,13 +5067,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -5120,13 +5090,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -5149,13 +5113,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -5178,13 +5136,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -5207,13 +5159,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -5236,13 +5182,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -5265,13 +5205,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -5297,10 +5231,12 @@
         "/d/cartable-delegations-given": true,
         "/d/cartable-delegations-received": true,
         "/d/cartable-group-list": true,
+        "/d/cartable-group-row": true,
         "/d/cartable-reminder-list": true,
         "/d/cartable-rule-list": true,
         "/d/cartable-tag-list": true,
         "/d/cartable-tag-options": true,
+        "/d/cartable-tag-row": true,
         "/f/cartable-delegation-create": true,
         "/f/cartable-delegation-create/{id}": true,
         "/f/cartable-group-create": true,
@@ -5335,13 +5271,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -5364,13 +5294,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
@@ -5393,13 +5317,7 @@
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
         "/d/cartable-delegate-options": true,
-        "/d/cartable-delegations-given": true,
-        "/d/cartable-delegations-received": true,
-        "/d/cartable-group-list": true,
-        "/d/cartable-reminder-list": true,
-        "/d/cartable-rule-list": true,
-        "/d/cartable-tag-list": true,
-        "/d/cartable-tag-options": true
+        "/d/cartable-rule-list": true
       },
       "menu": {},
       "shows": {}
