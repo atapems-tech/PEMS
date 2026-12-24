@@ -296,7 +296,8 @@
                         "href": "/f/qc-itp-create?contractId={{contractId}}",
                         "icon": "bi-clipboard-check",
                         "modal": true,
-                        "when": "requiresInspection"
+                        "when": "requiresInspection",
+                        "permission": "Inspection.Create"
                       },
                       {
                         "label": {

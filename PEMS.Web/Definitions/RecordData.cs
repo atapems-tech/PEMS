@@ -859,7 +859,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         var distinct = request.Parameters.GetValueOrDefault("distinct") is "true";
         // SCRUM-1250 (ERP round 1): the options of a tree model labelled by their path among the options read, in the order of the path
         if (JsonNode.Parse(request.Parameters.GetValueOrDefault(RecordLookupPaths.Property) ?? "null") is { } path && RecordLookupPaths.IsPath(path) && RecordLookupPaths.ParentOf(type) is { } treeParent)
-            return OptionInputs.WithFirst(first, await RecordLookupPaths.OptionsAsync(db, type, treeParent, value, label, filter.Sql, parameters, RecordLookupPaths.Separator(path), request.Culture, limit, ct));
+            return OptionInputs.WithFirst(first, await RecordLookupPaths.OptionsAsync(db, type, treeParent, value, label, filter.Sql, parameters, path, request.Culture, limit, ct));
         if (EntityLabel.IsTemplate(value) || EntityLabel.IsTemplate(label) || distinct)
         {
             // SCRUM-1250 (wave 2, P7): every field the value and the label read, once; the label's fields as a Persian reader sees them, a hidden one empty

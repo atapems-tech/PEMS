@@ -457,7 +457,8 @@
           "en": "The workbook was staged for review.",
           "fa": "فایل برای بازبینی مرحله‌بندی شد."
         },
-        "back": "/p/strategy-import"
+        "back": "/p/strategy-import",
+        "templateName": "rcm-assignments-template"
       }
     },
     "sources": {

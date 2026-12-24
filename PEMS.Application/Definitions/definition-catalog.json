@@ -95,7 +95,8 @@
               "stage": { "$ref": "#/inputs/action:record.import.stage", "description": { "en": "The parameters of the staging; profile, recordType and redirect are given by the engine.", "fa": "پارامترهای مرحله‌بندی؛ profile، recordType و redirect را موتور می‌دهد." } },
               "success": { "$ref": "#/definitions/texts", "description": { "en": "The message after staging.", "fa": "پیام پس از مرحله‌بندی." } },
               "review": { "type": "string", "description": { "en": "Where stage and commit go; default the staged import review of the key.", "fa": "مقصد پس از stage و commit؛ پیش‌فرض صفحه بازبینی ایمپورت مرحله‌ای همین کلید." } },
-              "back": { "type": "string", "description": { "en": "Where discard and reject go; default /p/{key}.", "fa": "مقصد پس از discard و reject؛ پیش‌فرض ‎/p/{key}." } }
+              "back": { "type": "string", "description": { "en": "Where discard and reject go; default /p/{key}.", "fa": "مقصد پس از discard و reject؛ پیش‌فرض ‎/p/{key}." } },
+              "templateName": { "type": "string", "description": { "en": "The file name of the template without its extension; default {key}-template.", "fa": "نام فایل قالب بدون پسوند؛ پیش‌فرض ‎{key}-template." } }
             }
           }
         },
@@ -1412,7 +1413,7 @@
       "visibleAs": { "type": "string", "description": { "en": "A yes/no column: false when the related row exists and the reader may not see it.", "fa": "ستونی بله/خیر: خیر وقتی ردیف مرتبط هست و خواننده اجازه دیدنش را ندارد." } },
       "labelAccess": { "type": "string", "description": { "en": "grid: the label and the columns are read with the permission of the source, not the target's own rights.", "fa": "grid: برچسب و ستون‌ها با مجوز خود منبع خوانده می‌شوند، نه با حق‌های مقصد." } },
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the related row is read under in place of the read right and row access of its model.", "fa": "مجوزی (Module.Action) که ردیف مرتبط به‌جای حق خواندن و دسترسی ردیفی مدلش با آن خوانده می‌شود." } },
-      "path": { "description": { "en": "The label of the related row and of its ancestors in a tree model, root first: true, or { separator }.", "fa": "برچسب ردیف مرتبط و نیاکانش در مدل درختی، از ریشه: true یا { separator }." } }
+      "path": { "description": { "en": "The label of the related row and of its ancestors in a tree model, root first: true, or { separator, own }; own puts the label of the row itself first.", "fa": "برچسب ردیف مرتبط و نیاکانش در مدل درختی، از ریشه: true یا { separator, own }؛ own برچسب خود ردیف را اول می‌آورد." } }
     } },
     "reminder": { "type": "object", "description": { "en": "The inputs of reminder.", "fa": "ورودی‌های reminder." }, "properties": {
       "name": { "description": { "en": "The name of the part.", "fa": "نام این بخش." } },
@@ -1531,7 +1532,8 @@
       "codes": { "type": "array", "description": { "en": "Searched fields whose separators do not count.", "fa": "فیلدهایی که جداکننده‌هایشان در جست‌وجو به حساب نمی‌آید." } },
       "meaning": { "type": "string", "description": { "en": "The source type of the knowledge base used to find rows near in meaning.", "fa": "نوع منبع پایگاه دانش برای یافتن ردیف‌های نزدیک در معنا." } },
       "order": { "type": "array", "description": { "en": "The fields that order rows of the same score.", "fa": "فیلدهایی که ردیف‌های هم‌امتیاز را مرتب می‌کنند." } },
-      "texts": { "type": "object", "description": { "en": "The shown text of stored values, by sub-label field.", "fa": "متن نمایشی مقدارهای ذخیره‌شده، برای هر فیلد خط دوم." } }
+      "texts": { "type": "object", "description": { "en": "The shown text of stored values, by sub-label field.", "fa": "متن نمایشی مقدارهای ذخیره‌شده، برای هر فیلد خط دوم." } },
+      "mark": { "type": "object", "description": { "en": "A word after the sub-label of the rows a condition holds for.", "fa": "واژه‌ای پس از خط دوم، برای ردیف‌هایی که شرط در آن‌ها برقرار است." } }
     } },
     "take": { "type": "object", "description": { "en": "The inputs of take.", "fa": "ورودی‌های take." }, "properties": {
       "when": { "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } },
@@ -2791,7 +2793,7 @@
       "activeOnly": { "type": "boolean", "description": { "en": "Only active rows (true when left out).", "fa": "فقط ردیف‌های فعال (اگر نوشته نشود، true است)." } },
       "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
       "first": { "type": "array", "description": { "en": "The first: options put first, the first matched row, or the first permission of a pair.", "fa": "نخست: گزینه‌های ابتدای فهرست، نخستین ردیف تطبیق‌یافته، یا مجوز اول یک جفت." } },
-      "path": { "description": { "en": "Labels each option of a tree model with its path, root first: true, or { separator }.", "fa": "هر گزینه مدل درختی را با مسیر آن از ریشه نشان می‌دهد: true یا { separator }." } },
+      "path": { "description": { "en": "Labels each option of a tree model with its path, root first: true, or { separator, own }; own puts the label of the row itself first.", "fa": "هر گزینه مدل درختی را با مسیر آن از ریشه نشان می‌دهد: true یا { separator, own }؛ own برچسب خود ردیف را اول می‌آورد." } },
       "maxRows": { "type": "integer", "description": { "en": "The most options given (2000 when left out, at most 20000).", "fa": "بیشترین تعداد گزینه‌ها (اگر نوشته نشود ۲۰۰۰، حداکثر ۲۰۰۰۰)." } },
       "limit": { "type": "integer", "description": { "en": "The most rows offered (1 to 2000, the default).", "fa": "بیشترین تعداد ردیف پیشنهادی (۱ تا ۲۰۰۰، پیش‌فرض)." } }
     } },

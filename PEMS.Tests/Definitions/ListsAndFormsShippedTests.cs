@@ -49,4 +49,41 @@ public sealed class ListsAndFormsShippedTests
         Assert.Equal(("/a/work-request-workflow-action", "post", "{raw.instanceId}", "{id}"),
             ((string)submit["url"]!, (string)submit["method"]!, (string)submit["values"]!["id"]!, (string)submit["values"]!["actionType"]!));
     }
+
+    // ---------------------------------------------------------------- links shown with a right
+
+    [Fact]
+    public void The_links_of_the_quality_pages_stand_in_one_list_each_with_its_own_right()
+    {
+        foreach (var page in new[] { "qc", "qc-itp-details", "qc-ncr-details" })
+        {
+            var list = Assert.Single(Objects(ShippedDefinitions.ContainerPayload("screen", "core." + page)), o => (string?)o["component"] == "content-blocks");
+            foreach (var link in ((JsonArray)list["inputs"]!["blocks"]!).OfType<JsonObject>().Where(b => ((string?)b["href"])?.StartsWith("/f/", StringComparison.Ordinal) == true))
+                Assert.True(link["permission"] is not null || link["showWhen"] is not null, $"{page}: {link["href"]}");
+        }
+        var plan = Objects(ShippedDefinitions.ContainerPayload("screen", "core.contract-details")).Single(o => ((string?)(o["href"] as JsonValue))?.StartsWith("/f/qc-itp-create", StringComparison.Ordinal) == true);
+        Assert.Equal((string)At("model", "quality.itp", "forms/qc-itp-create/payload")["permission"]!, (string)plan["permission"]!);
+    }
+
+    // ---------------------------------------------------------------- names a reader knows
+
+    [Theory]
+    [InlineData("strategy-import-template", "rcm-strategies-template")]
+    [InlineData("strategy-assignment-import-template", "rcm-assignments-template")]
+    public void A_template_is_downloaded_under_its_own_file_name(string action, string file)
+        => Assert.Equal(file, (string?)ShippedDefinitions.Payload("action", action)["parameters"]!["fileName"]);
+
+    [Theory]
+    [InlineData("permit-locations")]
+    [InlineData("work-request-locations")]
+    public void A_location_is_chosen_by_its_code_and_its_path(string source)
+        => Assert.True((bool)ShippedDefinitions.Payload("data-source", source)["parameters"]!["path"]!["own"]!);
+
+    [Fact]
+    public void The_search_marks_a_part_with_low_stock()
+    {
+        var mark = At("model", "warehouse.spare-part", "search")["mark"]!;
+        Assert.Contains("reorder-point", (string)mark["when"]!, StringComparison.Ordinal);
+        Assert.Equal("Low stock", (string)mark["text"]!["en"]!);
+    }
 }

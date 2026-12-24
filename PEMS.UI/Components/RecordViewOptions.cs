@@ -59,6 +59,8 @@ public sealed record RecordHeroAction
     public bool Modal { get; init; }
     /// <summary>SCRUM-889: a record property that must be true for the action to show (the record says whether the user may do it); empty shows it always.</summary>
     public string? When { get; init; }
+    /// <summary>SCRUM-1385: the permission the page of the link asks (Module.Action): the page engine leaves the action out for a user without it. The server decides again when the page opens.</summary>
+    public string? Permission { get; init; }
 }
 
 /// <summary>SCRUM-889: a message of the hero taken from a record property (a frozen note, the next step): shown only while the property has a value, with an optional prefix, an icon and actions.</summary>

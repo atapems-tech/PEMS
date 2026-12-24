@@ -1062,7 +1062,9 @@
             "recordType": "assets.functional-location",
             "value": "id",
             "label": "code",
-            "path": true,
+            "path": {
+              "own": true
+            },
             "maxRows": 20000,
             "permission": "WorkRequest.Create"
           }

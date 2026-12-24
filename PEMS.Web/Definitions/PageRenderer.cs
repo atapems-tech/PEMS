@@ -96,13 +96,12 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
     private static string? AddressOf(JsonObject options)
         => options["href"] is JsonValue h && h.GetValueKind() == JsonValueKind.String ? (string?)h : options["url"] is JsonValue u && u.GetValueKind() == JsonValueKind.String ? (string?)u : null;
 
-    /// <summary>SCRUM-1270: the row actions of the grid columns (<c>columns[].actions[]</c>) whose <c>permission</c> the user lacks are left out.</summary>
+    /// <summary>SCRUM-1270: the row actions of the grid columns (<c>columns[].actions[]</c>), and (SCRUM-1385) the actions in the head of a record (<c>hero.actions[]</c>), whose <c>permission</c> the user lacks are left out.</summary>
     private async Task KeepPermittedActionsAsync(JsonObject options, PipelineRequest request, CancellationToken ct)
     {
-        if (options["columns"] is not JsonArray columns) return;
-        foreach (var column in columns.OfType<JsonObject>())
+        foreach (var holder in (options["columns"] as JsonArray ?? []).Append(options["hero"]).OfType<JsonObject>())
         {
-            if (column["actions"] is not JsonArray actions) continue;
+            if (holder["actions"] is not JsonArray actions) continue;
             for (var i = actions.Count - 1; i >= 0; i--)
                 if (actions[i] is JsonObject action && action["permission"] is JsonValue pv && pv.GetValueKind() == JsonValueKind.String
                     && !string.IsNullOrWhiteSpace((string?)pv) && !await GrantedAsync((string)pv!, AddressOf(action), request, ct))
@@ -465,15 +464,17 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             if (options.ContainsKey(ComponentLook.LegacyVariant))
                 ComponentLook.ReadLegacy(options, ComponentManifestCatalog.Declares(catalog.Get(component), ComponentLook.LegacyVariant));   // SCRUM-1024: a legacy type is the variant
             if (options["antiforgery"] is null && ComponentManifestCatalog.Declares(catalog.Get(component), "antiforgery") && AntiforgeryField() is { } field) options["antiforgery"] = field;   // SCRUM-1012
+            var seen = WithRecord(ctx, []);   // SCRUM-1385: what a condition of a block reads
             if (instance["bindings"] is JsonObject bindings && bindings["record"] is JsonObject record)
             {
                 var values = await ReadRecordAsync(record, request, appKey, id, problems, ct);
                 if (values is null && problems.Any(p => p.StartsWith($"Instance \"{id}\": the record", StringComparison.Ordinal))) return;   // not allowed or invalid: the part is hidden
                 if (values is not null)
                 {
+                    seen = WithRecord(ctx, values);
                     // SCRUM-944: "showWhen" decides over the record whether the part shows at all (the baseline hid a card without failures, a block for an empty list)
                     if (record["showWhen"] is JsonValue sw && sw.GetValueKind() == JsonValueKind.String
-                        && !ExpressionCompiler.Compile((string)sw!, RecordExpressionRoots).EvaluateCondition(WithRecord(ctx, values)))
+                        && !ExpressionCompiler.Compile((string)sw!, RecordExpressionRoots).EvaluateCondition(seen))
                         return;
                     // `map` feeds named options from row properties (a badge label, a number, a link); without it the whole row goes to `values` (the record view)
                     if (record["map"] is JsonObject map) ApplyMap(options, map, values);
@@ -485,6 +486,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                     foreach (var (inputName, inputValue) in empty)
                         options[inputName] = inputValue is JsonObject text ? TitleOf(text.ToJsonString(), culture) : inputValue?.DeepClone();
             }
+            if (!await PageBlocks.KeepShownAsync(options, seen, (permission, address) => GrantedAsync(permission, address, request, ct))) return;   // SCRUM-1385
             if (instance["bindings"] is JsonObject filterBindings && filterBindings["filterOptions"] is JsonArray filterOptions)
             {
                 if (!await ApplyFilterOptionsAsync(filterOptions, options, request, appKey, id, problems, ct)) return;   // not allowed or invalid: the part is hidden

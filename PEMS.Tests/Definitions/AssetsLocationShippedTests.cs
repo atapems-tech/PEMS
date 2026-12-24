@@ -135,6 +135,7 @@ public sealed class AssetsLocationShippedTests
         Assert.Equal("PLANT / AREA / UNIT", RecordLookupPaths.Path(Nodes, 3, " / ", 20));
         Assert.Equal("PLANT", RecordLookupPaths.Path(Nodes, 1, " / ", 20));
         Assert.Equal("PLANT > AREA", RecordLookupPaths.Path(Nodes, 2, " > ", 20));
+        Assert.Equal("AREA PLANT / AREA", RecordLookupPaths.Shown(System.Text.Json.Nodes.JsonNode.Parse("""{ "own": true }"""), Nodes, 2, 20));   // SCRUM-1385: the own label first
     }
 
     [Fact]

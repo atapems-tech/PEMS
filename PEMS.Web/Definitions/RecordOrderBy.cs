@@ -44,10 +44,15 @@ public static class RecordOrderBy
         var order = new List<string>();
         foreach (var entry in (JsonNode.Parse(parameter ?? "[]") as JsonArray ?? []).OfType<JsonObject>())
         {
-            var (sql, names) = Translate(EntityJson.Str(entry["expression"]) ?? "", n => RecordFields.Of(type, n) is { } f ? (RecordSql.Column(type, n), f.Type == "bool") : throw new GridQueryException($"'{n}' is not a field of {type.Key}."));
-            if (names.Any(hidden.Contains)) continue;
-            order.Add(sql + (entry["desc"] is JsonValue v && v.TryGetValue<bool>(out var desc) && desc ? " DESC" : " ASC"));
+            if (Value(type, EntityJson.Str(entry["expression"]) ?? "", hidden) is { } sql) order.Add(sql + (entry["desc"] is JsonValue v && v.TryGetValue<bool>(out var desc) && desc ? " DESC" : " ASC"));
         }
         return order;
+    }
+
+    /// <summary>The SQL of one expression over the columns of the row (a condition is 1 or 0); null when it reads a field hidden from the reader.</summary>
+    internal static string? Value(RecordType type, string expression, IReadOnlySet<string> hidden)
+    {
+        var (sql, names) = Translate(expression, n => RecordFields.Of(type, n) is { } f ? (RecordSql.Column(type, n), f.Type == "bool") : throw new GridQueryException($"'{n}' is not a field of {type.Key}."));
+        return names.Any(hidden.Contains) ? null : sql;
     }
 }
