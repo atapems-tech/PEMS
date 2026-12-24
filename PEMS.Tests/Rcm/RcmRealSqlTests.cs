@@ -181,24 +181,4 @@ public class RcmRealSqlTests
         ctx.MaintenanceStrategyAssignments.Add(new MaintenanceStrategyAssignment { MaintenanceStrategyId = s.MaintenanceStrategyId, EquipmentId = tag.EquipmentId });
         await Assert.ThrowsAsync<DbUpdateException>(() => ctx.SaveChangesAsync());
     }
-
-    [Fact]
-    public async Task ClassLevelBulkAssignment_OnRealSql_IsAtomic_AndHonorsTheUniqueIndex()
-    {
-        using var ctx = PemsDbContextFactory.CreateSqlServerOrThrow();
-        var (cls, mode, project, discipline) = await SeedBaseAsync(ctx);
-        var s = new MaintenanceStrategy { EquipmentClassId = cls.EquipmentClassId, FailureModeId = mode.FailureModeId, FailureModeCode = mode.Code, StrategyType = "Preventive", ConsequenceCategory = "Operational", Status = "Active" };
-        ctx.MaintenanceStrategies.Add(s);
-        var tags = new List<Equipment>();
-        for (var i = 0; i < 25; i++) tags.Add(await TagAsync(ctx, project, discipline, cls));
-        await ctx.SaveChangesAsync();
-        var service = new StrategyAssignmentService(ctx);
-
-        var first = await service.AssignAsync(s.MaintenanceStrategyId, tags.Select(t => t.EquipmentId).ToList(), RcmTestFactory.Actor(1));
-        var second = await service.AssignAsync(s.MaintenanceStrategyId, tags.Select(t => t.EquipmentId).ToList(), RcmTestFactory.Actor(1));
-
-        Assert.Equal(25, first.Assigned);
-        Assert.Equal((0, 25), (second.Assigned, second.SkippedAlreadyAssigned));
-        Assert.Equal(25, await ctx.MaintenanceStrategyAssignments.CountAsync(a => a.MaintenanceStrategyId == s.MaintenanceStrategyId));
-    }
 }

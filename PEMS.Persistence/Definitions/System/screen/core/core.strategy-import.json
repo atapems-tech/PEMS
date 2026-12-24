@@ -76,7 +76,7 @@
                   "tone": "neutral"
                 },
                 "inputs": {
-                  "action": "strategy-import-strategies-template",
+                  "action": "strategy-import-template",
                   "label": {
                     "en": "Download the strategies template",
                     "fa": "دریافت الگوی استراتژی‌ها"
@@ -91,12 +91,240 @@
                   "tone": "neutral"
                 },
                 "inputs": {
-                  "action": "strategy-import-assignments-template",
+                  "action": "strategy-assignment-import-template",
                   "label": {
                     "en": "Download the assignments template",
                     "fa": "دریافت الگوی تخصیص‌ها"
                   },
                   "icon": "bi-download"
+                }
+              },
+              {
+                "id": "h-strategy-batches",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-strategy-batches",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Recent imports of strategies",
+                        "fa": "ورودهای اخیر استراتژی‌ها"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "strategy-batches",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "strategy-import-batches",
+                  "url": "/d/strategy-import-batches-grid",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "fileName",
+                      "width": 240,
+                      "header": {
+                        "en": "File",
+                        "fa": "فایل"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "totalRows",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Total",
+                        "fa": "جمع"
+                      }
+                    },
+                    {
+                      "key": "validRows",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Valid",
+                        "fa": "معتبر"
+                      }
+                    },
+                    {
+                      "key": "invalidRows",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Error",
+                        "fa": "خطا"
+                      }
+                    },
+                    {
+                      "key": "duplicateRows",
+                      "width": 100,
+                      "type": "number",
+                      "header": {
+                        "en": "Duplicate",
+                        "fa": "تکراری"
+                      }
+                    },
+                    {
+                      "key": "committedRows",
+                      "width": 100,
+                      "type": "number",
+                      "header": {
+                        "en": "Committed",
+                        "fa": "ثبت‌شده"
+                      }
+                    },
+                    {
+                      "key": "createdAtUtc",
+                      "width": 150,
+                      "type": "date",
+                      "header": {
+                        "en": "Import date",
+                        "fa": "تاریخ ورود"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "review",
+                          "url": "/p/staged-import-review?batchId={id}&import=strategy-import",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "viewsKey": "strategy-import-batches"
+                },
+                "settings": {
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "h-assignment-batches",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-assignment-batches",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Recent imports of tag assignments",
+                        "fa": "ورودهای اخیر تخصیص تگ‌ها"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "assignment-batches",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "strategy-assignment-import-batches",
+                  "url": "/d/strategy-assignment-import-batches-grid",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "fileName",
+                      "width": 240,
+                      "header": {
+                        "en": "File",
+                        "fa": "فایل"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "totalRows",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Total",
+                        "fa": "جمع"
+                      }
+                    },
+                    {
+                      "key": "validRows",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Valid",
+                        "fa": "معتبر"
+                      }
+                    },
+                    {
+                      "key": "invalidRows",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Error",
+                        "fa": "خطا"
+                      }
+                    },
+                    {
+                      "key": "duplicateRows",
+                      "width": 100,
+                      "type": "number",
+                      "header": {
+                        "en": "Duplicate",
+                        "fa": "تکراری"
+                      }
+                    },
+                    {
+                      "key": "committedRows",
+                      "width": 100,
+                      "type": "number",
+                      "header": {
+                        "en": "Committed",
+                        "fa": "ثبت‌شده"
+                      }
+                    },
+                    {
+                      "key": "createdAtUtc",
+                      "width": 150,
+                      "type": "date",
+                      "header": {
+                        "en": "Import date",
+                        "fa": "تاریخ ورود"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "review",
+                          "url": "/p/staged-import-review?batchId={id}&import=strategy-assignment-import",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "viewsKey": "strategy-assignment-import-batches"
+                },
+                "settings": {
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]
@@ -125,7 +353,7 @@
             "en": "Validate",
             "fa": "اعتبارسنجی"
           },
-          "actionKey": "strategy-import-assignments",
+          "actionKey": "strategy-assignment-import-stage",
           "columns": 1,
           "fields": [
             {
@@ -160,7 +388,7 @@
             "en": "Validate",
             "fa": "اعتبارسنجی"
           },
-          "actionKey": "strategy-import-strategies",
+          "actionKey": "strategy-import-stage",
           "columns": 1,
           "fields": [
             {
@@ -174,207 +402,263 @@
             }
           ]
         }
-      }
-    },
-    "actions": {
-      "strategy-import-assignments": {
+      },
+      "strategy-import-commit": {
         "version": 1,
         "title": {
-          "en": "Import tag assignments (Excel)",
-          "fa": "ورود تخصیص تگ‌ها (Excel)"
+          "fa": "ثبت نهایی دسته‌ی ورود استراتژی‌ها",
+          "en": "Commit strategy import batch"
         },
         "description": {
-          "en": "Import tag assignments (Excel)",
-          "fa": "ورود تخصیص تگ‌ها (Excel)"
+          "fa": "ثبت نهایی دسته‌ی ورود استراتژی‌ها",
+          "en": "Commit strategy import batch"
         },
         "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "ImportPreview",
-            "action": "Validate",
-            "args": {
-              "kind": "literal:assignments",
-              "file": "file:file"
-            },
-            "upload": {
-              "profile": "spreadsheet",
-              "maxFileMb": 5
-            }
+          "id": "strategy-import-commit",
+          "openIn": "dialog",
+          "title": {
+            "fa": "ثبت نهایی دسته‌ی ورود استراتژی‌ها",
+            "en": "Commit strategy import batch"
           },
-          "redirect": "/p/import-preview?token={result}"
-        }
-      },
-      "strategy-import-assignments-template": {
-        "version": 1,
-        "title": {
-          "en": "Download template",
-          "fa": "دریافت الگو"
-        },
-        "description": {
-          "en": "Download template",
-          "fa": "دریافت الگو"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.import.template",
-          "permission": "MaintenanceStrategy.Approve",
-          "parameters": {
-            "columns": {
-              "StrategyId": "strategyId",
-              "EquipmentClassCode": "equipmentClassCode",
-              "StrategyType": "strategyType",
-              "FailureModeCode": "failureModeCode",
-              "Tag": "tag"
-            },
-            "sheets": {
-              "name": "Export"
-            },
-            "template": {
-              "example": {
-                "strategyId": "",
-                "equipmentClassCode": "PUMP_CENT",
-                "strategyType": "CBM",
-                "failureModeCode": "PUMP_EXCESSIVE_VIBRATION",
-                "tag": "80-P-101A"
-              },
-              "order": [
-                "strategyId",
-                "equipmentClassCode",
-                "strategyType",
-                "failureModeCode",
-                "tag"
-              ]
-            },
-            "fileName": "rcm-assignments-template"
-          }
-        }
-      },
-      "strategy-import-strategies": {
-        "version": 1,
-        "title": {
-          "en": "Import strategies (Excel)",
-          "fa": "ورود استراتژی‌ها (Excel)"
-        },
-        "description": {
-          "en": "Import strategies (Excel)",
-          "fa": "ورود استراتژی‌ها (Excel)"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "ImportPreview",
-            "action": "Validate",
-            "args": {
-              "kind": "literal:strategies",
-              "file": "file:file"
-            },
-            "upload": {
-              "profile": "spreadsheet",
-              "maxFileMb": 5
-            }
+          "submitLabel": {
+            "fa": "ثبت نهایی ردیف‌های تأییدشده",
+            "en": "Commit approved rows"
           },
-          "redirect": "/p/import-preview?token={result}"
+          "actionKey": "strategy-import-commit",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            }
+          ]
         }
       },
-      "strategy-import-strategies-template": {
+      "strategy-import-discard": {
         "version": 1,
         "title": {
-          "en": "Download template",
-          "fa": "دریافت الگو"
+          "fa": "لغو دسته‌ی ورود استراتژی‌ها",
+          "en": "Discard strategy import batch"
         },
         "description": {
-          "en": "Download template",
-          "fa": "دریافت الگو"
+          "fa": "لغو دسته‌ی ورود استراتژی‌ها",
+          "en": "Discard strategy import batch"
         },
         "payload": {
-          "kind": "handler",
-          "handler": "record.import.template",
-          "permission": "MaintenanceStrategy.Create",
-          "parameters": {
-            "columns": {
-              "EquipmentClassCode": "equipmentClassCode",
-              "StrategyType": "strategyType",
-              "FailureModeCode": "failureModeCode",
-              "ConsequenceCategory": "consequenceCategory",
-              "IsHiddenFailure": "isHiddenFailure",
-              "Justification": "justification",
-              "Frequency": "frequency",
-              "DefaultIntervalDays": "defaultIntervalDays",
-              "TaskType": "taskType",
-              "OwnerDisciplineCode": "ownerDisciplineCode",
-              "CbmParameter": "cbmParameter",
-              "ThresholdUnit": "thresholdUnit",
-              "AlarmThreshold": "alarmThreshold",
-              "TripThreshold": "tripThreshold",
-              "PfIntervalDays": "pfIntervalDays",
-              "InspectionIntervalDays": "inspectionIntervalDays",
-              "Source": "source",
-              "Title": "title",
-              "FunctionalFailure": "functionalFailure",
-              "FailureEffect": "failureEffect",
-              "RequiredSkills": "requiredSkills",
-              "EstimatedDurationHours": "estimatedDurationHours",
-              "ReviewDate": "reviewDate"
-            },
-            "sheets": {
-              "name": "Export"
-            },
-            "template": {
-              "example": {
-                "equipmentClassCode": "PUMP_CENT",
-                "strategyType": "CBM",
-                "failureModeCode": "PUMP_EXCESSIVE_VIBRATION",
-                "consequenceCategory": "Operational",
-                "isHiddenFailure": "",
-                "justification": "Vibration trend shows bearing wear before functional failure (OEM manual §7).",
-                "frequency": "Monthly",
-                "defaultIntervalDays": "30",
-                "taskType": "ConditionMonitoring",
-                "ownerDisciplineCode": "MECH",
-                "cbmParameter": "Vibration velocity",
-                "thresholdUnit": "mm/s",
-                "alarmThreshold": "4.5",
-                "tripThreshold": "7.1",
-                "pfIntervalDays": "90",
-                "inspectionIntervalDays": "30",
-                "source": "OEM",
-                "title": "Centrifugal pump - vibration - CBM",
-                "functionalFailure": "Pump cannot deliver rated flow",
-                "failureEffect": "Bearing failure, seal damage",
-                "requiredSkills": "Vibration analyst",
-                "estimatedDurationHours": "2",
-                "reviewDate": ""
+          "id": "strategy-import-discard",
+          "openIn": "dialog",
+          "title": {
+            "fa": "لغو دسته‌ی ورود استراتژی‌ها",
+            "en": "Discard strategy import batch"
+          },
+          "submitLabel": {
+            "fa": "تأیید لغو دسته",
+            "en": "Confirm discard"
+          },
+          "actionKey": "strategy-import-discard",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
               },
-              "order": [
-                "equipmentClassCode",
-                "strategyType",
-                "failureModeCode",
-                "consequenceCategory",
-                "isHiddenFailure",
-                "justification",
-                "frequency",
-                "defaultIntervalDays",
-                "taskType",
-                "ownerDisciplineCode",
-                "cbmParameter",
-                "thresholdUnit",
-                "alarmThreshold",
-                "tripThreshold",
-                "pfIntervalDays",
-                "inspectionIntervalDays",
-                "source",
-                "title",
-                "functionalFailure",
-                "failureEffect",
-                "requiredSkills",
-                "estimatedDurationHours",
-                "reviewDate"
-              ]
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            }
+          ]
+        }
+      },
+      "strategy-import-reject": {
+        "version": 1,
+        "title": {
+          "fa": "رد ردیف‌های ورود استراتژی‌ها",
+          "en": "Reject strategy import rows"
+        },
+        "description": {
+          "fa": "رد ردیف‌های ورود استراتژی‌ها",
+          "en": "Reject strategy import rows"
+        },
+        "payload": {
+          "id": "strategy-import-reject",
+          "openIn": "dialog",
+          "title": {
+            "fa": "رد ردیف‌های ورود استراتژی‌ها",
+            "en": "Reject strategy import rows"
+          },
+          "submitLabel": {
+            "fa": "تأیید رد ردیف‌ها",
+            "en": "Confirm reject"
+          },
+          "actionKey": "strategy-import-reject",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
             },
-            "fileName": "rcm-strategies-template"
-          }
+            {
+              "name": "rows",
+              "label": {
+                "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)",
+                "en": "Row ids to reject (separated by commas)"
+              },
+              "kind": "text",
+              "maxLength": 4000
+            },
+            {
+              "name": "status",
+              "label": {
+                "fa": "یا وضعیت ردیف‌ها",
+                "en": "Or the status of the rows"
+              },
+              "kind": "text",
+              "maxLength": 60
+            }
+          ]
+        }
+      },
+      "strategy-assignment-import-commit": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت نهایی دسته‌ی ورود تخصیص تگ‌ها",
+          "en": "Commit tag assignment import batch"
+        },
+        "description": {
+          "fa": "ثبت نهایی دسته‌ی ورود تخصیص تگ‌ها",
+          "en": "Commit tag assignment import batch"
+        },
+        "payload": {
+          "id": "strategy-assignment-import-commit",
+          "openIn": "dialog",
+          "title": {
+            "fa": "ثبت نهایی دسته‌ی ورود تخصیص تگ‌ها",
+            "en": "Commit tag assignment import batch"
+          },
+          "submitLabel": {
+            "fa": "ثبت نهایی ردیف‌های تأییدشده",
+            "en": "Commit approved rows"
+          },
+          "actionKey": "strategy-assignment-import-commit",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            }
+          ]
+        }
+      },
+      "strategy-assignment-import-discard": {
+        "version": 1,
+        "title": {
+          "fa": "لغو دسته‌ی ورود تخصیص تگ‌ها",
+          "en": "Discard tag assignment import batch"
+        },
+        "description": {
+          "fa": "لغو دسته‌ی ورود تخصیص تگ‌ها",
+          "en": "Discard tag assignment import batch"
+        },
+        "payload": {
+          "id": "strategy-assignment-import-discard",
+          "openIn": "dialog",
+          "title": {
+            "fa": "لغو دسته‌ی ورود تخصیص تگ‌ها",
+            "en": "Discard tag assignment import batch"
+          },
+          "submitLabel": {
+            "fa": "تأیید لغو دسته",
+            "en": "Confirm discard"
+          },
+          "actionKey": "strategy-assignment-import-discard",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            }
+          ]
+        }
+      },
+      "strategy-assignment-import-reject": {
+        "version": 1,
+        "title": {
+          "fa": "رد ردیف‌های ورود تخصیص تگ‌ها",
+          "en": "Reject tag assignment import rows"
+        },
+        "description": {
+          "fa": "رد ردیف‌های ورود تخصیص تگ‌ها",
+          "en": "Reject tag assignment import rows"
+        },
+        "payload": {
+          "id": "strategy-assignment-import-reject",
+          "openIn": "dialog",
+          "title": {
+            "fa": "رد ردیف‌های ورود تخصیص تگ‌ها",
+            "en": "Reject tag assignment import rows"
+          },
+          "submitLabel": {
+            "fa": "تأیید رد ردیف‌ها",
+            "en": "Confirm reject"
+          },
+          "actionKey": "strategy-assignment-import-reject",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "fa": "شناسه‌ی دسته‌ی ایمپورت",
+                "en": "Import batch ID"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            },
+            {
+              "name": "rows",
+              "label": {
+                "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)",
+                "en": "Row ids to reject (separated by commas)"
+              },
+              "kind": "text",
+              "maxLength": 4000
+            },
+            {
+              "name": "status",
+              "label": {
+                "fa": "یا وضعیت ردیف‌ها",
+                "en": "Or the status of the rows"
+              },
+              "kind": "text",
+              "maxLength": 60
+            }
+          ]
         }
       }
     }

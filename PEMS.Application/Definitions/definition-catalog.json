@@ -1456,7 +1456,29 @@
       "parentKey": { "description": { "en": "The key that ties a line to its parent row.", "fa": "کلیدی که خط را به ردیف والدش می‌بندد." } },
       "partial": { "description": { "en": "A commit may keep the good rows and leave the others.", "fa": "ثبت می‌تواند ردیف‌های درست را نگه دارد و بقیه را بگذارد." } },
       "auto": { "description": { "en": "Commit without a review step.", "fa": "ثبت بدون گام بازبینی." } },
-      "flush": { "description": { "en": "Rows written per batch.", "fa": "تعداد ردیف نوشته‌شده در هر دسته." } }
+      "flush": { "description": { "en": "Rows written per batch.", "fa": "تعداد ردیف نوشته‌شده در هر دسته." } },
+      "action": { "$ref": "#/inputs/import.profile.commit.action", "description": { "en": "The action the staged rows are posted to in place of writing the table.", "fa": "کنشی که ردیف‌های مرحله‌ای به‌جای نوشتن در جدول به آن ارسال می‌شوند." } }
+    } },
+    "import.profile.find": { "type": "object", "description": { "en": "The inputs of import.profile.find.", "fa": "ورودی‌های import.profile.find." }, "properties": {
+      "source": { "type": "string", "description": { "en": "The key of the grid data source that is read.", "fa": "کلید منبع دادهٔ جدولی که خوانده می‌شود." } },
+      "args": { "type": "object", "description": { "en": "Filter of the source to param:name, param:name? or literal:text.", "fa": "فیلتر منبع به param:name یا param:name? یا literal:text." } },
+      "maxRows": { "type": "integer", "description": { "en": "The largest number of rows read or written.", "fa": "بیشترین تعداد ردیفی که خوانده یا نوشته می‌شود." } },
+      "by": { "type": "array", "description": { "en": "The ways, in order: column of the file to column of the source; the first whose cells are filled decides.", "fa": "راه‌ها به ترتیب: ستون فایل به ستون منبع؛ نخستین راهی که خانه‌هایش پر است تعیین می‌کند." } },
+      "value": { "type": "string", "description": { "en": "The column of the source that goes into the field; default id.", "fa": "ستونی از منبع که در فیلد می‌نشیند؛ پیش‌فرض id." } },
+      "messages": { "type": "object", "description": { "en": "The texts when no cell is filled, no row or several rows are found: blank, none, many.", "fa": "متن‌ها وقتی خانه‌ای پر نیست یا هیچ یا چند ردیف پیدا می‌شود: blank، none، many." } }
+    } },
+    "import.profile.check": { "type": "object", "description": { "en": "The inputs of import.profile.check.", "fa": "ورودی‌های import.profile.check." }, "properties": {
+      "source": { "type": "string", "description": { "en": "The key of the grid data source that is read.", "fa": "کلید منبع دادهٔ جدولی که خوانده می‌شود." } },
+      "args": { "type": "object", "description": { "en": "Filter of the source to param:name, param:name? or literal:text.", "fa": "فیلتر منبع به param:name یا param:name? یا literal:text." } },
+      "maxRows": { "type": "integer", "description": { "en": "The largest number of rows read or written.", "fa": "بیشترین تعداد ردیفی که خوانده یا نوشته می‌شود." } },
+      "match": { "type": "object", "description": { "en": "Column of the source to the field of the staged row it must equal.", "fa": "ستون منبع به فیلدی از ردیف مرحله‌ای که باید با آن برابر باشد." } },
+      "refuse": { "type": "array", "description": { "en": "The refusals in order: when over row and values, and the message.", "fa": "ردکردن‌ها به ترتیب: when روی row و values، و پیام." } }
+    } },
+    "import.profile.commit.action": { "type": "object", "description": { "en": "The inputs of import.profile.commit.action.", "fa": "ورودی‌های import.profile.commit.action." }, "properties": {
+      "key": { "type": "string", "description": { "en": "The key of the action.", "fa": "کلید کنش." } },
+      "values": { "type": "object", "description": { "en": "Posted name to field of the staged row.", "fa": "نام ارسالی به فیلد ردیف مرحله‌ای." } },
+      "id": { "type": "string", "description": { "en": "The returned value that is the record a row made.", "fa": "مقدار بازگشتی که رکورد ساخته‌شده از ردیف است." } },
+      "done": { "type": "string", "description": { "en": "The returned number of rows that were written.", "fa": "تعداد بازگشتی ردیف‌های نوشته‌شده." } }
     } },
     "action:record.import.template": { "type": "object", "description": { "en": "The parameters of the action handler record.import.template.", "fa": "پارامترهای هندلر کنش record.import.template." }, "properties": {
       "recordType": { "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
@@ -1584,7 +1606,10 @@
       "taken": { "description": { "en": "The template a field takes when its value is empty or already held.", "fa": "الگویی که فیلد هنگام خالی‌بودن یا تکراری‌بودن مقدارش می‌گیرد." } },
       "cells": { "$ref": "#/inputs/import.profile.cells", "description": { "en": "The cells kept with a line: exact, names, ignore.", "fa": "خانه‌هایی که با خط نگه داشته می‌شوند: exact، names، ignore." } },
       "fill": { "$ref": "#/inputs/import.profile.fill", "description": { "en": "Values a new record takes from the rows it points to: read, set.", "fa": "مقدارهایی که رکورد جدید از ردیف‌های مورد اشاره‌اش می‌گیرد: read، set." } },
-      "invalidFirst": { "type": "boolean", "description": { "en": "A field error names the outcome before a failed lookup does.", "fa": "خطای فیلد پیش از جست‌وجوی ناموفق نتیجه را تعیین می‌کند." } }
+      "invalidFirst": { "type": "boolean", "description": { "en": "A field error names the outcome before a failed lookup does.", "fa": "خطای فیلد پیش از جست‌وجوی ناموفق نتیجه را تعیین می‌کند." } },
+      "find": { "type": "object", "additionalProperties": { "$ref": "#/inputs/import.profile.find" }, "description": { "en": "Lookup field to the way its row is found by several texts of the line in a data source.", "fa": "فیلد ارجاعی به شیوهٔ یافتن ردیفش با چند متن خط در یک منبع داده." } },
+      "rules": { "type": "string", "description": { "en": "The rule set of the model the new rows are asked when they are staged and committed.", "fa": "مجموعه قاعدهٔ مدل که ردیف‌های جدید هنگام مرحله‌بندی و ثبت با آن سنجیده می‌شوند." } },
+      "check": { "type": "array", "items": { "$ref": "#/inputs/import.profile.check" }, "description": { "en": "What data sources say of a staged row: each may refuse it before the commit.", "fa": "آنچه منبع‌های داده دربارهٔ ردیف مرحله‌ای می‌گویند: هر کدام می‌تواند آن را پیش از ثبت رد کند." } }
     } },
     "action:record.import.stage": { "type": "object", "description": { "en": "The parameters of the action handler record.import.stage.", "fa": "پارامترهای هندلر کنش record.import.stage." }, "include": ["import.profile"], "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },

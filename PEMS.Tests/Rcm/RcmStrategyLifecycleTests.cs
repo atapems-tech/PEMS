@@ -81,6 +81,26 @@ public class RcmStrategyLifecycleTests
         Assert.Empty(env.Ctx.MaintenanceStrategies);
     }
 
+    /// <summary>JA1011: a consequence that needs a proactive task refuses the reactive types, whatever else the strategy says.</summary>
+    [Theory]
+    [InlineData("RunToFailure", "Safety", "Run-to-failure is not permitted")]
+    [InlineData("RunToFailure", "Environmental", "Run-to-failure is not permitted")]
+    [InlineData("RunToFailure", "Hidden", "Run-to-failure is not permitted")]
+    [InlineData("Corrective", "Safety", "A corrective-only strategy is not permitted")]
+    [InlineData("Corrective", "Hidden", "A corrective-only strategy is not permitted")]
+    [InlineData("RunToFailure", "Operational", null)]
+    [InlineData("Redesign", "Safety", null)]
+    [InlineData("FailureFinding", "Safety", null)]
+    public async Task Create_AReactiveTypeForAProactiveConsequence_IsRefused(string type, string consequence, string? text)
+    {
+        var env = await Env(nameof(Create_AReactiveTypeForAProactiveConsequence_IsRefused) + type + consequence);
+        var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
+
+        var error = (await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId, type, consequence), RcmTestFactory.Actor(1))).Error;
+
+        if (text is null) Assert.Null(error); else Assert.Contains(text, error);
+    }
+
     [Fact]
     public async Task Create_ConditionBasedAndPreventive_NeedTheirParameterAndInterval()
     {

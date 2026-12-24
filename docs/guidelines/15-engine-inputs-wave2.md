@@ -1214,3 +1214,10 @@ A page of one module may need a few values of a model its user may not open. The
 - **The pattern of a bulk action** (`maintenance.strategy-assignment`): a pipeline that judges every row (`strategy-tag-fit`), the page over it (`strategy-candidates`), a plan over the posted ids (`strategy-assign-plan`),
   and `rows.read` of the plan, a refusal, `record.create-rows` of the same plan, the history row, the message. Spec tests `RowsOfAnAssignmentTests.cs`, `RcmAssignmentTests.cs`.
 - **The key of an entity row** has its own name in a pipeline (`equipmentId`), not `id`; the rows of a record source do have `id`.
+- **An import that runs an action** (`StagedImportRuns.cs`; optional inputs of the `import` section of a model; spec tests `StagedImportRunsTests.cs`, `StrategyImportShippedTests.cs`): a workbook that does what a page
+  does shares the action of the page. `"commit": { "action": { "key": "strategy-create", "values": { "<posted name>": "<field>" }, "id": "n.id" } }` posts each staged row to the action in place of writing the table;
+  with `"mode": "group"` the rows of a group are posted once, differing values joined by commas, and `done` names the returned number of written rows. The action keeps its permission, rules and history, and works in the
+  transaction of the commit (`ActionScope.Join`); what it refuses is undone and the reason stays with the row. Without `existing` the stored rows are not compared.
+- **`find` in an import**: a lookup field found by several texts of the line, or by one of several ways, in a grid data source: `"by": [ { "strategy-id": "id" }, { "class-code": "classCode", "mode-code": "modeCode" } ]`
+  with the texts `blank`, `none` and `many`. **`rules`** names a rule set and **`check`** a data source (`match`, `refuse`: `when` over `row` and `values`): the review shows before the commit what the action would refuse.
+- **`compact`** in `normalizers`: a text without spaces, dashes, underscores and half spaces, for the keys of a value map of old labels. **`{column:text}`** in `previewTitle` and `previewSubtitle`: the text of the file.

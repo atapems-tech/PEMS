@@ -138,7 +138,7 @@ public static class StagedImportParser
     }
 
     /// <summary>
-    /// Applies a named normalizer: trim, upper, lower, collapse-spaces, trim-end:{characters}, date, number, capture:{regex} (or comma-separated combination; a capture pattern is the last step,
+    /// Applies a named normalizer: trim, upper, lower, collapse-spaces, compact, trim-end:{characters}, date, number, capture:{regex} (or comma-separated combination; a capture pattern is the last step,
     /// so it may hold commas).
     /// </summary>
     public static string Normalize(string value, string? spec)
@@ -159,6 +159,7 @@ public static class StagedImportParser
                 "upper" => result.ToUpperInvariant(),
                 "lower" => result.ToLowerInvariant(),
                 "collapse-spaces" => MultiSpace.Replace(result.Trim(), " "),
+                "compact" => string.Concat(result.Where(c => !char.IsWhiteSpace(c) && c is not ('-' or '_' or '\u200c'))),   // SCRUM-1350: a word written with or without spaces, dashes or half spaces
                 _ when step.StartsWith("trim-end:", StringComparison.OrdinalIgnoreCase) => result.TrimEnd(step["trim-end:".Length..].ToCharArray()),   // SCRUM-1250 (wave 2, E1-a): "trim-end:*" drops a trailing mark
                 _ => result,
             };
@@ -347,8 +348,14 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         if (lookupRefusal is not null) return ActionOutcome.Refused(lookupRefusal);
         var existing = await ExistingAsync(db, targetType, p, contextValues, ct);
 
-        var classified = StagedImportClassifier.Classify(targetType, p, sourceRows, new StagedImportClassifier.Data(contextValues, lookups, existing, invocation.UserName, groupTypes)).Rows
-            .Select(r => WithErrors(r, parseErrors.Where(e => e.SourceRowNumber == r.SourceRowNumber), p)).ToList();
+        // SCRUM-1350: the keys the lines name by several texts (find), before the rows are classified; then what the checks and the rule set of the profile refuse of the good rows
+        var (foundRows, notFound, findRefusal) = await StagedImportRuns.FindAsync(services, p, sourceRows, invocation, ct);
+        if (findRefusal is not null) return ActionOutcome.Refused(findRefusal);
+        var classified = StagedImportClassifier.Classify(targetType, p, foundRows, new StagedImportClassifier.Data(contextValues, lookups, existing, invocation.UserName, groupTypes)).Rows
+            .Select(r => StagedImportRuns.WithFound(WithErrors(r, parseErrors.Where(e => e.SourceRowNumber == r.SourceRowNumber), p), notFound, p)).ToList();
+        var (problems, checkRefusal) = await StagedImportRuns.ProblemsAsync(services, db, targetType, p, classified, invocation, ct);
+        if (checkRefusal is not null) return ActionOutcome.Refused(checkRefusal);
+        if (problems.Count > 0) classified = classified.Select((r, i) => WithErrors(r, problems.Where(e => e.StagedRowId == i + 1), p)).ToList();
         if (EntityJson.Str(hooks?["validate"]) is { } validateStep)   // SCRUM-1305: a validate step's errors make their rows error rows (by the row's 1-based position)
         {
             var stepRows = classified.Select((r, i) => new ImportStepRow(i + 1, r.Sheet, r.SourceRowNumber, r.Values, r.TargetRecordId)).ToList();
@@ -402,8 +409,10 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         var splitField = EntityJson.Str((p["split"] as JsonObject)?["field"]);
         var english = CultureInfo.GetCultureInfo("en");
         var kept = StagedImportUse.Kept.From(p["cells"] as JsonObject, read);   // SCRUM-1250 (ERP round 1): the filled cells of each line, when the profile keeps them
+        var cellsOf = foundRows.GroupBy(r => (r.Sheet, r.RowNumber)).ToDictionary(g => g.Key, g => g.First().Values);   // SCRUM-1350: the texts of the file for {field:text} of a preview
         foreach (var row in classified)
         {
+            var texts = cellsOf.GetValueOrDefault((row.Sheet, row.SourceRowNumber));
             var payloadOfRow = StagedImportCommit.PayloadOf(row);
             if (kept?.Of(row.Sheet, row.SourceRowNumber) is { } keptCells) payloadOfRow[StagedImportUse.CellsKey] = keptCells;
             var stagedPayload = JsonSerializer.Serialize(payloadOfRow, PemsJson.Options);
@@ -416,8 +425,8 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
                 ["decision"] = row.Include ? StagedImportCommit.Include : "Exclude",
                 ["validationErrors"] = row.ErrorText(english),
                 ["payloadJson"] = stagedPayload,
-                ["previewTitle"] = StagedImportParser.FormatTemplate(previewTitleTpl, row.Values),
-                ["previewSubtitle"] = StagedImportParser.FormatTemplate(previewSubTpl, row.Values),
+                ["previewTitle"] = StagedImportRuns.Preview(previewTitleTpl, p, row.Values, texts),
+                ["previewSubtitle"] = StagedImportRuns.Preview(previewSubTpl, p, row.Values, texts),
                 // SCRUM-1305: the v2 row fields (the review shows and filters by them)
                 ["level"] = row.Level,
                 ["rowStatus"] = Cut(row.Status, 40),
@@ -459,7 +468,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     private static string? Cut(string? text, int max) => text is null || text.Length <= max ? text : text[..max];
 
     /// <summary>SCRUM-1305: a row with step errors becomes an error row (the profile's text for <c>invalid</c>, not included), keeping its other messages.</summary>
-    private static StagedImportClassifier.ClassifiedRow WithErrors(StagedImportClassifier.ClassifiedRow row, IEnumerable<ImportStepError> errors, JsonObject p)
+    internal static StagedImportClassifier.ClassifiedRow WithErrors(StagedImportClassifier.ClassifiedRow row, IEnumerable<ImportStepError> errors, JsonObject p)
     {
         var added = errors.Select(e => new StagedImportClassifier.Message(e.Field, "step", StagedImportClassifier.Levels.Error, StagedImportSteps.Text(e))).ToList();
         if (added.Count == 0) return row;
@@ -556,6 +565,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         var result = new Dictionary<string, StagedImportClassifier.ExistingTarget>(StringComparer.Ordinal);
         var matched = StagedImportUse.Matches(p);   // SCRUM-1250 (ERP round 1): existing.match reads every target row, also one without a key or with a key another row holds
         if (p["identityKey"] is not JsonArray { Count: > 0 } && !matched) return result;
+        if (StagedImportRuns.ActionOf(p) is not null) return result;   // SCRUM-1350: the action of the commit decides about the stored rows; the key tells a repeat in the file
 
         var parameters = new List<object?>();
         var filter = new RecordFilter(targetType, parameters);
@@ -788,6 +798,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
         if (groupRefusal is not null) return StagedImportCommit.Result.Refused(groupRefusal);
         var groupSpecs = p["groups"] as JsonObject;
         var lookupSpecs = p["lookups"] as JsonObject;
+        var run = StagedImportRuns.ActionOf(p);   // SCRUM-1350: the rows are posted to an action in place of written to the target
         var rowLinks = p["links"] as JsonArray;   // SCRUM-1250 (wave 2, MDR): rows made (or found) for a row before it is written, their key into one of its fields
 
         var total = new StagedImportCommit.Unit(null);
@@ -805,7 +816,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
                 switch (step.Kind)
                 {
                     case StagedImportCommit.Steps.Unit:
-                        total.Close(unit, keys, targetIds);
+                        await CloseAsync();
                         unit = new StagedImportCommit.Unit("imp" + step.Unit);
                         await tx.CreateSavepointAsync(unit.Savepoint!, ct);
                         unitMark = entities.Mark;
@@ -832,7 +843,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
                         }
                         break;
                     case StagedImportCommit.Steps.Hook:
-                        total.Close(unit, keys, targetIds);
+                        await CloseAsync();
                         unit = total;
                         await RollupsAsync();
                         var (hooked, hookRefusal) = await StagedImportSteps.RunAsync(services, options.Hook!,
@@ -842,7 +853,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
                             return StagedImportCommit.Result.Refused(Msg("The commit step found errors in some rows; nothing was committed.", "گام ثبت نهایی در برخی ردیف‌ها خطا یافت؛ چیزی ثبت نشد."), hooked.Errors);
                         break;
                     case StagedImportCommit.Steps.Batch:
-                        total.Close(unit, keys, targetIds);
+                        await CloseAsync();
                         unit = total;
                         await RollupsAsync();
                         // the batch stays InReview while a partial commit leaves rows that are neither committed nor rejected (MRS)
@@ -866,6 +877,35 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
             return new StagedImportCommit.Result(total.Created, total.Updated, total.Skipped, total.Refused, total.Reasons, null, []);
         }, _ => commit, ct);
 
+        // SCRUM-1350: the end of a unit; the rows of a group that wait for the action of the profile are posted to it together, and a refusal undoes the group
+        async Task CloseAsync()
+        {
+            if (unit.Waiting.Count > 0 && !unit.Failed && await ActAsync(unit.Waiting) is { } refused)
+            {
+                await db.Database.CurrentTransaction!.RollbackToSavepointAsync(unit.Savepoint!, ct);
+                unit.Failed = true;
+                unit.Reason = StagedImportCommit.RowReason(byId[unit.Waiting[0].StagedId], refused);
+            }
+            total.Close(unit, keys, targetIds);
+        }
+
+        // SCRUM-1350: runs the action of the profile for one row or one group and marks the staged rows; a refusal leaves the undo to the caller
+        async Task<TranslatableText?> ActAsync(IReadOnlyList<StagedImportRuns.Waiting> rows)
+        {
+            var (id, done, refused) = await StagedImportRuns.RunAsync(services, run!, options.Mode == StagedImportCommit.Group ? options.GroupBy : null, rows, invocation, ct);
+            if (refused is not null) return refused;
+            foreach (var row in rows)
+            {
+                await MarkAsync(row.StagedId, id);
+                if (row.Key.Length > 0) { keys.Add(row.Key); unit.Keys.Add(row.Key); }
+                unit.Ids[row.StagedId] = id;
+                unit.Committed.Add(new ImportStepRow(row.StagedId, null, row.RowNumber, Converted(row.Payload), id));
+            }
+            unit.Created += done;
+            unit.Skipped += rows.Count - done;
+            return null;
+        }
+
         async Task RollupsAsync()
         {
             if (rolledUp) return;
@@ -887,10 +927,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
         }
 
         // SCRUM-1305 (IA6): the reason of a refused write: its form error, else its first field error with the field
-        static TranslatableText ReasonOf(ActionOutcome refused)
-            => refused.FormError ?? (refused.FieldErrors is { Count: > 0 } fieldErrors && fieldErrors.First() is var fe
-                ? TranslatableText.Of(("en", fe.Key + ": " + fe.Value.Resolve(CultureInfo.GetCultureInfo("en"))), ("fa", fe.Key + ": " + fe.Value.Resolve(CultureInfo.GetCultureInfo("fa"))))
-                : TranslatableText.Of(("en", "The row was not written."), ("fa", "ردیف ثبت نشد.")));
+        static TranslatableText ReasonOf(ActionOutcome refused) => StagedImportRuns.Reason(refused);
 
         // SCRUM-1250 (E1-b): the rows the lookups of a row create when they find none, by the profile's lookup specs in their order; the new keys go into the row's values
         async Task<TranslatableText?> EnsureAsync(RecordType type, JsonObject? specs, IReadOnlyDictionary<string, string>? creates, Dictionary<string, object?> values, Func<string, object?>? outer)
@@ -1028,6 +1065,14 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
                 return null;
             }
             if (sr["payloadJson"] is not string json || JsonNode.Parse(json) is not JsonObject payload) { unit.Skipped++; return null; }
+            if (run is not null)   // SCRUM-1350: the action writes the row; a group waits for its last row
+            {
+                var waiting = new StagedImportRuns.Waiting(stagedId, idKey, Convert.ToInt32(sr["sourceRowNumber"] ?? sr["rowNumber"], CultureInfo.InvariantCulture), payload);
+                if (unit.Savepoint is not null) { unit.Waiting.Add(waiting); return null; }
+                var before = "row" + stagedId.ToString(CultureInfo.InvariantCulture);
+                await db.Database.CurrentTransaction!.CreateSavepointAsync(before, ct);
+                return await ActAsync([waiting]) is { } notDone ? await UndoAsync(before, entities.Mark, notDone) : null;
+            }
 
             var targetRow = Converted(payload);
             var creates = StagedImportCommit.StagedRow.CreatesOf(sr["resolvedJson"] as string);
@@ -1048,7 +1093,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
                 n => n == StagedImportUse.StagedId ? stagedId : targetRow.TryGetValue(n, out var own) && own is not (null or "") ? own : payload[n] is JsonValue pv && pv.GetValueKind() != System.Text.Json.JsonValueKind.Null ? pv.ToString() : null, ct);
             if (fill is not null && await fill.ApplyAsync(target, targetRow, user, ct) is { } notFilled) return savepoint is null ? notFilled : await UndoAsync(savepoint, mark, notFilled);
             // SCRUM-1305 (IA6): the record write pipeline of a form (defaults, compute, required, rules, unique, numbering, history), in this commit's transaction; the rollups once at the end
-            if (await RecordWrites.CreateRowAsync(services, db, target, targetRow, user, invocation.Roles, null, flow, null, rollups: false, ct) is { } refused)
+            if (await RecordWrites.CreateRowAsync(services, db, target, targetRow, user, invocation.Roles, null, flow, StagedImportRuns.RuleSet(p), rollups: false, ct) is { } refused)
                 return savepoint is null ? ReasonOf(refused) : await UndoAsync(savepoint, mark, ReasonOf(refused));
             var newId = Convert.ToInt32(targetRow["id"], CultureInfo.InvariantCulture);
             if (savepoint is not null && await WriteGroupsAsync(payload, newId, targetRow, update: false) is { } notWritten) return await UndoAsync(savepoint, mark, notWritten);
@@ -1640,6 +1685,7 @@ public static class StagedImportProfile
         if (p["actions"] is { } actions && !TextMap(actions)) Bad("/actions", "actions maps an outcome to its action text.");
         StagedImportUse.Validate(p, errors);   // SCRUM-1250 (ERP round 1): existing.match, post, taken, cells, sheets.nameFrom, codeNormalizer
         if (p["invalidFirst"] is { } invalidFirst && !(invalidFirst is JsonValue ifv && ifv.TryGetValue<bool>(out _))) Bad("/invalidFirst", "invalidFirst is true or false.");
+        StagedImportRuns.Validate(p, errors);   // SCRUM-1350 (e13): find, rules, check, commit.action
         StagedImportFill.Validate(p, errors);   // SCRUM-1350 (ERP round 1): fill, and parentCode of a lookup
     }
 }
@@ -1884,6 +1930,8 @@ public static class StagedImportCommit
         public List<IReadOnlyDictionary<string, object?>> Written { get; } = [];
         public List<ImportStepRow> Committed { get; } = [];
         public List<string> Keys { get; } = [];
+        /// <summary>SCRUM-1350: the rows of a group that are posted together to the action of the profile when the group ends.</summary>
+        public List<StagedImportRuns.Waiting> Waiting { get; } = [];
         public Dictionary<int, int> Ids { get; } = new();
 
         /// <summary>Takes a finished group into this (the total): its writes when it succeeded, else all its rows as refused and its keys back out of the live keys.</summary>

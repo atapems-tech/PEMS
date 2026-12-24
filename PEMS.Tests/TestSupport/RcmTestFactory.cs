@@ -8,7 +8,6 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
-using PEMS.Web.Functions.Maintenance;
 using PEMS.Web.Controllers;
 using PEMS.Web.Services;
 using PEMS.Web.Functions.Work;
@@ -25,9 +24,6 @@ public sealed class RcmEnv
     public PermissionService Permissions { get; init; } = null!;
     public FakeCurrentUserService User { get; init; } = null!;
     public FakeWorkflowRuntime Runtime { get; init; } = new();
-
-    /// <summary>The identity of a tag and the assignment of the import; the page assigns through <see cref="AssignAsync"/>.</summary>
-    public StrategyAssignmentService Assignments => new(Ctx);
 
     /// <summary>Assigns a strategy to tags as the bulk page does: the shipped action strategy-assign with the ids of the chosen rows.</summary>
     public async Task<StrategyAssigned> AssignAsync(int strategyId, IEnumerable<int> equipmentIds, StrategyActor actor)
@@ -100,6 +96,9 @@ public sealed class RcmEnv
         return plan;
     }
 }
+
+/// <summary>Who acts in a test: the employee, the user name and the roles.</summary>
+public sealed record StrategyActor(int? EmployeeId, string? UserName, IReadOnlyList<string> Roles);
 
 /// <summary>What a save of the strategy form answers: the English text of the refusal, or the id of the strategy it leads to.</summary>
 public sealed record StrategySaved(string? Error, int? Id)

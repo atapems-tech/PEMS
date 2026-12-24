@@ -16,14 +16,6 @@ public class RcmAssignmentTests
 {
     private static Task<RcmEnv> Env(string name) => RcmTestFactory.CreateEnvAsync($"Assign_{name}");
 
-    private sealed class FailingContext : PEMSDbContext
-    {
-        public bool FailNextSave { get; set; }
-        public FailingContext(DbContextOptions<PEMSDbContext> options) : base(options) { }
-        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
-            => FailNextSave ? throw new DbUpdateException("simulated failure") : base.SaveChangesAsync(cancellationToken);
-    }
-
     [Fact]
     public async Task OnlyApprovedOrActiveStrategies_CanBeAssigned()
     {
@@ -152,35 +144,6 @@ public class RcmAssignmentTests
     }
 
     [Fact]
-    public async Task BulkAssign_RollsBackEverything_WhenSavingFails()
-    {
-        var name = "Rcm_Assign_Rollback";
-        var options = new DbContextOptionsBuilder<PEMSDbContext>().UseInMemoryDatabase(name).Options;
-        using var ctx = new FailingContext(options);
-        var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(ctx);
-        var strategy = new MaintenanceStrategy
-        {
-            EquipmentClassId = classId, FailureModeId = modeId, FailureModeCode = "PUMP_T_LEAK", StrategyType = "Preventive",
-            ConsequenceCategory = "Operational", Status = "Active", IsActive = true
-        };
-        ctx.MaintenanceStrategies.Add(strategy);
-        var t1 = await RcmTestFactory.AddEquipmentAsync(ctx, "RB-1", classId);
-        var t2 = await RcmTestFactory.AddEquipmentAsync(ctx, "RB-2", classId);
-        await ctx.SaveChangesAsync();
-
-        ctx.FailNextSave = true;
-        var result = await new StrategyAssignmentService(ctx).AssignAsync(strategy.MaintenanceStrategyId, new[] { t1.EquipmentId, t2.EquipmentId }, RcmTestFactory.Actor(5));
-
-        Assert.True(result.RolledBack);
-        Assert.Equal(0, result.Assigned);
-        Assert.Contains(result.Errors, e => e.Code == "Rcm_Err_AssignRolledBack");
-        ctx.FailNextSave = false;
-        using var fresh = new PEMSDbContext(options);
-        Assert.Empty(fresh.MaintenanceStrategyAssignments);
-        Assert.Empty(fresh.MaintenanceStrategyHistories);
-    }
-
-    [Fact]
     public async Task Candidates_WaitForAFilter_NarrowByEveryFilter_AndShowCriticality()
     {
         var env = await Env(nameof(Candidates_WaitForAFilter_NarrowByEveryFilter_AndShowCriticality));
@@ -286,6 +249,7 @@ public class RcmAssignmentTests
         Assert.Equal(1, (await env.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5))).Assigned);
     }
 
+    /// <summary>What is left of the old service: the identity of a tag for the work order page.</summary>
     [Fact]
     public async Task TagIdentity_ShowsClassAndCriticality()
     {
@@ -294,7 +258,7 @@ public class RcmAssignmentTests
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "BI-1", classId);
         await RcmTestFactory.AddCriticalityAsync(env.Ctx, tag.EquipmentId, "B");
 
-        var identity = await env.Assignments.GetEquipmentIdentityAsync(tag.EquipmentId);
+        var identity = await new StrategyAssignmentService(env.Ctx).GetEquipmentIdentityAsync(tag.EquipmentId);
 
         Assert.Equal(("BI-1", "B", "Test PUMP_T"), (identity!.Tag, identity.CriticalityClass, identity.EquipmentClassName));
     }

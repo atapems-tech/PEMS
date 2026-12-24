@@ -924,6 +924,361 @@
           }
         }
       }
+    },
+    "import": {
+      "strategy-import": {
+        "label": {
+          "en": "strategies",
+          "fa": "استراتژی‌ها"
+        },
+        "stage": {
+          "file": "file",
+          "folder": "maintenance/strategy-imports",
+          "maxRows": 20000,
+          "mappingVersion": "strategy-v1",
+          "sheets": {
+            "mode": "first",
+            "name": "Export"
+          },
+          "header": {
+            "row": 1,
+            "missing": "refuse",
+            "required": [
+              "equipment-class",
+              "strategy-type",
+              "failure-mode",
+              "consequence-category",
+              "is-hidden-failure",
+              "justification",
+              "frequency",
+              "default-interval-days",
+              "task-type",
+              "owner-discipline",
+              "cbm-parameter",
+              "threshold-unit",
+              "alarm-threshold",
+              "trip-threshold",
+              "pf-interval-days",
+              "inspection-interval-days",
+              "source",
+              "title",
+              "functional-failure",
+              "failure-effect",
+              "required-skills",
+              "estimated-duration-hours",
+              "review-date"
+            ]
+          },
+          "columns": {
+            "equipment-class": [
+              "EquipmentClassCode"
+            ],
+            "strategy-type": [
+              "StrategyType"
+            ],
+            "failure-mode": [
+              "FailureModeCode"
+            ],
+            "consequence-category": [
+              "ConsequenceCategory"
+            ],
+            "is-hidden-failure": [
+              "IsHiddenFailure"
+            ],
+            "justification": [
+              "Justification"
+            ],
+            "frequency": [
+              "Frequency"
+            ],
+            "default-interval-days": [
+              "DefaultIntervalDays"
+            ],
+            "task-type": [
+              "TaskType"
+            ],
+            "owner-discipline": [
+              "OwnerDisciplineCode"
+            ],
+            "cbm-parameter": [
+              "CbmParameter"
+            ],
+            "threshold-unit": [
+              "ThresholdUnit"
+            ],
+            "alarm-threshold": [
+              "AlarmThreshold"
+            ],
+            "trip-threshold": [
+              "TripThreshold"
+            ],
+            "pf-interval-days": [
+              "PfIntervalDays"
+            ],
+            "inspection-interval-days": [
+              "InspectionIntervalDays"
+            ],
+            "source": [
+              "Source"
+            ],
+            "title": [
+              "Title"
+            ],
+            "functional-failure": [
+              "FunctionalFailure"
+            ],
+            "failure-effect": [
+              "FailureEffect"
+            ],
+            "required-skills": [
+              "RequiredSkills"
+            ],
+            "estimated-duration-hours": [
+              "EstimatedDurationHours"
+            ],
+            "review-date": [
+              "ReviewDate"
+            ]
+          },
+          "skipRowWhen": {
+            "allBlank": [
+              "equipment-class",
+              "strategy-type",
+              "failure-mode",
+              "consequence-category",
+              "is-hidden-failure",
+              "justification",
+              "frequency",
+              "default-interval-days",
+              "task-type",
+              "owner-discipline",
+              "cbm-parameter",
+              "threshold-unit",
+              "alarm-threshold",
+              "trip-threshold",
+              "pf-interval-days",
+              "inspection-interval-days",
+              "source",
+              "title",
+              "functional-failure",
+              "failure-effect",
+              "required-skills",
+              "estimated-duration-hours",
+              "review-date"
+            ]
+          },
+          "required": [
+            "equipment-class",
+            "failure-mode"
+          ],
+          "normalizers": {
+            "strategy-type": "compact",
+            "consequence-category": "compact",
+            "frequency": "compact",
+            "alarm-threshold": "number",
+            "trip-threshold": "number",
+            "estimated-duration-hours": "number"
+          },
+          "values": {
+            "strategy-type": {
+              "preventive": "Preventive",
+              "پیشگیرانه": "Preventive",
+              "pm": "Preventive",
+              "predictive": "Predictive",
+              "پیشبینانه": "Predictive",
+              "پیشبینی": "Predictive",
+              "pdm": "Predictive",
+              "cbm": "CBM",
+              "مبتنیبروضعیت": "CBM",
+              "پایشوضعیت": "CBM",
+              "corrective": "Corrective",
+              "اصلاحی": "Corrective",
+              "cm": "Corrective",
+              "runtofailure": "RunToFailure",
+              "rtf": "RunToFailure",
+              "اجراتاخرابی": "RunToFailure",
+              "failurefinding": "FailureFinding",
+              "redesign": "Redesign",
+              "بازطراحی": "Redesign"
+            },
+            "consequence-category": {
+              "safety": "Safety",
+              "ایمنی": "Safety",
+              "environmental": "Environmental",
+              "environment": "Environmental",
+              "زیستمحیطی": "Environmental",
+              "محیطزیست": "Environmental",
+              "operational": "Operational",
+              "production": "Operational",
+              "عملیاتی": "Operational",
+              "تولیدی": "Operational",
+              "economic": "NonOperational",
+              "nonoperational": "NonOperational",
+              "اقتصادی": "NonOperational",
+              "غیرعملیاتی": "NonOperational",
+              "hidden": "Hidden",
+              "پنهان": "Hidden"
+            },
+            "frequency": {
+              "daily": "Daily",
+              "روزانه": "Daily",
+              "weekly": "Weekly",
+              "هفتگی": "Weekly",
+              "monthly": "Monthly",
+              "ماهانه": "Monthly",
+              "ماهیانه": "Monthly",
+              "quarterly": "Quarterly",
+              "سهماهه": "Quarterly",
+              "فصلی": "Quarterly",
+              "semiannual": "SemiAnnual",
+              "ششماهه": "SemiAnnual",
+              "yearly": "Yearly",
+              "annual": "Yearly",
+              "سالانه": "Yearly",
+              "سالیانه": "Yearly"
+            },
+            "is-hidden-failure": {
+              "1": "true",
+              "true": "true",
+              "yes": "true",
+              "*": "false"
+            }
+          },
+          "lookups": {
+            "equipment-class": {
+              "match": [
+                "code"
+              ],
+              "code": "Code",
+              "name": "Name"
+            },
+            "failure-mode": {
+              "match": [
+                "code"
+              ],
+              "code": "Code",
+              "name": "Name"
+            },
+            "owner-discipline": {
+              "match": [
+                "code"
+              ],
+              "code": "Code",
+              "name": "Name"
+            }
+          },
+          "identityKey": [
+            "equipment-class",
+            "failure-mode",
+            "strategy-type"
+          ],
+          "inFileDuplicate": "error",
+          "rules": "content",
+          "statuses": {
+            "new": "Accepted",
+            "invalid": "Rejected",
+            "unresolved": "Rejected",
+            "ambiguous": "Rejected",
+            "duplicateInFile": "Rejected"
+          },
+          "previewTitle": "{equipment-class:text}/{failure-mode:text}/{strategy-type}",
+          "previewSubtitle": "{title:text}",
+          "commit": {
+            "action": {
+              "key": "strategy-create",
+              "values": {
+                "equipmentClassId": "equipment-class",
+                "strategyType": "strategy-type",
+                "failureModeId": "failure-mode",
+                "consequenceCategory": "consequence-category",
+                "isHiddenFailure": "is-hidden-failure",
+                "justification": "justification",
+                "frequency": "frequency",
+                "defaultIntervalDays": "default-interval-days",
+                "taskType": "task-type",
+                "ownerDisciplineId": "owner-discipline",
+                "cbmParameter": "cbm-parameter",
+                "thresholdUnit": "threshold-unit",
+                "alarmThreshold": "alarm-threshold",
+                "tripThreshold": "trip-threshold",
+                "pfIntervalDays": "pf-interval-days",
+                "inspectionIntervalDays": "inspection-interval-days",
+                "source": "source",
+                "title": "title",
+                "functionalFailure": "functional-failure",
+                "failureEffect": "failure-effect",
+                "requiredSkills": "required-skills",
+                "estimatedDurationHours": "estimated-duration-hours",
+                "reviewDate": "review-date"
+              },
+              "id": "n.id"
+            }
+          },
+          "permissions": {
+            "stage": "MaintenanceStrategy.Create",
+            "commit": "MaintenanceStrategy.Create",
+            "discard": "MaintenanceStrategy.Create",
+            "reject": "MaintenanceStrategy.Create"
+          },
+          "template": {
+            "example": {
+              "equipment-class": "PUMP_CENT",
+              "strategy-type": "CBM",
+              "failure-mode": "PUMP_EXCESSIVE_VIBRATION",
+              "consequence-category": "Operational",
+              "is-hidden-failure": "",
+              "justification": "Vibration trend shows bearing wear before functional failure (OEM manual §7).",
+              "frequency": "Monthly",
+              "default-interval-days": "30",
+              "task-type": "ConditionMonitoring",
+              "owner-discipline": "MECH",
+              "cbm-parameter": "Vibration velocity",
+              "threshold-unit": "mm/s",
+              "alarm-threshold": "4.5",
+              "trip-threshold": "7.1",
+              "pf-interval-days": "90",
+              "inspection-interval-days": "30",
+              "source": "OEM",
+              "title": "Centrifugal pump - vibration - CBM",
+              "functional-failure": "Pump cannot deliver rated flow",
+              "failure-effect": "Bearing failure, seal damage",
+              "required-skills": "Vibration analyst",
+              "estimated-duration-hours": "2",
+              "review-date": ""
+            },
+            "order": [
+              "equipment-class",
+              "strategy-type",
+              "failure-mode",
+              "consequence-category",
+              "is-hidden-failure",
+              "justification",
+              "frequency",
+              "default-interval-days",
+              "task-type",
+              "owner-discipline",
+              "cbm-parameter",
+              "threshold-unit",
+              "alarm-threshold",
+              "trip-threshold",
+              "pf-interval-days",
+              "inspection-interval-days",
+              "source",
+              "title",
+              "functional-failure",
+              "failure-effect",
+              "required-skills",
+              "estimated-duration-hours",
+              "review-date"
+            ]
+          }
+        },
+        "success": {
+          "en": "The workbook was staged for review.",
+          "fa": "فایل برای بازبینی مرحله‌بندی شد."
+        },
+        "back": "/p/strategy-import"
+      }
     }
   }
 }

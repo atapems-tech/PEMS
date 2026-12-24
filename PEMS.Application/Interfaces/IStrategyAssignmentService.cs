@@ -2,20 +2,8 @@ using PEMS.Application.DTOs;
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>
-/// تخصیص نسخه‌ی استراتژی به تگ‌ها (RCM کلاس‌محور): تکی، دسته‌جمعی با پیش‌نمایش/گزارش نتیجه،
-/// Override مستند سطح تگ با تایید مستقل، و نمای دوطرفه‌ی تگ.
-/// </summary>
+/// <summary>SCRUM-1350: the identity of a tag (class, place, criticality) for the work order page; the assignment itself is the model maintenance.strategy-assignment.</summary>
 public interface IStrategyAssignmentService
 {
-    /// <summary>ارزیابی تعارض/بحرانی‌بودن برای فهرست مشخصی از تگ‌ها (برای صفحه‌ی تخصیص دسته‌جمعی).</summary>
-    Task<List<BulkAssignCandidateDto>> EvaluateAsync(int maintenanceStrategyId, IReadOnlyCollection<int> equipmentIds);
-
-    /// <summary>
-    /// تخصیص اتمیک: یا همه‌ی تگ‌های بدون تعارض ثبت می‌شوند یا (در صورت شکست ذخیره‌سازی) هیچ‌کدام
-    /// (RolledBack=true). تگ‌های دارای تعارض/تکراری رد و در گزارش شمرده می‌شوند.
-    /// </summary>
-    Task<BulkAssignResultDto> AssignAsync(int maintenanceStrategyId, IReadOnlyCollection<int> equipmentIds, StrategyActor actor);
-
     Task<EquipmentIdentityDto?> GetEquipmentIdentityAsync(int equipmentId);
 }
