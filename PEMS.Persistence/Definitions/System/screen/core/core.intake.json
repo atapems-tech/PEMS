@@ -263,14 +263,12 @@
               "created-at"
             ],
             "where": {
+              "intake-stage": "param:stage?",
               "$all": [
                 {
                   "intake-stage": {
                     "null": false
                   }
-                },
-                {
-                  "intake-stage": "param:stage?"
                 }
               ]
             },

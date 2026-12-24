@@ -1587,3 +1587,4 @@ Used by the assistant, the insights, the semantic search page and the links prop
 - **`text.generate` with `optional: true`**: a missing answer does not refuse; `text` is the text of `noAnswer` or `failure`, and `answered` is `false`.
 - **`rows.read` with `optional: true`**: a source the user may not read, or that cannot be read, gives no rows.
 - **`steps-row` may use `rows.read` and `text.generate`**: a row of figures with a written summary. Read the figures of a page from a pipeline of their own, so only the summary waits for the model.
+- **Row rules, gates and conditions of a model: `{ "null": false }`**: the field is not empty (`true`: it is empty), also behind a path: `"file.intake-stage": { "null": false }`. It is the word of a source's `where`; before, a row rule refused it.
