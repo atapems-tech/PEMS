@@ -3366,6 +3366,37 @@
           "permission": "Equipment.Edit"
         }
       }
+    },
+    "search": {
+      "type": "Equipment",
+      "title": {
+        "en": "Equipment",
+        "fa": "تجهیزات"
+      },
+      "icon": "bi-gear",
+      "fields": [
+        "tag-number",
+        "name",
+        "description",
+        "manufacturer"
+      ],
+      "weights": [
+        1,
+        0.8,
+        0.6,
+        0.5
+      ],
+      "label": "tag-number",
+      "subLabel": [
+        "name",
+        "discipline.Name"
+      ],
+      "url": "/Equipment/Details/{id}",
+      "project": "project",
+      "codes": [
+        "tag-number"
+      ],
+      "pick": true
     }
   }
 }

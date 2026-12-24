@@ -253,11 +253,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-cmms-grid?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "TotalWorkOrders",
+                    "source": "/d/report-cmms-totals?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalWorkOrders"
                     }
                   }
                 },
@@ -282,11 +281,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-cmms-grid?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "OpenCount",
+                    "source": "/d/report-cmms-totals?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "OpenCount"
                     }
                   }
                 },
@@ -310,11 +308,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-cmms-grid?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "InProgressCount",
+                    "source": "/d/report-cmms-totals?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "InProgressCount"
                     }
                   }
                 },
@@ -338,11 +335,10 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-cmms-grid?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "CompletedCount",
+                    "source": "/d/report-cmms-totals?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "CompletedCount"
                     }
                   }
                 },
@@ -366,11 +362,13 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-cmms-grid?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "AvgCompletionDays",
+                    "source": "/d/report-cmms-totals?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "AvgCompletionDays"
+                    },
+                    "numbers": {
+                      "value": 1
                     }
                   }
                 },
@@ -394,11 +392,13 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-cmms-grid?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                    "idField": "field",
-                    "id": "TotalSpareCost",
+                    "source": "/d/report-cmms-spare-cost?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalSpareCost"
+                    },
+                    "numbers": {
+                      "value": 1
                     }
                   }
                 },
@@ -412,7 +412,7 @@
                 "component": "def:entity-chart",
                 "inputs": {
                   "url": "/d/report-cmms-chart-volume-by-month?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "labelField": "name",
+                  "labelField": "created-at",
                   "series": [
                     {
                       "field": "number",
@@ -449,7 +449,7 @@
                 "component": "def:entity-chart",
                 "inputs": {
                   "url": "/d/report-cmms-chart-by-priority?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "labelField": "name",
+                  "labelField": "priority",
                   "series": [
                     {
                       "field": "number",
@@ -494,7 +494,7 @@
                 "component": "def:entity-chart",
                 "inputs": {
                   "url": "/d/report-cmms-chart-by-type?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "labelField": "name",
+                  "labelField": "work-order-type",
                   "series": [
                     {
                       "field": "number",
@@ -579,31 +579,154 @@
       }
     },
     "sources": {
-      "report-cmms-chart-by-priority": {
+      "report-cmms-totals": {
         "version": 1,
         "title": {
-          "en": "Cmms chart: By priority",
-          "fa": "نمودار cmms: بر اساس اولویت"
+          "en": "Work order report totals",
+          "fa": "جمع‌های گزارش دستورکار"
         },
         "description": {
-          "en": "Cmms chart: By priority",
-          "fa": "نمودار cmms: بر اساس اولویت"
+          "en": "The active work orders that pass the filters: total, open, in progress, completed and the average days to completion",
+          "fa": "دستورکارهای فعالی که فیلترها را می‌گذرانند: کل، باز، در حال انجام، تکمیل‌شده و میانگین روز تا تکمیل"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
+          "permission": "WorkOrder.View",
           "parameters": {
-            "model": "Report",
-            "action": "Cmms",
-            "args": {
-              "status": "param:status",
-              "priority": "param:priority",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            },
+            "recordType": "work.work-order",
             "where": {
-              "key": "ByPriority"
-            }
+              "is-active": true,
+              "status": "param:status?",
+              "priority": "param:priority?",
+              "created-at": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "TotalWorkOrders",
+                "fn": "count"
+              },
+              {
+                "name": "OpenCount",
+                "fn": "count",
+                "where": {
+                  "status": "Open"
+                }
+              },
+              {
+                "name": "InProgressCount",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "in": [
+                      "InProgress",
+                      "Assigned"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "CompletedCount",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "in": [
+                      "Completed",
+                      "Closed"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "AvgCompletionDays",
+                "fn": "avg",
+                "days": {
+                  "from": "created-at",
+                  "to": "completion-date"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "report-cmms-spare-cost": {
+        "version": 1,
+        "title": {
+          "en": "Spare part cost of the work orders",
+          "fa": "هزینه قطعات یدکی دستورکارها"
+        },
+        "description": {
+          "en": "The cost of the spare parts used in the active work orders that pass the filters",
+          "fa": "هزینه قطعات یدکی مصرف‌شده در دستورکارهای فعالی که فیلترها را می‌گذرانند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "WorkOrder.View",
+          "parameters": {
+            "recordType": "work.spare-usage",
+            "where": {
+              "is-active": true,
+              "work-order.is-active": true,
+              "work-order.status": "param:status?",
+              "work-order.priority": "param:priority?",
+              "work-order.created-at": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "cost",
+                "fn": "sum",
+                "field": "total-cost"
+              },
+              {
+                "name": "TotalSpareCost",
+                "fn": "expr",
+                "expr": "coalesce(measures.cost, 0)"
+              }
+            ]
+          }
+        }
+      },
+      "report-cmms-chart-volume-by-month": {
+        "version": 1,
+        "title": {
+          "en": "Work orders by month",
+          "fa": "دستورکارها در هر ماه"
+        },
+        "description": {
+          "en": "The active work orders created in each of the last 12 months",
+          "fa": "دستورکارهای فعال ایجادشده در هر یک از ۱۲ ماه اخیر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "WorkOrder.View",
+          "parameters": {
+            "recordType": "work.work-order",
+            "groupBy": "created-at",
+            "bucket": "month",
+            "months": 12,
+            "where": {
+              "is-active": true,
+              "status": "param:status?",
+              "priority": "param:priority?",
+              "created-at": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ]
           }
         }
       },
@@ -614,105 +737,121 @@
           "fa": "دستورکارها به تفکیک نوع"
         },
         "description": {
-          "en": "Work orders by type",
-          "fa": "دستورکارها به تفکیک نوع"
+          "en": "The active work orders by type",
+          "fa": "دستورکارهای فعال به تفکیک نوع"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
+          "permission": "WorkOrder.View",
           "parameters": {
-            "model": "Report",
-            "action": "Cmms",
-            "args": {
-              "status": "param:status",
-              "priority": "param:priority",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            },
+            "recordType": "work.work-order",
+            "groupBy": "work-order-type",
             "where": {
-              "key": "ByType"
-            }
+              "is-active": true,
+              "status": "param:status?",
+              "priority": "param:priority?",
+              "created-at": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "sort": [
+              "-number"
+            ]
           }
         }
       },
-      "report-cmms-chart-volume-by-month": {
+      "report-cmms-chart-by-priority": {
         "version": 1,
         "title": {
-          "en": "Cmms chart: Volume by month",
-          "fa": "نمودار cmms: حجم به تفکیک ماه"
+          "en": "Work orders by priority",
+          "fa": "دستورکارها به تفکیک اولویت"
         },
         "description": {
-          "en": "Cmms chart: Volume by month",
-          "fa": "نمودار cmms: حجم به تفکیک ماه"
+          "en": "The active work orders by priority",
+          "fa": "دستورکارهای فعال به تفکیک اولویت"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
+          "permission": "WorkOrder.View",
           "parameters": {
-            "model": "Report",
-            "action": "Cmms",
-            "args": {
-              "status": "param:status",
-              "priority": "param:priority",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            },
+            "recordType": "work.work-order",
+            "groupBy": "priority",
             "where": {
-              "key": "VolumeByMonth"
-            }
-          }
-        }
-      },
-      "report-cmms-grid": {
-        "version": 1,
-        "title": {
-          "en": "CMMS report rows",
-          "fa": "ردیف‌های گزارش CMMS"
-        },
-        "description": {
-          "en": "CMMS report rows",
-          "fa": "ردیف‌های گزارش CMMS"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Report",
-            "action": "Cmms",
-            "args": {
-              "status": "param:status",
-              "priority": "param:priority",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            }
+              "is-active": true,
+              "status": "param:status?",
+              "priority": "param:priority?",
+              "created-at": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              }
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "sort": [
+              "-number"
+            ]
           }
         }
       },
       "report-cmms-top-equipment": {
         "version": 1,
         "title": {
-          "en": "Top Equipment (by Work Order count)",
-          "fa": "تجهیزات برتر (بر اساس تعداد دستورکار)"
+          "en": "Top equipment",
+          "fa": "تجهیزات برتر"
         },
         "description": {
-          "en": "Top Equipment (by Work Order count)",
-          "fa": "تجهیزات برتر (بر اساس تعداد دستورکار)"
+          "en": "The ten pieces of equipment with the most active work orders",
+          "fa": "ده تجهیز با بیشترین دستورکار فعال"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
+          "permission": "WorkOrder.View",
           "parameters": {
-            "model": "Report",
-            "action": "Cmms",
-            "args": {
-              "status": "param:status",
-              "priority": "param:priority",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate"
-            },
+            "recordType": "work.work-order",
+            "groupBy": "equipment",
             "where": {
-              "key": "TopEquipment"
-            }
+              "is-active": true,
+              "status": "param:status?",
+              "priority": "param:priority?",
+              "created-at": {
+                "gte": "param:fromDate?",
+                "lte": "param:toDate?"
+              },
+              "equipment": {
+                "null": false
+              }
+            },
+            "lookups": [
+              {
+                "name": "name",
+                "field": "equipment",
+                "label": "TagNumber"
+              }
+            ],
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "sort": [
+              "-number"
+            ],
+            "limit": 10
           }
         }
       }

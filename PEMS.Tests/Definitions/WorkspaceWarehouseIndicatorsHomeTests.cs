@@ -6,8 +6,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1341 (W5-S): the operations of the warehouse intake, the replenishment, the global search, the home, the dashboard settings and chat, the executive dashboard, the quick setup,
-/// My Work, the KPI pages and the reports run from the named-function home (PEMS.Web.Functions.Warehouse, .Workspace, .Indicators) with the model, action and permission each had on its
+/// SCRUM-1341 (W5-S): the operations of the warehouse intake, the replenishment, the global search, the chat,
+/// the KPI pages and the reports run from the named-function home (PEMS.Web.Functions.Warehouse, .Workspace, .Indicators) with the model, action and permission each had on its
 /// deleted *Operations interface. The moved services are served by the home as their contracts, and the moved search providers
 /// stay out of the home's scan: Program.cs registers them, in its own order.
 /// </summary>
@@ -15,23 +15,9 @@ public class WorkspaceWarehouseIndicatorsHomeTests
 {
     public static TheoryData<string, string, string?, string> Operations => new()
     {
-        { "GlobalSearch", "Search", null, "Workspace" },
-        { "Home", "Kpis", null, "Workspace" },
-        { "Home", "DocumentsByStatus", null, "Workspace" },
-        { "Home", "Disciplines", null, "Workspace" },
-        { "Home", "Attention", null, "Workspace" },
-        { "Home", "Widgets", null, "Workspace" },
-        { "DashboardSettings", "Layout", null, "Workspace" },
-        { "DashboardSettings", "WidgetChoices", null, "Workspace" },
-        { "DashboardSettings", "SaveWidget", null, "Workspace" },
-        { "DashboardSettings", "Reset", null, "Workspace" },
         { "ChatAssistant", "History", null, "Workspace" },
         { "ChatAssistant", "Ask", null, "Workspace" },
         { "ChatAssistant", "Clear", null, "Workspace" },
-        { "ExecutiveDashboard", "Data", null, "Workspace" },
-        { "QuickSetup", "Steps", "Setup.View", "Workspace" },
-        { "MyWork", "Approvals", null, "Workspace" },
-        { "MyWork", "Summary", null, "Workspace" },
         { "Kpi", "Dashboard", "Reliability.View", "Indicators" },
         { "Kpi", "Tiles", "Reliability.View", "Indicators" },
         { "Kpi", "Overview", "Reliability.View", "Indicators" },
@@ -39,14 +25,6 @@ public class WorkspaceWarehouseIndicatorsHomeTests
         { "Kpi", "Targets", "Reliability.View", "Indicators" },
         { "Kpi", "TargetChoices", "Reliability.View", "Indicators" },
         { "Kpi", "SaveTarget", "Reliability.Edit", "Indicators" },
-        { "Report", "Engineering", null, "Workspace" },
-        { "Report", "Cmms", null, "Workspace" },
-        { "Report", "Procurement", "ProcurementPackage.View", "Workspace" },
-        { "Report", "ProcurementPipeline", "ProcurementPackage.View", "Workspace" },
-        { "Report", "Operations", null, "Workspace" },
-        { "Report", "Disciplines", null, "Workspace" },
-        { "Report", "WorkCenters", null, "Workspace" },
-        { "Report", "MaterialItems", null, "Workspace" },
     };
 
     [Theory]
@@ -69,46 +47,8 @@ public class WorkspaceWarehouseIndicatorsHomeTests
 
         foreach (var contract in new[]
                  {
-                     typeof(IGlobalSearchService), typeof(IUserDashboardService), typeof(IExecutiveDashboardService), typeof(ISetupService), typeof(IMyWorkService),
-                     typeof(ICorrespondenceReportService), typeof(IEngineeringReportService), typeof(ICmmsReportService),
-                     typeof(IProcurementReportService), typeof(IOperationsReportService),
                      typeof(IExecutiveKpiService), typeof(IKpiService), typeof(IKpiTargetService),
                  })
             Assert.Single(home, t => EngineRegistrations.ModuleContracts(t).Contains(contract));
-    }
-
-    [Fact]
-    public void SCRUM_1341_the_search_providers_moved_into_the_home_but_the_scan_does_not_register_them()
-    {
-        var providers = typeof(EngineRegistrations).Assembly.GetTypes()
-            .Where(t => t.Namespace == EngineRegistrations.FunctionNamespace + ".Workspace.SearchProviders" && typeof(ISearchableEntityProvider).IsAssignableFrom(t) && !t.IsAbstract)
-            .ToList();
-        var home = EngineRegistrations.ModuleClassTypes(typeof(EngineRegistrations).Assembly, EngineRegistrations.FunctionNamespace);
-
-        Assert.Contains(providers, t => t.Name == "LetterSearchProvider");
-        Assert.Contains(providers, t => t.Name == "EngineeringDocumentSearchProvider");
-        Assert.All(providers, t => Assert.DoesNotContain(t, home));
-        Assert.All(providers, t => Assert.DoesNotContain(typeof(ISearchableEntityProvider), EngineRegistrations.ModuleContracts(t)));
-    }
-
-    /// <summary>The order the providers had before the move: the search shows the groups in it, and the palette keeps it for equal scores (the engines' RecordSearchProvider comes after them).</summary>
-    private static readonly string[] ProviderOrder =
-    [
-        "EquipmentSearchProvider", "EngineeringDocumentSearchProvider", "LetterSearchProvider", "VendorSearchProvider",
-        "ProjectSearchProvider", "EmployeeSearchProvider", "DepartmentSearchProvider", "DisciplineSearchProvider", "MaterialRequisitionSearchProvider",
-        "WorkOrderSearchProvider", "ContractSearchProvider", "DocumentRevisionSearchProvider", "TechnicalQuerySearchProvider",
-        "SparePartSearchProvider", "EquipmentTagSearchProvider", "AttachmentSearchProvider", "NotificationSearchProvider",
-    ];
-
-    [Fact]
-    public void SCRUM_1341_Program_registers_the_moved_search_providers_once_each_in_the_order_they_had()
-    {
-        var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (root != null && !File.Exists(Path.Combine(root.FullName, "PEMS.slnx"))) root = root.Parent;
-        var program = File.ReadAllText(Path.Combine(root!.FullName, "PEMS.Web", "Program.cs"));
-
-        var registered = Regex.Matches(program, @"(?m)^builder\.Services\.AddScoped<ISearchableEntityProvider, PEMS\.Web\.Functions\.Workspace\.SearchProviders\.(\w+)>\(\);").Select(m => m.Groups[1].Value);
-
-        Assert.Equal(ProviderOrder, registered);
     }
 }

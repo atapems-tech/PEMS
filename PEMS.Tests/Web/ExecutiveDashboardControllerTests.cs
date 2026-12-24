@@ -1,20 +1,8 @@
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Logging.Abstractions;
-using PEMS.Application.DTOs;
-using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
-using PEMS.Persistence.Context;
-using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
-using PEMS.Web.Controllers;
-using PEMS.Web.Functions.Workspace;
 using PEMS.Web.Navigation;
-using PEMS.Web.Resources;
-using PEMS.Web.Services;
 
 namespace PEMS.Tests.Web;
 
@@ -36,118 +24,6 @@ public class ExecutiveDashboardControllerTests
         => XDocument.Load(Path.Combine(RepoRoot(), "PEMS.Web", "Resources", file)).Root!.Elements("data")
             .ToDictionary(e => (string)e.Attribute("name")!, e => (string?)e.Element("value") ?? "");
 
-    private sealed class ResxLocalizer : IStringLocalizer<SharedResource>
-    {
-        private readonly Dictionary<string, string> _map;
-        public ResxLocalizer(Dictionary<string, string> map) => _map = map;
-        public LocalizedString this[string name] => _map.TryGetValue(name, out var v) ? new LocalizedString(name, v, false) : new LocalizedString(name, name, true);
-        public LocalizedString this[string name, params object[] arguments] => this[name];
-        public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) => _map.Select(kv => new LocalizedString(kv.Key, kv.Value, false));
-    }
-
-    private sealed class FakeAccess : IAccessControlService
-    {
-        private readonly bool _all;
-        public FakeAccess(bool all) => _all = all;
-        public Task<AccessDecision> AuthorizeForRolesAsync(IEnumerable<string> roles, string resourceName, string actionName)
-            => Task.FromResult(_all ? AccessDecision.Allow("Test") : AccessDecision.Deny(AccessDecisionReason.DeniedByRole, "test-denied"));
-        public Task<AccessDecision> AuthorizeAsync(AccessControlRequest request) => throw new NotImplementedException();
-    }
-
-    private sealed record Rig(ExecutiveDashboardFunctions Controller, PEMSDbContext Ctx, FakePermissionService Permissions);
-
-    private static Rig NewRig(string name, bool viewAllDisciplines = true, string lang = "en", int? userId = LetterTestWorld.Author)
-    {
-        var ctx = LetterTestWorld.NewContext(name);
-        ctx.Projects.Add(new Project { ProjectId = 1, ProjectCode = "P1", ProjectName = "Main plant" });
-        ctx.Disciplines.AddRange(new Discipline { DisciplineId = 1, Code = "ME", Name = "Mechanical", IsActive = true }, new Discipline { DisciplineId = 2, Code = "EL", Name = "Electrical", IsActive = true });
-        ctx.SaveChanges();
-
-        var permissions = new FakePermissionService { AllowAll = true };
-        var user = new FakeCurrentUserService { UserId = userId, UserName = "u", FullName = "U", Roles = new[] { "Staff" } };
-        var service = new ExecutiveDashboardService(ctx, new ProcurementReportService(ctx), new CmmsReportService(ctx),
-            new CorrespondenceReportService(ctx), NullLogger<ExecutiveDashboardService>.Instance);
-        var controller = new ExecutiveDashboardFunctions(service, user, permissions, new FakeAccess(viewAllDisciplines), ctx);
-        return new Rig(controller, ctx, permissions);
-    }
-
-    private static int _seq;
-    private static EngineeringDocument Doc(int? discipline, string status = "Draft")
-        => new() { DocumentNo = "X-" + (++_seq), Title = "t", DocumentType = "DWG", ProjectId = 1, DisciplineId = discipline, Status = status };
-
-    private static JsonElement J(ExecutiveDashboardDto r)
-        => JsonSerializer.SerializeToElement(r, new JsonSerializerOptions(JsonSerializerDefaults.Web));
-
-    // ------------------------------------------------------------------ data endpoint
-
-    [Fact]
-    public async Task Data_AsksEachModuleForItsOwnViewPermission_AndDropsTheSectionsTheRoleCannotSee()
-    {
-        var rig = NewRig("perm");
-        rig.Ctx.EngineeringDocuments.Add(Doc(1));
-        await rig.Ctx.SaveChangesAsync();
-        rig.Permissions.Denied.Add(("WorkOrder", "View"));
-        rig.Permissions.Denied.Add(("Correspondence", "View"));
-
-        var json = J(await rig.Controller.DataAsync(null));
-
-        Assert.Equal(1, json.GetProperty("engineering").GetProperty("total").GetInt32());
-        Assert.Equal(JsonValueKind.Null, json.GetProperty("operations").ValueKind);
-        Assert.Equal(JsonValueKind.Null, json.GetProperty("correspondence").ValueKind);
-        Assert.NotEqual(JsonValueKind.Null, json.GetProperty("procurement").ValueKind);
-    }
-
-    [Fact]
-    public async Task Data_ProcurementIsVisibleWithEitherMaterialRequisitionOrPackagePermission()
-    {
-        var rig = NewRig("proc-perm");
-        rig.Permissions.Denied.Add(("MaterialRequisition", "View"));
-        Assert.NotEqual(JsonValueKind.Null, J(await rig.Controller.DataAsync(null)).GetProperty("procurement").ValueKind);
-
-        rig.Permissions.Denied.Add(("ProcurementPackage", "View"));
-        Assert.Equal(JsonValueKind.Null, J(await rig.Controller.DataAsync(null)).GetProperty("procurement").ValueKind);
-    }
-
-    [Fact]
-    public async Task Data_WithoutViewAllDisciplines_LimitsTheEngineeringNumbersToTheEmployeesDiscipline()
-    {
-        var rig = NewRig("disc", viewAllDisciplines: false);
-        // user 101 is employee 1; give them discipline 1
-        rig.Ctx.Employees.Single(e => e.EmployeeId == 1).DisciplineId = 1;
-        rig.Ctx.EngineeringDocuments.AddRange(Doc(1), Doc(1), Doc(2), Doc(null));
-        await rig.Ctx.SaveChangesAsync();
-
-        var restricted = J(await rig.Controller.DataAsync(null)).GetProperty("engineering").GetProperty("total").GetInt32();
-        var all = J(await NewRigWithDocs("disc-all", true)).GetProperty("engineering").GetProperty("total").GetInt32();
-
-        Assert.Equal(3, restricted);   // own discipline + unassigned
-        Assert.Equal(4, all);
-    }
-
-    private static async Task<ExecutiveDashboardDto> NewRigWithDocs(string name, bool all)
-    {
-        var rig = NewRig(name, viewAllDisciplines: all);
-        rig.Ctx.EngineeringDocuments.AddRange(Doc(1), Doc(1), Doc(2), Doc(null));
-        await rig.Ctx.SaveChangesAsync();
-        return await rig.Controller.DataAsync(null);
-    }
-
-    [Fact]
-    public async Task Data_PassesTheProjectFilterThrough()
-    {
-        var rig = NewRig("project");
-        rig.Ctx.Projects.Add(new Project { ProjectId = 2, ProjectCode = "P2", ProjectName = "Other" });
-        await rig.Ctx.SaveChangesAsync();
-        var other = Doc(1); other.ProjectId = 2;
-        rig.Ctx.EngineeringDocuments.AddRange(Doc(1), Doc(1), other);
-        await rig.Ctx.SaveChangesAsync();
-
-        var json = J(await rig.Controller.DataAsync(2));
-
-        Assert.Equal(1, json.GetProperty("engineering").GetProperty("total").GetInt32());
-        Assert.Equal(2, json.GetProperty("projectId").GetInt32());
-    }
-
     // ------------------------------------------------------------------ host page
 
     [Fact]
@@ -159,7 +35,7 @@ public class ExecutiveDashboardControllerTests
         Assert.All(i18n.Select(p => p.Key), k => Assert.StartsWith("Exec_", k));
         Assert.Equal("داشبورد مدیریتی", (string)i18n["Exec_Title"]!["fa"]!);
         Assert.Equal("Executive Dashboard", (string)i18n["Exec_Title"]!["en"]!);
-        Assert.Equal(Regex.Matches(Read("PEMS.Web", "Resources", "SharedResource.resx"), "name=\"Exec_").Count, i18n.Count);   // every Exec_ resource is in the definition
+        Assert.All(LoadResx("SharedResource.resx").Keys.Where(k => k.StartsWith("Exec_")), k => Assert.True(i18n.ContainsKey(k), k));   // every Exec_ resource is in the definition
         var links = options["links"]!.AsObject();
         foreach (var key in new[] { "Engineering", "EngRejected", "EngInReview", "Vdr", "Procurement", "Cmms", "Correspondence" })
             Assert.True(links.ContainsKey(key), key);
@@ -235,8 +111,10 @@ public class ExecutiveDashboardControllerTests
         composed.AddRange(new[] { "EngRejected", "EngReturned", "EngOverdue", "EngInReview", "VdrOverdue", "VdrResubmission", "LetterResponseOverdue", "ReferralOverdue", "CriticalWorkOrders", "MrDraft" }
             .Select(a => "Exec_Attn_" + a));
 
-        // every attention key the service can emit has a sentence
-        var emitted = Regex.Matches(Read("PEMS.Web", "Functions", "Workspace", "ExecutiveDashboardService.cs"), "Add\\(\"([A-Za-z]+)\",").Select(m => "Exec_Attn_" + m.Groups[1].Value);
+        // every attention key the definition can emit has a sentence
+        var emitted = ShippedDefinitions.Payload("data-source", "executive-dashboard-data")["parameters"]!["object"]!["attention"]!["list"]!.AsArray()
+            .Select(row => "Exec_Attn_" + row!["columns"]!["key"]!.GetValue<string>().Trim('\'')).ToList();
+        Assert.Equal(8, emitted.Count);
         composed.AddRange(emitted);
 
         Assert.All(composed.Distinct(), k => { Assert.True(en.ContainsKey(k), "en " + k); Assert.True(fa.ContainsKey(k), "fa " + k); });

@@ -1,0 +1,171 @@
+{
+  "kind": "model",
+  "key": "documents.revision",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Document revision",
+    "fa": "بازنگری مدرک"
+  },
+  "description": {
+    "en": "The revisions of the engineering documents on the DocumentRevisions table, read only.",
+    "fa": "بازنگری‌های مدارک مهندسی روی جدول DocumentRevisions، فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "documents",
+      "slug": "revision",
+      "titleField": "revision-no"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "DocumentRevision",
+        "table": {
+          "name": "DocumentRevisions",
+          "key": "RevisionId"
+        },
+        "columns": {
+          "document": "DocumentId",
+          "revision-no": "RevisionNo",
+          "status": "Status",
+          "issue-purpose": "IssuePurpose",
+          "revision-date": "RevisionDate",
+          "issued-date": "IssuedDate",
+          "comment": "Comment"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "document",
+        "type": "lookup",
+        "title": {
+          "en": "Document",
+          "fa": "مدرک"
+        },
+        "target": "documents.item",
+        "required": true
+      },
+      {
+        "slug": "revision-no",
+        "type": "text",
+        "title": {
+          "en": "Revision",
+          "fa": "بازنگری"
+        }
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        }
+      },
+      {
+        "slug": "issue-purpose",
+        "type": "text",
+        "title": {
+          "en": "Issue purpose",
+          "fa": "هدف صدور"
+        }
+      },
+      {
+        "slug": "revision-date",
+        "type": "datetime",
+        "title": {
+          "en": "Revision date",
+          "fa": "تاریخ بازنگری"
+        }
+      },
+      {
+        "slug": "issued-date",
+        "type": "datetime",
+        "title": {
+          "en": "Issued",
+          "fa": "تاریخ صدور"
+        }
+      },
+      {
+        "slug": "comment",
+        "type": "text",
+        "title": {
+          "en": "Comment",
+          "fa": "توضیح"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "EngineeringDocuments.View"
+          }
+        ]
+      }
+    },
+    "search": {
+      "type": "DocumentRevision",
+      "title": {
+        "en": "Document revisions",
+        "fa": "بازنگری‌های مدرک"
+      },
+      "icon": "bi-clock-history",
+      "fields": [
+        "document.document-no",
+        "revision-no",
+        "comment"
+      ],
+      "weights": [
+        1,
+        0.8,
+        0.4
+      ],
+      "label": "{document.document-no} Rev.{revision-no}",
+      "subLabel": [
+        "status",
+        "comment"
+      ],
+      "url": "/EngineeringDocuments/Details/{document}",
+      "order": [
+        "-revision-date"
+      ],
+      "where": {
+        "$when": [
+          {
+            "without": "EngineeringDocuments.ViewAllDisciplines",
+            "where": {
+              "$or": [
+                {
+                  "document.discipline": "$userDisciplines"
+                },
+                {
+                  "document.discipline": null
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

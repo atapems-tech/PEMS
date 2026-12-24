@@ -301,13 +301,27 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "user-row",
           "parameters": {
-            "model": "MyProfile",
-            "action": "Profile",
-            "args": {
-              "userName": "context:userName"
-            }
+            "employee": {
+              "fullName": "{FirstName} {LastName}",
+              "position": "{Position}",
+              "personnelCode": "{PersonnelCode}",
+              "photoUrl": "{PhotoPath}",
+              "signatureUrl": "{SignaturePath}"
+            },
+            "computed": [
+              {
+                "name": "message",
+                "expression": "user.employee == null",
+                "texts": {
+                  "true": {
+                    "en": "No employee is linked to this account - to save a photo or a signature the account must be linked to an employee record.",
+                    "fa": "کارمند مرتبط با این حساب کاربری یافت نشد - برای ثبت عکس/امضا باید حساب شما به یک رکورد کارمند وصل باشد."
+                  }
+                }
+              }
+            ]
           }
         }
       }

@@ -1456,3 +1456,62 @@ A table that a model uses has no row in `EntityCatalogDefaults.cs`: the model ad
 - **`id` of an entity source** (`EntityDefinitions.cs`): each row carries its key also as `id`, as the rows of a record source do; the key's own name (`equipmentId`) stays. A pipeline joins both kinds alike.
 - **A page that reads another module's table** names its right on the source: `"permission": "Module.View"` in the parameters, `"labelAccess": "grid"` on a lookup, `model` and `field` on choices. No `ReadFields`
   row in `EntityCatalogDefaults.cs`. A choice list through a model that everyone may read needs its own `permission` on the source: the model's read right alone would open the labels to every user.
+
+## Report pages: rows in rows, the period of a report, numbers of a tile (SCRUM-1087)
+
+- **`"<field>": { "inRows": { "model", "take", "where" } }`** in a record `where` (`RecordRowsIn.cs`): keeps the rows whose field holds a value of another model's rows; `take` is the field of the other
+  model that is compared (its id when left out), and `where` is the whole where grammar over that model, with a further `inRows` inside (at most 4 deep). Use it when a figure follows a chain of records
+  and a path (`order.customer.region`) does not reach: a field that is a plain number, a step to many rows, or two steps and more.
+  `"contract": { "inRows": { "model": "shop.order", "take": "contract", "where": { "customer.region": "param:region?" } } }`. Not in the `where` of `counts`. Used by `report-procurement-orders`.
+- **`"<date>": { "period": { "type", "from", "to" } }`** in a record `where` (`RecordPeriodWhere.cs`): a day, a month or a range from the request, by the rules of `ReportingPeriod`. A period that cannot
+  be worked out keeps no row. Give the same three inputs to every source of one page, and all figures cover the same days. Used by `report-operations-output`.
+- **The `where` of a measure** of `record-aggregate` is prepared like the where of the source: paths, request parameters, `$or`, `inRows` and `period` all work there
+  (`{ "name": "accepted", "fn": "sum", "field": "quantity", "where": { "batch.quality-status": "released" } }`).
+- **`"numbers": { "<input>": decimals }`** on a record binding (`RecordNumberText.cs`): the mapped input is shown with grouped thousands and that many decimals. Used by the tiles of the reports.
+
+## Start pages: figures, open counts, tasks and notifications of the user (SCRUM-1087)
+
+`figures` (data source) names figures read from other grid sources and gives them as one row, or as rows worked out from them. A figure is a column of the first row of its source, that column of all rows with `join`, or an `expr` over the figures before it. A source that is refused, empty or broken gives `else`; the others still show.
+
+```json
+{ "kind": "grid", "provider": "figures", "parameters": {
+  "figures": { "orders": { "source": "orders-open", "column": "number", "else": 0 } },
+  "rows": [ { "when": "hasPermission('Order.View') and figures.orders > 0",
+              "columns": { "name": { "en": "{orders} open orders", "fa": "{orders} سفارش باز" }, "count": "figures.orders", "url": "'/p/orders'" } } ] } }
+```
+
+A column may also be a list of texts with `when`; the ones that stand are joined with "; ". `rows` without `figures` is a fixed list (names of states, parts of a page). The roots are `figures`, `param`, `user` and `site` (`site.ai`: the settings of the AI service are made).
+
+`"openCounts": true` on `record-aggregate` and `entity-aggregate`: how many rows fit a fixed condition, for every signed-in user, without the read right of the rows. Only `count` (and `expr` over counts), no parameter of the request, no `filterable`, `allRows`, `with`, `permission`. Use it for the tiles of a start page, never for a list.
+
+`flow-tasks` (data source, no parameters): the workflow steps waiting for the signed-in user, of every flow. `notifications` (data source; `count: true` gives `{ unread }`) and the action `notification.mark` (`mark`: `read` or `dismissed`, `all`): the notifications of the signed-in user.
+
+`rows-json` and `link-to` answer `GET /x/{key}`: the rows of a grid source as JSON (`first`, `maxRows`, `texts` with `{column}`), and the page of a thing: `target` is the key of a registered `ILinkTarget` (`notification`, `document`).
+
+`user-row` has `employee`: texts made of the reader's own employee record. A `where` value may be `"$userDisciplines"`, the discipline of the user's employee.
+
+## A typed search of a model (SCRUM-1087)
+
+`search.type` makes a model a type of the command palette, the search page and the form pickers (`searchSource`). Do not write an `ISearchableEntityProvider` for a module.
+
+```json
+"search": { "type": "Order", "title": { "en": "Orders", "fa": "سفارش‌ها" }, "icon": "bi-cart",
+  "fields": ["code", "customer.name"], "weights": [1, 0.6], "label": "{code} {title}", "subLabel": ["customer.name", "status"],
+  "url": ["/Order/Details/{id}"], "order": ["-created-at"], "codes": ["code"], "near": true, "pick": true }
+```
+
+- `type`: the name a picker asks for. `palette: false` keeps the type for pickers only.
+- `pick`: a picker finds the rows for every signed-in user, without the read right and row access; `where` still holds. Leave it out when the rows are private.
+- `label`: a field, or a text with `{field}` and `{lookup.property}`. `url`: one address or a list, of which the first whose fields all have a value is used; `"{field}"` is a whole local address.
+- `codes`: fields whose separators do not count (`FT 6001` finds `80-FT-6001`). `near`: close spellings are found too. `meaning`: the type name of the knowledge base, whose hits are added. `texts`: the text of a stored value of a sub-label field.
+- `where`: a record `where` that always holds, without parameters. Who finds a row is the row access of the model; put a rule there first.
+
+The data source `global-search` gives the hits of `q` as rows for a grid (`perType`: rows of one type). The actions of the palette are `settings.paletteActions` of a module or `palette` of a model, each with the `permission` of its page.
+
+## An object as the answer, conditions on a missing right, empty months (SCRUM-1103)
+
+The data source `object-json` (`kind: provider`) answers `GET /x/{key}` with one JSON object whose parts are read from grid sources: a value, a list or a nested object. Use it for a page whose client code reads one object; a page of definitions reads the sources themselves.
+
+In a `where`, `"$when": [ { "without": "Module.Action", "where": { … } } ]` adds its condition for a reader who does not hold the permission.
+
+`"emptyMonths": true` on an aggregate with `bucket: "month"` and without `months`: every month between the first and the last one is there, one without rows counts 0.

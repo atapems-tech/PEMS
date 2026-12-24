@@ -223,14 +223,24 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "notifications"
+        }
+      },
+      "notification-count": {
+        "version": 1,
+        "title": {
+          "en": "Number of unread notifications",
+          "fa": "شمار اعلان‌های خوانده‌نشده"
+        },
+        "description": {
+          "en": "How many notifications of the signed-in user are not read",
+          "fa": "شمار اعلان‌های خوانده‌نشده کاربر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "notifications",
           "parameters": {
-            "model": "Notification",
-            "action": "Inbox",
-            "args": {
-              "userName": "context:userName",
-              "filter": "param:filter"
-            }
+            "count": true
           }
         }
       }
@@ -248,14 +258,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "notification.mark",
           "parameters": {
-            "model": "Notification",
-            "action": "Dismiss",
-            "args": {
-              "userName": "context:userName",
-              "id": "field:id"
-            }
+            "mark": "dismissed"
           },
           "success": {
             "en": "Notification dismissed.",
@@ -276,13 +281,10 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "notification.mark",
           "parameters": {
-            "model": "Notification",
-            "action": "DismissAll",
-            "args": {
-              "userName": "context:userName"
-            }
+            "mark": "dismissed",
+            "all": true
           },
           "success": {
             "en": "All notifications dismissed.",
@@ -303,13 +305,10 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "notification.mark",
           "parameters": {
-            "model": "Notification",
-            "action": "MarkAllRead",
-            "args": {
-              "userName": "context:userName"
-            }
+            "mark": "read",
+            "all": true
           },
           "success": {
             "en": "All marked as read.",
@@ -330,14 +329,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "notification.mark",
           "parameters": {
-            "model": "Notification",
-            "action": "MarkRead",
-            "args": {
-              "userName": "context:userName",
-              "id": "field:id"
-            }
+            "mark": "read"
           },
           "success": {
             "en": "Marked as read.",

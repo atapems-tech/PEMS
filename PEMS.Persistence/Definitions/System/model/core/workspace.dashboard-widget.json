@@ -1,0 +1,120 @@
+{
+  "kind": "model",
+  "key": "workspace.dashboard-widget",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Dashboard widget of a user",
+    "fa": "ابزارک داشبورد کاربر"
+  },
+  "description": {
+    "en": "One row per user and widget: whether it is shown, its place and its size; a user reads and changes only their own rows",
+    "fa": "یک ردیف برای هر کاربر و ابزارک: نمایش، جا و اندازه؛ هر کاربر فقط ردیف‌های خود را می‌بیند و تغییر می‌دهد"
+  },
+  "payload": {
+    "model": {
+      "module": "workspace",
+      "slug": "dashboard-widget"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "UserDashboardWidget",
+        "table": {
+          "name": "UserDashboardWidgets",
+          "key": "UserDashboardWidgetId"
+        },
+        "columns": {
+          "owner": "ApplicationUserId",
+          "widget-key": "WidgetKey",
+          "display-order": "DisplayOrder",
+          "size": "Size",
+          "shown": "IsVisible"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "owner",
+        "type": "number",
+        "title": {
+          "en": "User",
+          "fa": "کاربر"
+        },
+        "required": true
+      },
+      {
+        "slug": "widget-key",
+        "type": "text",
+        "title": {
+          "en": "Widget",
+          "fa": "ابزارک"
+        },
+        "required": true,
+        "maxLength": 50
+      },
+      {
+        "slug": "display-order",
+        "type": "number",
+        "title": {
+          "en": "Order",
+          "fa": "ترتیب"
+        },
+        "default": 0
+      },
+      {
+        "slug": "size",
+        "type": "text",
+        "title": {
+          "en": "Size",
+          "fa": "اندازه"
+        },
+        "default": "Medium",
+        "maxLength": 20
+      },
+      {
+        "slug": "shown",
+        "type": "bool",
+        "title": {
+          "en": "Shown",
+          "fa": "نمایش"
+        },
+        "default": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "delete"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "where": {
+              "owner": "$userId"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

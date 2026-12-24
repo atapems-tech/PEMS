@@ -1592,6 +1592,19 @@
           "redirect": "/p/mechanical-equipment-passport?id={id}"
         }
       }
+    },
+    "settings": {
+      "paletteActions": [
+        {
+          "url": "/Equipment/Create",
+          "icon": "bi-gear",
+          "title": {
+            "en": "New equipment",
+            "fa": "تجهیز جدید"
+          },
+          "permission": "Equipment.Create"
+        }
+      ]
     }
   }
 }

@@ -930,6 +930,32 @@
           }
         }
       }
+    },
+    "search": {
+      "type": "WorkOrder",
+      "title": {
+        "en": "Work orders",
+        "fa": "دستورهای کار"
+      },
+      "icon": "bi-tools",
+      "fields": [
+        "work-order-number",
+        "equipment.TagNumber",
+        "description"
+      ],
+      "weights": [
+        1,
+        0.8,
+        0.6
+      ],
+      "label": "work-order-number",
+      "subLabel": [
+        "equipment.TagNumber",
+        "status",
+        "priority"
+      ],
+      "url": "/WorkOrder/Details/{id}",
+      "near": true
     }
   }
 }

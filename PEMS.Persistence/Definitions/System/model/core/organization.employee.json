@@ -1884,6 +1884,35 @@
           }
         }
       }
+    },
+    "search": {
+      "type": "Employee",
+      "title": {
+        "en": "Employees",
+        "fa": "کارکنان"
+      },
+      "icon": "bi-person",
+      "fields": [
+        "personnel-code",
+        "first-name",
+        "last-name",
+        "email"
+      ],
+      "weights": [
+        1,
+        0.8,
+        0.8,
+        0.5
+      ],
+      "label": "{first-name} {last-name}",
+      "subLabel": [
+        "job-title",
+        "department.Name",
+        "discipline.Name"
+      ],
+      "palette": false,
+      "pick": true,
+      "near": true
     }
   }
 }

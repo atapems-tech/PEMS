@@ -1,0 +1,118 @@
+{
+  "kind": "model",
+  "key": "warehouse.spare-part",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Spare part",
+    "fa": "قطعه یدکی"
+  },
+  "description": {
+    "en": "A spare part on the SpareParts table, read only.",
+    "fa": "قطعه یدکی روی جدول SpareParts، فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "warehouse",
+      "slug": "spare-part",
+      "titleField": "part-number"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "SparePart",
+        "table": {
+          "name": "SpareParts",
+          "key": "SparePartId"
+        },
+        "columns": {
+          "part-number": "PartNumber",
+          "part-name": "PartName",
+          "manufacturer": "Manufacturer",
+          "storage-location": "StorageLocation"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "part-number",
+        "type": "text",
+        "title": {
+          "en": "Part number",
+          "fa": "شماره قطعه"
+        }
+      },
+      {
+        "slug": "part-name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        }
+      },
+      {
+        "slug": "manufacturer",
+        "type": "text",
+        "title": {
+          "en": "Manufacturer",
+          "fa": "سازنده"
+        }
+      },
+      {
+        "slug": "storage-location",
+        "type": "text",
+        "title": {
+          "en": "Storage location",
+          "fa": "محل نگهداری"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    },
+    "search": {
+      "type": "SparePart",
+      "title": {
+        "en": "Spare parts",
+        "fa": "قطعات یدکی"
+      },
+      "icon": "bi-nut",
+      "fields": [
+        "part-number",
+        "part-name",
+        "manufacturer"
+      ],
+      "weights": [
+        1,
+        0.8,
+        0.5
+      ],
+      "label": "part-number",
+      "subLabel": [
+        "part-name",
+        "storage-location"
+      ],
+      "url": [
+        "/SparePart/Index"
+      ]
+    }
+  }
+}

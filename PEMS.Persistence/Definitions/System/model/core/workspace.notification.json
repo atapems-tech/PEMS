@@ -1,0 +1,127 @@
+{
+  "kind": "model",
+  "key": "workspace.notification",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Notification",
+    "fa": "اعلان"
+  },
+  "description": {
+    "en": "A notification on the Notifications table, read only: every user finds the own ones.",
+    "fa": "اعلان روی جدول Notifications، فقط خواندنی: هر کاربر اعلان‌های خودش را پیدا می‌کند."
+  },
+  "payload": {
+    "model": {
+      "module": "workspace",
+      "slug": "notification",
+      "titleField": "title"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "Notification",
+        "table": {
+          "name": "Notifications",
+          "key": "NotificationId"
+        },
+        "columns": {
+          "user": "UserId",
+          "title": "Title",
+          "message": "Message",
+          "link": "LinkUrl"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "user",
+        "type": "number",
+        "title": {
+          "en": "User",
+          "fa": "کاربر"
+        }
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "en": "Title",
+          "fa": "عنوان"
+        }
+      },
+      {
+        "slug": "message",
+        "type": "text",
+        "title": {
+          "en": "Message",
+          "fa": "پیام"
+        }
+      },
+      {
+        "slug": "link",
+        "type": "text",
+        "title": {
+          "en": "Address",
+          "fa": "نشانی"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "where": {
+              "user": "$userId"
+            }
+          }
+        ]
+      }
+    },
+    "search": {
+      "type": "Notification",
+      "title": {
+        "en": "Notifications",
+        "fa": "اعلان‌ها"
+      },
+      "icon": "bi-bell",
+      "fields": [
+        "title",
+        "message"
+      ],
+      "weights": [
+        1,
+        0.6
+      ],
+      "label": "title",
+      "subLabel": [
+        "message"
+      ],
+      "url": "{link}",
+      "order": [
+        "-created-at"
+      ]
+    }
+  }
+}

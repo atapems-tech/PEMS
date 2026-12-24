@@ -5,7 +5,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Persistence.Services;
 using PEMS.Tests.Workflow;
 using PEMS.Web.Controllers;
-using PEMS.Web.Functions.Workspace;
+using PEMS.Web.Definitions;
 using PEMS.Web.Helpers;
 using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Interfaces;

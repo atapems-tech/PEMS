@@ -1981,6 +1981,31 @@
           }
         }
       ]
+    },
+    "search": {
+      "type": "Contract",
+      "title": {
+        "en": "Contracts",
+        "fa": "قراردادها"
+      },
+      "icon": "bi-file-earmark-text",
+      "fields": [
+        "contract-no",
+        "vendor.Name",
+        "scope-of-work"
+      ],
+      "weights": [
+        1,
+        0.7,
+        0.5
+      ],
+      "label": "contract-no",
+      "subLabel": [
+        "vendor.Name"
+      ],
+      "url": "/Contract/Details/{id}",
+      "project": "project",
+      "pick": true
     }
   }
 }

@@ -470,11 +470,15 @@
                 "inputs": {
                   "id": "home-disciplines",
                   "url": "/d/home-disciplines",
-                  "idField": "discipline",
+                  "idField": "name",
                   "columns": [
                     {
-                      "key": "discipline",
-                      "width": 240
+                      "key": "name",
+                      "width": 240,
+                      "header": {
+                        "en": "Discipline",
+                        "fa": "دیسیپلین"
+                      }
                     },
                     {
                       "key": "total",
@@ -588,46 +592,719 @@
       }
     },
     "sources": {
-      "home-attention": {
+      "home-documents": {
         "version": 1,
         "title": {
-          "en": "What requires your attention",
-          "fa": "موارد نیازمند توجه شما"
+          "en": "Counts of engineering documents",
+          "fa": "شمار مدارک مهندسی"
         },
         "description": {
-          "en": "What requires your attention",
-          "fa": "موارد نیازمند توجه شما"
+          "en": "All, waiting, rejected and returned engineering documents",
+          "fa": "همه، منتظر، ردشده و برگشتی"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
           "parameters": {
-            "model": "Home",
-            "action": "Attention",
-            "args": {
-              "userRoles": "context:roles",
-              "userName": "context:userName"
+            "recordType": "documents.item",
+            "measures": [
+              {
+                "name": "documents",
+                "fn": "count"
+              },
+              {
+                "name": "pendingApproval",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "in": [
+                      "Submitted",
+                      "Checked"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "rejected",
+                "fn": "count",
+                "where": {
+                  "status": "Rejected",
+                  "$or": [
+                    {
+                      "comment-status": null
+                    },
+                    {
+                      "comment-status": {
+                        "in": [
+                          "",
+                          "RE"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "returnedWithComments",
+                "fn": "count",
+                "where": {
+                  "status": "Rejected",
+                  "comment-status": {
+                    "in": [
+                      "CO",
+                      "AC"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "activePending",
+                "fn": "count",
+                "where": {
+                  "is-active": true,
+                  "status": {
+                    "in": [
+                      "Submitted",
+                      "Checked"
+                    ]
+                  }
+                }
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "home-revisions": {
+        "version": 1,
+        "title": {
+          "en": "Open document revisions",
+          "fa": "ویرایش‌های باز مدارک"
+        },
+        "description": {
+          "en": "Active revisions that are not approved",
+          "fa": "ویرایش‌های فعال تأییدنشده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.revision",
+            "where": {
+              "is-active": true,
+              "status": {
+                "ne": "Approved"
+              }
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "home-requisitions": {
+        "version": 1,
+        "title": {
+          "en": "Open material requisitions",
+          "fa": "درخواست‌های مواد باز"
+        },
+        "description": {
+          "en": "Active requisitions that are not closed or cancelled",
+          "fa": "درخواست‌های فعال که بسته یا لغو نشده‌اند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "supply.material-requisition",
+            "where": {
+              "is-active": true,
+              "state": {
+                "notIn": [
+                  "closed",
+                  "cancelled"
+                ]
+              }
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "home-contracts": {
+        "version": 1,
+        "title": {
+          "en": "Contracts in force",
+          "fa": "قراردادهای جاری"
+        },
+        "description": {
+          "en": "Contracts that are effective or active",
+          "fa": "قراردادهای نافذ یا فعال"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "supply.contract",
+            "where": {
+              "state": {
+                "in": [
+                  "effective",
+                  "active"
+                ]
+              }
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "home-work-orders": {
+        "version": 1,
+        "title": {
+          "en": "Open work orders",
+          "fa": "دستورکارهای باز"
+        },
+        "description": {
+          "en": "Active work orders that are not closed or completed",
+          "fa": "دستورکارهای فعال که بسته یا تکمیل نشده‌اند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "work.work-order",
+            "where": {
+              "is-active": true,
+              "status": {
+                "notIn": [
+                  "Closed",
+                  "Completed"
+                ]
+              }
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              },
+              {
+                "name": "mine",
+                "fn": "count",
+                "where": {
+                  "assigned-employee": "$userEmployee"
+                }
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "home-attachments": {
+        "version": 1,
+        "title": {
+          "en": "AI state of attachments",
+          "fa": "وضعیت هوش مصنوعی پیوست‌ها"
+        },
+        "description": {
+          "en": "AI state of attachments (counts only)",
+          "fa": "وضعیت هوش مصنوعی پیوست‌ها (فقط شمار)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "DocumentAttachment",
+            "measures": [
+              {
+                "name": "failed",
+                "fn": "count",
+                "where": {
+                  "AIStatus": "Failed"
+                }
+              },
+              {
+                "name": "intake",
+                "fn": "count",
+                "where": {
+                  "IntakeStage": {
+                    "null": false,
+                    "notIn": [
+                      "Routed",
+                      "Rejected"
+                    ]
+                  }
+                }
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "home-equipment": {
+        "version": 1,
+        "title": {
+          "en": "Equipment",
+          "fa": "تجهیزات"
+        },
+        "description": {
+          "en": "Equipment (counts only)",
+          "fa": "تجهیزات (فقط شمار)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "Equipment",
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "home-projects": {
+        "version": 1,
+        "title": {
+          "en": "Active projects",
+          "fa": "پروژه‌های فعال"
+        },
+        "description": {
+          "en": "Active projects (counts only)",
+          "fa": "پروژه‌های فعال (فقط شمار)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "Project",
+            "where": {
+              "IsActive": true
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "home-transmittals": {
+        "version": 1,
+        "title": {
+          "en": "Active transmittals",
+          "fa": "ترنسمیتال‌های فعال"
+        },
+        "description": {
+          "en": "Active transmittals",
+          "fa": "ترنسمیتال‌های فعال"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.transmittal",
+            "where": {
+              "is-active": true
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "home-reviews": {
+        "version": 1,
+        "title": {
+          "en": "Documents waiting for my discipline",
+          "fa": "مدارک منتظر دیسیپلین من"
+        },
+        "description": {
+          "en": "Active documents in the discipline review of the user's discipline or of none",
+          "fa": "مدارک فعال در بازبینی دیسیپلین کاربر یا بدون دیسیپلین"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.item",
+            "where": {
+              "is-active": true,
+              "status": "IDC Review",
+              "$or": [
+                {
+                  "discipline": "$userDisciplines"
+                },
+                {
+                  "discipline": null
+                }
+              ]
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "home-referrals": {
+        "version": 1,
+        "title": {
+          "en": "Open referrals",
+          "fa": "ارجاعات باز"
+        },
+        "description": {
+          "en": "Referrals that are not completed: mine, and the overdue ones of everyone",
+          "fa": "ارجاعات تکمیل‌نشده: مال من و همه سررسیدگذشته‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "correspondence.letter-referral",
+            "where": {
+              "status": {
+                "ne": "Completed"
+              }
+            },
+            "measures": [
+              {
+                "name": "mine",
+                "fn": "count",
+                "where": {
+                  "employee": "$userEmployee"
+                }
+              },
+              {
+                "name": "overdue",
+                "fn": "count",
+                "where": {
+                  "due-date": {
+                    "lt": "$now"
+                  }
+                }
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "home-newest-documents": {
+        "version": 1,
+        "title": {
+          "en": "Newest documents",
+          "fa": "جدیدترین مدارک"
+        },
+        "description": {
+          "en": "The five newest active documents the user may read",
+          "fa": "پنج مدرک فعال جدید که کاربر حق دیدنشان را دارد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "home-documents-newest",
+            "stages": [
+              {
+                "compute": {
+                  "text": "row['document-no'] + ' - ' + row.title"
+                }
+              },
+              {
+                "limit": 5
+              }
+            ]
+          }
+        }
+      },
+      "home-documents-newest": {
+        "version": 1,
+        "title": {
+          "en": "Active documents, newest first",
+          "fa": "مدارک فعال، جدیدترین نخست"
+        },
+        "description": {
+          "en": "Active documents, newest first",
+          "fa": "مدارک فعال، جدیدترین نخست"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "documents.item",
+            "fields": [
+              "id",
+              "document-no",
+              "title"
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "limit": 5
+          }
+        }
+      },
+      "home-kpis": {
+        "version": 1,
+        "title": {
+          "en": "Figures of the start page",
+          "fa": "رقم‌های صفحه آغاز"
+        },
+        "description": {
+          "en": "The counts of the tiles of the start page",
+          "fa": "شمارهای کاشی‌های صفحه آغاز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "figures",
+          "parameters": {
+            "figures": {
+              "projects": {
+                "source": "home-projects",
+                "column": "number",
+                "else": 0
+              },
+              "documents": {
+                "source": "home-documents",
+                "column": "documents",
+                "else": 0
+              },
+              "pendingApproval": {
+                "source": "home-documents",
+                "column": "pendingApproval",
+                "else": 0
+              },
+              "rejected": {
+                "source": "home-documents",
+                "column": "rejected",
+                "else": 0
+              },
+              "returnedWithComments": {
+                "source": "home-documents",
+                "column": "returnedWithComments",
+                "else": 0
+              },
+              "openRevisions": {
+                "source": "home-revisions",
+                "column": "number",
+                "else": 0
+              },
+              "openMr": {
+                "source": "home-requisitions",
+                "column": "number",
+                "else": 0
+              },
+              "activeContracts": {
+                "source": "home-contracts",
+                "column": "number",
+                "else": 0
+              },
+              "openWorkOrders": {
+                "source": "home-work-orders",
+                "column": "number",
+                "else": 0
+              },
+              "aiAlerts": {
+                "source": "home-attachments",
+                "column": "failed",
+                "else": 0
+              },
+              "equipment": {
+                "source": "home-equipment",
+                "column": "number",
+                "else": 0
+              },
+              "transmittals": {
+                "source": "home-transmittals",
+                "column": "number",
+                "else": 0
+              }
             }
           }
         }
       },
-      "home-disciplines": {
+      "home-status-names": {
         "version": 1,
         "title": {
-          "en": "Discipline performance",
-          "fa": "عملکرد دیسیپلین‌ها"
+          "en": "Names of document states",
+          "fa": "نام وضعیت‌های مدرک"
         },
         "description": {
-          "en": "Discipline performance",
-          "fa": "عملکرد دیسیپلین‌ها"
+          "en": "The name of each document state",
+          "fa": "نام هر وضعیت مدرک"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "figures",
           "parameters": {
-            "model": "Home",
-            "action": "Disciplines",
-            "args": {}
+            "rows": [
+              {
+                "columns": {
+                  "status": "'Draft'",
+                  "name": {
+                    "en": "Draft",
+                    "fa": "پیش‌نویس"
+                  }
+                }
+              },
+              {
+                "columns": {
+                  "status": "'Submitted'",
+                  "name": {
+                    "en": "Submitted",
+                    "fa": "ارسال‌شده"
+                  }
+                }
+              },
+              {
+                "columns": {
+                  "status": "'Checked'",
+                  "name": {
+                    "en": "Checked",
+                    "fa": "بررسی‌شده"
+                  }
+                }
+              },
+              {
+                "columns": {
+                  "status": "'Approved'",
+                  "name": {
+                    "en": "Approved",
+                    "fa": "تأییدشده"
+                  }
+                }
+              },
+              {
+                "columns": {
+                  "status": "'Rejected'",
+                  "name": {
+                    "en": "Rejected",
+                    "fa": "ردشده"
+                  }
+                }
+              },
+              {
+                "columns": {
+                  "status": "'Issued'",
+                  "name": {
+                    "en": "Issued",
+                    "fa": "صادرشده"
+                  }
+                }
+              },
+              {
+                "columns": {
+                  "status": "'IDC Review'",
+                  "name": {
+                    "en": "IDC Review",
+                    "fa": "بازبینی بین دیسیپلینی (IDC)"
+                  }
+                }
+              },
+              {
+                "columns": {
+                  "status": "'Client Approved'",
+                  "name": {
+                    "en": "Client Approved",
+                    "fa": "تأیید کارفرما"
+                  }
+                }
+              },
+              {
+                "columns": {
+                  "status": "'Archived'",
+                  "name": {
+                    "en": "Archived",
+                    "fa": "بایگانی‌شده"
+                  }
+                }
+              },
+              {
+                "columns": {
+                  "status": "'Under Review'",
+                  "name": {
+                    "en": "Under Review",
+                    "fa": "در حال بازبینی"
+                  }
+                }
+              },
+              {
+                "columns": {
+                  "status": "'Closed'",
+                  "name": {
+                    "en": "Closed",
+                    "fa": "بسته‌شده"
+                  }
+                }
+              },
+              {
+                "columns": {
+                  "status": "'Cancelled'",
+                  "name": {
+                    "en": "Cancelled",
+                    "fa": "لغوشده"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "home-documents-by-state": {
+        "version": 1,
+        "title": {
+          "en": "Documents of each state",
+          "fa": "مدارک هر وضعیت"
+        },
+        "description": {
+          "en": "The number of documents of each state",
+          "fa": "شمار مدارک هر وضعیت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.item",
+            "groupBy": "status",
+            "sort": [
+              "-number"
+            ],
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
           }
         }
       },
@@ -638,58 +1315,407 @@
           "fa": "مدارک بر اساس وضعیت"
         },
         "description": {
-          "en": "Documents by status",
-          "fa": "مدارک بر اساس وضعیت"
+          "en": "The number of documents of each state, with the name of the state",
+          "fa": "شمار مدارک هر وضعیت با نام آن"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "Home",
-            "action": "DocumentsByStatus",
-            "args": {}
+            "source": "home-documents-by-state",
+            "stages": [
+              {
+                "join": {
+                  "source": "home-status-names",
+                  "match": {
+                    "status": "status"
+                  },
+                  "columns": {
+                    "label": "name"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "name": "coalesce(row.label, row.status)"
+                }
+              },
+              {
+                "select": {
+                  "name": "name",
+                  "number": "number"
+                }
+              }
+            ]
           }
         }
       },
-      "home-kpis": {
+      "home-disciplines": {
         "version": 1,
         "title": {
-          "en": "Home dashboard counts",
-          "fa": "شمارنده‌های داشبورد"
+          "en": "Discipline performance",
+          "fa": "عملکرد دیسیپلین‌ها"
         },
         "description": {
-          "en": "Home dashboard counts",
-          "fa": "شمارنده‌های داشبورد"
+          "en": "The eight disciplines with the most documents: all, approved, waiting",
+          "fa": "هشت دیسیپلین با بیشترین مدرک: همه، تأییدشده، منتظر"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
           "parameters": {
-            "model": "Home",
-            "action": "Kpis",
-            "args": {}
+            "recordType": "documents.item",
+            "where": {
+              "discipline": {
+                "null": false
+              }
+            },
+            "groupBy": "discipline",
+            "lookups": [
+              {
+                "name": "name",
+                "field": "discipline",
+                "label": "Name"
+              }
+            ],
+            "sort": [
+              "-total"
+            ],
+            "limit": 8,
+            "measures": [
+              {
+                "name": "total",
+                "fn": "count"
+              },
+              {
+                "name": "approved",
+                "fn": "count",
+                "where": {
+                  "status": "Approved"
+                }
+              },
+              {
+                "name": "pending",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "in": [
+                      "Submitted",
+                      "Checked"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "approvedPercent",
+                "fn": "expr",
+                "expr": "round(measures.approved * 100 / measures.total, 0)"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "home-attention": {
+        "version": 1,
+        "title": {
+          "en": "What needs my attention",
+          "fa": "موارد نیازمند توجه من"
+        },
+        "description": {
+          "en": "The waiting work of the signed-in user, each with its page",
+          "fa": "کارهای منتظر کاربر، هرکدام با صفحه آن"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "figures",
+          "parameters": {
+            "figures": {
+              "employee": {
+                "source": "home-me",
+                "column": "employee"
+              },
+              "permits": {
+                "source": "my-work-counts",
+                "column": "permits",
+                "else": 0
+              },
+              "other": {
+                "source": "my-work-counts",
+                "column": "other",
+                "else": 0
+              },
+              "workOrders": {
+                "source": "home-work-orders",
+                "column": "mine",
+                "else": 0
+              },
+              "referrals": {
+                "source": "home-referrals",
+                "column": "mine",
+                "else": 0
+              },
+              "waiting": {
+                "source": "home-documents",
+                "column": "activePending",
+                "else": 0
+              },
+              "reviews": {
+                "source": "home-reviews",
+                "column": "number",
+                "else": 0
+              },
+              "done": {
+                "source": "setup-state",
+                "column": "done"
+              },
+              "total": {
+                "source": "setup-state",
+                "column": "total"
+              },
+              "percent": {
+                "source": "setup-state",
+                "column": "percent"
+              }
+            },
+            "rows": [
+              {
+                "when": "figures.employee == 'yes' and (hasPermission('Permit.Approve') or hasPermission('Permit.Reject'))",
+                "columns": {
+                  "name": {
+                    "en": "Permit approvals waiting for you",
+                    "fa": "مجوزهای کار در انتظار تأیید شما"
+                  },
+                  "count": "figures.permits",
+                  "url": "'/p/permits?pendingMyApproval=true'"
+                }
+              },
+              {
+                "when": "figures.employee == 'yes' and hasPermission('WorkOrder.View')",
+                "columns": {
+                  "name": {
+                    "en": "Work orders assigned to you",
+                    "fa": "دستورکارهای واگذارشده به شما"
+                  },
+                  "count": "figures.workOrders",
+                  "url": "'/p/work-orders-mine'"
+                }
+              },
+              {
+                "when": "figures.employee == 'yes'",
+                "columns": {
+                  "name": {
+                    "en": "Referrals requiring your action",
+                    "fa": "ارجاعات نیازمند اقدام شما"
+                  },
+                  "count": "figures.referrals",
+                  "url": "'/p/letter-my-referrals'"
+                }
+              },
+              {
+                "when": "figures.employee == 'yes'",
+                "columns": {
+                  "name": {
+                    "en": "Documents awaiting your review",
+                    "fa": "مدارک در انتظار بازبینی شما"
+                  },
+                  "count": "if(hasPermission('EngineeringDocuments.ViewAllDisciplines'), figures.waiting, figures.reviews)",
+                  "url": "'/p/eng-docs'"
+                }
+              },
+              {
+                "when": "figures.employee == 'yes' and figures.other > 0",
+                "columns": {
+                  "name": {
+                    "en": "Other approvals",
+                    "fa": "سایر تأییدها"
+                  },
+                  "count": "figures.other",
+                  "url": "'/p/my-work'"
+                }
+              },
+              {
+                "when": "hasPermission('Setup.View') and !isEmpty(figures.total) and figures.done < figures.total",
+                "columns": {
+                  "name": {
+                    "en": "System Setup: {done} of {total} setup areas ready",
+                    "fa": "راه‌اندازی سامانه: {done} از {total} بخش راه‌اندازی آماده است"
+                  },
+                  "count": {
+                    "en": "{percent}%",
+                    "fa": "{percent}٪"
+                  },
+                  "url": "'/p/quick-setup'"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "home-me": {
+        "version": 1,
+        "title": {
+          "en": "Whether I have an employee record",
+          "fa": "داشتن رکورد کارمندی"
+        },
+        "description": {
+          "en": "Whether the account of the signed-in user is linked to an employee",
+          "fa": "آیا حساب کاربر به کارمندی وصل است"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "user-row",
+          "parameters": {
+            "computed": [
+              {
+                "name": "employee",
+                "expression": "if(user.employee == null, 'no', 'yes')"
+              }
+            ]
+          }
+        }
+      },
+      "home-widget-values": {
+        "version": 1,
+        "title": {
+          "en": "Values of the dashboard widgets",
+          "fa": "مقدار ابزارک‌های داشبورد"
+        },
+        "description": {
+          "en": "The value of each widget for the signed-in user",
+          "fa": "مقدار هر ابزارک برای کاربر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "figures",
+          "parameters": {
+            "figures": {
+              "pending": {
+                "source": "home-documents",
+                "column": "activePending",
+                "else": 0
+              },
+              "mine": {
+                "source": "home-referrals",
+                "column": "mine",
+                "else": 0
+              },
+              "overdue": {
+                "source": "home-referrals",
+                "column": "overdue",
+                "else": 0
+              },
+              "newest": {
+                "source": "home-newest-documents",
+                "column": "text",
+                "join": " | "
+              },
+              "vendor": {
+                "source": "widget-vdrsummary",
+                "column": "count",
+                "else": 0
+              },
+              "intake": {
+                "source": "home-attachments",
+                "column": "intake",
+                "else": 0
+              }
+            },
+            "rows": [
+              {
+                "columns": {
+                  "widgetKey": "'PendingDocuments'",
+                  "value": "figures.pending"
+                }
+              },
+              {
+                "columns": {
+                  "widgetKey": "'MyReferrals'",
+                  "value": "figures.mine"
+                }
+              },
+              {
+                "columns": {
+                  "widgetKey": "'OverdueLetters'",
+                  "value": "figures.overdue"
+                }
+              },
+              {
+                "when": "!isEmpty(figures.newest)",
+                "columns": {
+                  "widgetKey": "'RecentDocuments'",
+                  "value": "figures.newest"
+                }
+              },
+              {
+                "when": "isEmpty(figures.newest)",
+                "columns": {
+                  "widgetKey": "'RecentDocuments'",
+                  "value": {
+                    "en": "Nothing to show",
+                    "fa": "موردی برای نمایش وجود ندارد"
+                  }
+                }
+              },
+              {
+                "columns": {
+                  "widgetKey": "'VDRSummary'",
+                  "value": "figures.vendor"
+                }
+              },
+              {
+                "columns": {
+                  "widgetKey": "'IntakeSummary'",
+                  "value": "figures.intake"
+                }
+              }
+            ]
           }
         }
       },
       "home-widgets": {
         "version": 1,
         "title": {
-          "en": "My dashboard widgets",
-          "fa": "ویجت‌های داشبورد من"
+          "en": "My dashboard",
+          "fa": "داشبورد من"
         },
         "description": {
-          "en": "My dashboard widgets",
-          "fa": "ویجت‌های داشبورد من"
+          "en": "The widgets the signed-in user shows, in their order, with their values",
+          "fa": "ابزارک‌های نمایان کاربر به ترتیب او، با مقدارشان"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "Home",
-            "action": "Widgets",
-            "args": {
-              "userName": "context:userName"
-            }
+            "source": "dashboard-layout-grid",
+            "stages": [
+              {
+                "where": "row.isVisible"
+              },
+              {
+                "join": {
+                  "source": "home-widget-values",
+                  "match": {
+                    "widgetKey": "widgetKey"
+                  },
+                  "columns": {
+                    "value": "value"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "sort": [
+                  "displayOrder"
+                ]
+              },
+              {
+                "select": {
+                  "title": "name",
+                  "value": "value"
+                }
+              }
+            ]
           }
         }
       }

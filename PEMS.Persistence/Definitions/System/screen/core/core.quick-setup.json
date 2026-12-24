@@ -127,6 +127,455 @@
       }
     },
     "sources": {
+      "setup-projects": {
+        "version": 1,
+        "title": {
+          "en": "Active projects",
+          "fa": "پروژه‌های فعال"
+        },
+        "description": {
+          "en": "Active projects (counts only)",
+          "fa": "پروژه‌های فعال (فقط شمار)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "Project",
+            "where": {
+              "IsActive": true
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "setup-departments": {
+        "version": 1,
+        "title": {
+          "en": "Active departments",
+          "fa": "دپارتمان‌های فعال"
+        },
+        "description": {
+          "en": "Active departments (counts only)",
+          "fa": "دپارتمان‌های فعال (فقط شمار)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "Department",
+            "where": {
+              "IsActive": true
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "setup-disciplines": {
+        "version": 1,
+        "title": {
+          "en": "Active disciplines",
+          "fa": "دیسیپلین‌های فعال"
+        },
+        "description": {
+          "en": "Active disciplines (counts only)",
+          "fa": "دیسیپلین‌های فعال (فقط شمار)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "Discipline",
+            "where": {
+              "IsActive": true
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "setup-employees": {
+        "version": 1,
+        "title": {
+          "en": "Active employees",
+          "fa": "کارمندان فعال"
+        },
+        "description": {
+          "en": "Active employees (counts only)",
+          "fa": "کارمندان فعال (فقط شمار)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "Employee",
+            "where": {
+              "IsActive": true
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "setup-groups": {
+        "version": 1,
+        "title": {
+          "en": "Active maintenance groups",
+          "fa": "گروه‌های تعمیرات فعال"
+        },
+        "description": {
+          "en": "Active maintenance groups (counts only)",
+          "fa": "گروه‌های تعمیرات فعال (فقط شمار)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "MaintenanceGroup",
+            "where": {
+              "IsActive": true
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "setup-teams": {
+        "version": 1,
+        "title": {
+          "en": "Active teams",
+          "fa": "تیم‌های فعال"
+        },
+        "description": {
+          "en": "Active teams (counts only)",
+          "fa": "تیم‌های فعال (فقط شمار)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "Team",
+            "where": {
+              "IsActive": true
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "setup-equipment": {
+        "version": 1,
+        "title": {
+          "en": "Active equipment",
+          "fa": "تجهیزات فعال"
+        },
+        "description": {
+          "en": "Active equipment (counts only)",
+          "fa": "تجهیزات فعال (فقط شمار)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "Equipment",
+            "where": {
+              "IsActive": true
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "setup-categories": {
+        "version": 1,
+        "title": {
+          "en": "Active material categories",
+          "fa": "دسته‌های کالای فعال"
+        },
+        "description": {
+          "en": "Active material categories (counts only)",
+          "fa": "دسته‌های کالای فعال (فقط شمار)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "MaterialCategory",
+            "where": {
+              "IsActive": true
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "setup-units": {
+        "version": 1,
+        "title": {
+          "en": "Active units of measure",
+          "fa": "واحدهای اندازه‌گیری فعال"
+        },
+        "description": {
+          "en": "Active units of measure (counts only)",
+          "fa": "واحدهای اندازه‌گیری فعال (فقط شمار)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "MaterialUOM",
+            "where": {
+              "IsActive": true
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "setup-items": {
+        "version": 1,
+        "title": {
+          "en": "Active material items",
+          "fa": "کالاهای فعال"
+        },
+        "description": {
+          "en": "Active material items (counts only)",
+          "fa": "کالاهای فعال (فقط شمار)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "MaterialItem",
+            "where": {
+              "IsActive": true
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "setup-grants": {
+        "version": 1,
+        "title": {
+          "en": "Role permissions",
+          "fa": "مجوزهای نقش‌ها"
+        },
+        "description": {
+          "en": "Role permissions (counts only)",
+          "fa": "مجوزهای نقش‌ها (فقط شمار)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity-aggregate",
+          "parameters": {
+            "entity": "RolePermission",
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "setup-documents": {
+        "version": 1,
+        "title": {
+          "en": "Active engineering documents",
+          "fa": "مدارک مهندسی فعال"
+        },
+        "description": {
+          "en": "Active engineering documents (counts only)",
+          "fa": "مدارک مهندسی فعال (فقط شمار)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.item",
+            "where": {
+              "is-active": true
+            },
+            "measures": [
+              {
+                "name": "number",
+                "fn": "count"
+              }
+            ],
+            "openCounts": true
+          }
+        }
+      },
+      "setup-state": {
+        "version": 1,
+        "title": {
+          "en": "State of the setup steps",
+          "fa": "وضعیت مراحل راه‌اندازی"
+        },
+        "description": {
+          "en": "The counts and the state of every setup step, in one row",
+          "fa": "شمارها و وضعیت هر مرحله راه‌اندازی در یک ردیف"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "figures",
+          "permission": "Setup.View",
+          "parameters": {
+            "figures": {
+              "projects": {
+                "source": "setup-projects",
+                "column": "number",
+                "else": 0
+              },
+              "departments": {
+                "source": "setup-departments",
+                "column": "number",
+                "else": 0
+              },
+              "disciplines": {
+                "source": "setup-disciplines",
+                "column": "number",
+                "else": 0
+              },
+              "employees": {
+                "source": "setup-employees",
+                "column": "number",
+                "else": 0
+              },
+              "groups": {
+                "source": "setup-groups",
+                "column": "number",
+                "else": 0
+              },
+              "teams": {
+                "source": "setup-teams",
+                "column": "number",
+                "else": 0
+              },
+              "equipment": {
+                "source": "setup-equipment",
+                "column": "number",
+                "else": 0
+              },
+              "categories": {
+                "source": "setup-categories",
+                "column": "number",
+                "else": 0
+              },
+              "units": {
+                "source": "setup-units",
+                "column": "number",
+                "else": 0
+              },
+              "items": {
+                "source": "setup-items",
+                "column": "number",
+                "else": 0
+              },
+              "grants": {
+                "source": "setup-grants",
+                "column": "number",
+                "else": 0
+              },
+              "documents": {
+                "source": "setup-documents",
+                "column": "number",
+                "else": 0
+              },
+              "organization": {
+                "expr": "if(true, if(figures.projects > 0 and figures.departments > 0, 'Ready', 'NotStarted'), 'Blocked')"
+              },
+              "disciplinesDone": {
+                "expr": "if(true, if(figures.disciplines > 0, 'Ready', 'NotStarted'), 'Blocked')"
+              },
+              "employeesDone": {
+                "expr": "if(figures.departments > 0 and figures.disciplines > 0, if(figures.employees > 0, 'Ready', 'NotStarted'), 'Blocked')"
+              },
+              "teamsDone": {
+                "expr": "if(figures.groups > 0, if(figures.teams > 0, 'Ready', 'NotStarted'), 'Blocked')"
+              },
+              "equipmentDone": {
+                "expr": "if(figures.projects > 0 and figures.disciplines > 0, if(figures.equipment > 0, 'Ready', 'NotStarted'), 'Blocked')"
+              },
+              "materials": {
+                "expr": "if(figures.categories > 0 and figures.units > 0, if(figures.items > 0, 'Ready', 'NotStarted'), 'Blocked')"
+              },
+              "documentsDone": {
+                "expr": "if(figures.projects > 0, if(figures.documents > 0, 'Ready', 'NotStarted'), 'Blocked')"
+              },
+              "permissions": {
+                "expr": "if(true, if(figures.grants > 0, 'Ready', 'NotStarted'), 'Blocked')"
+              },
+              "ai": {
+                "expr": "if(true, if(site.ai, 'Ready', 'NotStarted'), 'Blocked')"
+              },
+              "total": {
+                "expr": "9"
+              },
+              "done": {
+                "expr": "if(figures.organization == 'Ready', 1, 0) + if(figures.disciplinesDone == 'Ready', 1, 0) + if(figures.employeesDone == 'Ready', 1, 0) + if(figures.teamsDone == 'Ready', 1, 0) + if(figures.equipmentDone == 'Ready', 1, 0) + if(figures.materials == 'Ready', 1, 0) + if(figures.documentsDone == 'Ready', 1, 0) + if(figures.permissions == 'Ready', 1, 0) + if(figures.ai == 'Ready', 1, 0)"
+              },
+              "percent": {
+                "expr": "round(figures.done * 100 / figures.total, 0)"
+              }
+            }
+          }
+        }
+      },
       "quick-setup-grid": {
         "version": 1,
         "title": {
@@ -134,18 +583,554 @@
           "fa": "مراحل راه‌اندازی سریع"
         },
         "description": {
-          "en": "Quick setup steps",
-          "fa": "مراحل راه‌اندازی سریع"
+          "en": "The progress and every setup step with its state, what is missing and the page to go on",
+          "fa": "پیشرفت و هر مرحله راه‌اندازی با وضعیت، کمبودها و صفحه ادامه"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "figures",
+          "permission": "Setup.View",
           "parameters": {
-            "model": "QuickSetup",
-            "action": "Steps",
-            "args": {
-              "userRoles": "context:roles"
-            }
+            "figures": {
+              "projects": {
+                "source": "setup-state",
+                "column": "projects"
+              },
+              "departments": {
+                "source": "setup-state",
+                "column": "departments"
+              },
+              "disciplines": {
+                "source": "setup-state",
+                "column": "disciplines"
+              },
+              "employees": {
+                "source": "setup-state",
+                "column": "employees"
+              },
+              "groups": {
+                "source": "setup-state",
+                "column": "groups"
+              },
+              "teams": {
+                "source": "setup-state",
+                "column": "teams"
+              },
+              "equipment": {
+                "source": "setup-state",
+                "column": "equipment"
+              },
+              "categories": {
+                "source": "setup-state",
+                "column": "categories"
+              },
+              "units": {
+                "source": "setup-state",
+                "column": "units"
+              },
+              "items": {
+                "source": "setup-state",
+                "column": "items"
+              },
+              "grants": {
+                "source": "setup-state",
+                "column": "grants"
+              },
+              "documents": {
+                "source": "setup-state",
+                "column": "documents"
+              },
+              "organization": {
+                "source": "setup-state",
+                "column": "organization"
+              },
+              "disciplinesDone": {
+                "source": "setup-state",
+                "column": "disciplinesDone"
+              },
+              "employeesDone": {
+                "source": "setup-state",
+                "column": "employeesDone"
+              },
+              "teamsDone": {
+                "source": "setup-state",
+                "column": "teamsDone"
+              },
+              "equipmentDone": {
+                "source": "setup-state",
+                "column": "equipmentDone"
+              },
+              "materials": {
+                "source": "setup-state",
+                "column": "materials"
+              },
+              "documentsDone": {
+                "source": "setup-state",
+                "column": "documentsDone"
+              },
+              "permissions": {
+                "source": "setup-state",
+                "column": "permissions"
+              },
+              "ai": {
+                "source": "setup-state",
+                "column": "ai"
+              },
+              "total": {
+                "source": "setup-state",
+                "column": "total"
+              },
+              "done": {
+                "source": "setup-state",
+                "column": "done"
+              },
+              "percent": {
+                "source": "setup-state",
+                "column": "percent"
+              }
+            },
+            "rows": [
+              {
+                "columns": {
+                  "key": "'progress'",
+                  "title": {
+                    "en": "System setup",
+                    "fa": "راه‌اندازی سامانه"
+                  },
+                  "description": {
+                    "en": "How ready is PEMS for operational use? This page reads real data - nothing here is estimated.",
+                    "fa": "PEMS چقدر برای استفاده عملیاتی آماده است؟ این صفحه داده واقعی را می‌خواند و چیزی در آن برآورد نشده است."
+                  },
+                  "status": [
+                    {
+                      "when": "figures.done == figures.total",
+                      "en": "Complete",
+                      "fa": "کامل"
+                    },
+                    {
+                      "when": "figures.done < figures.total",
+                      "en": "{done} of {total} areas ready ({percent}%)",
+                      "fa": "{done} از {total} بخش آماده است ({percent}٪)"
+                    }
+                  ],
+                  "missing": "''",
+                  "actionLabel": "''",
+                  "url": "''"
+                }
+              },
+              {
+                "columns": {
+                  "key": "'Organization'",
+                  "title": {
+                    "en": "Organization",
+                    "fa": "سازمان"
+                  },
+                  "description": {
+                    "en": "The organization projects and departments - the base of all other data.",
+                    "fa": "پروژه‌ها و دپارتمان‌های سازمان - پایه‌ی همه‌ی داده‌های دیگر."
+                  },
+                  "status": [
+                    {
+                      "when": "figures.organization == 'Ready'",
+                      "en": "Ready",
+                      "fa": "آماده"
+                    },
+                    {
+                      "when": "figures.organization == 'Blocked'",
+                      "en": "Blocked",
+                      "fa": "متوقف"
+                    },
+                    {
+                      "when": "figures.organization == 'NotStarted'",
+                      "en": "Not started",
+                      "fa": "شروع‌نشده"
+                    }
+                  ],
+                  "missing": [
+                    {
+                      "when": "figures.projects == 0",
+                      "en": "At least one active project",
+                      "fa": "حداقل یک پروژه‌ی فعال"
+                    },
+                    {
+                      "when": "figures.departments == 0",
+                      "en": "At least one active department",
+                      "fa": "حداقل یک دپارتمان فعال"
+                    }
+                  ],
+                  "actionLabel": {
+                    "en": "Manage Projects",
+                    "fa": "مدیریت پروژه‌ها"
+                  },
+                  "url": "'/p/projects'"
+                }
+              },
+              {
+                "columns": {
+                  "key": "'Disciplines'",
+                  "title": {
+                    "en": "Disciplines",
+                    "fa": "دیسیپلین‌ها"
+                  },
+                  "description": {
+                    "en": "Engineering/maintenance disciplines - filled by the built-in seed of the system.",
+                    "fa": "دیسیپلین‌های مهندسی/تعمیرات - از طریق Seed داخلی سیستم مقداردهی می‌شوند."
+                  },
+                  "status": [
+                    {
+                      "when": "figures.disciplinesDone == 'Ready'",
+                      "en": "Ready",
+                      "fa": "آماده"
+                    },
+                    {
+                      "when": "figures.disciplinesDone == 'Blocked'",
+                      "en": "Blocked",
+                      "fa": "متوقف"
+                    },
+                    {
+                      "when": "figures.disciplinesDone == 'NotStarted'",
+                      "en": "Not started",
+                      "fa": "شروع‌نشده"
+                    }
+                  ],
+                  "missing": "''",
+                  "actionLabel": {
+                    "en": "View Disciplines",
+                    "fa": "نمایش دیسیپلین‌ها"
+                  },
+                  "url": "'/p/discipline-workspaces'"
+                }
+              },
+              {
+                "columns": {
+                  "key": "'Employees'",
+                  "title": {
+                    "en": "Employees",
+                    "fa": "کارمندان"
+                  },
+                  "description": {
+                    "en": "The organization staff - each employee needs a Department and a Discipline.",
+                    "fa": "پرسنل سازمان - هر کارمند به یک دپارتمان و یک دیسیپلین نیاز دارد."
+                  },
+                  "status": [
+                    {
+                      "when": "figures.employeesDone == 'Ready'",
+                      "en": "Ready",
+                      "fa": "آماده"
+                    },
+                    {
+                      "when": "figures.employeesDone == 'Blocked'",
+                      "en": "Blocked",
+                      "fa": "متوقف"
+                    },
+                    {
+                      "when": "figures.employeesDone == 'NotStarted'",
+                      "en": "Not started",
+                      "fa": "شروع‌نشده"
+                    }
+                  ],
+                  "missing": [
+                    {
+                      "when": "figures.departments == 0",
+                      "en": "Organization (Department)",
+                      "fa": "سازمان (دپارتمان)"
+                    },
+                    {
+                      "when": "figures.disciplines == 0",
+                      "en": "Disciplines",
+                      "fa": "دیسیپلین‌ها"
+                    }
+                  ],
+                  "actionLabel": {
+                    "en": "Manage Employees",
+                    "fa": "مدیریت کارمندان"
+                  },
+                  "url": "'/p/employees'"
+                }
+              },
+              {
+                "columns": {
+                  "key": "'Teams'",
+                  "title": {
+                    "en": "Teams",
+                    "fa": "تیم‌ها"
+                  },
+                  "description": {
+                    "en": "Maintenance teams - each team needs a Maintenance Group (under a Discipline).",
+                    "fa": "تیم‌های تعمیرونگهداری - هر تیم به یک گروه تعمیرات (زیر یک دیسیپلین) نیاز دارد."
+                  },
+                  "status": [
+                    {
+                      "when": "figures.teamsDone == 'Ready'",
+                      "en": "Ready",
+                      "fa": "آماده"
+                    },
+                    {
+                      "when": "figures.teamsDone == 'Blocked'",
+                      "en": "Blocked",
+                      "fa": "متوقف"
+                    },
+                    {
+                      "when": "figures.teamsDone == 'NotStarted'",
+                      "en": "Not started",
+                      "fa": "شروع‌نشده"
+                    }
+                  ],
+                  "missing": [
+                    {
+                      "when": "figures.groups == 0",
+                      "en": "Maintenance Group (under Maintenance Master Data)",
+                      "fa": "گروه تعمیرات (زیر اطلاعات پایه تعمیرات)"
+                    }
+                  ],
+                  "actionLabel": [
+                    {
+                      "when": "figures.groups > 0",
+                      "en": "Manage Teams",
+                      "fa": "مدیریت تیم‌ها"
+                    },
+                    {
+                      "when": "figures.groups == 0",
+                      "en": "Configure Maintenance Groups",
+                      "fa": "تنظیم گروه‌های تعمیرات"
+                    }
+                  ],
+                  "url": "if(figures.groups > 0, '/p/teams', '/p/maintenance-master-data')"
+                }
+              },
+              {
+                "columns": {
+                  "key": "'Equipment'",
+                  "title": {
+                    "en": "Equipment",
+                    "fa": "تجهیزات"
+                  },
+                  "description": {
+                    "en": "The equipment register - each item needs a Project and a Discipline.",
+                    "fa": "رجیستر تجهیزات - هر تجهیز به یک پروژه و یک دیسیپلین نیاز دارد."
+                  },
+                  "status": [
+                    {
+                      "when": "figures.equipmentDone == 'Ready'",
+                      "en": "Ready",
+                      "fa": "آماده"
+                    },
+                    {
+                      "when": "figures.equipmentDone == 'Blocked'",
+                      "en": "Blocked",
+                      "fa": "متوقف"
+                    },
+                    {
+                      "when": "figures.equipmentDone == 'NotStarted'",
+                      "en": "Not started",
+                      "fa": "شروع‌نشده"
+                    }
+                  ],
+                  "missing": [
+                    {
+                      "when": "figures.projects == 0",
+                      "en": "Organization (Project)",
+                      "fa": "سازمان (پروژه)"
+                    },
+                    {
+                      "when": "figures.disciplines == 0",
+                      "en": "Disciplines",
+                      "fa": "دیسیپلین‌ها"
+                    }
+                  ],
+                  "actionLabel": {
+                    "en": "Manage Equipment",
+                    "fa": "مدیریت تجهیزات"
+                  },
+                  "url": "'/p/equipments'"
+                }
+              },
+              {
+                "columns": {
+                  "key": "'MaterialMaster'",
+                  "title": {
+                    "en": "Material Master",
+                    "fa": "اطلاعات پایه مواد"
+                  },
+                  "description": {
+                    "en": "Warehouse reference items - need a Material Category and a Unit of Measure.",
+                    "fa": "کالاهای مرجع انبار - به دسته کالا و واحد اندازه‌گیری نیاز دارد."
+                  },
+                  "status": [
+                    {
+                      "when": "figures.materials == 'Ready'",
+                      "en": "Ready",
+                      "fa": "آماده"
+                    },
+                    {
+                      "when": "figures.materials == 'Blocked'",
+                      "en": "Blocked",
+                      "fa": "متوقف"
+                    },
+                    {
+                      "when": "figures.materials == 'NotStarted'",
+                      "en": "Not started",
+                      "fa": "شروع‌نشده"
+                    }
+                  ],
+                  "missing": [
+                    {
+                      "when": "figures.categories == 0",
+                      "en": "Material Category",
+                      "fa": "دسته کالا"
+                    },
+                    {
+                      "when": "figures.units == 0",
+                      "en": "Unit of Measure",
+                      "fa": "واحد اندازه‌گیری"
+                    }
+                  ],
+                  "actionLabel": [
+                    {
+                      "when": "figures.categories > 0 and figures.units > 0",
+                      "en": "Manage Material Master",
+                      "fa": "مدیریت اطلاعات پایه مواد"
+                    },
+                    {
+                      "when": "figures.categories == 0 or figures.units == 0",
+                      "en": "Configure Inventory Master Data",
+                      "fa": "تنظیم اطلاعات پایه انبار"
+                    }
+                  ],
+                  "url": "if(figures.categories > 0 and figures.units > 0, '/p/material-items', '/p/inventory-master-data')"
+                }
+              },
+              {
+                "columns": {
+                  "key": "'EngineeringDocuments'",
+                  "title": {
+                    "en": "Engineering Documents",
+                    "fa": "مدارک مهندسی"
+                  },
+                  "description": {
+                    "en": "The engineering document register - needs an active Project.",
+                    "fa": "رجیستر مدارک مهندسی - به یک پروژه‌ی فعال نیاز دارد."
+                  },
+                  "status": [
+                    {
+                      "when": "figures.documentsDone == 'Ready'",
+                      "en": "Ready",
+                      "fa": "آماده"
+                    },
+                    {
+                      "when": "figures.documentsDone == 'Blocked'",
+                      "en": "Blocked",
+                      "fa": "متوقف"
+                    },
+                    {
+                      "when": "figures.documentsDone == 'NotStarted'",
+                      "en": "Not started",
+                      "fa": "شروع‌نشده"
+                    }
+                  ],
+                  "missing": [
+                    {
+                      "when": "figures.projects == 0",
+                      "en": "Organization (Project)",
+                      "fa": "سازمان (پروژه)"
+                    }
+                  ],
+                  "actionLabel": {
+                    "en": "Manage Documents",
+                    "fa": "مدیریت مدارک"
+                  },
+                  "url": "'/p/eng-docs'"
+                }
+              },
+              {
+                "columns": {
+                  "key": "'Permissions'",
+                  "title": {
+                    "en": "Permissions",
+                    "fa": "مجوزها"
+                  },
+                  "description": {
+                    "en": "The default permission setup - seeded automatically at every system start.",
+                    "fa": "پیکربندی پیش‌فرض مجوزها - به‌صورت خودکار در هر استارتاپ سیستم مقداردهی می‌شود."
+                  },
+                  "status": [
+                    {
+                      "when": "figures.permissions == 'Ready'",
+                      "en": "Ready",
+                      "fa": "آماده"
+                    },
+                    {
+                      "when": "figures.permissions == 'Blocked'",
+                      "en": "Blocked",
+                      "fa": "متوقف"
+                    },
+                    {
+                      "when": "figures.permissions == 'NotStarted'",
+                      "en": "Not started",
+                      "fa": "شروع‌نشده"
+                    }
+                  ],
+                  "missing": "''",
+                  "actionLabel": [
+                    {
+                      "when": "'SystemAdmin' in user.roles",
+                      "en": "Review Permission Matrix",
+                      "fa": "بازبینی ماتریس مجوزها"
+                    },
+                    {
+                      "when": "!('SystemAdmin' in user.roles)",
+                      "en": "Requires SystemAdmin",
+                      "fa": "نیازمند SystemAdmin"
+                    }
+                  ],
+                  "url": "if('SystemAdmin' in user.roles, '/p/permission-matrix', '')"
+                }
+              },
+              {
+                "columns": {
+                  "key": "'AIConfiguration'",
+                  "title": {
+                    "en": "AI Configuration",
+                    "fa": "پیکربندی هوش مصنوعی"
+                  },
+                  "description": {
+                    "en": "The Ollama address and model for local AI processing. (Only the configuration is checked, not a live connection.)",
+                    "fa": "آدرس و مدل Ollama برای پردازش هوش مصنوعی محلی. (فقط پیکربندی بررسی می‌شود، نه اتصال زنده.)"
+                  },
+                  "status": [
+                    {
+                      "when": "figures.ai == 'Ready'",
+                      "en": "Ready",
+                      "fa": "آماده"
+                    },
+                    {
+                      "when": "figures.ai == 'Blocked'",
+                      "en": "Blocked",
+                      "fa": "متوقف"
+                    },
+                    {
+                      "when": "figures.ai == 'NotStarted'",
+                      "en": "Not started",
+                      "fa": "شروع‌نشده"
+                    }
+                  ],
+                  "missing": "''",
+                  "actionLabel": [
+                    {
+                      "when": "'SystemAdmin' in user.roles",
+                      "en": "AI Administration",
+                      "fa": "مدیریت هوش مصنوعی"
+                    },
+                    {
+                      "when": "!('SystemAdmin' in user.roles)",
+                      "en": "Requires SystemAdmin",
+                      "fa": "نیازمند SystemAdmin"
+                    }
+                  ],
+                  "url": "if('SystemAdmin' in user.roles, '/p/routing-rules', '')"
+                }
+              }
+            ]
           }
         }
       }

@@ -513,39 +513,16 @@ builder.Services.AddScoped<IMaterialStockService, MaterialStockService>();
 builder.Services.AddScoped<IInventoryTransactionService, InventoryTransactionService>();
 
 // طبق «PEMS Operations Phase 2A — Foundational Hardening»
-builder.Services.AddScoped<IProductionTargetService, ProductionTargetService>();
 builder.Services.AddScoped<IProductionDowntimeService, ProductionDowntimeService>();
 
-// ==============================================================================
-// Global Intelligent Search Framework (فاز A) - طبق معماری: هر Provider جدید فقط با یک
-// خط AddScoped اضافه ثبت می‌شود و خودکار توسط GlobalSearchService شناسایی می‌شود؛ خودِ
-// GlobalSearchService هیچ تغییری برای موجودیت جدید نیاز ندارد.
-// ==============================================================================
-// SCRUM-64: command palette (records through the provider security contract, permission-filtered actions)
-builder.Services.AddSingleton<PEMS.Web.Navigation.CommandPaletteActions>();
-builder.Services.AddScoped<PEMS.Web.Functions.Workspace.CommandPaletteService>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.EquipmentSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.EngineeringDocumentSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.LetterSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.VendorSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.ProjectSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.EmployeeSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.DepartmentSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.DisciplineSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.MaterialRequisitionSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.WorkOrderSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.ContractSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.DocumentRevisionSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.TechnicalQuerySearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.SparePartSearchProvider>();
+// The search of the command palette, the search page and the form pickers: its types are declared by the models (search.type, SCRUM-1087)
+builder.Services.AddScoped<IGlobalSearchService, PEMS.Web.Navigation.GlobalSearchService>();
+builder.Services.AddScoped<PEMS.Web.Navigation.CommandPaletteService>();
 
 // طبق فاز F: Abstraction کاربر جاری برای Providerهایی که نیاز به فیلتر بر اساس کاربر
 // دارند (مثل Notification) - بدون وابسته‌کردن PEMS.Persistence به PEMS.Web
 builder.Services.AddScoped<PEMS.Application.Interfaces.ICurrentUserContext, PEMS.Web.Security.CurrentUserContext>();
 
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.EquipmentTagSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.AttachmentSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.NotificationSearchProvider>();
 
 
 builder.Services.AddScoped<IProjectService, ProjectService>();

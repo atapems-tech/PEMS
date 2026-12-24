@@ -11045,6 +11045,57 @@
         },
         "url": "/p/letter-details?id={id}"
       }
-    ]
+    ],
+    "search": {
+      "type": "Letter",
+      "title": {
+        "en": "Correspondence",
+        "fa": "نامه‌ها"
+      },
+      "icon": "bi-envelope-paper",
+      "fields": [
+        "letter-number",
+        "subject",
+        "sender",
+        "receiver",
+        "project.ProjectName"
+      ],
+      "weights": [
+        1,
+        0.8,
+        0.6,
+        0.6,
+        0.4
+      ],
+      "label": "letter-number",
+      "subLabel": [
+        "subject",
+        "sender",
+        "receiver",
+        "letter-type"
+      ],
+      "url": "/Letter/Details/{id}",
+      "project": "project",
+      "meaning": "Letter",
+      "order": [
+        "-letter-date"
+      ],
+      "texts": {
+        "letter-type": {
+          "Incoming": {
+            "en": "Incoming",
+            "fa": "وارده"
+          },
+          "Outgoing": {
+            "en": "Outgoing",
+            "fa": "صادره"
+          },
+          "Internal": {
+            "en": "Internal",
+            "fa": "داخلی"
+          }
+        }
+      }
+    }
   }
 }

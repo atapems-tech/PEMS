@@ -1,0 +1,118 @@
+{
+  "kind": "model",
+  "key": "core.project",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Project",
+    "fa": "پروژه"
+  },
+  "description": {
+    "en": "A project on the Projects table, read only.",
+    "fa": "پروژه روی جدول Projects، فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "project",
+      "titleField": "project-code"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "Project",
+        "table": {
+          "name": "Projects",
+          "key": "ProjectId"
+        },
+        "columns": {
+          "project-code": "ProjectCode",
+          "project-name": "ProjectName",
+          "client-name": "ClientName",
+          "status": "Status"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "project-code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        }
+      },
+      {
+        "slug": "project-name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        }
+      },
+      {
+        "slug": "client-name",
+        "type": "text",
+        "title": {
+          "en": "Client",
+          "fa": "کارفرما"
+        }
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    },
+    "search": {
+      "type": "Project",
+      "title": {
+        "en": "Projects",
+        "fa": "پروژه‌ها"
+      },
+      "icon": "bi-kanban",
+      "fields": [
+        "project-code",
+        "project-name",
+        "client-name"
+      ],
+      "weights": [
+        1,
+        0.9,
+        0.5
+      ],
+      "label": "project-code",
+      "subLabel": [
+        "project-name",
+        "client-name",
+        "status"
+      ],
+      "url": "/p/projects-details?id={id}",
+      "near": true
+    }
+  }
+}

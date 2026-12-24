@@ -12,8 +12,6 @@ using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
-using PEMS.Web.Functions.Workspace.SearchProviders;
-using PEMS.Web.Functions.Workspace;
 using PEMS.Web.Navigation;
 using PEMS.Web.Resources;
 
@@ -21,69 +19,12 @@ namespace PEMS.Tests.Search;
 
 /// <summary>
 /// SCRUM-64: the command palette and the /GlobalSearch page never show a record, menu or action the user cannot open.
-/// (1) every search provider declares the access rule of its page (the contract), pinned here so a change is deliberate;
-/// (2) GlobalSearchService.SearchEverywhereAsync does not run a provider whose rule the user fails, and drops results
-/// without a local link; (3) with the real seeded permission matrix, out-of-scope vendors, work orders and confidential
-/// letters do not appear; (4) palette actions follow the same rule check.
+/// (1) the texts of the palette; (2) a registered provider whose rule the user fails is not run, and results without a local link are dropped; (3) the types the models declare
+/// (their rows, rights and row scope: TypedSearchShippedTests); (4) palette actions are data and follow the permission they name.
 /// </summary>
 public class CommandPaletteAccessTests
 {
-    // ---------------------------------------------------------------- (1) the contract
-
-    // The rule of the page each provider's results open. Changing a rule means changing the page's access too.
-    private static readonly Dictionary<string, string> ExpectedRules = new()
-    {
-        ["Attachment"] = "any user + row scope",
-        ["Contract"] = "Contracts/View",
-        ["Department"] = "roles: SystemAdmin, EngineeringManager (lookup only)",
-        ["Discipline"] = "DisciplineWorkspace/View",
-        ["DocumentRevision"] = "any user + row scope",
-        ["Employee"] = "roles: SystemAdmin, EngineeringManager (lookup only)",
-        ["EngineeringDocument"] = "any user + row scope",
-        ["Equipment"] = "any user",
-        ["EquipmentTag"] = "any user",
-        ["Letter"] = "any user + row scope",
-        ["MaterialRequisition"] = "MaterialRequisition/View",
-        ["Notification"] = "any user + row scope",
-        ["Project"] = "any user",
-        ["SparePart"] = "any user",
-        ["TechnicalQuery"] = "any user",
-        ["Vendor"] = "Vendors/View",
-        ["WorkOrder"] = "WorkOrder/View",
-    };
-
-    private static IEnumerable<Type> ProviderTypes() =>
-        typeof(GlobalSearchService).Assembly.GetTypes()   // SCRUM-1341: the module providers moved with the search into the home (PEMS.Web), next to the engines' RecordSearchProvider
-            .Where(t => t.Namespace == "PEMS.Web.Functions.Workspace.SearchProviders" && typeof(ISearchableEntityProvider).IsAssignableFrom(t) && !t.IsAbstract && !t.IsInterface);
-
-    // Access and EntityType are expression-bodied, so they can be read without the provider's services.
-    private static ISearchableEntityProvider Bare(Type t) => (ISearchableEntityProvider)RuntimeHelpers.GetUninitializedObject(t);
-
-    private static string Describe(SearchAccessRule r) =>
-        Regex.Replace(r.ToString(), @" \+ row scope: [^(]*", " + row scope").Trim();
-
-    [Fact]
-    public void EveryProvider_DeclaresTheRuleOfItsPage()
-    {
-        var actual = ProviderTypes().Select(Bare).ToDictionary(p => p.EntityType, p => Describe(p.Access));
-        Assert.Equal(ExpectedRules.OrderBy(x => x.Key), actual.OrderBy(x => x.Key));
-    }
-
-    [Fact]
-    public void EveryProvider_IsRegisteredInProgram()
-    {
-        var program = File.ReadAllText(RepoFile("PEMS.Web", "Program.cs"));
-        foreach (var t in ProviderTypes())
-            Assert.Contains($"AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.{t.Name}>", program);
-    }
-
-    [Fact]
-    public void GlobalSearchPage_NoLongerQueriesTablesDirectly()
-    {
-        var operation = File.ReadAllText(RepoFile("PEMS.Web", "Functions", "Workspace", "GlobalSearch.cs"));
-        Assert.DoesNotContain("PEMSDbContext", operation);
-        Assert.Contains("CommandPaletteService", operation);
-    }
+    // ---------------------------------------------------------------- (1) the texts of the page
 
     [Fact]
     public void Layout_LoadsThePaletteFromPemsUi_WithTextsFromResources()
@@ -221,78 +162,55 @@ public class CommandPaletteAccessTests
         Assert.Equal("Equipment", Assert.Single(await service.SearchEverywhereAsync("P-101")).EntityType);
     }
 
-    // ---------------------------------------------------------------- (3) real providers, real permission matrix
+    // ---------------------------------------------------------------- (3) the types the models declare
 
-    private static async Task<(PEMSDbContext ctx, PermissionService perms)> SeedAsync(string db)
+    private sealed class SpyTypes(params TypedSearch[] types) : ITypedSearch
     {
-        var ctx = PemsDbContextFactory.CreateInMemory(db);
-        foreach (var roleName in SystemRoles.All)
-            ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
-        await ctx.SaveChangesAsync();
-
-        var perms = new PermissionService(ctx, new AccessControlService(ctx));
-        await perms.SeedDefaultsAsync();
-        var services = new ServiceCollection().AddSingleton(ctx).BuildServiceProvider();
-        await AccessControlSeeder.SeedFromLegacyAsync(services);
-        await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlGrants);   // SCRUM-1150: was AccessControlSeeder phase 3
-        return (ctx, perms);
-    }
-
-    private static async Task<string> RoleWithoutAsync(IPermissionService perms, string module, string action)
-    {
-        foreach (var r in SystemRoles.All.Where(r => r != SystemRoles.SystemAdmin))
-            if (!await perms.HasPermissionAsync(new[] { r }, module, action)) return r;
-        throw new InvalidOperationException($"Every seeded role has {module}/{action}; pick another fixture.");
+        public List<(string Type, bool Pick)> Asked { get; } = [];
+        public Task<IReadOnlyList<TypedSearch>> TypesAsync(CancellationToken ct = default) => Task.FromResult<IReadOnlyList<TypedSearch>>(types);
+        public Task<(List<GlobalSearchResultItemDto> Items, int TotalCount)> SearchTypeAsync(string type, string query, int page, int pageSize, int? projectId, bool pick, CancellationToken ct = default)
+        {
+            Asked.Add((type, pick));
+            return Task.FromResult((new List<GlobalSearchResultItemDto> { Item(type + " 1", "/x/1") }, 1));
+        }
     }
 
     [Fact]
-    public async Task SeededMatrix_VendorHiddenWithoutVendorsView_ShownToAdmin()
+    public async Task A_type_of_a_model_is_a_group_with_its_own_title_and_icon_and_a_picker_type_is_not()
     {
-        var (ctx, perms) = await SeedAsync(nameof(SeededMatrix_VendorHiddenWithoutVendorsView_ShownToAdmin));
-        ctx.Vendors.Add(new Vendor { VendorId = 1, Name = "PALVEND Industrial", IsActive = true });
-        await ctx.SaveChangesAsync();
-        var role = await RoleWithoutAsync(perms, "Vendors", "View");
+        var types = new SpyTypes(new TypedSearch("Vendor", "Vendors", "bi-building", true), new TypedSearch("Employee", "Employees", null, false));
+        var service = new GlobalSearchService([], new FakePermissionService(), User("Viewer"), typed: types);
 
-        var denied = new GlobalSearchService(new ISearchableEntityProvider[] { new VendorSearchProvider(ctx) }, perms, User(role));
-        Assert.DoesNotContain(await denied.SearchEverywhereAsync("PALVEND"), g => g.EntityType == "Vendor");
+        var group = Assert.Single(await new CommandPaletteService(service, new KeyLocalizer()).SearchAsync("ab"));
 
-        var admin = new GlobalSearchService(new ISearchableEntityProvider[] { new VendorSearchProvider(ctx) }, perms, User(SystemRoles.SystemAdmin));
-        Assert.Contains(await admin.SearchEverywhereAsync("PALVEND"), g => g.EntityType == "Vendor");
+        Assert.Equal(("Vendor", "Vendors", "bi-building"), (group.Type, group.Title, group.Icon));
+        Assert.Equal([("Vendor", false)], types.Asked);   // the palette asks with the reader's right
     }
 
     [Fact]
-    public async Task SeededMatrix_WorkOrderHiddenWithoutWorkOrderView()
+    public async Task A_picker_asks_one_type_and_an_unknown_type_is_named()
     {
-        var (ctx, perms) = await SeedAsync(nameof(SeededMatrix_WorkOrderHiddenWithoutWorkOrderView));
-        ctx.Equipments.Add(new Equipment { EquipmentId = 1, TagNumber = "EQ-1", Name = "Pump", EquipmentType = "Pump", IsActive = true });
-        ctx.WorkOrders.Add(new WorkOrder { WorkOrderId = 1, WorkOrderNumber = "WO-PAL-0001", Description = "x", Status = "Open", Priority = "Medium", EquipmentId = 1, IsActive = true });
-        await ctx.SaveChangesAsync();
-        var role = await RoleWithoutAsync(perms, "WorkOrder", "View");
-        var user = User(role);
+        var types = new SpyTypes(new TypedSearch("Employee", "Employees", null, false));
+        var service = new GlobalSearchService([], new FakePermissionService(), User("Viewer"), typed: types);
 
-        var service = new GlobalSearchService(new ISearchableEntityProvider[] { new WorkOrderSearchProvider(ctx, perms, user) }, perms, user);
-
-        Assert.Empty(await service.SearchEverywhereAsync("WO-PAL-0001"));
+        Assert.Equal(1, (await service.SearchAsync("employee", "a")).TotalCount);
+        Assert.Equal([("employee", true)], types.Asked);
+        Assert.Contains("Employee", (await Assert.ThrowsAsync<InvalidOperationException>(() => service.SearchAsync("Boat", "a"))).Message);
     }
 
     [Fact]
-    public async Task SeededMatrix_ConfidentialLetterNotFound_PublicLetterFound()
+    public async Task Without_a_signed_in_user_no_type_is_asked()
     {
-        var (ctx, perms) = await SeedAsync(nameof(SeededMatrix_ConfidentialLetterNotFound_PublicLetterFound));
-        ctx.Letters.Add(new Letter { LetterId = 1, LetterType = "Outgoing", LetterNumber = "PAL-CONF-1", Subject = "Secret", ConfidentialityLevel = "Confidential", RegisteredById = 999, Status = "Draft", IsActive = true });
-        ctx.Letters.Add(new Letter { LetterId = 2, LetterType = "Outgoing", LetterNumber = "PAL-OPEN-1", Subject = "Hello", ConfidentialityLevel = "Internal", RegisteredById = 999, Status = "Draft", IsActive = true });
-        await ctx.SaveChangesAsync();
-        var user = new FakeCurrentUserContext { UserId = 1, EmployeeId = 1, Roles = new List<string> { SystemRoles.DisciplineEngineer } };
-        var service = new GlobalSearchService(
-            new ISearchableEntityProvider[] { new LetterSearchProvider(ctx, new FakeKnowledgeBaseService(), perms, user) }, perms, user);
+        var types = new SpyTypes(new TypedSearch("Vendor", "Vendors", null, true));
 
-        var labels = (await service.SearchEverywhereAsync("PAL-")).SelectMany(g => g.Items).Select(i => i.Label).ToList();
-
-        Assert.DoesNotContain("PAL-CONF-1", labels);
-        Assert.Contains("PAL-OPEN-1", labels);
+        Assert.Empty(await new GlobalSearchService([], new FakePermissionService(), new FakeCurrentUserContext(), typed: types).SearchEverywhereAsync("ab"));
+        Assert.Empty(types.Asked);
     }
 
     // ---------------------------------------------------------------- (4) actions
+
+    private static PEMS.Tests.TestSupport.StubDefinitionStore ModuleActions() => new(new[] { "correspondence", "documents", "work", "assets", "supply", "workspace" }
+        .Select(m => new PEMS.Application.Definitions.PublishedDefinition("module", m, "core", 1, PEMS.Tests.TestSupport.ShippedDefinitions.ContainerPayload("module", m).ToJsonString(), "h")).ToArray());
 
     [Fact]
     public async Task Actions_FollowThePermissionOfTheirPage()
@@ -301,7 +219,7 @@ public class CommandPaletteAccessTests
         perms.Denied.Add(("WorkOrder", "Create"));
         perms.Denied.Add(("Contracts", "Create"));
         var search = new GlobalSearchService(Array.Empty<ISearchableEntityProvider>(), perms, User("Viewer"));
-        var palette = new CommandPaletteService(search, new CommandPaletteActions(), new KeyLocalizer());
+        var palette = new CommandPaletteService(search, new KeyLocalizer(), ModuleActions());
 
         var urls = (await palette.ActionsAsync(new FakeUrl(), "/Home", "light")).Select(a => a.Url).ToList();
 
@@ -319,8 +237,8 @@ public class CommandPaletteAccessTests
             PEMS.Tests.TestSupport.ShippedDefinitions.Payload("model", "vdr.item").ToJsonString(), "h"));   // SCRUM-1250 (wave 3, E6): the palette action is the model's
         var denied = new FakePermissionService();
         denied.Denied.Add(("VDR", "Create"));
-        var without = new CommandPaletteService(new GlobalSearchService(Array.Empty<ISearchableEntityProvider>(), denied, User("Viewer")), new CommandPaletteActions(), new KeyLocalizer(), store);
-        var with = new CommandPaletteService(new GlobalSearchService(Array.Empty<ISearchableEntityProvider>(), new FakePermissionService(), User("Viewer")), new CommandPaletteActions(), new KeyLocalizer(), store);
+        var without = new CommandPaletteService(new GlobalSearchService(Array.Empty<ISearchableEntityProvider>(), denied, User("Viewer")), new KeyLocalizer(), store);
+        var with = new CommandPaletteService(new GlobalSearchService(Array.Empty<ISearchableEntityProvider>(), new FakePermissionService(), User("Viewer")), new KeyLocalizer(), store);
 
         Assert.DoesNotContain("/VDR/Create", (await without.ActionsAsync(new FakeUrl(), "/Home", "light")).Select(a => a.Url));
         var action = Assert.Single((await with.ActionsAsync(new FakeUrl(), "/Home", "light")).Where(a => a.Url == "/VDR/Create"));
@@ -331,7 +249,7 @@ public class CommandPaletteAccessTests
     public async Task Actions_ReturnUrlMustBeLocal()
     {
         var search = new GlobalSearchService(Array.Empty<ISearchableEntityProvider>(), new FakePermissionService(), User("Viewer"));
-        var palette = new CommandPaletteService(search, new CommandPaletteActions(), new KeyLocalizer());
+        var palette = new CommandPaletteService(search, new KeyLocalizer());
 
         var urls = (await palette.ActionsAsync(new FakeUrl(), "https://evil.example/x", "light")).Select(a => a.Url).ToList();
 

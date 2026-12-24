@@ -136,7 +136,7 @@ public sealed class VdrReportShippedTests
     {
         foreach (var gone in new[] { "PEMS.Web/Functions/Workspace/VDRReportService.cs", "PEMS.Application/Interfaces/IVDRReportService.cs", "PEMS.Application/DTOs/VDRReportDto.cs" })
             Assert.False(File.Exists(Path.Combine(Root, gone)), gone);
-        foreach (var file in new[] { "PEMS.Web/Functions/Workspace/ExecutiveDashboardService.cs", "PEMS.Web/Functions/Workspace/ExecutiveDashboard.cs", "PEMS.Web/Functions/Workspace/ReportReads.cs", "PEMS.Web/Functions/Workspace/Home.cs", "PEMS.Application/DTOs/ExecutiveDashboardDtos.cs" })
+        foreach (var file in new[] { "PEMS.Web/Functions/Workspace/ReportReads.cs" })
             Assert.DoesNotContain("vdr", File.ReadAllText(Path.Combine(Root, file)), StringComparison.OrdinalIgnoreCase);
         foreach (var file in Directory.EnumerateFiles(Path.Combine(Root, "frontend", "dashboards", "src"), "*.ts*", SearchOption.AllDirectories))
             Assert.DoesNotContain("vdr", File.ReadAllText(file), StringComparison.OrdinalIgnoreCase);
