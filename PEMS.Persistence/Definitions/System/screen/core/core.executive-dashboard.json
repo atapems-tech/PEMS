@@ -1351,8 +1351,10 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
+          "permission": "Correspondence.View",
           "parameters": {
             "recordType": "correspondence.letter",
+            "allRows": true,
             "where": {
               "is-active": true,
               "project": "param:projectId?"
@@ -1417,8 +1419,10 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
+          "permission": "Correspondence.View",
           "parameters": {
             "recordType": "correspondence.letter-referral",
+            "allRows": true,
             "where": {
               "letter.is-active": true,
               "letter.project": "param:projectId?",

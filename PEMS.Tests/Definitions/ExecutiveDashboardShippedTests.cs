@@ -32,16 +32,22 @@ public sealed class ExecutiveDashboardShippedTests
     }
 
     [Fact]
-    public void The_aggregates_pass_the_check_of_their_provider_and_name_no_permission_of_their_own()
+    public void The_aggregates_pass_the_check_of_their_provider_and_only_a_source_that_reads_past_the_row_rules_names_a_permission()
     {
         var aggregates = SourcesOf(Whole).Append("executive-issued").Append("executive-transmittal-months").Distinct().Where(s => Source(s)["provider"]!.GetValue<string>() == "record-aggregate").ToList();
         Assert.True(aggregates.Count > 15);
         Assert.All(aggregates, s =>
         {
             Assert.Empty(new RecordAggregateProvider(null!).ValidateParameters(Parameters(s).DeepClone().AsObject()));
-            Assert.Null(Source(s)["permission"]);   // read on its own, a source asks the right of its model; the dashboard reads it under the permission of the section
+            // read on its own, a source asks the right of its model; the letters are all counted, also those a reader may not open, so these two ask the right of their section
+            Assert.Equal(Parameters(s)["allRows"] is null ? null : "Correspondence.View", Source(s)["permission"]?.GetValue<string>());
         });
     }
+
+    [Theory]
+    [InlineData("executive-letters")]
+    [InlineData("executive-referrals")]
+    public void The_letters_are_counted_whoever_may_open_them(string source) => Assert.True(Parameters(source)["allRows"]!.GetValue<bool>());
 
     [Theory]
     [InlineData("projects", "EngineeringDocuments.View")]
