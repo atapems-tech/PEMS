@@ -32,7 +32,7 @@ public static class RecordDateRange
     }
 
     /// <summary>The where with each range replaced by its first day and the day after its last.</summary>
-    internal static JsonObject Resolve(JsonObject where, Func<string, string?>? parameter, DateTime today)
+    public static JsonObject Resolve(JsonObject where, Func<string, string?>? parameter, DateTime today)
     {
         if (!where.Any(w => w.Value is JsonObject { Count: 1 } o && o.ContainsKey(Key))) return where;
         var resolved = new JsonObject();
