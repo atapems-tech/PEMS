@@ -1600,6 +1600,8 @@
     } },
     "action:entity.createMany": { "type": "object", "description": { "en": "The inputs of action:entity.createMany.", "fa": "ورودی‌های action:entity.createMany." }, "properties": {
       "sources": { "type": "array", "items": { "$ref": "#/inputs/action:entity.createMany.source" }, "description": { "en": "The sources rows are read from, each with its own map.", "fa": "منبع‌هایی که ردیف‌ها از آن‌ها خوانده می‌شوند، هرکدام با نگاشت خود." } },
+      "limit": { "type": "integer", "description": { "en": "The most rows created; more refuses the step (5000 when left out, none with batch).", "fa": "بیشترین ردیفی که ساخته می‌شود؛ بیشتر گام را رد می‌کند (بدون آن ۵۰۰۰، همراه batch بدون سقف)." } },
+      "batch": { "type": "integer", "description": { "en": "The rows of one save (1 to 5000): any number of rows is written, batch by batch in one transaction.", "fa": "ردیف‌های یک ذخیره (۱ تا ۵۰۰۰): هر تعداد ردیف، دسته‌به‌دسته در یک تراکنش نوشته می‌شود." } },
       "entity": { "type": "string", "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
       "permission": { "type": "string", "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } }
     } },

@@ -1202,3 +1202,5 @@ A page of one module may need a few values of a model its user may not open. The
 - **`param:name` in the `where` of an `entity.createMany` source**: a value of the step, so the children of one parent are copied to another. Without a value the source copies nothing.
 - **`numberingScheme` together with `numbering`** (`RecordNumberScheme.cs`; test `WorkOrderNumberSchemeTests.cs`): an active scheme of the named document type goes first; without one the pattern of the model numbers the
   row as before. Used by `work.work-order` (`work-order-number`, scheme type `WorkOrder`).
+- **`batch` of `entity.createMany`** (`EntityCreateManyBatches.cs`; test `EntityCreateManyBatchesTests.cs`): `"batch": 1000` writes any number of rows, 1000 in one save, all inside the one transaction of the action;
+  a failure leaves nothing. Without it the step is one save of at most 5000 rows. `limit` still caps it when given. Used by `shift-handover-prepare`.

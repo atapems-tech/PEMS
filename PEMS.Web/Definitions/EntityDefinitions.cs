@@ -2667,7 +2667,7 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
 /// A map value is a readable property of the source row (<c>from</c>), a constant (<c>value</c>), a value of the invocation (<c>input</c>: a posted value or one an earlier step passed in,
 /// such as the parent's id) or a template over the source row's readable fields (<c>template</c>). The where is the grammar of the entity grid (<see cref="EntityFilters"/>). The caller needs
 /// Create on the entity and the full read of every source; only the source rows the caller may see under its row scope are copied. More rows than <c>limit</c> (default and at most 5000)
-/// refuse the whole step. Returns <c>count</c>. SCRUM-1250 (ERP round 1): the map kind <c>text</c>, a source of text lines and the named <c>permission</c> for the reads are in <see cref="EntityCreateManyInputs"/>.
+/// refuse the whole step; with <c>batch</c> any number is written, batch by batch in one transaction (SCRUM-1350, <see cref="EntityCreateManyBatches"/>). Returns <c>count</c>. SCRUM-1250 (ERP round 1): the map kind <c>text</c>, a source of text lines and the named <c>permission</c> for the reads are in <see cref="EntityCreateManyInputs"/>.
 /// </summary>
 public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCatalog catalog) : EntityWriteAction(scopes, catalog, "entity.createMany"), IStepResultKeys
 {
@@ -2689,6 +2689,7 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
             if (parameters![name] is not null) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of entity.createMany (each source has its own map)."));
         if (parameters!["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxRows))
             errors.Add(new("/limit", "out-of-range", "Def_Err_Range", $"limit is a whole number from 1 to {MaxRows}."));
+        EntityCreateManyBatches.Check(parameters, errors);   // SCRUM-1350
         if (parameters["sources"] is not JsonArray { Count: >= 1 and <= MaxSources } sources)
         {
             errors.Add(new("/sources", "required", "Def_Err_Required", $"sources lists 1 to {MaxSources} sources {{ entity, where, sort, limit, map }}."));
@@ -2776,7 +2777,7 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
         using var scope = ActionScope.Open(Scopes);
         var services = scope.ServiceProvider;
         var user = SignedInUser.From(services, invocation.UserName);
-        var cap = p["limit"] is JsonValue lv && lv.TryGetValue<int>(out var l) ? l : MaxRows;
+        var cap = EntityCreateManyBatches.Cap(p, MaxRows);
         var created = new List<object>();
         foreach (var source in (p["sources"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
         {
@@ -2811,7 +2812,7 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
             if (sourceWhere is null && source["where"] is JsonObject) continue;   // SCRUM-1350: a required param:name without a value copies nothing (never every row)
             var references = EntityCreateManyInputs.References(map);
             var visible = await EntityRows.VisibleAsync(services, db, from, invocation.Roles, invocation.UserName, ct, catalog: Catalog);
-            var take = Math.Min(source["limit"] is JsonValue slv && slv.TryGetValue<int>(out var sl) ? sl : int.MaxValue, cap - created.Count + 1);   // one more than room left tells "too many"
+            var take = Math.Min(source["limit"] is JsonValue slv && slv.TryGetValue<int>(out var sl) ? sl : int.MaxValue, cap == int.MaxValue ? cap : cap - created.Count + 1);   // one more than room left tells "too many"
             List<object> rows;
             try
             {
@@ -2838,8 +2839,7 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
                 created.Add(row);
             }
         }
-        foreach (var row in created) db.Add(row);
-        if (created.Count > 0) await db.SaveChangesAsync(ct);
+        await EntityCreateManyBatches.SaveAsync(db, created, EntityCreateManyBatches.Size(p), ct);
         return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["count"] = created.Count.ToString(CultureInfo.InvariantCulture) });
     }
 
