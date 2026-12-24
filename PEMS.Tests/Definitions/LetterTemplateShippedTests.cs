@@ -20,7 +20,8 @@ public sealed class LetterTemplateShippedTests
     public void A_template_is_kept_by_who_approves_letters_and_nobody_deletes_one()
     {
         var access = ShippedDefinitions.ContainerPayload("model", "correspondence.letter-template")["access"]!;
-        Assert.Equal("""{"create":"Correspondence.Approve","edit":"Correspondence.Approve"}""", access["permissions"]!.ToJsonString());
+        Assert.Null(access["permissions"]);   // read for a record type only: the right of a write stands on its action
+        Assert.All(new[] { "create", "save", "activate", "deactivate" }, a => Assert.Equal("Correspondence.Approve", (string?)ShippedDefinitions.Payload("action", "letter-template-" + a)["permission"]));
         Assert.Contains("delete", access["derivedOff"]!.AsArray().Select(v => (string?)v));
         Assert.Equal("Correspondence.Approve", (string?)ShippedDefinitions.Payload("data-source", "letter-templates")["permission"]);
         Assert.Equal("Correspondence.Approve", (string?)ShippedDefinitions.Payload("data-source", "letter-template-preview")["permission"]);

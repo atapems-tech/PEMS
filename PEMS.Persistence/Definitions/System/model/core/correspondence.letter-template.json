@@ -115,12 +115,10 @@
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "edit"
       ],
-      "permissions": {
-        "create": "Correspondence.Approve",
-        "edit": "Correspondence.Approve"
-      },
       "derivedOff": [
         "create",
         "edit",
@@ -519,6 +517,7 @@
         },
         "payload": {
           "kind": "handler",
+          "permission": "Correspondence.Approve",
           "handler": "record.create",
           "parameters": {
             "recordType": "correspondence.letter-template",
@@ -550,6 +549,7 @@
         },
         "payload": {
           "kind": "handler",
+          "permission": "Correspondence.Approve",
           "handler": "record.update",
           "parameters": {
             "recordType": "correspondence.letter-template",
@@ -581,6 +581,7 @@
         },
         "payload": {
           "kind": "handler",
+          "permission": "Correspondence.Approve",
           "handler": "record.toggle",
           "parameters": {
             "recordType": "correspondence.letter-template",
@@ -613,6 +614,7 @@
         },
         "payload": {
           "kind": "handler",
+          "permission": "Correspondence.Approve",
           "handler": "record.toggle",
           "parameters": {
             "recordType": "correspondence.letter-template",
