@@ -362,7 +362,7 @@ public static partial class ExpressionCompiler
             ["jalaliYear"] = (1, 1), ["jalaliMonth"] = (1, 1), ["jalaliDay"] = (1, 1),
             ["tokens"] = (1, int.MaxValue), ["except"] = (2, 2),   // SCRUM-1145
             // SCRUM-1250 (wave 2, P10)
-            ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["collapse"] = (1, 1),
+            ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["collapse"] = (1, 1), ["plainText"] = (1, 1),
             ["before"] = (2, 2), ["after"] = (2, 2), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1),
             ["addHours"] = (2, 2)   // SCRUM-1250 (wave 3): a date-time plus hours
         };
@@ -484,6 +484,23 @@ public static partial class ExpressionCompiler
 
         public static string NumberText(double d) => d == Math.Floor(d) && Math.Abs(d) < 1e15 ? ((long)d).ToString(CultureInfo.InvariantCulture) : d.ToString("R", CultureInfo.InvariantCulture);
 
+        /// <summary>SCRUM-1082: the words of a rich text: a tag is a space, the entities an editor writes are their characters, white space is one space.</summary>
+        public static string HtmlText(string html)
+        {
+            var text = new StringBuilder(html.Length);
+            var inTag = false;
+            var last = html.LastIndexOf('>');
+            for (var i = 0; i < html.Length; i++)
+            {
+                if (inTag) { if (html[i] == '>') { inTag = false; text.Append(' '); } }
+                else if (html[i] == '<' && i < last) inTag = true;
+                else text.Append(html[i]);
+            }
+            var plain = text.ToString().Replace("&nbsp;", " ", StringComparison.Ordinal).Replace("&#160;", " ", StringComparison.Ordinal).Replace("&lt;", "<", StringComparison.Ordinal).Replace("&gt;", ">", StringComparison.Ordinal)
+                .Replace("&quot;", "\"", StringComparison.Ordinal).Replace("&#39;", "'", StringComparison.Ordinal).Replace("&amp;", "&", StringComparison.Ordinal);
+            return string.Join(' ', plain.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        }
+
         public static string Normalize(string s)
         {
             var sb = new StringBuilder(s.Length);
@@ -600,6 +617,7 @@ public static partial class ExpressionCompiler
                 }
                 case "digits": return args[0] is null ? null : string.Concat(Str(args[0], "digits").Where(ch => ch is >= '0' and <= '9'));
                 case "collapse": return args[0] is null ? null : string.Join(' ', Str(args[0], "collapse").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+                case "plainText": return args[0] is null ? null : HtmlText(Str(args[0], "plainText"));   // SCRUM-1082: the words of a rich text, without its tags
                 case "before" or "after":
                 {
                     // the text before, or after, the first separator; a text without it is all "before" and has no "after"

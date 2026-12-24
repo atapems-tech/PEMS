@@ -697,6 +697,18 @@
    "expect": null
   },
   {
+   "expr": "plainText('<p>Dear <b>all</b>,</p><p>A&nbsp;&amp;&nbsp;B 1 &lt; 2</p>')",
+   "expect": "Dear all , A & B 1 < 2"
+  },
+  {
+   "expr": "plainText('a < b')",
+   "expect": "a < b"
+  },
+  {
+   "expr": "plainText(null)",
+   "expect": null
+  },
+  {
    "expr": "before('hr|leave', '|')",
    "expect": "hr"
   },

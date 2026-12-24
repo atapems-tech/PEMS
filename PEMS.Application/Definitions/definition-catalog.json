@@ -742,6 +742,7 @@
       "everyRow": { "description": { "en": "Counts every child row, also the ones the reader may not see.", "fa": "همه ردیف‌های فرزند را می‌شمارد، حتی آن‌هایی که خواننده نمی‌بیند." } },
       "on": { "description": { "en": "The field whose value the rows are matched on.", "fa": "فیلدی که ردیف‌ها بر پایه مقدار آن تطبیق می‌شوند." } },
       "distinct": { "description": { "en": "Counts the different values of field, not the rows.", "fa": "مقدارهای متفاوت field را می‌شمارد، نه ردیف‌ها را." } },
+      "thread": { "description": { "en": "Counts the rows of the thread of the row (parent names the row it answers) the reader may see.", "fa": "ردیف‌های رشته‌ی گفتگوی ردیف را که خواننده می‌بیند می‌شمارد (parent ردیفی را نام می‌برد که این ردیف پاسخ آن است)." } },
       "tree": { "description": { "en": "The lookup of the rows to their own type: the count includes the rows below each row.", "fa": "فیلد جست‌وجوی ردیف‌ها به نوع خودشان: شمارش، ردیف‌های زیرمجموعه را هم در بر می‌گیرد." } }
     } },
     "reminder": { "type": "object", "description": { "en": "The inputs of reminder.", "fa": "ورودی‌های reminder." }, "properties": {
@@ -927,6 +928,10 @@
       "giver": { "description": { "en": "The field with the user who hands over.", "fa": "فیلد کاربری که کار را می‌سپارد." } },
       "taker": { "description": { "en": "The field with the user who takes over.", "fa": "فیلد کاربری که کار را می‌پذیرد." } },
       "expr": { "description": { "en": "An expression over the row: when the hand-over is in force.", "fa": "عبارتی روی ردیف: چه وقت سپردن کار برقرار است." } }
+    } },
+    "where.thread": { "type": "object", "description": { "en": "The inputs of thread of a where.", "fa": "ورودی‌های thread در where." }, "properties": {
+      "parent": { "description": { "en": "The field with the row that is answered.", "fa": "فیلد ردیفی که به آن پاسخ داده شده است." } },
+      "of": { "description": { "en": "A row of the thread: an id or param:name.", "fa": "یک ردیف رشته: یک شناسه یا param:name." } }
     } },
     "where.under": { "type": "object", "description": { "en": "The inputs of under of an exists.", "fa": "ورودی‌های under در exists." }, "properties": {
       "member": { "description": { "en": "The member field that holds a row of the tree.", "fa": "فیلد عضو که یک ردیف درخت را دارد." } },
@@ -1379,6 +1384,9 @@
       "gate": { "type": "string", "description": { "en": "The named row gate of the model (access.gates) the actor must pass.", "fa": "دروازه ردیفی نام‌دار مدل (access.gates) که کنشگر باید از آن بگذرد." } },
       "deny": { "description": { "en": "Refusals before the delete: when and message.", "fa": "ردهای پیش از حذف: when و message." } }
     } },
+    "action:notification.read": { "type": "object", "description": { "en": "The parameters of the action handler notification.read.", "fa": "پارامترهای هندلر کنش notification.read." }, "properties": {
+      "relatedType": { "type": "string", "description": { "en": "The kind of record the notifications are about.", "fa": "نوع رکوردی که اعلان‌ها درباره‌ی آن هستند." } }
+    } },
     "action:record.measure": { "type": "object", "description": { "en": "The parameters of the action handler record.measure.", "fa": "پارامترهای هندلر کنش record.measure." }, "properties": {
       "measures": { "type": "array", "description": { "en": "The aggregates computed.", "fa": "تجمیع‌هایی که حساب می‌شوند." } }
     } },
@@ -1583,6 +1591,8 @@
     "source:record-audit": { "type": "object", "description": { "en": "The parameters of the data provider record-audit.", "fa": "پارامترهای فراهم‌کننده داده record-audit." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "limit": { "type": "number", "description": { "en": "The largest number of rows.", "fa": "بیشترین تعداد ردیف." } },
+      "fields": { "type": "array", "description": { "en": "Only the changes of these columns, as the audit log names them.", "fa": "فقط تغییرهای این ستون‌ها، با نامی که در گزارش ممیزی نوشته شده است." } },
+      "gate": { "type": "string", "description": { "en": "The named row gate of the model (access.gates) the reader must pass.", "fa": "دروازه ردیفی نام‌دار مدل (access.gates) که خواننده باید از آن بگذرد." } },
       "also": { "type": "array", "description": { "en": "Other entities whose audit rows carry the same key.", "fa": "موجودیت‌های دیگری که ردیف‌های ممیزی‌شان همان کلید را دارند." } }
     } },
     "source:record-options": { "type": "object", "description": { "en": "The parameters of the data provider record-options.", "fa": "پارامترهای فراهم‌کننده داده record-options." }, "properties": {

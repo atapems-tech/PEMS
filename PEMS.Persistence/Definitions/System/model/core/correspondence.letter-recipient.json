@@ -113,7 +113,8 @@
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "edit"
       ],
       "derivedOff": [
         "create",
@@ -219,6 +220,79 @@
             "as": {
               "letterId": "letter",
               "isRead": "is-read"
+            }
+          },
+          "permission": "Correspondence.View"
+        }
+      },
+      "letter-events-recipients": {
+        "version": 1,
+        "title": {
+          "fa": "رویدادهای گیرندگان",
+          "en": "Events of the recipients"
+        },
+        "description": {
+          "fa": "افزودن و خواندن هر گیرنده؛ یک ردیف برای هر رویداد.",
+          "en": "Each recipient added and read; one row per event."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.letter-recipient",
+            "fields": [
+              "id",
+              "letter",
+              "type",
+              "employee",
+              "department",
+              "external-name",
+              "is-read",
+              "created-at",
+              "read-date"
+            ],
+            "where": {
+              "letter": "param:id"
+            },
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "employeeName",
+                "field": "employee",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "departmentName",
+                "field": "department",
+                "label": "{Name}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "person",
+                "expression": "if(!isEmpty(row.employeeName), row.employeeName, if(!isEmpty(row.departmentName), row.departmentName, if(!isEmpty(row['external-name']), row['external-name'], '-')))"
+              },
+              {
+                "name": "readerIs",
+                "relation": "employee"
+              }
+            ],
+            "rowsFrom": {
+              "columns": [
+                "created-at",
+                "read-date"
+              ],
+              "name": "event",
+              "value": "when",
+              "skipEmpty": true,
+              "with": {
+                "who": [
+                  "nobody",
+                  "readerIs"
+                ]
+              }
             }
           },
           "permission": "Correspondence.View"

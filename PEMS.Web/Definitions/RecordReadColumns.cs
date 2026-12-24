@@ -68,6 +68,8 @@ public static class RecordReadColumns
                 errors.Add(new(at + "/distinct", "wrong-type", "Def_Err_Type", "distinct is true or false, on a count that names the child's field: the number of its different values."));
             if (c["tree"] is { } tree && (measure != "count" || c["on"] is not null || !RecordSql.IsName(EntityJson.Str(tree))))   // SCRUM-1080
                 errors.Add(new(at + "/tree", "wrong-type", "Def_Err_Type", "tree is the lookup of the rows to their own type, on a count without on: the child rows of the row and of every row below it."));
+            if (c[RecordThreads.Key] is { } thread && (!(thread is JsonValue tv && tv.TryGetValue<bool>(out _)) || measure != "count" || c.Any(p => p.Key is not ("name" or "recordType" or "parent" or "measure" or RecordThreads.Key))))   // SCRUM-1082
+                errors.Add(new(at + "/thread", "wrong-type", "Def_Err_Type", "thread is true or false, on a count with only name, recordType (the type of the rows) and parent: the rows of the thread of the row the reader may see."));
             if (c["order"] is { } order && (measure is not ("latest" or "list") || !RecordSql.IsName(EntityJson.Str(order))))
                 errors.Add(new(at + "/order", "wrong-type", "Def_Err_Type", "order names the child field that picks the newest row, and only a latest has it."));
             if (c["where"] is { } where && !RecordFilter.IsWhere(where)) errors.Add(new(at + "/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
@@ -90,6 +92,14 @@ public static class RecordReadColumns
             if (c["gate"] is { } gate)
             {
                 if (EntityJson.Str(gate) is not { Length: > 0 } || c["expression"] is not null) errors.Add(new(at + "/gate", "wrong-type", "Def_Err_Type", "gate is the name of a row gate of the model; a gate column has no expression."));
+            }
+            else if (c["param"] is { } param)   // SCRUM-1082: { name, param }: the value the request gives for the parameter, for the columns after it
+            {
+                if (EntityJson.Str(param) is not { } paramName || !RecordLookups.Label.IsMatch(paramName) || c["expression"] is not null) errors.Add(new(at + "/param", "wrong-type", "Def_Err_Type", "param is the name of a request parameter; a parameter column has no expression."));
+            }
+            else if (c["relation"] is { } relation)   // SCRUM-1082: { name, relation }: who the employee of a column is to the reader, on the organization chart
+            {
+                if (EntityJson.Str(relation) is not { Length: > 0 } employeeColumn || c["expression"] is not null || !names.Contains(employeeColumn)) errors.Add(new(at + "/relation", "wrong-type", "Def_Err_Type", "relation is a column of the rows that holds an employee; a relation column has no expression."));
             }
             else if (EntityJson.Str(c["expression"]) is not { Length: > 0 } expression) errors.Add(new(at + "/expression", "required", "Def_Err_Required", "A computed column has an expression over row and user."));
             else if (!ExpressionCompiler.TryCompile(expression, out _, out var error, Roots)) errors.Add(new(at + "/expression", "expression", "Def_Err_Type", error!.Message));
@@ -140,6 +150,7 @@ public static class RecordReadColumns
             var measure = EntityJson.Str(c["measure"]) ?? "count";
             if (EntityJson.Str(c["field"]) is { } field && (RecordFields.Of(child, field) is not { } totalled || measure == "sum" && totalled.Type is not ("number" or "decimal")))
                 yield return $"{at}: '{field}' is not a {(measure == "sum" ? "number or decimal " : "")}field of {child.Key}.";
+            if (RecordThreads.On(c) && child.Key != parent.Key) yield return $"{at}: a thread is counted over the type of the rows ({parent.Key}).";   // SCRUM-1082
             if (EntityJson.Str(c["tree"]) is { } tree && !(parent.Field(tree) is { Type: "lookup" } up && up.Target == parent.Key)) yield return $"{at}: '{tree}' of tree is not a lookup of {parent.Key} to itself.";   // SCRUM-1080
             if (EntityJson.Str(c["order"]) is { } order && RecordFields.Of(child, order) is null) yield return $"{at}: '{order}' of order is not a field of {child.Key}.";
             foreach (var n in RecordWhere.FieldNames(c["where"] as JsonObject).Where(n => RecordFields.Of(child, n) is null)) yield return $"{at}: '{n}' of where is not a field of {child.Key}.";
@@ -271,7 +282,8 @@ public static class RecordReadColumns
             {
                 child = await RecordRowAccess.BindAsync(services, child, roles, ct);
                 values = [];
-                if (keys.Count > 0 && (EveryRow(c) || RecordRowAccess.Reaches(child, roles)))
+                if (RecordThreads.On(c)) values = new(await RecordThreads.CountAsync(db, child, EntityJson.Str(c["parent"])!, keys, roles, userName, ct));   // SCRUM-1082
+                else if (keys.Count > 0 && (EveryRow(c) || RecordRowAccess.Reaches(child, roles)))
                 {
                     // the where of a count is bound as the where of the source (param:name from the request; a missing required one reads no row)
                     var probe = new RecordFilter(child, []);
@@ -301,6 +313,17 @@ public static class RecordReadColumns
             }
             computed = new JsonArray(computed.OfType<JsonObject>().Where(c => c["gate"] is null).Select(c => c.DeepClone()).ToArray());
         }
+        // SCRUM-1082: a parameter column holds what the request gives, so an expression after it can compare a row with it (the row that is open in a thread)
+        foreach (var c in computed.OfType<JsonObject>().Where(c => EntityJson.Str(c["param"]) is not null)) foreach (var row in rows) row[EntityJson.Str(c["name"])!] = parameter(EntityJson.Str(c["param"])!);
+        // SCRUM-1082: a relation column says who the employee of another column is to the reader: "me", "manager" or "subordinate" (empty for anybody else)
+        var relations = computed.OfType<JsonObject>().Where(c => EntityJson.Str(c["relation"]) is not null).ToList();
+        if (relations.Count > 0)
+        {
+            var me = RecordLookups.Id((await UserAsync(db, userName, roles, ["user.employee"], ct))["employee"]);
+            var chart = me is { } own && services.GetService<PEMS.Application.Organization.IOrganizationSubordinateResolver>() is { } resolver ? await resolver.GetRelationsAsync(own, ct: ct) : null;
+            foreach (var c in relations) foreach (var row in rows) row[EntityJson.Str(c["name"])!] = Relation(RecordLookups.Id(row.GetValueOrDefault(EntityJson.Str(c["relation"])!)), me, chart?.ManagerEmployeeIds, chart?.SubordinateIds);
+        }
+        computed = new JsonArray(computed.OfType<JsonObject>().Where(c => c["param"] is null && c["relation"] is null).Select(c => c.DeepClone()).ToArray());
         var expressions = computed.OfType<JsonObject>().Select(c => EntityJson.Str(c["expression"])).OfType<string>().ToList();
         var asked = expressions.SelectMany(x => ExpressionCompiler.TryCompile(x, out var e, out _, Roots) ? e!.Permissions : []).Distinct(StringComparer.Ordinal).ToList();
         var access = asked.Count == 0 ? null : services.GetRequiredService<IDefinitionAccess>();
@@ -308,6 +331,10 @@ public static class RecordReadColumns
         foreach (var permission in asked) if (await access!.CanOpenAsync(permission, roles, ct)) permissions.Add(permission);
         FillComputed(rows, computed, await UserAsync(db, userName, roles, expressions, ct), permissions, DateTime.Now, CultureInfo.CurrentUICulture.Name);
     }
+
+    /// <summary>SCRUM-1082: who <paramref name="employee"/> is to the reader <paramref name="me"/>. Pure.</summary>
+    public static string? Relation(int? employee, int? me, IEnumerable<int>? managers, IReadOnlySet<int>? subordinates)
+        => employee is not { } id || me is null ? null : id == me ? "me" : managers?.Contains(id) == true ? "manager" : subordinates?.Contains(id) == true ? "subordinate" : null;
 
     /// <summary>The <c>user</c> root of a computed column: name and roles, and the user's id, employee, department and discipline when an expression names one of them (one read).</summary>
     internal static async Task<Dictionary<string, object?>> UserAsync(PEMSDbContext db, string? userName, IReadOnlyCollection<string> roles, IReadOnlyList<string> expressions, CancellationToken ct)

@@ -25,7 +25,7 @@
         today: [0, 0], year: [1, 1], month: [1, 1], day: [1, 1], addDays: [2, 2], diffDays: [2, 2], jalaliYear: [1, 1], jalaliMonth: [1, 1], jalaliDay: [1, 1],
         tokens: [1, Infinity], except: [2, 2],   // SCRUM-1145
         // SCRUM-1250 (wave 2, P10)
-        addWorkingDays: [2, 3], now: [0, 0], left: [2, 2], right: [2, 2], padLeft: [2, 3], digits: [1, 1], collapse: [1, 1],
+        addWorkingDays: [2, 3], now: [0, 0], left: [2, 2], right: [2, 2], padLeft: [2, 3], digits: [1, 1], collapse: [1, 1], plainText: [1, 1],
         before: [2, 2], after: [2, 2], matches: [2, 2], isUrl: [1, 1], hasRole: [1, 1], hasPermission: [1, 1],
         addHours: [2, 2]   // SCRUM-1250 (wave 3)
     };
@@ -405,6 +405,11 @@
                     return str(a[0], 'padLeft').padStart(width, pad);
                 }
                 case 'digits': return a[0] === null ? null : str(a[0], 'digits').replace(/[^0-9]/g, '');
+                case 'plainText': {   // SCRUM-1082: the words of a rich text, as HtmlText of the server engine
+                    if (a[0] === null) return null;
+                    return str(a[0], 'plainText').replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+                        .split(/\s+/).filter(function (x) { return x.length > 0; }).join(' ');
+                }
                 case 'collapse': return a[0] === null ? null : str(a[0], 'collapse').split(/\s+/).filter(function (x) { return x.length > 0; }).join(' ');
                 case 'before': case 'after': {
                     if (a[0] === null) return null;

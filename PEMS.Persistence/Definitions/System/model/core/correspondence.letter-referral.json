@@ -246,6 +246,84 @@
           },
           "permission": "Correspondence.View"
         }
+      },
+      "letter-events-referrals": {
+        "version": 1,
+        "title": {
+          "fa": "رویدادهای ارجاع‌ها",
+          "en": "Events of the referrals"
+        },
+        "description": {
+          "fa": "ارجاع، خواندن و انجام هر ارجاع؛ یک ردیف برای هر رویداد.",
+          "en": "Each referral made, read and completed; one row per event."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.letter-referral",
+            "fields": [
+              "id",
+              "letter",
+              "employee",
+              "department",
+              "instructions",
+              "status",
+              "is-read",
+              "referred-by",
+              "response-note",
+              "created-at",
+              "read-date",
+              "completed-date"
+            ],
+            "where": {
+              "letter": "param:id"
+            },
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "employeeName",
+                "field": "employee",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "departmentName",
+                "field": "department",
+                "label": "{Name}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "person",
+                "expression": "if(!isEmpty(row.employeeName), row.employeeName, if(!isEmpty(row.departmentName), row.departmentName, '-'))"
+              },
+              {
+                "name": "targetIs",
+                "relation": "employee"
+              }
+            ],
+            "rowsFrom": {
+              "columns": [
+                "created-at",
+                "read-date",
+                "completed-date"
+              ],
+              "name": "event",
+              "value": "when",
+              "skipEmpty": true,
+              "with": {
+                "who": [
+                  "nobody",
+                  "targetIs",
+                  "targetIs"
+                ]
+              }
+            }
+          },
+          "permission": "Correspondence.View"
+        }
       }
     }
   }

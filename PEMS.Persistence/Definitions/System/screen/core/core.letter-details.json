@@ -2027,28 +2027,6 @@
           }
         }
       },
-      "letter-conversation": {
-        "version": 1,
-        "title": {
-          "en": "Conversation of a letter",
-          "fa": "گفت‌وگوی نامه"
-        },
-        "description": {
-          "en": "The original letter, its replies and referrals that the user may see (SCRUM-845)",
-          "fa": "نامه‌ی اصلی، پاسخ‌ها و ارجاع‌هایی که کاربر اجازه‌ی دیدنشان را دارد"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterDetail",
-            "action": "Conversation",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
       "letter-departments-opts": {
         "version": 1,
         "title": {
@@ -2068,50 +2046,6 @@
             "label": "Name",
             "active": "IsActive",
             "orderBy": "Name"
-          }
-        }
-      },
-      "letter-head": {
-        "version": 1,
-        "title": {
-          "en": "Letter",
-          "fa": "نامه"
-        },
-        "description": {
-          "en": "Letter",
-          "fa": "نامه"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterDetail",
-            "action": "Head",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "letter-head-actions": {
-        "version": 1,
-        "title": {
-          "en": "Letter actions",
-          "fa": "عملیات نامه"
-        },
-        "description": {
-          "en": "Authorized action state without recording another page view",
-          "fa": "وضعیت مجاز عملیات بدون ثبت دوباره بازدید صفحه"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterDetail",
-            "action": "Actions",
-            "args": {
-              "id": "param:id"
-            }
           }
         }
       },
@@ -2138,30 +2072,6 @@
             "order": "name"
           },
           "permission": "Correspondence.View"
-        }
-      },
-      "letter-timeline": {
-        "version": 1,
-        "title": {
-          "en": "History",
-          "fa": "تاریخچه"
-        },
-        "description": {
-          "en": "History",
-          "fa": "تاریخچه"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterDetail",
-            "action": "Timeline",
-            "args": {
-              "id": "param:id",
-              "role": "param:role",
-              "order": "param:order"
-            }
-          }
         }
       }
     },
