@@ -201,6 +201,39 @@ public sealed class StrategyPagesShippedTests
             Assert.Empty(new RecordUpdateWhereAction(null!).ValidateParameters((JsonObject)where!["parameters"]!));
     }
 
+    /// <summary>The form and the approval steps: the permission of the operation they replace on the action, a gate on every write of the strategy, and the content rules on each write that can change the content.</summary>
+    [Theory]
+    [InlineData("strategy-create", "MaintenanceStrategy.Create", "create:content")]
+    [InlineData("strategy-save", "MaintenanceStrategy.Edit", "edit:content newVersion:content")]
+    [InlineData("strategy-submit", "MaintenanceStrategy.Edit", "submit:content")]
+    [InlineData("strategy-review-approve", "MaintenanceStrategy.Approve", "review:")]
+    [InlineData("strategy-review-reject", "MaintenanceStrategy.Approve", "review:")]
+    [InlineData("strategy-activate", "MaintenanceStrategy.Approve", "activate: :")]
+    public void A_write_of_the_strategy_asks_its_gate_and_its_rules(string action, string permission, string writes)
+    {
+        var payload = ShippedDefinitions.Payload("action", action);
+        Assert.Equal(("action.steps", permission), ((string?)payload["handler"], (string?)payload["permission"]));
+        var steps = payload["parameters"]!["steps"]!.AsArray().Select(s => (JsonObject)s!).ToList();
+        var gates = (JsonObject)ShippedDefinitions.Payload("model", "maintenance.strategy")["gates"]!;
+        var own = steps.Where(s => (string?)s["handler"] is "record.create" or "record.update" && (string?)s["parameters"]!["recordType"] == "maintenance.strategy").Select(s => (JsonObject)s["parameters"]!).ToList();
+        Assert.Equal(writes, string.Join(" ", own.Select(p => $"{(string?)p["gate"]}:{(string?)p["rules"]}")));
+        Assert.All(own.Where(p => p["gate"] is not null), p => Assert.Equal(permission, (string?)gates[(string)p["gate"]!]!["permission"]));
+        Assert.All(own.Where(p => p["gate"] is null), p => Assert.Equal(permission, (string?)p["permission"]));
+        Assert.All(steps.Where(s => (string?)s["handler"] is "record.read" or "workflow.start"), s => Assert.Equal(permission, (string?)s["parameters"]!["permission"]));
+        var type = Type("strategy");
+        Assert.All(own.SelectMany(p => (JsonObject)p["map"]!).Select(m => (string)m.Value!), f => Assert.NotNull(type.Field(f)));
+    }
+
+    [Fact]
+    public void The_edit_form_loads_the_stored_values_with_the_row_version_under_the_edit_right()
+    {
+        var source = ShippedDefinitions.Payload("data-source", "strategy-form-row");
+        Assert.Equal(("record", "MaintenanceStrategy.Edit"), ((string?)source["provider"], (string?)source["permission"]));
+        Assert.Equal("rowVersion", (string?)source["parameters"]!["versionAs"]);
+        Assert.Equal("RowVersion", (string?)ShippedDefinitions.Payload("model", "maintenance.strategy")["adopt"]!["system"]!["row-version"]);
+        Assert.Equal("rowVersion", (string?)ShippedDefinitions.Payload("action", "strategy-save")["parameters"]!["steps"]!.AsArray().Single(s => (string?)s!["as"] == "u")!["parameters"]!["version"]);
+    }
+
     [Fact]
     public void The_history_is_an_append_only_model_behind_the_view_right()
     {

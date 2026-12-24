@@ -49,36 +49,12 @@ public sealed class ReportPagesShippedTests
     [InlineData("report-procurement-chart-by-vendor")]
     [InlineData("report-operations-output")]
     [InlineData("report-operations-target")]
-    [InlineData("report-correspondence-totals")]
-    [InlineData("report-correspondence-referrals")]
-    [InlineData("report-correspondence-chart-volume-by-month")]
-    [InlineData("report-correspondence-chart-by-discipline")]
-    [InlineData("report-correspondence-top-tags")]
-    [InlineData("report-correspondence-top-senders")]
     public void The_aggregates_pass_the_check_of_their_provider(string key)
         => Assert.Empty(new RecordAggregateProvider(null!).ValidateParameters(Parameters(key).DeepClone().AsObject()));
 
     [Fact]
     public void A_production_target_holds_the_target_only()   // the actual figure and the difference are worked out by report-operations-totals, never stored
         => Assert.DoesNotContain(typeof(PEMS.Domain.Entities.ProductionTarget).GetProperties().Select(p => p.Name), name => name is "ActualQuantity" or "Variance" or "AchievementPercentage");
-
-    [Fact]
-    public void The_correspondence_report_counts_only_the_letters_its_reader_may_read()
-    {
-        var sources = JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core.report-correspondence.json")))!["payload"]!["sources"]!.AsObject();
-
-        Assert.Equal(7, sources.Count);
-        foreach (var (key, source) in sources)
-        {
-            Assert.Null(source!["payload"]!["permission"]);   // no right in place of the row access of the letter
-            Assert.Null(source["payload"]!["parameters"]!["permission"]);
-            Assert.Null(source["payload"]!["parameters"]!["openCounts"]);
-            Assert.StartsWith("correspondence.letter", Parameters(key)["recordType"]!.GetValue<string>());
-        }
-        Assert.Contains("""{"tag.owner":"$userId"}""", Parameters("report-correspondence-top-tags")["where"]!.ToJsonString());
-        foreach (var tile in Content("correspondence").Select(c => c!["bindings"]?["record"]).OfType<JsonObject>())
-            Assert.Contains($"\"{tile["map"]!["value"]!.GetValue<string>()}\"", Parameters(tile["source"]!.GetValue<string>()["/d/".Length..].Split('?')[0]).ToJsonString());
-    }
 
     [Fact]
     public void The_figures_of_the_procurement_chain_follow_the_packages_the_filters_keep()

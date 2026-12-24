@@ -543,7 +543,7 @@
             "where": {
               "owner": "$userId"
             },
-            "remove": true
+            "delete": true
           },
           "success": {
             "en": "The dashboard layout was reset.",

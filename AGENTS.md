@@ -5,6 +5,8 @@ It is short on purpose. The rules live in [docs/guidelines/](docs/guidelines/REA
 
 ## Before any code: what you never create, and what you do instead (owner 2026-12-23)
 
+**The rule for `main` (owner 2026-12-24, [chapter 10 section 0.2b](docs/guidelines/10-module-development-pattern.md)): every code line is generic, everything specific is a definition, and nothing goes backward.** **Every job, whatever its goal, leaves each file it edits better in this direction, unless the file is marked ok** ([section 0.2c](docs/guidelines/10-module-development-pattern.md)): run `python tools/module-guard/file_audit.py <files>` before the edit and `python tools/module-guard/file_audit.py --changed` after it, read a file once, then mark it `--ok` so that nobody audits it again. Working branches are free. Accepted pages may keep only their definition in code (`PEMS.Web/AcceptedPages/`, JSON); their engines and components are generic too.
+
 The pattern is **DEC: Data -> Engines -> Components**. Growing an engine or a component with a generic input is good work and needs no approval. Code for one module is never created, not even "for now". Decide this at the plan, not when a check turns red: run `python tools/module-guard/plan_check.py <plan or module key>` **before the first edit** and put its answer per need (fits, or engine extension) in your first message and your Jira start comment.
 
 | Never create | Create this instead |
@@ -18,7 +20,7 @@ The pattern is **DEC: Data -> Engines -> Components**. Growing an engine or a co
 | a page or markup for one screen | a component of `PEMS.UI`, or a new variant or input of one |
 | the old code moved to another place | the definition, then delete the old code; moving is not progress |
 
-**The engine cannot say it?** That is not a reason for module code and not a reason to stop: extend the engine generically in the same task ([chapter 10 section 4](docs/guidelines/10-module-development-pattern.md)). **Touching old module code** (a bug fix, or a caller of something you delete)? Keep it smaller than it was, and add no name; a real bug fix that must grow uses the `bug-fix` approval the lock names.
+**The engine cannot say it?** That is not a reason for module code and not a reason to stop: extend the engine generically in the same task ([chapter 10 section 4](docs/guidelines/10-module-development-pattern.md)). **Touching old module code** (a bug fix, or a caller of something you delete)? Leave the module equal or smaller than it was, and add no name that replaces nothing; a real bug fix that must grow uses the `bug-fix` approval the lock names.
 
 ## Mandatory order for every task
 

@@ -9,7 +9,10 @@ namespace PEMS.Web.Definitions;
 // keeps the rows whose field holds the node "of" or one of its ancestors ("side": "up", the default) or one of its descendants ("down"). "orEmpty": the rows with an empty field stay too
 // (a row that belongs to no node belongs to every node). "of" is an id or a request parameter ("param:name", "param:name?" as everywhere in a where: a missing optional one drops the
 // condition, a missing required one reads no row). The tree is read once per read (id and parent of every row of the table) in RecordWhere.PrepareAsync and the entry leaves it as the
-// list of ids; a where that is not prepared (or the entry inside "$or") reads no row: the part never widens a read.
+// list of ids; SCRUM-1350: "of" may also be the field of a row another where finds, so a list is narrowed by the node a related record stands in:
+//   "of": { "recordType": "shop.product", "field": "category", "where": { "exists": { "model": "shop.order", "match": { "product": "id" }, "where": { "id": "param:id" } } }, "optional": true }
+// (the first such row by id; the value only narrows the list and is shown nowhere, so the row's own access is not asked). No row or an empty field drops the condition with "optional", else
+// no row is read. A where that is not prepared (or the entry inside "$or") reads no row: the part never widens a read.
 public static class RecordTreeWhere
 {
     public const string Key = "inTree";
@@ -20,9 +23,29 @@ public static class RecordTreeWhere
     /// <summary>The shape of the operand of <see cref="Key"/> as a definition writes it.</summary>
     public static bool IsShape(JsonNode? operand)
         => operand is JsonObject tree && tree.All(p => p.Key is "entity" or "parent" or "of" or "side" or OrEmpty)
-           && IsProperty(EntityJson.Str(tree["entity"])) && IsProperty(EntityJson.Str(tree["parent"])) && tree["of"] is JsonValue
+           && IsProperty(EntityJson.Str(tree["entity"])) && IsProperty(EntityJson.Str(tree["parent"])) && (tree["of"] is JsonValue || IsRowField(tree["of"]))
            && (tree["side"] is null || EntityJson.Str(tree["side"]) is "up" or "down")
            && (tree[OrEmpty] is null || tree[OrEmpty] is JsonValue flag && flag.TryGetValue<bool>(out _));
+
+    /// <summary>The form of <c>of</c> that names the field of a row: a model, one of its fields, the where that finds the row (never a tree again) and optional.</summary>
+    private static bool IsRowField(JsonNode? of)
+        => of is JsonObject row && row.All(p => p.Key is "recordType" or "field" or "where" or "optional") && RecordSql.IsModelKey(EntityJson.Str(row["recordType"]), out _, out _)
+           && RecordSql.IsName(EntityJson.Str(row["field"])) && row["where"] is JsonObject { Count: > 0 } where && !Has(where) && RecordWhere.IsWhere(where, requireEntry: true)
+           && (row["optional"] is null || row["optional"] is JsonValue flag && flag.TryGetValue<bool>(out _));
+
+    /// <summary>The value of the field of the row the form names; null when no row holds the where or its field is empty.</summary>
+    private static async Task<string?> RowFieldAsync(IServiceProvider services, JsonObject of, Func<string, string?>? parameter, CancellationToken ct)
+    {
+        if (!IsRowField(of) || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(of["recordType"]), ct) is not { } type) return null;
+        var field = EntityJson.Str(of["field"])!;
+        if (RecordFields.Of(type, field) is null) return null;
+        var parameters = new List<object?>();
+        var filter = new RecordFilter(type, parameters);
+        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, (JsonObject)of["where"]!.DeepClone(), parameter, ct), null);
+        var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(),
+            $"SELECT TOP (1) {RecordSql.Column(type, field)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};", parameters, ["node"], ct);
+        return rows.Count == 0 ? null : RecordLookups.Id(rows[0]["node"])?.ToString(CultureInfo.InvariantCulture);
+    }
 
     /// <summary>Whether a where has an entry of this part at its top level.</summary>
     public static bool Has(JsonObject where) => where.Any(w => w.Value is JsonObject o && o.ContainsKey(Key));
@@ -58,6 +81,17 @@ public static class RecordTreeWhere
             if (value is not JsonObject { Count: 1 } entry || entry[Key] is not JsonObject tree || tree[Ids] is not null) { resolved[name] = value?.DeepClone(); continue; }
             var orEmpty = tree[OrEmpty] is JsonValue flag && flag.TryGetValue<bool>(out var keepEmpty) && keepEmpty;
             JsonObject Answer(IEnumerable<int> ids, bool empty) => new() { [Key] = new JsonObject { [Ids] = new JsonArray(ids.Select(i => (JsonNode)JsonValue.Create(i)).ToArray()), [OrEmpty] = empty } };
+            if (tree["of"] is JsonObject rowField)
+            {
+                var held = await RowFieldAsync(services, rowField, parameter, ct);
+                if (held is null)
+                {
+                    if (!(rowField["optional"] is JsonValue may && may.TryGetValue<bool>(out var optionalRow) && optionalRow)) resolved[name] = Answer([], false);
+                    continue;
+                }
+                tree = (JsonObject)tree.DeepClone();
+                tree["of"] = held;
+            }
             var of = EntityJson.Str(tree["of"]) ?? tree["of"]?.ToJsonString();
             if (of is not null && of.StartsWith(EntityFilters.ParamPrefix, StringComparison.Ordinal))
             {

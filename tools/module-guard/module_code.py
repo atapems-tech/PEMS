@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Module code lock v4 (SCRUM-1250, owner decisions 2026-12-16 and 2026-12-17, guideline 10 sections 0.2a and 4a).
+"""Module code lock (SCRUM-1250, SCRUM-1369; owner decisions 2026-12-16, 2026-12-17 and 2026-12-24, guideline 10 sections 0.2a, 0.2b and 4a).
+
+The rule it holds for main (owner 2026-12-24): every code line is generic; everything specific is a definition. Working branches are free: the
+workflow runs for pull requests to main, the merge queue and pushes to main only.
 
 Good work is never refused: engines and components grow freely (new inputs, handlers, providers, kinds, gates, registrations; never a
 module slug, table or entity type inside an engine, the owner rule of 2026-12-20: engine-names), and so do the platform folders, vendor libraries, project references and packages, tests, docs and tools.
@@ -18,6 +21,9 @@ Bad manners are refused, and every refusal teaches the pattern-based way instead
                            definitions, in any product JSON and in JSON written inside C#. A new engine key (not module-named) is fine.
           files            a new file in the module home PEMS.Web/Functions that grows it (a rename passes);  misplaced  namespace
                            PEMS.Web.Functions.<M> outside its folder
+          loose-files      a new product code file that no row decides and that names a module (a slug, table or entity type), or any code in
+                           ACCEPTED_DEFS (v7; generic code and a rename pass)
+          page-named       a new engine or component file named for an accepted page (ACCEPTED_WORDS: LoginCard.cs)
           build-items      a new Compile item or default-item switch in a project file (it compiles files the lock does not read)
           escapes          a \\u escape in C# code outside strings (it can hide a name)
   size  - the code tokens and lines of each MODULE place only go down (a string literal is one token, comments are not code). Only
@@ -29,8 +35,9 @@ Bad manners are refused, and every refusal teaches the pattern-based way instead
           definition cannot be re-pointed to another module's C#); the platform's own admin operations (PLATFORM_OPERATIONS) are free
   lock  - tools/module-guard, .github/workflows and .github/CODEOWNERS change only with a lock-exception approval
 
-MODULE_PLACES and OPEN_PLACES below decide every file. A file that matches no row is OPEN (never block good work) and is listed as
-unsure by --places and --explain; a new one is named in a note of every run (plan it with plan_check.py if it holds module logic).
+MODULE_PLACES and OPEN_PLACES below decide every file. An existing file that matches no row stays open and is listed as unsure by --places
+and --explain; a NEW one passes when it names no module, else it is refused (loose-files): what is specific belongs in a definition.
+Accepted pages (ACCEPTED_CODE: sign-in, recovery, break-glass, one-time secret) only shrink; their definitions are JSON in ACCEPTED_DEFS.
 A growth refusal names the bug-fix approval path; a size growth whose words say little points to plan_check.py <module>.
 
 The CI job runs the BASE commit's copy of this script on git objects (replace refs off), so a pull request cannot loosen the lock it is
@@ -61,7 +68,9 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-LOCK_VERSION = 6   # 6: good work passes (owner 2026-12-23): code lines with an old module name moved between engine files, a class moved between
+LOCK_VERSION = 7   # 7: the rule for main (owner 2026-12-24, SCRUM-1369): the direction decides (see direction()) and nothing goes backward, a new loose file names no module, accepted pages only
+                   #    shrink and their definitions stand in ACCEPTED_DEFS, no engine or component is named for an accepted page.
+                   # 6: good work passes (owner 2026-12-23): code lines with an old module name moved between engine files, a class moved between
                    #    module files; the refusal of a name in an engine says which definition input to use.
                    # 5: growth is added code only (a re-attributed, renamed or moved file is not growth), OWNERS count next to the admins,
                    #    a type name read from the raw text needs the shape of a declaration (prose in a comment is no class).
@@ -87,6 +96,13 @@ MODULE_PLACES = (
                      "MOCWorkflowSeeder.cs, PEMS.Web/Controllers/MocController.cs, PEMS.Web/Views/Moc/, PEMS.Web/Helpers/VdrUi.cs; "
                      "WORD_KEYS match a new file only by a whole folder name"),
 )
+# Accepted pages (docs/design/ACCEPTED_HAND_WRITTEN_VIEWS.md): only their definition may stay in code. The hand-written views, their view models and
+# their own css only go down; the engines and components they use are generic like all others.
+ACCEPTED_DEFS = "PEMS.Web/AcceptedPages/"   # JSON definitions only: a code file here is refused (loose-files), a call to module C# as well (targets)
+ACCEPTED_CODE = ("PEMS.Web/Views/Account/", "PEMS.Web/Views/AccountRecovery/", "PEMS.Web/Views/RecoveryCodes/", "PEMS.Web/Views/BreakGlass/",
+                 "PEMS.Web/Views/FormHost/Secret.cshtml", "PEMS.Web/Models/Account/", "PEMS.Web/wwwroot/css/auth.css")
+ACCEPTED_PLACE = "accepted pages"
+ACCEPTED_WORDS = frozenset({"login", "signin", "breakglass", "accountrecovery", "recoverycode", "recoverycodes"})
 # OPEN_PLACES: engines, components and the platform. They grow freely, but an engine or component names no module (owner 2026-12-20, SCRUM-1250):
 # no module slug, module table name or module entity type in its code (the 'engine-names' check; existing names only go down).
 OPEN_PLACES = (
@@ -113,6 +129,7 @@ OPEN_PLACES = (
     ("*/Security/", "platform: security"), ("*/Navigation/", "platform: navigation"), ("*/Helpers/", "platform: helpers"),
     ("*/Configuration/", "platform: configuration"), ("*/Localization/", "platform: localization"), ("*/Diagnostics/", "platform: diagnostics"),
     ("*/Licensing/", "platform: licensing"), ("*/DTOs/", "platform: DTOs"), ("*/Dtos/", "platform: DTOs"),
+    ("*/Initialization/", "platform: start"), ("*/Workflow/", "platform: workflow engine"),
 )
 # Module keys that are ordinary words (WorkCalendarService, AiProviderSettings, HelpTextCache, survey-renderer.js are platform names).
 # For these a NEW file is module-named by a whole folder name (Views/Survey/) or when only MODULE_SUFFIX words follow the key
@@ -621,6 +638,8 @@ def place_of(rel: str, modules: set[str], op_models: set[str] | None = None, kno
         if op_models and op_models <= PLATFORM_OPERATIONS:
             return "open", "platform: an admin page's operations (PLATFORM_OPERATIONS)"
         return "module", f"operations of {'+'.join(sorted(op_models)) or '?'}"
+    if rel.startswith(ACCEPTED_CODE):
+        return "module", ACCEPTED_PLACE
     row = open_row(rel)
     m = named_module(rel, modules, known) if not row or row[0].startswith("*/") else None
     if row and not m:
@@ -757,6 +776,10 @@ def snapshot(files: dict[str, str], modules: set[str] | None = None, known: set[
                         inner = [d for d in found if d[3] <= m.start() <= d[4]]
                         owner = min(inner, key=lambda d: d[4] - d[3])[1] if inner else "?"
                         sites.add(f"{pair} @ {rel} :: {owner}.{member_after(nc, m.end())}")
+    platform_only = {rel for rel, models in op_models.items() if models <= PLATFORM_OPERATIONS}
+    for item in [i for i in ops if i.split(".")[0] in PLATFORM_OPERATIONS]:   # an operation of the platform's own admin pages is no module code (v7)
+        if {x.split(" @ ")[1] for x in sites if x.startswith(item + " @ ") and " :: " not in x} <= platform_only:
+            ops.discard(item)
     op_ifaces = {name: rel for rel in sorted(op_files) for kind, name, _, start, end in decls(rel)
                  if kind == "interface" and "PemsOperation" in lx(rel)[0][start:end]}
     if op_ifaces:
@@ -837,9 +860,10 @@ def snapshot(files: dict[str, str], modules: set[str] | None = None, known: set[
                                 generic_named.add(name)
     # 6. engines and components name no module (owner 2026-12-20): a module slug or table name in a string, or a module entity type in code
     sets["engine-names"].update(engine_names(files, modules, lx))
+    loose_names = engine_names(files, modules, lx, {rel for rel in unsure if rel.endswith(".cs")})   # what a file no row decides names
     out = {k: sorted(v) for k, v in sets.items()}
     out.update({"size": dict(sorted(sizes.items())), "file-sizes": file_sizes, "target-sites": dict(sorted(target_sites.items())),
-                "generic-named": sorted(generic_named - named), "unsure": sorted(unsure), "modules": sorted(modules)})
+                "generic-named": sorted(generic_named - named), "unsure": sorted(unsure), "loose-names": sorted(loose_names), "modules": sorted(modules)})
     return out
 
 
@@ -849,7 +873,24 @@ def is_engine(rel: str) -> bool:
     return rel.endswith(".cs") and not rel.startswith(TESTS + GENERATED) and bool(row) and (row[1].startswith("engines") or row[1] == "components")
 
 
-def engine_names(files: dict[str, str], modules: set[str], lx) -> set[str]:
+def shrunk_rename(rel: str, texts: dict[str, str], base_texts: dict[str, str]) -> bool:
+    """A file that is an old one under a new name: every code line but its declarations stood in one file that is gone at the head."""
+    ext = os.path.splitext(rel)[1]
+    lines = lambda text: [" ".join(x.split()) for x in lex(text, ext)[0].splitlines() if x.strip()]
+    mine = Counter(x for x in lines(texts[rel]) if not DECL.search(x))
+    return bool(mine) and any(not mine - Counter(lines(t)) for r, t in base_texts.items() if r not in texts and r.endswith(ext) and is_product(r))
+
+
+def page_named(rel: str) -> bool:
+    """An engine or component file (code, css, script) whose name holds the name of an accepted page: LoginCard.cs, pems-sign-in.css."""
+    row = open_row(rel)
+    if not row or not (row[1].startswith("engines") or row[1] == "components") or os.path.splitext(rel)[1].lower() not in SIZE_EXT:
+        return False
+    w = words_of(rel.rsplit("/", 1)[-1].split(".")[0])
+    return any("".join(w[i:j]) in ACCEPTED_WORDS for i in range(len(w)) for j in range(i + 1, min(len(w), i + 2) + 1))
+
+
+def engine_names(files: dict[str, str], modules: set[str], lx, which=None) -> set[str]:
     """Items 'file :: kind token #n' for every module name an engine or component file holds (owner 2026-12-20: nothing in an engine or a
     component is module- or model-specific): slug = a string part that is a module key or starts with '<key>.' / '<key>-' (a WORD_KEYS key
     only with '<key>.' or a kebab name of 3 or more parts); table = a string equal to the table of a module entity (ToTable in the
@@ -877,7 +918,7 @@ def engine_names(files: dict[str, str], modules: set[str], lx) -> set[str]:
     ident = re.compile(r"\b[A-Z]\w*")
     found: Counter = Counter()
     for rel in sorted(files):
-        if not is_engine(rel):
+        if not (is_engine(rel) if which is None else rel in which):
             continue
         _, mk, spans, _ = lx(rel)
         text = files[rel]
@@ -898,6 +939,11 @@ def engine_names(files: dict[str, str], modules: set[str], lx) -> set[str]:
         for m in ident.finditer(mk):
             if m.group(0) in entities:
                 found[(rel, "entity", m.group(0))] += 1
+        if which is not None:   # a loose file: a type named after a module entity serves that module only (IMaintenanceStrategyCommandService)
+            for m in DECL.finditer(mk):
+                name = re.sub(r"^I(?=[A-Z])", "", m.group(2))
+                if any(name.startswith(e) and not name[len(e):len(e) + 1].islower() for e in entities):
+                    found[(rel, "type", m.group(2))] += 1
     return {f"{rel} :: {kind} {tok} #{i}" for (rel, kind, tok), n in found.items() for i in range(1, n + 1)}
 
 
@@ -1025,6 +1071,11 @@ WHY = {   # key: (headline, why it is bad manners)
     "engine-names": ("an engine or component names a module (a slug, a table or an entity type)",
                      "nothing in an engine or a component is module- or model-specific (owner 2026-12-20, guideline 10 section 0.2a): the name comes "
                      "from the definition as an input, the engine reads it generically"),
+    "loose-files": ("a new code file outside the generic folders that names a module",
+                    "in main every code line is generic and everything specific is a definition (owner 2026-12-24, guideline 10 section 0.2b)"),
+    "page-named": ("an engine or component named for an accepted page",
+                   "an accepted page keeps only its definition in code; the engines and components it uses are generic and reusable (owner 2026-12-24, "
+                   "guideline 10 section 0.2b)"),
     "new-file": ("a new file of module code", "module code only shrinks; a new file in a module place adds module C# (guideline 10 section 0.2a rule 2)"),
 }
 FIXED = {   # problems that have one answer, not a pattern of the table
@@ -1038,6 +1089,12 @@ FIXED = {   # problems that have one answer, not a pattern of the table
     "lock-files": "ask the owner for a comment `lock-exception: SCRUM-n @<first 7 characters of the last commit>` from an admin "
                   "account or of one of OWNERS in this script (or an approving review with `lock-exception: SCRUM-n` on the last commit), then re-run the job",
     "misplaced": "use the namespace of the folder the file is in; a generic engine piece belongs to an engine folder (PEMS.Web/Definitions)",
+    "loose-files": "generic code: put it in an engine folder (PEMS.Web/Definitions, PEMS.Application/Definitions, PEMS.Persistence/Definitions), in "
+                   "PEMS.UI or in a platform folder (--places lists them); allowed, no approval. Specific to a module: write it in the module, model, "
+                   f"flow or screen definition. The definition of an accepted page: a JSON file in {ACCEPTED_DEFS}",
+    "accepted-page": f"give the component or engine a generic input and move the page's own values to its JSON definition in {ACCEPTED_DEFS}; the "
+                     "hand-written page only shrinks (docs/design/ACCEPTED_HAND_WRITTEN_VIEWS.md). A security fix that must grow it: a bug-fix approval",
+    "page-named": f"name the piece for what it does and give the page's look or behaviour as an input; the page's own values stand in its JSON in {ACCEPTED_DEFS}",
     "loose-named": "a generic piece (named for what it does, not for a module): move the file into an engine folder (PEMS.Web/Definitions, "
                    "PEMS.Application/Definitions or PEMS.Persistence/Definitions); allowed, no approval. A piece for one module: use the "
                    "model's pattern instead (python tools/module-guard/plan_check.py <module>)",
@@ -1100,7 +1157,7 @@ def pick(patterns: dict, words: list[str], hint: str | None = None, scored: bool
 
 def teach(kind: str, words: list[str], patterns: dict, hint: str | None = None, module: str | None = None) -> str:
     """The lines that follow a refusal: why it is bad manners, and the pattern-based way instead."""
-    lines = [f"    why: {WHY[kind][1] if kind in WHY else 'module code grew: a module place only shrinks (guideline 10 section 0.2a rule 2)'}"]
+    lines = [f"    why: {WHY[kind][1] if kind in WHY else 'an accepted page keeps only its definition in code (guideline 10 section 0.2b)' if kind == 'accepted-page' else 'module code grew: a module place only shrinks (guideline 10 section 0.2a rule 2)'}"]
     if kind in FIXED:
         return "\n".join(lines + [f"    do instead: {FIXED[kind]}"])
     p, hits = pick(patterns, words, hint, scored=True)
@@ -1216,6 +1273,56 @@ def base_credit(base: dict, head: dict, texts: dict[str, str] | None, base_texts
     return credit, origin
 
 
+REPLACED = ("operations", "module-named", "named-classes", "targets")
+
+
+def direction(base: dict, head: dict, credit: dict, problems: list[str], growth: dict[str, str], modules: set[str]) -> tuple[list[str], dict[str, str], list[str]]:
+    """The direction decides, not the amount of old code; and nothing goes backward (owner 2026-12-24, SCRUM-1369). For each module:
+      - growth of one of its places passes when the code of the module as a whole does not grow (code that moved inside the module);
+      - a new operation, named piece, named class or call that REPLACES old ones passes when the module loses at least as many of that kind
+        and its code goes down.
+    One module never pays for another, an accepted page never grows, and a new bad pattern that replaces nothing is refused."""
+    def of_place(place: str) -> str:
+        return place_module(place, modules) or place
+
+    def of_item(kind: str, item: str) -> str | None:
+        if kind == "operations":
+            return of_place("operations of " + item.split(".")[0])
+        if kind == "targets":
+            return module_of(item, modules)
+        if kind == "named-classes":
+            rel = item.split(" @ ")[1]
+            row = head["file-sizes"].get(rel) or base["file-sizes"].get(rel)
+            return of_place(row[0]) if row else None
+        return module_of("function " + item, modules)
+
+    net: dict[str, list[int]] = {}   # module: [tokens, lines] more than the base (a file that only changed its place is no change)
+    for sign, sizes in ((1, head["size"]), (-1, credit)):
+        for place, (t, n) in sizes.items():
+            m = net.setdefault(of_place(place), [0, 0])
+            m[0] += sign * t
+            m[1] += sign * n
+    notes, still, kept = [], {}, []
+    for place, text in growth.items():
+        m = of_place(place)
+        if place != ACCEPTED_PLACE and max(net[m]) <= 0:
+            notes.append(f"moved inside its module, passes: {text.split(chr(10), 1)[0]} ({m} as a whole: {net[m][1]} code lines)")
+        else:
+            still[place] = text
+    for p in problems:
+        first = p.split("\n", 1)[0]
+        kind = next((k for k in REPLACED if first.startswith(WHY[k][0] + ": ")), None)
+        m = of_item(kind, first[len(WHY[kind][0]) + 2:]) if kind else None
+        if m and net.get(m, [0, 0])[1] < 0 and net[m][0] < 0:
+            more = [x for x in set(head[kind]) - set(base[kind]) if of_item(kind, x) == m]
+            less = [x for x in set(base[kind]) - set(head[kind]) if of_item(kind, x) == m]
+            if len(less) >= len(more):
+                notes.append(f"better than before, passes: {first} ({m} loses {len(less)} of this kind, gains {len(more)}, {-net[m][1]} code lines down)")
+                continue
+        kept.append(p)
+    return kept, still, notes
+
+
 def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False, patterns: dict | None = None,
             texts: dict[str, str] | None = None, base_texts: dict[str, str] | None = None) -> tuple[list[str], list[str]]:
     """(problems, notes). approval is the owner's approval read from GitHub (LOCK_APPROVAL), never the pull request text.
@@ -1223,7 +1330,7 @@ def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False,
     patterns = load_patterns() if patterns is None else patterns
     modules = set(base.get("modules", [])) | set(head.get("modules", []))
     module_named = set(base["module-named"]) | set(head["module-named"])
-    problems, notes, growth = [], [], []
+    problems, notes, growth = [], [], {}
     refused_files: set[str] = set()
     credit, origin = base_credit(base, head, texts, base_texts)
     def moved_lines(rel: str, name: str, where, only=None) -> bool:
@@ -1281,10 +1388,11 @@ def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False,
                          + (f" (with the base size of {len(arrived)} file(s) that are counted here now)" if arrived else "")
                          + f". Module code only goes down. Grown: {', '.join(grown[:5]) or '?'}")
             if grown and set(grown) <= refused_files:   # one finding, one teaching
-                growth.append(head_line + "\n    do instead: see the refusal above for the same file")
+                growth[place] = head_line + "\n    do instead: see the refusal above for the same file"
                 continue
             words = [w for rel in grown[:5] for w in added_words(rel, texts, base_texts)]
-            growth.append(head_line + "\n" + teach("size", words, patterns, module=place_module(place, modules)))
+            growth[place] = head_line + "\n" + (teach("accepted-page", [], patterns) if place == ACCEPTED_PLACE
+                                                else teach("size", words, patterns, module=place_module(place, modules)))
         elif arrived and (t > base["size"].get(place, [0, 0])[0] or n > base["size"].get(place, [0, 0])[1]):
             ob = base["size"].get(place, [0, 0])
             notes.append(f"moved, not grown: {place} has {t} code tokens / {n} code lines, the base commit {ob[0]} / {ob[1]} there, and no code was "
@@ -1304,17 +1412,36 @@ def compare(base: dict, head: dict, approval: str = "", bootstrap: bool = False,
         problems.append(f"definitions call module C# of {group} {head_calls[group]} times, the base commit {base_calls.get(group, 0)} times "
                         f"(more: {', '.join(more[:5])}). Calls to module C# only go down, for each module.\n"
                         + teach("targets", words, patterns, f"key:{more[0].split(' ', 1)[0]}" if more else None))
-    new_open = sorted(set(head.get("unsure", [])) - set(base.get("unsure", [])))
-    notes += [f"open (no row decides it, so it may grow): {rel}. Module logic? Plan it first: python tools/module-guard/plan_check.py <module>"
-              for rel in new_open[:20]]
+    # the rule for main (v7): a new file no row decides is judged by its code: it passes when it names no module; a renamed one is not new
+    in_base = set(base_texts) if base_texts is not None else set(base.get("unsure", []))
+    renamed = {code_key(base_texts[r]) for r in base.get("unsure", []) if r not in texts} if texts is not None and base_texts is not None else set()
+    names_of: dict[str, list[str]] = {}
+    for item in head.get("loose-names", []):
+        rel, name = item.split(" :: ", 1)
+        names_of.setdefault(rel, []).append(name.rsplit(" #", 1)[0])
+    for rel in sorted(set(head.get("unsure", [])) - in_base):
+        if rel in refused_files or (texts is not None and code_key(texts.get(rel, "")) in renamed):
+            continue
+        if not rel.startswith(ACCEPTED_DEFS) and names_of.get(rel) and texts is not None and base_texts is not None and shrunk_rename(rel, texts, base_texts):
+            notes.append(f"better than before, passes: {rel} is an old file under a new name with no new code")
+        elif rel.startswith(ACCEPTED_DEFS) or names_of.get(rel):
+            found = f" (names {', '.join(sorted(set(names_of[rel]))[:4])})" if names_of.get(rel) else ""
+            problems.append(f"{WHY['loose-files'][0]}: {rel}{found}\n" + teach("loose-files", [], patterns))
+        else:
+            notes.append(f"new generic file outside the engine folders: {rel}. It names no module, so it passes; an engine piece belongs in an engine folder")
+    for rel in sorted(set(texts or {}) - set(base_texts or {})) if base_texts is not None else []:
+        if page_named(rel):
+            problems.append(f"{WHY['page-named'][0]}: {rel}\n" + teach("page-named", [], patterns))
+    problems, growth, better = direction(base, head, credit, problems, growth, modules)
+    notes += better
     m = MARK.search(approval or "")
     if m and m.group(1).lower() == "bug-fix" and growth:
         if grow_n <= FIX_LINES and grow_t <= FIX_TOKENS:
             notes.append(f"owner approval {m.group(2)} (bug-fix): {grow_n} code lines / {grow_t} tokens more, up to {FIX_LINES} / {FIX_TOKENS} in total are allowed")
-            growth = []
+            growth = {}
         else:
-            growth.append(f"the repair adds {grow_n} code lines / {grow_t} tokens in total; a bug-fix approval allows {FIX_LINES} / {FIX_TOKENS}")
-    problems += growth
+            growth["the repair"] = (f"the repair adds {grow_n} code lines / {grow_t} tokens in total; a bug-fix approval allows {FIX_LINES} / {FIX_TOKENS}")
+    problems += growth.values()
     if m and m.group(1).lower() == "lock-exception" and problems:
         notes += [f"owner approval {m.group(2)} (lock-exception): {len(problems)} problem(s) allowed"] + ["allowed: " + p.split("\n", 1)[0] for p in problems]
         problems = []
@@ -1468,6 +1595,8 @@ def self_test() -> int:
         "PEMS.Persistence/Servises/MaterialStockService.cs": "public class MaterialStockService : IMaterialStockService\n{\n    public int Move() => 1;\n}\n",
         "PEMS.Web/PEMS.Web.csproj": "<Project>\n  <ItemGroup>\n    <Content Include=\"wwwroot/**\" />\n  </ItemGroup>\n</Project>\n",
         "tools/module-guard/guard.py": "print(1)\n",
+        "PEMS.Web/Things/Gadget.cs": "namespace PEMS.Web.Things;\nclass Gadget\n{\n    int X() => 1;\n    int Y() => 2;\n}\n",
+        "PEMS.Web/Views/Account/Login.cshtml": "<div>\n  <pems-field name=\"user\" />\n</div>\n",
         f"{DEFS}/module/core/shop.json": json.dumps({"payload": {}}),
         f"{DEFS}/model/core/shop.order.json": json.dumps({"payload": {"actions": [{"handler": "operation.invoke", "parameters": {"model": "Shop", "action": "Close"}}]}}),
         f"{DEFS}/flow/core/shop.order.json": json.dumps({"payload": {"transitions": [{"key": "a", "check": "shop.vote"}],
@@ -1507,6 +1636,7 @@ def self_test() -> int:
     eng = "PEMS.Web/Definitions/ModelViews.cs"
     orders = "PEMS.Web/Functions/Shop/Orders.cs"
     desk = "PEMS.Persistence/Servises/OrderDesk.cs"
+    loose, login = "PEMS.Web/Things/Gadget.cs", "PEMS.Web/Views/Account/Login.cshtml"
     act = f"{DEFS}/model/core/shop.order.json"
     flow = f"{DEFS}/flow/core/shop.order.json"
     new_file = {"PEMS.Web/Functions/Shop/New.cs": "namespace PEMS.Web.Functions.Shop;\nclass N\n{\n    public int ApproveOrder() => 1;\n}\n"}
@@ -1538,7 +1668,18 @@ def self_test() -> int:
               "    <PackageReference Include=\"Some.Lib\" Version=\"1.0.0\" />\n  </ItemGroup>"), "a new ProjectReference and package"),
         ({"PEMS.Web/Controllers/ChartHostController.cs": "namespace PEMS.Web.Controllers;\npublic class ChartHostController\n{\n" + logic + "}\n"},
          "a new engine host controller"),
-        ({"PEMS.Web/Things/Widget.cs": "class W { int X() => 1; }\n"}, "a file in an unsure folder is open"),
+        ({"PEMS.Application/Interfaces/IDefinitionDesigner.cs": base_files["PEMS.Application/Interfaces/IDefinitionDesigner.cs"].replace(
+            "int Save();", "int Save();\n    [PemsOperation(\"Designer\", \"SetPhaseGuard\")]\n    int SetPhaseGuard();")}, "v7: a new operation of a platform admin page"),
+        (append(loose, "public class W2\n{\n" + logic + "}\n"), "an existing file no row decides is open"),
+        ({loose: None, "PEMS.Web/Things/Gadgets/Gadget.cs": base_files[loose]}, "v7: a file no row decides is moved"),
+        ({loose: None, "PEMS.Web/Definitions/Gadget.cs": base_files[loose]}, "v7: such a file moves into an engine folder"),
+        ({f"{ACCEPTED_DEFS}sign-in.json": json.dumps({"kind": "screen", "key": "account.sign-in", "payload": {"sections": [{"component": "field"}]}})},
+         "v7: the definition of an accepted page stands in code"),
+        ({loose: None, "PEMS.Domain/Entities/QualityFinding.cs": "public class QualityFinding { public int Id { get; set; } }\n",
+          "PEMS.Application/Interfaces/IQualityFindingCommandService.cs": "public interface IQualityFindingCommandService\n{\n    int X() => 1;\n}\n",
+          }, "v7: an old file under a new name, smaller"),
+        ({login: "<pems-page />\n"}, "v7: an accepted page shrinks"),
+        ({"PEMS.UI/Components/DesignInput.cs": "public class DesignInput { int X() => 1; }\n"}, "v7: 'sign' and 'in' inside other words are no page name"),
         (append("PEMS.Web/Functions/EngineRegistrations.Functions.cs", "public static class More { public static int M() => 2; }\n"), "the engine scan of the home grows"),
         (append(eng, "public sealed class Recalc : INamedFunction { public string Name => \"core.recalc\"; }\n")
          | {f"{DEFS}/flow/core/shop.order.json": base_files[flow].replace('"check": "shop.vote"', '"check": "core.recalc"')}, "a generic engine function a flow names"),
@@ -1608,6 +1749,23 @@ def self_test() -> int:
     bad = [   # BAD: refused, and the message teaches (text it must contain, pattern id or None)
         (new_file, "new file", "flow", "a new Functions file"),
         (append(orders, "public class More\n{\n" + logic + "}\n"), "Functions/Shop: ", None, "a grown Functions file"),
+        ({"PEMS.Web/Things/Widget.cs": "class W { string X() => \"shop.order\"; }\n"}, "outside the generic folders", None,
+         "v7: a new file no row decides that names a module"),
+        ({loose: None, "PEMS.Web/Things/Gadget2.cs": base_files[loose] + "class More\n{\n    string S() => \"shop.order\";\n" + logic + "}\n"},
+         "outside the generic folders", None, "v7: a rename of such a file that adds module code"),
+        ({f"{ACCEPTED_DEFS}SignIn.cs": "class SignIn { int X() => 1; }\n"}, "outside the generic folders", None,
+         "v7: code in the folder of the accepted definitions"),
+        ({f"{ACCEPTED_DEFS}sign-in.json": json.dumps({"payload": {"load": {"query": "shop.other"}}})}, "query shop.other", None,
+         "v7: an accepted definition calls new module C#"),
+        ({"PEMS.Domain/Entities/QualityFinding.cs": "public class QualityFinding { public int Id { get; set; } }\n",
+          "PEMS.Application/Interfaces/IQualityFindingCommandService.cs": "public interface IQualityFindingCommandService { int X(); }\n"}, "outside the generic folders",
+         None, "v7: a new interface named after a module entity"),
+        (append(login, "<div class=\"extra\">@Model.Title</div>\n"), "accepted pages: ", None, "v7: an accepted page grows by hand"),
+        (append(orders, "public class Extra\n{\n    " + op.format(a="Split").replace('"Shop"', '"Designer"') + "\n    public int S() => 1;\n}\n"), "Designer.Split", None,
+         "v7: a platform model's name on an operation in a module file"),
+        ({"PEMS.UI/Components/LoginCard.cs": "public class LoginCard { int X() => 1; }\n"}, "named for an accepted page", None,
+         "v7: a component named for an accepted page"),
+        ({"PEMS.UI/wwwroot/pems-sign-in.css": ".a { color: red }\n"}, "named for an accepted page", None, "v7: a component style named for an accepted page"),
         ({"PEMS.Web/Services/Hidden.cs": "namespace PEMS.Web.Functions.Shop;\nclass H { }\n"}, "outside", None, "a Functions namespace outside its folder"),
         ({"PEMS.Web/Definitions/Tags2.cs": "namespace PEMS.Web { namespace Functions.Shop { class T { } } }\n"}, "outside", None, "A4: a nested namespace in an engine folder"),
         ({"PEMS.Web/Definitions/Tags3.cs": "namespace PEMS.Web. Functions .Shop;\nclass T { }\n"}, "outside", None, "A8: a spaced namespace"),
@@ -1709,8 +1867,17 @@ def self_test() -> int:
          "Vote2 @", None, "G2: a split file with one more named class"),
         ({tags: split_a, orders: base_files[orders] + vote, svc: base_files[svc] + vote}, "Vote @", None, "G2: a moved class that stands twice"),
         ({orders: one_more}, "Functions/Shop", None, "G3: an old caller grows and nothing is deleted"),
-        ({**fat_gone, orders: one_more}, "Functions/Shop", None, "G3: deleting one module file does not pay for growth in another place"),
-        ({**fat_gone, **reopen}, "Shop.Reopen", None, "G3: a deletion does not pay for a new operation"),
+        ({**fat_gone, letter: base_files[letter] + "public class More\n{\n" + logic + "}\n"}, "correspondence code in PEMS.Persistence", None,
+         "v7: one module that gets smaller does not pay for another"),
+        ({**fat_gone, login: base_files[login] + "<p>@Model.Title</p>\n"}, "accepted pages: ", None, "v7: deleted module code does not pay for an accepted page"),
+        ({**fat_gone, **new_file}, "a new file of module code", None, "v7: a new module file is refused, whatever else is deleted"),
+        ({**fat_gone, **append(eng, "public static class Pick\n{\n    public static bool M(string m) => m == \"shop.order\";\n}\n")}, "names a module", None,
+         "v7: deleted module code does not pay for a module name in an engine"),
+        ({**fat_gone, **reopen, **{desk: base_files[desk]}, "PEMS.Web/Functions/Shop/Tags.cs": base_files["PEMS.Web/Functions/Shop/Tags.cs"].replace(
+            "shop.vote", "shop.vote9") + "public sealed class V2 : NamedCommand\n{\n    public override string Name => \"shop.more9\";\n}\n"}, "shop.more9", None,
+         "v7: more new names than old ones gone"),
+        ({**fat_gone, **append(orders, "public class Extra\n{\n    " + op.format(a="Split") + "\n    public int S() => 1;\n}\n")}, "Shop.Split", None,
+         "G3: a deletion does not pay for a new operation that replaces nothing"),
         ({slugs: base_files[slugs].replace(" \"shop.order\";", " \"\";"), **edit(eng, 'm == "x"', 'm == "shop.order"')}, "names a module", None,
          "G1: a removed name does not pay for a slug condition in another engine file"),
         ({tags: split_a, orders: base_files[orders] + vote.replace("NamedCommand", "IActionHandler")}, "Vote @", None, "G2: a class of the same name that is another kind of piece"),
@@ -1739,6 +1906,8 @@ def self_test() -> int:
         cases.append((all("do instead" in p for p in problems) and (pid is None or not rows or taught(problems, pid)), f"BAD teaches{' ' + pid if pid else ''}: " + what))
     cases += [
         (run(longer, body="owner-exception: SCRUM-1\nlock-exception: SCRUM-1\nbug-fix: SCRUM-1") != [], "the pull request text is ignored"),
+        (run({**fat_gone, orders: one_more}) == [], "GOOD: v7: code moves inside a module that gets smaller"),
+        (run({**fat_gone, **reopen}) == [], "GOOD: v7: an operation that replaces an old one while its module gets smaller"),
         (run({**new_file, **reopen}, approval="lock-exception: SCRUM-1") == [], "the owner's lock-exception approval passes"),
         (run(added(40), approval="bug-fix: SCRUM-1") == [], "a bug-fix approval allows 40 lines"),
         (run(added(60), approval="bug-fix: SCRUM-1") != [], "a bug-fix approval refuses 60 lines"),
@@ -1933,9 +2102,11 @@ def main() -> int:
         print("MODULE-CODE note:", n)
     for p in problems:
         print("MODULE-CODE:", p)
+    accepted = head["size"].pop(ACCEPTED_PLACE, [0, 0])
     t, n = sum(s[0] for s in head["size"].values()), sum(s[1] for s in head["size"].values())
     print(f"module code: {n} code lines ({t} tokens) in {len(head['size'])} module places; {len(head['operations'])} operations, "
-          f"{len(head['module-named'])} module-named names, {len(head['targets'])} C# targets in definitions; {len(problems)} problem(s)"
+          f"{len(head['module-named'])} module-named names, {len(head['targets'])} C# targets in definitions; {accepted[1]} hand-written lines in accepted pages, "
+          f"{len(head['engine-names'])} module names in engines, {len(head['unsure'])} files no row decides; {len(problems)} problem(s)"
           + (" (report only)" if a.report else ""))
     if problems and not a.ci:
         print("Before coding a module task: python tools/module-guard/plan_check.py <plan>. Engines and components may grow; module C# may not.")

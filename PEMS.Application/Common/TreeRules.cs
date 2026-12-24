@@ -10,7 +10,7 @@ public enum TreeProblem
 }
 
 /// <summary>
-/// SCRUM-1302 (E1-A7, A11): the shared tree check of a parent field, taken out of the tag tree (<see cref="TagTreeRules"/>) for the record engine's <c>tree</c> lookups too.
+/// SCRUM-1302 (E1-A7, A11): the shared tree check of a parent field, first the check of the tag tree, for the record engine's <c>tree</c> lookups too.
 /// It walks the parent chain up from the new parent: reaching the node itself, or a node seen before, is a cycle; a chain whose depth plus the moved part's height passes the limit is too deep.
 /// </summary>
 public static class TreeRules

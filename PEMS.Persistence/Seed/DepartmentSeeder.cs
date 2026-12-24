@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Persistence.Context;
+using PEMS.Domain.Common;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Seed;
@@ -35,6 +36,7 @@ public static class DepartmentSeeder
             {
                 Code = code,
                 Name = name,
+                OrganizationDomain = OrganizationDomains.IsValid(name) ? name : null,   // SCRUM-1350: a department named as a domain is of it
                 IsActive = true,
                 CreatedDate = DateTime.Now
             });

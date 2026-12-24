@@ -167,7 +167,7 @@ public sealed class ReliabilityShippedTests
             ("class-all-rows", [Row(("id", 1), ("code", "ROT"), ("name", "Rotating"), ("parentId", null)), Row(("id", 2), ("code", "PMP"), ("name", "Pump"), ("parentId", 1)), Row(("id", 3), ("code", "VLV"), ("name", "Valve"), ("parentId", null))]),
             ("rcm-class-equipment", [Row(("equipmentClassId", 2), ("count", 4)), Row(("equipmentClassId", 3), ("count", 1))]),
             ("rcm-activity-rows", [Row(("id", 10), ("classIds", "1"), ("standardIds", "5, 6"), ("strategyTypeIds", null))]),
-            ("class-pm-template-rows", [Row(("id", 20), ("equipmentClassId", 2))]), ("class-job-plan-rows", []), ("rcm-mode-rows", []));
+            ("class-pm-template-rows", [Row(("pMTemplateId", 20), ("equipmentClassId", 2))]), ("class-job-plan-rows", []), ("rcm-mode-rows", []));
 
         var pump = rows.Read("class-coverage").Single(r => (string?)r["name"] == "Pump");
         Assert.Equal([1d, 1d, 2d, 0d], new[] { "activities", "pmTemplates", "standardReferences", "failureModes" }.Select(c => Number(pump[c])!.Value));

@@ -27,7 +27,7 @@ public class WorkOrder : BaseEntity
     // ==============================================================================
     // طبق «PEMS Phase 7 — Maintenance Intelligence» بند ۱۲: سررسیدی که این WorkOrder (اگر از
     // یک MaintenancePlan تولید شده) قرار بود پوشش دهد - در لحظه‌ی تولید از
-    // MaintenancePlan.NextDueDate کپی می‌شود (PMGenerationService)، پیش از این‌که خودِ Plan آن
+    // MaintenancePlan.NextDueDate کپی می‌شود (کنش maintenance-plan-generate-wo)، پیش از این‌که خودِ Plan آن
     // را جلو ببرد. بدون این فیلد، محاسبه‌ی «به‌موقع تکمیل شد یا دیر» بعداً غیرممکن است چون
     // NextDueDate هر بار جلو می‌رود. برای WorkOrder های اصلاحی/اضطراری/دستی همیشه Null است؛
     // برای رکوردهای تاریخی پیش از این فیلد هم Null می‌ماند (طبق بند ۳۸: هرگز جعل نمی‌شود).

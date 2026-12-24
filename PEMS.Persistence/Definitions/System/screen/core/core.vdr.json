@@ -3120,6 +3120,7 @@
           "permission": "VDR.View",
           "parameters": {
             "recordType": "correspondence.letter",
+            "permission": "VDR.View",
             "fields": [
               "letter-type",
               "letter-number",
@@ -3133,8 +3134,7 @@
             },
             "sort": [
               "-letter-date"
-            ],
-            "allRows": true
+            ]
           }
         }
       },

@@ -102,7 +102,7 @@
                       }
                     },
                     {
-                      "key": "subject",
+                      "key": "subjectText",
                       "label": {
                         "en": "Subject",
                         "fa": "موضوع"
@@ -110,7 +110,7 @@
                       "wide": true
                     },
                     {
-                      "key": "body",
+                      "key": "bodyText",
                       "label": {
                         "en": "Body",
                         "fa": "متن"
@@ -148,30 +148,6 @@
             ]
           },
           "permission": "Correspondence.Approve"
-        }
-      }
-    },
-    "sources": {
-      "letter-template-preview": {
-        "version": 1,
-        "title": {
-          "en": "Letter template preview",
-          "fa": "پیش‌نمایش قالب نامه"
-        },
-        "description": {
-          "en": "Letter template preview",
-          "fa": "پیش‌نمایش قالب نامه"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "computed",
-          "parameters": {
-            "query": "correspondence.template-preview",
-            "args": {
-              "id": "param:id?"
-            },
-            "filterRows": true
-          }
         }
       }
     }

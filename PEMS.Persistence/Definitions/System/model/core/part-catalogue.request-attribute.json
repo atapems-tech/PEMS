@@ -1,0 +1,125 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.request-attribute",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویژگی درخواست",
+    "en": "Request attribute"
+  },
+  "description": {
+    "fa": "ویژگی‌های یک درخواست کاتالوگ قطعه، روی جدول PartCatalogueRequestAttributes.",
+    "en": "The attributes of a part catalogue request, on the table PartCatalogueRequestAttributes."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "request-attribute",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueRequestAttribute",
+        "table": {
+          "name": "PartCatalogueRequestAttributes",
+          "key": "RequestAttributeId"
+        },
+        "columns": {
+          "request": "PartCatalogueRequestId",
+          "name": "Name",
+          "value": "Value",
+          "sort-order": "SortOrder"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "request",
+        "type": "lookup",
+        "title": {
+          "fa": "درخواست",
+          "en": "Request"
+        },
+        "target": "part-catalogue.request",
+        "required": true
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "fa": "نام",
+          "en": "Name"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "value",
+        "type": "text",
+        "title": {
+          "fa": "مقدار",
+          "en": "Value"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "sort-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "default": 0
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "from": "request"
+          }
+        ]
+      },
+      "gates": {
+        "edit": {
+          "permission": "PartCatalogue.Create",
+          "where": {
+            "request.requester": "$userEmployee",
+            "request.status": {
+              "in": [
+                "Draft",
+                "Returned"
+              ]
+            }
+          },
+          "message": {
+            "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست.",
+            "en": "The request cannot be edited in its current status."
+          }
+        }
+      }
+    }
+  }
+}

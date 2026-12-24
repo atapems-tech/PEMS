@@ -1,4 +1,3 @@
-using PEMS.Application.Inventory;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Tests.Procurement;

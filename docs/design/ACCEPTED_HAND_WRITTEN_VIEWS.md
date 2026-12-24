@@ -4,6 +4,8 @@ Owner decision, 2026-12-09 (SCRUM-1218, SCRUM-1013; answers SCRUM-833). The spri
 
 > **Owner, 2026-12-16:** being accepted means that the **definition** of such a page may stay in code. It does not mean hand-written markup: the page should be built by our engines from our components, with a definition held in code. So it still works when the definition store is broken. The views below are still hand-written Razor over our components. Moving them to a definition in code is part of the new module-by-module plan.
 
+> **Owner, 2026-12-24 (SCRUM-1369):** the components and engines of an accepted page must be generic and reusable, like for every other page. The only thing accepted is that the definition comes from code in some folders, not from the database, for now. The folder is `PEMS.Web/AcceptedPages/` (JSON, the schema of the four kinds, no code). The hand-written views below are the state until SCRUM-1370 converts them: they may shrink, never grow. This wins over rule 1 below where they differ.
+
 ## The rule for every accepted view
 
 1. **Library pieces only.** The view and its form stay hand-written Razor. Every visible piece is a registered PEMS.UI component (`pems-field`, `pems-button`, `pems-link`, `pems-icon`, `pems-image`, `pems-heading`, `pems-text`, `pems-card`, `pems-form`, `pems-validation-summary`, ...). The adoption ratchet holds these views at 0.

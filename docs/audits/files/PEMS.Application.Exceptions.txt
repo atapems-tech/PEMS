@@ -1,0 +1,4 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Application/Exceptions/DocumentFrozenException.cs | clean | 910fe79ca7 |  | 
+PEMS.Application/Exceptions/PemsExceptions.cs | clean | e0cea35022 |  | 
+PEMS.Application/Exceptions/StorageException.cs | clean | c9a231ba30 |  | 

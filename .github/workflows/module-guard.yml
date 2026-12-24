@@ -9,6 +9,7 @@ name: PEMS module guard
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
+    branches: [main]        # the rule binds main (owner 2026-12-24, SCRUM-1369); a working branch, or a pull request into one, is free
   pull_request_review:
     types: [submitted, dismissed]
   merge_group:
@@ -22,6 +23,7 @@ permissions:
 
 jobs:
   module-code-lock:
+    if: ${{ github.event_name != 'pull_request_review' || github.event.pull_request.base.ref == 'main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -73,7 +75,7 @@ jobs:
 
   module-guard:
     needs: module-code-lock
-    if: ${{ always() }}
+    if: ${{ always() && (github.event_name != 'pull_request_review' || github.event.pull_request.base.ref == 'main') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -93,6 +95,14 @@ jobs:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           LOCK_APPROVAL: ${{ needs.module-code-lock.outputs.approval }}
         run: python3 tools/module-guard/guard.py --base "$PR_BASE_SHA"
+
+      # File audit (SCRUM-1371): a file marked ok in docs/audits/files gets no problem again; an edited file that is not better is a note
+      - name: Self-test of the file audit
+        run: python3 tools/module-guard/file_audit.py --self-test
+
+      - name: Files marked ok stay ok
+        if: github.event_name == 'pull_request' || github.event_name == 'pull_request_review'
+        run: python3 tools/module-guard/file_audit.py --check --base HEAD^1 --head HEAD
 
       # G3 ratchet (SCRUM-1099): no new Persian-only string literal in C#; the per-file counts in g3-baseline.json only go down
       - name: Self-test of the G3 literal check

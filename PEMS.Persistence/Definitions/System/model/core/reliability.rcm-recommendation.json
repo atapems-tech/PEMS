@@ -345,7 +345,6 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "permission": "Reliability.View",
           "parameters": {
             "recordType": "maintenance.strategy",
             "where": {
@@ -361,8 +360,7 @@
             "as": {
               "equipmentId": "equipment",
               "code": "failure-mode-code"
-            },
-            "permission": "Reliability.View"
+            }
           }
         }
       },
@@ -379,7 +377,6 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
-          "permission": "Reliability.View",
           "parameters": {
             "recordType": "maintenance.strategy-assignment",
             "where": {
@@ -400,8 +397,7 @@
             "as": {
               "strategyId": "strategy",
               "equipmentId": "equipment"
-            },
-            "permission": "Reliability.View"
+            }
           }
         }
       },
@@ -418,7 +414,6 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
-          "permission": "Reliability.View",
           "parameters": {
             "source": "rcm-strategies-assigned",
             "maxRows": 50000,
@@ -524,6 +519,7 @@
           "permission": "Reliability.View",
           "parameters": {
             "source": "rcm-strategy-equipment",
+            "permission": "Reliability.View",
             "maxRows": 50000,
             "stages": [
               {

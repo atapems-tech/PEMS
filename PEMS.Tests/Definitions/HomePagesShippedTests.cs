@@ -122,9 +122,9 @@ public sealed class HomePagesShippedTests
     [Fact]
     public void A_step_changes_or_deletes_the_rows_it_finds_never_both()
     {
-        var both = JsonNode.Parse("""{ "recordType": "shop.price", "where": { "owner": 1 }, "set": { "amount": "1" }, "remove": true }""")!.AsObject();
+        var both = JsonNode.Parse("""{ "recordType": "shop.price", "where": { "owner": 1 }, "set": { "amount": "1" }, "delete": true }""")!.AsObject();
         Assert.Contains(new RecordUpdateWhereAction(null!).ValidateParameters(both), e => e.Pointer == "/set");
-        both.Remove("remove"); both.Remove("set");
+        both.Remove("delete"); both.Remove("set");
         Assert.Contains(new RecordUpdateWhereAction(null!).ValidateParameters(both), e => e.Pointer == "/set" && e.Code == "required");
     }
 

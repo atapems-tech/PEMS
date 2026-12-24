@@ -351,103 +351,15 @@
                         "en": "Downtime (h)",
                         "fa": "توقف (ساعت)"
                       },
-                      "width": 120
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false
                     }
                   ],
                   "density": "compact"
                 }
               }
             ]
-          }
-        }
-      }
-    },
-    "sources": {
-      "asset-failures": {
-        "version": 1,
-        "title": {
-          "en": "asset failures",
-          "fa": "asset failures"
-        },
-        "description": {
-          "en": "asset failures",
-          "fa": "asset failures"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Asset",
-            "action": "Failures",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "asset-head": {
-        "version": 1,
-        "title": {
-          "en": "asset head",
-          "fa": "asset head"
-        },
-        "description": {
-          "en": "asset head",
-          "fa": "asset head"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Asset",
-            "action": "Head",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "asset-inspections": {
-        "version": 1,
-        "title": {
-          "en": "asset inspections",
-          "fa": "asset inspections"
-        },
-        "description": {
-          "en": "asset inspections",
-          "fa": "asset inspections"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Asset",
-            "action": "Inspections",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "asset-work-orders": {
-        "version": 1,
-        "title": {
-          "en": "asset work orders",
-          "fa": "asset work orders"
-        },
-        "description": {
-          "en": "asset work orders",
-          "fa": "asset work orders"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Asset",
-            "action": "WorkOrders",
-            "args": {
-              "id": "param:id"
-            }
           }
         }
       }

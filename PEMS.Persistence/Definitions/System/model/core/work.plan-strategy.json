@@ -1,0 +1,109 @@
+{
+  "kind": "model",
+  "key": "work.plan-strategy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Strategy of a maintenance plan",
+    "fa": "استراتژی یک برنامه‌ی نگهداری"
+  },
+  "description": {
+    "en": "What the generation of a work order reads of the strategy of a maintenance plan (read only): its type, consequence, hidden failure, owner discipline and required skills.",
+    "fa": "آنچه ساخت دستورکار از استراتژی یک برنامه‌ی نگهداری می‌خواند (فقط خواندن): نوع، پیامد، خرابی پنهان، دیسیپلین مالک و مهارت‌های لازم."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "plan-strategy",
+      "titleField": "strategy-type"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "MaintenanceStrategies",
+          "key": "MaintenanceStrategyId"
+        },
+        "columns": {
+          "strategy-type": "StrategyType",
+          "consequence-category": "ConsequenceCategory",
+          "is-hidden-failure": "IsHiddenFailure",
+          "owner-discipline": "OwnerDisciplineId",
+          "required-skills": "RequiredSkills"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "strategy-type",
+        "type": "text",
+        "title": {
+          "en": "Type",
+          "fa": "نوع"
+        }
+      },
+      {
+        "slug": "consequence-category",
+        "type": "text",
+        "title": {
+          "en": "Consequence",
+          "fa": "پیامد"
+        }
+      },
+      {
+        "slug": "is-hidden-failure",
+        "type": "bool",
+        "title": {
+          "en": "Hidden failure",
+          "fa": "خرابی پنهان"
+        }
+      },
+      {
+        "slug": "owner-discipline",
+        "type": "lookup",
+        "title": {
+          "en": "Owner discipline",
+          "fa": "دیسیپلین مالک"
+        },
+        "target": "entity:Discipline",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "required-skills",
+        "type": "text",
+        "title": {
+          "en": "Required skills",
+          "fa": "مهارت‌های لازم"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "MaintenancePlan.Edit"
+          }
+        ]
+      }
+    }
+  }
+}

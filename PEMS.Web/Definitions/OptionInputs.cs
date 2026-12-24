@@ -18,6 +18,9 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public static class OptionInputs
 {
+    /// <summary>SCRUM-1069: the field an <c>order</c> names: <c>"-field"</c> puts the largest first.</summary>
+    public static string? OrderField(string? order) => order is { Length: > 1 } && order[0] == '-' ? order[1..] : order;
+
     public const int MaxFirst = 5;
 
     /// <summary>The definition check of <c>first</c>.</summary>

@@ -1,0 +1,98 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.currency",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارز",
+    "en": "Currency"
+  },
+  "description": {
+    "fa": "ارزهای قیمت قطعه، روی جدول PartCatalogueCurrencies.",
+    "en": "The currencies of a part price, on the table PartCatalogueCurrencies."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "currency",
+      "titleField": "code"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueCurrency",
+        "table": {
+          "name": "PartCatalogueCurrencies",
+          "key": "CurrencyId"
+        },
+        "columns": {
+          "code": "Code",
+          "name": "Name",
+          "name-fa": "NameFa",
+          "sort-order": "SortOrder"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 10,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "fa": "نام",
+          "en": "Name"
+        },
+        "maxLength": 60
+      },
+      {
+        "slug": "name-fa",
+        "type": "text",
+        "title": {
+          "fa": "نام فارسی",
+          "en": "Persian name"
+        },
+        "maxLength": 60
+      },
+      {
+        "slug": "sort-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Sort order"
+        },
+        "default": 0
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

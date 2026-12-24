@@ -1,0 +1,7 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Licensing/Fingerprint/FingerprintCollector.cs | clean | 5f2dda43ac |  | 
+PEMS.Licensing/Fingerprint/FingerprintComparer.cs | clean | c3a8d10f44 |  | 
+PEMS.Licensing/Fingerprint/LinuxSignalSource.cs | clean | 1865f76cd5 |  | 
+PEMS.Licensing/Fingerprint/SignalCatalog.cs | clean | d6bf41a538 |  | 
+PEMS.Licensing/Fingerprint/SignalHasher.cs | clean | 25135a26da |  | 
+PEMS.Licensing/Fingerprint/WindowsSignalSource.cs | clean | 6eba8a0eaf |  | 

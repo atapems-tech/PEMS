@@ -1,0 +1,4 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.UI/Views/Shared/Components/PemsTable/Default.cshtml | clean | 8ed7e7c3a7 |  | 
+PEMS.UI/Views/Shared/_PemsLoadingOverlay.cshtml | clean | 09507f1d56 |  | 
+PEMS.UI/Views/Shared/_PemsState.cshtml | clean | bda950ffdf |  | 

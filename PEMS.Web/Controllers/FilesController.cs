@@ -141,11 +141,6 @@ public class FilesController : Controller
             return documentExists ? (true, null) : (false, "Parent document not found or inactive");
         }
 
-        if (attachment.LetterId.HasValue)
-        {
-            return await CheckLetterAccessAsync(attachment.LetterId.Value);
-        }
-
         if (attachment.TechnicalQueryId.HasValue)
         {
             var exists = await _context.Set<PEMS.Domain.Entities.TechnicalQuery>()
@@ -162,20 +157,6 @@ public class FilesController : Controller
         // بدون هیچ FK والدی (مثلاً پیوست‌های Comment/Reply ماژول VDR که طبق طراحی موجود
         // DocumentId ندارند) - سطح دسترسی امروز هم همین است: فقط ورود معتبر
         return (true, null);
-    }
-
-    /// <summary>
-    /// A file of a letter is open to whoever may open the letter: the right of the letter page (Correspondence.View), then the one rule of the letters (<see cref="LetterVisibility"/>, the same as
-    /// LetterAccessRules.CanView); SystemAdmin and Correspondence.Approve see every letter. Before, it was enough that the letter existed.
-    /// </summary>
-    private async Task<(bool Allowed, string? Reason)> CheckLetterAccessAsync(int letterId)
-    {
-        if (!(await _accessControlService.AuthorizeForRolesAsync(_currentUser.Roles, "Correspondence", "View")).Allowed) return (false, "No right to view letters");
-        var seesAll = _currentUser.Roles.Contains(PEMS.Persistence.Identity.SystemRoles.SystemAdmin)
-            || (await _accessControlService.AuthorizeForRolesAsync(_currentUser.Roles, "Correspondence", "Approve")).Allowed;
-        var letters = _context.Letters.AsNoTracking().Where(x => x.LetterId == letterId && x.IsActive);
-        var visible = await (await LetterVisibility.ApplyAsync(_context, letters, seesAll, _currentUser.UserId)).AnyAsync();
-        return visible ? (true, null) : (false, "The letter is not visible to this user");
     }
 
     private async Task<(bool Allowed, string? Reason)> CheckEngineeringDocumentAccessAsync(int documentId)

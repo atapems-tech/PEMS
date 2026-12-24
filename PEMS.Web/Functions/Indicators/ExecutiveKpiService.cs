@@ -1,14 +1,16 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Functions.Indicators;
 
 /// <summary>
 /// داشبورد مدیریتی KPI. فقط شاخص‌های KpiCatalog را محاسبه می‌کند که داده‌ی واقعی در PEMS دارند؛ تا جای ممکن از سرویس‌های
-/// موجود (IKpiService, IReliabilityService, IReliabilityIntelligenceService) بازاستفاده می‌شود و فقط برای موجودی/تولید/مدارک/
+/// موجود (IKpiService و منابع ماژول قابلیت اطمینان از راه IDefinedReads) بازاستفاده می‌شود و فقط برای موجودی/تولید/مدارک/
 /// وضعیت تجهیز کوئری مستقیم دارد (سرویس مشابهی نبود). اگر داده‌ی کافی برای یک شاخص نیست، Value=null (NoData) می‌ماند -
 /// هرگز صفر یا عدد نمونه‌ی جعلی نمایش داده نمی‌شود.
 /// </summary>
@@ -25,17 +27,14 @@ public class ExecutiveKpiService : IExecutiveKpiService
 
     private readonly PEMSDbContext _ctx;
     private readonly IKpiService _kpi;
-    private readonly IReliabilityService _reliability;
-    private readonly IReliabilityIntelligenceService _intelligence;
+    private readonly IDefinedReads _defined;
     private readonly IKpiTargetService _targets;
 
-    public ExecutiveKpiService(PEMSDbContext ctx, IKpiService kpi, IReliabilityService reliability,
-        IReliabilityIntelligenceService intelligence, IKpiTargetService targets)
+    public ExecutiveKpiService(PEMSDbContext ctx, IKpiService kpi, IDefinedReads defined, IKpiTargetService targets)
     {
         _ctx = ctx;
         _kpi = kpi;
-        _reliability = reliability;
-        _intelligence = intelligence;
+        _defined = defined;
         _targets = targets;
     }
 
@@ -122,33 +121,34 @@ public class ExecutiveKpiService : IExecutiveKpiService
 
     // ------------------------------------------------------------------ Reliability
 
+    /// <summary>SCRUM-1090: one number of the row a module's source gives; null when the source gave nothing.</summary>
+    internal static decimal? Number(IReadOnlyDictionary<string, object?>? row, string column) => row?.GetValueOrDefault(column) is { } value ? Convert.ToDecimal(value, CultureInfo.InvariantCulture) : null;
+
     private async Task AddReliabilityAsync(Action<string, decimal?, string?> add, DateTime start, DateTime end)
     {
-        var fleet = await _reliability.GetFleetReliabilityAsync();
+        var fleet = (await _defined.RowsOfRoleAsync("fleet-summary", null, 1)).FirstOrDefault();
 
         // میانگین ساده‌ی تجهیزهایی که داده‌ی کافی دارند؛ n در توضیح می‌آید تا «میانگین کل ناوگان» برداشت نشود
-        (decimal? value, string? detail) Mean(Func<EquipmentReliabilityDto, double?> pick, int decimals)
+        void Mean(string key, string count, string mean, int decimals)
         {
-            var values = fleet.Select(pick).Where(v => v.HasValue).Select(v => v!.Value).ToList();
-            return values.Count == 0 ? (null, null)
-                : (Math.Round((decimal)values.Average(), decimals), $"n={values.Count} of {fleet.Count} equipment with enough data (all-time)");
+            var hours = Number(fleet, count) > 0 ? Number(fleet, mean) : null;
+            add(key, hours is null ? null : Math.Round(hours.Value, decimals), hours is null ? null : $"n={Number(fleet, count)} of {Number(fleet, "equipmentCount")} equipment with enough data (all-time)");
         }
 
-        var (mtbf, mtbfDetail) = Mean(e => e.MTBFHours, 0);
-        var (mttr, mttrDetail) = Mean(e => e.MTTRHours, 1);
-        var (availability, availabilityDetail) = Mean(e => e.AvailabilityPercent, 1);
-        add("fleet_mtbf", mtbf, mtbfDetail);
-        add("fleet_mttr", mttr, mttrDetail);
-        add("fleet_availability", availability, availabilityDetail);
-        add("failure_count", fleet.Count == 0 ? null : fleet.Sum(e => e.FailureCount), fleet.Count == 0 ? null : "all-time, active failure records");
+        Mean("fleet_mtbf", "mtbfCount", "mtbfHours", 0);
+        Mean("fleet_mttr", "mttrCount", "mttrHours", 1);
+        Mean("fleet_availability", "availabilityCount", "availabilityPercent", 1);
+        var hasFailures = Number(fleet, "equipmentCount") > 0;
+        add("failure_count", hasFailures ? Number(fleet, "failureCount") : null, hasFailures ? "all-time, active failure records" : null);
 
-        var repeats = await _intelligence.GetRepeatFailuresAsync(start, end, 90);
-        add("repeat_failure_groups", repeats.Count, "90-day window");
+        // the last day counts whole, so the end is handed over with its time
+        string At(DateTime at) => at.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
+        var repeats = (await _defined.RowsOfRoleAsync("repeat-failure-summary", [new("f.from", At(start)), new("f.to", At(end))], 1)).FirstOrDefault();
+        add("repeat_failure_groups", Number(repeats, "groupCount"), "90-day window");
 
-        var matrix = await _intelligence.GetCriticalityFailureMaintenanceMatrixAsync();
-        var classA = matrix.FirstOrDefault(r => r.CriticalityClass == "A");
-        add("uncovered_critical_equipment", classA == null ? null : classA.EquipmentCount - classA.StrategyCoveredEquipmentCount,
-            classA == null ? null : $"class A equipment without an active maintenance strategy ({classA.EquipmentCount} class A in total)");
+        var critical = (await _defined.RowsOfRoleAsync("critical-coverage", null, 1)).FirstOrDefault();
+        add("uncovered_critical_equipment", Number(critical, "uncoveredCount"),
+            critical is null ? null : $"class A equipment without an active maintenance strategy ({Number(critical, "equipmentCount")} class A in total)");
     }
 
     // ------------------------------------------------------------------ Equipment

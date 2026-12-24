@@ -99,6 +99,10 @@ public sealed class FailureModeCatalogShippedTests
         Assert.False(RecordTreeWhere.IsShape(JsonNode.Parse("""{ "entity": "EquipmentClass", "of": 5 }""")));
         Assert.False(RecordTreeWhere.IsShape(JsonNode.Parse("""{ "entity": "EquipmentClass", "parent": "P", "of": 5, "side": "sideways" }""")));
         Assert.False(RecordTreeWhere.IsShape(JsonNode.Parse("""{ "entity": "Equipment Class", "parent": "P", "of": 5 }""")));
+        // the node may be the field of a row another where finds; that where holds no tree itself
+        Assert.True(RecordTreeWhere.IsShape(JsonNode.Parse("""{ "entity": "E", "parent": "P", "of": { "recordType": "shop.product", "field": "category", "where": { "code": "param:code" }, "optional": true } }""")));
+        Assert.False(RecordTreeWhere.IsShape(JsonNode.Parse("""{ "entity": "E", "parent": "P", "of": { "recordType": "shop.product", "field": "category" } }""")));
+        Assert.False(RecordTreeWhere.IsShape(JsonNode.Parse("""{ "entity": "E", "parent": "P", "of": { "recordType": "shop.product", "field": "category", "where": { "c": { "inTree": { "entity": "E", "parent": "P", "of": 5 } } } } }""")));
         // inside "$or" the part is refused: it is resolved at the top level of a where only
         Assert.False(RecordWhere.IsWhere(JsonNode.Parse("""{ "$or": [ { "a": 1 }, { "b": { "inTree": { "entity": "E", "parent": "P", "of": 5 } } } ] }"""), requireEntry: true));
 

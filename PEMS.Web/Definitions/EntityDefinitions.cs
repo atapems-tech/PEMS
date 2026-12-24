@@ -161,6 +161,19 @@ internal static class EntityAccess
         return granted;
     }
 
+    /// <summary>
+    /// SCRUM-1350: <c>"permission": "Module.Action"</c> in the parameters of an entity grid or aggregate (the twin of <c>permission</c> of entity.read and of the record sources): who holds it reads
+    /// the columns this one source names, whatever the entity's own readers are; the row scope of the entity still holds. It opens the source only: what follows a reference (a where path, a
+    /// sort through a reference, a lookup) keeps asking the rights of the related entity, as under a read grant. A pipeline does not hand its permission to an entity source, so nothing opens
+    /// that the source does not say itself.
+    /// </summary>
+    public static async Task<IReadOnlySet<string>?> ReadableAsync(IServiceProvider scope, EntityRegistration e, IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        var readable = await ReadableAsync(scope, e, roles, ct);
+        if (ReferenceEquals(readable, e.Readable) || parameters.GetValueOrDefault(RecordAccess.Permission) is not { Length: > 0 } named) return readable;
+        return await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(named, roles, ct) ? e.Readable.ToHashSet(StringComparer.Ordinal) : readable;
+    }
+
     /// <summary>SCRUM-1171: whether <paramref name="readable"/> covers every name a read uses; the full read covers all, as before (its names are checked when the definition loads).</summary>
     public static bool Covers(IReadOnlySet<string> readable, EntityRegistration e, IEnumerable<string> names) => ReferenceEquals(readable, e.Readable) || names.All(readable.Contains);
 }
@@ -829,7 +842,7 @@ public static class EntityLabel
     }
 }
 
-internal static class EntityJson
+public static class EntityJson
 {
     public static string? Str(JsonNode? n) => n is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : null;
 
@@ -970,7 +983,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
     /// </summary>
     private async Task<IReadOnlySet<string>?> GateAsync(IServiceProvider services, EntityRegistration entity, GridDataRequest request, CancellationToken ct)
     {
-        var readable = await EntityAccess.ReadableAsync(services, entity, request.Roles, ct);
+        var readable = await EntityAccess.ReadableAsync(services, entity, request.Parameters, request.Roles, ct);
         if (readable is null) return null;
         string[] Names(string key) => (JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]") as JsonArray ?? []).Select(x => EntityJson.Str(x) ?? "").ToArray();
         if (!EntityAccess.Covers(readable, entity, Used(request.Parameters, Names("fields"), Names("search"), Names("apply")))) return null;
@@ -1002,6 +1015,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             if (!entity.Readable.Contains(f)) errors.Add(new("/fields", "not-readable", "Def_Err_NotReadable", $"'{f}' is not a readable property of {entity.Name}."));
         foreach (var s in EntityJson.Names(parameters["search"]))
             if (entity.ClrType.GetProperty(s)?.PropertyType != typeof(string)) errors.Add(new("/search", "not-text", "Def_Err_Type", $"'{s}' is not a text property; only text properties are searched."));
+        RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);   // SCRUM-1350
         PhaseColumns.Validate(parameters[PhaseColumns.Property], entity, fields, errors);   // SCRUM-1250 (ERP round 1): the phase access of the record a row belongs to
         // SCRUM-1177 (B9): computed columns, an expression over the fields of this data source; a sortable one must be one the database can run
         var sortableComputed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -1161,8 +1175,9 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         // SCRUM-1076 (B2): the cap and the order it is taken in (the definition's sort, then the key)
         var limit = int.TryParse(request.Parameters.GetValueOrDefault("limit"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var capRows) && capRows is >= 1 and <= EntityOptionsProvider.MaxRows ? capRows : (int?)null;
         var capSort = Names("sort").Select(s => new GridSort(EntityCatalog.Camel(s.TrimStart('-')), s.StartsWith('-'))).ToList();
-        var (items, total) = await (Task<(List<Dictionary<string, object?>>, int)>)method.Invoke(null, [db, grid, fields, Names("search").ToHashSet(StringComparer.Ordinal), entity, whereJson, request.Parameters.GetValueOrDefault("presets"), Names("apply"), visible,
+        Task<(List<Dictionary<string, object?>> Items, int Total)> ReadAsync(GridRequest asked) => (Task<(List<Dictionary<string, object?>>, int)>)method.Invoke(null, [db, asked, fields, Names("search").ToHashSet(StringComparer.Ordinal), entity, whereJson, request.Parameters.GetValueOrDefault("presets"), Names("apply"), visible,
             catalog, readable, SignedInUser.From(scope.ServiceProvider, request.UserName), computed.Where(c => c.Sortable).Select(c => (c.Name, c.Expression)).ToList(), limit, capSort, ct])!;
+        var (items, total) = await ReadAsync(grid);
 
         // related counts: one grouped query per count for the rows of this page only
         SignedInUser? countUser = null;
@@ -1225,7 +1240,9 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         // SCRUM-1146: the {{name}} tokens of the template fields, filled from the definition's values (fields already read and covered above)
         if (JsonNode.Parse(request.Parameters.GetValueOrDefault("template") ?? "null") is JsonObject textTemplate)
             foreach (var row in items) TextTemplate.Fill(textTemplate, row, request.Culture);
-        EntityGridColumns.Overlaps(request.Parameters.GetValueOrDefault("overlaps"), items);   // SCRUM-1250 (ERP round 1)
+        // SCRUM-1250 (ERP round 1); SCRUM-1350: a rule that says "over": "all" also compares the rows of the list that are not on this page
+        var overlaps = request.Parameters.GetValueOrDefault("overlaps");
+        EntityGridColumns.Overlaps(overlaps, items, await EntityGridOverlaps.OthersAsync(overlaps, items, total, grid, EntityCatalog.Camel(entity.KeyProperty), async asked => (await ReadAsync(asked)).Items));
         // SCRUM-1250 (ERP round 1): the phase columns of the record each row belongs to; a computed column may read them
         var phase = JsonNode.Parse(request.Parameters.GetValueOrDefault(PhaseColumns.Property) ?? "null");
         await PhaseColumns.FillAsync(scope.ServiceProvider, phase, entity, items, request.Roles, request.Culture);
@@ -1397,6 +1414,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         {
             var d = new Dictionary<string, object?>();
             foreach (var (name, prop) in props) d[name] = prop.GetValue(r) switch { DateTime dt => dt.ToString("s", CultureInfo.InvariantCulture), TimeSpan ts => ts.ToString("hh\\:mm", CultureInfo.InvariantCulture), Enum en => en.ToString(), var v => v };
+            d.TryAdd("id", d[EntityCatalog.Camel(entity.KeyProperty)]);   // SCRUM-1350: the key under the name a record source gives it, so a pipeline joins both alike
             return d;
         }).ToList();
         return (items, total);
@@ -2667,7 +2685,7 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
 /// A map value is a readable property of the source row (<c>from</c>), a constant (<c>value</c>), a value of the invocation (<c>input</c>: a posted value or one an earlier step passed in,
 /// such as the parent's id) or a template over the source row's readable fields (<c>template</c>). The where is the grammar of the entity grid (<see cref="EntityFilters"/>). The caller needs
 /// Create on the entity and the full read of every source; only the source rows the caller may see under its row scope are copied. More rows than <c>limit</c> (default and at most 5000)
-/// refuse the whole step. Returns <c>count</c>. SCRUM-1250 (ERP round 1): the map kind <c>text</c>, a source of text lines and the named <c>permission</c> for the reads are in <see cref="EntityCreateManyInputs"/>.
+/// refuse the whole step; with <c>batch</c> any number is written, batch by batch in one transaction (SCRUM-1350, <see cref="EntityCreateManyBatches"/>). Returns <c>count</c>. SCRUM-1250 (ERP round 1): the map kind <c>text</c>, a source of text lines and the named <c>permission</c> for the reads are in <see cref="EntityCreateManyInputs"/>.
 /// </summary>
 public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCatalog catalog) : EntityWriteAction(scopes, catalog, "entity.createMany"), IStepResultKeys
 {
@@ -2689,6 +2707,7 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
             if (parameters![name] is not null) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of entity.createMany (each source has its own map)."));
         if (parameters!["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxRows))
             errors.Add(new("/limit", "out-of-range", "Def_Err_Range", $"limit is a whole number from 1 to {MaxRows}."));
+        EntityCreateManyBatches.Check(parameters, errors);   // SCRUM-1350
         if (parameters["sources"] is not JsonArray { Count: >= 1 and <= MaxSources } sources)
         {
             errors.Add(new("/sources", "required", "Def_Err_Required", $"sources lists 1 to {MaxSources} sources {{ entity, where, sort, limit, map }}."));
@@ -2699,13 +2718,15 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
             var at = $"/sources/{i}";
             if (sources[i] is not JsonObject source) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A source is an object { entity, where, sort, limit, map }.")); continue; }
             if (EntityCreateManyInputs.IsLines(source)) { errors.AddRange(EntityCreateManyInputs.CheckLines(source, child, at)); continue; }   // SCRUM-1250 (ERP round 1): the lines of a text as a source
+            if (EntityCreateManyModels.Is(source)) { errors.AddRange(EntityCreateManyModels.Check(source, child, at, MaxRows)); continue; }   // SCRUM-1350: the rows of a model as a source
             var from = Catalog.Get(EntityJson.Str(source["entity"]));
             if (from is null) { errors.Add(new($"{at}/entity", "unknown-entity", "Def_Err_UnknownEntity", "The source entity is not registered.")); continue; }
             foreach (var p in source) if (!CatalogInputs.Of("action:entity.createMany.source").Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a source."));
             if (source["where"] is { } where)
             {
-                if (where is JsonObject w) errors.AddRange(EntityFilters.Validate(from, w, $"{at}/where", Catalog));
+                if (where is JsonObject w) errors.AddRange(EntityFilters.Validate(from, w, $"{at}/where", Catalog, allowParams: true));   // SCRUM-1350: param:name is a value of the step
                 else errors.Add(new($"{at}/where", "wrong-type", "Def_Err_Type", "where is an object, as in the entity grid."));
+                if (EntityFilters.HasLookup(where)) errors.Add(new($"{at}/where", "wrong-type", "Def_Err_Type", "A value read through another entity is allowed only in the where of an entity grid or options list."));
             }
             if (source["sort"] is { } sort && (EntityJson.Str(sort) is not { Length: > 0 } sortText || !from.Readable.Contains(sortText.TrimStart('-')) || from.ClrType.GetProperty(sortText.TrimStart('-')) is null))
                 errors.Add(new($"{at}/sort", "not-readable", "Def_Err_NotReadable", $"sort is a readable property of {from.Name}, with - for descending."));
@@ -2751,6 +2772,12 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
         foreach (var source in (p["sources"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
         {
             if (EntityCreateManyInputs.IsLines(source)) continue;
+            if (EntityCreateManyModels.Is(source))   // SCRUM-1350
+            {
+                var gate = await EntityCreateManyModels.GateAsync(services, source, EntityJson.Str(p["permission"]), invocation.Roles, ct);
+                if (gate.Refusal is not null) return gate;
+                continue;
+            }
             var from = Catalog.Get(EntityJson.Str(source["entity"]));
             if (from is null || source["map"] is not JsonObject sourceMap) return GateResult.Stop(ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است.")));
             if (!await MayReadSourceAsync(services, from, sourceMap, p, invocation, ct)) return GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.")));
@@ -2775,8 +2802,29 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
         using var scope = ActionScope.Open(Scopes);
         var services = scope.ServiceProvider;
         var user = SignedInUser.From(services, invocation.UserName);
-        var cap = p["limit"] is JsonValue lv && lv.TryGetValue<int>(out var l) ? l : MaxRows;
+        var cap = EntityCreateManyBatches.Cap(p, MaxRows);
         var created = new List<object>();
+        // one new row: its map, the defaults and the stamps; the refusal when it does not fit or is one too many
+        async Task<ActionOutcome?> AddAsync(JsonObject rowMap, Func<JsonObject, string?> valueOf)
+        {
+            if (created.Count == cap) return ActionOutcome.Refused(Msg($"More than {cap} rows would be created.", $"بیش از {cap} ردیف ساخته می‌شود."));
+            var row = Activator.CreateInstance(entity.ClrType)!;
+            foreach (var (prop, spec) in rowMap)
+            {
+                var pi = entity.ClrType.GetProperty(prop)!;
+                var value = EntityJson.Convert(pi.PropertyType, valueOf((JsonObject)spec!));
+                if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(Msg("The value is not valid.", "مقدار معتبر نیست."));
+                EntityJson.SetValue(pi, row, value);
+            }
+            if (p["defaults"] is JsonObject defaults)
+                foreach (var (name, v) in defaults) SetDefault(entity.ClrType.GetProperty(name)!, row, v, user);
+            if (await StampAsync(db, entity, row, invocation, ct) is { } unowned) return unowned;
+            entity.BeforeCreate?.Invoke(row);
+            created.Add(row);
+            return null;
+        }
+        // one more than the room left tells "too many"
+        int Take(JsonObject source) => Math.Min(source["limit"] is JsonValue slv && slv.TryGetValue<int>(out var sl) ? sl : int.MaxValue, cap == int.MaxValue ? cap : cap - created.Count + 1);
         foreach (var source in (p["sources"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
         {
             if (EntityCreateManyInputs.IsLines(source))
@@ -2784,59 +2832,45 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
                 // SCRUM-1250 (ERP round 1): one row per non-empty line of the named value
                 if (source["map"] is not JsonObject lineMap) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
                 foreach (var line in EntityCreateManyInputs.Lines(invocation.Values.GetValueOrDefault(EntityJson.Str(source["lines"]) ?? "")))
+                    if (await AddAsync(lineMap, spec => spec.ContainsKey("from") ? line : Value(spec, entity, line, invocation, null)) is { } lineRefused) return lineRefused;
+                continue;
+            }
+            if (EntityCreateManyModels.Is(source))
+            {
+                // SCRUM-1350: one row per row of a model
+                if (source["map"] is not JsonObject modelMap) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+                EntityCreateManyModels.Read? read;
+                try
                 {
-                    if (created.Count == cap) return ActionOutcome.Refused(Msg($"More than {cap} rows would be created.", $"بیش از {cap} ردیف ساخته می‌شود."));
-                    var lineRow = Activator.CreateInstance(entity.ClrType)!;
-                    foreach (var (prop, spec) in lineMap)
-                    {
-                        var pi = entity.ClrType.GetProperty(prop)!;
-                        var (kind, node) = ((JsonObject)spec!).First();
-                        var value = EntityJson.Convert(pi.PropertyType, kind == "from" ? line : Value((JsonObject)spec!, entity, lineRow, invocation, null));
-                        if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(Msg("The value is not valid.", "مقدار معتبر نیست."));
-                        EntityJson.SetValue(pi, lineRow, value);
-                    }
-                    if (p["defaults"] is JsonObject lineDefaults)
-                        foreach (var (name, v) in lineDefaults) SetDefault(entity.ClrType.GetProperty(name)!, lineRow, v, user);
-                    if (await StampAsync(db, entity, lineRow, invocation, ct) is { } lineUnowned) return lineUnowned;
-                    entity.BeforeCreate?.Invoke(lineRow);
-                    created.Add(lineRow);
+                    (read, var refused) = await EntityCreateManyModels.ReadAsync(services, db, source, EntityJson.Str(p["permission"]), invocation, Take(source), ct);
+                    if (refused is not null) return refused;
                 }
+                catch (GridQueryException) { return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است.")); }
+                foreach (var modelRow in read!.Rows)
+                    if (await AddAsync(modelMap, spec => EntityCreateManyModels.Value(spec, modelRow, read, invocation.Values)) is { } modelRefused) return modelRefused;
                 continue;
             }
             var from = Catalog.Get(EntityJson.Str(source["entity"]));
             if (from is null || source["map"] is not JsonObject map) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
             if (!await MayReadSourceAsync(services, from, map, p, invocation, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+            var sourceWhere = EntityFilters.BindParams(source["where"] as JsonObject, name => invocation.Values.GetValueOrDefault(name));
+            if (sourceWhere is null && source["where"] is JsonObject) continue;   // SCRUM-1350: a required param:name without a value copies nothing (never every row)
             var references = EntityCreateManyInputs.References(map);
             var visible = await EntityRows.VisibleAsync(services, db, from, invocation.Roles, invocation.UserName, ct, catalog: Catalog);
-            var take = Math.Min(source["limit"] is JsonValue slv && slv.TryGetValue<int>(out var sl) ? sl : int.MaxValue, cap - created.Count + 1);   // one more than room left tells "too many"
             List<object> rows;
             try
             {
                 rows = await (Task<List<object>>)typeof(EntityCreateManyAction).GetMethod(nameof(ReadAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(from.ClrType)
-                    .Invoke(null, [db, from, visible, SourceFilters(source["where"] as JsonObject, user), EntityJson.Str(source["sort"]), take, Catalog, ct])!;
+                    .Invoke(null, [db, from, visible, SourceFilters(sourceWhere, user), EntityJson.Str(source["sort"]), Take(source), Catalog, ct])!;
             }
             catch (GridQueryException) { return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است.")); }
             foreach (var sourceRow in rows)
             {
-                if (created.Count == cap) return ActionOutcome.Refused(Msg($"More than {cap} rows would be created.", $"بیش از {cap} ردیف ساخته می‌شود."));
-                var row = Activator.CreateInstance(entity.ClrType)!;
                 var pointed = references.Count == 0 ? null : await EntityCreateManyInputs.PointedAsync(db, from, sourceRow, references, ct);
-                foreach (var (prop, spec) in map)
-                {
-                    var pi = entity.ClrType.GetProperty(prop)!;
-                    var value = EntityJson.Convert(pi.PropertyType, Value((JsonObject)spec!, from, sourceRow, invocation, pointed));
-                    if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(Msg("The value is not valid.", "مقدار معتبر نیست."));
-                    EntityJson.SetValue(pi, row, value);
-                }
-                if (p["defaults"] is JsonObject defaults)
-                    foreach (var (name, v) in defaults) SetDefault(entity.ClrType.GetProperty(name)!, row, v, user);
-                if (await StampAsync(db, entity, row, invocation, ct) is { } unowned) return unowned;
-                entity.BeforeCreate?.Invoke(row);
-                created.Add(row);
+                if (await AddAsync(map, spec => Value(spec, from, sourceRow, invocation, pointed)) is { } rowRefused) return rowRefused;
             }
         }
-        foreach (var row in created) db.Add(row);
-        if (created.Count > 0) await db.SaveChangesAsync(ct);
+        await EntityCreateManyBatches.SaveAsync(db, created, EntityCreateManyBatches.Size(p), ct);
         return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["count"] = created.Count.ToString(CultureInfo.InvariantCulture) });
     }
 

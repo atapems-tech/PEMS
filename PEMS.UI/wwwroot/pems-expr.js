@@ -24,11 +24,14 @@
         number: [1, 1], text: [1, 1], round: [1, 2], abs: [1, 1], min: [1, Infinity], max: [1, Infinity], sum: [1, 1], coalesce: [1, Infinity], 'if': [3, 3],
         today: [0, 0], year: [1, 1], month: [1, 1], day: [1, 1], addDays: [2, 2], diffDays: [2, 2], jalaliYear: [1, 1], jalaliMonth: [1, 1], jalaliDay: [1, 1],
         tokens: [1, Infinity], except: [2, 2],   // SCRUM-1145
+        fillTokens: [3, Infinity], fillTokensHtml: [3, Infinity],   // SCRUM-1080
         // SCRUM-1250 (wave 2, P10)
-        addWorkingDays: [2, 3], now: [0, 0], left: [2, 2], right: [2, 2], padLeft: [2, 3], digits: [1, 1], collapse: [1, 1],
+        addWorkingDays: [2, 3], now: [0, 0], left: [2, 2], right: [2, 2], padLeft: [2, 3], digits: [1, 1], collapse: [1, 1], plainText: [1, 1],
         before: [2, 2], after: [2, 2], matches: [2, 2], isUrl: [1, 1], hasRole: [1, 1], hasPermission: [1, 1],
         addHours: [2, 2],   // SCRUM-1250 (wave 3)
-        replace: [3, 3]   // SCRUM-1350
+        replace: [3, 3],   // SCRUM-1350
+        firstMatch: [2, 2],   // SCRUM-1349
+        grouped: [1, 2]   // SCRUM-1364
     };
     var WEEK = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
@@ -355,9 +358,22 @@
                     var f = Math.pow(10, digits), x = num(a[0], 'round');
                     return Math.sign(x) * Math.floor(Math.abs(x) * f + 0.5) / f;
                 }
+                case 'grouped': {   // SCRUM-1364: a number as a text with thousands commas
+                    if (a[0] === null) return null;
+                    var places = a.length > 1 ? Math.trunc(num(a[1], 'grouped')) : 0;
+                    if (places < 0 || places > 6) throw ExprError('type', 'grouped takes 0 to 6 digits.');
+                    var scale = Math.pow(10, places), amount = num(a[0], 'grouped');
+                    if (Math.abs(amount) >= 1e15) throw ExprError('type', 'grouped takes a number below 1e15.');
+                    var parts = (Math.sign(amount) * Math.floor(Math.abs(amount) * scale + 0.5) / scale + 0).toFixed(places).split('.');
+                    return parts[0].replace(/\B(?=(\d{3})+$)/g, ',') + (parts.length > 1 ? '.' + parts[1] : '');
+                }
                 case 'abs': return a[0] === null ? null : Math.abs(num(a[0], 'abs'));
                 case 'min': case 'max': {
-                    var nums = a.filter(function (e) { return e !== null; }).map(function (e) { return num(e, n.name); });
+                    var given = a.filter(function (e) { return e !== null; });
+                    if (given.length > 0 && given.every(function (e) { return typeof e === 'string'; })) {   // SCRUM-1082: of texts, so of dates too
+                        return given.reduce(function (best, e) { return (n.name === 'min' ? e < best : e > best) ? e : best; });
+                    }
+                    var nums = given.map(function (e) { return num(e, n.name); });
                     return nums.length === 0 ? null : n.name === 'min' ? Math.min.apply(null, nums) : Math.max.apply(null, nums);
                 }
                 case 'sum': return Array.isArray(a[0]) ? a[0].filter(function (e) { return e !== null; }).reduce(function (s, e) { return s + num(e, 'sum'); }, 0) : null;
@@ -411,6 +427,22 @@
                     var rin = str(a[0], 'replace'), rfind = str(a[1], 'replace');
                     return rfind.length === 0 ? rin : rin.split(rfind).join(str(a[2], 'replace'));
                 }
+                case 'fillTokens': case 'fillTokensHtml': {   // SCRUM-1080: as the server engine
+                    if (a[0] === null) return null;
+                    if (a.length % 2 === 0) throw new ExprError('arity', n.name + ' needs a text and then pairs of a name and a value.');
+                    var fills = Object.create(null);
+                    for (var fi = 1; fi < a.length; fi += 2) if (a[fi + 1] !== null) fills[str(a[fi], n.name).toLowerCase()] = str(a[fi + 1], n.name);
+                    return str(a[0], n.name).replace(/\{\{\s*([A-Za-z]+)\s*\}\}/g, function (whole, token) {
+                        var fill = fills[token.toLowerCase()];
+                        if (fill === undefined) return whole;
+                        return n.name === 'fillTokens' ? fill : fill.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                    });
+                }
+                case 'plainText': {   // SCRUM-1082: the words of a rich text, as HtmlText of the server engine
+                    if (a[0] === null) return null;
+                    return str(a[0], 'plainText').replace(/<\/?(?:a|b|i|u|s|em|strong|span|font|sub|sup|small|mark|code)(?:[\s\/][^>]*)?>/gi, '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+                        .split(/\s+/).filter(function (x) { return x.length > 0; }).join(' ');
+                }
                 case 'collapse': return a[0] === null ? null : str(a[0], 'collapse').split(/\s+/).filter(function (x) { return x.length > 0; }).join(' ');
                 case 'before': case 'after': {
                     if (a[0] === null) return null;
@@ -424,6 +456,15 @@
                     var re;
                     try { re = new RegExp('^(?:' + pattern + ')$'); } catch (e) { throw ExprError('type', 'The pattern of matches is not a valid pattern.'); }
                     return re.test(str(a[0], 'matches'));
+                }
+                case 'firstMatch': {   // SCRUM-1349: the first part of the text that fits the pattern; none gives nothing
+                    var part = str(a[1], 'firstMatch');
+                    if (part.length === 0 || part.length > 200) throw ExprError('type', 'firstMatch takes a pattern of 1 to 200 characters.');
+                    if (a[0] === null) return null;
+                    var finder;
+                    try { finder = new RegExp(part); } catch (e) { throw ExprError('type', 'The pattern of firstMatch is not a valid pattern.'); }
+                    var hit = finder.exec(str(a[0], 'firstMatch'));
+                    return hit && hit[0].length > 0 ? hit[0] : null;
                 }
                 case 'isUrl': {
                     if (typeof a[0] !== 'string' || a[0].length === 0 || a[0] !== a[0].trim() || !/^https?:\/\//i.test(a[0])) return false;

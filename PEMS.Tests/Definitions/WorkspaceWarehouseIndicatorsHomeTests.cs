@@ -15,19 +15,6 @@ public class WorkspaceWarehouseIndicatorsHomeTests
 {
     public static TheoryData<string, string, string?, string> Operations => new()
     {
-        { "WarehouseIntake", "Header", "StoreRequisition.View", "Warehouse" },
-        { "WarehouseIntake", "Lines", "StoreRequisition.View", "Warehouse" },
-        { "WarehouseIntake", "SourceAll", "StoreRequisition.Create", "Warehouse" },
-        { "WarehouseIntake", "SourceLine", "StoreRequisition.Create", "Warehouse" },
-        { "Replenishment", "List", "ReplenishmentRecommendation.View", "Warehouse" },
-        { "Replenishment", "LastRun", "ReplenishmentRecommendation.View", "Warehouse" },
-        { "Replenishment", "Notes", "ReplenishmentRecommendation.View", "Warehouse" },
-        { "Replenishment", "Detail", "ReplenishmentRecommendation.View", "Warehouse" },
-        { "Replenishment", "Sources", "ReplenishmentRecommendation.View", "Warehouse" },
-        { "Replenishment", "History", "ReplenishmentRecommendation.View", "Warehouse" },
-        { "Replenishment", "Run", "ReplenishmentRecommendation.Create", "Warehouse" },
-        { "Replenishment", "Dismiss", "ReplenishmentRecommendation.Edit", "Warehouse" },
-        { "Replenishment", "Reopen", "ReplenishmentRecommendation.Edit", "Warehouse" },
         { "ChatAssistant", "History", null, "Workspace" },
         { "ChatAssistant", "Ask", null, "Workspace" },
         { "ChatAssistant", "Clear", null, "Workspace" },
@@ -60,7 +47,6 @@ public class WorkspaceWarehouseIndicatorsHomeTests
 
         foreach (var contract in new[]
                  {
-                     typeof(IWarehouseIntakeService), typeof(IReplenishmentRecommendationService), typeof(INetDemandService), typeof(IUsableStockService),
                      typeof(IExecutiveKpiService), typeof(IKpiService), typeof(IKpiTargetService),
                  })
             Assert.Single(home, t => EngineRegistrations.ModuleContracts(t).Contains(contract));

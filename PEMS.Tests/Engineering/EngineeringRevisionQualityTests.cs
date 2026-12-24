@@ -94,7 +94,7 @@ public class EngineeringRevisionQualityTests
     {
         var (repo, ctx, project, disc) = await SetupAsync(nameof(RejectionCount_CountsRejectDecisionsAcrossInstances));
         var runtime = new WorkflowRuntimeService(ctx);
-        var workflow = new DocumentWorkflowService(ctx, runtime, new FakeLetterService(), new FakeRecordCreator(), new AccessControlService(ctx));
+        var workflow = new DocumentWorkflowService(ctx, runtime, new FakeRecordCreator(), new AccessControlService(ctx));
 
         var doc = NewDoc(project, disc, "C");
         ctx.EngineeringDocuments.Add(doc);

@@ -22,6 +22,7 @@
         "reliability.condition-reading",
         "reliability.criticality-assessment",
         "reliability.criticality-evidence",
+        "reliability.engineering-relationship",
         "reliability.failure-record",
         "reliability.fmea-analysis",
         "reliability.fmea-item",
@@ -260,6 +261,15 @@
           },
           "redirect": "/Meeting/Details/{meeting}"
         }
+      }
+    },
+    "settings": {
+      "roles": {
+        "fleet-summary": "rel-fleet-summary",
+        "repeat-failure-summary": "rel-repeat-summary",
+        "critical-coverage": "rel-critical-coverage",
+        "relationship-context": "relationship-context",
+        "ai-link": "reliability.engineering-relationship"
       }
     }
   }

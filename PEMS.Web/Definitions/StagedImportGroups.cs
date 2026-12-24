@@ -172,6 +172,7 @@ public static class StagedImportGroups
             if (spec is not JsonObject g) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A group is an object.")); continue; }
             if (g["bounds"] is { } bounds && EntityJson.Str(bounds) is not "midpoint") errors.Add(new(at + "/bounds", "wrong-type", "Def_Err_Type", "bounds is midpoint."));
             if (g["pick"] is { } pick && EntityJson.Str(pick) is not "nearest") errors.Add(new(at + "/pick", "wrong-type", "Def_Err_Type", "pick is nearest."));
+            if (g["cells"] is not null) continue;   // SCRUM-1111: a child of the line's own cells has no block (StagedImportRelations.Validate)
             if (g["start"] is not JsonObject start || (start["header"] is JsonArray { Count: > 0 } ? Words(start["header"]).Count == 0 : string.IsNullOrWhiteSpace(EntityJson.Str(start["header"]))))
                 errors.Add(new(at + "/start/header", "required", "Def_Err_Required", "start.header is the word the header of the first column of a block starts with."));
             else if (start["match"] is { } match && EntityJson.Str(match) is not ("starts-with" or "equals" or "contains"))

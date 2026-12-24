@@ -26,7 +26,7 @@ public sealed record KpiSaveResult(bool Success, string? ErrorKey);
 /// Was: SCRUM-713: what KpiController did, as operations: the same services (KPI, reliability, executive, targets), the same period clamp (at most 366 days, swapped dates normalised), the same number parsing for targets.
 /// Contract: The KPI pages as operations (SCRUM-713): the classic dashboard, the executive dashboard with its targets, and the target save (permission Reliability.Edit).
 /// </summary>
-public sealed class KpiFunctions(IKpiService kpi, IReliabilityService reliability, IExecutiveKpiService executive, IKpiTargetService targets, IStringLocalizer<SharedResource> loc)
+public sealed class KpiFunctions(IKpiService kpi, PEMS.Web.Definitions.IDefinedReads defined, IExecutiveKpiService executive, IKpiTargetService targets, IStringLocalizer<SharedResource> loc)
 {
     private const int MaxPeriodDays = 366;
 
@@ -38,15 +38,15 @@ public sealed class KpiFunctions(IKpiService kpi, IReliabilityService reliabilit
     {
         var cost = await kpi.GetCostKpisAsync(fromDate, toDate);
         var maintenance = await kpi.GetMaintenanceKpisAsync(fromDate, toDate);
-        var fleet = await reliability.GetFleetReliabilityAsync();
+        var fleet = (await defined.RowsOfRoleAsync("fleet-summary", null, 1)).FirstOrDefault();
         var rows = new List<ReportRow>();
         rows.AddRange(ReportReads.Flatten(cost, Label).Select(r => r with { Section = T("Rpt_Cost") }));
         rows.AddRange(ReportReads.Flatten(maintenance, Label).Select(r => r with { Section = T("Rpt_Maintenance") }));
-        var withAvailability = fleet.Where(x => x.AvailabilityPercent.HasValue).ToList();
-        rows.Add(new(T("Rpt_Reliability"), T("Rpt_EquipmentWithFailures"), fleet.Count.ToString(Inv), "Summary", fleet.Count, Field: "EquipmentWithFailuresCount"));
-        rows.Add(new(T("Rpt_Reliability"), T("Rpt_TotalFailureCount"), fleet.Sum(x => x.FailureCount).ToString(Inv), "Summary", fleet.Sum(x => x.FailureCount), Field: "TotalFailureCount"));
-        rows.Add(new(T("Rpt_Reliability"), T("Rpt_AverageAvailabilityPercent"), withAvailability.Count > 0 ? withAvailability.Average(x => x.AvailabilityPercent!.Value).ToString("N1", Inv) : "", "Summary",
-            withAvailability.Count > 0 ? withAvailability.Average(x => x.AvailabilityPercent!.Value) : null, Field: "AverageAvailabilityPercent"));
+        foreach (var (label, column, format, field) in new[] { ("Rpt_EquipmentWithFailures", "equipmentCount", "0", "EquipmentWithFailuresCount"), ("Rpt_TotalFailureCount", "failureCount", "0", "TotalFailureCount"), ("Rpt_AverageAvailabilityPercent", "availabilityPercent", "N1", "AverageAvailabilityPercent") })
+        {
+            var number = (double?)ExecutiveKpiService.Number(fleet, column);
+            rows.Add(new(T("Rpt_Reliability"), T(label), number?.ToString(format, Inv) ?? "", "Summary", number, Field: field));
+        }
         // SCRUM-944: the two splits the baseline drew as donuts (cost by cost type, work mix), one row per slice under a stable key
         rows.Add(new(T("Rpt_Cost"), T("Labor Cost"), cost.LaborCost.ToString("N0", Inv), "CostSplit", (double)cost.LaborCost));
         rows.Add(new(T("Rpt_Cost"), T("Material Cost"), cost.MaterialCost.ToString("N0", Inv), "CostSplit", (double)cost.MaterialCost));
@@ -120,8 +120,8 @@ public sealed class KpiFunctions(IKpiService kpi, IReliabilityService reliabilit
     public async Task<KpiSaveResult> SaveTargetAsync(string key, string? target = null, string? warn = null)
     {
         if (!TryParse(target, out var targetValue) || !TryParse(warn, out var warnValue)) return new(false, "Kpi_Err_NotANumber");
-        var result = await targets.SaveAsync(key, targetValue, warnValue);
-        return result.Success ? new(true, null) : new(false, result.Errors[0].Key);
+        var refused = await targets.SaveAsync(key, targetValue, warnValue);
+        return new(refused is null, refused);
     }
 
     private string Label(string name) { var text = loc["Rpt_" + name]; return text.ResourceNotFound ? name : text.Value; }

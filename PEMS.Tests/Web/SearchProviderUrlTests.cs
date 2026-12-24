@@ -1,37 +1,44 @@
 using System.Reflection;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
+using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Web;
 
 /// <summary>
 /// SCRUM-548: the help article results of the Ctrl+K palette and global search linked to <c>/Help/Article/{code}</c>, a 404,
-/// because <c>HelpController.Article(string code)</c> reads the code from the query string. Every URL a search provider
-/// builds must name an existing action, and a value in the path is only bound when that action has an <c>id</c> parameter.
+/// because <c>HelpController.Article(string code)</c> reads the code from the query string. Every URL of a search
+/// hit or a palette action must name an existing action, and a value in the path is only bound when that action has an <c>id</c> parameter.
 /// </summary>
 public class SearchProviderUrlTests
 {
-    private static readonly Regex UrlLiteral = new(@"Url\s*=\s*(?:[^;]*\?\s*)?\$?""(?<path>/[A-Za-z]+(?:/[A-Za-z]+)+)(?<id>/\{[^}""]+\})?(?<query>\?[^""]*)?""");
+    private static readonly Regex Address = new(@"^(?<path>/[A-Za-z]+(?:/[A-Za-z0-9-]+)+)(?<id>/\{[^}]+\})?(?<query>\?.*)?$");
 
-    private static string Repo()
+    /// <summary>SCRUM-1087: the addresses are data: the hits of the models that declare a search, and the actions of the palette (of a module or a model).</summary>
+    public static IEnumerable<object[]> ShippedUrls()
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "PEMS.slnx"))) dir = dir.Parent;
-        Assert.NotNull(dir);
-        return dir!.FullName;
-    }
-
-    public static IEnumerable<object[]> ProviderUrls()
-    {
-        foreach (var file in Directory.GetFiles(Path.Combine(Repo(), "PEMS.Web", "Functions", "Workspace", "SearchProviders"), "*SearchProvider.cs"))
-            foreach (Match m in UrlLiteral.Matches(File.ReadAllText(file)))
-                yield return new object[] { Path.GetFileName(file), m.Groups["path"].Value, m.Groups["id"].Success, m.Groups["query"].Value };
+        foreach (var file in new[] { "model", "module" }.SelectMany(kind => Directory.EnumerateFiles(Path.Combine(ShippedDefinitions.Folder, kind), "*.json", SearchOption.AllDirectories)))
+        {
+            var payload = JsonNode.Parse(File.ReadAllText(file))!["payload"]!;
+            var own = payload["model"] is { } model ? $"/{model["module"]}/{model["slug"]}/{{id}}" : null;
+            IEnumerable<string> search = payload["search"]?["url"] is JsonArray several ? several.Select(n => n!.GetValue<string>()) : payload["search"]?["url"] is { } one ? [one.GetValue<string>()] : [];
+            var actions = (payload["palette"] as JsonArray ?? []).Concat(payload["settings"]?["paletteActions"] as JsonArray ?? []).Select(a => a!["url"]!.GetValue<string>());
+            foreach (var url in search.Concat(actions).Where(u => !u.StartsWith('{') && u != own))   // "{link}": the whole address is stored in the row; /m/x/{id} is the derived page of the model
+            {
+                var m = Address.Match(url);
+                Assert.True(m.Success, $"{Path.GetFileName(file)}: {url} is no address of a page");
+                yield return [Path.GetFileName(file), m.Groups["path"].Value, m.Groups["id"].Success, m.Groups["query"].Value];
+            }
+        }
     }
 
     [Theory]
-    [MemberData(nameof(ProviderUrls))]
+    [MemberData(nameof(ShippedUrls))]
     public void EverySearchResultUrl_NamesAnActionThatBindsIt(string provider, string path, bool hasPathValue, string query)
     {
+        if (path.StartsWith("/p/", StringComparison.Ordinal)) { Assert.True(PageKeys.Value.Contains(path[3..]), $"{provider}: '{path}' names no page definition"); return; }
+
         // SCRUM-8b: an old address can be served by a route definition (a redirect to a page or form definition) instead of a controller action
         var sample = path.Trim('/') + (hasPathValue ? "/1" : "");
         if (PEMS.Tests.Definitions.ShippedRouteTable.Resolve(sample) is not null) return;   // SCRUM-1231: a route row or the naming rule
@@ -58,7 +65,10 @@ public class SearchProviderUrlTests
                 $"{provider}: {type.Name}.{action} has no parameter '{q.Groups["name"].Value}'");
     }
 
+    private static readonly Lazy<HashSet<string>> PageKeys = new(() => ShippedDefinitions.All("page", ShippedDefinitions.Folder)
+        .SelectMany(f => f.Envelope["payload"]?["details"] is JsonObject ? new[] { f.Key, f.Key + "-details" } : new[] { f.Key }).ToHashSet(StringComparer.Ordinal));
+
     [Fact]
-    public void TheScan_FindsTheProviders()
-        => Assert.True(ProviderUrls().Count() >= 13, "the URL scan found too few search providers");   // SCRUM-1250 (wave 2g): 13, was 15: the two providers of the help articles and the vendor documents were deleted, their results are the rows of the models' search (RecordSearchProvider)
+    public void TheScan_FindsTheSearchesAndTheActions()
+        => Assert.True(ShippedUrls().Count() >= 24, "the scan found too few addresses");
 }

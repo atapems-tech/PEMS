@@ -58,6 +58,7 @@ public sealed record RowAccessRule(IReadOnlyList<string> Roles, JsonObject? Wher
 // SCRUM-1250 (wave 2, batch B; P19): a where of a row access rule, of a named gate and of a named condition (RecordGates) also takes
 //   "$or": [ { where }, { where } ]                    one of the branches holds (each branch is a where of the same grammar)
 //   "work-space.owner-department": "$userDepartment"   a path of one step: the field of the row a lookup to a model points to
+//   "candidate": true                                  the user's employee is a selected candidate of the row's open flow task (who may act on it now; SCRUM-1069)
 //   "activeEmployee": true                             the user's employee is active (also as a property of a rule and of an exists)
 // The lookups' target models are read when the type is bound (RowAccessBound.Targets); a path whose target is not bound lets no row through.
 
@@ -69,6 +70,9 @@ public sealed record RowAccessBound(IReadOnlySet<string> Permissions, IReadOnlyD
 {
     /// <summary>SCRUM-1250 (wave 2, P19): the models the lookups of a path or of a gate's <c>on</c> point to, by key, bound to the reader themselves.</summary>
     public IReadOnlyDictionary<string, RecordType> Targets { get; init; } = new Dictionary<string, RecordType>(StringComparer.Ordinal);
+
+    /// <summary>SCRUM-1250 (ERP round 1): the roles of the reader, for a gate that asks one (<c>"roles"</c>).</summary>
+    public IReadOnlyCollection<string> Roles { get; init; } = [];
 }
 
 /// <summary>SCRUM-1310: the grant of a row access: the row's <paramref name="Field"/> (a lookup when <paramref name="Through"/> names a field of its target) and the source of the granted values.</summary>
@@ -102,6 +106,7 @@ public static class RecordRowAccess
     public const string Exists = "exists";
     public const string Or = "$or";                          // SCRUM-1250 (wave 2, P19)
     public const string ActiveEmployee = "activeEmployee";  // SCRUM-1250 (wave 2, P19)
+    public const string Candidate = "candidate";            // SCRUM-1069
     public const int MaxOr = 6;
     public const int MaxMatch = 3;
     public const int MaxGrantValues = 500;
@@ -137,6 +142,11 @@ public static class RecordRowAccess
             foreach (var inner in Branches(branch)) yield return inner;
     }
 
+    /// <summary>SCRUM-1069: the condition "the user's employee is a selected candidate of the row's open flow task" (no user, no employee or no task: false).</summary>
+    public static string CandidateCondition(RecordType type, string? userName, Func<object?, string> param)
+        => userName is null || !RecordSql.IsModelKey(type.Key, out var module, out var model) ? "1 = 0"
+            : $"EXISTS (SELECT 1 FROM [admin].[workflow-task] c_t INNER JOIN [admin].[workflow-candidate] c_c ON c_c.[task] = c_t.[id] INNER JOIN [AspNetUsers] c_u ON c_u.[EmployeeId] = c_c.[employee] WHERE c_t.[module] = {param(module)} AND c_t.[model] = {param(model)} AND c_t.[record] = {RecordSql.Sys(type, "id")} AND c_t.[closed-at] IS NULL AND c_c.[selected] = 1 AND c_u.[UserName] = {param(userName)})";
+
     /// <summary>SCRUM-1250 (wave 2, P19): the condition "the user's employee is active" (no user or no employee: false).</summary>
     public static string ActiveEmployeeCondition(string? userName, Func<object?, string> param)
         => userName is null ? "1 = 0"
@@ -160,8 +170,8 @@ public static class RecordRowAccess
     private static string PathCondition(RecordType type, string path, JsonNode? value, string? userName, Func<object?, string> param)
     {
         var parts = path.Split('.');
-        if (parts.Length != 2 || type.Field(parts[0]) is not { Type: "lookup", Target: { } targetKey } || type.RowBound?.Targets.GetValueOrDefault(targetKey) is not { } target || target.Key == type.Key) return "1 = 0";
-        var inner = WhereCondition(target, new JsonObject { [parts[1]] = value?.DeepClone() }, userName, param);
+        if (parts.Length is < 2 or > RecordPathHops.MaxParts || type.Field(parts[0]) is not { Type: "lookup", Target: { } targetKey } || type.RowBound?.Targets.GetValueOrDefault(targetKey) is not { } target || target.Key == type.Key) return "1 = 0";
+        var inner = WhereCondition(target, new JsonObject { [string.Join('.', parts[1..])] = value?.DeepClone() }, userName, param);   // SCRUM-1250 (ERP round 1): lookup.lookup.field asks the next model the same way
         return $"{RecordSql.Column(type, parts[0])} IN (SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {inner})";
     }
 
@@ -257,10 +267,15 @@ public static class RecordRowAccess
             if (value is not JsonValue v || !v.TryGetValue<bool>(out var active) || !active) errors.Add(new(at, "wrong-type", "Def_Err_Type", "activeEmployee is true: the user's employee is active."));
             return true;
         }
+        if (name == Candidate)   // SCRUM-1069
+        {
+            if (value is not JsonValue c || !c.TryGetValue<bool>(out var candidate) || !candidate || !type.IsModel) errors.Add(new(at, "wrong-type", "Def_Err_Type", "candidate is true: the user is a selected candidate of the record's open flow task (a model's rows only)."));
+            return true;
+        }
         if (!name.Contains('.')) return false;
         var parts = name.Split('.');
-        if (parts.Length != 2 || !Slug.IsValid(parts[1]) || RecordFields.Of(type, parts[0]) is not { Type: "lookup", Target: { } target } || !Slug.TryParseKey(SlugKinds.Model, target, out _, out _, out _))
-            errors.Add(new(at, "unknown-field", "Def_Err_UnknownField", "A path is lookup.field: a lookup of this record to a model, then a field of that model."));
+        if (parts.Length is < 2 or > RecordPathHops.MaxParts || !parts.Skip(1).All(part => Slug.IsValid(part)) || RecordFields.Of(type, parts[0]) is not { Type: "lookup", Target: { } target } || !Slug.TryParseKey(SlugKinds.Model, target, out _, out _, out _))
+            errors.Add(new(at, "unknown-field", "Def_Err_UnknownField", "A path is lookup.field (or lookup.lookup.field, up to three lookups): a lookup of this record to a model, then a field of that model."));
         else if (value is JsonObject or JsonArray && !(value is JsonObject o && o.Count == 1 && (o["in"] ?? o["notIn"]) is JsonArray))
             errors.Add(new(at, "wrong-type", "Def_Err_Type", "The value of a path is a value of the target's field, a $user value, null, { \"in\": [ ... ] } or { \"notIn\": [ ... ] }."));
         return true;
@@ -416,6 +431,7 @@ public static class RecordRowAccess
                 // SCRUM-1250 (wave 2, P19): one of several wheres, the user's active employee, the field of a looked-up row
                 if (name == Or) { all.Add(OrCondition(type, value, userName, param)); continue; }
                 if (name == ActiveEmployee) { all.Add(ActiveEmployeeCondition(userName, param)); continue; }
+                if (name == Candidate) { all.Add(CandidateCondition(type, userName, param)); continue; }   // SCRUM-1069
                 if (name.Contains('.')) { all.Add(PathCondition(type, name, value, userName, param)); continue; }
                 var field = RecordFields.Of(type, name);
                 if (field is null) { all.Add("1 = 0"); continue; }
@@ -539,7 +555,7 @@ public static class RecordRowAccess
         var entityNames = wheres.Select(w => w[Exists] is JsonObject e ? EntityJson.Str(e["entity"]) : null).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
         var targetKeys = wheres.SelectMany(w => w.Select(e => e.Key)).Where(k => k.Contains('.')).Select(k => k.Split('.')[0]).Concat(RecordGates.Lookups(type)).Concat(rules.Select(r => r.From).OfType<string>())
             .Select(f => type.Field(f) is { Type: "lookup", Target: { } target } && target != type.Key ? target : null).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
-        if (permissions.Count == 0 && entityNames.Count == 0 && targetKeys.Count == 0) return type;
+        if (permissions.Count == 0 && entityNames.Count == 0 && targetKeys.Count == 0 && !RecordGates.AsksRoles(type)) return type;
         var held = new HashSet<string>(StringComparer.Ordinal);
         if (permissions.Count > 0)
         {
@@ -565,7 +581,9 @@ public static class RecordRowAccess
             }
             finally { Binding.Value = false; }
         }
-        return type with { RowBound = new RowAccessBound(held, entities) { Targets = targets } };
+        foreach (var deep in wheres.SelectMany(w => w.Select(e => e.Key)).Select(k => k.Split('.')).Where(k => k.Length > 2))
+            await RecordPathHops.BindHopAsync(services, type, targets, deep, ct);
+        return type with { RowBound = new RowAccessBound(held, entities) { Targets = targets, Roles = roles } };
     }
 
     /// <summary>

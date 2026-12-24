@@ -46,9 +46,6 @@ public class VdrImportsAiHomeTests
         { typeof(IIntakeService), "Ai" },
         { typeof(IDocumentAIIngestionService), "Ai" },
         { typeof(IRoutingRuleService), "Ai" },
-        { typeof(ILetterService), "Correspondence" },
-        { typeof(ILetterReferralService), "Correspondence" },
-        { typeof(ILetterRoutingRuleService), "Correspondence" },
     };
 
     [Theory]

@@ -1,0 +1,169 @@
+{
+  "kind": "model",
+  "key": "correspondence.letter-review",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازبینی نامه",
+    "en": "Letter review"
+  },
+  "description": {
+    "fa": "بازبینی نامه",
+    "en": "Letter review"
+  },
+  "payload": {
+    "model": {
+      "module": "correspondence",
+      "slug": "letter-review"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "LetterReview",
+        "table": {
+          "name": "LetterReviews",
+          "key": "LetterReviewId"
+        },
+        "columns": {
+          "letter": "LetterId",
+          "reviewer": "ReviewerUserId",
+          "decision": "Decision",
+          "comment": "Comment",
+          "previous-subject": "PreviousSubjectSnapshot",
+          "previous-body": "PreviousBodySnapshot"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "letter",
+        "type": "lookup",
+        "title": {
+          "fa": "نامه",
+          "en": "Letter"
+        },
+        "target": "correspondence.letter",
+        "required": true
+      },
+      {
+        "slug": "reviewer",
+        "type": "lookup",
+        "title": {
+          "fa": "بازبین",
+          "en": "Reviewer"
+        },
+        "target": "entity:ApplicationUser",
+        "targetLabel": "{FullName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "decision",
+        "type": "text",
+        "title": {
+          "fa": "تصمیم",
+          "en": "Decision"
+        },
+        "maxLength": 30
+      },
+      {
+        "slug": "comment",
+        "type": "text",
+        "title": {
+          "fa": "نظر",
+          "en": "Comment"
+        }
+      },
+      {
+        "slug": "previous-subject",
+        "type": "text",
+        "title": {
+          "fa": "موضوع پیشین",
+          "en": "Previous subject"
+        }
+      },
+      {
+        "slug": "previous-body",
+        "type": "text",
+        "title": {
+          "fa": "متن پیشین",
+          "en": "Previous body"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "from": "letter"
+          }
+        ]
+      }
+    },
+    "sources": {
+      "letter-reviews": {
+        "version": 1,
+        "title": {
+          "fa": "بازبینی‌های نامه",
+          "en": "Letter reviews"
+        },
+        "description": {
+          "fa": "بازبینی‌های نامه",
+          "en": "Letter reviews"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.letter-review",
+            "fields": [
+              "id",
+              "letter",
+              "decision",
+              "comment",
+              "created-at",
+              "reviewer"
+            ],
+            "where": {
+              "letter": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "lookups": [
+              {
+                "name": "reviewer",
+                "field": "reviewer",
+                "label": "{FullName}"
+              }
+            ],
+            "as": {
+              "created": "created-at"
+            }
+          },
+          "permission": "Correspondence.View"
+        }
+      }
+    }
+  }
+}

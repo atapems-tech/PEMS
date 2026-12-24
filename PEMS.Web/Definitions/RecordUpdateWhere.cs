@@ -14,18 +14,26 @@ namespace PEMS.Web.Definitions;
 //                     "set": { "valid-to": "addDays(values.from, -1)" }, "first": { "order": "valid-from", "desc": true } } }
 // where is the record where (P8: operators, $now, $today, exists / notExists, paths); "param:name" is a value the step was given (values) or the post; a required parameter that is missing
 // fits no row. set is a field (or the active flag) to an expression over values (the step's values, texts) and row (the matched row as stored). first keeps one row, the first in that
-// order. "remove": true in place of set deletes each matched row (SCRUM-1087: a reset that clears the rows of one owner): the delete right decides, and each row goes through record.delete, with
-// its rules on delete, the check that nothing uses it and its audit row. The user needs the edit right of the record type and changes only rows the row access shows. No row is a success (count 0); more than MaxRows refuses; a refusal of any row is
+// order. The user needs the edit right of the record type and changes only rows the row access shows. No row is a success (count 0); more than MaxRows refuses; a refusal of any row is
 // the refusal of the step. It returns count, so a later step reads step:{as}.count.
+// SCRUM-1350 (ERP round 1): "delete": true in place of set removes the matched rows (a new cycle that starts from nothing), each as record.delete removes one: the delete right of the record
+// type, its rules "on": "delete", its log of changes and the roll-ups; a row another record still points to refuses the step.
 
 public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.update-where";
     public const int MaxRows = 500;
+    /// <summary>SCRUM-1350: the most a step may ask for with <c>maxRows</c> (a move of every child row of a record, which the default would refuse).</summary>
+    public const int MostRows = 5000;
+    private static bool IsRows(JsonNode? node, out int rows) { rows = 0; return node is JsonValue v && v.TryGetValue(out rows) && rows is >= 1 and <= MostRows; }
     public static readonly IReadOnlyCollection<string> Roots = RecordRowFind.Roots;   // SCRUM-1350: found, the row a find gave for the matched row (RecordRowFind)
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.update-where");
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     private static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+
+    /// <summary>SCRUM-1350: the parameter that removes the matched rows in place of changing them.</summary>
+    public const string Delete = "delete";
+    private static bool Deletes(JsonObject? parameters) => parameters?[Delete] is JsonValue v && v.TryGetValue<bool>(out var delete) && delete;
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -39,11 +47,8 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         if (parameters is null) return errors;
         foreach (var p in parameters) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of record.update-where."));
         if (parameters["where"] is not JsonObject { Count: > 0 } where || !RecordFilter.IsWhere(where)) errors.Add(new("/where", "required", "Def_Err_Required", "where says which rows change (never every row). " + RecordFilter.WhereShape));
-        if (parameters["remove"] is { } remove && !(remove is JsonValue rv && rv.TryGetValue<bool>(out _))) errors.Add(new("/remove", "wrong-type", "Def_Err_Type", "remove is true or false."));
-        if (Removes(parameters))
-        {
-            if (parameters["set"] is not null) errors.Add(new("/set", "wrong-type", "Def_Err_Type", "A row is changed (set) or deleted (remove), not both."));
-        }
+        if (parameters[Delete] is { } delete && !Deletes(parameters)) errors.Add(new("/" + Delete, "wrong-type", "Def_Err_Type", "delete is true: the matched rows are removed, in place of set."));
+        if (Deletes(parameters)) { if (parameters["set"] is not null) errors.Add(new("/set", "wrong-type", "Def_Err_Type", "The step changes the rows (set) or removes them (delete), one of the two.")); }
         else if (parameters["set"] is not JsonObject { Count: > 0 } set) errors.Add(new("/set", "required", "Def_Err_Required", "set is an object: a field of the record to an expression over values and row."));
         else foreach (var (name, node) in set)
         {
@@ -54,12 +59,10 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         if (parameters["first"] is { } first && (first is not JsonObject f || !RecordSql.IsName(EntityJson.Str(f["order"])) || f.Any(x => !CatalogInputs.Of("action:record.update-where.first").Contains(x.Key)) || (f["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _)))))
             errors.Add(new("/first", "wrong-type", "Def_Err_Type", "first is { order: field, desc: true or false }: only the first matched row in that order changes."));
         RecordRowFind.Check(parameters, errors);
+        if (parameters["maxRows"] is { } asked && !IsRows(asked, out _)) errors.Add(new("/maxRows", "out-of-range", "Def_Err_Range", $"maxRows is a whole number from 1 to {MostRows}."));   // SCRUM-1350
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
         return errors;
     }
-
-    /// <summary>Whether the step deletes the matched rows instead of changing them. Pure.</summary>
-    public static bool Removes(JsonObject? parameters) => parameters?["remove"] is JsonValue v && v.TryGetValue<bool>(out var remove) && remove;
 
     /// <summary>The <c>TOP (1) </c> prefix and the ORDER BY of the read of the rows: with <c>first</c> one row, the first in that order, else every row by id. Pure.</summary>
     public static (string Top, string Order) FirstOrder(RecordType type, JsonObject parameters)
@@ -109,12 +112,12 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
     private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        var removes = Removes(p);
-        if (p?["where"] is not JsonObject || !removes && p["set"] is not JsonObject) return (null, GateResult.Stop(NotSetUp()));
+        var deletes = Deletes(p);
+        if ((deletes ? new JsonObject() : p?["set"] as JsonObject) is not { } set || p!["where"] is not JsonObject) return (null, GateResult.Stop(NotSetUp()));
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type) return (null, GateResult.Stop(NotSetUp()));
         if (ModelSystemTables.Refuse(type) is { } kept) return (null, GateResult.Deny(kept));
-        if (!removes && ModelAdoptions.LacksActive(type) && ((JsonObject)p["set"]!).ContainsKey(RecordSql.SystemName(type, "isActive"))) return (null, GateResult.Stop(NotSetUp()));
-        if (!await RecordAccess.CanWriteAsync(services, type, removes ? type.DeletePermission : type.EditPermission, invocation.Roles, ct))
+        if (ModelAdoptions.LacksActive(type) && set.ContainsKey(RecordSql.SystemName(type, "isActive"))) return (null, GateResult.Stop(NotSetUp()));
+        if (!await RecordAccess.CanWriteAsync(services, type, deletes ? type.DeletePermission : type.EditPermission, invocation.Roles, ct))
             return (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
         // SCRUM-1364: the rows bound to the reader, or every row the where keeps for a holder of the permission the step names (the edit right still decides)
         return await RecordAccess.RowsForAsync(services, type, EntityJson.Str(p[RecordAccess.Permission]), invocation.Roles, ct) is { } rows
@@ -135,9 +138,9 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         var p = invocation.Parameters;
         var (gated, gate) = await GateAsync(services, invocation, ct);
         if (gate.Refusal is { } denied) return denied;
-        var (set, where) = (p!["set"] as JsonObject ?? [], (JsonObject)p["where"]!);
-        var removes = Removes(p);
+        var (set, where) = (p!["set"] as JsonObject ?? new JsonObject(), (JsonObject)p["where"]!);
         var type = gated!;
+        if (Deletes(p) && RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;
         var db = services.GetRequiredService<PEMSDbContext>();
 
         var parameters = new List<object?>();
@@ -148,8 +151,9 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         var id = RecordSql.Sys(type, "id");
         var (top, order) = FirstOrder(type, p);
         var count = Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {table}{filter.Sql};", parameters, ct), CultureInfo.InvariantCulture);
-        if (top.Length == 0 && count > MaxRows)
-            return ActionOutcome.Refused(Msg($"This step would change {count} records, more than {MaxRows}; it is refused.", $"این گام {count} رکورد را تغییر می‌داد، بیش از {MaxRows}؛ پذیرفته نشد."));
+        var most = IsRows(p["maxRows"], out var asked) ? asked : MaxRows;   // SCRUM-1350
+        if (top.Length == 0 && count > most)
+            return ActionOutcome.Refused(Msg($"This step would change {count} records, more than {most}; it is refused.", $"این گام {count} رکورد را تغییر می‌داد، بیش از {most}؛ پذیرفته نشد."));
         var ids = (await RecordDb.RowsAsync(db, $"SELECT {top}{id} FROM {table}{filter.Sql} ORDER BY {order};", parameters, ["id"], ct)).Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).ToList();
         var changed = 0;
         foreach (var matched in ids)
@@ -160,15 +164,10 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
             var shown = current.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal);
             if (await RecordRowFind.FoundAsync(services, p, posted, shown, invocation, ct) is not { } found) return NotSetUp();
             if (RecordRowFind.Refused(p, posted, shown, found, DateTime.Now) is { } refusal) return ActionOutcome.Refused(refusal);
-            if (removes)
+            if (Deletes(p))
             {
-                var gone = invocation with
-                {
-                    Parameters = new JsonObject { ["recordType"] = EntityJson.Str(p["recordType"]) },
-                    Values = new Dictionary<string, string?>(StringComparer.Ordinal) { ["id"] = matched.ToString(CultureInfo.InvariantCulture) },
-                };
-                var deleted = await new RecordDeleteAction(scopes).ExecuteAsync(gone, ct);
-                if (!deleted.Ok) return deleted;
+                if (await RecordRules.CheckAsync(services, db, type, current, matched, invocation.UserName, ct, current, deleting: true) is { } kept) return ActionOutcome.Refused(RecordRules.MessageOf(kept));
+                if (await RecordDeleteAction.RemoveAsync(services, db, type, matched, current, invocation.UserName, ct) is { } inUse) return inUse;
                 changed++;
                 continue;
             }

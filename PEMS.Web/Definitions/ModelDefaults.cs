@@ -185,6 +185,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
         foreach (var field in ModelRecords.Parse(module, slug, root).Fields)
         {
             var node = (root["fields"] as JsonArray ?? []).OfType<JsonObject>().First(f => EntityJson.Str(f["slug"]) == field.Name);
+            if (node["derived"] is JsonValue shown && shown.TryGetValue<bool>(out var onPages) && !onPages) continue;   // SCRUM-1080: "derived": false - only the definitions that name the field read it
             var fieldKey = key + "." + field.Name;
             var choices = (field.Choices ?? []).Select(c => (c.Slug, ModelTexts.Text(fieldKey + "." + c.Slug, new JsonObject { ["en"] = c.En, ["fa"] = c.Fa }, c.Slug, lookup))).ToList();
             var help = node["help"] is { } h ? ModelTexts.Text(fieldKey + ".help", h, "", lookup) : null;
@@ -908,6 +909,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
         // SCRUM-1302 (E1-A9 part a): m.x.f.options, the options of the lookup f of m.x to a platform entity
         if (parts.Length == 4 && kind == "data-source" && parts[3] == ModelDefaults.OptionsSuffix && Slug.IsValid(parts[0]) && Slug.IsValid(parts[1]) && Slug.IsValid(parts[2]))
             return await ModelAsync(parts[0], parts[1], appKey, ct) is { } owner && owner.Field(parts[2]) is { Type: "lookup", TargetEntity: not null } entityLookup
+                   && !owner.DerivedOff.Contains(ModelDerivedOff.Read)
                    && ModelDefaults.EntityOptions(entityLookup, Catalog, owner) is { } entityOptions
                 ? Make(kind, key, entityOptions, owner, owner.Title)
                 : null;
@@ -928,6 +930,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
         // SCRUM-1283: a fixed key of the model is derived only when DerivedKeys lists it (a screen key m.x.s is a page or form of its own)
         var screenKey = kind is "page" or "form" && last is not null && last != ModelDefaults.DetailSuffix;
         if (!screenKey && !DerivedKeys(Slug.Address(parts[0], parts[1])).Contains((kind, key))) return null;
+        if (!screenKey && kind is "page" or "data-source" && model.DerivedOff.Contains(ModelDerivedOff.Read)) return null;   // SCRUM-1086: the model gives its rows only through its own sources
 
         switch (kind)
         {

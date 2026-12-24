@@ -20,5 +20,7 @@ public static class ShippedPhaseAccess
     /// <summary>The parsed phase access of the shipped work order model.</summary>
     public static RecordPhaseAccess Definition() => RecordPhaseAccess.Parse(Payload()[RecordPhaseAccess.Property]) ?? throw new InvalidOperationException("The shipped work order has no phase access.");
 
-    public static IRecordPhaseAccess Over(PEMSDbContext db, IAccessControlService access) => new RecordPhaseAccessService(db, access, new RecordTypeRegistry(Store()), EntityCatalog.Default());
+    /// <summary>The service over a test database; <paramref name="positions"/> says where a record stands in its flow (<see cref="InMemoryFlowBook"/>), without it the stored status decides.</summary>
+    public static IRecordPhaseAccess Over(PEMSDbContext db, IAccessControlService access, IRecordFlowPosition? positions = null)
+        => new RecordPhaseAccessService(db, access, new RecordTypeRegistry(Store()), EntityCatalog.Default(), positions);
 }

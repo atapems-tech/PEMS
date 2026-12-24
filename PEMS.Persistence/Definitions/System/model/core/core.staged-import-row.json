@@ -287,6 +287,50 @@
           }
         }
       },
+      "staged-import-group-counts": {
+        "version": 1,
+        "title": {
+          "fa": "شمار ردیف‌های وابسته‌ی ایمپورت",
+          "en": "Import related row counts"
+        },
+        "description": {
+          "fa": "شمار ردیف‌های وابسته‌ی جدید، تغییریافته و بدون تغییر یک دسته‌ی ایمپورت، برای پروفایلی که tally دارد.",
+          "en": "How many related rows of an import batch are new, changed or unchanged, for a profile with tally."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "staged-import-row",
+            "filterable": [
+              "batchId"
+            ],
+            "measures": [
+              {
+                "name": "newRows",
+                "fn": "count",
+                "where": {
+                  "groupKey": "new"
+                }
+              },
+              {
+                "name": "changedRows",
+                "fn": "count",
+                "where": {
+                  "groupKey": "changed"
+                }
+              },
+              {
+                "name": "sameRows",
+                "fn": "count",
+                "where": {
+                  "groupKey": "same"
+                }
+              }
+            ]
+          }
+        }
+      },
       "staged-import-review-rows": {
         "version": 1,
         "title": {
@@ -589,6 +633,118 @@
         }
       },
       "reading-import-row-exclude": {
+        "version": 1,
+        "title": {
+          "fa": "حذف ردیف از ثبت نهایی",
+          "en": "Exclude row from commit"
+        },
+        "description": {
+          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.",
+          "en": "Marks a staged import row as Exclude."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.update",
+          "parameters": {
+            "recordType": "staged-import-row",
+            "map": {
+              "decision": "decision"
+            },
+            "defaults": {
+              "decision": "Exclude"
+            }
+          },
+          "success": {
+            "fa": "ردیف از ثبت نهایی کنار گذاشته شد.",
+            "en": "Row excluded from commit."
+          }
+        }
+      },
+      "strategy-import-row-include": {
+        "version": 1,
+        "title": {
+          "fa": "پذیرش ردیف برای ثبت نهایی",
+          "en": "Include row for commit"
+        },
+        "description": {
+          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.",
+          "en": "Marks a staged import row as Include."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.update",
+          "parameters": {
+            "recordType": "staged-import-row",
+            "map": {
+              "decision": "decision"
+            },
+            "defaults": {
+              "decision": "Include"
+            }
+          },
+          "success": {
+            "fa": "ردیف برای ثبت نهایی انتخاب شد.",
+            "en": "Row included for commit."
+          }
+        }
+      },
+      "strategy-import-row-exclude": {
+        "version": 1,
+        "title": {
+          "fa": "حذف ردیف از ثبت نهایی",
+          "en": "Exclude row from commit"
+        },
+        "description": {
+          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.",
+          "en": "Marks a staged import row as Exclude."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.update",
+          "parameters": {
+            "recordType": "staged-import-row",
+            "map": {
+              "decision": "decision"
+            },
+            "defaults": {
+              "decision": "Exclude"
+            }
+          },
+          "success": {
+            "fa": "ردیف از ثبت نهایی کنار گذاشته شد.",
+            "en": "Row excluded from commit."
+          }
+        }
+      },
+      "strategy-assignment-import-row-include": {
+        "version": 1,
+        "title": {
+          "fa": "پذیرش ردیف برای ثبت نهایی",
+          "en": "Include row for commit"
+        },
+        "description": {
+          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.",
+          "en": "Marks a staged import row as Include."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.update",
+          "parameters": {
+            "recordType": "staged-import-row",
+            "map": {
+              "decision": "decision"
+            },
+            "defaults": {
+              "decision": "Include"
+            }
+          },
+          "success": {
+            "fa": "ردیف برای ثبت نهایی انتخاب شد.",
+            "en": "Row included for commit."
+          }
+        }
+      },
+      "strategy-assignment-import-row-exclude": {
         "version": 1,
         "title": {
           "fa": "حذف ردیف از ثبت نهایی",

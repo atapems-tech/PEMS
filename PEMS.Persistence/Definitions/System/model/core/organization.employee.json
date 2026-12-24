@@ -1,0 +1,1918 @@
+{
+  "kind": "model",
+  "key": "organization.employee",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Employee",
+    "fa": "کارمند"
+  },
+  "description": {
+    "en": "A person of the organization. The personal fields are read and written only by the two organization roles; a holder of Team.Edit reads the name, department and discipline of the people of the own discipline for the team writes.",
+    "fa": "یک فرد سازمان. فیلدهای شخصی را فقط دو نقش سازمان می‌خوانند و می‌نویسند؛ دارنده‌ی Team.Edit نام، دپارتمان و دیسیپلین افراد دیسیپلین خودش را برای نوشتن‌های تیم می‌خواند."
+  },
+  "payload": {
+    "model": {
+      "module": "organization",
+      "slug": "employee"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "Employee",
+        "table": {
+          "name": "Employees",
+          "key": "EmployeeId"
+        },
+        "columns": {
+          "personnel-code": "PersonnelCode",
+          "first-name": "FirstName",
+          "last-name": "LastName",
+          "department": "DepartmentId",
+          "discipline": "DisciplineId",
+          "legacy-position": "PositionId",
+          "job-title": "Position",
+          "email": "Email",
+          "phone": "Phone",
+          "personnel-type": "PersonnelType",
+          "vendor": "VendorId",
+          "hire-date": "HireDate",
+          "location": "Location",
+          "shift": "Shift",
+          "home-address": "HomeAddress"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "personnel-code",
+        "type": "text",
+        "title": {
+          "en": "Personnel code",
+          "fa": "کد پرسنلی"
+        },
+        "maxLength": 50,
+        "normalize": [
+          "trim"
+        ]
+      },
+      {
+        "slug": "first-name",
+        "type": "text",
+        "title": {
+          "en": "First name",
+          "fa": "نام"
+        },
+        "required": true,
+        "maxLength": 100,
+        "normalize": [
+          "trim"
+        ]
+      },
+      {
+        "slug": "last-name",
+        "type": "text",
+        "title": {
+          "en": "Last name",
+          "fa": "نام خانوادگی"
+        },
+        "required": true,
+        "maxLength": 100,
+        "normalize": [
+          "trim"
+        ]
+      },
+      {
+        "slug": "department",
+        "type": "lookup",
+        "title": {
+          "en": "Department",
+          "fa": "دپارتمان"
+        },
+        "target": "entity:Department",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "required": true,
+        "mustExist": {
+          "where": {
+            "IsActive": true
+          },
+          "message": {
+            "en": "The department is unknown or inactive.",
+            "fa": "دپارتمان نامعتبر یا غیرفعال است."
+          }
+        }
+      },
+      {
+        "slug": "discipline",
+        "type": "lookup",
+        "title": {
+          "en": "Discipline",
+          "fa": "دیسیپلین"
+        },
+        "target": "entity:Discipline",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "required": true,
+        "mustExist": {
+          "where": {
+            "IsActive": true
+          },
+          "message": {
+            "en": "The discipline is unknown or inactive.",
+            "fa": "دیسیپلین نامعتبر یا غیرفعال است."
+          }
+        }
+      },
+      {
+        "slug": "legacy-position",
+        "type": "lookup",
+        "title": {
+          "en": "Position on the employee record",
+          "fa": "سمت روی پرونده‌ی کارمند"
+        },
+        "target": "organization.position"
+      },
+      {
+        "slug": "job-title",
+        "type": "text",
+        "title": {
+          "en": "Title on file",
+          "fa": "عنوان ثبت‌شده"
+        },
+        "maxLength": 200,
+        "read": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ],
+        "write": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ]
+      },
+      {
+        "slug": "email",
+        "type": "text",
+        "title": {
+          "en": "Email",
+          "fa": "ایمیل"
+        },
+        "maxLength": 200,
+        "read": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ],
+        "write": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ]
+      },
+      {
+        "slug": "phone",
+        "type": "text",
+        "title": {
+          "en": "Phone",
+          "fa": "تلفن"
+        },
+        "maxLength": 50,
+        "read": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ],
+        "write": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ]
+      },
+      {
+        "slug": "personnel-type",
+        "type": "text",
+        "title": {
+          "en": "Personnel type",
+          "fa": "نوع پرسنل"
+        },
+        "required": true,
+        "maxLength": 30,
+        "default": "Internal",
+        "read": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ],
+        "write": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ]
+      },
+      {
+        "slug": "vendor",
+        "type": "lookup",
+        "title": {
+          "en": "Vendor",
+          "fa": "فروشنده"
+        },
+        "target": "entity:Vendor",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "mustExist": {
+          "message": {
+            "en": "The vendor was not found.",
+            "fa": "فروشنده یافت نشد."
+          }
+        },
+        "read": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ],
+        "write": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ]
+      },
+      {
+        "slug": "hire-date",
+        "type": "date",
+        "title": {
+          "en": "Hire date",
+          "fa": "تاریخ استخدام"
+        },
+        "read": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ],
+        "write": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ]
+      },
+      {
+        "slug": "location",
+        "type": "text",
+        "title": {
+          "en": "Location",
+          "fa": "مکان"
+        },
+        "maxLength": 200,
+        "read": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ],
+        "write": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ]
+      },
+      {
+        "slug": "shift",
+        "type": "text",
+        "title": {
+          "en": "Shift",
+          "fa": "شیفت"
+        },
+        "maxLength": 100,
+        "read": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ],
+        "write": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ]
+      },
+      {
+        "slug": "home-address",
+        "type": "text",
+        "title": {
+          "en": "Home address",
+          "fa": "نشانی منزل"
+        },
+        "maxLength": 500,
+        "read": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ],
+        "write": [
+          "SystemAdmin",
+          "EngineeringManager"
+        ]
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition",
+        "read"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin",
+              "EngineeringManager"
+            ]
+          },
+          {
+            "permission": "Team.Edit",
+            "where": {
+              "discipline": "$userDisciplines"
+            }
+          }
+        ]
+      },
+      "gates": {
+        "administrators": {
+          "roles": [
+            "SystemAdmin"
+          ],
+          "message": {
+            "en": "Only a system administrator changes the organizational position.",
+            "fa": "تغییر سمت سازمانی فقط برای SystemAdmin مجاز است."
+          }
+        }
+      }
+    },
+    "sources": {
+      "organization-issue-no-primary": {
+        "version": 1,
+        "title": {
+          "en": "Organization check: no-primary",
+          "fa": "Organization check: no-primary"
+        },
+        "description": {
+          "en": "Organization check: no-primary",
+          "fa": "Organization check: no-primary"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "roles": [
+            "SystemAdmin"
+          ],
+          "parameters": {
+            "recordType": "organization.employee",
+            "fields": [
+              "id",
+              "first-name",
+              "last-name"
+            ],
+            "where": {
+              "is-active": true,
+              "exists": {
+                "entity": "ApplicationUser",
+                "match": {
+                  "EmployeeId": "id"
+                },
+                "where": {
+                  "IsActive": true
+                }
+              },
+              "notExists": {
+                "model": "organization.assignment",
+                "match": {
+                  "employee": "id"
+                },
+                "where": {
+                  "is-active": true,
+                  "is-primary": true
+                },
+                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+              }
+            },
+            "sort": [
+              "id"
+            ],
+            "computed": [
+              {
+                "name": "severity",
+                "expression": "'P2'"
+              },
+              {
+                "name": "code",
+                "expression": "'EMPLOYEE_NO_PRIMARY_POSITION'"
+              },
+              {
+                "name": "subject",
+                "expression": "trim(row['first-name'] + ' ' + row['last-name'])"
+              },
+              {
+                "name": "message",
+                "expression": "'Active user has no effective primary position; their direct manager cannot be resolved.'"
+              }
+            ]
+          }
+        }
+      },
+      "organization-readiness-employees-rows": {
+        "version": 1,
+        "title": {
+          "en": "Organization readiness: employees",
+          "fa": "آمادگی سازمان: کارکنان"
+        },
+        "description": {
+          "en": "Organization readiness: employees",
+          "fa": "آمادگی سازمان: کارکنان"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "roles": [
+            "SystemAdmin"
+          ],
+          "parameters": {
+            "recordType": "organization.employee",
+            "where": {
+              "is-active": true
+            },
+            "measures": [
+              {
+                "name": "activeEmployees",
+                "fn": "count"
+              },
+              {
+                "name": "activeEmployeesWithPrimaryPosition",
+                "fn": "count",
+                "where": {
+                  "exists": {
+                    "model": "organization.assignment",
+                    "match": {
+                      "employee": "id"
+                    },
+                    "where": {
+                      "is-active": true,
+                      "is-primary": true
+                    },
+                    "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+                  }
+                }
+              },
+              {
+                "name": "activeEmployeesWithoutPersonnelCode",
+                "fn": "count",
+                "where": {
+                  "$expr": "isEmpty(row['personnel-code'])"
+                }
+              },
+              {
+                "name": "activeUsersWithoutPrimaryPosition",
+                "fn": "count",
+                "where": {
+                  "exists": {
+                    "entity": "ApplicationUser",
+                    "match": {
+                      "EmployeeId": "id"
+                    },
+                    "where": {
+                      "IsActive": true
+                    }
+                  },
+                  "notExists": {
+                    "model": "organization.assignment",
+                    "match": {
+                      "employee": "id"
+                    },
+                    "where": {
+                      "is-active": true,
+                      "is-primary": true
+                    },
+                    "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "organization-legacy-positions-base": {
+        "version": 1,
+        "title": {
+          "en": "Legacy positions, all",
+          "fa": "سمت‌های قدیمی، پایه"
+        },
+        "description": {
+          "en": "Legacy positions, all",
+          "fa": "سمت‌های قدیمی، پایه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "roles": [
+            "SystemAdmin"
+          ],
+          "parameters": {
+            "recordType": "organization.employee",
+            "fields": [
+              "id",
+              "first-name",
+              "last-name",
+              "legacy-position"
+            ],
+            "where": {
+              "legacy-position": {
+                "null": false
+              }
+            },
+            "sort": [
+              "id"
+            ],
+            "as": {
+              "employeeId": "id",
+              "legacyPositionId": "legacy-position"
+            },
+            "lookups": [
+              {
+                "name": "legacyTitle",
+                "field": "legacy-position",
+                "label": "title",
+                "columns": {
+                  "legacyActive": "is-active"
+                }
+              }
+            ],
+            "counts": [
+              {
+                "name": "primaryPositionId",
+                "recordType": "organization.assignment",
+                "parent": "employee",
+                "on": "id",
+                "measure": "list",
+                "field": "position",
+                "where": {
+                  "is-active": true,
+                  "is-primary": true,
+                  "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+                }
+              }
+            ],
+            "computed": [
+              {
+                "name": "employeeName",
+                "expression": "trim(row['first-name'] + ' ' + row['last-name'])"
+              },
+              {
+                "name": "status",
+                "expression": "text(row.legacyActive) != 'true' ? 'LEGACY_REFERENCE_INVALID' : text(row.primaryPositionId) == text(row['legacy-position']) ? 'LEGACY_MATCH' : 'LEGACY_CONFLICT'"
+              },
+              {
+                "name": "settled",
+                "expression": "text(row.legacyActive) == 'true' and text(row.primaryPositionId) == text(row['legacy-position']) ? 1 : 0"
+              }
+            ]
+          }
+        }
+      },
+      "organization-legacy-positions-rows": {
+        "version": 1,
+        "title": {
+          "en": "Legacy positions",
+          "fa": "سمت‌های قدیمی"
+        },
+        "description": {
+          "en": "Legacy positions",
+          "fa": "سمت‌های قدیمی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-union",
+          "roles": [
+            "SystemAdmin"
+          ],
+          "parameters": {
+            "sources": [
+              "organization-legacy-positions-base"
+            ],
+            "sort": [
+              "settled",
+              "employeeName"
+            ]
+          }
+        }
+      },
+      "employees-grid-base": {
+        "version": 1,
+        "title": {
+          "en": "Employees, all rows",
+          "fa": "کارکنان، همه‌ی ردیف‌ها"
+        },
+        "description": {
+          "en": "Employees, all rows",
+          "fa": "کارکنان، همه‌ی ردیف‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager"
+          ],
+          "parameters": {
+            "recordType": "organization.employee",
+            "fields": [
+              "personnel-code",
+              "first-name",
+              "last-name",
+              "job-title",
+              "department",
+              "discipline",
+              "personnel-type",
+              "vendor",
+              "email",
+              "phone",
+              "is-active"
+            ],
+            "where": {
+              "department": "param:departmentId?",
+              "discipline": "param:disciplineId?"
+            },
+            "sort": [
+              "first-name",
+              "last-name"
+            ],
+            "search": [
+              "first-name",
+              "last-name",
+              "personnel-code",
+              "email"
+            ],
+            "searchParam": "search",
+            "as": {
+              "employeeId": "id",
+              "personnelCode": "personnel-code",
+              "firstName": "first-name",
+              "lastName": "last-name",
+              "position": "job-title",
+              "personnelType": "personnel-type",
+              "department": "departmentName",
+              "discipline": "disciplineName",
+              "vendor": "vendorName",
+              "isActive": "is-active"
+            },
+            "lookups": [
+              {
+                "name": "departmentName",
+                "field": "department",
+                "label": "Name"
+              },
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "Name"
+              },
+              {
+                "name": "vendorName",
+                "field": "vendor",
+                "label": "Name"
+              }
+            ],
+            "labels": [
+              {
+                "name": "fullName",
+                "template": "{first-name} {last-name}"
+              }
+            ],
+            "computed": [
+              {
+                "name": "status",
+                "expression": "row['is-active'] ? 'Active' : 'Inactive'"
+              }
+            ]
+          }
+        }
+      },
+      "employees-grid": {
+        "version": 1,
+        "title": {
+          "en": "Employees",
+          "fa": "کارکنان"
+        },
+        "description": {
+          "en": "Employees",
+          "fa": "کارکنان"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-union",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager"
+          ],
+          "parameters": {
+            "sources": [
+              "employees-grid-base"
+            ],
+            "pass": [
+              "search",
+              "departmentId",
+              "disciplineId"
+            ],
+            "sort": [
+              "fullName"
+            ]
+          }
+        }
+      },
+      "employee-profile-base": {
+        "version": 1,
+        "title": {
+          "en": "Employee profile, own fields",
+          "fa": "پروفایل کارمند، فیلدهای خودش"
+        },
+        "description": {
+          "en": "Employee profile, own fields",
+          "fa": "پروفایل کارمند، فیلدهای خودش"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager"
+          ],
+          "parameters": {
+            "recordType": "organization.employee",
+            "fields": [
+              "personnel-code",
+              "first-name",
+              "last-name",
+              "job-title",
+              "department",
+              "discipline",
+              "personnel-type",
+              "vendor",
+              "hire-date",
+              "location",
+              "shift",
+              "email",
+              "phone",
+              "home-address",
+              "is-active"
+            ],
+            "where": {
+              "id": "param:id"
+            },
+            "limit": 1,
+            "as": {
+              "personnelCode": "personnel-code",
+              "position": "job-title",
+              "homeAddress": "home-address"
+            },
+            "lookups": [
+              {
+                "name": "departmentName",
+                "field": "department",
+                "label": "Name"
+              },
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "Name"
+              },
+              {
+                "name": "vendorName",
+                "field": "vendor",
+                "label": "Name"
+              }
+            ],
+            "labels": [
+              {
+                "name": "fullName",
+                "template": "{first-name} {last-name}"
+              }
+            ],
+            "counts": [
+              {
+                "name": "primaries",
+                "recordType": "organization.assignment",
+                "parent": "employee",
+                "where": {
+                  "is-active": true,
+                  "is-primary": true,
+                  "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+                }
+              }
+            ],
+            "computed": [
+              {
+                "name": "status",
+                "expression": "row['is-active'] ? 'Active' : 'Inactive'"
+              },
+              {
+                "name": "hireDate",
+                "expression": "row['hire-date'] == null ? '' : left(text(row['hire-date']), 10)"
+              },
+              {
+                "name": "personnelType",
+                "expression": "row['personnel-type'] + (row['personnel-type'] != 'Internal' and !isEmpty(row.vendorName) ? ' (' + row.vendorName + ')' : '')"
+              }
+            ]
+          }
+        }
+      },
+      "employee-profile": {
+        "version": 1,
+        "title": {
+          "en": "Employee profile",
+          "fa": "پروفایل کارمند"
+        },
+        "description": {
+          "en": "Employee profile",
+          "fa": "پروفایل کارمند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager"
+          ],
+          "parameters": {
+            "source": "employee-profile-base",
+            "args": {
+              "id": "param:id"
+            },
+            "stages": [
+              {
+                "join": {
+                  "source": "employee-primary-position",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "columns": {
+                    "ownPosition": "position",
+                    "ownTitle": "positionTitle",
+                    "ownActive": "positionActive",
+                    "parentPosition": "parentPosition"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "employee-manager-positions",
+                  "match": {
+                    "parentPosition": "id"
+                  },
+                  "columns": {
+                    "managerName": "managerName",
+                    "managerIds": "managerIds"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "employee-team-history-base",
+                  "args": {
+                    "id": "param:id",
+                    "is-active": "literal:true"
+                  },
+                  "columns": {
+                    "currentTeam": "team",
+                    "teamRole": "role",
+                    "memberSince": "joinedDate",
+                    "teamSupervisor": "supervisor"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "employee-account",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "columns": {
+                    "accountUser": "userName",
+                    "accountActive": "isActive",
+                    "accountRoles": "roles"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "organizationalPosition": "row.primaries == 1 ? row.ownTitle : ''",
+                  "directManager": "row.primaries == 1 and row.ownActive and row.parentPosition != row.ownPosition and row.managerIds != text(row.id) ? row.managerName : ''",
+                  "accountStatus": "isEmpty(row.accountUser) ? '' : row.accountActive ? 'Active' : 'Inactive'"
+                }
+              },
+              {
+                "select": {
+                  "id": "id",
+                  "fullName": "fullName",
+                  "status": "status",
+                  "personnelCode": "personnelCode",
+                  "position": "position",
+                  "organizationalPosition": "organizationalPosition",
+                  "teamSupervisor": "teamSupervisor",
+                  "directManager": "directManager",
+                  "hireDate": "hireDate",
+                  "personnelType": "personnelType",
+                  "location": "location",
+                  "shift": "shift",
+                  "email": "email",
+                  "phone": "phone",
+                  "homeAddress": "homeAddress",
+                  "currentTeam": "currentTeam",
+                  "teamRole": "teamRole",
+                  "memberSince": "memberSince",
+                  "accountUser": "accountUser",
+                  "accountStatus": "accountStatus",
+                  "accountRoles": "accountRoles",
+                  "department": "departmentName",
+                  "discipline": "disciplineName"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "employee-account": {
+        "version": 1,
+        "title": {
+          "en": "The account of an employee",
+          "fa": "حساب کاربری کارمند"
+        },
+        "description": {
+          "en": "The account of an employee",
+          "fa": "حساب کاربری کارمند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "accounts",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager"
+          ],
+          "parameters": {
+            "employeeId": "param:id"
+          }
+        }
+      },
+      "employee-vendors": {
+        "version": 1,
+        "title": {
+          "en": "Vendors",
+          "fa": "فروشندگان"
+        },
+        "description": {
+          "en": "Vendors",
+          "fa": "فروشندگان"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Vendor",
+            "value": "VendorId",
+            "label": "Name",
+            "active": "IsActive"
+          }
+        }
+      }
+    },
+    "actions": {
+      "employee-create": {
+        "version": 1,
+        "title": {
+          "en": "Add an employee",
+          "fa": "افزودن کارمند"
+        },
+        "description": {
+          "en": "Add an employee",
+          "fa": "افزودن کارمند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager"
+          ],
+          "parameters": {
+            "steps": [
+              {
+                "as": "post",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.position",
+                  "gate": "administrators"
+                },
+                "values": {
+                  "id": "field:positionId"
+                },
+                "when": "!isEmpty(values.positionId)"
+              },
+              {
+                "as": "m",
+                "handler": "record.measure",
+                "parameters": {
+                  "measures": [
+                    {
+                      "name": "holders",
+                      "recordType": "organization.assignment",
+                      "where": {
+                        "position": "param:positionId",
+                        "is-active": true
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.createUser == 'true' and isEmpty(trim(values.userName))",
+                      "message": {
+                        "en": "A user name is required for an account.",
+                        "fa": "برای ساخت یوزر، نام کاربری الزامی است."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "personnelType": "isEmpty(values.personnelType) ? 'Internal' : values.personnelType",
+                    "fullName": "trim(values.firstName) + ' ' + trim(values.lastName)"
+                  }
+                }
+              },
+              {
+                "as": "person",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "organization.employee",
+                  "map": {
+                    "personnelCode": "personnel-code",
+                    "firstName": "first-name",
+                    "lastName": "last-name",
+                    "email": "email",
+                    "phone": "phone",
+                    "departmentId": "department",
+                    "disciplineId": "discipline",
+                    "vendorId": "vendor",
+                    "hireDate": "hire-date",
+                    "location": "location",
+                    "shift": "shift",
+                    "homeAddress": "home-address",
+                    "kind": "personnel-type",
+                    "jobTitle": "job-title"
+                  },
+                  "unique": [
+                    {
+                      "fields": [
+                        "personnel-code"
+                      ],
+                      "ignoreEmpty": true,
+                      "message": {
+                        "en": "This personnel code is already used by another employee.",
+                        "fa": "این کد پرسنلی برای کارمند دیگری ثبت شده است."
+                      }
+                    }
+                  ],
+                  "deny": [
+                    {
+                      "when": "!isEmpty(values.kind) and !(values.kind == 'Internal' or values.kind == 'Contractor' or values.kind == 'External' or values.kind == 'Temporary')",
+                      "message": {
+                        "en": "The personnel type is not valid.",
+                        "fa": "نوع پرسنل نامعتبره."
+                      }
+                    },
+                    {
+                      "when": "!isEmpty(values.kind) and values.kind != 'Internal' and isEmpty(values.vendorId)",
+                      "message": {
+                        "en": "Choose a vendor for personnel who are not internal.",
+                        "fa": "برای پرسنل غیر-Internal، انتخاب Vendor الزامی است."
+                      }
+                    },
+                    {
+                      "when": "(isEmpty(values.kind) or values.kind == 'Internal') and !isEmpty(values.vendorId)",
+                      "message": {
+                        "en": "Internal personnel have no vendor; leave it empty.",
+                        "fa": "برای پرسنل Internal نباید Vendor انتخاب شود؛ آن را خالی کنید."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(trim(values.firstName)) or isEmpty(trim(values.lastName))",
+                      "message": {
+                        "en": "First and last name are required.",
+                        "fa": "نام و نام خانوادگی الزامی است."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "literal:",
+                  "kind": "step:v.personnelType",
+                  "jobTitle": "step:post.title"
+                }
+              },
+              {
+                "as": "assignment",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "organization.assignment",
+                  "map": {
+                    "positionId": "position",
+                    "assignedEmployee": "employee",
+                    "primary": "is-primary",
+                    "type": "assignment-type",
+                    "assignmentNote": "notes"
+                  },
+                  "deny": [
+                    {
+                      "when": "values.positionActive == 'false'",
+                      "message": {
+                        "en": "The position is inactive.",
+                        "fa": "سمت غیرفعال است."
+                      }
+                    },
+                    {
+                      "when": "values.personActive == 'false'",
+                      "message": {
+                        "en": "The employee is inactive.",
+                        "fa": "کارمند غیرفعال است."
+                      }
+                    },
+                    {
+                      "when": "number(values.holders) > 0",
+                      "message": {
+                        "en": "The position already has a holder; end that assignment first.",
+                        "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "literal:",
+                  "positionId": "field:positionId",
+                  "assignedEmployee": "step:person.id",
+                  "primary": "literal:true",
+                  "type": "literal:Primary",
+                  "assignmentNote": "literal:Position assignment",
+                  "positionActive": "step:post.is-active",
+                  "personActive": "literal:true",
+                  "holders": "step:m.holders"
+                },
+                "when": "!isEmpty(values.positionId)"
+              },
+              {
+                "as": "account",
+                "handler": "account.create",
+                "parameters": {
+                  "secret": {
+                    "title": {
+                      "en": "Employee and account created",
+                      "fa": "کارمند و حساب کاربری ساخته شد"
+                    },
+                    "label": {
+                      "en": "One-time password",
+                      "fa": "گذرواژه یک‌بارمصرف"
+                    },
+                    "note": {
+                      "en": "This password is shown only now and must be changed at the first sign-in.",
+                      "fa": "این گذرواژه فقط همین حالا نشان داده می‌شود و در اولین ورود باید عوض شود."
+                    },
+                    "backUrl": "/p/employees",
+                    "backLabel": {
+                      "en": "Back to employees",
+                      "fa": "بازگشت به کارکنان"
+                    }
+                  }
+                },
+                "values": {
+                  "userName": "field:userName",
+                  "email": "field:email",
+                  "fullName": "step:v.fullName",
+                  "employeeId": "step:person.id"
+                },
+                "when": "values.createUser == 'true'"
+              }
+            ]
+          },
+          "success": {
+            "en": "Employee added.",
+            "fa": "کارمند افزوده شد."
+          },
+          "redirect": "/p/employees"
+        }
+      },
+      "employee-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit an employee",
+          "fa": "ویرایش کارمند"
+        },
+        "description": {
+          "en": "Edit an employee",
+          "fa": "ویرایش کارمند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.update",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager"
+          ],
+          "parameters": {
+            "recordType": "organization.employee",
+            "map": {
+              "personnelCode": "personnel-code",
+              "firstName": "first-name",
+              "lastName": "last-name",
+              "email": "email",
+              "phone": "phone",
+              "departmentId": "department",
+              "disciplineId": "discipline",
+              "personnelType": "personnel-type",
+              "vendorId": "vendor",
+              "hireDate": "hire-date",
+              "location": "location",
+              "shift": "shift",
+              "homeAddress": "home-address"
+            },
+            "unique": [
+              {
+                "fields": [
+                  "personnel-code"
+                ],
+                "ignoreEmpty": true,
+                "message": {
+                  "en": "This personnel code is already used by another employee.",
+                  "fa": "این کد پرسنلی برای کارمند دیگری ثبت شده است."
+                }
+              }
+            ],
+            "deny": [
+              {
+                "when": "!isEmpty(values.personnelType) and !(values.personnelType == 'Internal' or values.personnelType == 'Contractor' or values.personnelType == 'External' or values.personnelType == 'Temporary')",
+                "message": {
+                  "en": "The personnel type is not valid.",
+                  "fa": "نوع پرسنل نامعتبره."
+                }
+              },
+              {
+                "when": "!isEmpty(values.personnelType) and values.personnelType != 'Internal' and isEmpty(values.vendorId)",
+                "message": {
+                  "en": "Choose a vendor for personnel who are not internal.",
+                  "fa": "برای پرسنل غیر-Internal، انتخاب Vendor الزامی است."
+                }
+              },
+              {
+                "when": "(isEmpty(values.personnelType) or values.personnelType == 'Internal') and !isEmpty(values.vendorId)",
+                "message": {
+                  "en": "Internal personnel have no vendor; leave it empty.",
+                  "fa": "برای پرسنل Internal نباید Vendor انتخاب شود؛ آن را خالی کنید."
+                }
+              },
+              {
+                "when": "isEmpty(trim(values.firstName)) or isEmpty(trim(values.lastName))",
+                "message": {
+                  "en": "First and last name are required.",
+                  "fa": "نام و نام خانوادگی الزامی است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Employee updated.",
+            "fa": "کارمند به‌روز شد."
+          },
+          "redirect": "/p/employees"
+        }
+      },
+      "employee-position": {
+        "version": 1,
+        "title": {
+          "en": "Set the organizational position",
+          "fa": "تعیین سمت سازمانی"
+        },
+        "description": {
+          "en": "Set the organizational position",
+          "fa": "تعیین سمت سازمانی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager"
+          ],
+          "parameters": {
+            "steps": [
+              {
+                "as": "person",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.employee",
+                  "gate": "administrators"
+                },
+                "values": {
+                  "id": "field:employeeId"
+                }
+              },
+              {
+                "as": "post",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.position"
+                },
+                "values": {
+                  "id": "field:positionId"
+                },
+                "when": "!isEmpty(values.positionId)"
+              },
+              {
+                "as": "m",
+                "handler": "record.measure",
+                "parameters": {
+                  "measures": [
+                    {
+                      "name": "holders",
+                      "recordType": "organization.assignment",
+                      "where": {
+                        "position": "param:positionId",
+                        "is-active": true
+                      }
+                    },
+                    {
+                      "name": "primaries",
+                      "recordType": "organization.assignment",
+                      "where": {
+                        "employee": "param:employeeId",
+                        "is-active": true,
+                        "is-primary": true
+                      }
+                    },
+                    {
+                      "name": "same",
+                      "recordType": "organization.assignment",
+                      "where": {
+                        "employee": "param:employeeId",
+                        "position": "param:positionId",
+                        "is-active": true,
+                        "is-primary": true
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "change": "!(!isEmpty(values.positionId) and number(values.primaries) == 1 and number(values.same) == 1)"
+                  }
+                },
+                "values": {
+                  "primaries": "step:m.primaries",
+                  "same": "step:m.same"
+                }
+              },
+              {
+                "as": "ended",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "organization.assignment",
+                  "where": {
+                    "employee": "param:employeeId",
+                    "is-active": true,
+                    "is-primary": true
+                  },
+                  "set": {
+                    "is-active": "false",
+                    "end-date": "now()",
+                    "notes": "'Position changed'"
+                  }
+                },
+                "when": "steps.v.change == 'true'"
+              },
+              {
+                "as": "assignment",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "organization.assignment",
+                  "map": {
+                    "positionId": "position",
+                    "assignedEmployee": "employee",
+                    "primary": "is-primary",
+                    "type": "assignment-type",
+                    "assignmentNote": "notes"
+                  },
+                  "deny": [
+                    {
+                      "when": "values.positionActive == 'false'",
+                      "message": {
+                        "en": "The position is inactive.",
+                        "fa": "سمت غیرفعال است."
+                      }
+                    },
+                    {
+                      "when": "values.personActive == 'false'",
+                      "message": {
+                        "en": "The employee is inactive.",
+                        "fa": "کارمند غیرفعال است."
+                      }
+                    },
+                    {
+                      "when": "number(values.holders) > 0",
+                      "message": {
+                        "en": "The position already has a holder; end that assignment first.",
+                        "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "literal:",
+                  "positionId": "field:positionId",
+                  "assignedEmployee": "field:employeeId",
+                  "primary": "literal:true",
+                  "type": "literal:Primary",
+                  "assignmentNote": "literal:Position assignment",
+                  "positionActive": "step:post.is-active",
+                  "personActive": "step:person.is-active",
+                  "holders": "step:m.holders"
+                },
+                "when": "!isEmpty(values.positionId) and steps.v.change == 'true'"
+              },
+              {
+                "as": "title",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "organization.employee",
+                  "map": {
+                    "jobTitle": "job-title"
+                  }
+                },
+                "values": {
+                  "id": "field:employeeId",
+                  "jobTitle": "step:post.title"
+                },
+                "when": "!isEmpty(values.positionId)"
+              }
+            ]
+          },
+          "success": {
+            "en": "Position updated.",
+            "fa": "سمت سازمانی به‌روز شد."
+          },
+          "redirect": "/p/employee-details?id={employeeId}"
+        }
+      },
+      "employee-toggle-active": {
+        "version": 1,
+        "title": {
+          "en": "Activate or deactivate an employee",
+          "fa": "فعال یا غیرفعال کردن کارمند"
+        },
+        "description": {
+          "en": "Activate or deactivate an employee",
+          "fa": "فعال یا غیرفعال کردن کارمند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager"
+          ],
+          "parameters": {
+            "steps": [
+              {
+                "as": "person",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.employee"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "isActive": "values.wasActive == 'true' ? 'false' : 'true'"
+                  }
+                },
+                "values": {
+                  "wasActive": "step:person.is-active"
+                }
+              },
+              {
+                "as": "changed",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "organization.employee",
+                  "map": {
+                    "isActive": "is-active"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "isActive": "step:v.isActive"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Employee status changed.",
+            "fa": "وضعیت کارمند تغییر کرد."
+          }
+        }
+      },
+      "employee-export": {
+        "version": 1,
+        "title": {
+          "en": "Export employees to Excel",
+          "fa": "خروجی اکسل کارکنان"
+        },
+        "description": {
+          "en": "Export employees to Excel",
+          "fa": "خروجی اکسل کارکنان"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "file.export",
+          "roles": [
+            "SystemAdmin",
+            "EngineeringManager"
+          ],
+          "parameters": {
+            "dataSource": "employees-grid-base",
+            "format": "xlsx",
+            "fileName": "Employees",
+            "dateSeparator": "_",
+            "maxRows": 50000,
+            "columns": [
+              {
+                "field": "personnelCode",
+                "header": {
+                  "en": "PersonnelCode",
+                  "fa": "کد پرسنلی"
+                }
+              },
+              {
+                "field": "firstName",
+                "header": {
+                  "en": "FirstName",
+                  "fa": "نام"
+                }
+              },
+              {
+                "field": "lastName",
+                "header": {
+                  "en": "LastName",
+                  "fa": "نام خانوادگی"
+                }
+              },
+              {
+                "field": "position",
+                "header": {
+                  "en": "Position",
+                  "fa": "سمت"
+                }
+              },
+              {
+                "field": "email",
+                "header": {
+                  "en": "Email",
+                  "fa": "ایمیل"
+                }
+              },
+              {
+                "field": "phone",
+                "header": {
+                  "en": "Phone",
+                  "fa": "تلفن"
+                }
+              },
+              {
+                "field": "department",
+                "header": {
+                  "en": "Department",
+                  "fa": "دپارتمان"
+                }
+              },
+              {
+                "field": "discipline",
+                "header": {
+                  "en": "Discipline",
+                  "fa": "دیسیپلین"
+                }
+              },
+              {
+                "field": "isActive",
+                "header": {
+                  "en": "IsActive",
+                  "fa": "فعال"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Employees exported.",
+            "fa": "خروجی کارکنان آماده شد."
+          }
+        }
+      }
+    },
+    "forms": {
+      "employee": {
+        "version": 1,
+        "title": {
+          "en": "Add an employee",
+          "fa": "افزودن کارمند"
+        },
+        "description": {
+          "en": "Add an employee / Edit an employee (one form, create and edit modes)",
+          "fa": "افزودن کارمند / ویرایش کارمند (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "employee",
+          "openIn": "dialog",
+          "title": {
+            "en": "Employee",
+            "fa": "کارمند"
+          },
+          "columns": 2,
+          "fields": [
+            {
+              "name": "personnelCode",
+              "label": {
+                "en": "Personnel code",
+                "fa": "کد پرسنلی"
+              },
+              "kind": "text",
+              "maxLength": 50
+            },
+            {
+              "name": "firstName",
+              "label": {
+                "en": "First name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "First name is required.",
+                  "fa": "نام الزامی است."
+                }
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "lastName",
+              "label": {
+                "en": "Last name",
+                "fa": "نام خانوادگی"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Last name is required.",
+                  "fa": "نام خانوادگی الزامی است."
+                }
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "email",
+              "label": {
+                "en": "Email",
+                "fa": "ایمیل"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "phone",
+              "label": {
+                "en": "Phone",
+                "fa": "تلفن"
+              },
+              "kind": "text",
+              "maxLength": 50
+            },
+            {
+              "name": "departmentId",
+              "label": {
+                "en": "Department",
+                "fa": "دپارتمان"
+              },
+              "kind": "select",
+              "optionsFrom": "corp-strategy-department-options",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Department is required.",
+                  "fa": "دپارتمان الزامی است."
+                }
+              }
+            },
+            {
+              "name": "disciplineId",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "kind": "select",
+              "optionsFrom": "skills-discipline-id-options",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Discipline is required.",
+                  "fa": "دیسیپلین الزامی است."
+                }
+              }
+            },
+            {
+              "name": "personnelType",
+              "label": {
+                "en": "Personnel type",
+                "fa": "نوع پرسنل"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Internal",
+                  "label": {
+                    "en": "Internal",
+                    "fa": "داخلی"
+                  }
+                },
+                {
+                  "value": "Contractor",
+                  "label": {
+                    "en": "Contractor",
+                    "fa": "پیمانکار"
+                  }
+                },
+                {
+                  "value": "External",
+                  "label": {
+                    "en": "External",
+                    "fa": "خارجی"
+                  }
+                },
+                {
+                  "value": "Temporary",
+                  "label": {
+                    "en": "Temporary",
+                    "fa": "موقت"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "vendorId",
+              "label": {
+                "en": "Vendor (non-internal)",
+                "fa": "فروشنده (غیرداخلی)"
+              },
+              "kind": "select",
+              "optionsFrom": "employee-vendors"
+            },
+            {
+              "name": "hireDate",
+              "label": {
+                "en": "Hire date",
+                "fa": "تاریخ استخدام"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "location",
+              "label": {
+                "en": "Location",
+                "fa": "مکان"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "shift",
+              "label": {
+                "en": "Shift",
+                "fa": "شیفت"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "homeAddress",
+              "label": {
+                "en": "Home address",
+                "fa": "نشانی منزل"
+              },
+              "kind": "text",
+              "maxLength": 500,
+              "span": 2
+            },
+            {
+              "name": "positionId",
+              "label": {
+                "en": "Organizational position (SystemAdmin only)",
+                "fa": "سمت سازمانی (فقط SystemAdmin)"
+              },
+              "kind": "select",
+              "optionsFrom": "employee-vacant-positions",
+              "span": 2
+            },
+            {
+              "name": "createUser",
+              "label": {
+                "en": "Create a system account",
+                "fa": "ساخت حساب کاربری"
+              },
+              "kind": "switch",
+              "span": 2
+            },
+            {
+              "name": "userName",
+              "label": {
+                "en": "User name (when creating an account)",
+                "fa": "نام کاربری (هنگام ساخت حساب)"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "span": 2
+            }
+          ],
+          "modes": {
+            "create": {
+              "submitLabel": {
+                "en": "Add",
+                "fa": "افزودن"
+              },
+              "actionKey": "employee-create",
+              "pageTitle": {
+                "en": "Add an employee",
+                "fa": "افزودن کارمند"
+              }
+            },
+            "edit": {
+              "actionKey": "employee-edit",
+              "warnOnLeave": true,
+              "fields": {
+                "positionId": null,
+                "createUser": null,
+                "userName": null
+              },
+              "pageTitle": {
+                "en": "Edit an employee",
+                "fa": "ویرایش کارمند"
+              }
+            }
+          }
+        }
+      }
+    },
+    "search": {
+      "type": "Employee",
+      "title": {
+        "en": "Employees",
+        "fa": "کارکنان"
+      },
+      "icon": "bi-person",
+      "fields": [
+        "personnel-code",
+        "first-name",
+        "last-name",
+        "email"
+      ],
+      "weights": [
+        1,
+        0.8,
+        0.8,
+        0.5
+      ],
+      "label": "{first-name} {last-name}",
+      "subLabel": [
+        "job-title",
+        "department.Name",
+        "discipline.Name"
+      ],
+      "palette": false,
+      "pick": true,
+      "near": true
+    }
+  }
+}

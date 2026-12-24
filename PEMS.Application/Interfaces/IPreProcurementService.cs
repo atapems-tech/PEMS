@@ -18,20 +18,4 @@ public interface IPreProcurementService
     /// <summary>The warehouse hands an Open replenishment recommendation to procurement; the recommendation becomes Converted.</summary>
     [PEMS.Application.Common.PemsOperation("PreProcurement", "SendRecommendation")]
     Task<PreProcurementResult> SendRecommendationAsync(int recommendationId, PreProcurementActor actor);
-
-    /// <summary>Raises the direct-purchase lines of a released work order that are not raised yet (<c>Count</c> = new items).</summary>
-    Task<PreProcurementResult> RaiseDirectPurchaseLinesAsync(int workOrderId, PreProcurementActor actor);
-
-    /// <summary>Source ids that already have a live demand (for showing "sent" on the source pages).</summary>
-    Task<IReadOnlySet<int>> GetLiveSourceIdsAsync(string sourceType, IReadOnlyCollection<int> sourceIds);
-}
-
-/// <summary>
-/// SCRUM-471 / net-demand design §6.1 (PlannedSupply): quantity already handed to procurement for a stock shortage, so the next
-/// replenishment run does not recommend it again. Ends when the demand is dismissed or its MR is closed or cancelled
-/// (until PO lines and receipts exist, SCRUM-470/473).
-/// </summary>
-public interface IProcurementPipeline
-{
-    Task<IReadOnlyDictionary<(int MaterialItemId, int WarehouseId), decimal>> GetPlannedSupplyAsync(IReadOnlyCollection<int>? materialItemIds, CancellationToken ct = default);
 }

@@ -93,7 +93,7 @@ public static class RecordLookups
         if (node is not JsonArray lookups) { errors.Add(new("/lookups", "wrong-type", "Def_Err_Type", "lookups is a list.")); return; }
         for (var i = 0; i < lookups.Count; i++)
             // SCRUM-1203: label may be left out; a choice field then shows its option's title and a status field its stage name (a lookup field still needs it, checked when it runs)
-            if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(EntityJson.Str(l["name"])) || (l["from"] is null && !fields.Contains(EntityJson.Str(l["field"]) ?? ""))
+            if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(EntityJson.Str(l["name"])) || (l["from"] is null && !(RecordLookupVia.Check(l, fields) ?? fields.Contains(EntityJson.Str(l["field"]) ?? "")))
                 || (l["label"] is { } lb && !IsLabelNode(lb)))   // SCRUM-1258: a slug labels from a model; SCRUM-1250 (wave 2, P6): a template, or one per language
                 errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type", $"A lookup is {{ name, field (a lookup, choice or status field among the {among}), label (a field of the target, or a readable property of a platform entity, or a template of them such as \"{{FirstName}} {{LastName}}\", or {{ fa, en }} of these; optional for a choice or status field) }}."));
             else
@@ -107,8 +107,8 @@ public static class RecordLookups
                         errors.Add(new($"/lookups/{i}/from", "unknown-field", "Def_Err_UnknownField", "from names an earlier lookup of this list, or one of its columns, whose value is the id of the row to label; it is given in place of field."));
                     if (l["label"] is null) errors.Add(new($"/lookups/{i}/label", "required", "Def_Err_Required", "A lookup with from names its label."));
                 }
-                if (l["from"] is null ? l["target"] is not null : EntityJson.Str(l["target"]) is not { } target || !(RecordEntityLookups.EntityTarget.IsMatch(target) || RecordSql.IsTypeKey(target)))
-                    errors.Add(new($"/lookups/{i}/target", "wrong-type", "Def_Err_Type", "target is a model (module.model) or a platform entity (entity:Name), with from: what the value of from is the id of."));
+                if (l["from"] is null ? l["target"] is not null && !RecordLookupTree.Names(l) : EntityJson.Str(l["target"]) is not { } target || !(RecordEntityLookups.EntityTarget.IsMatch(target) || RecordSql.IsTypeKey(target)))
+                    errors.Add(new($"/lookups/{i}/target", "wrong-type", "Def_Err_Type", "target is a model (module.model) or a platform entity (entity:Name), with from: what the value of from is the id of; with field only next to path: the model of the tree."));
                 if (l["labelAccess"] is { } access && EntityJson.Str(access) != GridAccess)
                     errors.Add(new($"/lookups/{i}/labelAccess", "wrong-type", "Def_Err_Type", "labelAccess is \"grid\": the label and the columns are read under the permission of the source."));
                 RecordAccess.CheckPermission(l[RecordAccess.Permission], $"/lookups/{i}/permission", errors);   // SCRUM-1364: the target model is read under this permission
@@ -120,6 +120,7 @@ public static class RecordLookups
                 if (l["visibleAs"] is { } visibleAs && (!ColumnName.IsMatch(EntityJson.Str(visibleAs) ?? "") || taken.Contains(EntityJson.Str(visibleAs), StringComparer.Ordinal)
                         || (l["columns"] as JsonObject)?.ContainsKey(EntityJson.Str(visibleAs)!) == true))
                     errors.Add(new($"/lookups/{i}/visibleAs", "wrong-lookup", "Def_Err_Type", "visibleAs is the name of a new column of the rows: false when the target row exists and the reader may not see it."));
+                RecordLookupPaths.Check(l, i, errors);   // SCRUM-1250 (ERP round 1): the path of a row of a tree model
             }
     }
 
@@ -200,10 +201,18 @@ public static class RecordLookups
         if (rows.Count == 0 || JsonNode.Parse(lookupsJson ?? "[]") is not JsonArray lookups) return;
         foreach (var l in lookups.OfType<JsonObject>())
         {
+            if (l[RecordLookupVia.Property] is not null) { await RecordLookupVia.ApplyAsync(services, db, type, l, rows, roles, userName, culture, ct); continue; }   // SCRUM-1111 (ERP finish B3): a label two steps away
             var column = EntityJson.Str(l["name"])!;
             var source = SourceOf(type, l);   // SCRUM-1250 (ERP round 1): or the value an earlier lookup gave
             var underGrid = UnderGrid(l);
             var label = LabelFor(l["label"], culture);   // SCRUM-1250 (wave 2, P6): one per language
+            if (RecordLookupPaths.IsPath(l[RecordLookupPaths.Property]))
+            {
+                // SCRUM-1250 (ERP round 1): the label of the target row and of its ancestors, root first (a tree model; field id = the grid's own rows)
+                var (over, path) = RecordLookupTree.Over(type, l);   // SCRUM-1350: target names the tree model of a field that points to its entity
+                await RecordLookupPaths.ApplyAsync(services, db, over, path, column, label, rows, roles, userName, culture, ct);
+                continue;
+            }
             if (source is { Type: "choice" or "status" })
             {
                 // SCRUM-1203: a choice shows the title of its option row, a status the name of its workflow stage, in the reader's language
@@ -385,7 +394,7 @@ public static class RecordLookups
         return [.. found.Select(f => (int)f["id"]!)];
     }
 
-    private static async Task<Dictionary<int, object?>> LabelsAsync(PEMSDbContext db, RecordType target, string label, IReadOnlyList<int> ids, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
+    internal static async Task<Dictionary<int, object?>> LabelsAsync(PEMSDbContext db, RecordType target, string label, IReadOnlyList<int> ids, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
         var labels = new Dictionary<int, object?>();
         if (ids.Count == 0) return labels;

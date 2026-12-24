@@ -18,6 +18,9 @@ public static class ActionScope
 {
     private static readonly AsyncLocal<IServiceProvider?> Ambient = new();
 
+    /// <summary>SCRUM-1080: whether a transaction runs already; an action run by a step of another one (action.run) works in it.</summary>
+    public static bool Running => Ambient.Value is not null;
+
     public static ActionScopeHandle Open(IServiceScopeFactory scopes)
     {
         if (Ambient.Value is { } provider) return new ActionScopeHandle(provider, null);
@@ -31,6 +34,26 @@ public static class ActionScope
         var previous = Ambient.Value;
         Ambient.Value = provider;
         return new Restore(previous);
+    }
+
+    private static readonly AsyncLocal<bool> Joined = new();
+
+    /// <summary>SCRUM-1350: an action started inside the returned block works in the open transaction of <paramref name="provider"/>'s context (<see cref="EfActionTransaction"/>): the caller commits, and
+    /// undoes what a refused action wrote (its savepoint).</summary>
+    public static IDisposable Join(IServiceProvider provider)
+    {
+        var scope = Enter(provider);
+        var joined = Joined.Value;
+        Joined.Value = true;
+        return new Leave(scope, joined);
+    }
+
+    /// <summary>Whether the running action belongs to a transaction its caller holds.</summary>
+    public static bool Joins => Joined.Value;
+
+    private sealed class Leave(IDisposable scope, bool joined) : IDisposable
+    {
+        public void Dispose() { Joined.Value = joined; scope.Dispose(); }
     }
 
     private sealed class Restore(IServiceProvider? previous) : IDisposable
@@ -55,6 +78,7 @@ public sealed class EfActionTransaction(IServiceScopeFactory scopes) : IActionTr
 {
     public async Task<ActionOutcome> RunAsync(Func<Task<ActionOutcome>> body, CancellationToken ct)
     {
+        if (ActionScope.Joins) return await body();   // SCRUM-1350: the transaction of the caller (a staged import that runs an action for its rows)
         using var scope = scopes.CreateScope();
         using var _ = ActionScope.Enter(scope.ServiceProvider);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
@@ -239,6 +263,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
         {
             var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
             ActionOutcome? last = null;
+            ActionSecret? secret = null;   // SCRUM-1111 (ERP finish B3): the value a step shows once is shown by the action
             foreach (var node in steps.OfType<JsonObject>())
             {
                 var handler = handlers[DataSourceDefinitionKind.Str(node["handler"])!];
@@ -253,7 +278,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
                     values[target] = text.StartsWith("literal:", StringComparison.Ordinal) ? text[8..]
                         : StepTexts.Is(text) ? StepTexts.Compose(text, invocation.Values, returned)
                         : text.StartsWith("step:", StringComparison.Ordinal) ? returned.GetValueOrDefault(text[5..])
-                        : text is ContextUserName ? invocation.UserName
+                        : text == ContextUserName ? invocation.UserName
                         : text is ContextEmployee or ContextUserId ? await ActorAsync(text, invocation.UserName, ct)
                         : invocation.Values.GetValueOrDefault(text[6..]);
                 }
@@ -263,11 +288,12 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
                 if (alias is not null && outcome.Returned is not null)
                     foreach (var (key, value) in outcome.Returned) returned[alias + "." + key] = value;
                 last = outcome;
+                secret ??= outcome.Secret;
             }
-            return ActionOutcome.Done(last?.Message, last?.Redirect, returned);
+            return ActionOutcome.Done(last?.Message, last?.Redirect, returned) with { Secret = secret };
         }
 
-        return useTransaction ? await transaction.RunAsync(RunSteps, ct) : await RunSteps();
+        return useTransaction && !ActionScope.Running ? await transaction.RunAsync(RunSteps, ct) : await RunSteps();
     }
 }
 

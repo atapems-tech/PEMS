@@ -1,0 +1,91 @@
+{
+  "kind": "model",
+  "key": "correspondence.letter-star",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ستاره‌ی نامه",
+    "en": "Letter star"
+  },
+  "description": {
+    "fa": "نامه‌هایی که هر کاربر ستاره‌دار کرده است (جدول LetterStars). هر کاربر فقط ستاره‌های خودش را می‌بیند.",
+    "en": "The letters each user has starred (the LetterStars table). A user sees only the own stars."
+  },
+  "payload": {
+    "model": {
+      "module": "correspondence",
+      "slug": "letter-star"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "LetterStar",
+        "table": {
+          "name": "LetterStars",
+          "key": "LetterStarId"
+        },
+        "columns": {
+          "letter": "LetterId",
+          "user": "ApplicationUserId"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "letter",
+        "type": "lookup",
+        "title": {
+          "fa": "نامه",
+          "en": "Letter"
+        },
+        "target": "correspondence.letter",
+        "required": true
+      },
+      {
+        "slug": "user",
+        "type": "lookup",
+        "title": {
+          "fa": "کاربر",
+          "en": "User"
+        },
+        "target": "entity:ApplicationUser",
+        "targetLabel": "FullName",
+        "labelWith": "model",
+        "required": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "delete"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "where": {
+              "user": "$userId"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

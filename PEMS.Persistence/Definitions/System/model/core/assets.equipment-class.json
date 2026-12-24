@@ -8,8 +8,8 @@
     "fa": "کلاس تجهیز"
   },
   "description": {
-    "en": "The equipment classes on the EquipmentClasses table (read only).",
-    "fa": "کلاس‌های تجهیز روی جدول EquipmentClasses (فقط خواندنی)."
+    "en": "The reference list of equipment classes on the EquipmentClasses table; read only here (its seeder and master data page write it).",
+    "fa": "فهرست مرجع کلاس‌های تجهیز روی جدول EquipmentClasses؛ در این مدل فقط خواندنی است."
   },
   "payload": {
     "model": {
@@ -19,21 +19,27 @@
     },
     "storage": {
       "adopt": {
+        "entity": "EquipmentClass",
         "table": {
           "name": "EquipmentClasses",
           "key": "EquipmentClassId"
         },
+        "write": false,
         "columns": {
           "code": "Code",
           "name": "Name",
           "name-fa": "NameFa",
-          "parent": "ParentEquipmentClassId"
+          "description": "Description",
+          "parent": "ParentEquipmentClassId",
+          "display-order": "DisplayOrder"
         },
         "system": {
           "is-active": "IsActive",
-          "created-at": "CreatedDate"
-        },
-        "write": false
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
       }
     },
     "fields": [
@@ -44,7 +50,8 @@
           "en": "Code",
           "fa": "کد"
         },
-        "maxLength": 50
+        "maxLength": 50,
+        "required": true
       },
       {
         "slug": "name",
@@ -53,7 +60,8 @@
           "en": "Name",
           "fa": "نام"
         },
-        "maxLength": 200
+        "maxLength": 200,
+        "required": true
       },
       {
         "slug": "name-fa",
@@ -65,13 +73,32 @@
         "maxLength": 200
       },
       {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "multiline": true
+      },
+      {
         "slug": "parent",
         "type": "lookup",
         "title": {
           "en": "Parent class",
-          "fa": "کلاس بالاتر"
+          "fa": "کلاس والد"
         },
-        "target": "assets.equipment-class"
+        "target": "assets.equipment-class",
+        "tree": true,
+        "maxDepth": 20
+      },
+      {
+        "slug": "display-order",
+        "type": "number",
+        "title": {
+          "en": "Order",
+          "fa": "ترتیب"
+        }
       }
     ],
     "access": {
@@ -330,6 +357,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "PMTemplate",
+            "permission": "Reliability.View",
             "fields": [
               "EquipmentClassId",
               "Code",
@@ -366,7 +394,7 @@
               {
                 "select": {
                   "classId": "equipmentClassId",
-                  "itemId": "id"
+                  "itemId": "pMTemplateId"
                 }
               },
               {
@@ -393,6 +421,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "JobPlan",
+            "permission": "Reliability.View",
             "fields": [
               "EquipmentClassId",
               "JobPlanNumber",
@@ -427,7 +456,7 @@
               {
                 "select": {
                   "classId": "equipmentClassId",
-                  "itemId": "id"
+                  "itemId": "jobPlanId"
                 }
               },
               {
@@ -1315,6 +1344,75 @@
               }
             ],
             "permission": "Equipment.View"
+          }
+        }
+      },
+      "cmms-readiness-classes": {
+        "version": 1,
+        "title": {
+          "en": "Class activation backlog",
+          "fa": "بک‌لاگ فعال‌سازی کلاس‌ها"
+        },
+        "description": {
+          "en": "Class activation backlog",
+          "fa": "بک‌لاگ فعال‌سازی کلاس‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceMasterData.View",
+          "parameters": {
+            "source": "class-coverage",
+            "permission": "MaintenanceMasterData.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "row.equipmentCount > 0"
+              },
+              {
+                "join": {
+                  "source": "class-readiness",
+                  "match": {
+                    "id": "equipmentClassId"
+                  },
+                  "columns": {
+                    "criticalityReadyCount": "criticalityReadyCount",
+                    "strategyReadyCount": "strategyReadyCount",
+                    "pmPlanReadyCount": "pmPlanReadyCount",
+                    "executionReadyCount": "executionReadyCount"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "compute": {
+                  "equipmentClassId": "row.id",
+                  "basis": "if(row.pmTemplates > 0 or row.failureModes > 0, 1, 0)",
+                  "missingList": "if(row.criticalityReadyCount == 0, 'CRITICALITY ASSESSMENT REQUIRED; ', '') + if(row.basis == 0, 'No defensible basis yet (no PM Template or Failure Mode defined for this class); ', '') + if(row.strategyReadyCount == 0 and row.basis == 1, 'STRATEGY_REQUIRED - defensible basis exists but no MaintenanceStrategy created yet; ', '') + if(row.jobPlans == 0, 'JOB_PLAN_REQUIRED; ', '')",
+                  "missing": "if(len(row.missingList) > 2, left(row.missingList, len(row.missingList) - 2), '')"
+                }
+              },
+              {
+                "sort": [
+                  "-basis",
+                  "-equipmentCount",
+                  "name"
+                ]
+              },
+              {
+                "select": {
+                  "equipmentClassId": "equipmentClassId",
+                  "code": "code",
+                  "name": "name",
+                  "equipmentCount": "equipmentCount",
+                  "criticalityReadyCount": "criticalityReadyCount",
+                  "strategyReadyCount": "strategyReadyCount",
+                  "pmPlanReadyCount": "pmPlanReadyCount",
+                  "executionReadyCount": "executionReadyCount",
+                  "missing": "missing"
+                }
+              }
+            ]
           }
         }
       }

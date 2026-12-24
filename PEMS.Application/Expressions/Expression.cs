@@ -129,6 +129,32 @@ public static partial class ExpressionCompiler
         }
     }
 
+    private static IEnumerable<Node> Parts(Node n) => n switch
+    {
+        Member m => [m.Target],
+        Index x => [x.Target, x.At],
+        Unary u => [u.Operand],
+        Binary b => [b.Left, b.Right],
+        Ternary t => [t.Test, t.Then, t.Else],
+        Call c => c.Args,
+        ArrayLit a => a.Items,
+        _ => [],
+    };
+
+    // SCRUM-1066: the names read directly under a root (root.name, root['name']); true when the root is also read another way (alone, or by a name only the run knows)
+    internal static bool Named(Node n, string root, ISet<string> names)
+    {
+        switch (n)
+        {
+            case Member { Target: Ident i } m when i.Name == root: names.Add(m.Name); return false;
+            case Index { Target: Ident i, At: Literal { Value: string name } } when i.Name == root: names.Add(name); return false;
+            case Ident i: return i.Name == root;
+        }
+        var whole = false;
+        foreach (var part in Parts(n)) whole |= Named(part, root, names);
+        return whole;
+    }
+
     // ---- syntax tree
     internal abstract record Node;
     internal sealed record Literal(object? Value) : Node;
@@ -361,11 +387,14 @@ public static partial class ExpressionCompiler
             ["today"] = (0, 0), ["year"] = (1, 1), ["month"] = (1, 1), ["day"] = (1, 1), ["addDays"] = (2, 2), ["diffDays"] = (2, 2),
             ["jalaliYear"] = (1, 1), ["jalaliMonth"] = (1, 1), ["jalaliDay"] = (1, 1),
             ["tokens"] = (1, int.MaxValue), ["except"] = (2, 2),   // SCRUM-1145
+            ["fillTokens"] = (3, int.MaxValue), ["fillTokensHtml"] = (3, int.MaxValue),   // SCRUM-1080
             // SCRUM-1250 (wave 2, P10)
-            ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["collapse"] = (1, 1),
+            ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["alphanumeric"] = (1, 1), ["collapse"] = (1, 1), ["plainText"] = (1, 1),
             ["before"] = (2, 2), ["after"] = (2, 2), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1),
             ["addHours"] = (2, 2),   // SCRUM-1250 (wave 3): a date-time plus hours
-            ["replace"] = (3, 3)   // SCRUM-1350: every occurrence of a text in a text
+            ["replace"] = (3, 3),   // SCRUM-1350: every occurrence of a text in a text
+            ["firstMatch"] = (2, 2),   // SCRUM-1349: the first part of a text that fits a pattern
+            ["grouped"] = (1, 2)   // SCRUM-1364: a number as a text with thousands commas
         };
     }
 
@@ -485,6 +514,33 @@ public static partial class ExpressionCompiler
 
         public static string NumberText(double d) => d == Math.Floor(d) && Math.Abs(d) < 1e15 ? ((long)d).ToString(CultureInfo.InvariantCulture) : d.ToString("R", CultureInfo.InvariantCulture);
 
+        private static readonly HashSet<string> InlineTags = new(StringComparer.OrdinalIgnoreCase) { "a", "b", "i", "u", "s", "em", "strong", "span", "font", "sub", "sup", "small", "mark", "code" };
+
+        private static string TagName(ReadOnlySpan<char> tag)
+        {
+            var name = tag.TrimStart('/');
+            var end = name.IndexOfAny(" \t\r\n/");
+            return (end < 0 ? name : name[..end]).ToString();
+        }
+
+        /// <summary>SCRUM-1082: the words of a rich text: a block tag (p, div, li, br ...) is a space and a tag inside a line (b, span, a ...) is nothing, the entities an editor writes are their characters, white space is one space.</summary>
+        public static string HtmlText(string html)
+        {
+            var text = new StringBuilder(html.Length);
+            var inTag = false;
+            var start = 0;
+            var last = html.LastIndexOf('>');
+            for (var i = 0; i < html.Length; i++)
+            {
+                if (inTag) { if (html[i] == '>') { inTag = false; if (!InlineTags.Contains(TagName(html.AsSpan(start, i - start)))) text.Append(' '); } }
+                else if (html[i] == '<' && i < last) { inTag = true; start = i + 1; }
+                else text.Append(html[i]);
+            }
+            var plain = text.ToString().Replace("&nbsp;", " ", StringComparison.Ordinal).Replace("&#160;", " ", StringComparison.Ordinal).Replace("&lt;", "<", StringComparison.Ordinal).Replace("&gt;", ">", StringComparison.Ordinal)
+                .Replace("&quot;", "\"", StringComparison.Ordinal).Replace("&#39;", "'", StringComparison.Ordinal).Replace("&amp;", "&", StringComparison.Ordinal);
+            return string.Join(' ', plain.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        }
+
         public static string Normalize(string s)
         {
             var sb = new StringBuilder(s.Length);
@@ -548,9 +604,24 @@ public static partial class ExpressionCompiler
                     if (digits is < 0 or > 6) throw new ExpressionException("type", "round takes 0 to 6 digits.");
                     var f = Math.Pow(10, digits); var x = Num(args[0], "round");
                     return Math.Sign(x) * Math.Floor(Math.Abs(x) * f + 0.5) / f;
+                case "grouped":   // SCRUM-1364: 1234567.5 -> "1,234,568"; the second argument is the number of decimals (0 to 6, none when left out), rounded as round does
+                {
+                    if (args[0] is null) return null;
+                    var places = args.Count > 1 ? (int)Num(args[1], "grouped") : 0;
+                    if (places is < 0 or > 6) throw new ExpressionException("type", "grouped takes 0 to 6 digits.");
+                    var scale = Math.Pow(10, places); var amount = Num(args[0], "grouped");
+                    if (Math.Abs(amount) >= 1e15) throw new ExpressionException("type", "grouped takes a number below 1e15.");
+                    return (Math.Sign(amount) * Math.Floor(Math.Abs(amount) * scale + 0.5) / scale + 0d).ToString("N" + places.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);   // + 0: no "-0"
+                }
                 case "abs": return args[0] is null ? null : Math.Abs(Num(args[0], "abs"));
                 case "min" or "max":
-                    var nums = args.Where(a => a is not null).Select(a => Num(a, c.Name)).ToList();
+                    var given = args.Where(a => a is not null).ToList();
+                    if (given.Count > 0 && given.All(a => a is string))   // SCRUM-1082: of texts, so of dates too: the first or the last in the order "<" uses
+                    {
+                        var texts = given.Cast<string>().OrderBy(s => s, StringComparer.Ordinal).ToList();
+                        return c.Name == "min" ? texts[0] : texts[^1];
+                    }
+                    var nums = given.Select(a => Num(a, c.Name)).ToList();
                     return nums.Count == 0 ? null : c.Name == "min" ? nums.Min() : nums.Max();
                 case "sum": return args[0] is System.Collections.IList sl ? sl.Cast<object?>().Where(e => e is not null).Sum(e => Num(e, "sum")) : null;
                 case "today": return Iso(r.Ctx.Now);
@@ -606,7 +677,20 @@ public static partial class ExpressionCompiler
                     return Str(args[0], "padLeft").PadLeft((int)width, pad[0]);
                 }
                 case "digits": return args[0] is null ? null : string.Concat(Str(args[0], "digits").Where(ch => ch is >= '0' and <= '9'));
+                case "alphanumeric": return args[0] is null ? null : new string(Str(args[0], "alphanumeric").Where(char.IsLetterOrDigit).ToArray());   // SCRUM-1069: only the letters and digits (two codes compared without their separators)
                 case "collapse": return args[0] is null ? null : string.Join(' ', Str(args[0], "collapse").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+                // SCRUM-1080: fillTokens(text, 'Name', value, ...): each {{Name}} of the text (any case) as its value; a token without a value (null, or not named) stays as typed.
+                // fillTokensHtml is the same for a rich text: the values are encoded, so what a user typed never becomes a tag
+                case "fillTokens" or "fillTokensHtml":
+                {
+                    if (args[0] is null) return null;
+                    if (args.Count % 2 == 0) throw new ExpressionException("arity", $"{c.Name} needs a text and then pairs of a name and a value.");
+                    var fills = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    for (var i = 1; i < args.Count; i += 2) if (args[i + 1] is not null) fills[Str(args[i], c.Name)] = Str(args[i + 1], c.Name);
+                    return TokenPattern.Replace(Str(args[0], c.Name), m => !fills.TryGetValue(m.Groups[1].Value, out var fill) ? m.Value
+                        : c.Name == "fillTokens" ? fill : fill.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;").Replace("'", "&#39;"));
+                }
+                case "plainText": return args[0] is null ? null : HtmlText(Str(args[0], "plainText"));   // SCRUM-1082: the words of a rich text, without its tags
                 case "before" or "after":
                 {
                     // the text before, or after, the first separator; a text without it is all "before" and has no "after"
@@ -624,6 +708,15 @@ public static partial class ExpressionCompiler
                     try { return System.Text.RegularExpressions.Regex.IsMatch(Str(args[0], "matches"), "^(?:" + pattern + ")$", System.Text.RegularExpressions.RegexOptions.ECMAScript, TimeSpan.FromMilliseconds(100)); }
                     catch (System.Text.RegularExpressions.RegexMatchTimeoutException) { throw new ExpressionException("limit-steps", "The pattern of matches took too long."); }
                     catch (ArgumentException) { throw new ExpressionException("type", "The pattern of matches is not a valid pattern."); }
+                }
+                case "firstMatch":   // SCRUM-1349: the first part of the text that fits the pattern (the pattern language of matches, not anchored); none gives nothing
+                {
+                    var part = Str(args[1], "firstMatch");
+                    if (part.Length is 0 or > 200) throw new ExpressionException("type", "firstMatch takes a pattern of 1 to 200 characters.");
+                    if (args[0] is null) return null;
+                    try { return System.Text.RegularExpressions.Regex.Match(Str(args[0], "firstMatch"), part, System.Text.RegularExpressions.RegexOptions.ECMAScript, TimeSpan.FromMilliseconds(100)) is { Success: true, Length: > 0 } hit ? hit.Value : null; }
+                    catch (System.Text.RegularExpressions.RegexMatchTimeoutException) { throw new ExpressionException("limit-steps", "The pattern of firstMatch took too long."); }
+                    catch (ArgumentException) { throw new ExpressionException("type", "The pattern of firstMatch is not a valid pattern."); }
                 }
                 case "isUrl": return args[0] is string url && url.Length > 0 && url == url.Trim() && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" && uri.Host.Length > 0
                     && (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
@@ -853,6 +946,17 @@ public sealed class CompiledExpression
     public IReadOnlyCollection<string> Roots { get; }
     /// <summary>SCRUM-1250 (wave 2, P10): the permission names the expression asks with <c>hasPermission('X.Y')</c>, so a caller resolves them once and gives them in <see cref="ExpressionContext.Permissions"/>.</summary>
     public IReadOnlyCollection<string> Permissions { get; init; } = [];
+
+    /// <summary>
+    /// SCRUM-1066: the names the expression reads directly under <paramref name="root"/> (<c>row.total</c> and <c>row['total']</c> read total), so columns that read each other can be worked out in
+    /// the right order. <paramref name="whole"/>: the root is also read alone or by a name only the run knows (<c>row[posted.x]</c>), so the names do not say everything.
+    /// </summary>
+    public IReadOnlyCollection<string> Reads(string root, out bool whole)
+    {
+        var names = new SortedSet<string>(StringComparer.Ordinal);
+        whole = ExpressionCompiler.Named(_root, root, names);
+        return names;
+    }
 
     /// <summary>Runs the expression. Whole numbers come back as <see cref="double"/>; lists as <see cref="List{T}"/>; an expression that breaks a rule or a limit throws <see cref="ExpressionException"/>.</summary>
     public object? Evaluate(ExpressionContext context)

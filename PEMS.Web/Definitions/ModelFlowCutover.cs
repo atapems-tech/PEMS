@@ -128,7 +128,7 @@ public static class ModelFlowCutover
 
     /// <summary>
     /// Map 2: one old history row as a model history row. From and to are the statuses of the stages (an instance's end by the action when there is no next stage); the transition is the
-    /// flow's only one between them, else none. Ruling 2: only a Start row is a start row (no transition, the instance's initiator as its employee); every other row keeps its old action and is
+    /// flow's only one between them, else none (a row of an instance is a step of a started record, so a transition of the legacy lifecycle is not asked: SCRUM-1350). Ruling 2: only a Start row is a start row (no transition, the instance's initiator as its employee); every other row keeps its old action and is
     /// marked legacy. The employee's user name is the row's author; the local action date is stored as UTC.
     /// </summary>
     public static CutoverHistoryRow HistoryRow(WorkflowHistory h, WorkflowInstance instance, IReadOnlyDictionary<int, string> stageKeys, CutoverLegacy legacy, ModelFlow flow,
@@ -144,7 +144,8 @@ public static class ModelFlowCutover
             "Cancel" => legacy.Cancelled,
             _ => legacy.Completed,
         };
-        var between = start || from is null || to is null ? new List<FlowTransition>() : flow.Transitions.Where(t => t.From.Contains(from, StringComparer.Ordinal) && t.To == to).ToList();
+        var between = start || from is null || to is null ? new List<FlowTransition>() : flow.Transitions
+            .Where(t => ModelFlowActors.OfLifecycle(t.Lifecycle, started: true) && t.From.Contains(from, StringComparer.Ordinal) && t.To == to).ToList();
         var employee = start ? instance.InitiatedById : h.UserId;
         return new CutoverHistoryRow(between.Count == 1 ? between[0].Slug : null, from, to, h.ActionType == "AutoSkip" ? "auto-skip: " + h.Comment : h.Comment, h.Role,
             employee is { } e ? userNames.GetValueOrDefault(e) : null, DateTime.SpecifyKind(h.ActionDate, DateTimeKind.Local).ToUniversalTime(), employee, !start, h.ActionType);

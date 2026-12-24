@@ -221,25 +221,29 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "PartCatalogueCommodityGroup",
+            "recordType": "part-catalogue.commodity-group",
             "fields": [
-              "Code",
-              "Description"
-            ],
-            "sort": [
-              "Code"
+              "code",
+              "description",
+              "id"
             ],
             "where": {
-              "IsActive": true
+              "is-active": true
             },
+            "sort": [
+              "code"
+            ],
             "labels": [
               {
                 "name": "label",
-                "template": "{Code} - {Description}"
+                "template": "{code} - {description}"
               }
-            ]
+            ],
+            "as": {
+              "commodityGroupId": "id"
+            }
           },
           "permission": "PartCatalogue.Admin"
         }
@@ -256,19 +260,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "actor-resolution",
           "parameters": {
-            "model": "PartCatalogueAdmin",
-            "action": "PreviewLines",
-            "args": {
-              "userRoles": "context:roles",
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "key": "param:key",
-              "requesterEmployeeId": "param:requesterEmployeeId",
-              "commodityGroupId": "param:commodityGroupId"
+            "key": "key",
+            "requester": "requesterEmployeeId",
+            "context": {
+              "CommodityGroup1Id": "commodityGroupId"
             }
-          }
+          },
+          "permission": "PartCatalogue.Admin"
         }
       }
     }

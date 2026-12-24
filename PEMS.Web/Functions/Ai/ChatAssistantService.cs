@@ -2,6 +2,7 @@
 using PEMS.AI.Interfaces;
 using PEMS.AI.Models;
 using PEMS.Application.DTOs;
+using PEMS.Application.Grids;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
@@ -20,15 +21,15 @@ public class ChatAssistantService : IChatAssistantService
 {
     private readonly PEMSDbContext _context;
     private readonly IOllamaService _ollamaService;
-    private readonly IRelationshipService _relationshipService;
+    private readonly PEMS.Web.Definitions.IDefinedReads _defined;
     private readonly IKnowledgeBaseService _knowledgeBaseService;
 
     public ChatAssistantService(PEMSDbContext context, IOllamaService ollamaService,
-        IRelationshipService relationshipService, IKnowledgeBaseService knowledgeBaseService)
+        PEMS.Web.Definitions.IDefinedReads defined, IKnowledgeBaseService knowledgeBaseService)
     {
         _context = context;
         _ollamaService = ollamaService;
-        _relationshipService = relationshipService;
+        _defined = defined;
         _knowledgeBaseService = knowledgeBaseService;
     }
 
@@ -63,12 +64,12 @@ public class ChatAssistantService : IChatAssistantService
 
         try
         {
-            // تلاش برای یافتن موجودیت مشخص (تجهیز/مدرک/Vendor) در سوال، از طریق Relationship Engine
-            var focused = await _relationshipService.ExploreByFreeTextAsync(question);
+            // تلاش برای یافتن موجودیت مشخص (تجهیز/مدرک/Vendor) در سوال، از طریق منبع کاوشگر روابط (role: relationship-context)
+            var focused = await _defined.RowsOfRoleAsync("relationship-context", [new("f.q", question)], GridRequest.MaxPageSize);
 
             string context;
 
-            if (focused != null)
+            if (focused.Count > 0)
             {
                 context = BuildFocusedContext(focused);
             }
@@ -123,23 +124,20 @@ QUESTION:
         return answer;
     }
 
-    private static string BuildFocusedContext(RelationshipExplorationDto r)
-    {
-        var lines = new List<string>
-        {
-            $"Focused on: {r.RootType} \"{r.RootLabel}\" (id {r.RootId})",
-            "Engineering Documents: " + (r.Documents.Any() ? string.Join(" | ", r.Documents.Select(x => $"{x.Label} [{x.SubLabel}]")) : "none"),
-            "Vendor Documents (VDR): " + (r.VendorDocuments.Any() ? string.Join(" | ", r.VendorDocuments.Select(x => $"{x.Label} [{x.SubLabel}]")) : "none"),
-            "Related Equipment: " + (r.Equipment.Any() ? string.Join(" | ", r.Equipment.Select(x => $"{x.Label} ({x.SubLabel})")) : "none"),
-            "Vendors: " + (r.Vendors.Any() ? string.Join(" | ", r.Vendors.Select(x => $"{x.Label} (risk: {x.SubLabel})")) : "none"),
-            "Contracts: " + (r.Contracts.Any() ? string.Join(" | ", r.Contracts.Select(x => $"{x.Label} [{x.SubLabel}]")) : "none"),
-            "Purchase Orders: " + (r.PurchaseOrders.Any() ? string.Join(" | ", r.PurchaseOrders.Select(x => $"{x.Label} [{x.SubLabel}]")) : "none"),
-            "Material Requisitions: " + (r.MaterialRequisitions.Any() ? string.Join(" | ", r.MaterialRequisitions.Select(x => $"{x.Label} [{x.SubLabel}]")) : "none"),
-            "Quotations (MRQ): " + (r.Quotations.Any() ? string.Join(" | ", r.Quotations.Select(x => $"{x.Label} [{x.SubLabel}]")) : "none"),
-            "Maintenance / Work Orders: " + (r.WorkOrders.Any() ? string.Join(" | ", r.WorkOrders.Select(x => $"{x.Label} [{x.SubLabel}]")) : "none"),
-        };
+    // the lists of the source relationship-context in the order the prompt names them; {0} is the record, {1} its detail
+    private static readonly (string List, string Title, string Format)[] FocusedLists =
+    [
+        ("documents", "Engineering Documents", "{0} [{1}]"), ("vendorDocuments", "Vendor Documents (VDR)", "{0} [{1}]"), ("equipment", "Related Equipment", "{0} ({1})"),
+        ("vendors", "Vendors", "{0} (risk: {1})"), ("contracts", "Contracts", "{0} [{1}]"), ("orders", "Purchase Orders", "{0} [{1}]"), ("requisitions", "Material Requisitions", "{0} [{1}]"),
+        ("quotations", "Quotations (MRQ)", "{0} [{1}]"), ("workOrders", "Maintenance / Work Orders", "{0} [{1}]"),
+    ];
 
-        return string.Join("\n", lines);
+    public static string BuildFocusedContext(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows)
+    {
+        var start = rows[0];
+        var linked = rows.Skip(1).ToLookup(r => r.GetValueOrDefault("list") as string);
+        return string.Join("\n", FocusedLists.Select(l => $"{l.Title}: " + (linked[l.List].Any() ? string.Join(" | ", linked[l.List].Select(r => string.Format(l.Format, r.GetValueOrDefault("label"), r.GetValueOrDefault("subLabel")))) : "none"))
+            .Prepend($"Focused on: {start.GetValueOrDefault("rootType")} \"{start.GetValueOrDefault("label")}\" (id {start.GetValueOrDefault("rootId")})"));
     }
 
     private async Task<string> BuildGeneralSnapshotAsync()
