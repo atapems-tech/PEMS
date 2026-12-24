@@ -1,0 +1,102 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.type-designation",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نوع قطعه",
+    "en": "Type designation"
+  },
+  "description": {
+    "fa": "نوع‌های قطعه با نشان حیاتی و سرمایه‌ای، روی جدول PartCatalogueTypeDesignations.",
+    "en": "The type designations of a part, critical or capital, on the table PartCatalogueTypeDesignations."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "type-designation",
+      "titleField": "code"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueTypeDesignation",
+        "table": {
+          "name": "PartCatalogueTypeDesignations",
+          "key": "TypeDesignationId"
+        },
+        "columns": {
+          "code": "Code",
+          "is-critical": "IsCritical",
+          "is-capital": "IsCapital",
+          "sort-order": "SortOrder"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 60,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "is-critical",
+        "type": "bool",
+        "title": {
+          "fa": "حیاتی",
+          "en": "Critical"
+        },
+        "default": false
+      },
+      {
+        "slug": "is-capital",
+        "type": "bool",
+        "title": {
+          "fa": "سرمایه‌ای",
+          "en": "Capital"
+        },
+        "default": false
+      },
+      {
+        "slug": "sort-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Sort order"
+        },
+        "default": 0
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "permissions": {
+        "create": "PartCatalogue.Admin",
+        "edit": "PartCatalogue.Admin",
+        "delete": "PartCatalogue.Admin"
+      },
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

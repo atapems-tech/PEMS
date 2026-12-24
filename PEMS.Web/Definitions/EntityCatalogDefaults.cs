@@ -528,32 +528,8 @@ internal static class EntityCatalogDefaults
         .Add<MrsImportRow>("MrsImportRowId", e => e.Read("MrsImport.View")
             .Readable("MrsImportRowId", "MrsImportBatchId", "RawMrsNo", "RawItemCode", "RawSupplier", "RawPoNo", "RawDescription", "RawUom", "RawQtyReceived", "RawQtyIssued", "RawInventory", "RawDateReceived",
                 "ResolvedWarehouseCode", "MatchStatus", "MatchedMaterialItemId", "ReviewStatus", "ErrorMessage"))
-        // Robust DEC B9 WHS (SCRUM-1069): the reference lists of the part catalogue request form, read only and without a read permission, as the PcForm Sections, Families,
-        // Currencies, StockGrades, PlanningMethods, TypeDesignations, TechnicalClasses, Manufacturers and Suppliers operations checked none; only the fields the choices read
-        .Add<PartCatalogueSection>("SectionId", e => e.Readable("Code", "SortOrder", "IsActive", "NameFa", "RequiresSparePartsReview", "RoutingNeedsConfirmation")   // SCRUM-1070: the last three for the admin sections grid (its data source checks PartCatalogue.Admin)
-            .Edit("PartCatalogue.Admin").Writable("RequiresSparePartsReview", "IsActive"))   // SCRUM-1070 slice 2: the admin "set section" (RoutingNeedsConfirmation is cleared by a transform)
-        .Add<PartCatalogueProductFamily>("ProductFamilyId", e => e.Readable("Code", "Description", "IsActive"))
-        .Add<PartCatalogueCurrency>("CurrencyId", e => e.Readable("Code", "SortOrder", "IsActive"))
-        .Add<PartCatalogueStockGrade>("StockGradeId", e => e.Readable("Grade", "Description", "IsActive"))
-        .Add<PartCataloguePlanningMethod>("PlanningMethodId", e => e.Readable("Code", "IsActive"))
-        .Add<PartCatalogueTypeDesignation>("TypeDesignationId", e => e.Readable("Code", "SortOrder", "IsActive"))
-        .Add<PartCatalogueTechnicalClass>("TechnicalClassId", e => e.Readable("Code", "Description", "IsActive"))
-        .Add<PartCatalogueManufacturer>("ManufacturerId", e => e.Readable("Name", "IsLocal", "IsWrong", "IsActive"))
-        .Add<PartCatalogueSupplier>("SupplierId", e => e.Readable("Name", "IsActive"))
         // B2 PRD (Robust DEC, SCRUM-1072): production recipes, list and head with Production.View and create with Production.Create, the permissions the recipe operations checked
         .Add<ProductionRecipe>("ProductionRecipeId", e => e.Read("Production.View").Create("Production.Create")
             .Readable("Code", "Name", "ProductionProductId", "ProductCode", "ProductName", "VersionNumber", "ManufacturingMode", "BaseOutputQuantity", "BaseOutputUnit", "IsActive", "Notes")
-            .Writable("Code", "Name", "ProductionProductId", "ProductCode", "ProductName", "VersionNumber", "ManufacturingMode", "BaseOutputQuantity", "BaseOutputUnit", "Notes"))
-        // Robust DEC B9 WHS (SCRUM-1070): the part catalogue admin grids and choices, read under PartCatalogue.Admin as the PartCatalogueAdmin operations checked
-        .Add<PartCatalogueWorkflowStep>("WorkflowStepId", e => e.Read("PartCatalogue.Admin")
-            .Readable("StepKey", "StepOrder", "NameEn", "NameFa", "Kind", "ApproverSource", "ConditionKey", "IsActive", "NeedsConfirmation")
-            .Edit("PartCatalogue.Admin").Writable("StepOrder", "IsActive", "ConditionKey"))
-        .Add<PartCatalogueCommodityGroup>("CommodityGroupId", e => e.Read("PartCatalogue.Admin").Readable("Code", "Description", "IsActive"))
-        .Add<PartCatalogueCommodityGroupChild>("CommodityGroupChildId", e => e.Read("PartCatalogue.Admin").Create("PartCatalogue.Admin").Delete("PartCatalogue.Admin")
-            .Readable("ParentGroupId", "ChildGroupId", "NeedsConfirmation").Writable("ParentGroupId", "ChildGroupId"))
-        // Robust DEC B9 WHS (SCRUM-1070 slice 2): the section commodity group maps and the step approvers of the admin page, written under PartCatalogue.Admin as the PartCatalogueAdmin commands checked
-        .Add<PartCatalogueSectionCommodityGroup>("SectionCommodityGroupId", e => e.Read("PartCatalogue.Admin").Create("PartCatalogue.Admin").Delete("PartCatalogue.Admin")
-            .Readable("SectionId", "CommodityGroupId", "NeedsConfirmation").Writable("SectionId", "CommodityGroupId"))
-        .Add<PartCatalogueApproverAssignment>("ApproverAssignmentId", e => e.Read("PartCatalogue.Admin").Delete("PartCatalogue.Admin")
-            .Readable("StepKey", "EmployeeId", "IsActive").Writable("IsActive"));
+            .Writable("Code", "Name", "ProductionProductId", "ProductCode", "ProductName", "VersionNumber", "ManufacturingMode", "BaseOutputQuantity", "BaseOutputUnit", "Notes"));
 }

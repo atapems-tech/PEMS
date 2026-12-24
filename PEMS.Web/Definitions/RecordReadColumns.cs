@@ -63,6 +63,7 @@ public static class RecordReadColumns
             var measure = c["measure"] is null ? "count" : EntityJson.Str(c["measure"]);
             if (measure is null || !Measures.Contains(measure)) errors.Add(new(at + "/measure", "wrong-type", "Def_Err_Type", $"measure is one of: {string.Join(", ", Measures)} (count when left out)."));
             else if (measure == "count" && c["field"] is not null && !Distinct(c)) errors.Add(new(at + "/field", "wrong-type", "Def_Err_Type", "A count has no field."));
+            else if (measure == "list" && c["text"] is not null) RecordListTexts.Check(c, at, errors);   // SCRUM-1250 (ERP round 1): a list of composed texts names no field
             else if (measure != "count" && !RecordSql.IsName(EntityJson.Str(c["field"]))) errors.Add(new(at + "/field", "required", "Def_Err_Required", $"A {measure} names the child's field (field)."));
             if (c["distinct"] is { } distinct && (!(distinct is JsonValue dv && dv.TryGetValue<bool>(out _)) || measure != "count" || !RecordSql.IsName(EntityJson.Str(c["field"]))))   // SCRUM-1080
                 errors.Add(new(at + "/distinct", "wrong-type", "Def_Err_Type", "distinct is true or false, on a count that names the child's field: the number of its different values."));
@@ -72,6 +73,7 @@ public static class RecordReadColumns
                 errors.Add(new(at + "/thread", "wrong-type", "Def_Err_Type", "thread is true or false, on a count with only name, recordType (the type of the rows) and parent: the rows of the thread of the row the reader may see."));
             if (c["order"] is { } order && (measure is not ("latest" or "list") || !RecordSql.IsName(EntityJson.Str(order))))
                 errors.Add(new(at + "/order", "wrong-type", "Def_Err_Type", "order names the child field that picks the newest row, and only a latest has it."));
+            if (!(measure == "list" && c["text"] is not null) && (c["text"] is not null || c["separator"] is not null)) errors.Add(new(at + "/text", "wrong-type", "Def_Err_Type", "text and separator belong to a list."));
             if (c["where"] is { } where && !RecordFilter.IsWhere(where)) errors.Add(new(at + "/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
             if (c["everyRow"] is { } every && !(every is JsonValue ev && ev.TryGetValue<bool>(out _))) errors.Add(new(at + "/everyRow", "wrong-type", "Def_Err_Type", "everyRow is true or false: the total is of every child row, also of the rows the reader may not see (the reader still needs the child's read right)."));
         }
@@ -154,6 +156,7 @@ public static class RecordReadColumns
             if (EntityJson.Str(c["tree"]) is { } tree && !(parent.Field(tree) is { Type: "lookup" } up && up.Target == parent.Key)) yield return $"{at}: '{tree}' of tree is not a lookup of {parent.Key} to itself.";   // SCRUM-1080
             if (EntityJson.Str(c["order"]) is { } order && RecordFields.Of(child, order) is null) yield return $"{at}: '{order}' of order is not a field of {child.Key}.";
             foreach (var n in RecordWhere.FieldNames(c["where"] as JsonObject).Where(n => RecordFields.Of(child, n) is null)) yield return $"{at}: '{n}' of where is not a field of {child.Key}.";
+            if (EntityJson.Str(c["text"]) is { } text && RecordListTexts.Unknown(child, text) is { } part) yield return $"{at}: '{part}' of text is not a field of {child.Key}, nor a property of the entity one of its lookups points to.";
         }
     }
 
@@ -180,6 +183,8 @@ public static class RecordReadColumns
             var order = EntityJson.Str(count["order"]) is { } by ? RecordSql.Column(child, by) + " DESC, " : "";
             return $"SELECT x.[k], x.[v] FROM (SELECT {parent} AS [k], {column} AS [v], ROW_NUMBER() OVER (PARTITION BY {parent} ORDER BY {order}{RecordSql.Sys(child, "id")} DESC) AS [n] FROM {RecordSql.Quoted(child.Key)}{filter.Sql}) x WHERE x.[n] = 1;";
         }
+        if (measure == "list" && EntityJson.Str(count["text"]) is { } text)   // SCRUM-1250 (ERP round 1): one composed text per child row, in the order of the child rows
+            return $"SELECT {parent} AS [k], STRING_AGG(CONVERT(nvarchar(max), {RecordListTexts.Sql(child, text, filter.Param)}), {filter.Param(EntityJson.Str(count["separator"]) ?? ", ")}) WITHIN GROUP (ORDER BY {(EntityJson.Str(count["order"]) is { } listOrder ? RecordSql.Column(child, listOrder) + ", " : "")}{RecordSql.Sys(child, "id")}) AS [v] FROM {RecordSql.Quoted(child.Key)}{filter.Sql} GROUP BY {parent};";
         if (measure == "list")   // SCRUM-1250 (wave 2c): the values of the field of the child rows of each parent as one comma list (the ids a card may be dropped on)
             return $"SELECT {parent} AS [k], STRING_AGG(CONVERT(nvarchar(60), {column}), ',') WITHIN GROUP (ORDER BY {column}) AS [v] FROM {RecordSql.Quoted(child.Key)}{filter.Sql} GROUP BY {parent};";
         var aggregate = measure switch { "count" => Distinct(count) ? $"COUNT(DISTINCT {column})" : "COUNT(*)", "sum" => $"COALESCE(SUM({column}), 0)", "min" => $"MIN({column})", _ => $"MAX({column})" };

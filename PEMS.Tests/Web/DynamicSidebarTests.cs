@@ -286,15 +286,15 @@ public class DynamicSidebarTests
     [InlineData("proc.milestones", "Module:ContractManagement")]
     [InlineData("proc.claims", "Module:ContractManagement")]
     [InlineData("proc.wh.irn", "Module:Inventory&Perm:IRN.View")]
-    [InlineData("proc.wh.partcatalogue", "Flag:PartCatalogue")]
-    [InlineData("proc.wh.partcatalogue.reports", "Flag:PartCatalogueReports")]   // SCRUM-478
+    [InlineData("proc.wh.partcatalogue", "RoleAction:PartCatalogue.Create|RoleAction:PartCatalogue.Review|RoleAction:PartCatalogue.Approve|RoleAction:PartCatalogue.Admin")]
+    [InlineData("proc.wh.partcatalogue.reports", "RoleAction:PartCatalogue.View|RoleAction:PartCatalogue.Review|RoleAction:PartCatalogue.Approve|RoleAction:PartCatalogue.Admin")]   // SCRUM-478
     public void ProcurementSection_KeepsEveryLinksFormerGate(string key, string rule)
     {
         var all = NavigationMenuDefaults.All;
         Assert.Equal(rule, all.Single(d => d.Key == key).VisibilityRule);
         var section = all.Single(d => d.Key == "sec.procurement");
         // SCRUM-478: a user with only PartCatalogue View sees the section for the Part Catalogue reports
-        Assert.Equal("Module:EngineeringManagement|Module:ContractManagement|Module:Inventory|Flag:PartCatalogue|Flag:PartCatalogueReports", section.VisibilityRule);
+        Assert.Equal("Module:EngineeringManagement|Module:ContractManagement|Module:Inventory|RoleAction:PartCatalogue.View|RoleAction:PartCatalogue.Create|RoleAction:PartCatalogue.Review|RoleAction:PartCatalogue.Approve|RoleAction:PartCatalogue.Admin", section.VisibilityRule);
         string? parent = all.Single(d => d.Key == key).ParentKey;
         while (parent != null && parent != "sec.procurement") parent = all.Single(d => d.Key == parent).ParentKey;
         Assert.Equal("sec.procurement", parent);
@@ -684,7 +684,7 @@ public class DynamicSidebarTests
     [InlineData("Module:EngineeringManagement", false)]
     [InlineData("Module:Inventory&Perm:IRN.View", true)]
     [InlineData("CmmsItem:WorkOrder", true)]
-    [InlineData("Flag:PartCatalogue", true)]
+    [InlineData("Flag:Replenishment", true)]
     public void NoPermissionSignal_MeansOnlySectionGateOrAlways(string rule, bool hasSignal)
         => Assert.Equal(hasSignal, PEMS.Web.Services.NavigationMenuPageService.HasPermissionSignal(rule));
 

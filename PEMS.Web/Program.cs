@@ -464,15 +464,13 @@ builder.Services.AddScoped<IWorkflowInstanceControl>(sp => (IWorkflowInstanceCon
 // Enterprise Actor Resolution (مشترک بین گردش‌کارها) + اتصال به موتور گردش‌کار
 builder.Services.AddScoped<PEMS.Application.ActorResolution.IEnterpriseActorResolver, PEMS.Persistence.Services.EnterpriseActorResolver>();
 builder.Services.AddScoped<IWorkflowActorResolutionHook, PEMS.Persistence.Workflow.ActorResolutionWorkflowHook>();
-builder.Services.AddScoped<IWorkflowBusinessContextProvider, PEMS.Persistence.Workflow.PartCatalogueWorkflowContextProvider>();
 builder.Services.AddScoped<IWorkflowBusinessContextProvider, PEMS.Web.Definitions.RecordWorkflowFacts>();   // SCRUM-1019
 
 // Phase 1 Hardening: نسخه‌بندی/Binding/اعتبارسنجی/رجیستری/مدل خواندنی. IWorkflowRuntime بدون تغییر امضا؛
 // پارامترهای اختیاری سازنده‌ی WorkflowRuntimeService از همین ثبت‌ها پر می‌شوند.
 // legacy module action names live in PemsWorkflowContracts (one list for the app, the seeders and the tests)
 builder.Services.AddSingleton<IWorkflowActionRegistry>(_ => PEMS.Persistence.Workflow.PemsWorkflowContracts.CreateActionRegistry());
-// فیلدهای Fact ماژول‌ها (مثلاً Part Catalogue) به گرامر شرط‌ها اضافه می‌شود
-builder.Services.AddSingleton<IWorkflowConditionEvaluator>(_ => new WorkflowConditionEvaluator(PEMS.Persistence.Workflow.PartCatalogueWorkflow.Fields));
+builder.Services.AddSingleton<IWorkflowConditionEvaluator>(_ => new WorkflowConditionEvaluator());
 // SCRUM-999 (ADR-0017): the sink keeps the status field of a module record in step with its workflow; other business objects are left to their modules (as with the no-op sink before)
 builder.Services.AddSingleton<IWorkflowEventSink, PEMS.Web.Definitions.RecordStatusEventSink>();
 builder.Services.AddScoped<IWorkflowReferenceCatalog, PemsWorkflowReferenceCatalog>();
@@ -546,7 +544,6 @@ builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspa
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.ContractSearchProvider>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.DocumentRevisionSearchProvider>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.TechnicalQuerySearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.PartCatalogueRequestSearchProvider>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.SparePartSearchProvider>();
 
 // طبق فاز F: Abstraction کاربر جاری برای Providerهایی که نیاز به فیلتر بر اساس کاربر
@@ -602,8 +599,6 @@ builder.Services.AddScoped<INumberingSchemeService, NumberingSchemeService>();
 builder.Services.Configure<PEMS.Infrastructure.Email.EmailOptions>(builder.Configuration.GetSection("Email"));
 builder.Services.AddSingleton<IEmailSender, PEMS.Infrastructure.Email.SmtpEmailSender>();
 
-// Warehouse / Part Catalogue Request (درخواست کاتالوگ قطعه): تنظیمات + سرویس‌ها
-builder.Services.AddSingleton(builder.Configuration.GetSection(PartCatalogueOptions.SectionName).Get<PartCatalogueOptions>() ?? new PartCatalogueOptions());
 // Phase 2 (P1-P3): فقط‌خواندنی - موجودی قابل‌استفاده، جمع‌آوری تقاضا و نیاز خالص
 builder.Services.AddScoped<INetDemandCollector, NetDemandCollector>();
 // دروازه‌ی موقت P5: پیش‌فرض غیرفعال تا اعمال Migration تأییدشده؛ فقط Features:ReplenishmentRecommendations:Enabled=true فعال می‌کند
@@ -613,7 +608,6 @@ builder.Services.AddScoped<INavigationMenuService, NavigationMenuService>();
 builder.Services.AddScoped<INavigationCountService, NavigationCountService>();
 builder.Services.AddScoped<PEMS.Web.Navigation.DynamicSidebarBuilder>();
 builder.Services.AddScoped<PEMS.Web.Navigation.NavigationBadgeService>();
-builder.Services.AddScoped<IPartCatalogueAdminService, PartCatalogueAdminService>();
 
 
 
@@ -890,11 +884,6 @@ using (var scope = app.Services.CreateScope())
     // RoleModuleAction/AspNetUserRoles بالا را به مدل عمومی جدید (Permission/RolePermissionGrant/
     // RoleAssignment) کپی می‌کند - باید بعد از دو Seed بالا اجرا شود
     await PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(scope.ServiceProvider);
-
-    // Warehouse / Part Catalogue: داده‌های مرجع و گام‌های مسیر (Idempotent، فقط-افزودنی)
-    await PEMS.Persistence.Seed.PartCatalogueSeeder.SeedAsync(scope.ServiceProvider);
-    // گردش‌کار تأیید کاتالوگ قطعه روی PEMS.WorkflowPlatform + مسئولیت‌های ساختاری (بدون کارمند/Position جعلی)
-    await PEMS.Persistence.Seed.PartCatalogueWorkflowSeeder.SeedAsync(scope.ServiceProvider);
 
     var routingRuleService = scope.ServiceProvider.GetRequiredService<IRoutingRuleService>();
     await routingRuleService.SeedDefaultsAsync();

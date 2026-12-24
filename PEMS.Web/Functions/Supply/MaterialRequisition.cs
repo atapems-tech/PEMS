@@ -22,15 +22,14 @@ public sealed record MaterialRequisitionQuotationRow(int MRQId, string MRQNumber
 public sealed record MaterialRequisitionLetterRow(int Id, string Type, string Number, string Subject, DateTime Date, string Status);
 
 /// <summary>A registered part found by the part-number lookup.</summary>
-public sealed record MaterialRequisitionPartRow(string PartNumber, string Text, string Description, string Unit);
 
 /// <summary>
 /// SCRUM-1331 (W3-S): in the named-function home of the module supply: the operations of the area MaterialRequisition, moved without change (same model, action, permission, parameters and texts).
 /// Was: SCRUM-726: what MaterialRequisitionController showed and did, as operations over IMaterialRequisitionService.
-/// Contract: The material requisition (MR) and its quotations (MRQ) as operations (SCRUM-726): reads over IMaterialRequisitionService, the part lookup over IPartCatalogueDuplicateService, the lookups of the form, and
+/// Contract: The material requisition (MR) and its quotations (MRQ) as operations (SCRUM-726): reads over IMaterialRequisitionService, the lookups of the form, and
 /// the commands. The item lines are typed one per line as "description | part number | quantity | unit" (a row with only a registered part number keeps; the service takes the description from the part).
 /// </summary>
-public sealed class MaterialRequisitionFunctions(IMaterialRequisitionService service, IPartCatalogueDuplicateService parts, IPreProcurementService preProcurement, IPermissionService permissions, PEMSDbContext context, IPurchaseOrderApprovalService purchaseOrders, ILetterService letters)
+public sealed class MaterialRequisitionFunctions(IMaterialRequisitionService service, IPreProcurementService preProcurement, IPermissionService permissions, PEMSDbContext context, IPurchaseOrderApprovalService purchaseOrders, ILetterService letters)
 {
     private const int ListLimit = 2000;
 
@@ -67,10 +66,6 @@ public sealed class MaterialRequisitionFunctions(IMaterialRequisitionService ser
     public async Task<List<MaterialRequisitionQuotationRow>> AllQuotationsAsync()
         => (await context.MaterialRequisitionQuotations.AsNoTracking().OrderByDescending(x => x.CreatedDate).ThenByDescending(x => x.MRQId).Take(ListLimit)
             .Select(q => new MaterialRequisitionQuotationRow(q.MRQId, q.MRQNumber, q.MRId, q.MR!.MRNumber, q.VendorName, q.InquiryDate, q.QuotedAmount, q.Currency ?? "", q.QuotationStatus, q.TechnicalEvaluation, q.CommercialEvaluation, q.ApprovalStatus, q.Notes ?? "")).ToListAsync());
-
-    [PEMS.Application.Common.PemsOperation("MaterialRequisition", "PartLookup", "MaterialRequisition.Create")]
-    public async Task<List<MaterialRequisitionPartRow>> PartLookupAsync(string? q = null)
-        => (await parts.SearchExistingPartsAsync(q)).Select(h => new MaterialRequisitionPartRow(h.PartNumber, string.IsNullOrWhiteSpace(h.Description) ? h.PartNumber : $"{h.PartNumber} — {h.Description}", h.Description ?? "", h.Unit ?? "")).ToList();
 
     [PEMS.Application.Common.PemsOperation("MaterialRequisition", "Create", "MaterialRequisition.Create")]
     public async Task<(bool Success, string? Error)> CreateAsync(string mrNumber, int projectId, int disciplineId, string? equipmentTagNumber, string description, DateTime? requiredDate, int? responsibleEngineerId, string? items)

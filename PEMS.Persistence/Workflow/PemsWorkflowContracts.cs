@@ -55,10 +55,6 @@ public static class PemsWorkflowContracts
         new WorkflowModuleContract(MaintenanceStrategyFlow.Module, MaintenanceStrategyFlow.Category, MaintenanceStrategyFlow.BusinessObjectType,
             new[] { "Approve", "Reject" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
-        // PartCatalogueService: Approve or Return on the current stage; status follows the instance outcome.
-        new WorkflowModuleContract(PartCatalogueWorkflow.Module, PartCatalogueWorkflow.Context, PartCatalogueWorkflow.EntityType,
-            new[] { "Approve", "Return" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
-
         // WorkOrderReviewService: reviewing disciplines are passed at start.
         new WorkflowModuleContract(WorkOrderReviewFlow.Module, WorkOrderReviewFlow.Category, WorkOrderWorkflow.ReviewEntityType,
             new[] { "Approve", "Reject" },

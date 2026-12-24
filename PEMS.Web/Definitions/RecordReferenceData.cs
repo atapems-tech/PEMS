@@ -24,6 +24,9 @@ public static class RecordReferenceDataApplier
 {
     public const string SamplesSetting = "Definitions:Samples:Apply";
 
+    /// <summary>SCRUM-1070: a lookup value written as <c>key:10850</c> is always the key of the target row; without it a number is the row's id.</summary>
+    public const string KeyPrefix = "key:";
+
     /// <summary>
     /// SCRUM-1039: a list that writes into a record type of another module (its key does not start with the record type's module prefix, as <c>erm-risk-indicators</c> writing into
     /// <c>indicators-indicator</c>) is applied after the lists of that module, so the option lists its rows name exist first. Order: shipped before samples, own before foreign, then by key.
@@ -59,7 +62,9 @@ public static class RecordReferenceDataApplier
             var key = KeyName(type, ReferenceDataKind.KeyField(definition.PayloadJson));
             if (key is null && options.AddMissing is null)
             { problems.Add($"reference-data {definition.Key}: {type.Key} has no unique field to key the rows by (name one with keyField)."); continue; }
-            var rows = ReferenceDataKind.Rows(definition.PayloadJson);
+            if (options.OnlyEmpty && await RecordDb.ScalarAsync(db, $"SELECT TOP (1) 1 FROM {RecordSql.Quoted(type.Key)};", [], ct) is not null) continue;   // SCRUM-1070
+            var rows = options.File is { } file ? SeedFiles.Rows(file) : ReferenceDataKind.Rows(definition.PayloadJson);
+            if (rows is null) { problems.Add($"reference-data {definition.Key}: the data file '{options.File!.Name}' is not shipped."); continue; }
             var isActive = RecordSql.SystemName(type, "isActive");
             var named = rows.SelectMany(r => r.Values.Keys.Concat(r.Fill.Keys)).Concat(options.Defaults.Keys).Concat(options.RetireField is null ? [] : [options.RetireField]);
             if (named.FirstOrDefault(n => (type.Field(n) is null && n != isActive) || n == key) is { } unknown)
@@ -133,10 +138,12 @@ public static class RecordReferenceDataApplier
     private static async Task<IReadOnlyDictionary<string, string?>> CanonicalAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type, ShippedRow row, List<string> problems, string list, CancellationToken ct)
     {
         var values = new SortedDictionary<string, string?>(StringComparer.Ordinal);
-        foreach (var (name, text) in row.Values)
+        foreach (var (name, shipped) in row.Values)
         {
             var field = RecordFields.Of(type, name)!;
-            if (field.Type == "lookup" && text is not null && !int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out _))
+            var named = field.Type == "lookup" && shipped?.StartsWith(KeyPrefix, StringComparison.Ordinal) == true;   // SCRUM-1070: a key that is a number itself
+            var text = named ? shipped![KeyPrefix.Length..] : shipped;
+            if (field.Type == "lookup" && text is not null && (named || !int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out _)))
             {
                 var target = await registry.GetAsync(field.Target, ct);
                 var targetKey = target is null ? null : KeyName(target, null) ?? KeyName(target, RecordSql.SystemName(target, "recordKey"));   // a model with no unique field: its record-key

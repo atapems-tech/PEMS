@@ -1,0 +1,85 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.position",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سمت",
+    "en": "Position"
+  },
+  "description": {
+    "fa": "سمت‌های سازمانی برای برچسب مسئولیت‌ها؛ فقط خواندنی، روی جدول Positions.",
+    "en": "The positions of the organization for the labels of the responsibilities; read only, on the table Positions."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "position",
+      "titleField": "title"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "Position",
+        "table": {
+          "name": "Positions",
+          "key": "PositionId"
+        },
+        "columns": {
+          "position-no": "PositionId",
+          "title": "Title",
+          "team": "TeamId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "position-no",
+        "type": "number",
+        "title": {
+          "fa": "شناسه",
+          "en": "Id"
+        }
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "team",
+        "type": "lookup",
+        "title": {
+          "fa": "تیم",
+          "en": "Team"
+        },
+        "target": "entity:Team",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "PartCatalogue.Admin"
+      },
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

@@ -101,7 +101,7 @@ public static class RecordWrites
                 LookupsExist => await LookupsExistAsync(services, db, type, parameters, row, null, ct),
                 Rules => await RulesAsync(services, db, type, parameters, row, null, userName, ct),
                 Unique => await CheckUniqueAsync(db, type, parameters, row, null, userName, ct),
-                Insert => await InsertAsync(db, type, row, userName, ct, tokens),
+                Insert => await LinkedAsync(type, row, () => InsertAsync(db, type, row, userName, ct, tokens)),
                 History => await HistoryAsync(services, db, flow!, type, row, userName, roles, ct),
                 Rollups => rollups ? await RollupsAsync(services, db, type, [row], userName, ct) : null,
                 Index => Indexed(services, db, type, row),
@@ -110,6 +110,16 @@ public static class RecordWrites
             if (refused is not null) return refused;
         }
         return null;
+    }
+
+    /// <summary>SCRUM-1070: a write of rows outside the record's own row (a link list, a side row) that names a row which does not exist (error 547) is refused with a text, not a failure. Null = written.</summary>
+    private static async Task<ActionOutcome?> LinkedAsync(RecordType type, IReadOnlyDictionary<string, object?> written, Func<Task<ActionOutcome?>> write)
+    {
+        try { return await write(); }
+        catch (Microsoft.Data.SqlClient.SqlException e) when (e.Number == 547 && RecordSideRows.Any(type, written))
+        {
+            return ActionOutcome.Refused(Msg("A linked row does not exist.", "ردیف پیوندی وجود ندارد."));
+        }
     }
 
     /// <summary>SCRUM-1250 (wave 2f): the <see cref="Index"/> step: the knowledge-base entry of the written row (best effort, never a refusal).</summary>
@@ -166,9 +176,11 @@ public static class RecordWrites
                 case Update:
                     // SCRUM-1302 (A13): with an expected row version (hex text, as the board sends it) the row is written only while it still has that version
                     var version = expectedVersion is null ? null : Version(expectedVersion);
+                    var written = 0;
                     var stale = parameters?["stale"] is JsonObject staleText && staleText.Deserialize<TranslatableText>(PemsJson.Options) is { } own ? own : Stale;   // SCRUM-1250 (Tasks): the action's own refusal text
                     refused = expectedVersion is not null && (version is null || ModelViews.VersionColumnOf(type) is null) ? ActionOutcome.Refused(stale)   // SCRUM-1311: no version column, nothing to check against
-                        : await UpdateRowAsync(db, type, id, changes, userName, ct, version) == 0
+                        : await LinkedAsync(type, changes, async () => { written = await UpdateRowAsync(db, type, id, changes, userName, ct, version); return null; }) is { } unlinked ? unlinked
+                        : written == 0
                         ? ActionOutcome.Refused(expectedVersion is null ? Msg("The record no longer exists.", "رکورد دیگر وجود ندارد.") : stale)
                         : null;
                     break;

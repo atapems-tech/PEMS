@@ -1,0 +1,93 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.commodity-group",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گروه کالا",
+    "en": "Commodity group"
+  },
+  "description": {
+    "fa": "گروه‌های کالای مرجع کاتالوگ قطعه، روی جدول PartCatalogueCommodityGroups.",
+    "en": "The commodity groups of the part catalogue, on the table PartCatalogueCommodityGroups."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "commodity-group",
+      "titleField": "description"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueCommodityGroup",
+        "table": {
+          "name": "PartCatalogueCommodityGroups",
+          "key": "CommodityGroupId"
+        },
+        "columns": {
+          "code": "Code",
+          "description": "Description",
+          "needs-confirmation": "NeedsConfirmation"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "needs-confirmation",
+        "type": "bool",
+        "title": {
+          "fa": "نیازمند تایید",
+          "en": "Needs confirmation"
+        },
+        "default": false
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "permissions": {
+        "create": "PartCatalogue.Admin",
+        "edit": "PartCatalogue.Admin",
+        "delete": "PartCatalogue.Admin"
+      },
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

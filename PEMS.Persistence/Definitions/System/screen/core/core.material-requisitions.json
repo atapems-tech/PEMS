@@ -291,7 +291,7 @@
                       "fa": "شماره قطعه"
                     },
                     "kind": "lookup",
-                    "source": "/d/mr-part-lookup?pageSize=20&q={q}",
+                    "source": "/d/pc-existing-parts?pageSize=20&q={q}",
                     "valueField": "partNumber",
                     "labelField": "text",
                     "fill": {
@@ -382,28 +382,6 @@
           "parameters": {
             "model": "MaterialRequisition",
             "action": "List"
-          }
-        }
-      },
-      "mr-part-lookup": {
-        "version": 1,
-        "title": {
-          "en": "Registered parts",
-          "fa": "قطعات ثبت‌شده"
-        },
-        "description": {
-          "en": "Registered parts",
-          "fa": "قطعات ثبت‌شده"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "MaterialRequisition",
-            "action": "PartLookup",
-            "args": {
-              "q": "param:q"
-            }
           }
         }
       },
