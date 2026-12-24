@@ -43,7 +43,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes, EntityCatalog cat
         if (EntityJson.Names(parameters?["from"]).Count is 0 or > MaxFrom) errors.Add(new("/from", "required", "Def_Err_Required", $"from names 1 to {MaxFrom} values that hold ids."));
         if (parameters?["typed"] is { } typedNode)
         {
-            if (typedNode is not JsonObject typed || EntityJson.Str(typed["file"]) is null || EntityJson.Names(typed["by"]).Count is 0 or > 5 || typed["unmatched"] is null || typed.Any(t => t.Key is not ("file" or "by" or "unmatched")))
+            if (typedNode is not JsonObject typed || EntityJson.Str(typed["file"]) is null || EntityJson.Names(typed["by"]).Count is 0 or > 5 || typed["unmatched"] is null || CatalogInputs.Of("values.ids.typed").Unknown(typed).Any())
                 errors.Add(new("/typed", "wrong-type", "Def_Err_Type", "typed is { file, by: 1 to 5 properties or templates, unmatched: text }."));
             else
             {

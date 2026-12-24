@@ -279,7 +279,7 @@ internal static class EntityCatalogDefaults
         // SCRUM-1250 (ERP round 1): a reader with WorkOrder.View counts the active requests by status (the CMMS operations dashboard, as its deleted operations did); no other field is opened
         .Add<WorkRequest>("WorkRequestId", e => e.Roles(AdminRoles, null).Readable("Status", "IsActive").ReadFields("WorkOrder.View", "Status", "IsActive"))
         // SCRUM-1250 (MOC pilot): the old documents table, only so a lookup labels a related document by its number (moc.change related-document, "labelWith": "model"); read only, admin
-        .Add<Document>("DocumentId", e => e.Roles(AdminRoles, null).Readable("DocumentNo", "IsActive"))
+        .Add<Document>("DocumentId", e => e.Roles(AdminRoles, null).Readable("DocumentNo", "Title", "IsActive", "CreatedDate").ReadFields("Correspondence.Create", "DocumentNo", "Title", "IsActive", "CreatedDate"))
         // Production product catalog (SCRUM-1064, Robust DEC B2): the Production.Products / ProductChoices operations checked Production.View, ProductionProduct.Create checked Production.Create;
         // IsActive and CreatedDate keep the entity's initial values on create, as the service set them
         .Add<ProductionProduct>("ProductionProductId", e => e.Read("Production.View").Create("Production.Create").Edit("Production.Edit").Delete("Production.Delete")
@@ -289,9 +289,6 @@ internal static class EntityCatalogDefaults
             .Readable("EquipmentId", "ConditionReadingId", "InspectionRecordId", "ObservedAt", "Description", "RecommendedAction", "Condition", "FailureModeId", "FailureCauseId", "WorkRequestId", "Status", "IsActive", "CreatedDate")
             .Writable("Status", "WorkRequestId", "ConditionReadingId", "InspectionRecordId", "Description", "RecommendedAction", "FailureModeId", "FailureCauseId")   // the close, the link to the work request raised from it, and the record from a reading or an inspection
             .ReadFields("Equipment.View", "EquipmentId", "Status", "IsActive"))   // SCRUM-1090: the open findings of an equipment on its page
-        // SCRUM-1250: the effect and the consequence a failure mode names, for the lookup columns of the maintenance master data list
-        .Add<FailureEffect>("FailureEffectId", e => e.Read("MaintenanceMasterData.View").Readable("Code", "Name", "NameFa", "IsActive"))
-        .Add<FailureConsequence>("FailureConsequenceId", e => e.Read("MaintenanceMasterData.View").Readable("Code", "Name", "NameFa", "IsActive"))
         .Add<FailureCause>("FailureCauseId", e => e.Read("CMFinding.View").Readable("Code", "Name", "NameFa", "IsActive", "DisplayOrder")   // the cause choices of the finding forms
             .ReadFields("MaintenanceMasterData.View", "Name", "NameFa", "IsActive")   // SCRUM-1074: the cause choices of the failure mode form; SCRUM-1250: and the cause names of the catalogue list (name / Persian name)
             // SCRUM-1129 (B7; B8 agrees): the failure cause choices of the work order completion forms ("code - name", by display order; WorkOrderDetail.FailureCauseOptions checked WorkOrder.View)

@@ -79,6 +79,9 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         /// <summary>The value as the table stores it: the text a column map names for no value (<c>empty</c>), else the value itself.</summary>
         private JsonObject? Words(string slug) => (_columns.TryGetPropertyValue(slug, out var c) ? c as JsonObject : null)?["values"] as JsonObject;
 
+        /// <summary>The fields whose stored words differ from the model's.</summary>
+        public IEnumerable<string> Worded => _columns.Select(c => c.Key).Where(slug => Words(slug) is not null);
+
         /// <summary>A stored word as the model's slug, and back (columns with <c>values</c>).</summary>
         private object? Shown(string slug, object? stored) => Words(slug)?.FirstOrDefault(v => (string?)v.Value == stored as string).Key ?? stored;
         public object? Stored(string slug, object? value) => value is string s && Words(slug)?[s] is { } word ? (string?)word : value;
@@ -166,7 +169,9 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         if (rows.Count == 0 && Flag(p["optional"])) return ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { ["found"] = "false" });
         if (rows.Count == 0) return p["missing"] is { } missing ? Refuse(missing, invocation.Values) : ActionOutcome.Refused(TranslatableText.Of(("en", "The record no longer exists."), ("fa", "رکورد دیگر وجود ندارد.")));
         if (p["agree"] is JsonObject agree && rows.Any(r => agree["fields"]!.AsArray().Any(f => !Same(r[(string)f!], rows[0][(string)f!])))) return Refuse(agree["message"], invocation.Values);
-        return ActionOutcome.Done(null, null, new Dictionary<string, string?>(Texts(rows[0]), StringComparer.Ordinal) { ["found"] = "true" });
+        var returned = new Dictionary<string, string?>(Texts(rows[0]), StringComparer.Ordinal) { ["found"] = "true" };
+        foreach (var slug in model.Worded) returned[slug + ".stored"] = RecordPosting.Text(model.Stored(slug, rows[0][slug]));   // as the engine returns it (SCRUM-1120)
+        return ActionOutcome.Done(null, null, returned);
     }
 
     /// <summary>record.measure: the count of the rows of each where, or the sum of an expression over them (a row with an empty value adds nothing, as in SQL).</summary>

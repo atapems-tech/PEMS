@@ -121,7 +121,7 @@
       {
         "slug": "changed-date",
         "type": "datetime",
-        "label": {
+        "title": {
           "fa": "تاریخ تغییر",
           "en": "Changed on"
         }

@@ -296,7 +296,6 @@
           "provider": "record",
           "parameters": {
             "recordType": "correspondence.contact-group",
-            "gate": "edit",
             "fields": [
               "id",
               "name",
@@ -359,6 +358,7 @@
           "provider": "record",
           "parameters": {
             "recordType": "correspondence.contact-group",
+            "gate": "edit",
             "fields": [
               "id",
               "name",

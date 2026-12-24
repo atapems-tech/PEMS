@@ -84,6 +84,7 @@
         "slug": "vendor",
         "type": "lookup",
         "target": "entity:Vendor",
+        "targetLabel": "Name",
         "title": {
           "fa": "فروشنده",
           "en": "Vendor"

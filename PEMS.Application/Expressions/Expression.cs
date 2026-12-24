@@ -514,16 +514,26 @@ public static partial class ExpressionCompiler
 
         public static string NumberText(double d) => d == Math.Floor(d) && Math.Abs(d) < 1e15 ? ((long)d).ToString(CultureInfo.InvariantCulture) : d.ToString("R", CultureInfo.InvariantCulture);
 
-        /// <summary>SCRUM-1082: the words of a rich text: a tag is a space, the entities an editor writes are their characters, white space is one space.</summary>
+        private static readonly HashSet<string> InlineTags = new(StringComparer.OrdinalIgnoreCase) { "a", "b", "i", "u", "s", "em", "strong", "span", "font", "sub", "sup", "small", "mark", "code" };
+
+        private static string TagName(ReadOnlySpan<char> tag)
+        {
+            var name = tag.TrimStart('/');
+            var end = name.IndexOfAny(" \t\r\n/");
+            return (end < 0 ? name : name[..end]).ToString();
+        }
+
+        /// <summary>SCRUM-1082: the words of a rich text: a block tag (p, div, li, br ...) is a space and a tag inside a line (b, span, a ...) is nothing, the entities an editor writes are their characters, white space is one space.</summary>
         public static string HtmlText(string html)
         {
             var text = new StringBuilder(html.Length);
             var inTag = false;
+            var start = 0;
             var last = html.LastIndexOf('>');
             for (var i = 0; i < html.Length; i++)
             {
-                if (inTag) { if (html[i] == '>') { inTag = false; text.Append(' '); } }
-                else if (html[i] == '<' && i < last) inTag = true;
+                if (inTag) { if (html[i] == '>') { inTag = false; if (!InlineTags.Contains(TagName(html.AsSpan(start, i - start)))) text.Append(' '); } }
+                else if (html[i] == '<' && i < last) { inTag = true; start = i + 1; }
                 else text.Append(html[i]);
             }
             var plain = text.ToString().Replace("&nbsp;", " ", StringComparison.Ordinal).Replace("&#160;", " ", StringComparison.Ordinal).Replace("&lt;", "<", StringComparison.Ordinal).Replace("&gt;", ">", StringComparison.Ordinal)

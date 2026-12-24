@@ -1453,6 +1453,9 @@ A table that a model uses has no row in `EntityCatalogDefaults.cs`: the model ad
 - **`find` in an import**: a lookup field found by several texts of the line, or by one of several ways, in a grid data source: `"by": [ { "strategy-id": "id" }, { "class-code": "classCode", "mode-code": "modeCode" } ]`
   with the texts `blank`, `none` and `many`. **`rules`** names a rule set and **`check`** a data source (`match`, `refuse`: `when` over `row` and `values`): the review shows before the commit what the action would refuse.
 - **`compact`** in `normalizers`: a text without spaces, dashes, underscores and half spaces, for the keys of a value map of old labels. **`{column:text}`** in `previewTitle` and `previewSubtitle`: the text of the file.
+- **`id` of an entity source** (`EntityDefinitions.cs`): each row carries its key also as `id`, as the rows of a record source do; the key's own name (`equipmentId`) stays. A pipeline joins both kinds alike.
+- **A page that reads another module's table** names its right on the source: `"permission": "Module.View"` in the parameters, `"labelAccess": "grid"` on a lookup, `model` and `field` on choices. No `ReadFields`
+  row in `EntityCatalogDefaults.cs`. A choice list through a model that everyone may read needs its own `permission` on the source: the model's read right alone would open the labels to every user.
 
 ## B7 permits (SCRUM-1120, 1122, 1123, 1124, hamid; spec tests `RecordChecksTests.cs`, `WorkflowRowsTests.cs`, `StepActionsTests.cs`, `PermitModelsShippedTests.cs`)
 

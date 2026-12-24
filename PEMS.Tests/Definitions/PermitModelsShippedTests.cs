@@ -46,6 +46,20 @@ public sealed class PermitModelsShippedTests
             Assert.Equal(new[] { "pages", "screen" }, ShippedDefinitions.ContainerPayload("screen", screen).Select(s => s.Key).OrderBy(k => k, StringComparer.Ordinal).ToArray());
     }
 
+    // ---- who counts the permit rows outside the module
+
+    [Fact]
+    public void The_release_of_a_work_order_reads_the_permit_rows_whoever_releases_it()
+    {
+        var steps = ShippedDefinitions.Payload("action", "work-order-release")["parameters"]!["steps"]!.AsArray().OfType<JsonObject>()
+            .Where(s => s.ToJsonString().Contains("\"permits.", StringComparison.Ordinal)).ToDictionary(s => (string)s["as"]!);
+        Assert.Equal(["permit", "ready"], steps.Keys.OrderBy(k => k, StringComparer.Ordinal));
+        Assert.Equal("WorkOrder.View", (string?)steps["permit"]["parameters"]!["permission"]);   // a reader of work orders without Permit.View
+        Assert.Equal(RecordMeasureAction.HandlerKey, (string?)steps["ready"]["handler"]);        // counts for every reader
+        Assert.Equal(["permits.execution-requirement", "permits.gas-test", "permits.isolation-point"],
+            steps["ready"]["parameters"]!["measures"]!.AsArray().Select(m => (string)m!["recordType"]!).Distinct().OrderBy(k => k, StringComparer.Ordinal));
+    }
+
     // ---- the execution gate
 
     private static Dictionary<string, RecordChecksProvider.Answer> Gate(Dictionary<string, object?> facts, string state = "issued", string stored = "Issued", string? until = "2026-12-24T18:00:00")
