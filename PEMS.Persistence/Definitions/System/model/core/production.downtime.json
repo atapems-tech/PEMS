@@ -39,9 +39,9 @@
         "system": {
           "is-active": null,
           "created-at": "CreatedDate",
-          "created-by": null,
+          "created-by": "CreatedBy",
           "updated-at": null,
-          "updated-by": null
+          "updated-by": "ModifiedBy"
         }
       }
     },

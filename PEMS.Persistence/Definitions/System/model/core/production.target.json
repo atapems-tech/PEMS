@@ -15,7 +15,7 @@
     "model": {
       "module": "production",
       "slug": "target",
-      "titleField": "quantity"
+      "titleField": "target-date"
     },
     "storage": {
       "adopt": {
@@ -31,22 +31,22 @@
           "material": "MaterialItemId",
           "work-center": "ProductionWorkCenterId",
           "shift": "ShiftDefinitionId",
-          "quantity": "TargetQuantity",
+          "target-quantity": "TargetQuantity",
           "uom": "UomId"
         },
         "system": {
           "is-active": "IsActive",
           "created-at": "CreatedDate",
-          "created-by": null,
+          "created-by": "CreatedBy",
           "updated-at": null,
-          "updated-by": null
+          "updated-by": "ModifiedBy"
         }
       }
     },
     "fields": [
       {
         "slug": "target-date",
-        "type": "date",
+        "type": "datetime",
         "title": {
           "fa": "تاریخ",
           "en": "Date"
@@ -125,7 +125,7 @@
         }
       },
       {
-        "slug": "quantity",
+        "slug": "target-quantity",
         "type": "decimal",
         "title": {
           "fa": "مقدار هدف",
@@ -148,8 +148,16 @@
     "rules": {
       "validation": [
         {
-          "when": "values.quantity <= 0",
-          "field": "quantity",
+          "when": "diffHours(values['target-date'], left(values['target-date'], 10)) != 0",
+          "field": "target-date",
+          "message": {
+            "fa": "هدف برای یک روز کامل است و ساعت ندارد.",
+            "en": "A target is for a whole day, without a time."
+          }
+        },
+        {
+          "when": "values['target-quantity'] <= 0",
+          "field": "target-quantity",
           "message": {
             "fa": "مقدار هدف باید بزرگ‌تر از صفر باشد.",
             "en": "The target quantity must be greater than zero."
