@@ -15,15 +15,16 @@ public static partial class PageFilterChoices
     [GeneratedRegex("^/d/([a-z0-9][a-z0-9._-]*)$")]
     private static partial Regex Source();
 
-    private static string? KeyOf(JsonObject binding) => EntityJson.Str(binding["source"]) is { } source && Source().Match(source) is { Success: true } m ? m.Groups[1].Value : null;
+    /// <summary>The key of the data source an address names (<c>/d/key</c>); null for any other text.</summary>
+    internal static string? KeyOf(string? address) => Source().Match(address ?? "") is { Success: true } m ? m.Groups[1].Value : null;
 
-    private static bool Searched(JsonObject binding) => binding["searched"] is JsonValue v && v.GetValueKind() == JsonValueKind.True;
+    private static bool Searched(JsonObject binding) => KindChecks.IsTrue(binding["searched"]);
 
     /// <summary>The source of the searched filter <paramref name="field"/> anywhere in the regions of a page; null when there is none.</summary>
     public static string? SearchedSource(JsonNode? page, string field) => page switch
     {
         JsonObject part => ((part["bindings"] as JsonObject)?["filterOptions"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault(b => Searched(b) && EntityJson.Str(b["field"]) == field) is { } binding
-            ? KeyOf(binding) : part.Select(p => SearchedSource(p.Value, field)).FirstOrDefault(found => found is not null),
+            ? KeyOf(EntityJson.Str(binding["source"])) : part.Select(p => SearchedSource(p.Value, field)).FirstOrDefault(found => found is not null),
         JsonArray parts => parts.Select(p => SearchedSource(p, field)).FirstOrDefault(found => found is not null),
         _ => null,
     };
@@ -36,7 +37,7 @@ public static partial class PageFilterChoices
         foreach (var binding in bindings.OfType<JsonObject>())
         {
             var (name, value) = (EntityJson.Str(binding["field"]), EntityJson.Str(binding["valueField"]));
-            if (KeyOf(binding) is not { } key || name is null || value is null) return "a filter choice binding needs a /d/ source, a field and a valueField.";
+            if (KeyOf(EntityJson.Str(binding["source"])) is not { } key || name is null || value is null) return "a filter choice binding needs a /d/ source, a field and a valueField.";
             var field = fields.OfType<JsonObject>().FirstOrDefault(f => EntityJson.Str(f["name"]) == name) ?? [];
             var asked = searches && Searched(binding) ? new OptionSearch(null, Values: EntityJson.Str(field["value"]) is { Length: > 0 } chosen ? [chosen] : []) : null;
             var (decided, list) = lists is null ? (OptionsAccess.NotOptions, []) : await lists.OptionsAsync(key, request, ct, asked);
