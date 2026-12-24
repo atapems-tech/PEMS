@@ -25,29 +25,29 @@ public sealed partial class DefinitionService
     public async Task<IReadOnlyList<DefinitionVersionPayload>> GetHeldVersionsAsync(HeldDefinition held, CancellationToken ct = default)
     {
         if (await HolderRowAsync(held, tracking: false, ct) is not { } def) return [];
-        var served = def.PublishedVersion is { } now ? Document(held, now) : null;
-        var found = new List<(DefinitionVersion Version, string Document, bool Open)>();
+        var served = def.PublishedVersion is { } now ? Content(held, now) : null;
+        var found = new List<(DefinitionVersion Version, string Content, bool Open)>();
         string? before = null;
         foreach (var v in def.Versions.OrderBy(v => v.VersionNumber))
         {
             var open = v.Status is DefinitionStatus.Draft or DefinitionStatus.Validated;
-            var document = Document(held, v);
+            var document = Content(held, v);
             if (document != null && document != (open ? served : before)) found.Add((v, document, open));
             if (!open && v.PublishedAtUtc != null) before = document;   // a shipped version kept beside a customer's was never served
         }
         // the version that brought the document served now is the published one of this definition, whichever later version of the container still carries it
-        var current = found.LastOrDefault(f => !f.Open && f.Version.PublishedAtUtc != null && f.Document == served).Version;
+        var current = found.LastOrDefault(f => !f.Open && f.Version.PublishedAtUtc != null && f.Content == served).Version;
         return found.Select(f => new DefinitionVersionPayload(Info(def, f.Version) with
         {
-            ContentHash = Hash(f.Document), Status = f.Open ? f.Version.Status : f.Version == current ? DefinitionStatus.Published : DefinitionStatus.Retired,
-        }, f.Document)).ToList();
+            ContentHash = Hash(f.Content), Status = f.Open ? f.Version.Status : f.Version == current ? DefinitionStatus.Published : DefinitionStatus.Retired,
+        }, f.Content)).ToList();
     }
 
     /// <inheritdoc />
     public async Task<VersionOutcome> GetHeldVersionAsync(HeldDefinition held, int versionNumber, CancellationToken ct = default)
     {
         var def = await HolderRowAsync(held, tracking: false, ct);
-        return def?.Versions.FirstOrDefault(v => v.VersionNumber == versionNumber) is { } version && Document(held, version) is { } document
+        return def?.Versions.FirstOrDefault(v => v.VersionNumber == versionNumber) is { } version && Content(held, version) is { } document
             ? VersionOutcome.Ok(new DefinitionVersionPayload(Info(def, version) with { ContentHash = Hash(document) }, document))
             : VersionOutcome.NotFound();
     }
@@ -105,7 +105,7 @@ public sealed partial class DefinitionService
     private static SectionedDefinition? Located(HeldDefinition held, DefinitionVersion version)
         => ContainerOf(held.ContainerKind, version.PayloadJson) is { } container ? DefinitionSections.Locate(held.ContainerKind, held.ContainerKey, container, held.Definition.Kind, held.Definition.Key) : null;
 
-    private static string? Document(HeldDefinition held, DefinitionVersion version) => Located(held, version) is { } own ? Canonical(own.PayloadJson) : null;
+    private static string? Content(HeldDefinition held, DefinitionVersion version) => Located(held, version) is { } own ? Canonical(own.PayloadJson) : null;
 
     private static DefinitionFieldError HolderHasDraft(Definition container)
         => Err("", "draft-exists", "Def_Err_DraftExists", $"The {container.Kind} {container.Key} that holds this definition has an open draft; publish or discard it first.");
