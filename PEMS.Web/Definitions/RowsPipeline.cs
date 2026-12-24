@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
-using PEMS.Application.Expressions;
 using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
@@ -26,11 +25,6 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
 {
     public const string ProviderKey = "rows-pipeline";
     public const int MaxStages = 20, MaxColumns = 40, DefaultRows = 5000, MaxRows = 50000, MaxDepth = 6;
-    private static readonly Regex Column = new("^[A-Za-z][A-Za-z0-9_-]{0,60}$", RegexOptions.Compiled);
-    private static readonly CatalogInputs Parameters = CatalogInputs.Of("source:rows-pipeline"), SplitInputs = CatalogInputs.Of("pipeline.split"), JoinInputs = CatalogInputs.Of("pipeline.join"), UnionInputs = CatalogInputs.Of("pipeline.union"),
-        AncestorsInputs = CatalogInputs.Of("pipeline.ancestors"), SimulateInputs = CatalogInputs.Of("pipeline.simulate"),
-        GroupInputs = CatalogInputs.Of("pipeline.group"), MeasureInputs = CatalogInputs.Of("pipeline.measure"), WindowInputs = CatalogInputs.Of("pipeline.window"), ComputeInputs = CatalogInputs.Of("pipeline.compute"),
-        UnpivotInputs = CatalogInputs.Of("pipeline.unpivot"), TextsInputs = CatalogInputs.Of("pipeline.texts");
     private static readonly AsyncLocal<Dictionary<string, List<Dictionary<string, object?>>>?> Run = new();   // the rows already read in one request: a source asked twice, or page by page, is worked out once
     private static readonly AsyncLocal<int> Depth = new();   // a pipeline over a pipeline is allowed, one over itself ends here
 
@@ -40,128 +34,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        void Wrong(string at, string message, string code = "wrong-type") => errors.Add(new(at, code, "Def_Err_Type", message));
-        void Known(JsonObject node, CatalogInputs inputs, string at) { foreach (var name in inputs.Unknown(node)) errors.Add(new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not an input here.")); }
-        bool IsColumn(JsonNode? node) => EntityJson.Str(node) is { } name && Column.IsMatch(name);
-        void ColumnAt(JsonNode? node, string at) { if (!IsColumn(node)) Wrong(at, "The name of a column is expected."); }
-        void Columns(JsonNode? node, string at, bool descending = false)
-        {
-            if (node is not JsonArray { Count: <= MaxColumns } list || list.Any(n => EntityJson.Str(n) is not { } name || !Column.IsMatch(descending && name.StartsWith('-') ? name[1..] : name)))
-                Wrong(at, "A list of column names is expected" + (descending ? " (a leading - is descending)." : "."));
-        }
-        void Expression(JsonNode? node, string at)
-        {
-            if (EntityJson.Str(node) is not { Length: > 0 } source) Wrong(at, "An expression over row and param is expected.");
-            else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, RowsPipelineStages.Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
-        }
-        JsonObject? Named(JsonNode? node, string at)
-        {
-            if (node is JsonObject { Count: > 0 and <= MaxColumns } columns && columns.All(c => Column.IsMatch(c.Key))) return columns;
-            Wrong(at, $"An object of 1 to {MaxColumns} columns is expected."); return null;
-        }
-        void Source(JsonObject node, string at, bool stage = false)
-        {
-            if (!Slug.IsValid(EntityJson.Str(node["source"]))) errors.Add(new(at + "/source", "required", "Def_Err_Required", "source is the key of a grid data source."));
-            if (node["args"] is { } args && (args is not JsonObject map || map.Any(a => EntityJson.Str(a.Value) is not { } text || !(text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal) || stage && RowsPipelineEach.IsRow(text) && Column.IsMatch(text[RowsPipelineEach.Prefix.Length..]) || node["columns"] is not null && node["match"] is not null && RowsPipelineEach.AllOf(text) is { } all && Column.IsMatch(all)))))
-                Wrong(at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text" + (stage ? ", or row:column of the rows at this stage (rows:column of a join with a match)." : "."));
-        }
-
-        if (parameters is null) { errors.Add(new("/source", "required", "Def_Err_Required", "source is required.")); return errors; }
-        Known(parameters, Parameters, "");
-        RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
-        Source(parameters, "");
-        if (parameters["pass"] is { } pass && (pass is not JsonArray names || names.Any(n => !RecordSql.IsName(EntityJson.Str(n))))) Wrong("/pass", "pass is a list of request parameter names.");
-        if (parameters["needs"] is { } needs && (needs is not JsonArray { Count: > 0 } wanted || wanted.Any(n => !RecordSql.IsName(EntityJson.Str(n))))) Wrong("/needs", "needs is a list of request parameter names.");
-        if (parameters["maxRows"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var most) && most is >= 1 and <= MaxRows)) Wrong("/maxRows", $"maxRows is a whole number from 1 to {MaxRows}.");
-        if (parameters["stages"] is not JsonArray { Count: > 0 and <= MaxStages } stages) { errors.Add(new("/stages", "required", "Def_Err_Required", $"stages is a list of 1 to {MaxStages} stages.")); return errors; }
-        for (var i = 0; i < stages.Count; i++)
-        {
-            var at = $"/stages/{i}";
-            if (stages[i] is not JsonObject { Count: 1 } stage || !RowsPipelineStages.Names.Contains(stage.First().Key))
-            { Wrong(at, "A stage is an object with one of: " + string.Join(", ", RowsPipelineStages.Names.Order(StringComparer.Ordinal)) + "."); continue; }
-            var (kind, node) = stage.First();
-            at += "/" + kind;
-            switch (kind)
-            {
-                case "where": Expression(node, at); continue;
-                case "sort": Columns(node, at, descending: true); continue;
-                case "limit": if (!(node is JsonValue lv && lv.TryGetValue<int>(out var limit) && limit is >= 1 and <= MaxRows)) Wrong(at, $"limit is a whole number from 1 to {MaxRows}."); continue;
-                case "select": foreach (var (name, from) in Named(node, at) ?? []) ColumnAt(from, $"{at}/{name}"); continue;
-                case "texts":   // SCRUM-1067
-                    foreach (var (name, value) in Named(node, at) ?? [])
-                    {
-                        if (value is not JsonObject text) { Wrong($"{at}/{name}", "A text column is { of, texts }."); continue; }
-                        Known(text, TextsInputs, $"{at}/{name}"); ColumnAt(text["of"], $"{at}/{name}/of");
-                        if (text["texts"] is not JsonObject { Count: > 0 and <= 40 } map || map.Any(t => t.Value is not JsonObject o || EntityJson.Str(o["fa"]) is null || EntityJson.Str(o["en"]) is null)) Wrong($"{at}/{name}/texts", "texts maps 1 to 40 values to a text in fa and en.");
-                    }
-                    continue;
-                case "compute":
-                    foreach (var (name, value) in Named(node, at) ?? [])
-                    {
-                        if (value is not JsonObject call) { Expression(value, $"{at}/{name}"); continue; }
-                        Known(call, ComputeInputs, $"{at}/{name}");
-                        var fn = EntityJson.Str(call["calc"]);
-                        if (fn is null || !RowsPipelineStages.ComputeFunctions.Contains(fn)) { Wrong($"{at}/{name}/calc", "calc is one of: " + string.Join(", ", RowsPipelineStages.ComputeFunctions) + "."); continue; }
-                        foreach (var input in fn switch { "days" or "hours" => new[] { "from", "to" }, "pow" => ["of", "by"], _ => ["of"] }) ColumnAt(call[input], $"{at}/{name}/{input}");
-                    }
-                    continue;
-            }
-            if (node is not JsonObject body) { Wrong(at, $"{kind} is an object."); continue; }
-            switch (kind)
-            {
-                case "split":
-                    Known(body, SplitInputs, at); ColumnAt(body["column"], at + "/column"); ColumnAt(body["as"], at + "/as");
-                    if (body["separator"] is { } separator && EntityJson.Str(separator) is not { Length: > 0 and <= 5 }) Wrong(at + "/separator", "separator is a short text.");
-                    break;
-                case "join":
-                    Known(body, JoinInputs, at); Source(body, at, stage: true);
-                    if (body["match"] is not null) foreach (var (name, other) in Named(body["match"], at + "/match") ?? []) ColumnAt(other, $"{at}/match/{name}");
-                    foreach (var (name, other) in Named(body["columns"], at + "/columns") ?? []) ColumnAt(other, $"{at}/columns/{name}");
-                    if (body["many"] is { } many && !(many is JsonValue flag && flag.TryGetValue<bool>(out _))) Wrong(at + "/many", "many is true or false.");
-                    if (body["default"] is { } missing && missing is not JsonValue) Wrong(at + "/default", "default is one value.");
-                    break;
-                case "union":
-                    Known(body, UnionInputs, at); Source(body, at, stage: true);
-                    if (body["columns"] is not null) foreach (var (name, other) in Named(body["columns"], at + "/columns") ?? []) ColumnAt(other, $"{at}/columns/{name}");
-                    break;
-                case "ancestors" or "simulate":
-                    Known(body, kind == "ancestors" ? AncestorsInputs : SimulateInputs, at); RowsPipelineSeries.Validate(kind, body, at, ColumnAt, errors);
-                    break;
-                case "unpivot":   // SCRUM-1067
-                    Known(body, UnpivotInputs, at); Columns(body["columns"], at + "/columns");
-                    if (body["name"] is { } key) ColumnAt(key, at + "/name");
-                    if (body["value"] is { } held) ColumnAt(held, at + "/value");
-                    if (body["skipEmpty"] is { } skip && !(skip is JsonValue sv && sv.TryGetValue<bool>(out _))) Wrong(at + "/skipEmpty", "skipEmpty is true or false.");
-                    break;
-                case "group":
-                    Known(body, GroupInputs, at); Columns(body["by"], at + "/by");
-                    foreach (var (name, value) in Named(body["measures"], at + "/measures") ?? [])
-                    {
-                        var where = $"{at}/measures/{name}";
-                        if (value is not JsonObject measure || EntityJson.Str(measure["calc"]) is not { } fn || !RowsPipelineStages.MeasureFunctions.Contains(fn))
-                        { Wrong(where, "A measure has calc, one of: " + string.Join(", ", RowsPipelineStages.MeasureFunctions) + "."); continue; }
-                        Known(measure, MeasureInputs, where);
-                        if (measure["separator"] is { } sign && (fn != "join" || EntityJson.Str(sign) is not { Length: <= 20 })) Wrong(where + "/separator", "separator is the text between the values of the calc join.");   // SCRUM-1080
-                        if (fn != "count") ColumnAt(measure["of"], where + "/of");
-                        if (fn is "slope" or "intercept") ColumnAt(measure["over"], where + "/over");
-                        if (measure["when"] is { } when) Expression(when, where + "/when");
-                    }
-                    break;
-                case "window":
-                    Known(body, WindowInputs, at);
-                    if (body["by"] is { } by) Columns(by, at + "/by");
-                    if (body["order"] is { } order) Columns(order, at + "/order", descending: true);
-                    foreach (var (name, value) in Named(body["columns"], at + "/columns") ?? [])
-                    {
-                        var where = $"{at}/columns/{name}";
-                        if (value is not JsonObject window || EntityJson.Str(window["calc"]) is not { } fn || !RowsPipelineStages.WindowFunctions.Contains(fn))
-                        { Wrong(where, "A window column has calc, one of: " + string.Join(", ", RowsPipelineStages.WindowFunctions) + "."); continue; }
-                        Known(window, MeasureInputs, where);
-                        if (fn is not ("rank" or "count")) ColumnAt(window["of"], where + "/of");
-                    }
-                    break;
-            }
-        }
+        new RowsPipelineChecks(errors).Check(parameters);
         return errors;
     }
 
@@ -210,7 +83,8 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
         => string.IsNullOrEmpty(needs) || EntityJson.Names(JsonNode.Parse(needs)).Any(n => !string.IsNullOrWhiteSpace(given.GetValueOrDefault(n)));
 
     /// <summary>Every row of a grid data source as the user sees it: a refused source throws <see cref="UnauthorizedAccessException"/>, more than <paramref name="maxRows"/> rows a <see cref="GridQueryException"/>. <paramref name="own"/> false: the rows kept for the request themselves, for a caller that does not write into them.</summary>
-    internal static async Task<List<Dictionary<string, object?>>> ReadAsync(DataSourceExecutor executor, string source, List<KeyValuePair<string, string?>> filters, int maxRows, string culture, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct, string? under = null, bool own = true)
+    internal static async Task<List<Dictionary<string, object?>>> ReadAsync(DataSourceExecutor executor, string source, List<KeyValuePair<string, string?>> filters, int maxRows, string culture,
+        IReadOnlyCollection<string> roles, string? userName, CancellationToken ct, string? under = null, bool own = true)
     {
         var run = Run.Value ??= new(StringComparer.Ordinal);
         var key = $"{source}\n{under}\n{maxRows}\n{string.Join('\n', filters.Select(f => f.Key + "=" + f.Value))}";
