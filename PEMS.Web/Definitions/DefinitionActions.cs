@@ -385,7 +385,12 @@ public enum OptionsAccess { Allowed, Missing, Forbidden, NotOptions, NoProvider,
 public sealed record DataResult(DataStatus Status, IReadOnlyList<object>? Items = null, int Total = 0, string? Error = null, bool HasMore = false, string? Opened = null);
 
 /// <summary>SCRUM-1090: a provider that asks the <c>permission</c> of its parameters itself (<see cref="RecordAccess.Permission"/>), so a source that reads it may hand its own on.</summary>
-public interface IReadsUnderPermission;
+public interface IReadsUnderPermission
+{
+    static string? Of(IReadOnlyDictionary<string, string?> parameters) => parameters.GetValueOrDefault(RecordAccess.Permission);
+
+    static void Check(JsonObject parameters, List<DefinitionFieldError> errors) => RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/" + RecordAccess.Permission, errors);
+}
 
 /// <summary>Reads a grid data source definition: resolve, authorize (the definition's permission and the provider's roles), query with the standard grid request. Nothing is read for a user who may not.</summary>
 public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IGridDataProvider> providers)

@@ -131,7 +131,7 @@ public sealed class ObjectJsonProvider : IDataSourceProvider
         site["now"] = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
         var failed = new List<string>();
         var reading = new Reading(services, services.GetRequiredService<DataSourceExecutor>(), request, given, given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.Ordinal),
-            new Dictionary<string, object?> { ["roles"] = request.Roles.ToList(), ["name"] = request.UserName }, site, await FiguresProvider.HeldAsync(services, Expressions(parts), request.Roles),
+            new Dictionary<string, object?> { ["roles"] = request.Roles.ToList(), ["name"] = request.UserName }, site, await HeldPermissions.OfAsync(services, HeldPermissions.AskedBy(Expressions(parts)), request.Roles, ct),
             failed, services.GetService<ILogger<ObjectJsonProvider>>(), ct);
         try
         {
@@ -166,9 +166,9 @@ public sealed class ObjectJsonProvider : IDataSourceProvider
         if (EntityJson.Str(part["when"]) is { } when && Value(reading, when, figures, null) is not true) return Empty();
         if (part["permission"] is { } asked)
         {
-            under = null;
-            foreach (var one in Permissions(asked) ?? [])
-                if (one.Split('.') is [var module, var action] && await reading.Services.GetRequiredService<IPermissionService>().HasPermissionAsync(reading.Request.Roles, module, action)) { under = one; break; }
+            var any = Permissions(asked) ?? [];
+            var held = await HeldPermissions.OfAsync(reading.Services, any, reading.Request.Roles, reading.Ct);
+            under = any.FirstOrDefault(held.Contains);
             if (under is null) return Empty();
         }
         try

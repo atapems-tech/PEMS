@@ -42,7 +42,7 @@ public static class MenuSection
     public static readonly IReadOnlySet<string> SectionProperties = new HashSet<string>([.. Shown, .. Obsolete, .. Around], StringComparer.Ordinal);
 
     /// <summary>The properties of a place of a model or a screen.</summary>
-    public static readonly IReadOnlySet<string> PlaceProperties = new HashSet<string>(["in", "key", "newTab", "permission", "roles", .. Shown, .. Targets], StringComparer.Ordinal);
+    public static readonly IReadOnlySet<string> PlaceProperties = CatalogInputs.Of("menu.place").Where(n => n != Links).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>True when a container of this kind may have a menu section.</summary>
     public static bool In(string containerKind) => containerKind is DefinitionSections.Module or DefinitionSections.Model or DefinitionSections.Screen;

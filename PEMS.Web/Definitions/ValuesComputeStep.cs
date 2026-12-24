@@ -148,12 +148,11 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
 
     private async Task<(Dictionary<string, object?> User, IReadOnlyCollection<string> Permissions)> UserAsync(IReadOnlyList<string> expressions, ActionInvocation invocation, CancellationToken ct)
     {
-        var asked = expressions.SelectMany(x => ExpressionCompiler.TryCompile(x, out var e, out _, Roots) ? e!.Permissions : []).Distinct(StringComparer.Ordinal).ToList();
+        var asked = HeldPermissions.AskedBy(expressions, Roots).ToList();
         if (scopes is null || asked.Count == 0 && !expressions.Any(x => x.Contains("user.", StringComparison.Ordinal)))
             return (new Dictionary<string, object?>(StringComparer.Ordinal) { ["name"] = invocation.UserName, ["roles"] = invocation.Roles.ToList() }, []);
         using var scope = ActionScope.Open(scopes);
-        var held = new List<string>();
-        foreach (var permission in asked) if (await scope.ServiceProvider.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, invocation.Roles, ct)) held.Add(permission);
+        var held = await HeldPermissions.OfAsync(scope.ServiceProvider, asked, invocation.Roles, ct);
         return (await RecordReadColumns.UserAsync(scope.ServiceProvider.GetRequiredService<PEMS.Persistence.Context.PEMSDbContext>(), invocation.UserName, invocation.Roles, expressions, ct), held);
     }
 }

@@ -15,24 +15,6 @@
         "appKey": { "type": "string" }
       }
     },
-    "menu-place": { "type": "object", "properties": {
-      "in": { "type": "string", "description": { "en": "The key of the submenu the link stands in; without it the link stands at the top.", "fa": "کلید زیرمنویی که پیوند در آن می‌نشیند؛ بدون آن پیوند در بالاترین سطح است." } },
-      "order": { "type": "integer", "description": { "en": "The place among the entries of the submenu.", "fa": "جایگاه میان آیتم‌های همان زیرمنو." } },
-      "key": { "type": "string", "description": { "en": "The key of the entry; default the key of what it opens.", "fa": "کلید آیتم؛ پیش‌فرض کلید چیزی است که باز می‌کند." } },
-      "title": { "$ref": "#/definitions/texts", "description": { "en": "Another title than the page's or the model's.", "fa": "عنوانی جز عنوان صفحه یا مدل." } },
-      "icon": { "type": "string" }, "hidden": { "type": "boolean", "description": { "en": "Shipped switched off; an administrator shows it.", "fa": "خاموش عرضه می‌شود؛ مدیر سیستم آن را نشان می‌دهد." } },
-      "badge": { "type": "string" }, "newTab": { "type": "boolean" },
-      "page": { "type": "string", "description": { "en": "The page it opens, when it is not the only page of the container.", "fa": "صفحه‌ای که باز می‌کند، وقتی تنها صفحه ظرف نیست." } },
-      "form": { "type": "string" }, "model": { "type": "string" }, "screen": { "type": "string" }, "url": { "type": "string" },
-      "permission": { "type": "string", "description": { "en": "Only for what the page cannot know: the right that shows the link (several with |).", "fa": "فقط برای چیزی که صفحه نمی‌داند: مجوزی که پیوند را نشان می‌دهد (چند تا با |)." } },
-      "roles": { "type": "array", "items": { "type": "string" }, "description": { "en": "Only for what the page cannot know: the roles that see the link.", "fa": "فقط برای چیزی که صفحه نمی‌داند: نقش‌هایی که پیوند را می‌بینند." } }
-    } },
-    "menu-places": { "type": "object", "description": { "en": "The place in the side menu: { in, order }, or links with several places. Who sees it follows the rights of the page.", "fa": "جایگاه در منوی کناری: ‎{ in, order }‎ یا links با چند جایگاه. اینکه چه کسی آن را می‌بیند از حق‌های صفحه می‌آید." }, "properties": {
-      "links": { "type": "array", "items": { "$ref": "#/definitions/menu-place" } },
-      "in": { "type": "string" }, "order": { "type": "integer" }, "key": { "type": "string" }, "title": { "$ref": "#/definitions/texts" }, "icon": { "type": "string" }, "hidden": { "type": "boolean" },
-      "badge": { "type": "string" }, "newTab": { "type": "boolean" }, "page": { "type": "string" }, "form": { "type": "string" }, "model": { "type": "string" }, "screen": { "type": "string" },
-      "url": { "type": "string" }, "permission": { "type": "string" }, "roles": { "type": "array", "items": { "type": "string" } }
-    } },
     "members": { "type": "object", "additionalProperties": { "$ref": "#/definitions/member" } },
     "effects": { "type": "array", "items": { "$ref": "#/inputs/flow.effect" } }
   },
@@ -53,7 +35,7 @@
             "origin": { "type": "object", "description": { "en": "Written by the converter: the old kind, key and property names of the head.", "fa": "نوشته مبدل: نوع، کلید و نام ویژگی‌های قدیمیِ سر." } }
           }
         },
-        "menu": { "$ref": "#/definitions/menu-places" },
+        "menu": { "$ref": "#/inputs/menu.place", "description": { "en": "The place in the side menu: { in, order }, or links with several places. Who sees it follows the rights of the page.", "fa": "جایگاه در منوی کناری: ‎{ in, order }‎ یا links با چند جایگاه. اینکه چه کسی آن را می‌بیند از حق‌های صفحه می‌آید." } },
         "storage": {
           "type": "object",
           "description": { "en": "Where the rows live: an own table or an adopted one, indexes and the files of a record.", "fa": "جای ردیف‌ها: جدول خود مدل یا جدول پذیرفته‌شده، نمایه‌ها و فایل‌های رکورد." },
@@ -153,7 +135,7 @@
             "purpose": { "type": "string" }, "page": { "type": "string" }, "form": { "type": "string" }, "openIn": { "type": "string" },
             "origin": { "type": "object" }
           } },
-        "menu": { "$ref": "#/definitions/menu-places" },
+        "menu": { "$ref": "#/inputs/menu.place", "description": { "en": "The place in the side menu: { in, order }, or links with several places. Who sees it follows the rights of the page.", "fa": "جایگاه در منوی کناری: ‎{ in, order }‎ یا links با چند جایگاه. اینکه چه کسی آن را می‌بیند از حق‌های صفحه می‌آید." } },
         "pages": { "$ref": "#/definitions/members", "description": { "en": "The pages of the screen, by key.", "fa": "صفحه‌های این صفحه‌نما، به تفکیک کلید." } },
         "forms": { "$ref": "#/definitions/members", "description": { "en": "The forms of the screen, by key.", "fa": "فرم‌های صفحه، به تفکیک کلید." } },
         "sources": { "$ref": "#/definitions/members", "description": { "en": "The data sources of the screen, by key.", "fa": "منبع‌های داده صفحه، به تفکیک کلید." } },
@@ -190,6 +172,24 @@
   },
   "documents": { "action": { "$ref": "#/inputs/action" }, "data-source": { "$ref": "#/inputs/source" }, "page": { "$ref": "#/inputs/page" }, "component": { "$ref": "#/inputs/component" }, "route": { "$ref": "#/inputs/routes" }, "permission-set": { "$ref": "#/inputs/permission-set" } },
   "inputs": {
+    "menu.place": { "type": "object", "description": { "en": "The place in the side menu: { in, order }, or links with several places. Who sees it follows the rights of the page.", "fa": "جایگاه در منوی کناری: ‎{ in, order }‎ یا links با چند جایگاه. اینکه چه کسی آن را می‌بیند از حق‌های صفحه می‌آید." }, "properties": {
+      "in": { "type": "string", "description": { "en": "The key of the submenu the link stands in; without it the link stands at the top.", "fa": "کلید زیرمنویی که پیوند در آن می‌نشیند؛ بدون آن پیوند در بالاترین سطح است." } },
+      "order": { "type": "integer", "description": { "en": "The place among the entries of the submenu.", "fa": "جایگاه میان آیتم‌های همان زیرمنو." } },
+      "key": { "type": "string", "description": { "en": "The key of the entry; default the key of what it opens.", "fa": "کلید آیتم؛ پیش‌فرض کلید چیزی است که باز می‌کند." } },
+      "title": { "$ref": "#/definitions/texts", "description": { "en": "Another title than the page's or the model's.", "fa": "عنوانی جز عنوان صفحه یا مدل." } },
+      "icon": { "type": "string", "description": { "en": "The class of the icon (bi-...).", "fa": "کلاس نماد (…-bi)." } },
+      "hidden": { "type": "boolean", "description": { "en": "Shipped switched off; an administrator shows it.", "fa": "خاموش عرضه می‌شود؛ مدیر سیستم آن را نشان می‌دهد." } },
+      "badge": { "type": "string", "description": { "en": "The number beside the title: a badge of the user or source:<data source>.", "fa": "عدد کنار عنوان: نشان خود کاربر یا source:<منبع داده>." } },
+      "newTab": { "type": "boolean", "description": { "en": "The link opens in a new tab.", "fa": "پیوند در برگه‌ی تازه باز می‌شود." } },
+      "page": { "type": "string", "description": { "en": "The page it opens, when it is not the only page of the container.", "fa": "صفحه‌ای که باز می‌کند، وقتی تنها صفحه ظرف نیست." } },
+      "form": { "type": "string", "description": { "en": "The form it opens in place of a page.", "fa": "فرمی که به جای صفحه باز می‌کند." } },
+      "model": { "type": "string", "description": { "en": "The model whose address it opens.", "fa": "مدلی که نشانی آن را باز می‌کند." } },
+      "screen": { "type": "string", "description": { "en": "The screen whose address it opens.", "fa": "صفحه‌نمایی که نشانی آن را باز می‌کند." } },
+      "url": { "type": "string", "description": { "en": "A path of this site it opens.", "fa": "مسیری از همین سایت که باز می‌کند." } },
+      "permission": { "type": "string", "description": { "en": "Only for what the page cannot know: the right that shows the link (several with |).", "fa": "فقط برای چیزی که صفحه نمی‌داند: مجوزی که پیوند را نشان می‌دهد (چند تا با |)." } },
+      "roles": { "type": "array", "items": { "type": "string" }, "description": { "en": "Only for what the page cannot know: the roles that see the link.", "fa": "فقط برای چیزی که صفحه نمی‌داند: نقش‌هایی که پیوند را می‌بینند." } },
+      "links": { "type": "array", "items": { "type": "object" }, "description": { "en": "Several places in place of one, each written as this one.", "fa": "چند جایگاه به جای یکی، هر کدام به همین شکل." } }
+    } },
     "action:access.check": { "type": "object", "description": { "en": "The parameters of the action handler access.check.", "fa": "پارامترهای کنش access.check." }, "properties": {
       "resource": { "type": "string", "required": true, "description": { "en": "The resource name of the access decision.", "fa": "نام منبع در تصمیم دسترسی." } },
       "action": { "type": "string", "required": true, "description": { "en": "The action name of the access decision.", "fa": "نام عمل در تصمیم دسترسی." } },
