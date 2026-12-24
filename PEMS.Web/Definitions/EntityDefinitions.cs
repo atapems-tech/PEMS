@@ -1414,6 +1414,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         {
             var d = new Dictionary<string, object?>();
             foreach (var (name, prop) in props) d[name] = prop.GetValue(r) switch { DateTime dt => dt.ToString("s", CultureInfo.InvariantCulture), TimeSpan ts => ts.ToString("hh\\:mm", CultureInfo.InvariantCulture), Enum en => en.ToString(), var v => v };
+            d.TryAdd("id", d[EntityCatalog.Camel(entity.KeyProperty)]);   // SCRUM-1350: the key under the name a record source gives it, so a pipeline joins both alike
             return d;
         }).ToList();
         return (items, total);
