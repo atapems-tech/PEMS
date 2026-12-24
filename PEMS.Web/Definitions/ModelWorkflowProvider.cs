@@ -1,0 +1,261 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Definitions;
+using PEMS.Application.Grids;
+using PEMS.Persistence.Context;
+using PEMS.UI.Abstractions;
+
+namespace PEMS.Web.Definitions;
+
+/// <summary>
+/// SCRUM-1264: <c>workflow.transition</c> takes a transition of a model's workflow. Parameters: <c>recordType</c> (the model <c>m.x</c>). Values: <c>id</c> (or <c>instanceId</c>, as the
+/// <c>workflow-action-bar</c> posts it), <c>transition</c> (or <c>actionType</c>), <c>comment</c>. The checks and the move are <see cref="ModelFlows.MoveAsync"/>. Derived for every model with a workflow
+/// as the action <c>m.x.transition</c>; the API posts it as <c>POST /api/m/x/{id}/{transition}</c>.
+/// SCRUM-1250 (E4): <c>transition</c> may be a comma list, of which the first the user may take now is taken (<see cref="ModelFlows.MoveAsync"/>); the parameter <c>deny</c>
+/// (<c>[{ "when": "row.status == 'closed'", "message": { "en", "fa" } }]</c>, over <c>row</c>, <c>values</c> and <c>user</c> with <c>user.employee</c> and <c>user.discipline</c>) refuses
+/// before a step is chosen, with its own message.
+/// </summary>
+public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+{
+    /// <summary>
+    /// SCRUM-1283: the rights part of the run's check (<see cref="ModelFlows.RefusalAsync"/>) for the posted transition; true when no transition of the model's flow is named (the run refuses that
+    /// for another reason). SCRUM-1250 (E4): true for a list too: the run checks each listed step with the same check, and refuses one the user may take none of with the old engine's text.
+    /// </summary>
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        var slug = Asked(invocation);
+        if (ModelFlows.Listed(slug).Count > 1) return true;
+        using var scope = ActionScope.Open(scopes);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
+        if (type is not { IsModel: true } || await ModelFlows.ForAsync(scope.ServiceProvider, type, ct) is not { } flow) return true;
+        if (string.IsNullOrEmpty(slug))   // SCRUM-1250 (wave 2 audit): no step named yet (the page posts it): the action is open to a user who may take at least one step of the flow, not to everyone
+        {
+            foreach (var any in flow.Transitions)
+                if (await ModelFlows.RefusalAsync(scope.ServiceProvider, type, any, invocation.Roles, ct) is null) return true;
+            return flow.Transitions.Count == 0;
+        }
+        var transition = flow.Transitions.FirstOrDefault(x => string.Equals(x.Slug, slug, StringComparison.Ordinal));
+        return transition is null || await ModelFlows.RefusalAsync(scope.ServiceProvider, type, transition, invocation.Roles, ct) is null;
+    }
+
+    /// <summary>The step the request names.</summary>
+    private static string? Asked(ActionInvocation invocation)
+        => (invocation.Values.GetValueOrDefault("transition") is { Length: > 0 } transition ? transition : invocation.Values.GetValueOrDefault("actionType"))?.Trim();
+
+    public string Key => "workflow.transition";
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
+            return [new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the address of a model (module.model) whose workflow the action runs.")];
+        var errors = EntityJson.CheckDeny(parameters?["deny"]).ToList();   // SCRUM-1250 (E4)
+        if (parameters?["version"] is { } version && !RecordSql.IsName(EntityJson.Str(version))) errors.Add(new("/version", "wrong-type", "Def_Err_Type", "version is the name of the posted row version."));
+        if (parameters?["stale"] is { } stale) DataSourceDefinitionKind.CheckLabel(stale, "/stale", errors);
+        RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
+        return errors;
+    }
+
+    public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        var values = invocation.Values;
+        if (!int.TryParse(values.GetValueOrDefault("id") is { Length: > 0 } posted ? posted : values.GetValueOrDefault("instanceId"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0)
+            return ActionOutcome.Refused(TranslatableText.Of(("en", "The record is missing."), ("fa", "رکورد مشخص نیست.")));
+        var transition = Asked(invocation);
+        if (string.IsNullOrEmpty(transition)) transition = values.GetValueOrDefault("to")?.Trim();   // SCRUM-1250 (wave 2, P17): the status row a record with a scope moves to
+        using var scope = ActionScope.Open(scopes);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
+        if (type is not { IsModel: true }) return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+        // SCRUM-1250 (Tasks): "version" = the posted name of the row version the page was built on, "stale" = the refusal text; a changed row is refused before the move
+        if (EntityJson.Str(invocation.Parameters?["version"]) is { Length: > 0 } versionName && values.GetValueOrDefault(versionName) is { Length: > 0 } postedVersion)
+        {
+            var stale = invocation.Parameters?["stale"] is JsonObject staleText && staleText.Deserialize<TranslatableText>(PemsJson.Options) is { } own ? own : RecordWrites.Stale;
+            var column = ModelViews.VersionColumnOf(type);
+            var bytes = RecordWrites.Version(postedVersion);
+            var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+            if (bytes is null || column is null
+                || Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0 AND {column} = @p1;", [id, bytes], ct), CultureInfo.InvariantCulture) == 0)
+                return ActionOutcome.Refused(stale);
+        }
+        return await ModelFlows.MoveAsync(scope.ServiceProvider, type, id, transition, values.GetValueOrDefault("comment"), invocation, ct, invocation.Parameters?["deny"],
+            EntityJson.Str(invocation.Parameters?[RecordAccess.Permission]));
+    }
+}
+
+/// <summary>
+/// SCRUM-1264: the workflow of one model record for its detail screen, in the rows the <c>entity-workflow</c> component reads (the same parts as <see cref="RecordWorkflowProvider"/>):
+/// <c>{ "kind": "grid", "provider": "model-workflow", "parameters": { "recordType": "m.x" } }</c>, read as <c>/d/m.x.workflow?f.id=..&amp;f.part=..</c>. Parts: <c>instance</c> (instanceId is the record id,
+/// status, stage); <c>stage</c> (each live status: done when the record has been there, current, else upcoming); <c>action</c> (each transition that leaves the current status and that the user's roles and
+/// the permission <c>m.x.{transition}</c> allow; one whose condition does not hold is shown disabled with the reason); <c>history</c> (title, detail from → to, actor, comment, when, tone).
+/// Derived for every model with a workflow as the data source <c>m.x.workflow</c>.
+/// </summary>
+public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+{
+    /// <summary>SCRUM-1283: the read of the record type, as the run checks it once a record is named.</summary>
+    public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
+
+    public string Key => "model-workflow";
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
+            return [new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the address of a model (module.model) with a workflow.")];
+        return [];
+    }
+
+    public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
+    {
+        string? Filter(string name) => request.Grid.Filters.FirstOrDefault(f => string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value?.Trim();
+        if (!int.TryParse(Filter("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0) return ([], 0);
+        var part = Filter("part") is { Length: > 0 } p ? p : null;
+        if (part is not null && part != "votes" && !RecordWorkflowProvider.Parts.Contains(part)) throw new GridQueryException("part is instance, stages, actions, history or votes.");
+        using var scope = ActionScope.Open(scopes);
+        var services = scope.ServiceProvider;
+        var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
+        var type = gated ?? throw new GridQueryException("unknown model");
+        if (!may) throw new UnauthorizedAccessException();
+        var flow = await ModelFlows.ForAsync(services, type, ct);
+        var field = ModelFlow.StatusField(type);
+        if (flow is null || field is null) return ([], 0);
+        var db = services.GetRequiredService<PEMSDbContext>();
+        if (await RecordFields.RowAsync(db, type, id, ct) is not { } row
+            || (!await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct) && !await ModelFlowActors.IsSelectedCandidateAsync(db, type, id, request.UserName, ct)))   // ruling 3
+            return ([], 0);
+
+        if (part == "votes") { var lines = await ModelFlowActors.VoteLinesAsync(db, flow, type, id, ct); return (lines, lines.Count); }   // SCRUM-1250 (G1): the review list
+        // SCRUM-1250 (wave 2, P17): a record with a scope shows the statuses and the steps of its scope; a step needs the rows' gate only
+        var storedStatus = row.GetValueOrDefault(field.Name);
+        var gateOpen = true;
+        if (ModelFlowRows.Of(flow, row) is { } scoped)
+        {
+            if (await ModelFlowRows.ResolveAsync(services, db, flow, scoped, row, ct) is not { } resolved) return ([], 0);
+            flow = resolved.Flow;
+            storedStatus = ModelFlowRows.Current(flow, scoped, row);
+            gateOpen = EntityJson.Str(scoped["gate"]) is not { } gate || await RecordGates.AllowsAsync(services, db, type, gate, id, request.Roles, request.UserName, ct);
+        }
+        var history = part is null or "stages" or "history" ? await ModelFlows.HistoryAsync(db, type, id, ct) : [];
+        var checks = new List<(FlowTransition Transition, FlowCheck Check)>();
+        if (part is null or "actions")
+        {
+            var leaving = flow.Leaving(flow.Current(storedStatus));
+            // SCRUM-1287: the actor's and the initiator's employees, read once for all the steps (and only when one has separation of duties)
+            var parties = leaving.Any(ModelFlowActors.Needs) ? await ModelFlowActors.PartiesAsync(db, flow, type, id, request.UserName, ct, leaving.Any(t => t.FromResponsible)) : new FlowParties(null, null);
+            foreach (var t in leaving)
+                checks.Add((t, flow.Resolved ? gateOpen ? FlowCheck.Yes : new FlowCheck(false, false, null) : await ModelFlows.CheckAsync(services, type, t, row, request.Roles, request.UserName, ct, parties)));
+        }
+        var actors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (part is null or "history")
+        {
+            var names = history.Select(h => h.GetValueOrDefault("created-by") as string).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (names.Count > 0)
+                foreach (var u in await db.Users.AsNoTracking().Where(u => names.Contains(u.UserName!)).Select(u => new { u.UserName, u.FullName }).ToListAsync(ct))
+                    if (u.UserName is not null && !string.IsNullOrWhiteSpace(u.FullName)) actors[u.UserName] = u.FullName.Trim();
+        }
+        // SCRUM-1304 (E1-B3): the entries of the open tasks of the current status, for its SLA
+        var current = flow.Status(flow.Current(storedStatus));
+        var entries = part is null or "stages" or "instance" && current?.SlaHours is not null ? await ModelFlowActors.OpenEntriesAsync(db, type, id, current.Slug, ct) : [];
+        // SCRUM-1350: a flow with two lifecycles shows the statuses of the record's own; the current stage names the permissions its forward steps wait for, the instance the name and version of the flow
+        var started = !flow.Transitions.Any(t => t.Lifecycle is not null) || await ModelFlowActors.StartedAsync(db, flow, type, id, ct);
+        var shown = flow.Transitions.Any(t => t.Lifecycle is not null) && part is null or "stages" ? flow.StatusesOf(started) : null;
+        var published = part is null or "instance" ? await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.Key, "core", ct) : null;
+        var info = new FlowInfo(TextOf(published?.TitleJson, request.Culture), published?.VersionNumber, current is null ? [] : WaitingFor(type, flow, current.Slug), shown) { Started = started };
+        var rows = Rows(flow, id, storedStatus, request.Culture, part, checks, history, actors, entries, info: info);
+        return (rows, rows.Count);
+    }
+
+    /// <summary>SCRUM-1350: what the rows say beside the flow's own parts: its published name and version, whom the current stage waits for, and the statuses shown (null: all).</summary>
+    public sealed record FlowInfo(string? Name, int? Version, IReadOnlyList<string> WaitingFor, IReadOnlySet<string>? Shown)
+    {
+        /// <summary>SCRUM-1385: false for a record that runs without the flow (its second lifecycle), which waits for nobody by design.</summary>
+        public bool Started { get; init; } = true;
+    }
+
+    private static string? TextOf(string? json, string culture)
+        => string.IsNullOrWhiteSpace(json) ? null : JsonNode.Parse(json)?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(CultureInfo.GetCultureInfo(culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? "fa" : "en"));
+
+    /// <summary>SCRUM-1350: the roles, else the permission of the gate, of the steps out of <paramref name="status"/> that make a row in the inbox (the forward steps), each once.</summary>
+    public static IReadOnlyList<string> WaitingFor(RecordType type, ModelFlow flow, string status)
+        => flow.Leaving(status).Where(t => t.Inbox).SelectMany(t => t.Roles.Count > 0 ? t.Roles : type.Gates?.Gates.GetValueOrDefault(t.Gate ?? "")?.Permission is { } p ? [p] : (IReadOnlyList<string>)[])
+            .Distinct(StringComparer.Ordinal).ToList();
+
+    /// <summary>SCRUM-1385: what is wrong with the place of a record in its flow: nobody may take the next step, or the stage is past its time. None at the end of the flow.</summary>
+    public static IEnumerable<TranslatableText> Warnings(FlowStatus? current, FlowInfo? info, IReadOnlyList<DateTime> openEntries, DateTime now)
+    {
+        if (current is not { Final: false }) yield break;
+        if (info is { Started: true, WaitingFor.Count: 0 }) yield return TranslatableText.Of(("en", "The current stage has no pending participant."), ("fa", "مرحله‌ی جاری هیچ شرکت‌کننده‌ی در انتظاری ندارد."));
+        if (ModelFlow.Overdue(ModelFlow.Due(current, openEntries), now)) yield return TranslatableText.Of(("en", "The current stage is past its time."), ("fa", "مهلت مرحله‌ی جاری گذشته است."));
+    }
+
+    /// <summary>The rows of one record's workflow for one part (all parts when null). Pure, so it is tested without a database.</summary>
+    /// <param name="openEntries">SCRUM-1304 (E1-B3): when the record entered its current status (the open tasks' entered-at, UTC), for the SLA of the current stage.</param>
+    /// <param name="now">The time the SLA is judged at (UTC); now when not given.</param>
+    public static List<object> Rows(ModelFlow flow, int id, object? stored, string culture, string? part, IReadOnlyList<(FlowTransition Transition, FlowCheck Check)> checks,
+        IReadOnlyList<Dictionary<string, object?>> history, IReadOnlyDictionary<string, string>? actors = null, IReadOnlyList<DateTime>? openEntries = null, DateTime? now = null,
+        FlowInfo? info = null)
+    {
+        var fa = culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
+        var current = flow.Current(stored);
+        string? TitleOf(object? slug) => slug is string s ? flow.Status(s)?.Title(culture) ?? s : null;
+        var rows = new List<object>();
+        if (part is null or "instance")
+            rows.Add(new Dictionary<string, object?> { ["part"] = "instance", ["instanceId"] = id, ["status"] = current, ["stage"] = TitleOf(current), ["workflow"] = info?.Name, ["version"] = info?.Version, ["waitingFor"] = string.Join(", ", info?.WaitingFor ?? []),
+                ["warnings"] = string.Join(" | ", Warnings(flow.Status(current), info, openEntries ?? [], now ?? DateTime.UtcNow).Select(w => w.Resolve(CultureInfo.GetCultureInfo(fa ? "fa" : "en")))) });
+        if (part is null or "stages")
+        {
+            var visited = history.SelectMany(h => new[] { h.GetValueOrDefault("from-status") as string, h.GetValueOrDefault("to-status") as string }).OfType<string>().ToHashSet(StringComparer.Ordinal);
+            var order = 0;
+            foreach (var s in flow.Statuses)
+            {
+                order++;
+                if ((s.Retired || s.Aside) && s.Slug != current && !visited.Contains(s.Slug)) continue;
+                if (info?.Shown is { } shown && s.Slug != current && !visited.Contains(s.Slug) && !shown.Contains(s.Slug)) continue;   // SCRUM-1350: a status of the other lifecycle
+                var state = s.Slug == current ? "current" : visited.Contains(s.Slug) ? "done" : "upcoming";
+                // SCRUM-1304 (E1-B3): the SLA of the stage, its due and overdue on the current one (the old WorkflowSlaView)
+                var due = s.Slug == current ? ModelFlow.Due(s, openEntries ?? []) : null;
+                rows.Add(new Dictionary<string, object?>
+                {
+                    ["part"] = "stage", ["instanceId"] = id, ["key"] = s.Slug, ["label"] = s.Title(culture), ["state"] = state, ["order"] = order,
+                    ["slaHours"] = s.SlaHours, ["escalationRole"] = s.EscalationRole,
+                    ["due"] = due is { } d ? DateTime.SpecifyKind(d, DateTimeKind.Utc).ToString("o", CultureInfo.InvariantCulture) : null,
+                    ["overdue"] = ModelFlow.Overdue(due, now ?? DateTime.UtcNow),
+                    ["waitingFor"] = s.Slug == current ? string.Join(", ", info?.WaitingFor ?? []) : "",   // SCRUM-1350
+                });
+            }
+        }
+        if (part is null or "actions")
+            foreach (var (t, check) in checks.Where(c => c.Check.Offered))
+                rows.Add(new Dictionary<string, object?>
+                {
+                    ["part"] = "action", ["instanceId"] = id, ["actionType"] = t.Slug, ["label"] = t.Title(culture), ["tone"] = flow.Status(t.To) is { Final: true } ? "success" : "primary",
+                    ["allowed"] = check.Allowed, ["deniedReason"] = check.Allowed ? null : check.Reason?.Resolve(CultureInfo.GetCultureInfo(fa ? "fa" : "en")), ["target"] = TitleOf(t.To),
+                    ["requireComment"] = t.CommentRequired, ["confirm"] = null,   // SCRUM-1350: "comment": "required"
+                });
+        if (part is null or "history")
+            foreach (var h in history)
+            {
+                var transition = h.GetValueOrDefault("transition") as string;
+                var from = TitleOf(h.GetValueOrDefault("from-status"));
+                var to = TitleOf(h.GetValueOrDefault("to-status"));
+                var by = h.GetValueOrDefault("created-by") as string;
+                // SCRUM-1287 (ruling 2): a row carried over from the old engine that matches no transition keeps its old action name (Return, AutoSkip, ...); it is no start, and it is titled
+                // and toned as the old history showed it (WorkflowComponents.History)
+                var legacy = h.GetValueOrDefault("legacy") is true && transition is null
+                    ? PEMS.Web.Models.WorkflowComponents.History([new PEMS.WorkflowPlatform.Interfaces.WorkflowHistorySummaryItem { ActionType = h.GetValueOrDefault("action") as string ?? "" }], fa).Single()
+                    : null;
+                rows.Add(new Dictionary<string, object?>
+                {
+                    ["part"] = "history", ["instanceId"] = id,
+                    ["title"] = legacy is not null ? legacy.Title : (transition is null ? DefaultTexts.In(DefaultTexts.Text("workflow.started"), fa ? "fa" : "en") : flow.Transitions.FirstOrDefault(x => x.Slug == transition)?.Title(culture) ?? transition),
+                    ["detail"] = from is null ? to : to is null ? from : from + " → " + to,
+                    ["actor"] = by is not null && actors is not null && actors.TryGetValue(by, out var name) && name.Length > 0 ? name : by,
+                    ["comment"] = h.GetValueOrDefault("comment") as string,
+                    ["when"] = h.GetValueOrDefault("created-at") is DateTime at ? DateTime.SpecifyKind(at, DateTimeKind.Utc).ToString("o", CultureInfo.InvariantCulture) : null,
+                    ["tone"] = legacy is not null ? legacy.Tone : transition is null ? "info" : flow.Status(h.GetValueOrDefault("to-status") as string) is { Final: true } ? "success" : "neutral",
+                });
+            }
+        return rows;
+    }
+}
