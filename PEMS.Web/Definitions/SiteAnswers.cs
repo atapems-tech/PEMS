@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
@@ -20,8 +19,8 @@ namespace PEMS.Web.Definitions;
 //   The source is read as the signed-in user, with its own permission, gate and row access; a refused source is a 403.
 //
 // link-to: leads the browser on to the page of something, a path of this site only.
-//   { "kind": "provider", "provider": "link-to", "parameters": { "of": "notification", "id": "param:id", "else": "/p/notifications" } }
-//   of: notification (one of the signed-in user; it is marked as read, as opening it says) or document (the page the models and modules declare for its type: ModelLinks).
+//   { "kind": "provider", "provider": "link-to", "parameters": { "target": "notification", "id": "param:id", "else": "/p/notifications" } }
+//   target: notification (one of the signed-in user; it is marked as read, as opening it says) or document (the page the models and modules declare for its type: ModelLinks).
 //   else: where to go when there is no such page (404 when left out). The page it leads to asks its own rights.
 public sealed class RowsJsonProvider : IDataSourceProvider
 {
@@ -91,7 +90,7 @@ public sealed class LinkToProvider : IDataSourceProvider
     {
         var p = parameters ?? [];
         var errors = Properties.Unknown(p).Select(name => new DefinitionFieldError("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of link-to.")).ToList();
-        if (EntityJson.Str(p["of"]) is not (Notification or Document)) errors.Add(new("/of", "required", "Def_Err_Required", "of is notification or document."));
+        if (EntityJson.Str(p["target"]) is not (Notification or Document)) errors.Add(new("/target", "required", "Def_Err_Required", "target is notification or document."));
         if (EntityJson.Str(p["id"]) is not { } id || !id.StartsWith("param:", StringComparison.Ordinal) || id.Length == 6) errors.Add(new("/id", "required", "Def_Err_Required", "id is param:name, the request value that holds the id."));
         if (p["else"] is { } other && Local(EntityJson.Str(other)) is null) errors.Add(new("/else", "wrong-type", "Def_Err_Type", "else is a path of this site."));
         return errors;
@@ -106,16 +105,13 @@ public sealed class LinkToProvider : IDataSourceProvider
         var asked = EntityJson.Str(parameters["id"]) is { Length: > 6 } name ? request.Query?.GetValueOrDefault(name[6..]) : null;
         if (!int.TryParse(asked, NumberStyles.None, CultureInfo.InvariantCulture, out var id)) return null;
         string? path = null;
-        if (EntityJson.Str(parameters["of"]) == Notification)
+        if (EntityJson.Str(parameters["target"]) == Notification)
         {
             if (SignedInUser.From(services, request.UserName).Id is not { } user) return null;
             path = await services.GetRequiredService<INotificationService>().OpenAsync(user, id);   // someone else's notification is not found there
         }
         else
-        {
-            var document = await services.GetRequiredService<PEMSDbContext>().Documents.AsNoTracking().FirstOrDefaultAsync(d => d.DocumentId == id, ct);
-            path = DocumentLinks.Target(document, await ModelLinks.TargetsAsync(services.GetRequiredService<IDefinitionStore>(), ct));
-        }
+            path = await DocumentLinks.TargetAsync(services.GetRequiredService<PEMSDbContext>(), id, await ModelLinks.TargetsAsync(services.GetRequiredService<IDefinitionStore>(), ct), ct);
         return Local(path) ?? Local(EntityJson.Str(parameters["else"]));
     }
 }

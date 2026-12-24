@@ -75,7 +75,7 @@
           "kind": "provider",
           "provider": "link-to",
           "parameters": {
-            "of": "notification",
+            "target": "notification",
             "id": "param:id",
             "else": "/p/notifications"
           }

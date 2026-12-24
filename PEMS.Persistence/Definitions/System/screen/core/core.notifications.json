@@ -260,7 +260,7 @@
           "kind": "handler",
           "handler": "notification.mark",
           "parameters": {
-            "as": "dismissed"
+            "mark": "dismissed"
           },
           "success": {
             "en": "Notification dismissed.",
@@ -283,7 +283,7 @@
           "kind": "handler",
           "handler": "notification.mark",
           "parameters": {
-            "as": "dismissed",
+            "mark": "dismissed",
             "all": true
           },
           "success": {
@@ -307,7 +307,7 @@
           "kind": "handler",
           "handler": "notification.mark",
           "parameters": {
-            "as": "read",
+            "mark": "read",
             "all": true
           },
           "success": {
@@ -331,7 +331,7 @@
           "kind": "handler",
           "handler": "notification.mark",
           "parameters": {
-            "as": "read"
+            "mark": "read"
           },
           "success": {
             "en": "Marked as read.",

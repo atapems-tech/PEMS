@@ -519,7 +519,7 @@
           "kind": "provider",
           "provider": "link-to",
           "parameters": {
-            "of": "document",
+            "target": "document",
             "id": "param:id"
           }
         }

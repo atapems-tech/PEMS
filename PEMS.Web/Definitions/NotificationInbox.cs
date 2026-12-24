@@ -11,7 +11,7 @@ namespace PEMS.Web.Definitions;
 //   { "kind": "grid", "provider": "notifications" }                                 rows: notificationId, title, message, createdDate (sortable text), created (a date as the reader reads
 //                                                                                   it), status (Unread, Read, Dismissed), isRead, isUnread; the filter "filter" is all, unread, read or dismissed
 //   { "kind": "grid", "provider": "notifications", "parameters": { "count": true } }  one row { unread }: how many active ones are not read
-//   { "kind": "handler", "handler": "notification.mark", "parameters": { "as": "read" | "dismissed", "all": true } }   without all: the one whose id was posted
+//   { "kind": "handler", "handler": "notification.mark", "parameters": { "mark": "read" | "dismissed", "all": true } }   without all: the one whose id was posted
 public sealed class NotificationsProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
     public const string ProviderKey = "notifications", Filter = "filter";
@@ -73,7 +73,7 @@ public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : IActio
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = Properties.Unknown(parameters ?? []).Select(name => new DefinitionFieldError("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of notification.mark.")).ToList();
-        if (EntityJson.Str(parameters?["as"]) is not ("read" or "dismissed")) errors.Add(new("/as", "required", "Def_Err_Required", "as is read or dismissed."));
+        if (EntityJson.Str(parameters?["mark"]) is not ("read" or "dismissed")) errors.Add(new("/mark", "required", "Def_Err_Required", "mark is read or dismissed."));
         if (parameters?["all"] is { } all && !(all is JsonValue v && v.TryGetValue<bool>(out _))) errors.Add(new("/all", "wrong-type", "Def_Err_Type", "all is true or false."));
         return errors;
     }
@@ -82,7 +82,7 @@ public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : IActio
     {
         using var scope = ActionScope.Open(scopes);
         var service = scope.ServiceProvider.GetRequiredService<INotificationService>();
-        var dismiss = EntityJson.Str(invocation.Parameters?["as"]) == "dismissed";
+        var dismiss = EntityJson.Str(invocation.Parameters?["mark"]) == "dismissed";
         var all = invocation.Parameters?["all"] is JsonValue v && v.TryGetValue<bool>(out var every) && every;
         var missing = ActionOutcome.Refused(TranslatableText.Of(("en", "Notification not found."), ("fa", "اعلان پیدا نشد.")));
         if (SignedInUser.From(scope.ServiceProvider, invocation.UserName).Id is not { } user) return missing;

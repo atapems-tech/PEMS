@@ -280,7 +280,7 @@
       "count": { "type": "boolean", "description": { "en": "One row with the number of unread notifications instead of the list.", "fa": "به‌جای فهرست، یک ردیف با شمار اعلان‌های خوانده‌نشده." } }
     } },
     "action:notification.mark": { "type": "object", "description": { "en": "The parameters of the action handler notification.mark.", "fa": "پارامترهای هندلر کنش notification.mark." }, "properties": {
-      "as": { "type": "string", "required": true, "description": { "en": "What the notification becomes: read or dismissed.", "fa": "اعلان چه می‌شود: read یا dismissed." } },
+      "mark": { "type": "string", "required": true, "description": { "en": "What the notification becomes: read or dismissed.", "fa": "اعلان چه می‌شود: read یا dismissed." } },
       "all": { "type": "boolean", "description": { "en": "All notifications of the user instead of the posted one.", "fa": "همه اعلان‌های کاربر به‌جای اعلان فرستاده‌شده." } }
     } },
     "source:rows-json": { "type": "object", "description": { "en": "The parameters of the provider rows-json: rows of a grid source as JSON at /x/.", "fa": "پارامترهای تأمین‌کننده rows-json: ردیف‌های یک منبع جدولی به شکل JSON در نشانی /x/." }, "properties": {
@@ -291,7 +291,7 @@
       "texts": { "type": "object", "description": { "en": "More columns: a text with {column} in it.", "fa": "ستون‌های بیشتر: متنی با {column} در آن." } }
     } },
     "source:link-to": { "type": "object", "description": { "en": "The parameters of the provider link-to: leads on to a page.", "fa": "پارامترهای تأمین‌کننده link-to: رفتن به یک صفحه." }, "properties": {
-      "of": { "type": "string", "required": true, "description": { "en": "Whose page: notification or document.", "fa": "صفحه چه چیزی: notification یا document." } },
+      "target": { "type": "string", "required": true, "description": { "en": "Whose page: notification or document.", "fa": "صفحه چه چیزی: notification یا document." } },
       "id": { "type": "string", "required": true, "description": { "en": "param:name, the request value that holds the id.", "fa": "param:name، مقدار درخواست که شناسه را دارد." } },
       "else": { "type": "string", "description": { "en": "The path of this site when there is no such page.", "fa": "مسیری از همین سایت وقتی چنین صفحه‌ای نیست." } }
     } },

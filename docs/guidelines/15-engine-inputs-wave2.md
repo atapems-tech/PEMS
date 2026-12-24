@@ -1221,7 +1221,7 @@ A column may also be a list of texts with `when`; the ones that stand are joined
 
 `"openCounts": true` on `record-aggregate` and `entity-aggregate`: how many rows fit a fixed condition, for every signed-in user, without the read right of the rows. Only `count` (and `expr` over counts), no parameter of the request, no `filterable`, `allRows`, `with`, `permission`. Use it for the tiles of a start page, never for a list.
 
-`flow-tasks` (data source, no parameters): the workflow steps waiting for the signed-in user, of every flow. `notifications` (data source; `count: true` gives `{ unread }`) and the action `notification.mark` (`as`: `read` or `dismissed`, `all`): the notifications of the signed-in user.
+`flow-tasks` (data source, no parameters): the workflow steps waiting for the signed-in user, of every flow. `notifications` (data source; `count: true` gives `{ unread }`) and the action `notification.mark` (`mark`: `read` or `dismissed`, `all`): the notifications of the signed-in user.
 
 `rows-json` and `link-to` answer `GET /x/{key}`: the rows of a grid source as JSON (`first`, `maxRows`, `texts` with `{column}`), and the page of a notification or a document.
 
