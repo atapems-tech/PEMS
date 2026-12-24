@@ -70,7 +70,7 @@ public sealed class QueuedActionJob(ActionExecutor actions, ILogger<QueuedAction
         {
             var result = await actions.RunAsync(action, new ActionInvocation(values, culture, roles, userName));
             if (result.Status == ActionStatus.Ok) return;
-            reason = (result.Outcome?.FormError ?? result.Outcome?.FieldErrors?.Values.FirstOrDefault())?.Resolve(language) ?? result.Status.ToString();
+            reason = result.Outcome?.Reason?.Resolve(language) ?? result.Status.ToString();
             log.LogWarning("The queued action {Action} was refused: {Reason}", action, reason);
         }
         catch (Exception ex) when (failed is not null)

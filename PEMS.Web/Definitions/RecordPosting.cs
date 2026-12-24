@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Persistence.Context;
@@ -42,9 +41,6 @@ public static class RecordPosting
     public static readonly IReadOnlyCollection<string> LegRoots = ["record", "posted", "user", "line", "balance", "after", "delta"];
     private static readonly CatalogInputs Properties = CatalogInputs.Of("posting");
     private static readonly CatalogInputs LegProperties = CatalogInputs.Of("posting.leg");
-    private static readonly Regex Placeholder = new(@"\{(record|posted|line|balance|after|delta)\.([A-Za-z0-9-]+)\}", RegexOptions.Compiled | RegexOptions.CultureInvariant);
-
-    private static readonly Regex Computed = new(@"\{=([^{}]{1,400})\}", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     private static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The posting is not set up.", "ثبت مقدار درست تنظیم نشده است."));
@@ -124,7 +120,7 @@ public static class RecordPosting
         {
             if (list[i] is not JsonObject rule || rule.Any(p => !CatalogInputs.Of("posting.refusal").Contains(p.Key)) || rule["message"] is null) { errors.Add(new($"{at}/{i}", "wrong-type", "Def_Err_Type", "A refusal is { when, message }: an expression and its text in fa and en.")); continue; }
             Expression(rule["when"], $"{at}/{i}/when", roots, errors);
-            DataSourceDefinitionKind.CheckLabel(rule["message"]!, $"{at}/{i}/message", errors);
+            RefusalTexts.Check(rule["message"], $"{at}/{i}/message", roots, errors);
         }
     }
 
@@ -199,32 +195,25 @@ public static class RecordPosting
     }
 
     /// <summary>The first refusal of <paramref name="rules"/> that holds over <paramref name="roots"/>, its message filled; null when none holds (a when that cannot be worked out holds: the posting stops).</summary>
-    public static TranslatableText? Refused(JsonNode? rules, IReadOnlyDictionary<string, object?> roots, DateTime now)
+    public static TranslatableText? Refused(JsonNode? rules, IReadOnlyDictionary<string, object?> roots, DateTime now, IReadOnlyDictionary<string, IReadOnlySet<string>>? hidden = null)
     {
         foreach (var rule in (rules as JsonArray ?? []).OfType<JsonObject>())
         {
             bool holds;
             try { holds = ExpressionCompiler.Compile(EntityJson.Str(rule["when"]) ?? "", roots.Keys.ToList()).EvaluateCondition(new ExpressionContext(roots, now)); }
             catch (ExpressionException) { holds = true; }
-            if (holds) return Message(rule["message"], roots);
+            if (holds) return Message(rule["message"], roots, hidden);
         }
         return null;
     }
 
-    /// <summary>A text of the definition in fa and en with <c>{root.field}</c> filled from the roots.</summary>
-    public static TranslatableText Message(JsonNode? message, IReadOnlyDictionary<string, object?> roots)
+    /// <summary>A text of the definition in fa and en with its slots filled from the roots (<see cref="RefusalTexts.Fill"/>); <paramref name="hidden"/> are the names the reader may not read.</summary>
+    public static TranslatableText Message(JsonNode? message, IReadOnlyDictionary<string, object?> roots, IReadOnlyDictionary<string, IReadOnlySet<string>>? hidden = null)
     {
-        string Worked(string expression)
-        {
-            try { return Text(ExpressionCompiler.Compile(expression, roots.Keys.ToList()).Evaluate(new ExpressionContext(roots, DateTime.Now))) ?? ""; }
-            catch (ExpressionException) { return ""; }
-        }
-        string Fill(string text) => Placeholder.Replace(Computed.Replace(text, m => Worked(m.Groups[1].Value)), m =>
-            roots.GetValueOrDefault(m.Groups[1].Value) is IReadOnlyDictionary<string, object?> root ? Text(root.GetValueOrDefault(m.Groups[2].Value)) ?? "" : "");
         var o = message as JsonObject;
         var en = EntityJson.Str(o?["en"]) ?? EntityJson.Str(o?["fa"]) ?? "The posting was refused.";
         var fa = EntityJson.Str(o?["fa"]) ?? EntityJson.Str(o?["en"]) ?? "ثبت مقدار پذیرفته نشد.";
-        return Msg(Fill(en), Fill(fa));
+        return RefusalTexts.Fill(Msg(en, fa), roots, "record", hidden);
     }
 
     /// <summary>The read of the balance row of a key, with the update lock that holds the key range until the commit: at most <see cref="MaxCandidates"/> ids, in their order.</summary>
@@ -252,10 +241,10 @@ public static class RecordPosting
     // ---- the run
 
     /// <summary>
-    /// Runs the posting <paramref name="spec"/> for <paramref name="record"/> (null: none) inside the caller's transaction. Null when everything was written, else the refusal (the caller
+    /// Runs the posting <paramref name="spec"/> for <paramref name="record"/> of <paramref name="type"/> (null: none) inside the caller's transaction. Null when everything was written, else the refusal (the caller
     /// undoes the transaction).
     /// </summary>
-    internal static async Task<ActionOutcome?> RunAsync(IServiceProvider services, PEMSDbContext db, JsonObject spec, int? recordId, IReadOnlyDictionary<string, object?>? record,
+    internal static async Task<ActionOutcome?> RunAsync(IServiceProvider services, PEMSDbContext db, JsonObject spec, RecordType? type, int? recordId, IReadOnlyDictionary<string, object?>? record,
         ActionInvocation invocation, CancellationToken ct, List<int>? ledgers = null)
     {
         var now = DateTime.Now;
@@ -269,12 +258,15 @@ public static class RecordPosting
             ["posted"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal),
             ["user"] = user.Root(),
         };
-        if (Refused(spec["refuse"], head, now) is { } refusedHead) return ActionOutcome.Refused(refusedHead);
+        var hidden = new Dictionary<string, IReadOnlySet<string>>(StringComparer.Ordinal);   // SCRUM-1383: what a refusal may not show
+        if (type is not null) hidden["record"] = await RefusalTexts.HiddenAsync(services, type, ct);
+        if (Refused(spec["refuse"], head, now, hidden) is { } refusedHead) return ActionOutcome.Refused(refusedHead);
 
         var lines = new List<Dictionary<string, object?>?> { null };
         if (spec["each"] is JsonObject each)
         {
             if (await registry.GetAsync(EntityJson.Str(each["model"]), ct) is not { } lineType) return NotSetUp();
+            hidden["line"] = await RefusalTexts.HiddenOfAsync(services, db, lineType, null, invocation.UserName, ct);
             var parameters = new List<object?>();
             var filter = new RecordFilter(lineType, parameters);
             filter.Fixed(each["where"] as JsonObject, invocation.UserName);
@@ -297,7 +289,7 @@ public static class RecordPosting
             var roots = new Dictionary<string, object?>(head, StringComparer.Ordinal);
             if (line is not null) roots["line"] = Shown(line);
             foreach (var leg in (spec["legs"] as JsonArray ?? []).OfType<JsonObject>())
-                if (await LegAsync(services, db, registry, leg, roots, invocation, now, ledgers, ct) is { } refused) return refused;
+                if (await LegAsync(services, db, registry, leg, roots, hidden, invocation, now, ledgers, ct) is { } refused) return refused;
         }
         return null;
     }
@@ -310,8 +302,8 @@ public static class RecordPosting
         _ => [],
     };
 
-    private static async Task<ActionOutcome?> LegAsync(IServiceProvider services, PEMSDbContext db, RecordTypeRegistry registry, JsonObject leg, Dictionary<string, object?> roots, ActionInvocation invocation,
-        DateTime now, List<int>? ledgers, CancellationToken ct)
+    private static async Task<ActionOutcome?> LegAsync(IServiceProvider services, PEMSDbContext db, RecordTypeRegistry registry, JsonObject leg, Dictionary<string, object?> roots,
+        Dictionary<string, IReadOnlySet<string>> hidden, ActionInvocation invocation, DateTime now, List<int>? ledgers, CancellationToken ct)
     {
         var allowed = roots.Keys.ToList();
         var context = new ExpressionContext(roots, now);
@@ -363,9 +355,14 @@ public static class RecordPosting
         var after = new Dictionary<string, object?>(before, StringComparer.Ordinal);
         foreach (var (name, value) in changes) after[name] = value;
         var legRoots = new Dictionary<string, object?>(roots, StringComparer.Ordinal) { ["balance"] = Shown(before), ["after"] = Shown(after), ["delta"] = delta };
-        if (Refused(leg["refuse"], legRoots, now) is { } refused) return ActionOutcome.Refused(refused);
+        async Task<Dictionary<string, IReadOnlySet<string>>> Unread()
+        {
+            var unread = await RefusalTexts.HiddenOfAsync(services, db, type, id, invocation.UserName, ct);
+            return new(hidden, StringComparer.Ordinal) { ["balance"] = unread, ["after"] = unread, ["delta"] = unread };
+        }
+        if (Refused(leg["refuse"], legRoots, now) is not null) return ActionOutcome.Refused(Refused(leg["refuse"], legRoots, now, await Unread())!);
         if (id is not { } rowId)
-            return ActionOutcome.Refused(leg["missing"] is JsonObject missing ? Message(missing, legRoots) : Msg($"There is no row of {type.Key} for this posting.", $"ردیفی از {type.Key} برای این ثبت وجود ندارد."));
+            return ActionOutcome.Refused(leg["missing"] is JsonObject missing ? Message(missing, legRoots, await Unread()) : Msg($"There is no row of {type.Key} for this posting.", $"ردیفی از {type.Key} برای این ثبت وجود ندارد."));
         if (changes.Count == 0) return null;   // nothing changes: no write, no ledger row
 
         if (EntityJson.Str(leg["stamp"]) is { } stamp)
@@ -439,7 +436,7 @@ public sealed class RecordPostAction(IServiceScopeFactory scopes) : IActionHandl
             if (type is null) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
             if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
             type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
-            var notFound = ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
+            var notFound = type.NotFound();
             if (!int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var posted) || posted <= 0) return notFound;
             if (!await RecordRowAccess.CanSeeAsync(db, type, posted, invocation.Roles, invocation.UserName, ct)) return notFound;
             record = await RecordFields.RowAsync(db, type, posted, ct);
@@ -450,7 +447,7 @@ public sealed class RecordPostAction(IServiceScopeFactory scopes) : IActionHandl
         var ledgers = new List<int>();
         return await RecordTransaction.RunAsync(db, async () =>
         {
-            if (await RecordPosting.RunAsync(services, db, spec, id, record, invocation, ct, ledgers) is { } refused) return refused;
+            if (await RecordPosting.RunAsync(services, db, spec, type, id, record, invocation, ct, ledgers) is { } refused) return refused;
             var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
             if (id is { } done) returned["id"] = done.ToString(CultureInfo.InvariantCulture);
             if (ledgers.Count > 0) returned["ledger"] = ledgers[^1].ToString(CultureInfo.InvariantCulture);

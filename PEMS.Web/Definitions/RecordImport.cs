@@ -195,7 +195,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
                 }
                 if (refused is null) continue;
                 skipped++;
-                var reason = refused.FormError ?? refused.FieldErrors?.Values.FirstOrDefault() ?? refused.Message;
+                var reason = refused.Reason ?? refused.Message;
                 errors.Add($"{number}: {reason?.Resolve(CultureInfo.CurrentUICulture)}");
             }
             var shown = string.Join(" | ", errors.Take(ShownErrors));

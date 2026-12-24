@@ -388,7 +388,7 @@ public abstract class RankStepAction(IServiceScopeFactory scopes, string key, bo
     {
         if (RankOf(type, p) is not { } rank) return NotSetUp();
         var (field, spec) = rank;
-        if (await VisibleAsync(db, type, invocation, ct) is not { } visible) return NotFound();
+        if (await VisibleAsync(db, type, invocation, ct) is not { } visible) return type.NotFound();
         var (id, row) = visible;
         var may = await MayRankAsync(db, type, spec, id, invocation.UserName, ct);
         var rows = may ? await RowsAsync(db, type, field, spec, [row], [], ct) : new List<RankedRow>();
@@ -454,7 +454,7 @@ public sealed class RankSetScopeAction(IServiceScopeFactory scopes) : RankAction
         if (RankOf(type, p) is not { } rank || EntityJson.Str(p["scope"]) is not { } scopeName || !rank.Spec.Scope.Contains(scopeName)
             || RecordFields.Of(type, scopeName) is not { } scopeField) return NotSetUp();
         var (field, spec) = rank;
-        if (await VisibleAsync(db, type, invocation, ct) is not { } visible) return NotFound();
+        if (await VisibleAsync(db, type, invocation, ct) is not { } visible) return type.NotFound();
         var (id, row) = visible;
         var posted = invocation.Values.GetValueOrDefault(scopeName);
         var value = string.IsNullOrWhiteSpace(posted) || posted == "0" ? null : RecordValues.Convert(scopeField, posted, invocation.UserName);

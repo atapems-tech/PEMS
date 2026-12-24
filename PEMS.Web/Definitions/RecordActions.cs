@@ -30,7 +30,6 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
 
     protected static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     protected static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
-    protected static ActionOutcome NotFound() => ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
 
     public virtual IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
@@ -53,7 +52,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
                 if (unique[i] is not JsonObject rule || EntityJson.Names(rule["fields"]).Count == 0) { errors.Add(new($"/unique/{i}", "wrong-type", "Def_Err_Type", "A unique rule is { fields, message, ignoreEmpty, where }.")); continue; }
                 RecordFields.CheckNames(EntityJson.Names(rule["fields"]), $"/unique/{i}/fields", errors);
                 if (rule["where"] is { } w && w is not JsonObject) errors.Add(new($"/unique/{i}/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
-                if (rule["message"] is { } msg) DataSourceDefinitionKind.CheckLabel(msg, $"/unique/{i}/message", errors);
+                if (rule["message"] is { } msg) RefusalTexts.Check(msg, $"/unique/{i}/message", ["values"], errors);
                 if (rule["symmetric"] is { } sym && (!(sym is JsonValue sv && sv.TryGetValue<bool>(out _)) || EntityJson.Names(rule["fields"]).Count != 2))   // SCRUM-1250 (wave 2, P22)
                     errors.Add(new($"/unique/{i}/symmetric", "wrong-fields", "Def_Err_Type", "symmetric is true or false, on a rule of exactly two fields: (A, B) is the same pair as (B, A)."));
             }
@@ -196,7 +195,8 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
         // SCRUM-1302 (E1-A5): the steps of the write in RecordWrites; deny is the gate, after required and before the rules, where it ran here
         var denyUser = await FlowUser.ForDenyAsync(services, db, p["deny"], invocation.UserName, invocation.Roles, ct);   // SCRUM-1080: user.employee, user.discipline and hasPermission in a create's deny
         Task<ActionOutcome?> Create() => RecordWrites.CreateAsync(services, db, type, row, invocation.UserName, invocation.Roles,
-                () => EntityJson.Denied(p["deny"], (IReadOnlyDictionary<string, object?>?)null, invocation.Values, denyUser) is { } denied ? ActionOutcome.Refused(denied) : null,
+                () => EntityJson.Denied(p["deny"], (IReadOnlyDictionary<string, object?>?)null, invocation.Values, denyUser) is { } denied
+                    ? ActionOutcome.Refused(RefusalTexts.Fill(denied, RefusalTexts.DenyRoots(null, invocation.Values, denyUser), "values", type)) : null,
                 ct, p);
         // SCRUM-1250 (wave 2, P13, P21): the seeded rows and the effects after the record, in its transaction (the steps' one, else its own); without them the create runs as before
         var more = RecordSeeds.Has(p) || RecordEffects.Has(p) || RecordLines.Has(p);   // SCRUM-1250 (ERP round 1): lines
@@ -368,11 +368,11 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;   // SCRUM-1302 (A7): a read-only adoption
-        if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return NotFound();
-        if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return NotFound();   // SCRUM-1005
+        if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return type.NotFound();
+        if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return type.NotFound();   // SCRUM-1005
         if (await RecordGates.RefusalAsync(services, db, type, p, id, invocation, ct) is { } gated) return gated;   // SCRUM-1250 (wave 2, P19): found first, then the named gate
         // SCRUM-1250 (E5): a rule may read user.employee and user.discipline (FlowUser reads them only when a rule names them)
-        if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, await FlowUser.ForDenyAsync(services, db, p["deny"], invocation.UserName, invocation.Roles, ct)) is { } denied) return ActionOutcome.Refused(denied);
+        if (await RefusalTexts.DeniedAsync(services, db, type, p["deny"], current, invocation, ct) is { } denied) return ActionOutcome.Refused(denied);
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
         invocation = await RecordTakes.ApplyAsync(services, p, invocation);   // SCRUM-1250 (wave 2f)
         var (unresolved, resolvedInvocation) = await RecordResolve.ApplyAsync(services, db, type, p, invocation, current, ct);   // SCRUM-1250 (wave 2): after deny, before the values are read
@@ -511,12 +511,12 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
     {
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;   // SCRUM-1302 (A7): a read-only adoption
         // SCRUM-1250 (wave 2, P12): with missing: "ok", an id that does not exist (or is no id) answers success, as a delete that found nothing to do
-        if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return RecordCascade.MissingOk(p) ? ActionOutcome.Done() : NotFound();
-        if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return NotFound();   // SCRUM-1005
+        if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return RecordCascade.MissingOk(p) ? ActionOutcome.Done() : type.NotFound();
+        if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return type.NotFound();   // SCRUM-1005
         if (await RecordGates.RefusalAsync(services, db, type, p, id, invocation, ct) is { } gated) return gated;   // SCRUM-1250 (wave 2, P19)
-        if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, await FlowUser.ForDenyAsync(services, db, p["deny"], invocation.UserName, invocation.Roles, ct)) is { } denied) return ActionOutcome.Refused(denied);
+        if (await RefusalTexts.DeniedAsync(services, db, type, p["deny"], current, invocation, ct) is { } denied) return ActionOutcome.Refused(denied);
         // SCRUM-1080: the rules "on": "delete" (a count of the rows that still use the record, a state in which it stays)
-        if (await RecordRules.CheckAsync(services, db, type, current, id, invocation.UserName, ct, current, deleting: true) is { } kept) return ActionOutcome.Refused(RecordRules.MessageOf(kept));
+        if (RecordWrites.Refusal(null, await RecordRules.CheckAsync(services, db, type, current, id, invocation.UserName, ct, current, deleting: true)) is { } kept) return kept;
         if (p["deactivate"] is JsonValue dv && dv.TryGetValue<bool>(out var deactivate) && deactivate)
         {
             if (ModelAdoptions.LacksActive(type)) return ActionOutcome.Refused(ModelAdoptions.NoActive);   // SCRUM-1250 (P2)
@@ -578,10 +578,10 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
         if (ModelAdoptions.LacksActive(type) && name == RecordSql.SystemName(type, "isActive")) return ActionOutcome.Refused(ModelAdoptions.NoActive);   // SCRUM-1250 (P2)
         if (type.Field(name) is { } toggled && !toggled.CanWrite(invocation.Roles)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));   // SCRUM-1263
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;   // SCRUM-1302 (A7): a read-only adoption
-        if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return NotFound();
-        if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return NotFound();   // SCRUM-1005
+        if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return type.NotFound();
+        if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return type.NotFound();   // SCRUM-1005
         if (await RecordGates.RefusalAsync(services, db, type, p, id, invocation, ct) is { } gated) return gated;   // SCRUM-1250 (wave 2, P19)
-        if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, await FlowUser.ForDenyAsync(services, db, p["deny"], invocation.UserName, invocation.Roles, ct)) is { } denied) return ActionOutcome.Refused(denied);
+        if (await RefusalTexts.DeniedAsync(services, db, type, p["deny"], current, invocation, ct) is { } denied) return ActionOutcome.Refused(denied);
         var column = RecordSql.Column(type, name);
         await RecordAudit.UpdateAsync(db, type, $"{column} = CASE WHEN {column} = 1 THEN 0 ELSE 1 END{ModelAdoptions.Stamp(type, "@p0")}", $"{RecordSql.Sys(type, "id")} = @p1", [PEMS.Application.Common.ActorName.Resolve(invocation.UserName), id],   // SCRUM-1323 (G-WA)
             new Dictionary<string, object?>(StringComparer.Ordinal) { [name] = RecordAudit.AsStored }, invocation.UserName, ct);

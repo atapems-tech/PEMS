@@ -87,7 +87,7 @@ public sealed class DefinedReads(DataSourceExecutor sources, ActionExecutor acti
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         var result = await actions.RunAsync(key, new ActionInvocation(Pairs(values).ToDictionary(v => v.Key, v => v.Value), language, user.Roles, user.UserName), "core", ct);
         if (result.Status == ActionStatus.Ok) return (null, result.Outcome?.Returned ?? new Dictionary<string, string?>());
-        var text = result.Outcome?.FormError ?? result.Outcome?.FieldErrors?.Values.FirstOrDefault();
+        var text = result.Outcome?.Reason;
         return (text?.Resolve(CultureInfo.GetCultureInfo(language)) ?? result.Status.ToString(), new Dictionary<string, string?>());
     }
 }

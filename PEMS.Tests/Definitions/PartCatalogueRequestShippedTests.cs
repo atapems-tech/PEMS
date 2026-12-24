@@ -113,17 +113,12 @@ public sealed partial class PartCatalogueRequestShippedTests
         => Assert.Equal(refused, Refusals(new() { ["asset-type"] = "LowValueAsset", ["part-price"] = (decimal)price, ["currency"] = 1 }, currency: currency).Any(m => m.StartsWith("Asset Type: Low Value Asset", StringComparison.Ordinal)));
 
     [Fact]
-    public void Every_failed_check_of_a_save_and_of_a_submit_is_shown_at_once()
+    public void A_save_and_a_submit_have_their_checks()
     {
         var open = Model["rules"]!.AsArray().Where(r => r!["when"]!.GetValue<string>().StartsWith("(row.status == 'Draft'", StringComparison.Ordinal)).ToList();
         Assert.Equal(13, open.Count);
-        Assert.All(open, r => Assert.True(r!["together"]!.GetValue<bool>()));
         foreach (var slug in new[] { "submit", "resubmit" })
-        {
-            var guards = Flow().Transitions.Single(t => t.Slug == slug).Guards;
-            Assert.True(guards.Count > 15);
-            Assert.All(guards, g => Assert.True(g.Together));
-        }
+            Assert.True(Flow().Transitions.Single(t => t.Slug == slug).Guards.Count > 15);
     }
 
     [Fact]

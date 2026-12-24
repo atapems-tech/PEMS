@@ -1270,7 +1270,6 @@ Use these instead of a new C# calculation over several models.
 - **`file.upload` answers `hash`** (`FileActions.cs`; SHA-256 of the stored file) and the expression function **`alphanumeric(text)`** (only the letters and digits of a text).
 - **`values.compute`** (`ValuesComputeStep.cs`) - `{name}` in a refusal message shows a value of the step.
 - **Menu and rights of a module that had its own flags**: the `menu` items use `RoleAction:Module.Action` atoms joined by `|`, and the default roles are `grants` of the module's permission set; no flag in the sidebar builder and no seed in C#.
-- **Rule input `together`** (save rules and flow guards): when the first rule that holds has it, the texts of every other rule with it that holds are shown in the same refusal, each once, joined by ` | `. Without it the first broken rule answers alone, as before. The `match` of a rule's count compares the value in the normalized form of the counted field. Used by the save rules of `part-catalogue.request` and the guards of its submit.
 - **`record.number` input `scheme`**: the document type of an administrator's numbering scheme. While one is active it gives the number (one already taken in the field is passed over), otherwise `pattern` does. Used by `pc-request-generate-number`.
 - **`permission` with several rights** (pages, forms, sources, actions): `A.View|A.Review`, any one is enough, as in a menu rule. Used by the report and the reads of a part catalogue request.
 - **`legacy.unstarted`** of an entity flow (`{ initiator, otherwise, set }`): a row on a status with a responsible that has no running instance enters that status at the cut-over as a move does; when nobody can take the step it gets the status `otherwise` and the values of `set`. Used by the flow `part-catalogue.request`.
@@ -1638,3 +1637,20 @@ Used by the global search, the semantic search, the assistant (`ai.file`) and th
 - **Default access rows of a `permission-set`** (`PermissionDefaults`): a `matrix` row takes `only`: `new-module` (no role has a row of the module yet) or `new-role` (the role is made by this start; for the roles of `RoleCatalog`). `actions` gives the named actions of a module while it has none: `{ "module": "Permit", "roles": ["Viewer"], "actions": ["View"] }`, or `flag` in place of `roles` (every role whose matrix row has that flag). `viewWithAny` lists modules where a role with any right may also view. The rows are added after every set is read; nothing stored is changed.
 - **No default access in C#**: `PermissionService`, `RoleModuleActionService` and `RoleCatalog` hold no module names. `PEMS.Tests/Definitions/DefaultAccessTests.cs` lists every role and right as before; change it together with a definition. A test that needs the default rows calls `ShippedPermissionSets.ApplyDefaultsAsync`.
 - **Entities of a `permission-set`** (`entities`, read by `EntityCatalogDefaults`): what a source, lookup or action may use of a platform entity that has no model access of its own. One entry per entity: `key`, `permissions` (read, create, edit, delete), `roles` (read, write), `fields` (name to `read`, `write` or `read-write`), `grants` (a few fields for another `permission` or `roles`) and `rows` (`any` of `owner`, `member`, `where`, `all`, with `bypass` permissions). There is no C# list any more: a new field or grant is a line in the module's `<module>-entities` set; a table a model adopts still needs none. The entries are read from the shipped package at start, never from a stored definition, so a change in the studio opens no data. `EntityCatalogShippedTests` holds the access per entity as before; change it together with the definition.
+
+## SCRUM-1383: a refusal says what is wrong, with the values, and all of it
+
+`RefusalTexts.cs` fills every refusal text of a definition the same way: rules, guards, `unique`, `deny`, `refuse` of postings, `values.compute`, `record.read` (`agree`) and staged imports. Tests: `RefusalTextsTests.cs`.
+
+```json
+{ "when": "counts.open > 0", "counts": { "open": { "recordType": "shop.line", "parent": "order", "where": { "done": false } },
+    "lines": { "recordType": "shop.line", "parent": "order", "where": { "done": false }, "measure": "list", "of": "line-no" } },
+  "message": { "en": "Order {number} is {status}: {counts.open} open line(s), numbers {counts.lines}.", "fa": "سفارش {number} در وضعیت {status} است: {counts.open} سطر باز، شماره‌های {counts.lines}." } }
+```
+
+- **`{name}`** a field of the record, **`{root.name}`** a value of a root the condition reads (`row`, `values`, `counts`, `lookups`, `user`, `line`, `balance`), **`{= expression}`** worked out over them. A status and a choice show their title in the language of the text. A wrong root or expression is refused when the definition is loaded.
+- **What the reader may not read is empty in the text**: a field of other roles, a model or a row they do not see. The condition still reads it. Without a known reader only fields without a read role are shown. So write the text so that it also reads well with an empty value.
+- **`measure: "list"`** of a count: the different values of a field (at most 20, then "..."), for the text only.
+- **Every broken rule is told**, each at its field; `together` is gone. `deny` and `refuse` stay a list where the first that holds stops: put the one that explains the others first.
+- **`agree` of `record.read`**: `{rows.field}` in its message shows the different values of the rows found.
+- Nothing to write for: a step that is not available (names the status and where the step is taken from), a record that is gone (names the model), an action without the right (names the right).

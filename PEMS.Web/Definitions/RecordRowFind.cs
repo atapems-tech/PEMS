@@ -52,7 +52,7 @@ public static class RecordRowFind
             var rule = (JsonObject)refuse[i]!;
             Expression(rule["when"], Roots, $"/{Refuse}/{i}/when", errors);
             if (rule["message"] is null) errors.Add(new($"/{Refuse}/{i}/message", "required", "Def_Err_Required", "A refusal has a message."));
-            else DataSourceDefinitionKind.CheckLabel(rule["message"], $"/{Refuse}/{i}/message", errors);
+            else RefusalTexts.Check(rule["message"], $"/{Refuse}/{i}/message", Roots, errors);
         }
     }
 
@@ -72,8 +72,10 @@ public static class RecordRowFind
     }
 
     /// <summary>The refusal of one matched row, or null: the first rule of <c>refuse</c> that holds over values, row and found. Pure.</summary>
-    public static TranslatableText? Refused(JsonObject parameters, IReadOnlyDictionary<string, object?> values, IReadOnlyDictionary<string, object?> row, IReadOnlyDictionary<string, object?> found, DateTime now)
-        => parameters[Refuse] is null ? null : RecordPosting.Refused(parameters[Refuse], new Dictionary<string, object?>(StringComparer.Ordinal) { ["values"] = values, ["row"] = row, [Found] = found }, now);
+    public static TranslatableText? Refused(JsonObject parameters, IReadOnlyDictionary<string, object?> values, IReadOnlyDictionary<string, object?> row, IReadOnlyDictionary<string, object?> found, DateTime now,
+        IReadOnlySet<string>? hidden = null)
+        => parameters[Refuse] is null ? null : RecordPosting.Refused(parameters[Refuse], new Dictionary<string, object?>(StringComparer.Ordinal) { ["values"] = values, ["row"] = row, [Found] = found }, now,
+            hidden is null ? null : new Dictionary<string, IReadOnlySet<string>>(StringComparer.Ordinal) { ["row"] = hidden });
 
     /// <summary>The row the find gives for one matched row (empty when there is no find, nothing is found, or the source may not be read); null when a parameter cannot be worked out.</summary>
     public static async Task<IReadOnlyDictionary<string, object?>?> FoundAsync(IServiceProvider services, JsonObject parameters, IReadOnlyDictionary<string, object?> values, IReadOnlyDictionary<string, object?> row,

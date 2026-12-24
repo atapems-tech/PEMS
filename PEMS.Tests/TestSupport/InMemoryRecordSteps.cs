@@ -148,7 +148,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         if (handler == "record.create-rows") return await CreateRowsAsync(db, p, invocation, ct);
         if (handler == "workflow.transition") return await MoveAsync(scope.ServiceProvider, db, p, invocation, ct);
         if (handler == "workflow.cancel") return await CancelAsync(db, p, invocation, ct);
-        if (handler == "record.delete") return await DeleteAsync(db, p, invocation, ct);
+        if (handler == "record.delete") return await DeleteAsync(services, db, p, invocation, ct);
         return handler switch { "record.read" => Read(db, p, invocation), "record.measure" => Measure(db, p, invocation), "record.save" => await SaveAsync(db, p, invocation, ct),
             "record.create" => await CreateAsync(scope.ServiceProvider, db, p, invocation, ct),
             "record.update" or "view.move" => await ChangeAsync(scope.ServiceProvider, db, p, invocation, ct), "record.update-where" => await ChangeWhereAsync(db, p, invocation, ct), _ => await PostAsync(db, p, invocation, ct) };
@@ -169,7 +169,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
             rows = (Flag(p["desc"]) ? rows.OrderByDescending(Of) : rows.OrderBy(Of)).ToList();   // stable: rows that give the same keep the order of their ids
         }
         if (rows.Count == 0 && Flag(p["optional"])) return ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { ["found"] = "false" });
-        if (rows.Count == 0) return p["missing"] is { } missing ? Refuse(missing, invocation.Values) : ActionOutcome.Refused(TranslatableText.Of(("en", "The record no longer exists."), ("fa", "رکورد دیگر وجود ندارد.")));
+        if (rows.Count == 0) return p["missing"] is { } missing ? Refuse(missing, invocation.Values) : model.Kind.NotFound();
         if (p["agree"] is JsonObject agree && rows.Any(r => agree["fields"]!.AsArray().Any(f => !Same(r[(string)f!], rows[0][(string)f!])))) return Refuse(agree["message"], invocation.Values);
         var returned = new Dictionary<string, string?>(Texts(rows[0]), StringComparer.Ordinal) { ["found"] = "true" };
         foreach (var slug in model.Worded) returned[slug + ".stored"] = RecordPosting.Text(model.Stored(slug, rows[0][slug]));   // as the engine returns it (SCRUM-1120)
@@ -249,16 +249,16 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         var key = (string)p["recordType"]!;
         var model = new Model(db, key);
         if (model.Rows(db).SingleOrDefault(e => Same(model.Row(e)["id"], invocation.Values.GetValueOrDefault("id"))) is not { } entity)
-            return ActionOutcome.Refused(TranslatableText.Of(("en", "The record no longer exists."), ("fa", "رکورد دیگر وجود ندارد.")));
+            return model.Kind.NotFound();
         var row = model.Row(entity);
         var id = Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
-        if (await FlowUser.DeniedAsync(db, p["deny"], RecordPosting.Shown(row), invocation.Values, invocation.UserName, invocation.Roles, ct) is { } denied) return ActionOutcome.Refused(denied);
+        if (await RefusalTexts.DeniedAsync(services, db, model.Kind, p["deny"], row, invocation, ct) is { } denied) return ActionOutcome.Refused(denied);
         var book = services.GetService<InMemoryFlowBook>();
         var status = ModelFlow.StatusField(model.Kind)?.Name ?? "status";
         var from = (string?)row[status];
         if (book?.Status(key, id) is { } held && Same(model.Stored(status, held), model.Stored(status, from))) from = held;   // several steps may share one stored status
         if (Flow(key).Leaving(from, invocation.Values.GetValueOrDefault("transition") ?? invocation.Values.GetValueOrDefault("actionType")) is not { } step)
-            return ActionOutcome.Refused(TranslatableText.Of(("en", "This step is not available at the record's current status."), ("fa", "این گام در وضعیت فعلی رکورد در دسترس نیست.")));
+            return ActionOutcome.Refused(ModelFlow.NotAvailable);
         if (book is not null && !ModelFlowActors.OfLifecycle(step.Lifecycle, book.Started(key, id)))
             return ActionOutcome.Refused(TranslatableText.Of(("en", "This step belongs to the other lifecycle of the record."), ("fa", "این گام به چرخه‌ی دیگرِ این رکورد تعلق دارد.")));
         if (step.Gate is { } name && ShippedDefinitions.Payload("model", key)["gates"]![name] is JsonObject gate
@@ -311,7 +311,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         var model = new Model(db, key);
         if ((string?)p["gate"] is { } name && ShippedDefinitions.Payload("model", key)["gates"]![name] is JsonObject gate
             && !await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync((string)gate["permission"]!, invocation.Roles, ct)) return Refuse(gate["message"], invocation.Values);
-        if (await FlowUser.DeniedAsync(db, p["deny"], null, invocation.Values, invocation.UserName, invocation.Roles, ct) is { } denied) return ActionOutcome.Refused(denied);
+        if (await RefusalTexts.DeniedAsync(services, db, model.Kind, p["deny"], null, invocation, ct) is { } denied) return ActionOutcome.Refused(denied);
         var entity = model.New();
         var employee = await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
         foreach (var field in model.Kind.Fields)
@@ -353,7 +353,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         var key = (string)p["recordType"]!;
         var model = new Model(db, key);
         var entity = model.Rows(db).SingleOrDefault(e => Same(model.Row(e)["id"], invocation.Values.GetValueOrDefault("id")));
-        if (entity is null) return ActionOutcome.Refused(TranslatableText.Of(("en", "The record no longer exists."), ("fa", "رکورد دیگر وجود ندارد.")));
+        if (entity is null) return model.Kind.NotFound();
         var row = model.Row(entity);
         if ((string?)p["gate"] is { } name && ShippedDefinitions.Payload("model", key)["gates"]![name] is JsonObject gate
             && !await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync((string)gate["permission"]!, invocation.Roles, ct)) return Refuse(gate["message"], invocation.Values);
@@ -367,7 +367,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
             if (moved.Refusal is { } span) return ActionOutcome.Refused(span);
             (changes[start], changes[end]) = (moved.Start!.Value.ToString("s", CultureInfo.InvariantCulture), moved.End!.Value.ToString("s", CultureInfo.InvariantCulture));
         }
-        if (await FlowUser.DeniedAsync(db, p["deny"], RecordPosting.Shown(row), invocation.Values, invocation.UserName, invocation.Roles, ct) is { } denied) return ActionOutcome.Refused(denied);
+        if (await RefusalTexts.DeniedAsync(services, db, model.Kind, p["deny"], row, invocation, ct) is { } denied) return ActionOutcome.Refused(denied);
         foreach (var (value, slug) in p["map"] as JsonObject ?? []) changes[(string)slug!] = invocation.Values.GetValueOrDefault(value);
         if ((string?)p["version"] is { } held && model.Version is { } version && Word(invocation.Values.GetValueOrDefault(held)) is { } read
             && !string.Equals(read, Convert.ToHexString(version.GetValue(entity) as byte[] ?? []), StringComparison.OrdinalIgnoreCase)) return Refuse(p["stale"], invocation.Values);
@@ -384,12 +384,12 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
     }
 
     /// <summary>record.update-where: the rows the where keeps (with <c>first</c> only the first of them); <c>delete</c> removes them, else the engine's own <see cref="RecordUpdateWhereAction.Changes"/> runs on every one; gives the count.</summary>
-    private static async Task<ActionOutcome> DeleteAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    private static async Task<ActionOutcome> DeleteAsync(IServiceProvider services, PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         var model = new Model(db, (string)p["recordType"]!);
         if (model.Rows(db).SingleOrDefault(e => Same(model.Row(e)["id"], invocation.Values.GetValueOrDefault("id"))) is not { } entity)
-            return ActionOutcome.Refused(TranslatableText.Of(("en", "The record no longer exists."), ("fa", "رکورد دیگر وجود ندارد.")));
-        if (await FlowUser.DeniedAsync(db, p["deny"], RecordPosting.Shown(model.Row(entity)), invocation.Values, invocation.UserName, invocation.Roles, ct) is { } denied) return ActionOutcome.Refused(denied);
+            return model.Kind.NotFound();
+        if (await RefusalTexts.DeniedAsync(services, db, model.Kind, p["deny"], model.Row(entity), invocation, ct) is { } denied) return ActionOutcome.Refused(denied);
         db.Remove(entity);
         await db.SaveChangesAsync(ct);
         return ActionOutcome.Done();

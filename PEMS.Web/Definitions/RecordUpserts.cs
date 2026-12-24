@@ -312,7 +312,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         var db = services.GetRequiredService<PEMSDbContext>();
         var notFound = p["match"] is null && p["missing"] is JsonObject gone && EntityJson.Str(gone["en"]) is { } goneEn && EntityJson.Str(gone["fa"]) is { } goneFa
             ? ActionOutcome.Refused(Msg(goneEn, goneFa))   // SCRUM-1250 (ERP round 1): the text the definition gives for a posted id that names no row
-            : ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
+            : type.NotFound();
         int? id;
         if (p["match"] is JsonObject)
         {

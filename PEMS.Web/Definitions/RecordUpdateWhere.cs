@@ -156,6 +156,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
             return ActionOutcome.Refused(Msg($"This step would change {count} records, more than {most}; it is refused.", $"این گام {count} رکورد را تغییر می‌داد، بیش از {most}؛ پذیرفته نشد."));
         var ids = (await RecordDb.RowsAsync(db, $"SELECT {top}{id} FROM {table}{filter.Sql} ORDER BY {order};", parameters, ["id"], ct)).Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).ToList();
         var changed = 0;
+        var unread = p[RecordRowFind.Refuse] is null ? null : await RefusalTexts.HiddenAsync(services, type, ct);
         foreach (var matched in ids)
         {
             if (await RecordFields.RowAsync(db, type, matched, ct) is not { } current) continue;
@@ -163,10 +164,10 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
             var posted = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal);
             var shown = current.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal);
             if (await RecordRowFind.FoundAsync(services, p, posted, shown, invocation, ct) is not { } found) return NotSetUp();
-            if (RecordRowFind.Refused(p, posted, shown, found, DateTime.Now) is { } refusal) return ActionOutcome.Refused(refusal);
+            if (RecordRowFind.Refused(p, posted, shown, found, DateTime.Now, unread) is { } refusal) return ActionOutcome.Refused(refusal);
             if (Deletes(p))
             {
-                if (await RecordRules.CheckAsync(services, db, type, current, matched, invocation.UserName, ct, current, deleting: true) is { } kept) return ActionOutcome.Refused(RecordRules.MessageOf(kept));
+                if (RecordWrites.Refusal(null, await RecordRules.CheckAsync(services, db, type, current, matched, invocation.UserName, ct, current, deleting: true)) is { } kept) return kept;
                 if (await RecordDeleteAction.RemoveAsync(services, db, type, matched, current, invocation.UserName, ct) is { } inUse) return inUse;
                 changed++;
                 continue;

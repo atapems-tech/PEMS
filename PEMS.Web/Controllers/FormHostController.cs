@@ -124,7 +124,9 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         var result = await actions.RunAsync(actionKey, new ActionInvocation(id is null ? actionValues : new Dictionary<string, string?>(actionValues) { ["id"] = id }, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, loaded.Context.Roles, loaded.Context.UserName, null, HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString(), HostFiles.From(Request)), "core", ct);
         switch (result.Status)
         {
-            case ActionStatus.Forbidden: return Forbid();
+            case ActionStatus.Forbidden:
+                TempData["Error"] = result.Outcome?.Reason?.Resolve(CultureInfo.CurrentUICulture);   // SCRUM-1383: the page that says "no access" shows which right is missing
+                return Forbid();
             case ActionStatus.NotFound: log.LogWarning("Form definition {Key}: the action \"{Action}\" does not exist.", key, actionKey); return NotFound();
             case ActionStatus.StepUpRequired:
                 // SCRUM-817: the same form comes back with the marker; pems-form-stepup.js runs the security-key ceremony and posts the form again with the answer
@@ -278,23 +280,25 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
         {
             // A grid row action asks for JSON. Preserve the action contract: the client follows a declared
             // local redirect (refreshing sibling panels), and otherwise refreshes only its own grid.
-            var text = (result.Status == ActionStatus.Ok ? result.Message : result.Outcome?.FormError ?? result.Outcome?.FieldErrors?.Values.FirstOrDefault())?.Resolve(CultureInfo.CurrentUICulture);
+            var text = (result.Status == ActionStatus.Ok ? result.Message : result.Outcome?.Reason)?.Resolve(CultureInfo.CurrentUICulture);
             return result.Status switch
             {
                 ActionStatus.Ok => Json(new { ok = true, message = text, result = result.Outcome?.Returned?.GetValueOrDefault("result"), redirect = result.Redirect }),
                 ActionStatus.Refused => BadRequest(new { ok = false, error = text, errors = ErrorShape.FromOutcome(result.Outcome!, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) }),   // SCRUM-380: the same field-error shape as the API (error stays for the scripts that read it)
                 ActionStatus.StepUpRequired => StatusCode(428, new { ok = false, stepUp = true, options = result.StepUpOptionsJson, error = text }),   // SCRUM-595: run the security-key ceremony with these options, then post again with the answer
-                ActionStatus.Forbidden => StatusCode(403, new { ok = false, error = (string?)null }),
+                ActionStatus.Forbidden => StatusCode(403, new { ok = false, error = text }),
                 _ => NotFound(new { ok = false, error = (string?)null })
             };
         }
         switch (result.Status)
         {
             case ActionStatus.NotFound: return NotFound();
-            case ActionStatus.Forbidden: return Forbid();
+            case ActionStatus.Forbidden:
+                TempData["Error"] = result.Outcome?.Reason?.Resolve(CultureInfo.CurrentUICulture);   // SCRUM-1383: the page that says "no access" shows which right is missing
+                return Forbid();
             case ActionStatus.StepUpRequired:
             case ActionStatus.Refused:
-                TempData["Error"] = (result.Outcome!.FormError ?? result.Outcome.FieldErrors?.Values.FirstOrDefault())?.Resolve(CultureInfo.CurrentUICulture);
+                TempData["Error"] = result.Outcome!.Reason?.Resolve(CultureInfo.CurrentUICulture);
                 break;
             default:
                 if (result.Message is { IsEmpty: false } m) TempData["Message"] = m.Resolve(CultureInfo.CurrentUICulture);

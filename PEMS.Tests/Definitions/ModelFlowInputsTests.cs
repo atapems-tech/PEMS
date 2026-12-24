@@ -91,9 +91,10 @@ public sealed class ModelFlowInputsTests
 
         var deny = JsonNode.Parse("""[ { "when": "user.discipline == null or user.discipline != row.discipline", "message": { "en": "Not your discipline.", "fa": "دیسیپلین شما نیست." } } ]""");
         var values = new Dictionary<string, string?>();
-        Assert.Null(await FlowUser.DeniedAsync(db, deny, new Dictionary<string, object?> { ["discipline"] = 3 }, values, "desk.agent", [], CancellationToken.None));
-        Assert.Equal("Not your discipline.", (await FlowUser.DeniedAsync(db, deny, new Dictionary<string, object?> { ["discipline"] = 4 }, values, "desk.agent", [], CancellationToken.None))!.Texts["en"]);
-        Assert.NotNull(await FlowUser.DeniedAsync(db, deny, new Dictionary<string, object?> { ["discipline"] = 3 }, values, "desk.guest", [], CancellationToken.None));
+        async Task<PEMS.UI.Abstractions.TranslatableText?> Denied(int discipline, string name) => EntityJson.Denied(deny, new Dictionary<string, object?> { ["discipline"] = discipline }, values, await FlowUser.ForAsync(db, name, [], FlowUser.Whens(deny), CancellationToken.None));
+        Assert.Null(await Denied(3, "desk.agent"));
+        Assert.Equal("Not your discipline.", (await Denied(4, "desk.agent"))!.Texts["en"]);
+        Assert.NotNull(await Denied(3, "desk.guest"));
     }
 
     [Fact]

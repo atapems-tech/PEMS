@@ -222,6 +222,16 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1302 (A7): the dbo table of a platform entity a model adopts (<see cref="ModelAdoption"/>); null for a model with a table of its own and for a record type.</summary>
     public ModelAdoption? Adopt { get; init; }
 
+    /// <summary>SCRUM-1383: the title of the model; null for a record type.</summary>
+    public TranslatableText? Title { get; init; }
+
+    /// <summary>SCRUM-1383: the refusal of a row that is gone or that the user does not see; it names the model.</summary>
+    public ActionOutcome NotFound()
+    {
+        string Of(string language) => Title?.Texts.GetValueOrDefault(language) is { Length: > 0 } title ? title + ": " : "";
+        return ActionOutcome.Refused(TranslatableText.Of(("en", Of("en") + "The record no longer exists."), ("fa", Of("fa") + "رکورد دیگر وجود ندارد.")));
+    }
+
     /// <summary>SCRUM-1302 (A12): a singleton settings model (<see cref="ModelSingletons"/>): one active row.</summary>
     public bool Singleton { get; init; }
 
@@ -409,7 +419,7 @@ public sealed class RecordTypeKind : IDefinitionKind
             foreach (var n in EntityJson.Names(rule["fields"]))
                 if (RecordFields.Of(type, n) is null) errors.Add(new($"/unique/{i}/fields", "unknown-field", "Def_Err_UnknownField", Both($"'{n}' is not a field of the {en}.", $"«{n}» فیلدی از این {fa} نیست.")));
             if (rule["where"] is { } w && w is not JsonObject) errors.Add(new($"/unique/{i}/where", "wrong-type", "Def_Err_Type", Both("where is an object: field to value.", "where یک شیء است: فیلد به مقدار.")));
-            if (rule["message"] is { } msg) DataSourceDefinitionKind.CheckLabel(msg, $"/unique/{i}/message", errors);
+            if (rule["message"] is { } msg) RefusalTexts.Check(msg, $"/unique/{i}/message", ["values"], errors);
             if (rule["ignoreEmpty"] is { } ie && !Bool(ie).HasValue) errors.Add(new($"/unique/{i}/ignoreEmpty", "wrong-type", "Def_Err_Type", Both("ignoreEmpty is true or false.", "ignoreEmpty درست یا نادرست است.")));
             // SCRUM-1250 (wave 2, P22): (A, B) is the same pair as (B, A)
             if (rule["symmetric"] is { } sym && (!Bool(sym).HasValue || EntityJson.Names(rule["fields"]).Count != 2))
@@ -729,7 +739,7 @@ public sealed class RecordTypeRegistry(IDefinitionStore store)
         if (RecordSql.IsModelKey(key, out var module, out var model))
         {
             var definition = await store.GetPublishedAsync(SlugKinds.Model, key!, "core", ct);
-            return definition is null ? null : ModelRecords.Parse(module, model, definition.PayloadJson);
+            return definition is null ? null : ModelRecords.Parse(module, model, definition.PayloadJson) with { Title = definition.TitleJson is { } title ? JsonSerializer.Deserialize<TranslatableText>(title, PemsJson.Options) : null };
         }
         if (key is null || !RecordSql.TypeKey.IsMatch(key)) return null;
         var published = await store.GetPublishedAsync("record-type", key, "core", ct);
