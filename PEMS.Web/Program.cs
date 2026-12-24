@@ -8,10 +8,8 @@ using PEMS.Persistence.Identity;
 using PEMS.Persistence.Services;
 using PEMS.Persistence.Workflow;
 
-using PEMS.Application.AI.Interfaces;
 using PEMS.Application.AI.OCR;
 using PEMS.Application.AI.Parser;
-using PEMS.Application.AI.Services;
 
 using PEMS.AI.Interfaces;
 using PEMS.AI.Services;
@@ -724,10 +722,6 @@ builder.Services.AddScoped<ITextExtractor, ExcelTextExtractor>();
 builder.Services.AddScoped<ITextExtractor, ImageTextExtractor>();
 
 builder.Services.AddScoped<IDocumentTextExtractorFactory, DocumentTextExtractorFactory>();
-
-builder.Services.AddScoped<IDocumentAIService, DocumentAIService>();
-
-
 
 var ollamaUrl = PEMS.Web.Configuration.PemsConfigurationExtensions.Required(builder.Configuration, "Ollama:Url");
 if (!ollamaUrl.EndsWith('/')) ollamaUrl += "/";

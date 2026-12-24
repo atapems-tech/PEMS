@@ -102,13 +102,10 @@ public sealed class AiAssistantShippedTests
     }
 
     [Fact]
-    public void The_nearest_entries_are_kept_by_type_and_by_likeness()
+    public void The_found_entries_are_rows_with_their_likeness_in_percent()
     {
-        KnowledgeBaseSearchResultDto Entry(string type, int id, double near) => new() { SourceType = type, SourceId = id, Content = "c" + id, SimilarityScore = near };
-        KnowledgeBaseSearchResultDto[] found = [Entry("Drawing", 1, 0.91), Entry("Note", 2, 0.8), Entry("Drawing", 3, 0.5)];
-        var row = Assert.Single(SemanticSearchProvider.Rows(found, ["Drawing"], 0.6));
-        Assert.Equal((1, "Drawing", 1, 91d), (row["id"], row["sourceType"], row["sourceId"], row["percent"]));
-        Assert.Equal(3, SemanticSearchProvider.Rows(found, [], -1).Count);
+        var row = Assert.Single(SemanticSearchProvider.Rows([new() { SourceType = "Drawing", SourceId = 7, Content = "c", SimilarityScore = 0.91 }]));
+        Assert.Equal((1, "Drawing", 7, "c", 91d), (row["id"], row["sourceType"], row["sourceId"], row["content"], row["percent"]));
     }
 
     [Theory]

@@ -1,5 +1,5 @@
 using System.Text.Json.Nodes;
-using PEMS.Application.AI.Models;
+using PEMS.Application.AI.Parser;
 using PEMS.Application.Definitions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
@@ -23,38 +23,140 @@ public sealed class FileAnalysisTests
 
     // ---- the source ----
 
+    private static readonly JsonObject Document = (JsonObject)ShippedDefinitions.Payload("data-source", "ai-file-read-head")["parameters"]!;
+    private static readonly JsonObject Table = (JsonObject)ShippedDefinitions.Payload("data-source", "table-extraction-read-head")["parameters"]!;
+
+    private static FileAnswer AnswerOf(JsonObject setup) => FileAnswer.Of((JsonObject)setup["answer"]!);
+
+    private static Dictionary<string, object?> Head(JsonObject setup, FileReading reading, string way = "ask") => reading.Head(AnswerOf(setup), (JsonObject)setup["head"]!, way);
+
+    private static FileReading Answered(JsonObject setup, params string[] answers) => FileAsk.Joined(answers.Select(a => FileAsk.Json(a)!.Value).ToList(), AnswerOf(setup));
+
     [Theory]
-    [InlineData("nai", "table-text")]
-    [InlineData("ai", "table")]
-    [InlineData(null, "table")]
+    [InlineData("nai", "table")]
+    [InlineData("ai", "ask")]
+    [InlineData(null, "ask")]
     public void The_way_to_read_is_the_first_condition_that_holds_or_the_named_one(string? mode, string expected)
-        => Assert.Equal(expected, FileAnalysisProvider.ReadOf("table", """{ "table-text": "param.mode == 'nai'" }""", mode is null ? new Dictionary<string, string?>() : new Dictionary<string, string?> { ["mode"] = mode }));
+        => Assert.Equal(expected, FileAnalysisProvider.ReadOf("ask", (JsonObject)Table["readWhen"]!, mode is null ? new Dictionary<string, string?>() : new Dictionary<string, string?> { ["mode"] = mode }));
 
     [Fact]
-    public void The_head_has_every_column_whether_a_document_a_table_or_nothing_was_read()
+    public void A_document_is_read_by_the_fields_of_the_definition()
     {
-        var document = FileAnalysisProvider.Head(new AIAnalysisResult
-        {
-            Confidence = 0.9, Keywords = ["a", "b"], ExtractedTags = ["P-1"],
-            ExtractedData = new() { DocumentInfo = new() { DocumentNo = "D-1", RelatedMRNumber = "MR-2" }, EquipmentTags = [new() { TagNumber = "P-1" }] },
-        });
-        var table = FileAnalysisProvider.Head(new AIAnalysisResult { ExtractedTableData = new() { DocumentInfo = new() { DocumentNo = "T-1", Area = "A" }, RowCount = 3 }, Warnings = ["cut"] });
-        var failed = FileAnalysisProvider.Head(new AIAnalysisResult { Success = false, ErrorMessage = "no text" });
-
-        Assert.Equal((true, "D-1", "MR-2", "P-1", "a, b"), (document["described"], document["documentNo"], document["relatedMRNumber"], document["firstTag"], document["keywords"]));
-        Assert.Equal((true, "T-1", "A", 3, 1), (table["described"], table["documentNo"], table["area"], table["rowCount"], table["warningCount"]));
-        Assert.Equal((false, false, "no text", null), (failed["described"], failed["success"], failed["error"], failed["documentNo"]));
-        Assert.Equal(document.Keys.Order(), failed.Keys.Order());
-        Assert.Equal(document.Keys.Order(), table.Keys.Order());
+        var read = Answered(Document, """
+            Here it is: { "documentInfo": { "documentNo": "D-1", "discipline": "Piping", "documentType": "Drawing", "relatedMRNumber": 22 },
+              "equipmentTags": [ { "tagNumber": "P-1", "colour": "red" }, { "tagNumber": " " }, { "tagNumber": "P-1" } ], "specifications": [ { "fieldName": "Flow", "fieldValue": "3" } ] } Done.
+            """);
+        var head = Head(Document, read);
+        Assert.Equal((true, "D-1", "22", "P-1", "P-1", 2), (head["described"], head["documentNo"], head["relatedMRNumber"], head["equipmentTagsKeys"], head["equipmentTagsFirst"], head["equipmentTagsCount"]));
+        Assert.Equal(("Piping, Drawing, P-1", 0.9), (head["keywords"], head["confidence"]));
+        Assert.Equal(["area", "description", "service", "tagNumber", "tagType"], read.Lists["equipmentTags"][0].Keys.Order());
     }
 
+    [Fact]
+    public void The_head_has_every_column_also_when_nothing_was_read()
+    {
+        var failed = Head(Table, new FileReading(false, "no text"));
+        Assert.Equal((false, false, "no text", null, null, 0), (failed["described"], failed["success"], failed["error"], failed["documentNo"], failed["confidence"], failed["rowsCount"]));
+        Assert.Equal(Head(Table, Answered(Table, "{}")).Keys.Order(), failed.Keys.Order());
+    }
+
+    [Fact]
+    public void The_pieces_of_a_table_are_one_reading()
+    {
+        var read = Answered(Table, """{ "documentInfo": null, "rows": [ { "tagNumber": "T-1", "rawExtra": { "Core": "2" }, "spareOrHotSpare": true }, { "service": "only this" } ], "warnings": ["cut"] }""",
+            """{ "documentInfo": { "documentNo": "T-9" }, "rows": [ { "tagNumber": "T-2" } ] }""");
+        Assert.Equal(["T-1", "T-2"], read.Lists["rows"].Select(r => (string?)r["tagNumber"]));      // a row without any field the list needs is left out
+        Assert.Equal((true, "Core=2", """{"Core":"2"}"""), (read.Lists["rows"][0]["spareOrHotSpare"], read.Lists["rows"][0]["rawExtraText"], read.Lists["rows"][0]["rawExtra"]));
+        var head = Head(Table, read);
+        Assert.Equal(("T-9", 1, 2, 0.8), (head["documentNo"], head["warningCount"], head["rowsCount"], head["confidence"]));
+    }
+
+    [Fact]
+    public void An_answer_that_is_no_JSON_is_no_answer()
+    {
+        Assert.Null(FileAsk.Json("I cannot read this."));
+        Assert.Null(FileAsk.Json("{ broken }"));
+    }
+
+    [Fact]
+    public void A_long_text_is_cut_at_the_end_of_a_line()
+    {
+        Assert.Equal(["ab\ncd", "ef", "ghijkl", "m"], FileAsk.Pieces("ab\ncd\nef\nghijklm", 6, all: true).ToArray());
+        Assert.Equal(["ab\ncd"], FileAsk.Pieces("ab\ncd\nef", 6, all: false).ToArray());
+        Assert.Equal(["short"], FileAsk.Pieces("short", 6, all: true).ToArray());
+    }
+
+    [Fact]
+    public void The_prompt_asks_for_the_fields_of_the_answer_and_names_a_hint_only_when_there_is_one()
+    {
+        var asked = (string)Table["ask"]!["prompt"]!;
+        var plain = FileAsk.Prompt(asked, AnswerOf(Table), "TEXT {hint} {shape}", null);
+        Assert.Contains("\"cableNo\": string or null", plain);
+        Assert.Contains("TEXT {hint} {shape}", plain);      // a place in the text of the file is not filled in
+        Assert.DoesNotContain("Document context", plain);
+        Assert.Contains("do not invent data): unit 5", FileAsk.Prompt(asked, AnswerOf(Table), "x", "unit 5"));
+    }
+
+    [Fact]
+    public void A_table_is_read_from_the_places_of_its_words()
+    {
+        static PdfPiece Word(string text, double left, double bottom) => new(text, left, left + text.Length * 5, bottom);
+        PdfPiece[] page =
+        [
+            Word("No.", 0, 200), Word("Tag", 40, 200), Word("Description", 120, 200), Word("Junction", 260, 200), Word("Box", 302, 200), Word("Cable", 380, 200), Word("Colour", 460, 200),
+            Word("1", 0, 180), Word("80-FT-1", 40, 180), Word("Feed", 120, 180), Word("flow", 145, 180), Word("JB-1", 260, 180), Word("17(+)", 285, 180), Word("C-1", 380, 180), Word("red", 460, 180),
+            Word("SPARE", 120, 170),
+            Word("2", 0, 100), Word("80-FT-2", 40, 100), Word("C-2", 380, 100),
+        ];
+        var heading = Table["table"]!["heading"]!;
+        var lines = PdfTableReader.Table(page, new PdfTableHeading(EntityJson.Names(heading["words"]), (int)heading["least"]!, EntityJson.Names(heading["counting"])))!;
+        var rows = FileTable.Rows(lines, (JsonObject)Table["table"]!, AnswerOf(Table).List("rows")!);
+
+        Assert.Equal(["80-FT-1", "80-FT-2"], rows.Select(r => (string?)r["tagNumber"]));
+        Assert.Equal(("Feed flow; SPARE", "JB-1", "17(+)", "C-1", true), (rows[0]["description"], rows[0]["junctionBox"], rows[0]["terminal"], rows[0]["cableNo"], rows[0]["spareOrHotSpare"]));
+        Assert.Equal("No.=1; Colour=red", rows[0]["rawExtraText"]);
+        Assert.Equal(("C-2", null), (rows[1]["cableNo"], rows[1]["spareOrHotSpare"]));
+        Assert.Null(PdfTableReader.Table(page[7..], new PdfTableHeading(["tag", "cable"], 2, [])));      // a page without the heading
+    }
+
+    private const string Good = """
+        { "source": "scan-file", "args": { "id": "param:id" }, "file": "path", "name": "name", "read": "ask", "part": "items", "ask": { "prompt": "Read. {shape} {text}", "chars": 100 },
+          "answer": { "lists": { "items": { "fields": { "code": "string", "note": "string" }, "needs": ["code"], "key": "code" } } }, "head": { "title": "row.itemsFirst" } }
+        """;
+
     [Theory]
-    [InlineData("""{ "source": "scan-file", "args": { "id": "param:id" }, "file": "path", "name": "name", "read": "document", "part": "tags" }""", true)]
-    [InlineData("""{ "source": "scan-file", "file": "path", "name": "name", "read": "picture", "part": "tags" }""", false)]
-    [InlineData("""{ "source": "scan-file", "file": "path", "name": "name", "read": "document", "part": "colours" }""", false)]
-    [InlineData("""{ "source": "scan-file", "file": "path", "name": "name", "read": "table", "part": "rows", "readWhen": { "table-text": "param.mode ==" } }""", false)]
-    [InlineData("""{ "file": "path", "name": "name", "read": "document", "part": "tags" }""", false)]
-    public void The_inputs_are_checked(string parameters, bool valid) => Assert.Equal(valid, new FileAnalysisProvider(null!).ValidateParameters(Obj(parameters)).Count == 0);
+    [InlineData("{}", true)]
+    [InlineData("""{ "part": "colours" }""", false)]
+    [InlineData("""{ "read": "picture" }""", false)]
+    [InlineData("""{ "read": "table" }""", false)]                                                    // without the input table
+    [InlineData("""{ "readWhen": { "ask": "param.mode ==" } }""", false)]
+    [InlineData("""{ "source": null }""", false)]
+    [InlineData("""{ "ask": { "prompt": "Read this.", "chars": 100 } }""", false)]                    // the text has no place
+    [InlineData("""{ "ask": { "prompt": "{text}" } }""", false)]
+    [InlineData("""{ "head": { "title": "row." } }""", false)]
+    [InlineData("""{ "head": { "title": { "en": "row.itemsFirst", "fa": "row.itemsFirst" } } }""", true)]
+    [InlineData("""{ "table": { "list": "items", "heading": { "words": ["code"], "least": 1 }, "columns": { "code": "code" }, "anchor": "code" } }""", true)]
+    [InlineData("""{ "table": { "list": "items", "heading": { "words": ["code"], "least": 1 }, "columns": { "colour": "code" } } }""", false)]
+    [InlineData("""{ "table": { "list": "items", "heading": { "words": ["code"], "least": 1 }, "columns": { "code": "(" } } }""", false)]
+    [InlineData("""{ "table": { "list": "others", "heading": { "words": ["code"], "least": 1 }, "columns": { "code": "code" } } }""", false)]
+    public void The_inputs_are_checked(string change, bool valid)
+    {
+        var parameters = Obj(Good);
+        foreach (var (name, value) in Obj(change)) if (value is null) parameters.Remove(name); else parameters[name] = value.DeepClone();
+        Assert.Equal(valid, new FileAnalysisProvider(null!).ValidateParameters(parameters).Count == 0);
+    }
+
+    [Fact]
+    public void A_source_with_the_setup_of_another_names_only_its_part()
+    {
+        Assert.Empty(new FileAnalysisProvider(null!).ValidateParameters(Obj("""{ "setup": "scan-head", "part": "items" }""")));
+        Assert.NotEmpty(new FileAnalysisProvider(null!).ValidateParameters(Obj("""{ "setup": "scan-head" }""")));
+        foreach (var (key, setup) in new[] { ("intake-read-head", Document), ("ai-file-read-tags", Document), ("ai-file-read-specifications", Document), ("table-extraction-read-rows", Table), ("table-extraction-read-warnings", Table) })
+        {
+            var part = (string)ShippedDefinitions.Payload("data-source", key)["parameters"]!["part"]!;
+            Assert.True(part is "head" or "warnings" || AnswerOf(setup).List(part) is not null, key);
+        }
+    }
 
     [Theory]
     [InlineData("""{ "action": "scan-read", "pass": ["id"], "failed": "scan-failed" }""", true)]

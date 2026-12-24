@@ -1569,22 +1569,41 @@ Used by the model `barcode.identity`; spec tests `BarcodeShippedTests.cs`.
 
 Used by the intake, the files of the documents and the table extraction (module `ai`); spec tests `FileAnalysisTests.cs`.
 
-- **Source `file-analysis`** (`FileAnalysisSource.cs`): the AI reads the stored file a row of another source names: `{ "source": "scan-file", "args": { "id": "param:id" }, "file": "file-path", "name": "file-name", "read": "document", "part": "head" }`.
-  - `read`: `document`, `table` or `table-text`; `readWhen` chooses another way by an expression over `param`; `hint` names a column with a word for the reader.
-  - `part`: `head` (one row: what the file is, `success`, `error`, `confidence`), `tags`, `specifications`, `rows`, `warnings`. The parts of one file share one reading (kept for ten minutes).
+- **Source `file-analysis`** (`FileAnalysisSource.cs`): reads the stored file a row of another source names, by the words of the definition. Its inputs are in the last section of this guideline.
   - Who may read the file is the right of the named source: give it a `gate`, `roles` or a `permission`.
 - **Step `action.queue`** (`ActionQueueStep.cs`): `{ "action": "scan-read", "pass": ["id"], "failed": "scan-failed" }` runs another action after the commit, in the background, as the same user. A refusal or an error runs `failed` with the same values and `reason`. It is not tried again. Set the state in the action that queues and check it in the action that runs, so no lock is held during a long reading.
 - **Step `file.upload-each`** (`FileUploadEach.cs`): stores every file of a field and runs `steps` once per file; a step reads `field:key`, `fileName`, `size`, `contentType`, `extension`, `hash`. A `key` that was posted is never used.
 - **`action.run` with `askWhenRun: true`**: the right of the other action is asked when the step runs, not beforehand: for a step with a `when` whose right most users do not need.
-- **Model `index.when`**: an expression over `row`; only a record it holds for is found by the semantic search. Use it when a table also holds confidential rows.
+- **Model `index.when`**: an expression over `row`; only a record it holds for is found by the semantic search. It says which rows are worth finding; who may find them is the read right and the row access of the model.
 - `rows.read` returns up to 30 values per section (was 10); `record.create-rows` makes up to 5000 rows (was 2000).
 
 ## Records near in meaning, and an AI text that may be missing (SCRUM-1374)
 
 Used by the assistant, the insights, the semantic search page and the links proposed for a document; spec tests `AiAssistantShippedTests.cs`.
 
-- **Source `semantic-search`** (`SemanticSearchSource.cs`): the entries of the model input `index` that are near in meaning to a text: `{ "text": "q", "top": 8, "types": ["Item"], "least": 0.6 }`. `text` names the filter with the text; without it the search box of the grid is the text. Columns: `sourceType`, `sourceId`, `content`, `similarityScore`, `percent`. An entry does not know the row access of its reader: give a source over confidential types a permission.
+- **Source `semantic-search`** (`SemanticSearchSource.cs`): the entries of the model input `index` that are near in meaning to a text: `{ "text": "q", "top": 8, "types": ["Item"], "least": 0.6 }`. `text` names the filter with the text; without it the search box of the grid is the text. Columns: `sourceType`, `sourceId`, `content`, `similarityScore`, `percent`. Only records the user may open are found and counted.
 - **`text.generate` with `optional: true`**: a missing answer does not refuse; `text` is the text of `noAnswer` or `failure`, and `answered` is `false`.
 - **`rows.read` with `optional: true`**: a source the user may not read, or that cannot be read, gives no rows.
 - **`steps-row` may use `rows.read` and `text.generate`**: a row of figures with a written summary. Read the figures of a page from a pipeline of their own, so only the summary waits for the model.
 - **Row rules, gates and conditions of a model: `{ "null": false }`**: the field is not empty (`true`: it is empty), also behind a path: `"file.intake-stage": { "null": false }`. It is the word of a source's `where`; before, a row rule refused it.
+
+## Who may find a record, and the words of a file reading (SCRUM-1342, SCRUM-1376)
+
+Used by the global search, the semantic search, the assistant (`ai.file`) and the reading of files (`ai.json`, `core.table-extraction-result.json`); spec tests `RecordFindableTests.cs`, `RecordFindableSqlTests.cs` and `FileAnalysisTests.cs`.
+
+- **Every search asks one rule** (`RecordFindable.cs`): the read right of the model, its row access, active, and the fixed filter `search.where`. Nothing is to be set for it. A model that names no read right, no read roles and no row access gives nothing in the semantic search. Never read the table of the entries another way: `IKnowledgeBaseService.SearchAsync` asks who asks.
+- **Model `index.parents`**: a row that belongs to another record is found when that record is: `"parents": [ { "field": "order" }, { "field": "target-id", "model": "shop.offer", "where": { "target-kind": "Offer" } } ]`. All parents that are set must be found. A row without a parent follows its own rule. A lookup to a model needs no `model`.
+- **Source `file-analysis`**:
+
+```json
+{ "source": "scan-file", "args": { "id": "param:id" }, "file": "path", "name": "file-name", "read": "ask", "part": "head",
+  "ask": { "prompt": "Read this order.\n{shape}\nIt is about: {hint}\n{text}", "chars": 6000, "pieces": true },
+  "answer": { "about": { "name": "order", "fields": { "number": "string or null" } },
+              "lists": { "items": { "fields": { "code": "string", "note": "string or null" }, "needs": ["code"], "key": "code" } } },
+  "head": { "summary": { "en": "text(row.itemsCount) + ' items'", "fa": "text(row.itemsCount) + ' قلم'" } } }
+```
+
+  - `answer` names the fields once: `{shape}` in the prompt is made from it, and so are the columns of the rows.
+  - `read`: `ask` (the AI) or `table` (a table of a PDF without AI, input `table`: `heading`, `columns`, `anchor`, `flags`, `moves`, `overlap`, `about`); `readWhen` chooses by a condition over `param`.
+  - `part`: `head`, `warnings` or a list. The head has `success`, `error`, `described`, `read`, `usedOcr`, `pieces`, `understood`, `warningCount`, the fields of `about`, for each list `<list>Count`, `<list>Keys`, `<list>First`, and the columns of the input `head`.
+  - `"setup": "scan-head"` takes the parameters of another such source, except its permission, so the parts of a file are written once: `{ "setup": "scan-head", "part": "items" }`.

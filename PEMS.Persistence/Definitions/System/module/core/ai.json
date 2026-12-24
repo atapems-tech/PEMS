@@ -166,13 +166,8 @@
             "ContractManager"
           ],
           "parameters": {
+            "setup": "ai-file-read-head",
             "source": "intake-read-file",
-            "args": {
-              "id": "param:id"
-            },
-            "file": "file-path",
-            "name": "file-name",
-            "read": "document",
             "part": "head"
           }
         }
@@ -225,7 +220,67 @@
             },
             "file": "file-path",
             "name": "file-name",
-            "read": "document",
+            "read": "ask",
+            "ask": {
+              "prompt": "You are an assistant that extracts structured engineering data from technical documents\n(drawings, datasheets, procedures, reports) used in an industrial plant.\n\nRead the document text below and return ONLY a single valid JSON object, with no explanation,\nno markdown code fences, and no extra text before or after it. If a field is unknown, use null.\nIf there are no equipment tags or specifications in the text, return empty arrays for them.\n\nThe JSON must follow exactly this shape:\n\n{shape}\n\nDocument text (between the ---START--- and ---END--- markers):\n---START---\n{text}\n---END---\n\nReturn only the JSON object now.\n",
+              "chars": 6000
+            },
+            "answer": {
+              "about": {
+                "name": "documentInfo",
+                "fields": {
+                  "documentNo": "string or null",
+                  "title": "string or null",
+                  "category": "one of [\"Engineering Drawing\", \"Vendor Drawing\", \"Vendor Datasheet\", \"Material Requisition\", \"Material Requisition Query\", \"Technical Bid\", \"Purchase Order\", \"Contract\", \"Vendor Manual\", \"Inspection Report\", \"Commissioning Report\", \"Construction Package\", \"Correspondence\", \"Meeting Minutes\", \"Calculation\", \"Specification\", \"Other\"] or null",
+                  "documentType": "one of [\"Drawing\", \"Datasheet\", \"Procedure\", \"Report\", \"P&ID\", \"Other\"] or null",
+                  "discipline": "one of [\"Process\", \"Mechanical\", \"Electrical\", \"Instrumentation\", \"Piping\", \"Civil\"] or null",
+                  "revisionNo": "string or null",
+                  "issuePurpose": "string or null",
+                  "vendorName": "string or null",
+                  "relatedMRNumber": "string or null",
+                  "area": "string or null",
+                  "unit": "string or null",
+                  "system": "string or null",
+                  "subsystem": "string or null",
+                  "projectHint": "string or null"
+                }
+              },
+              "lists": {
+                "equipmentTags": {
+                  "fields": {
+                    "tagNumber": "string",
+                    "tagType": "string or null",
+                    "area": "string or null",
+                    "service": "string or null",
+                    "description": "string or null"
+                  },
+                  "needs": [
+                    "tagNumber"
+                  ],
+                  "key": "tagNumber"
+                },
+                "specifications": {
+                  "fields": {
+                    "relatedTagNumber": "string or null",
+                    "fieldName": "string",
+                    "fieldValue": "string or null",
+                    "unit": "string or null"
+                  },
+                  "needs": [
+                    "fieldName"
+                  ]
+                }
+              }
+            },
+            "head": {
+              "summary": {
+                "en": "isEmpty(row.title) ? 'The document holds ' + text(row.equipmentTagsCount) + ' equipment tags and ' + text(row.specificationsCount) + ' specifications' : row.title",
+                "fa": "isEmpty(row.title) ? 'مدرک شامل ' + text(row.equipmentTagsCount) + ' تگ تجهیز و ' + text(row.specificationsCount) + ' مشخصه فنی استخراج‌شده' : row.title"
+              },
+              "words": "(isEmpty(row.discipline) ? '' : row.discipline + ', ') + (isEmpty(row.documentType) ? '' : row.documentType + ', ') + (isEmpty(row.equipmentTagsKeys) ? '' : row.equipmentTagsKeys + ', ')",
+              "keywords": "isEmpty(row.words) ? null : left(row.words, len(row.words) - 2)",
+              "confidence": "round(0.4 + (row.equipmentTagsCount > 0 ? 0.2 : 0) + (row.specificationsCount > 0 ? 0.2 : 0) + (row.usedOcr ? 0 : 0.1), 1)"
+            },
             "part": "head"
           }
         }
@@ -244,14 +299,8 @@
           "kind": "grid",
           "provider": "file-analysis",
           "parameters": {
-            "source": "ai-file-content",
-            "args": {
-              "id": "param:id"
-            },
-            "file": "file-path",
-            "name": "file-name",
-            "read": "document",
-            "part": "tags"
+            "setup": "ai-file-read-head",
+            "part": "equipmentTags"
           }
         }
       },
@@ -269,13 +318,7 @@
           "kind": "grid",
           "provider": "file-analysis",
           "parameters": {
-            "source": "ai-file-content",
-            "args": {
-              "id": "param:id"
-            },
-            "file": "file-path",
-            "name": "file-name",
-            "read": "document",
+            "setup": "ai-file-read-head",
             "part": "specifications"
           }
         }
@@ -1029,7 +1072,7 @@
                     "summary": "summary",
                     "confidence": "confidence",
                     "keywords": "keywords",
-                    "tags": "tags",
+                    "tags": "equipmentTagsKeys",
                     "category": "category",
                     "documentType": "documentType",
                     "discipline": "discipline",
@@ -1206,7 +1249,7 @@
                     "unit": "row.unit",
                     "system": "row.system",
                     "subsystem": "row.subsystem",
-                    "equipment-tag": "row.firstTag",
+                    "equipment-tag": "row.equipmentTagsFirst",
                     "confidence-level": "values.level",
                     "target-module": "values.target"
                   }
@@ -1478,7 +1521,7 @@
                     "summary": "summary",
                     "confidence": "confidence",
                     "keywords": "keywords",
-                    "tags": "tags",
+                    "tags": "equipmentTagsKeys",
                     "category": "category",
                     "documentType": "documentType",
                     "discipline": "discipline",
