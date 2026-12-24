@@ -20,7 +20,7 @@ public sealed partial class InMemoryRecordSteps
         return (string?)source["provider"] switch
         {
             "record" => RecordRows(db, p, given),
-            "entity" => EntityRowsOf(db, p),
+            "entity" => EntityRowsOf(db, p, given),
             var other => throw new NotSupportedException($"A {other} source has no stand-in."),
         };
     }
@@ -60,10 +60,10 @@ public sealed partial class InMemoryRecordSteps
         return other.Rows(db).Select(other.Row).ToDictionary(r => Word(r["id"])!);
     }
 
-    private static List<Dictionary<string, object?>> EntityRowsOf(PEMSDbContext db, JsonObject p)
+    private static List<Dictionary<string, object?>> EntityRowsOf(PEMSDbContext db, JsonObject p, IReadOnlyDictionary<string, string?> given)
     {
         var rows = Entities(db, (string)p["entity"]!, out var type, out var id);
-        return rows.Where(e => (p["where"] as JsonObject ?? []).All(w => Same(type.GetProperty(w.Key)!.GetValue(e), Plain(w.Value, _ => null))))
+        return rows.Where(e => (p["where"] as JsonObject ?? []).All(w => Same(type.GetProperty(w.Key)!.GetValue(e), Plain(w.Value, name => given.GetValueOrDefault(name)))))
             .Select(e =>
             {
                 // as the entity grid answers: the named columns and the key, under their own names with a small first letter (there is no column "id")

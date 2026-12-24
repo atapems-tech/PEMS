@@ -1438,7 +1438,7 @@
             },
             {
               "pattern": "MaintenanceStrategy/ExportUncovered",
-              "target": "/x/strategy-uncovered-csv"
+              "target": "/a/strategy-uncovered-csv"
             },
             {
               "pattern": "MaintenanceStrategy/FailureModes",

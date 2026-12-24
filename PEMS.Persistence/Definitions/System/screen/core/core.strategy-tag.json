@@ -349,13 +349,71 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceStrategy.View",
           "parameters": {
-            "model": "StrategyPage",
-            "action": "TagIdentity",
+            "source": "strategy-tag-equipment",
             "args": {
               "equipmentId": "param:equipmentId"
-            }
+            },
+            "permission": "MaintenanceStrategy.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "strategy-coverage-places",
+                  "match": {
+                    "functionalLocationId": "functionalLocationId"
+                  },
+                  "columns": {
+                    "placeArea": "area",
+                    "unit": "unit"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "class-all-rows",
+                  "match": {
+                    "equipmentClassId": "id"
+                  },
+                  "columns": {
+                    "equipmentClassName": "name"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "strategy-tag-criticality",
+                  "args": {
+                    "equipmentId": "param:equipmentId"
+                  },
+                  "match": {
+                    "equipmentId": "equipmentId"
+                  },
+                  "columns": {
+                    "criticalityClass": "criticality-class"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "place": "if(isEmpty(row.placeArea), row.area, row.placeArea)",
+                  "areaUnit": "if(isEmpty(row.place), row.unit, if(isEmpty(row.unit), row.place, row.place + ' / ' + row.unit))",
+                  "criticalityClass": "if(isEmpty(row.criticalityClass), 'Unrated', row.criticalityClass)"
+                }
+              },
+              {
+                "select": {
+                  "equipmentId": "equipmentId",
+                  "tag": "tagNumber",
+                  "name": "name",
+                  "equipmentClassName": "equipmentClassName",
+                  "areaUnit": "areaUnit",
+                  "criticalityClass": "criticalityClass"
+                }
+              }
+            ]
           }
         }
       },
@@ -461,6 +519,73 @@
             "limit": 50,
             "as": {
               "workOrderNumber": "work-order-number"
+            }
+          }
+        }
+      },
+      "strategy-tag-equipment": {
+        "version": 1,
+        "title": {
+          "en": "The equipment of the page",
+          "fa": "تجهیز صفحه"
+        },
+        "description": {
+          "en": "The equipment of the page",
+          "fa": "تجهیز صفحه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "permission": "MaintenanceStrategy.View",
+          "parameters": {
+            "entity": "Equipment",
+            "permission": "MaintenanceStrategy.View",
+            "fields": [
+              "TagNumber",
+              "Name",
+              "EquipmentClassId",
+              "FunctionalLocationId",
+              "Area"
+            ],
+            "where": {
+              "EquipmentId": "param:equipmentId"
+            }
+          }
+        }
+      },
+      "strategy-tag-criticality": {
+        "version": 1,
+        "title": {
+          "en": "Criticality of the equipment of the page",
+          "fa": "بحرانیت تجهیز صفحه"
+        },
+        "description": {
+          "en": "Criticality of the equipment of the page",
+          "fa": "بحرانیت تجهیز صفحه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "MaintenanceStrategy.View",
+          "parameters": {
+            "recordType": "assets.equipment-criticality",
+            "permission": "MaintenanceStrategy.View",
+            "fields": [
+              "criticality-class",
+              {
+                "name": "equipment",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "equipment": "param:equipmentId",
+              "is-active": true
+            },
+            "sort": [
+              "id"
+            ],
+            "as": {
+              "equipmentId": "equipment"
             }
           }
         }
