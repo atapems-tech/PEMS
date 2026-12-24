@@ -107,7 +107,7 @@ public sealed class FormHostTests : IDisposable
         var http = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Role, "SystemAdmin")], "test")) };
         if (post is not null) { http.Request.Method = "POST"; http.Request.ContentType = "application/x-www-form-urlencoded"; http.Request.Form = new FormCollection(post.ToDictionary(p => p.Key, p => new StringValues(p.Value))); }
         return new FormHostController(pipeline, new ActionExecutor(_files, access, [_handler]), new FakeCurrentUserService { UserName = "hamid" }, new Tokens(), _renderer,
-            Microsoft.Extensions.Logging.Abstractions.NullLogger<FormHostController>.Instance)
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<FormHostController>.Instance, pages: CodePagesRig.Pages())
         {
             ControllerContext = new ControllerContext { HttpContext = http },
             Url = new Urls(),
@@ -192,6 +192,17 @@ public sealed class FormHostTests : IDisposable
         var notListed = Html(await Host(post: new() { ["name"] = "Pumps", ["isSubDepartment"] = "true", ["parentDepartmentId"] = "999" }, culture: "en").Submit("department-create", null, CancellationToken.None));
         Assert.Contains("Choose one of the listed values.", System.Net.WebUtility.HtmlDecode(notListed));
         Assert.Null(_handler.Seen);
+    }
+
+    [Fact]
+    public async Task A_value_shown_once_is_drawn_in_the_answer_of_the_post_and_not_cached()
+    {
+        _handler.Outcome = ActionOutcome.Revealed(new ActionSecret(TranslatableText.Of(("en", "New password"), ("fa", "رمز جدید")), null, [new SecretItem(TranslatableText.Literal("hamid"), "Tmp-{{params.title}}")], "/p/users", TranslatableText.Literal("Users")));
+        var host = Host(post: new() { ["name"] = "Pumps" }, culture: "en");
+        var html = CodePagesRig.Html(await host.Submit("department-create", null, CancellationToken.None));
+        foreach (var shown in new[] { "New password", ">Tmp-{{params.title}}<", "href=\"/p/users\"" }) Assert.Contains(shown, html);
+        Assert.Equal(("no-store, no-cache", "no-cache"), (host.Response.Headers.CacheControl.ToString(), host.Response.Headers.Pragma.ToString()));
+        Assert.Empty(host.TempData);
     }
 
     [Fact]
