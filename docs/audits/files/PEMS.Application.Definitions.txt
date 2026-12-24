@@ -12,7 +12,7 @@ PEMS.Application/Definitions/DefinitionPipeline.cs | clean | caa3499dfa |  |
 PEMS.Application/Definitions/DefinitionPublished.cs | clean | 17ee09ef11 |  | 
 PEMS.Application/Definitions/DefinitionSchemas.cs | clean | d45c122655 |  | 
 PEMS.Application/Definitions/DefinitionSectionIndex.cs | clean | 5936eed019 |  | 
-PEMS.Application/Definitions/DefinitionSections.cs | clean | 44641a479b |  | 
+PEMS.Application/Definitions/DefinitionSections.cs | clean | 28e56da0bf |  | 
 PEMS.Application/Definitions/DerivedDataSources.cs | clean | 01776223fc |  | 
 PEMS.Application/Definitions/DraftedDefinitions.cs | clean | a035a68480 |  | 
 PEMS.Application/Definitions/FormModes.cs | clean | 7ab178f0ca |  | 
@@ -20,12 +20,12 @@ PEMS.Application/Definitions/FormOwnership.cs | clean | dcf3a015bf |  |
 PEMS.Application/Definitions/MenuSection.cs | clean | c0642c36a2 |  | 
 PEMS.Application/Definitions/ModelImportSection.cs | clean | 253d343afa |  | 
 PEMS.Application/Definitions/ModuleSettings.cs | clean | db8b67a047 |  | 
-PEMS.Application/Definitions/ModuleSwitch.cs | clean | 35319f401f |  | 
+PEMS.Application/Definitions/ModuleSwitch.cs | clean | a6555d9f2d |  | 
 PEMS.Application/Definitions/PageDetails.cs | clean | f29321ed7e |  | 
 PEMS.Application/Definitions/PipelineDiagnostics.cs | clean | 0c4b991e0d |  | 
-PEMS.Application/Definitions/ReferenceData.cs | clean | 1ef01fa48a |  | 
+PEMS.Application/Definitions/ReferenceData.cs | clean | 05d9d65c49 |  | 
 PEMS.Application/Definitions/RegisteredDefinitions.Data.cs | clean | db13281e70 |  | 
-PEMS.Application/Definitions/RegisteredDefinitions.Menus.cs | fix | 40ca0608b0 | module-names 21 | 
+PEMS.Application/Definitions/RegisteredDefinitions.Menus.cs | fix | f22389386c | module-names 23 | 
 PEMS.Application/Definitions/RegisteredDefinitions.cs | clean | 359c75f93b |  | 
 PEMS.Application/Definitions/ScreenFields.cs | clean | 429f597fe5 |  | 
 PEMS.Application/Definitions/ServedDefinitions.cs | fix | 5824b70a7b | module-names 1 | 

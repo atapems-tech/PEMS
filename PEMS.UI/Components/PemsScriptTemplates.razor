@@ -4,52 +4,6 @@
 @* The markup a page script clones (SCRUM-508 item 6, pems-template.js): inert <template>s, no text of their own (scripts fill the slots). *@
 @switch (Options.Set)
 {
-    case ScriptTemplateSet.DccRegister:
-        <template data-pems-template="dcc-combo-option"><li role="option" aria-selected="false"></li></template>
-        <template data-pems-template="dcc-combo-create"><li role="option" aria-selected="false" class="dcr-opt-create"></li></template>
-        <template data-pems-template="dcc-combo-empty"><li class="dcr-opt-empty" data-slot="text"></li></template>
-        <template data-pems-template="dcc-summary-item"><li><button type="button" class="dcr-link" data-slot="button"></button></li></template>
-        <template data-pems-template="dcc-preview-item"><li><button type="button" data-slot="button"></button></li></template>
-        <template data-pems-template="dcc-empty"><div class="dcr-empty"><i class="bi" aria-hidden="true" data-slot="icon"></i><span data-slot="text"></span><strong data-slot="name"></strong></div></template>
-        <template data-pems-template="dcc-opt-person"><span class="dcr-opt-main" data-slot="main"></span><span class="dcr-opt-sub" data-slot="sub"></span></template>
-        <template data-pems-template="dcc-opt-party"><span class="dcr-opt-main"><span data-slot="name"></span> <span class="dcr-badge" data-slot="badge"></span></span><span class="dcr-opt-sub" data-slot="sub"></span></template>
-        <template data-pems-template="dcc-opt-link"><span class="dcr-opt-main dcr-ltr" data-slot="main"></span><span class="dcr-opt-sub" data-slot="sub"></span></template>
-        <template data-pems-template="dcc-opt-create"><i class="bi bi-plus-circle" aria-hidden="true"></i> <span data-slot="text"></span></template>
-        <template data-pems-template="dcc-cal-head"><div class="dcr-cal-head"><button type="button" data-nav="-1" data-slot="prev"><i class="bi bi-chevron-right"></i></button><strong data-slot="title"></strong><button type="button" data-nav="1" data-slot="next"><i class="bi bi-chevron-left"></i></button></div></template>
-        <template data-pems-template="dcc-cal-grid"><div class="dcr-cal-grid" role="grid"></div></template>
-        <template data-pems-template="dcc-cal-weekday"><span class="dcr-cal-wd" aria-hidden="true" data-slot="text"></span></template>
-        <template data-pems-template="dcc-cal-blank"><span></span></template>
-        <template data-pems-template="dcc-cal-day"><button type="button" class="dcr-cal-day" data-slot="day"></button></template>
-        <template data-pems-template="dcc-cal-foot"><div class="dcr-cal-foot"><button type="button" data-today="1" data-slot="today"></button></div></template>
-        <template data-pems-template="dcc-thread-kpis"><div class="dcr-kpis"><div class="dcr-kpi" data-slot="us"><strong data-slot="usValue"></strong><span data-slot="usLabel"></span></div><div class="dcr-kpi"><strong data-slot="themValue"></strong><span data-slot="themLabel"></span></div><div class="dcr-kpi"><strong class="dcr-ltr" data-slot="lastValue"></strong><span data-slot="lastLabel"></span></div></div></template>
-        <template data-pems-template="dcc-thread-list"><ol class="dcr-thread"></ol></template>
-        <template data-pems-template="dcc-thread-item"><li class="dcr-thread-item"><i class="bi" aria-hidden="true" data-slot="icon"></i><div><a class="dcr-link dcr-ltr" target="_blank" rel="noopener" data-slot="number"></a> <span class="dcr-sub-date dcr-ltr" data-slot="date"></span> <div class="dcr-thread-subject" data-slot="subject"></div></div></li></template>
-        <template data-pems-template="dcc-flag"><span class="dcr-flag" data-slot="text"></span></template>
-        <template data-pems-template="dcc-cc-tag"><span class="dcr-tag"><span data-slot="name"></span> <button type="button" data-slot="remove"><i class="bi bi-x"></i></button></span></template>
-        <template data-pems-template="dcc-file-row"><li class="dcr-file"><i class="bi" data-slot="icon" aria-hidden="true"></i><div class="dcr-file-name"><span data-slot="name"></span><small class="dcr-ltr" data-slot="size"></small></div><select class="form-select form-select-sm" data-slot="role"></select><button type="button" class="dcr-icon" data-slot="remove"><i class="bi bi-trash3"></i></button></li></template>
-        <template data-pems-template="dcc-preview-pdf"><iframe data-slot="frame"></iframe></template>
-        <template data-pems-template="dcc-preview-image"><img data-slot="image" /></template>
-        <template data-pems-template="dcc-link-item"><li class="dcr-linkitem"><span class="dcr-badge" data-slot="type"></span><bdi class="dcr-ltr" data-slot="number"></bdi><span data-slot="title"></span><button type="button" class="dcr-icon" data-slot="remove"><i class="bi bi-x-lg"></i></button></li></template>
-        <template data-pems-template="dcc-busy"><PemsSpinner Options="@(new SpinnerOptions { Size = Size.Small })" /> <span data-slot="text"></span></template>
-        break;
-    case ScriptTemplateSet.LetterCompose:
-        <template data-pems-template="lc-alert"><div class="alert" data-slot="root"><strong><i class="bi" aria-hidden="true" data-slot="icon"></i> <span data-slot="title"></span></strong><ul data-slot="items"></ul></div></template>
-        <template data-pems-template="lc-icon-button"><button type="button" data-slot="root"><i class="bi" aria-hidden="true" data-slot="icon"></i></button></template>
-        <template data-pems-template="lc-icon-button-secondary"><button type="button" class="btn btn-sm btn-outline-secondary" data-slot="root"><i class="bi" aria-hidden="true" data-slot="icon"></i></button></template>
-        <template data-pems-template="lc-icon-button-danger"><button type="button" class="btn btn-sm btn-outline-danger" data-slot="root"><i class="bi" aria-hidden="true" data-slot="icon"></i></button></template>
-        <template data-pems-template="lc-file-row"><li><i class="bi bi-file-earmark" aria-hidden="true"></i><span data-slot="name"></span><small class="text-muted" data-slot="size"></small></li></template>
-        <template data-pems-template="lc-text-li"><li data-slot="text"></li></template>
-        <template data-pems-template="lc-live"><div class="alert alert-warning lc-live" role="status"></div></template>
-        <template data-pems-template="lc-live-line"><div data-slot="text"></div></template>
-        <template data-pems-template="lc-chip"><span class="lc-chip" data-slot="root"><span data-slot="label"></span></span></template>
-        <template data-pems-template="lc-empty"><li class="lc-empty" data-slot="text"></li></template>
-        <template data-pems-template="lc-option"><li role="option" aria-selected="false" data-slot="root"><span data-slot="name"></span><small data-slot="sub"></small></li></template>
-        <template data-pems-template="lc-menu-wait"><li class="px-3 py-2"></li></template>
-        <template data-pems-template="lc-menu-note"><li><span class="dropdown-item-text small text-muted" data-slot="text"></span></li></template>
-        <template data-pems-template="lc-menu-item"><li><button type="button" class="dropdown-item" data-slot="button"></button></li></template>
-        <template data-pems-template="lc-chain-item"><li><span data-slot="name"></span></li></template>
-        <template data-pems-template="lc-upload-row"><li><span data-slot="name"></span><progress max="100" value="0"></progress></li></template>
-        break;
     case ScriptTemplateSet.GlobalSearch:
         <template data-pems-template="search-panel"><div class="pems-search-panel"></div></template>
         <template data-pems-template="search-wrapper"><div class="pems-search-wrapper"></div></template>

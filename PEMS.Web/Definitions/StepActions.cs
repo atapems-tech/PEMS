@@ -18,6 +18,9 @@ public static class ActionScope
 {
     private static readonly AsyncLocal<IServiceProvider?> Ambient = new();
 
+    /// <summary>SCRUM-1080: whether a transaction runs already; an action run by a step of another one (action.run) works in it.</summary>
+    public static bool Running => Ambient.Value is not null;
+
     public static ActionScopeHandle Open(IServiceScopeFactory scopes)
     {
         if (Ambient.Value is { } provider) return new ActionScopeHandle(provider, null);
@@ -290,7 +293,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             return ActionOutcome.Done(last?.Message, last?.Redirect, returned) with { Secret = secret };
         }
 
-        return useTransaction ? await transaction.RunAsync(RunSteps, ct) : await RunSteps();
+        return useTransaction && !ActionScope.Running ? await transaction.RunAsync(RunSteps, ct) : await RunSteps();
     }
 }
 

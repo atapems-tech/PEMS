@@ -166,6 +166,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         RecordRules.Validate(root["rules"], parsed, errors);
         RecordSearch.Validate(root["search"], parsed, errors);
         RecordReminders.Validate(root["reminders"], parsed, errors);
+        RecordFollows.Validate(root["follows"], parsed, catalog ?? PlatformCatalog.Value, errors);   // SCRUM-1130
         RecordIndex.Validate(root["index"], parsed, errors);   // SCRUM-1250 (wave 2f)
         // SCRUM-1270: the rows each role sees (as a record type's rowAccess), and the record type the model was converted from (its table moves once, ModelSchemaApplier)
         RecordRowAccess.Validate(root["rowAccess"], parsed, errors);

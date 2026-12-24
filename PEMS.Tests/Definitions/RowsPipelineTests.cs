@@ -193,7 +193,6 @@ public sealed class RowsPipelineTests
         => await Assert.ThrowsAsync<PEMS.Application.Grids.GridQueryException>(() => RunEach("""[ { "join": { "source": "lines", "args": { "order": "row:order" }, "columns": { "line": "id" } } } ]""",
             Enumerable.Range(10, RowsPipelineEach.MaxAsked + 1).Select(i => Row(("order", i))).ToList()));
     // SCRUM-1067: union, unpivot, texts and the median
-
     [Fact]
     public void The_rows_of_another_source_are_added_under_the_names_of_these()
     {

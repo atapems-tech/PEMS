@@ -88,7 +88,15 @@ public sealed record FlowVoteEach(string Field, string Entity, string Match, str
 }
 
 /// <summary>SCRUM-1304 (E1-B12): a timer of a flow: after <see cref="AfterHours"/> in <see cref="Status"/> (again every <see cref="RepeatHours"/>), notify the roles or take the transition.</summary>
-public sealed record FlowTimer(string Status, int AfterHours, int? RepeatHours, IReadOnlyList<string> Roles, JsonObject? Text, string? Transition);
+public sealed record FlowTimer(string Status, int AfterHours, int? RepeatHours, IReadOnlyList<string> Roles, JsonObject? Text, string? Transition)
+{
+    /// <summary>SCRUM-1080: a timer over rows instead of a status: the rows of this where take the transition (<c>param:cutoff</c>: the day of <see cref="AgeSetting"/>).</summary>
+    public JsonObject? Where { get; init; }
+
+    /// <summary>SCRUM-1080: the app setting with the age, a whole number of <see cref="AgeUnit"/>; missing or 0 turns the timer off.</summary>
+    public string? AgeSetting { get; init; }
+    public string AgeUnit { get; init; } = "days";
+}
 
 public sealed record FlowResponsible(string Kind, int? Level, string? Field, string? Skip)
 {
@@ -113,6 +121,21 @@ public sealed record FlowEffect(string Kind, string? Field, JsonNode? Value, str
 {
     /// <summary>SCRUM-1250 (wave 2, P21): the effect as written, when a notify uses the inputs of <see cref="RecordNotify"/> (to, exceptActor, when, title, link); null for the old roles effect.</summary>
     public JsonObject? Notify { get; init; }
+
+    /// <summary>SCRUM-1080: the condition of an effect other than notify over record, user, posted and step; an effect whose condition does not hold is left out. Null: it always runs.</summary>
+    public string? When { get; init; }
+
+    /// <summary>SCRUM-1080: create-record, <c>onExisting: "keep"</c>: a row with the same link and <see cref="Key"/> stays as it is.</summary>
+    public bool KeepExisting { get; init; }
+
+    /// <summary>SCRUM-1080: create-record, <c>each: { model, match, where }</c>: one new record for each matched row, which the values read as <c>row</c>; null = one record.</summary>
+    public JsonObject? Each { get; init; }
+
+    /// <summary>SCRUM-1080: create-record, <c>after</c>: the effects after the new row (as those of record.create), over that row.</summary>
+    public JsonObject? After { get; init; }
+
+    /// <summary>SCRUM-1080: personal-rules, the effect as written (<see cref="RecordPersonalRules"/>).</summary>
+    public JsonObject? Rules { get; init; }
 
     /// <summary>SCRUM-1304 (E1-B4): create-record's values, a field of the new record to an expression over record and user; null for none.</summary>
     public JsonObject? Values { get; init; }
@@ -302,19 +325,20 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         var timers = (root["timers"] as JsonArray ?? []).OfType<JsonObject>()
             .Select(t => (Status: KindChecks.Str(t["status"]), After: t["afterHours"] is JsonValue a && a.TryGetValue<int>(out var after) ? after : 0,
                 Repeat: t["repeatHours"] is JsonValue r && r.TryGetValue<int>(out var repeat) && repeat > 0 ? (int?)repeat : null, Node: t))
-            .Where(t => t.Status is not null && t.After > 0)
-            .Select(t => new FlowTimer(t.Status!, t.After, t.Repeat, Names(t.Node["notify"]?["roles"]), t.Node["notify"]?["text"] as JsonObject, KindChecks.Str(t.Node["transition"])))
+            .Where(t => t.Status is not null && t.After > 0 || t.Node["where"] is JsonObject)
+            .Select(t => new FlowTimer(t.Status ?? "", t.After, t.Repeat, Names(t.Node["notify"]?["roles"]), t.Node["notify"]?["text"] as JsonObject, KindChecks.Str(t.Node["transition"])) { Where = t.Node["where"] as JsonObject, AgeSetting = KindChecks.Str(t.Node["age"]?["setting"]), AgeUnit = KindChecks.Str(t.Node["age"]?["unit"]) ?? "days" })
             .ToList();
-        return statuses.Count == 0 ? null : new ModelFlow(modelKey, KindChecks.Str(root["slug"]) ?? model, statuses, transitions) { Timers = timers, Rows = root["rows"] as JsonObject, Facts = ModelFlowRouting.FactsOf(root["facts"]) };
+        return statuses.Count == 0 ? null : new ModelFlow(modelKey, KindChecks.Str(root["slug"]) ?? model, statuses, transitions) { Timers = timers, StartGiven = KindChecks.Str(root["start"]) == "given", Rows = root["rows"] as JsonObject, Facts = ModelFlowRouting.FactsOf(root["facts"]) };
     }
 
     /// <summary>The effects of a list (a transition's <c>effects</c>, a status's <c>enter</c>).</summary>
-    private static List<FlowEffect> EffectsOf(JsonNode? node)
+    internal static List<FlowEffect> EffectsOf(JsonNode? node)
         => (node as JsonArray ?? []).OfType<JsonObject>()
             .Select(e => new FlowEffect(KindChecks.Str(e["kind"]) ?? "", KindChecks.Str(e["field"]), e["value"]?.DeepClone(), KindChecks.Str(e["model"]), NamesOf(e["roles"]), e["text"] as JsonObject,
                 KindChecks.Str(e["function"]))
             {
                 Notify = RecordNotify.IsExtended(e) ? e : null,   // SCRUM-1250 (wave 2, P21)
+                When = KindChecks.Str(e["kind"]) == "notify" ? null : KindChecks.Str(e["when"]), KeepExisting = KindChecks.Str(e["onExisting"]) == "keep", Each = e["each"] as JsonObject, After = e["after"] is JsonArray after ? new JsonObject { ["after"] = after.DeepClone() } : null, Rules = KindChecks.Str(e["kind"]) == RecordPersonalRules.Kind ? e : null,   // SCRUM-1080
                 Raw = RecordAllocations.IsKind(KindChecks.Str(e["kind"])) ? e : null,   // SCRUM-1250 (ERP round 1)
                 Values = e["values"] as JsonObject, Match = e["match"] as JsonObject, Where = e["where"] as JsonObject, ExceptSelf = IsOn(e["exceptSelf"]), Set = e["set"] as JsonObject,
                 Transition = KindChecks.Str(e["transition"]), Link = KindChecks.Str(e["link"]), Types = NamesOf(e["types"]), First = e["first"] as JsonObject, Lookups = e["lookups"] as JsonArray, Key = NamesOf(e["key"]), Post = e[RecordPosting.Kind] as JsonObject,
@@ -335,6 +359,9 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
 
     /// <summary>SCRUM-1250 (wave 2, P17): the rows part of the flow (<see cref="ModelFlowRows"/>): a record with a scope reads its statuses and transitions from rows.</summary>
     public JsonObject? Rows { get; init; }
+
+    /// <summary>SCRUM-1080: <c>"start": "given"</c>: a create that gives the status field a status of the flow starts there; without one (or without this input) a record starts in the initial status.</summary>
+    public bool StartGiven { get; init; }
 
     /// <summary>SCRUM-1250 (wave 2, P17): this flow was built from the rows of one scope (its steps need the rows' gate, not roles or permissions).</summary>
     public bool Resolved { get; init; }
@@ -438,11 +465,15 @@ public static class ModelFlows
         return ModelFlow.Parse(type.Key, published?.PayloadJson);
     }
 
-    /// <summary>A new record starts in the initial status, whatever was posted for the status field.</summary>
+    /// <summary>A new record starts in the initial status, whatever was posted for the status field (unless the flow keeps a given start, <see cref="ModelFlow.StartGiven"/>).</summary>
     public static void SetInitial(ModelFlow flow, RecordType type, Dictionary<string, object?> row)
     {
-        if (ModelFlow.StatusField(type) is { } field && flow.Initial is { } initial) row[field.Name] = initial.Slug;
+        if (ModelFlow.StatusField(type) is { } field && StartOf(flow, row.GetValueOrDefault(field.Name)) is { } start) row[field.Name] = start.Slug;
     }
+
+    /// <summary>SCRUM-1080: the status a new record starts in: the given one when the flow keeps it and knows it, else the initial one.</summary>
+    public static FlowStatus? StartOf(ModelFlow flow, object? given)
+        => flow.StartGiven && flow.Status(given as string) is { Retired: false } status ? status : flow.Initial;
 
     /// <summary>
     /// The start of a new record <paramref name="row"/> (its <c>id</c> given) in the history (no transition, from nothing to the initial status); SCRUM-1287: its employee is the flow's initiator.
@@ -451,7 +482,7 @@ public static class ModelFlows
     public static async Task<ActionOutcome?> StartedAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type, Dictionary<string, object?> row, ActionInvocation invocation,
         CancellationToken ct)
     {
-        if (flow.Initial is not { } initial) return null;
+        if (StartOf(flow, ModelFlow.StatusField(type) is { } startField ? row.GetValueOrDefault(startField.Name) : null) is not { } initial) return null;
         var id = Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
         var initiator = await ModelFlowActors.EmployeeOfAsync(db, invocation.UserName, ct);
         // SCRUM-1250 (wave 2, P17): a record with a scope starts in the status row its create picked; it gets no task
@@ -879,10 +910,16 @@ public static class ModelFlows
 
     /// <summary>One effect of <paramref name="transition"/>, inside the move's transaction (SCRUM-1304 B7: a call gets the move's services, which its tests show).</summary>
     public static async Task<ActionOutcome?> RunEffectAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row, RecordField statusField,
-        FlowTransition transition, string? from, FlowEffect effect, ActionInvocation invocation, CancellationToken ct)
+        FlowTransition transition, string? from, FlowEffect effect, ActionInvocation invocation, CancellationToken ct, IReadOnlyDictionary<string, object?>? matched = null)
     {
+        if (effect.When is { } when && !await EffectHoldsAsync(db, when, row, StepRoot(type, statusField, transition, from, row, invocation), invocation, ct)) return null;   // SCRUM-1080
         switch (effect.Kind)
         {
+            case RecordPersonalRules.Kind:   // SCRUM-1080
+                if (effect.Rules is not { } personal) return NotSetUp();
+                await RecordPersonalRules.RunAsync(services, db, type, id, new Dictionary<string, object?>(row, StringComparer.Ordinal), personal, invocation,
+                    (then, rule, owner) => ModelFlow.EffectsOf(new JsonArray(then)) is [var one] ? RunEffectAsync(services, db, type, id, row, statusField, transition, from, one, owner, ct, rule) : Task.FromResult<ActionOutcome?>(NotSetUp()), ct);
+                return null;
             case "set-field":
             {
                 // a field of the model (never the status, which is the transition's); "now" for a date, "user" for a user field; no value clears it
@@ -912,7 +949,7 @@ public static class ModelFlows
                 return null;
             }
             case "create-record":
-                return await CreateRecordAsync(services, db, type, id, row, effect, invocation, ct, StepRoot(type, statusField, transition, from, row, invocation));
+                return await CreateRecordAsync(services, db, type, id, row, effect, invocation, ct, StepRoot(type, statusField, transition, from, row, invocation), matched);
             case "update-records":
                 return await UpdateRecordsAsync(services, db, type, id, row, effect, invocation, ct, StepRoot(type, statusField, transition, from, row, invocation));
             case "clone-record":
@@ -940,6 +977,23 @@ public static class ModelFlows
         }
     }
 
+    /// <summary>SCRUM-1080: whether the condition of an effect holds over the record, the user, the posted values and the step; one that cannot be worked out does not hold.</summary>
+    private static async Task<bool> EffectHoldsAsync(PEMSDbContext db, string when, IReadOnlyDictionary<string, object?> row, IReadOnlyDictionary<string, object?> step, ActionInvocation invocation, CancellationToken ct)
+        => EffectHolds(when, row, step, await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, [when], ct), invocation.Values, DateTime.Now);
+
+    public static bool EffectHolds(string when, IReadOnlyDictionary<string, object?> row, IReadOnlyDictionary<string, object?> step, FlowUser user, IReadOnlyDictionary<string, string?> posted, DateTime now)
+    {
+        try
+        {
+            return ExpressionCompiler.Compile(when, SlugWorkflowShape.WhenRoots).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
+            {
+                ["record"] = row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal), ["user"] = user.Root(),
+                ["posted"] = posted.ToDictionary(p => p.Key, p => (object?)p.Value, StringComparer.Ordinal), ["step"] = step.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
+            }, now));
+        }
+        catch (ExpressionException) { return false; }
+    }
+
     /// <summary>
     /// SCRUM-1250 (ERP round 1): the <c>step</c> root of an effect's values: the step (<c>slug</c>), where the record was (<c>from</c>) and where it is now (<c>to</c>: the step's target, or the
     /// status a settle effect before this one landed it in), both also as the status column stores them (<c>fromValue</c>, <c>toValue</c>), and the posted <c>comment</c>.
@@ -961,21 +1015,34 @@ public static class ModelFlows
     /// numbering, its own initial status and start, rollups; <see cref="RecordWrites.CreateAsync"/>) in the step's transaction, so a refusal undoes the whole step.
     /// </summary>
     private static async Task<ActionOutcome?> CreateRecordAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> record, FlowEffect effect,
-        ActionInvocation invocation, CancellationToken ct, IReadOnlyDictionary<string, object?>? step = null)
+        ActionInvocation invocation, CancellationToken ct, IReadOnlyDictionary<string, object?>? step = null, IReadOnlyDictionary<string, object?>? matched = null)
     {
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(effect.Model, ct) is not { IsModel: true } target) return NotSetUp();
+        if (effect.Each is { } each)   // SCRUM-1080: one new record for each matched row of a model
+        {
+            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(KindChecks.Str(each["model"]), ct) is not { IsModel: true } source) return NotSetUp();
+            var found = new List<object?>();
+            var of = UpdateRecordsFilter(type, id, record, source, effect with { Where = each["where"] as JsonObject, Match = each["match"] as JsonObject }, invocation.UserName, found, invocation.Values);
+            var rows = (await RecordDb.RowsAsync(db, $"SELECT TOP ({MaxUpdatedRecords + 1}) {RecordSql.Sys(source, "id")} FROM {RecordSql.Quoted(source.Key)}{of} ORDER BY {RecordSql.Sys(source, "id")};", found, ["id"], ct))
+                .Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).ToList();
+            if (TooManyRecords(rows.Count) is { } many) return many;
+            foreach (var one in rows)
+                if (await RecordFields.RowAsync(db, source, one, ct) is { } sourceRow && await CreateRecordAsync(services, db, type, id, record, effect with { Each = null }, invocation, ct, step, sourceRow) is { } refusedRow) return refusedRow;
+            return null;
+        }
         if (effect.Lookups is { Count: > 0 } lookups)   // SCRUM-1250 (wave 2d): the labels of the rows this record's lookups point to, readable in values as record.name
         {
             var labelled = new List<Dictionary<string, object?>> { new(record, StringComparer.Ordinal) };
             await RecordLookups.ApplyAsync(services, db, type, labelled, lookups.ToJsonString(), invocation.Roles, invocation.UserName, invocation.Culture, ct);
             record = labelled[0];
         }
-        var (row, problem) = NewRow(type, id, record, target, effect, invocation.UserName, invocation.Roles, await EffectUserAsync(db, effect, invocation, ct), invocation.Values, step);
+        var (row, problem) = NewRow(type, id, record, target, effect, invocation.UserName, invocation.Roles, await EffectUserAsync(db, effect, invocation, ct), invocation.Values, step, matched);
         if (row is null) return ActionOutcome.Refused(problem ?? Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
         if (effect.Key.Count > 0 && await KeyedRowAsync(db, target, effect, row, ct) is { } held)   // SCRUM-1069
-            return await RecordWrites.UpdateAsync(services, db, target, Convert.ToInt32(held["id"], CultureInfo.InvariantCulture), held,
+            return effect.KeepExisting ? null : await RecordWrites.UpdateAsync(services, db, target, Convert.ToInt32(held["id"], CultureInfo.InvariantCulture), held,
                 row.Where(v => v.Key != "id" && target.Field(v.Key) is not null).ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal), invocation.UserName, ct);
-        return await RecordWrites.CreateAsync(services, db, target, row, invocation.UserName, invocation.Roles, null, ct);
+        if (await RecordWrites.CreateAsync(services, db, target, row, invocation.UserName, invocation.Roles, null, ct) is { } uncreated) return uncreated;
+        return effect.After is null ? null : await RecordEffects.AfterAsync(services, db, target, effect.After, RecordLookups.Id(row.GetValueOrDefault("id")) ?? 0, null, row, invocation, ct);   // SCRUM-1080
     }
 
     /// <summary>SCRUM-1069: the first row of <paramref name="target"/> with the link and the key values of <paramref name="row"/>, or null.</summary>
@@ -1174,7 +1241,8 @@ public static class ModelFlows
     /// worked out or does not fit its field. Pure, so it is tested without a database.
     /// </summary>
     public static (Dictionary<string, object?>? Row, TranslatableText? Problem) NewRow(RecordType type, int id, IReadOnlyDictionary<string, object?> record, RecordType target, FlowEffect effect,
-        string? userName, IReadOnlyCollection<string> roles, FlowUser? user = null, IReadOnlyDictionary<string, string?>? posted = null, IReadOnlyDictionary<string, object?>? step = null)
+        string? userName, IReadOnlyCollection<string> roles, FlowUser? user = null, IReadOnlyDictionary<string, string?>? posted = null, IReadOnlyDictionary<string, object?>? step = null,
+        IReadOnlyDictionary<string, object?>? matched = null)
     {
         var row = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var f in target.Fields.Where(f => f.Default is not null))
@@ -1185,7 +1253,7 @@ public static class ModelFlows
         var back = effect.Field is not null ? target.Field(effect.Field) : target.Fields.FirstOrDefault(f => f.Type == "lookup" && f.Target == type.Key);
         if (effect.Field is not null && back is not { Type: "lookup" }) return (null, null);
         if (back is not null) row[back.Name] = id;
-        return Worked(effect.Values, record, target, row, userName, roles, user, posted, step) is { } problem ? (null, problem) : (row, null);
+        return Worked(effect.Values, record, target, row, userName, roles, user, posted, step, matched) is { } problem ? (null, problem) : (row, null);
     }
 
     /// <summary>notify: an in-app notification to every active user in one of the effect's roles (at most <see cref="MaxNotified"/>), with a link to the record, in the language of the request.</summary>

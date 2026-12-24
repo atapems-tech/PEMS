@@ -9,8 +9,6 @@ PEMS.Web/Services/MigratorCenter.cs | clean | f163f4494f |  |
 PEMS.Web/Services/NavigationMenuPageService.cs | clean | c70efb8952 |  | 
 PEMS.Web/Services/NavigationVisibilityPageService.cs | clean | 06510f08c8 |  | 
 PEMS.Web/Services/NumberingPageService.cs | clean | 359eb04bc6 |  | 
-PEMS.Web/Services/OrganizationImportPageService.cs | fix | 9f46817ea2 | module-code 44 | 
-PEMS.Web/Services/OrganizationPageService.cs | fix | 1b4f3ca055 | module-code 51 | 
 PEMS.Web/Services/PackageBuilder.cs | clean | c914b8590e |  | 
 PEMS.Web/Services/PermissionMatrixPageService.cs | clean | 43f11187d3 |  | 
 PEMS.Web/Services/ReportService.cs.cs | clean | ab8e48ab04 |  | 

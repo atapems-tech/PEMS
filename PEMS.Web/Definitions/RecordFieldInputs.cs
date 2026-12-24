@@ -43,6 +43,19 @@ public static class FieldNormalize
         return steps;
     }
 
+    /// <summary>SCRUM-1130: the cases of <c>numberingWhen</c>; null when the node is not such a list.</summary>
+    public static IReadOnlyList<(IReadOnlyDictionary<string, string> When, string Numbering)>? NumberingCases(JsonNode? node)
+    {
+        if (node is not JsonArray { Count: >= 1 and <= 5 } list) return null;
+        var cases = new List<(IReadOnlyDictionary<string, string>, string)>();
+        foreach (var item in list)
+        {
+            if (item is not JsonObject { Count: 2 } o || o["when"] is not JsonObject { Count: > 0 } when || EntityJson.Str(o["numbering"]) is not { } pattern || !RecordNumbers.IsComposed(pattern) || when.Any(w => EntityJson.Str(w.Value) is null)) return null;
+            cases.Add((when.ToDictionary(w => w.Key, w => EntityJson.Str(w.Value)!, StringComparer.Ordinal), pattern));
+        }
+        return cases;
+    }
+
     /// <summary>The definition check of <c>normalize</c>, <c>sanitize</c>, <c>clampInsteadOfRefuse</c> and a <c>default.next</c> of one field.</summary>
     public static void Validate(JsonObject f, string? type, string at, JsonArray fields, List<DefinitionFieldError> errors)
     {
@@ -50,8 +63,13 @@ public static class FieldNormalize
             errors.Add(new(at + "/normalize", "wrong-type", "Def_Err_Type", $"normalize is a list of 1 to {MaxSteps} steps on a text field: {string.Join(", ", Kinds)} or {{ \"cut\": 1..{MaxCut} }} or {{ \"replace\": [from, to] }}."));
         if (f["sanitize"] is { } sanitize && (type != "text" || EntityJson.Str(sanitize) != RichText))
             errors.Add(new(at + "/sanitize", "wrong-type", "Def_Err_Type", $"sanitize is \"{RichText}\", on a text field."));
+        if (f["derived"] is { } derived && !(derived is JsonValue dv && dv.TryGetValue<bool>(out _)))   // SCRUM-1080
+            errors.Add(new(at + "/derived", "wrong-type", "Def_Err_Type", "derived is true or false: false leaves the field out of the model's derived pages, forms and exports."));
         if (f["clampInsteadOfRefuse"] is { } clamp && (type is not ("number" or "decimal") || clamp is not JsonValue cv || !cv.TryGetValue<bool>(out _) || f["min"] is null && f["max"] is null))
             errors.Add(new(at + "/clampInsteadOfRefuse", "wrong-type", "Def_Err_Type", "clampInsteadOfRefuse is true or false, on a number or decimal field with min or max."));
+        if (f["numberingWhen"] is { } cases && (type != "text" || f["numbering"] is null || NumberingCases(cases) is not { } read || read.Any(c => c.When.Keys.Any(k => !fields.OfType<JsonObject>().Any(o => EntityJson.Str(o["slug"]) == k))
+            || RecordNumbers.Problem(c.Numbering, n => EntityJson.Str(fields.OfType<JsonObject>().FirstOrDefault(o => EntityJson.Str(o["slug"]) == n)?["type"]), withId: false) is not null)))   // SCRUM-1130
+            errors.Add(new(at + "/numberingWhen", "wrong-type", "Def_Err_Type", "numberingWhen is a list of 1 to 5 { when: { field: value }, numbering } on a numbered text field; a numbering there is a composed pattern over fields of the model."));
         if (f["numberingScope"] is { } numberingScope)
         {
             if (type != "text" || EntityJson.Str(f["numbering"]) is not { } pattern || !RecordNumbering.ModelPattern.IsMatch(pattern) || NumberingScope(numberingScope) is not { } counted)

@@ -76,8 +76,7 @@ public class FirstPassApprovalPrototypeTests
         var project = await SeedProjectAsync(ctx, "B");
         var employeeId = await SeedEmployeeAsync(ctx, "B");
         var runtime = new WorkflowRuntimeService(ctx);
-        var letters = new PEMS.Tests.TestSupport.FakeLetterService();
-        var workflow = new DocumentWorkflowService(ctx, runtime, letters, new PEMS.Tests.TestSupport.FakeRecordCreator(), new AccessControlService(ctx));
+        var workflow = new DocumentWorkflowService(ctx, runtime, new PEMS.Tests.TestSupport.FakeRecordCreator(), new AccessControlService(ctx));
 
         var doc = new EngineeringDocument
         {
@@ -205,8 +204,7 @@ public class FirstPassApprovalPrototypeTests
         var project = await SeedProjectAsync(ctx, tag);
         var employeeId = await SeedEmployeeAsync(ctx, tag);
         var runtime = new WorkflowRuntimeService(ctx);
-        var letters = new PEMS.Tests.TestSupport.FakeLetterService();
-        var workflow = new DocumentWorkflowService(ctx, runtime, letters, new PEMS.Tests.TestSupport.FakeRecordCreator(), new AccessControlService(ctx));
+        var workflow = new DocumentWorkflowService(ctx, runtime, new PEMS.Tests.TestSupport.FakeRecordCreator(), new AccessControlService(ctx));
 
         var doc = new EngineeringDocument
         {

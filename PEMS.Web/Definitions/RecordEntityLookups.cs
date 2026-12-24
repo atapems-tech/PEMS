@@ -133,13 +133,17 @@ public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : IDataSour
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(System.Text.Json.Nodes.JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var flag in new[] { "activeOnly", "exceptSelf", "withEmployee" })
+        foreach (var flag in new[] { "activeOnly", "exceptSelf", "withEmployee", "byRelation" })
             if (parameters?[flag] is { } a && !(a is System.Text.Json.Nodes.JsonValue av && av.TryGetValue<bool>(out _))) errors.Add(new("/" + flag, "wrong-type", "Def_Err_Type", flag + " is true or false."));
         if (parameters?["firstWithPermission"] is { } right && !(EntityJson.Str(right) is { } name && name.Split('.') is [{ Length: > 0 }, { Length: > 0 }])) errors.Add(new("/firstWithPermission", "wrong-type", "Def_Err_Type", "firstWithPermission is a permission name, as in Module.Action."));
         if (parameters?["readers"] is { } readers && (EntityJson.Names(readers).Count == 0 || EntityJson.Names(readers).Any(string.IsNullOrWhiteSpace))) errors.Add(new("/readers", "wrong-type", "Def_Err_Type", "readers is a list of role names: any other user gets no options."));
         if (parameters?["value"] is { } value && EntityJson.Str(value) is not ("id" or "userName")) errors.Add(new("/value", "wrong-type", "Def_Err_Type", "value is userName (the default, what a user field stores) or id (what a field with a user id stores)."));
         return errors;
     }
+
+    /// <summary>SCRUM-1080: the place of an employee in <c>byRelation</c>: 0 a manager of the reader, 1 a peer, 2 somebody below, 3 anybody else. Pure.</summary>
+    public static int RelationRank(PEMS.Application.Organization.OrgRelations relations, int? employee)
+        => employee is not { } id ? 3 : relations.ManagerEmployeeIds.Contains(id) ? 0 : relations.PeerEmployeeIds.Contains(id) ? 1 : relations.SubordinateIds.Contains(id) ? 2 : 3;
 
     /// <summary>SCRUM-1080: whether these roles are given options: every user without <c>readers</c>, else a user with one of its roles. Pure.</summary>
     public static bool MayRead(string? readers, IReadOnlyCollection<string> roles)
@@ -161,7 +165,13 @@ public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : IDataSour
         if (request.Parameters.GetValueOrDefault("exceptSelf") is "true") users = users.Where(u => u.UserName != request.UserName);
         var byId = request.Parameters.GetValueOrDefault("value") is "id";
         var ordered = holders is null ? users.OrderBy(u => u.FullName) : users.OrderBy(u => holders.Contains(u.Id) ? 0 : 1).ThenBy(u => u.FullName);
-        var rows = await ordered.ThenBy(u => u.UserName).Take(MaxOptions).Select(u => new { u.Id, u.UserName, u.FullName }).ToListAsync(ct);
+        var rows = await ordered.ThenBy(u => u.UserName).Take(MaxOptions).Select(u => new { u.Id, u.UserName, u.FullName, u.EmployeeId }).ToListAsync(ct);
+        if (request.Parameters.GetValueOrDefault("byRelation") is "true"   // SCRUM-1080: the reader's managers first, then the peers, the people below, the others; each by name
+            && await db.Users.AsNoTracking().Where(u => u.UserName == request.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct) is { } own)
+        {
+            var relations = await scope.ServiceProvider.GetRequiredService<PEMS.Application.Organization.IOrganizationSubordinateResolver>().GetRelationsAsync(own, null, ct);
+            rows = rows.OrderBy(r => RelationRank(relations, r.EmployeeId)).ToList();   // a stable sort: the order by name stays inside each group
+        }
         return rows.Where(r => !string.IsNullOrEmpty(r.UserName))
             .Select(r => new FieldOption { Value = byId ? r.Id.ToString(CultureInfo.InvariantCulture) : r.UserName!, Label = TranslatableText.Literal(string.IsNullOrWhiteSpace(r.FullName) ? r.UserName! : r.FullName) }).ToList();
     }

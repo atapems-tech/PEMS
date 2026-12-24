@@ -65,10 +65,6 @@ PEMS.Domain/Entities/EquipmentClass.cs | clean | 682604299a |  |
 PEMS.Domain/Entities/EquipmentClassificationSuggestion.cs | clean | 7a5fa5b5df |  | 
 PEMS.Domain/Entities/EquipmentCriticality.cs | clean | 2f917bb2a1 |  | 
 PEMS.Domain/Entities/EquipmentDatasheet.cs | clean | c28b9a5b97 |  | 
-PEMS.Domain/Entities/EquipmentFunctionalLocationAssignmentBatch.cs | clean | 2d8ab6453c |  | 
-PEMS.Domain/Entities/EquipmentFunctionalLocationAssignmentRow.cs | clean | 23b86381a6 |  | 
-PEMS.Domain/Entities/EquipmentImportBatch.cs | clean | cc7e7b75d4 |  | 
-PEMS.Domain/Entities/EquipmentImportRow.cs | clean | 47f58a8906 |  | 
 PEMS.Domain/Entities/EquipmentNozzle.cs | clean | 8301bc6c79 |  | 
 PEMS.Domain/Entities/EquipmentTag.cs | clean | 625591c17a |  | 
 PEMS.Domain/Entities/EvaluationProfile.cs | clean | 3a04fda35d |  | 
@@ -77,8 +73,6 @@ PEMS.Domain/Entities/FailureRecord.cs | clean | b4af221232 |  |
 PEMS.Domain/Entities/FailureTaxonomy.cs | clean | ecba03b09a |  | 
 PEMS.Domain/Entities/Finding.cs | clean | a50bb38434 |  | 
 PEMS.Domain/Entities/FunctionalLocation.cs | clean | 40a285cd6e |  | 
-PEMS.Domain/Entities/FunctionalLocationImportBatch.cs | clean | 1dd1f953b1 |  | 
-PEMS.Domain/Entities/FunctionalLocationImportRow.cs | clean | db4495560a |  | 
 PEMS.Domain/Entities/GasParameterLimit.cs | clean | d6163fb4d1 |  | 
 PEMS.Domain/Entities/GasReading.cs | clean | 3e8c7188b3 |  | 
 PEMS.Domain/Entities/GasTest.cs | clean | 41a680df95 |  | 
@@ -117,7 +111,6 @@ PEMS.Domain/Entities/LetterRoutingRule.cs | clean | 6b8d92e921 |  |
 PEMS.Domain/Entities/LetterStar.cs | clean | 5902826e76 |  | 
 PEMS.Domain/Entities/LetterTag.cs | clean | 04b0205855 |  | 
 PEMS.Domain/Entities/LetterTemplate.cs | clean | e323de3a34 |  | 
-PEMS.Domain/Entities/LetterUserSetting.cs | clean | d93b34513e |  | 
 PEMS.Domain/Entities/LetterUserState.cs | clean | 6fcc5ccda8 |  | 
 PEMS.Domain/Entities/LetterVersion.cs | clean | f6dba44117 |  | 
 PEMS.Domain/Entities/LetterViewLog.cs | clean | 53c5f9452e |  | 
@@ -161,7 +154,7 @@ PEMS.Domain/Entities/NumberingSequence.cs | clean | 5d5bcb5825 |  |
 PEMS.Domain/Entities/PMTemplate.cs | clean | d4477fa0b0 |  | 
 PEMS.Domain/Entities/Panel.cs | clean | 6b67937909 |  | 
 PEMS.Domain/Entities/PartCatalogue/PartCatalogueReference.cs | clean | d359e981c7 |  | 
-PEMS.Domain/Entities/PartCatalogue/PartCatalogueRequest.cs | clean | 9fa7e8dd0b |  | 
+PEMS.Domain/Entities/PartCatalogue/PartCatalogueRequest.cs | clean | b640fa9aef |  | 
 PEMS.Domain/Entities/PartCatalogue/PartCatalogueSettings.cs | clean | cbb56c4b3e |  | 
 PEMS.Domain/Entities/PartCatalogue/PartCatalogueWorkflow.cs | clean | 8386764e9d |  | 
 PEMS.Domain/Entities/PasswordHistoryEntry.cs | clean | f9479ad448 |  | 

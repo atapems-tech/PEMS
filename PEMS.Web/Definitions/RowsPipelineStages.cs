@@ -12,15 +12,16 @@ namespace PEMS.Web.Definitions;
 //   union    { source, args?, columns? }             the rows of another source after the rows so far; columns: new name to its column (every column under its own name when left out)
 //   group    { by, measures: { name: { calc, of?, when? } } }   one row per value of by; by [] is one row of totals, also of no rows
 //   window   { by?, order, columns: { name: { calc, of? } } }   a value read over the neighbours of the row in its group: rank, previous, next, runningSum, sum, count
+//   ancestors, simulate                               a series of values made from a row (RowsPipelineSeries.cs)
 //   unpivot  { columns, name?, value?, skipEmpty? }  one row per named column of a row: its name (in "key") and its value (in "value"), beside the other columns (a row of totals as a list)
 //   texts    { name: { of, texts: { "Open": { fa, en } } } }  the text of a code in the reader's language; a value without an entry stays as it is
 //   ancestors, simulate                               a series of values made from a row (RowsPipelineSeries.cs)
 //   sort     [ "-count", "name" ]    limit  10    select  { "new": "old" }
 public static class RowsPipelineStages
 {
-    public static readonly IReadOnlySet<string> Names = new HashSet<string>(StringComparer.Ordinal) { "split", "where", "compute", "join", "union", "group", "window", "unpivot", "texts", "ancestors", "simulate", "sort", "limit", "select" };
+    public static readonly IReadOnlySet<string> Names = new HashSet<string>(StringComparer.Ordinal) { "split", "where", "compute", "join", "union", "group", "window", "ancestors", "simulate", "unpivot", "texts", "sort", "limit", "select" };
     public static readonly IReadOnlySet<string> ComputeFunctions = new HashSet<string>(StringComparer.Ordinal) { "days", "hours", "ln", "exp", "pow" };
-    public static readonly IReadOnlySet<string> MeasureFunctions = new HashSet<string>(StringComparer.Ordinal) { "count", "countDistinct", "sum", "avg", "min", "max", "median", "first", "last", "slope", "intercept" };
+    public static readonly IReadOnlySet<string> MeasureFunctions = new HashSet<string>(StringComparer.Ordinal) { "count", "countDistinct", "sum", "avg", "min", "max", "median", "first", "last", "slope", "intercept", "join" };
     public static readonly IReadOnlySet<string> WindowFunctions = new HashSet<string>(StringComparer.Ordinal) { "rank", "previous", "next", "runningSum", "sum", "min", "max", "count" };
     public static readonly string[] Roots = ["row", "param"];
 
@@ -195,6 +196,7 @@ public static class RowsPipelineStages
             "max" => values.Order(ByValue).Last(),
             "first" => values[0],
             "last" => values[^1],
+            "join" => string.Join(EntityJson.Str(measure["separator"]) ?? ", ", values.Select(Text)),   // SCRUM-1080: the texts of the rows as one text, in their order
             _ => null,
         };
     }

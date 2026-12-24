@@ -340,6 +340,7 @@
           "parameters": {
             "value": "id",
             "exceptSelf": true,
+            "byRelation": true,
             "withEmployee": true
           }
         }

@@ -318,8 +318,8 @@ public class ExecutiveDashboardService : IExecutiveDashboardService
     {
         var report = await _correspondence.GetReportAsync(r.ProjectId);
         var today = DateTime.Today;
-        var answered = LetterResponseRules.AnsweredChildStatuses;
-        var finished = LetterResponseRules.FinishedStatuses;
+        string[] answered = ["Issued", "Sent", "Acknowledged", "Closed", "Registered", "UnderReview", "Referred"];   // an answer that has left or arrived, as the letter model counts it
+        string[] finished = ["Closed", "Rejected"];
 
         var letters = _context.Letters.AsNoTracking().Where(l => l.IsActive && l.ResponseRequired && l.ResponseDueDate != null && l.ResponseDueDate < today
             && !finished.Contains(l.Status)

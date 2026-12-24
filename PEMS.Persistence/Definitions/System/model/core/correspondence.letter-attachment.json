@@ -26,7 +26,11 @@
         "columns": {
           "letter": "LetterId",
           "file-name": "FileName",
-          "file-path": "FilePath"
+          "file-path": "FilePath",
+          "file-extension": "FileExtension",
+          "file-size": "FileSize",
+          "mime-type": "MimeType",
+          "ai-status": "AIStatus"
         },
         "system": {
           "is-active": "IsActive",
@@ -65,11 +69,49 @@
           "fa": "مسیر",
           "en": "Path"
         }
+      },
+      {
+        "slug": "file-extension",
+        "type": "text",
+        "title": {
+          "fa": "پسوند",
+          "en": "Extension"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "file-size",
+        "type": "number",
+        "title": {
+          "fa": "اندازه",
+          "en": "Size"
+        }
+      },
+      {
+        "slug": "mime-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع فایل",
+          "en": "File type"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "ai-status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت هوش مصنوعی",
+          "en": "AI status"
+        },
+        "maxLength": 200
       }
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "edit",
+        "delete"
       ],
       "derivedOff": [
         "create",
@@ -88,6 +130,23 @@
             "from": "letter"
           }
         ]
+      },
+      "gates": {
+        "remove": {
+          "where": {
+            "letter.registered-by": "$userId",
+            "letter.status": {
+              "in": [
+                "Draft",
+                "ReturnedForRevision"
+              ]
+            }
+          },
+          "message": {
+            "fa": "اجازه‌ی حذف این پیوست را ندارید.",
+            "en": "You may not remove this attachment."
+          }
+        }
       }
     },
     "sources": {

@@ -99,7 +99,8 @@
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "edit"
       ],
       "derivedOff": [
         "create",
@@ -194,6 +195,73 @@
           "permission": "Correspondence.View"
         }
       }
+    },
+    "rules": {
+      "validation": [
+        {
+          "when": "values.approver != row.approver and lookups.letter.status != 'PendingApproval'",
+          "on": "update",
+          "lookups": {
+            "letter": "letter"
+          },
+          "message": {
+            "fa": "فقط نامه‌ی در انتظار تایید قابل تغییر است.",
+            "en": "Only a letter waiting for approval can be changed."
+          }
+        },
+        {
+          "when": "values.approver != row.approver and row.status != 'Pending'",
+          "on": "update",
+          "message": {
+            "fa": "فقط مرحله‌ی هنوز بلاتکلیف (Pending) قابل جایگزینی است.",
+            "en": "Only a step that is still pending can be reassigned."
+          }
+        },
+        {
+          "when": "values.approver != row.approver and lookups.letter['registered-by'] == values.approver",
+          "on": "update",
+          "lookups": {
+            "letter": "letter"
+          },
+          "message": {
+            "fa": "نویسنده نمی‌تواند تاییدکننده‌ی نامه‌ی خودش باشد.",
+            "en": "The author cannot approve the letter."
+          }
+        },
+        {
+          "when": "values.approver != row.approver and counts.same > 0",
+          "on": "update",
+          "counts": {
+            "same": {
+              "recordType": "correspondence.letter-approval-step",
+              "match": {
+                "letter": "letter",
+                "approver": "approver"
+              }
+            }
+          },
+          "message": {
+            "fa": "این کاربر قبلاً در زنجیره‌ی این نامه هست.",
+            "en": "This user is already in the chain of the letter."
+          }
+        },
+        {
+          "when": "values.approver != row.approver and counts.holds == 0",
+          "on": "update",
+          "counts": {
+            "holds": {
+              "holder": {
+                "user": "approver",
+                "permission": "Correspondence.Approve"
+              }
+            }
+          },
+          "message": {
+            "fa": "این کاربر مجوز Approve مکاتبات را ندارد.",
+            "en": "This user does not hold the approve permission of correspondence."
+          }
+        }
+      ]
     }
   }
 }

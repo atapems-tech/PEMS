@@ -10,7 +10,7 @@ PEMS.Persistence/Servises/DatabaseUpdateService.cs | clean | e80e6069cc |  |
 PEMS.Persistence/Servises/DefinitionDesigner.cs | clean | cfadd28302 |  | 
 PEMS.Persistence/Servises/DefinitionImpactService.cs | clean | 50315a5dd1 |  | 
 PEMS.Persistence/Servises/DefinitionPublishGuard.cs | clean | 0282cfb0b1 |  | 
-PEMS.Persistence/Servises/DefinitionService.cs | fix | 9034c99e8e | module-names 8 | 
+PEMS.Persistence/Servises/DefinitionService.cs | fix | a8d2d43220 | module-names 8 | 
 PEMS.Persistence/Servises/DefinitionStore.cs | clean | b07b2ee844 |  | 
 PEMS.Persistence/Servises/DefinitionWorkbench.cs | clean | a93731bdaa |  | 
 PEMS.Persistence/Servises/DisciplineMasterService.cs | clean | 57b658352e |  | 
@@ -21,38 +21,28 @@ PEMS.Persistence/Servises/FtpUploadService.cs | clean | e40b5617ef |  |
 PEMS.Persistence/Servises/HashingStream.cs | clean | 6327ac5cdf |  | 
 PEMS.Persistence/Servises/InventoryTransactionService.cs | fix | 7f3f458184 | module-code 98 | 
 PEMS.Persistence/Servises/KindDesigner.cs | clean | bb81ff1cbe |  | 
-PEMS.Persistence/Servises/LetterComposeService.cs | fix | 2bc86bab64 | module-code 539 | 
-PEMS.Persistence/Servises/LetterFolderQuery.cs | fix | 00bcb4918b | module-code 76 | 
-PEMS.Persistence/Servises/LetterThreadQuery.cs | fix | 8393566f2e | module-code 116 | 
-PEMS.Persistence/Servises/LetterVisibility.cs | fix | bb5bddb4df | module-code 36 | 
 PEMS.Persistence/Servises/MaterialRequisitionLinker.cs | fix | 34c6e0d373 | module-code 47 | 
 PEMS.Persistence/Servises/MaterialStockService.cs | fix | 1402d5ff0c | module-code 301 | 
-PEMS.Persistence/Servises/MechanicalEquipmentService.cs | clean | 5e91eb8de5 |  | 
 PEMS.Persistence/Servises/NavigationMenuService.cs | fix | b562444591 | module-names 1 | 
 PEMS.Persistence/Servises/NavigationVisibilityOverrideService.cs | clean | e12db99683 |  | 
-PEMS.Persistence/Servises/NetDemandCollector.cs | fix | f291780c87 | module-code 209 | 
 PEMS.Persistence/Servises/NotificationService.cs | clean | 07981006d2 |  | 
 PEMS.Persistence/Servises/NumberingSchemeService.cs | clean | b887d87b73 |  | 
-PEMS.Persistence/Servises/NumberingService.cs | clean | 2996c11f89 |  | 
-PEMS.Persistence/Servises/OrganizationConsistencyService.cs | fix | 39c192e56e | module-code 57 | 
-PEMS.Persistence/Servises/OrganizationHierarchyService.cs | fix | 7df3232664 | module-code 332 | 
-PEMS.Persistence/Servises/OrganizationImportService.cs | fix | 8d9b7d01e0 | module-code 293 | 
+PEMS.Persistence/Servises/NumberingService.cs | clean | 9b91e120c0 |  | 
+PEMS.Persistence/Servises/OrganizationHierarchyService.cs | fix | 9b554623e2 | module-code 30 | 
 PEMS.Persistence/Servises/OrganizationManagerChain.cs | clean | 1ee9ad85d7 |  | 
 PEMS.Persistence/Servises/OrganizationResolver.cs | clean | a08540d114 |  | 
-PEMS.Persistence/Servises/OrganizationStructureService.cs | fix | 51e2ba3491 | module-code 410 | 
+PEMS.Persistence/Servises/OrganizationStructureService.cs | fix | 848b4fdbe0 | module-code 67 | 
 PEMS.Persistence/Servises/OrganizationSubordinateResolver.cs | clean | f284b36b1e |  | 
-PEMS.Persistence/Servises/OrganizationValidationService.cs | fix | 8fada6734f | module-code 101 | 
-PEMS.Persistence/Servises/PartCatalogueAdminService.cs | fix | 3374d07d8f | module-code 452 | 
-PEMS.Persistence/Servises/PartCatalogueRequestScope.cs | fix | 0be9d0f612 | module-code 34 | 
+PEMS.Persistence/Servises/OrganizationValidationService.cs | fix | 502a9ae057 | module-code 7 | 
 PEMS.Persistence/Servises/PermissionMatrixEditor.cs | clean | 8eabdde655 |  | 
-PEMS.Persistence/Servises/PermissionService.cs | fix | 5b0a59b38f | module-names 13 | 
+PEMS.Persistence/Servises/PermissionService.cs | fix | 7c32424ea4 | module-names 13 | 
 PEMS.Persistence/Servises/PostingScope.cs | clean | bb55afd5d7 |  | 
 PEMS.Persistence/Servises/ProductionDowntimeService.cs | fix | f52c28f44e | module-code 91 | 
 PEMS.Persistence/Servises/ProductionTargetService.cs | fix | 6f7179717e | module-code 102 | 
 PEMS.Persistence/Servises/ProjectService.cs | clean | 6fdc37cbeb |  | 
 PEMS.Persistence/Servises/RecoveryEventService.cs | clean | 11aac574e4 |  | 
 PEMS.Persistence/Servises/RichTextSanitizerService.cs | clean | a1feef7002 |  | 
-PEMS.Persistence/Servises/RoleModuleActionService.cs | clean | 76e82ac216 |  | 
+PEMS.Persistence/Servises/RoleModuleActionService.cs | clean | 0af960dc17 |  | 
 PEMS.Persistence/Servises/RolePermissionAdminService.cs | clean | 85c4ee08fa |  | 
 PEMS.Persistence/Servises/SavedFilterService.cs | clean | d17b17a807 |  | 
 PEMS.Persistence/Servises/ScreenFieldsCheck.cs | clean | 3c372248df |  | 

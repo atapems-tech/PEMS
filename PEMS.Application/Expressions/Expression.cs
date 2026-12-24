@@ -387,12 +387,14 @@ public static partial class ExpressionCompiler
             ["today"] = (0, 0), ["year"] = (1, 1), ["month"] = (1, 1), ["day"] = (1, 1), ["addDays"] = (2, 2), ["diffDays"] = (2, 2),
             ["jalaliYear"] = (1, 1), ["jalaliMonth"] = (1, 1), ["jalaliDay"] = (1, 1),
             ["tokens"] = (1, int.MaxValue), ["except"] = (2, 2),   // SCRUM-1145
+            ["fillTokens"] = (3, int.MaxValue), ["fillTokensHtml"] = (3, int.MaxValue),   // SCRUM-1080
             // SCRUM-1250 (wave 2, P10)
-            ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["alphanumeric"] = (1, 1), ["collapse"] = (1, 1),
+            ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["alphanumeric"] = (1, 1), ["collapse"] = (1, 1), ["plainText"] = (1, 1),
             ["before"] = (2, 2), ["after"] = (2, 2), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1),
             ["addHours"] = (2, 2),   // SCRUM-1250 (wave 3): a date-time plus hours
             ["replace"] = (3, 3),   // SCRUM-1350: every occurrence of a text in a text
-            ["firstMatch"] = (2, 2)   // SCRUM-1349: the first part of a text that fits a pattern
+            ["firstMatch"] = (2, 2),   // SCRUM-1349: the first part of a text that fits a pattern
+            ["grouped"] = (1, 2)   // SCRUM-1364: a number as a text with thousands commas
         };
     }
 
@@ -512,6 +514,23 @@ public static partial class ExpressionCompiler
 
         public static string NumberText(double d) => d == Math.Floor(d) && Math.Abs(d) < 1e15 ? ((long)d).ToString(CultureInfo.InvariantCulture) : d.ToString("R", CultureInfo.InvariantCulture);
 
+        /// <summary>SCRUM-1082: the words of a rich text: a tag is a space, the entities an editor writes are their characters, white space is one space.</summary>
+        public static string HtmlText(string html)
+        {
+            var text = new StringBuilder(html.Length);
+            var inTag = false;
+            var last = html.LastIndexOf('>');
+            for (var i = 0; i < html.Length; i++)
+            {
+                if (inTag) { if (html[i] == '>') { inTag = false; text.Append(' '); } }
+                else if (html[i] == '<' && i < last) inTag = true;
+                else text.Append(html[i]);
+            }
+            var plain = text.ToString().Replace("&nbsp;", " ", StringComparison.Ordinal).Replace("&#160;", " ", StringComparison.Ordinal).Replace("&lt;", "<", StringComparison.Ordinal).Replace("&gt;", ">", StringComparison.Ordinal)
+                .Replace("&quot;", "\"", StringComparison.Ordinal).Replace("&#39;", "'", StringComparison.Ordinal).Replace("&amp;", "&", StringComparison.Ordinal);
+            return string.Join(' ', plain.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        }
+
         public static string Normalize(string s)
         {
             var sb = new StringBuilder(s.Length);
@@ -575,9 +594,24 @@ public static partial class ExpressionCompiler
                     if (digits is < 0 or > 6) throw new ExpressionException("type", "round takes 0 to 6 digits.");
                     var f = Math.Pow(10, digits); var x = Num(args[0], "round");
                     return Math.Sign(x) * Math.Floor(Math.Abs(x) * f + 0.5) / f;
+                case "grouped":   // SCRUM-1364: 1234567.5 -> "1,234,568"; the second argument is the number of decimals (0 to 6, none when left out), rounded as round does
+                {
+                    if (args[0] is null) return null;
+                    var places = args.Count > 1 ? (int)Num(args[1], "grouped") : 0;
+                    if (places is < 0 or > 6) throw new ExpressionException("type", "grouped takes 0 to 6 digits.");
+                    var scale = Math.Pow(10, places); var amount = Num(args[0], "grouped");
+                    if (Math.Abs(amount) >= 1e15) throw new ExpressionException("type", "grouped takes a number below 1e15.");
+                    return (Math.Sign(amount) * Math.Floor(Math.Abs(amount) * scale + 0.5) / scale + 0d).ToString("N" + places.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);   // + 0: no "-0"
+                }
                 case "abs": return args[0] is null ? null : Math.Abs(Num(args[0], "abs"));
                 case "min" or "max":
-                    var nums = args.Where(a => a is not null).Select(a => Num(a, c.Name)).ToList();
+                    var given = args.Where(a => a is not null).ToList();
+                    if (given.Count > 0 && given.All(a => a is string))   // SCRUM-1082: of texts, so of dates too: the first or the last in the order "<" uses
+                    {
+                        var texts = given.Cast<string>().OrderBy(s => s, StringComparer.Ordinal).ToList();
+                        return c.Name == "min" ? texts[0] : texts[^1];
+                    }
+                    var nums = given.Select(a => Num(a, c.Name)).ToList();
                     return nums.Count == 0 ? null : c.Name == "min" ? nums.Min() : nums.Max();
                 case "sum": return args[0] is System.Collections.IList sl ? sl.Cast<object?>().Where(e => e is not null).Sum(e => Num(e, "sum")) : null;
                 case "today": return Iso(r.Ctx.Now);
@@ -635,6 +669,18 @@ public static partial class ExpressionCompiler
                 case "digits": return args[0] is null ? null : string.Concat(Str(args[0], "digits").Where(ch => ch is >= '0' and <= '9'));
                 case "alphanumeric": return args[0] is null ? null : new string(Str(args[0], "alphanumeric").Where(char.IsLetterOrDigit).ToArray());   // SCRUM-1069: only the letters and digits (two codes compared without their separators)
                 case "collapse": return args[0] is null ? null : string.Join(' ', Str(args[0], "collapse").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+                // SCRUM-1080: fillTokens(text, 'Name', value, ...): each {{Name}} of the text (any case) as its value; a token without a value (null, or not named) stays as typed.
+                // fillTokensHtml is the same for a rich text: the values are encoded, so what a user typed never becomes a tag
+                case "fillTokens" or "fillTokensHtml":
+                {
+                    if (args[0] is null) return null;
+                    if (args.Count % 2 == 0) throw new ExpressionException("arity", $"{c.Name} needs a text and then pairs of a name and a value.");
+                    var fills = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    for (var i = 1; i < args.Count; i += 2) if (args[i + 1] is not null) fills[Str(args[i], c.Name)] = Str(args[i + 1], c.Name);
+                    return TokenPattern.Replace(Str(args[0], c.Name), m => !fills.TryGetValue(m.Groups[1].Value, out var fill) ? m.Value
+                        : c.Name == "fillTokens" ? fill : fill.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;").Replace("'", "&#39;"));
+                }
+                case "plainText": return args[0] is null ? null : HtmlText(Str(args[0], "plainText"));   // SCRUM-1082: the words of a rich text, without its tags
                 case "before" or "after":
                 {
                     // the text before, or after, the first separator; a text without it is all "before" and has no "after"

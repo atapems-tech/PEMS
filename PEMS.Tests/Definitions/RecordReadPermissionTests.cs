@@ -133,17 +133,22 @@ public sealed class RecordReadPermissionTests
 
     /// <summary>
     /// "everyone": ["read"] only lets the model's own sources and steps read, each with its right. Without a row rule it also opens the derived addresses (/api/m/..., /d/m....) to every signed-in user,
-    /// so such a model turns them off ("derivedOff": "read"). The seven below were open before this rule; no model may join them.
+    /// so such a model turns them off ("derivedOff": "read"). SCRUM-1372 closed the last seven; there is no exception.
     /// </summary>
     [Fact]
     public void A_model_every_user_may_read_has_a_row_rule_or_no_derived_reads()
     {
-        string[] known = ["help.category", "moc.change", "quality.itp", "quality.itp-line", "quality.ncr", "tasks.attendee", "tasks.meeting"];
         static bool Has(JsonNode? access, string list) => access?[list] is JsonArray verbs && verbs.Any(v => (string?)v == "read");
         var open = Directory.GetFiles(Path.Combine(ShippedDefinitions.Folder, "model", "core"), "*.json").Select(f => Path.GetFileNameWithoutExtension(f)!)
-            .Where(k => Payload(k)["access"] is { } access && Has(access, "everyone") && !Has(access, "derivedOff") && access["rowAccess"] is null).Except(known).ToList();
+            .Where(k => Payload(k)["access"] is { } access && Has(access, "everyone") && !Has(access, "derivedOff") && access["rowAccess"] is null).ToList();
         Assert.True(open.Count == 0, "Add \"read\" to derivedOff (or a rowAccess) of: " + string.Join(", ", open));
     }
+
+    /// <summary>"permissions" under access is read for a record type only (a model that says "legacy"). On any other model it does nothing, and its writes would ask a right nobody holds.</summary>
+    [Fact]
+    public void Only_a_record_type_keeps_its_rights_in_access_permissions()
+        => Assert.Empty(Directory.GetFiles(Path.Combine(ShippedDefinitions.Folder, "model", "core"), "*.json").Select(f => Path.GetFileNameWithoutExtension(f)!)
+            .Where(k => Payload(k) is var p && p["access"]?["permissions"] is not null && p["model"]?["legacy"] is null));
 
     [Theory]
     [InlineData(Demand)]

@@ -140,6 +140,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
                         if (value is not JsonObject measure || EntityJson.Str(measure["calc"]) is not { } fn || !RowsPipelineStages.MeasureFunctions.Contains(fn))
                         { Wrong(where, "A measure has calc, one of: " + string.Join(", ", RowsPipelineStages.MeasureFunctions) + "."); continue; }
                         Known(measure, MeasureInputs, where);
+                        if (measure["separator"] is { } sign && (fn != "join" || EntityJson.Str(sign) is not { Length: <= 20 })) Wrong(where + "/separator", "separator is the text between the values of the calc join.");   // SCRUM-1080
                         if (fn != "count") ColumnAt(measure["of"], where + "/of");
                         if (fn is "slope" or "intercept") ColumnAt(measure["over"], where + "/over");
                         if (measure["when"] is { } when) Expression(when, where + "/when");

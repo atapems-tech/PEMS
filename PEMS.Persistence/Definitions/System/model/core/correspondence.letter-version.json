@@ -1,0 +1,204 @@
+{
+  "kind": "model",
+  "key": "correspondence.letter-version",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نسخه‌ی نامه",
+    "en": "Letter version"
+  },
+  "description": {
+    "fa": "متن نامه در هر ذخیره و ارسال (جدول LetterVersions). نویسنده، تأییدکنندگان مکاتبات و مدیر سامانه می‌بینند.",
+    "en": "The text of a letter at each save and submission (the LetterVersions table). The author, the correspondence approvers and the administrator see it."
+  },
+  "payload": {
+    "model": {
+      "module": "correspondence",
+      "slug": "letter-version"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "LetterVersion",
+        "table": {
+          "name": "LetterVersions",
+          "key": "LetterVersionId"
+        },
+        "columns": {
+          "letter": "LetterId",
+          "version-no": "VersionNo",
+          "subject": "Subject",
+          "body": "Body",
+          "reason": "Reason",
+          "saved-by": "SavedByUserId",
+          "saved-date": "SavedDate"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "letter",
+        "type": "lookup",
+        "title": {
+          "fa": "نامه",
+          "en": "Letter"
+        },
+        "target": "correspondence.letter",
+        "required": true
+      },
+      {
+        "slug": "version-no",
+        "type": "number",
+        "title": {
+          "fa": "شماره‌ی نسخه",
+          "en": "Version"
+        },
+        "default": {
+          "next": {
+            "scope": [
+              "letter"
+            ]
+          }
+        }
+      },
+      {
+        "slug": "subject",
+        "type": "text",
+        "title": {
+          "fa": "موضوع",
+          "en": "Subject"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "body",
+        "type": "text",
+        "title": {
+          "fa": "متن",
+          "en": "Body"
+        },
+        "multiline": true,
+        "sanitize": "rich-text"
+      },
+      {
+        "slug": "reason",
+        "type": "text",
+        "title": {
+          "fa": "علت",
+          "en": "Reason"
+        },
+        "maxLength": 20
+      },
+      {
+        "slug": "saved-by",
+        "type": "lookup",
+        "title": {
+          "fa": "ذخیره‌کننده",
+          "en": "Saved by"
+        },
+        "target": "entity:ApplicationUser",
+        "targetLabel": "FullName",
+        "labelWith": "model"
+      },
+      {
+        "slug": "saved-date",
+        "type": "datetime",
+        "title": {
+          "fa": "ذخیره‌شده",
+          "en": "Saved on"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ],
+            "from": "letter"
+          },
+          {
+            "permission": "Correspondence.Approve",
+            "from": "letter"
+          },
+          {
+            "everyone": true,
+            "from": "letter",
+            "where": {
+              "letter.registered-by": "$userId"
+            }
+          }
+        ]
+      }
+    },
+    "sources": {
+      "letter-history-versions": {
+        "version": 1,
+        "title": {
+          "fa": "نسخه‌های نامه",
+          "en": "Letter versions"
+        },
+        "description": {
+          "fa": "نسخه‌های نامه",
+          "en": "Letter versions"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.letter-version",
+            "fields": [
+              "id",
+              "letter",
+              "version-no",
+              "reason",
+              "saved-by",
+              "saved-date",
+              "subject"
+            ],
+            "where": {
+              "letter": "param:id"
+            },
+            "sort": [
+              "-version-no"
+            ],
+            "lookups": [
+              {
+                "name": "savedBy",
+                "field": "saved-by",
+                "label": "{FullName}"
+              }
+            ],
+            "as": {
+              "versionNo": "version-no",
+              "saved": "saved-date"
+            }
+          },
+          "permission": "Correspondence.View"
+        }
+      }
+    }
+  }
+}

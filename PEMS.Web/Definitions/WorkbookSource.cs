@@ -31,6 +31,17 @@ public static class FileDatasets
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:file.dataset");
 
+    /// <summary>SCRUM-1082: the dataset every PDF has without naming it: the organisation that runs the installation, from the letterhead settings of the server (name, address, phone, website, and
+    /// contact: phone and website together), so a layout may print <c>{{site.name}}</c>.</summary>
+    public const string Site = "site";
+
+    public static JsonArray SiteRow(IConfiguration configuration)
+    {
+        var head = PEMS.Web.Services.LetterheadSettings.From(configuration);
+        return [new JsonObject { ["name"] = head.CompanyName, ["address"] = head.Address, ["phone"] = head.Phone, ["website"] = head.Website,
+            ["contact"] = string.Join("  ", new[] { head.Phone, head.Website }.Where(v => !string.IsNullOrWhiteSpace(v))) }];
+    }
+
     public static bool IsSource(JsonNode? spec) => spec is JsonObject o && o["source"] is not null;
 
     public static void Check(JsonObject spec, string at, List<DefinitionFieldError> errors)
