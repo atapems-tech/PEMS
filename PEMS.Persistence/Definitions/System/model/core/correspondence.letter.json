@@ -860,6 +860,288 @@
             ]
           }
         }
+      },
+      "letter-export-xlsx": {
+        "version": 1,
+        "title": {
+          "fa": "خروجی Excel مکاتبات",
+          "en": "Correspondence export (xlsx)"
+        },
+        "description": {
+          "fa": "ردیف‌های فهرست نامه‌ها با همان فیلترها.",
+          "en": "The rows of the letter list with the same filters."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "file.export",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "dataSource": "letter-list",
+            "format": "xlsx",
+            "fileName": "Correspondence",
+            "dateSeparator": "_",
+            "maxRows": 5000,
+            "get": true,
+            "columns": [
+              {
+                "field": "number",
+                "header": {
+                  "fa": "Letter No",
+                  "en": "Letter No"
+                }
+              },
+              {
+                "field": "type",
+                "header": {
+                  "fa": "Type",
+                  "en": "Type"
+                }
+              },
+              {
+                "field": "date",
+                "header": {
+                  "fa": "Date",
+                  "en": "Date"
+                },
+                "format": "yyyy-MM-dd"
+              },
+              {
+                "field": "subject",
+                "header": {
+                  "fa": "Subject",
+                  "en": "Subject"
+                }
+              },
+              {
+                "field": "sender",
+                "header": {
+                  "fa": "Sender",
+                  "en": "Sender"
+                }
+              },
+              {
+                "field": "receiver",
+                "header": {
+                  "fa": "Receiver",
+                  "en": "Receiver"
+                }
+              },
+              {
+                "field": "projectName",
+                "header": {
+                  "fa": "Project",
+                  "en": "Project"
+                }
+              },
+              {
+                "field": "disciplineName",
+                "header": {
+                  "fa": "Discipline",
+                  "en": "Discipline"
+                }
+              },
+              {
+                "field": "priority",
+                "header": {
+                  "fa": "Priority",
+                  "en": "Priority"
+                }
+              },
+              {
+                "field": "confidentiality",
+                "header": {
+                  "fa": "Confidentiality",
+                  "en": "Confidentiality"
+                }
+              },
+              {
+                "field": "status",
+                "header": {
+                  "fa": "Status",
+                  "en": "Status"
+                }
+              },
+              {
+                "field": "attachments",
+                "header": {
+                  "fa": "Attachments",
+                  "en": "Attachments"
+                }
+              },
+              {
+                "field": "openReferrals",
+                "header": {
+                  "fa": "Open Referrals",
+                  "en": "Open Referrals"
+                }
+              },
+              {
+                "field": "lateReferral",
+                "header": {
+                  "fa": "Overdue Referral",
+                  "en": "Overdue Referral"
+                }
+              },
+              {
+                "field": "nextReferralDue",
+                "header": {
+                  "fa": "Response Due",
+                  "en": "Response Due"
+                },
+                "format": "yyyy-MM-dd"
+              },
+              {
+                "field": "lastActivity",
+                "header": {
+                  "fa": "Last Activity",
+                  "en": "Last Activity"
+                },
+                "format": "yyyy-MM-dd"
+              }
+            ]
+          }
+        }
+      },
+      "letter-export-csv": {
+        "version": 1,
+        "title": {
+          "fa": "خروجی CSV مکاتبات",
+          "en": "Correspondence export (csv)"
+        },
+        "description": {
+          "fa": "ردیف‌های فهرست نامه‌ها با همان فیلترها.",
+          "en": "The rows of the letter list with the same filters."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "file.export",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "dataSource": "letter-list",
+            "format": "csv",
+            "fileName": "Correspondence",
+            "dateSeparator": "_",
+            "maxRows": 5000,
+            "get": true,
+            "columns": [
+              {
+                "field": "number",
+                "header": {
+                  "fa": "Letter No",
+                  "en": "Letter No"
+                }
+              },
+              {
+                "field": "type",
+                "header": {
+                  "fa": "Type",
+                  "en": "Type"
+                }
+              },
+              {
+                "field": "date",
+                "header": {
+                  "fa": "Date",
+                  "en": "Date"
+                },
+                "format": "yyyy-MM-dd"
+              },
+              {
+                "field": "subject",
+                "header": {
+                  "fa": "Subject",
+                  "en": "Subject"
+                }
+              },
+              {
+                "field": "sender",
+                "header": {
+                  "fa": "Sender",
+                  "en": "Sender"
+                }
+              },
+              {
+                "field": "receiver",
+                "header": {
+                  "fa": "Receiver",
+                  "en": "Receiver"
+                }
+              },
+              {
+                "field": "projectName",
+                "header": {
+                  "fa": "Project",
+                  "en": "Project"
+                }
+              },
+              {
+                "field": "disciplineName",
+                "header": {
+                  "fa": "Discipline",
+                  "en": "Discipline"
+                }
+              },
+              {
+                "field": "priority",
+                "header": {
+                  "fa": "Priority",
+                  "en": "Priority"
+                }
+              },
+              {
+                "field": "confidentiality",
+                "header": {
+                  "fa": "Confidentiality",
+                  "en": "Confidentiality"
+                }
+              },
+              {
+                "field": "status",
+                "header": {
+                  "fa": "Status",
+                  "en": "Status"
+                }
+              },
+              {
+                "field": "attachments",
+                "header": {
+                  "fa": "Attachments",
+                  "en": "Attachments"
+                }
+              },
+              {
+                "field": "openReferrals",
+                "header": {
+                  "fa": "Open Referrals",
+                  "en": "Open Referrals"
+                }
+              },
+              {
+                "field": "lateReferral",
+                "header": {
+                  "fa": "Overdue Referral",
+                  "en": "Overdue Referral"
+                }
+              },
+              {
+                "field": "nextReferralDue",
+                "header": {
+                  "fa": "Response Due",
+                  "en": "Response Due"
+                },
+                "format": "yyyy-MM-dd"
+              },
+              {
+                "field": "lastActivity",
+                "header": {
+                  "fa": "Last Activity",
+                  "en": "Last Activity"
+                },
+                "format": "yyyy-MM-dd"
+              }
+            ]
+          }
+        }
       }
     },
     "sources": {
@@ -2447,6 +2729,11 @@
                 "name": "disciplineName",
                 "field": "discipline",
                 "label": "{Name}"
+              },
+              {
+                "name": "projectName",
+                "field": "project",
+                "label": "{ProjectName}"
               }
             ],
             "counts": [
@@ -2588,6 +2875,17 @@
                 "recordType": "correspondence.letter",
                 "parent": "parent-letter",
                 "thread": true
+              },
+              {
+                "name": "openReferrals",
+                "recordType": "correspondence.letter-referral",
+                "parent": "letter",
+                "everyRow": true,
+                "where": {
+                  "status": {
+                    "ne": "Completed"
+                  }
+                }
               }
             ],
             "computed": [
@@ -2630,6 +2928,10 @@
               {
                 "name": "snippet",
                 "expression": "if(isEmpty(row.plain), null, if(len(row.plain) > 120, trim(left(row.plain, 120)) + '…', row.plain))"
+              },
+              {
+                "name": "lateReferral",
+                "expression": "if(row.lateReferrals > 0, 'Yes', '')"
               }
             ],
             "as": {
@@ -4775,6 +5077,111 @@
                 }
               }
             ]
+          }
+        }
+      },
+      "letter-print": {
+        "version": 1,
+        "title": {
+          "fa": "نامه برای چاپ",
+          "en": "Letter to print"
+        },
+        "description": {
+          "fa": "یک ردیف با متن‌های PDF نامه.",
+          "en": "One row with the texts of the letter's PDF."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "fields": [
+              "id",
+              "letter-number",
+              "letter-date",
+              "reference-number",
+              "category",
+              "subject",
+              "body",
+              "sender",
+              "receiver",
+              "sender-employee",
+              "sender-title",
+              "sender-department",
+              "signed-by",
+              "signed-date",
+              "confidentiality",
+              "priority"
+            ],
+            "where": {
+              "id": "param:id",
+              "is-active": true
+            },
+            "lookups": [
+              {
+                "name": "senderName",
+                "field": "sender-employee",
+                "label": "{FirstName} {LastName}"
+              },
+              {
+                "name": "senderDepartment",
+                "field": "sender-department",
+                "label": "{Name}"
+              }
+            ],
+            "counts": [
+              {
+                "name": "toNames",
+                "recordType": "correspondence.letter-recipient",
+                "parent": "letter",
+                "measure": "list",
+                "text": "{employee.FirstName} {employee.LastName} {department.Name} {external-name}",
+                "separator": "، ",
+                "where": {
+                  "type": "To"
+                }
+              },
+              {
+                "name": "cc",
+                "recordType": "correspondence.letter-recipient",
+                "parent": "letter",
+                "measure": "list",
+                "text": "{employee.FirstName} {employee.LastName} {department.Name} {external-name}",
+                "separator": "، ",
+                "where": {
+                  "type": "Cc"
+                }
+              }
+            ],
+            "computed": [
+              {
+                "name": "to",
+                "expression": "if(isEmpty(row.toNames), row.receiver, row.toNames)"
+              },
+              {
+                "name": "from",
+                "expression": "if(isEmpty(row.senderName), row.sender, row.senderName + if(isEmpty(row['sender-title']), '', ' - ' + row['sender-title']) + if(isEmpty(row.senderDepartment), '', ' (' + row.senderDepartment + ')'))"
+              },
+              {
+                "name": "signed",
+                "expression": "if(isEmpty(row['signed-by']), null, row['signed-by'] + ' ' + if(isEmpty(row['signed-date']), '', left(row['signed-date'], 10)))"
+              },
+              {
+                "name": "text",
+                "expression": "plainText(row.body)"
+              },
+              {
+                "name": "printed",
+                "expression": "now()"
+              }
+            ],
+            "as": {
+              "number": "letter-number",
+              "date": "letter-date",
+              "reference": "reference-number",
+              "senderTitle": "sender-title"
+            }
           }
         }
       }

@@ -188,52 +188,6 @@ public class LetterListEnhancementsTests
         Assert.Equal(5, rows.Count);
     }
 
-    [Theory]
-    [InlineData("=HYPERLINK(\"http://x\")", "'=HYPERLINK(\"http://x\")")]
-    [InlineData("+1+1", "'+1+1")]
-    [InlineData("-2", "'-2")]
-    [InlineData("@SUM(A1)", "'@SUM(A1)")]
-    [InlineData("Normal subject", "Normal subject")]
-    [InlineData("", "")]
-    public void Safe_NeutralisesSpreadsheetFormulas(string input, string expected)
-        => Assert.Equal(expected, LetterListExport.Safe(input));
-
-    private static LetterDto Dto(string subject, string number = "N-1") => new()
-    {
-        LetterId = 1, LetterNumber = number, LetterType = "Outgoing", LetterDate = new DateTime(2026, 3, 4), Subject = subject,
-        Priority = "High", ConfidentialityLevel = "Public", Status = "Draft", LastActivityDate = new DateTime(2026, 3, 5),
-        NextResponseDue = new DateTime(2026, 4, 1), HasOverdueReferral = true, OpenReferralsCount = 2, AttachmentsCount = 3
-    };
-
-    [Fact]
-    public void Csv_HasBomHeaderQuotingAndNeutralisedFormulas()
-    {
-        var bytes = LetterListExport.BuildCsv(new[] { Dto("Hello, \"world\"\nline2"), Dto("=cmd|' /C calc'!A0", "N-2") });
-        var text = System.Text.Encoding.UTF8.GetString(bytes);
-
-        Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }, bytes.Take(3).ToArray());
-        Assert.Contains("Letter No,Type,Date,Subject", text);
-        Assert.Contains("\"Hello, \"\"world\"\"\nline2\"", text);
-        Assert.Contains("'=cmd|' /C calc'!A0", text);
-        Assert.Contains("2026-04-01", text);
-        Assert.Contains(",Yes,", text);                      // overdue flag as text, not colour
-    }
-
-    [Fact]
-    public void Excel_StoresEveryCellAsText_SoNothingIsEvaluated()
-    {
-        var bytes = LetterListExport.BuildExcel(new[] { Dto("=1+1") });
-        using var wb = new ClosedXML.Excel.XLWorkbook(new MemoryStream(bytes));
-        var sheet = wb.Worksheet(1);
-
-        Assert.Equal("Letter No", sheet.Cell(1, 1).GetString());
-        // ClosedXML turns the leading apostrophe into Excel's "quote prefix" (the cell is text, never evaluated)
-        Assert.Equal("=1+1", sheet.Cell(2, 4).GetString());
-        Assert.True(sheet.Cell(2, 4).Style.IncludeQuotePrefix);
-        Assert.False(sheet.Cell(2, 4).HasFormula);
-        Assert.Equal(ClosedXML.Excel.XLDataType.Text, sheet.Cell(2, 4).DataType);
-    }
-
     // ------------------------------------------------------------------ bulk star
 
     [Fact]

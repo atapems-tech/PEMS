@@ -107,6 +107,7 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
             var node = System.Text.Json.JsonSerializer.SerializeToNode(invoked.Answer, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
             data[name] = node is JsonArray array ? array : node is JsonObject one ? new JsonArray(one.DeepClone()) : [];
         }
+        data.TryAdd(FileDatasets.Site, FileDatasets.SiteRow(HttpContext.RequestServices.GetRequiredService<IConfiguration>()));   // SCRUM-1082
         if (parameters["layout"] is not JsonObject layout) return NotFound();
         var bytes = PdfLayoutRenderer.Render(layout, data, culture);
         Response.Headers.CacheControl = "no-store";

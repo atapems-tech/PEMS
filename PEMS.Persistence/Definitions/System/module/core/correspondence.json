@@ -1312,50 +1312,6 @@
           }
         }
       },
-      "letter-export": {
-        "version": 1,
-        "title": {
-          "en": "Correspondence export",
-          "fa": "خروجی مکاتبات"
-        },
-        "description": {
-          "en": "Correspondence export",
-          "fa": "خروجی مکاتبات"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "LetterPage",
-            "action": "Export",
-            "disposition": "attachment",
-            "args": {
-              "letterType": "param:letterType",
-              "letterNumber": "param:letterNumber",
-              "subject": "param:subject",
-              "sender": "param:sender",
-              "receiver": "param:receiver",
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "status": "param:status",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate",
-              "starred": "param:starred",
-              "priority": "param:priority",
-              "hasAttachments": "param:hasAttachments",
-              "hasReferrals": "param:hasReferrals",
-              "overdueReferral": "param:overdueReferral",
-              "overdueResponse": "param:overdueResponse",
-              "unread": "param:unread",
-              "q": "param:q",
-              "folder": "param:folder",
-              "tagId": "param:tagId",
-              "confidentiality": "param:confidentiality",
-              "format": "param:format"
-            }
-          }
-        }
-      },
       "letter-pdf": {
         "version": 1,
         "title": {
@@ -1372,10 +1328,11 @@
           "parameters": {
             "datasets": {
               "letter": {
-                "query": "correspondence.letter-pdf",
+                "source": "letter-print",
                 "args": {
                   "id": "param:id"
-                }
+                },
+                "required": true
               }
             },
             "layout": {
@@ -1394,17 +1351,17 @@
                       "blocks": [
                         {
                           "type": "heading",
-                          "text": "{{letter.companyName}}",
+                          "text": "{{site.name}}",
                           "size": 16
                         },
                         {
                           "type": "text",
-                          "text": "{{letter.address}}",
+                          "text": "{{site.address}}",
                           "size": 9
                         },
                         {
                           "type": "text",
-                          "text": "{{letter.contact}}",
+                          "text": "{{site.contact}}",
                           "size": 9
                         }
                       ]
@@ -1496,7 +1453,7 @@
                 },
                 {
                   "type": "html",
-                  "text": "{{letter.body}}",
+                  "text": "{{letter.text}}",
                   "paddingTop": 4
                 },
                 {

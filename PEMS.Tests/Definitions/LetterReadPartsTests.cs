@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
@@ -101,6 +102,47 @@ public sealed class LetterReadPartsTests
         var action = new NotificationReadAction(null!);
         Assert.Empty(action.ValidateParameters(J("""{ "relatedType": "Letter" }""")));
         Assert.Equal(["/other", "/relatedType"], action.ValidateParameters(J("""{ "other": 1 }""")).Select(e => e.Pointer).Order(StringComparer.Ordinal));
+    }
+
+    private static RecordType Model(string key, string fields) => ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], $$"""{ "fields": [ {{fields}} ] }""");
+
+    [Fact]
+    public void A_list_text_names_a_field_of_the_model_row_a_lookup_points_to()
+    {
+        var tag = Model("shop.tag", """{ "slug": "name", "type": "text", "maxLength": 40, "title": { "fa": "نام", "en": "Name" } }""");
+        var link = Model("shop.order-tag", """{ "slug": "tag", "type": "lookup", "target": "shop.tag", "targetLabel": "name", "title": { "fa": "برچسب", "en": "Tag" } }""");
+        var models = new Dictionary<string, RecordType> { [tag.Key] = tag };
+        Assert.Equal(["name"], RecordListTexts.Models(link, "{tag.name} {tag}")["shop.tag"]);
+        Assert.Null(RecordListTexts.Unknown(link, "{tag.name}", models));
+        Assert.Equal("{tag.colour}", RecordListTexts.Unknown(link, "{tag.colour}", models));
+        Assert.Equal("{tag.name}", RecordListTexts.Unknown(link, "{tag.name}"));      // a model the reader may not read gives nothing
+        Assert.Contains("SELECT TOP (1)", RecordListTexts.Sql(link, "{tag.name}", _ => "@p0", models), StringComparison.Ordinal);
+        Assert.DoesNotContain("SELECT TOP (1)", RecordListTexts.Sql(link, "{tag.name}", _ => "@p0"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_pdf_knows_the_organisation_that_runs_the_installation()
+    {
+        static JsonObject Row(params (string Key, string Value)[] settings) => (JsonObject)Assert.Single(FileDatasets.SiteRow(
+            new ConfigurationBuilder().AddInMemoryCollection(settings.Select(s => KeyValuePair.Create(s.Key, (string?)s.Value))).Build()))!;
+        var plain = Row();
+        Assert.Equal(("PEMS", ""), ((string?)plain["name"], (string?)plain["contact"]));
+        var set = Row(("Letterhead:CompanyName", "Acme Oil"), ("Letterhead:Phone", "021"), ("Letterhead:Website", "acme.test"));
+        Assert.Equal(("Acme Oil", "021  acme.test"), ((string?)set["name"], (string?)set["contact"]));
+    }
+
+    [Fact]
+    public void The_letter_pdf_and_exports_read_the_sources_of_the_letter_model()
+    {
+        var pdf = ShippedDefinitions.Payload("data-source", "letter-pdf")["parameters"]!;
+        Assert.Equal("letter-print", (string?)pdf["datasets"]!["letter"]!["source"]);
+        Assert.True((bool)pdf["datasets"]!["letter"]!["required"]!);           // a letter the reader may not see gives no file
+        foreach (var format in new[] { "xlsx", "csv" })
+        {
+            var export = ShippedDefinitions.Payload("action", "letter-export-" + format)["parameters"]!;
+            Assert.Equal(("letter-list", format, 5000), ((string?)export["dataSource"], (string?)export["format"], (int)export["maxRows"]!));
+            Assert.Equal(16, export["columns"]!.AsArray().Count);
+        }
     }
 
     private sealed class Chart : IOrganizationSubordinateResolver

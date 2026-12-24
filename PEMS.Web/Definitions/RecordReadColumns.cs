@@ -156,7 +156,7 @@ public static class RecordReadColumns
             if (EntityJson.Str(c["tree"]) is { } tree && !(parent.Field(tree) is { Type: "lookup" } up && up.Target == parent.Key)) yield return $"{at}: '{tree}' of tree is not a lookup of {parent.Key} to itself.";   // SCRUM-1080
             if (EntityJson.Str(c["order"]) is { } order && RecordFields.Of(child, order) is null) yield return $"{at}: '{order}' of order is not a field of {child.Key}.";
             foreach (var n in RecordWhere.FieldNames(c["where"] as JsonObject).Where(n => RecordFields.Of(child, n) is null)) yield return $"{at}: '{n}' of where is not a field of {child.Key}.";
-            if (EntityJson.Str(c["text"]) is { } text && RecordListTexts.Unknown(child, text) is { } part) yield return $"{at}: '{part}' of text is not a field of {child.Key}, nor a property of the entity one of its lookups points to.";
+            if (EntityJson.Str(c["text"]) is { } text && RecordListTexts.Unknown(child, text, types) is { } part) yield return $"{at}: '{part}' of text is not a field of {child.Key}, nor a property of the row one of its lookups points to.";
         }
     }
 
@@ -165,7 +165,7 @@ public static class RecordReadColumns
     /// child. The values go into <paramref name="parameters"/>.
     /// </summary>
     public static string CountSql(RecordType child, JsonObject count, IReadOnlyCollection<int> ids, IReadOnlyCollection<string> roles, string? userName, List<object?> parameters,
-        IReadOnlyDictionary<string, RecordType>? targets = null, RecordType? own = null)
+        IReadOnlyDictionary<string, RecordType>? targets = null, RecordType? own = null, IReadOnlyDictionary<string, RecordType>? models = null)
     {
         var tree = own is null ? null : EntityJson.Str(count["tree"]);
         var nodes = tree is null ? null : TreeSql(own!, tree, ids, roles, userName, parameters);   // SCRUM-1080: the rows below each row, first so its parameters come first
@@ -184,7 +184,7 @@ public static class RecordReadColumns
             return $"SELECT x.[k], x.[v] FROM (SELECT {parent} AS [k], {column} AS [v], ROW_NUMBER() OVER (PARTITION BY {parent} ORDER BY {order}{RecordSql.Sys(child, "id")} DESC) AS [n] FROM {RecordSql.Quoted(child.Key)}{filter.Sql}) x WHERE x.[n] = 1;";
         }
         if (measure == "list" && EntityJson.Str(count["text"]) is { } text)   // SCRUM-1250 (ERP round 1): one composed text per child row, in the order of the child rows
-            return $"SELECT {parent} AS [k], STRING_AGG(CONVERT(nvarchar(max), {RecordListTexts.Sql(child, text, filter.Param)}), {filter.Param(EntityJson.Str(count["separator"]) ?? ", ")}) WITHIN GROUP (ORDER BY {(EntityJson.Str(count["order"]) is { } listOrder ? RecordSql.Column(child, listOrder) + ", " : "")}{RecordSql.Sys(child, "id")}) AS [v] FROM {RecordSql.Quoted(child.Key)}{filter.Sql} GROUP BY {parent};";
+            return $"SELECT {parent} AS [k], STRING_AGG(CONVERT(nvarchar(max), {RecordListTexts.Sql(child, text, filter.Param, models)}), {filter.Param(EntityJson.Str(count["separator"]) ?? ", ")}) WITHIN GROUP (ORDER BY {(EntityJson.Str(count["order"]) is { } listOrder ? RecordSql.Column(child, listOrder) + ", " : "")}{RecordSql.Sys(child, "id")}) AS [v] FROM {RecordSql.Quoted(child.Key)}{filter.Sql} GROUP BY {parent};";
         if (measure == "list")   // SCRUM-1250 (wave 2c): the values of the field of the child rows of each parent as one comma list (the ids a card may be dropped on)
             return $"SELECT {parent} AS [k], STRING_AGG(CONVERT(nvarchar(60), {column}), ',') WITHIN GROUP (ORDER BY {column}) AS [v] FROM {RecordSql.Quoted(child.Key)}{filter.Sql} GROUP BY {parent};";
         var aggregate = measure switch { "count" => Distinct(count) ? $"COUNT(DISTINCT {column})" : "COUNT(*)", "sum" => $"COALESCE(SUM({column}), 0)", "min" => $"MIN({column})", _ => $"MAX({column})" };
@@ -297,7 +297,8 @@ public static class RecordReadColumns
                     {
                         var bound = new JsonObject(c.Where(p => p.Key != "where").Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))) { ["where"] = where?.DeepClone() };
                         var p = new List<object?>();
-                        foreach (var found in await RecordDb.RowsAsync(db, CountSql(child, bound, keys, roles, userName, p, probe.Targets, own), p, ["k", "v"], ct))
+                        var models = EntityJson.Str(c["text"]) is { } text ? await RecordListTexts.ReadableAsync(services, child, text, roles, ct) : null;   // SCRUM-1082
+                        foreach (var found in await RecordDb.RowsAsync(db, CountSql(child, bound, keys, roles, userName, p, probe.Targets, own, models), p, ["k", "v"], ct))
                             if (RecordLookups.Id(found["k"]) is { } parent) values[parent] = RecordValues.Shown(found["v"]);
                     }
                 }
