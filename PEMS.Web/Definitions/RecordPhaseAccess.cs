@@ -724,7 +724,7 @@ public sealed class PhaseRecordStep(IServiceScopeFactory scopes) : PhaseGuardSte
 /// <c>access:Part</c> (hidden, read, edit, correct), <c>flag:name</c>, <c>phase</c>, <c>phaseTitle</c>, <c>final</c> or <c>canCorrect</c>. A computed column may read them. It is for a grid on one
 /// record or a few: each record of a page is asked once.
 /// </summary>
-internal static class PhaseColumns
+public static class PhaseColumns
 {
     public const string Property = "phase";
 

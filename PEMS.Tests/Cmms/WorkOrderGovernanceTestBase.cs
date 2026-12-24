@@ -236,7 +236,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
     }
 
     protected async Task<(bool Success, string? Error)> ShippedAsync(WorkOrderActor who, string key, params (string Name, string? Value)[] values)
-        => await RunShippedAsync(who, key, values) is { Ok: false } refused ? (false, refused.FormError?.Resolve(new System.Globalization.CultureInfo("en")) ?? "refused") : (true, null);
+        => await RunShippedAsync(who, key, values) is { Ok: false } refused ? (false, (refused.FormError ?? refused.FieldErrors?.Values.FirstOrDefault())?.Resolve(new System.Globalization.CultureInfo("en")) ?? "refused") : (true, null);
 
     /// <summary>SCRUM-1350: the responsible discipline, the executor and the schedule are the shipped steps of the page, run as <paramref name="who"/>.</summary>
     protected Task<(bool Success, string? Error)> SetPlanningAsync(int id, int discipline, WorkOrderActor who)
@@ -278,7 +278,9 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
                 var catalog = PEMS.Web.Definitions.EntityCatalog.Default();
                 return [new PEMS.Web.Definitions.EntityCreateAction(scopes, catalog), new PEMS.Web.Definitions.EntityUpdateAction(scopes, catalog), new PEMS.Web.Definitions.EntityDeleteAction(scopes, catalog),
                     new PEMS.Web.Definitions.EntityReadAction(scopes, catalog), new PEMS.Web.Definitions.PhaseCheckStep(scopes), new PEMS.Web.Definitions.PhaseRecordStep(scopes),
-                    new PEMS.Web.Definitions.ValuesComputeStep(), new PEMS.Web.Definitions.PersonReadStep(scopes), .. PEMS.Tests.TestSupport.InMemoryRecordSteps.All(scopes)];
+                    new PEMS.Web.Definitions.ValuesComputeStep(), new PEMS.Web.Definitions.PersonReadStep(scopes),
+                    // the real step on the real runtime, in place of the stand-in of the same key
+                    new PEMS.Web.Definitions.WorkflowExecuteAction(scopes), .. PEMS.Tests.TestSupport.InMemoryRecordSteps.All(scopes).Where(h => h.Key != "workflow.execute")];
             })
             .BuildServiceProvider();
         PEMS.Web.Definitions.IActionHandler handler = (string?)payload["handler"] == "action.steps"
