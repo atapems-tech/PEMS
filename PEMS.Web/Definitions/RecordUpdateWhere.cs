@@ -109,7 +109,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
     {
         var p = invocation.Parameters;
         var deletes = Deletes(p);
-        if ((p?["set"] as JsonObject ?? (deletes ? [] : null)) is not { } set || p!["where"] is not JsonObject) return (null, GateResult.Stop(NotSetUp()));
+        if ((deletes ? new JsonObject() : p?["set"] as JsonObject) is not { } set || p!["where"] is not JsonObject) return (null, GateResult.Stop(NotSetUp()));
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type) return (null, GateResult.Stop(NotSetUp()));
         if (ModelSystemTables.Refuse(type) is { } kept) return (null, GateResult.Deny(kept));
         if (ModelAdoptions.LacksActive(type) && set.ContainsKey(RecordSql.SystemName(type, "isActive"))) return (null, GateResult.Stop(NotSetUp()));
@@ -134,7 +134,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         var p = invocation.Parameters;
         var (gated, gate) = await GateAsync(services, invocation, ct);
         if (gate.Refusal is { } denied) return denied;
-        var (set, where) = (p!["set"] as JsonObject ?? [], (JsonObject)p["where"]!);
+        var (set, where) = (p!["set"] as JsonObject ?? new JsonObject(), (JsonObject)p["where"]!);
         var type = gated!;
         if (Deletes(p) && RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;
         var db = services.GetRequiredService<PEMSDbContext>();

@@ -1207,3 +1207,17 @@ A page of one module may need a few values of a model its user may not open. The
 - **`over: "all"` of an entity grid overlap column** (`EntityGridOverlaps.cs`; test `MaintenanceCalendarShippedTests.cs`): the row is compared with every row the list holds (its where, parameters, filters and row
   scope), not only with the rows of the page; the others are read once more, without paging, only when the page does not hold the whole list. An unknown property of an overlap column is now refused at load. Used by
   `maintenance-calendar-items` and `calendar-my-work`.
+
+## ERP round 1, e07 work order, lifecycle (2026-12-24): a flow with two lifecycles, its page and its phases (SCRUM-1350, hamid)
+
+- **`aside: true` on a status of a flow** (`SlugWorkflowShape.cs`, `ModelWorkflowRuntime.cs`; test `FlowLifecycleInputsTests.cs`): a side end (cancelled, rejected) is a stage of the stepper only when the record is in
+  it or was. With transitions of a `lifecycle`, the stepper shows the statuses of the record's own lifecycle.
+- **The rows of `<module>.<model>.workflow` say more**: the instance row has `workflow` (the title of the flow), `version` and `waitingFor`; the current stage has `waitingFor` (the roles, else the permission of the gate,
+  of its forward steps; a step with `inbox: false` does not count); an action has `requireComment` when its transition says `"comment": "required"`.
+- **`phaseAccess` over a field of type `status`**: the open step of the record says which of the statuses with one stored value it is in, and is its `stage`. No `stage.instanceKey` is needed for a model with a flow.
+- **`phase` on `source:record`** (`RecordPhaseAccess.cs`, `PhaseColumns`): `"phase": { "recordType": "shop.order", "record": "id", "columns": { "canEditLines": "controls:Lines" } }`, as the entity grid has it: the phase
+  access of the record a row belongs to, as columns of the list.
+- **`delete: true` of `record.update-where`**, in place of `set`: the matched rows are removed, each as `record.delete` removes one (the delete right, the rules on delete, the log, the roll-ups).
+- **`actAs` of `workflow.execute`**: `"actAs": "Discipline:{discipline}"` is a participant name that stands for the {discipline} or {employee} of the signed-in user, never for a posted value. `objectTypes` also finds a
+  running instance kept under an older name; `Comment` may be given wherever `Approve` is offered.
+- **My Work asks the gate**: a step with a named `gate` makes a row only for a user who holds the permission of the gate.
