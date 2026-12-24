@@ -27,6 +27,7 @@ public class RolePermissionAdminServiceTests
         await ctx.SaveChangesAsync();
 
         var access = new AccessControlService(ctx);
+        PEMS.Tests.TestSupport.ShippedPermissionSets.AddWorkOrderRows(ctx);
         await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
         var services = new ServiceCollection();

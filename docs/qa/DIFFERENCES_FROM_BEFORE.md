@@ -244,6 +244,7 @@ Checked against the code of main on 2026-12-24. R3 is gone: the refusals of the 
 | AI19 | Improvement | In the global search, records the user may not open used up places of the search by meaning, so fewer results were shown | Only findable records are ranked | - |
 | AI20 | Improvement | The errors of a file reading were in Persian only, and a table reading said nothing about the reason when the AI was down | They follow the language and name the reason; a tag found twice in a document is listed once in the tags of the file | SCRUM-1376 |
 | AI21 | Limitation (closes a gap) | Every signed-in user saw all files of the AI intake queue with their AI summary, and could route or reject them | All files need AIExtraction.View; an uploader keeps their own. By default Finance, HSE, Legal and QAManager lose the pages; DocumentController and ContractManager see only the files they uploaded (an uploader whose user has no employee sees none, and such a file waits for a reviewer) | An administrator can give a role AIExtraction.View; SCRUM-1381 |
+| AI22 | Limitation (closes a gap) | The delay analysis of the AI insights counted every planned document and vendor document for any signed-in user | It counts only the documents and vendor documents the user may read, so two users can see different figures | accept? |
 
 ## Technical queries, transmittals, data books, discipline workspace (B8b: SCRUM-1105, 1118, 1119, 1121)
 

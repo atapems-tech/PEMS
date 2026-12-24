@@ -121,11 +121,11 @@ public class EngineeringDocumentsPermissionSeedIntegrityTests
         var service = CreateService(nameof(Scenario4_ExistingWorkOrderSeed_WorkOrderUnchanged_EngineeringDocumentsReconciled), out var ctx);
 
         // شبیه‌سازی دقیق دیتابیس واقعی Dev قبل از رفع فاز ۵B: فقط WorkOrder Seed شده بود
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults");
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "work-order-access");
         var workOrderCountAfterFirst = ctx.RolePermissions.Count(x => x.ModuleName == "WorkOrder");
         Assert.True(workOrderCountAfterFirst > 0);
 
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults");
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults", "work-order-access");
         var workOrderCountAfterSecond = ctx.RolePermissions.Count(x => x.ModuleName == "WorkOrder");
 
         Assert.Equal(workOrderCountAfterFirst, workOrderCountAfterSecond);

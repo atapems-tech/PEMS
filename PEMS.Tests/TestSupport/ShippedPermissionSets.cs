@@ -25,11 +25,21 @@ public static class ShippedPermissionSets
     public static readonly string[] ModuleDefaults =
     [
         "admin-defaults", "ai-defaults", "assets-defaults", "barcode-defaults", "correspondence-defaults", "imports-defaults", "maintenance-defaults", "permits-defaults",
-        "production-defaults", "reliability-defaults", "supply-defaults", "warehouse-access", "work-defaults", "work-order-access",
+        "production-defaults", "reliability-defaults", "supply-defaults", "warehouse-access", "work-defaults",
     ];
 
     /// <summary>SCRUM-1348: the access rows a role of the catalogue gets when it is new (before: DefaultPermissions of RoleCatalog); apply them before the role is made.</summary>
     public static readonly string[] NewRoleDefaults = ["supply-role-defaults", "warehouse-role-defaults"];
+
+    /// <summary>Full and view-only WorkOrder rows for the tests of the permission screens to switch; example data, the shipped rows are in the set work-order-access.</summary>
+    public static void AddWorkOrderRows(PEMSDbContext db)
+    {
+        foreach (var role in new[] { "MaintenanceEngineer", "EngineeringSupervisor", "EngineeringManager", "Viewer" })
+        {
+            var full = role != "Viewer";
+            db.RolePermissions.Add(new() { RoleName = role, ModuleName = "WorkOrder", CanView = true, CanCreate = full, CanEdit = full, CanApprove = full, CanDelete = role == "EngineeringManager" });
+        }
+    }
 
     /// <summary>The text of a set of the package beside the tests, unpacked once per run: the package does not change while the tests run.</summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> Texts = new();

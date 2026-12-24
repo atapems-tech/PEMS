@@ -29,6 +29,7 @@ public class UserAuthorizationSummaryServiceTests
 
         var access = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, access);
+        PEMS.Tests.TestSupport.ShippedPermissionSets.AddWorkOrderRows(ctx);
         await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
         var services = new ServiceCollection();

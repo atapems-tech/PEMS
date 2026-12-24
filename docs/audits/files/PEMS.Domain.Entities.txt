@@ -51,7 +51,7 @@ PEMS.Domain/Entities/DocumentWorkflow.cs | clean | fd647c6e71 |  |
 PEMS.Domain/Entities/ElectricalEquipment.cs | clean | 2592b15b08 |  | 
 PEMS.Domain/Entities/Employee.cs | clean | 83a20a1360 |  | 
 PEMS.Domain/Entities/EmployeeAreaScope.cs | clean | 0135c6efb4 |  | 
-PEMS.Domain/Entities/EmployeeAssignment.cs | clean | f1e6111c03 |  | 
+PEMS.Domain/Entities/EmployeeAssignment.cs | clean | b369401adc |  | 
 PEMS.Domain/Entities/EmployeeCertification.cs | clean | 11fd1a085a |  | 
 PEMS.Domain/Entities/EmployeeLaborRate.cs | clean | 6dcf62afe9 |  | 
 PEMS.Domain/Entities/EmployeeQualification.cs | clean | 77b6ee79e7 |  | 
@@ -152,7 +152,7 @@ PEMS.Domain/Entities/Panel.cs | clean | 6b67937909 |  |
 PEMS.Domain/Entities/PartCatalogue/PartCatalogueReference.cs | clean | d359e981c7 |  | 
 PEMS.Domain/Entities/PartCatalogue/PartCatalogueRequest.cs | clean | b640fa9aef |  | 
 PEMS.Domain/Entities/PartCatalogue/PartCatalogueSettings.cs | clean | cbb56c4b3e |  | 
-PEMS.Domain/Entities/PartCatalogue/PartCatalogueWorkflow.cs | clean | 8386764e9d |  | 
+PEMS.Domain/Entities/PartCatalogue/PartCatalogueWorkflow.cs | clean | 75a039085b |  | 
 PEMS.Domain/Entities/PasswordHistoryEntry.cs | clean | f9479ad448 |  | 
 PEMS.Domain/Entities/Permission.cs | clean | 390eef067e |  | 
 PEMS.Domain/Entities/Permit.cs | clean | 974e452925 |  | 
