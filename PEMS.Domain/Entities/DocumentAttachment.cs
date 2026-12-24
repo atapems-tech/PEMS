@@ -2,7 +2,7 @@
 
 namespace PEMS.Domain.Entities;
 
-public class DocumentAttachment
+public class DocumentAttachment : IStoredFile
 {
     [Key]
     public int AttachmentId { get; set; }
