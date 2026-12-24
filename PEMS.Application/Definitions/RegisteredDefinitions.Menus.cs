@@ -993,16 +993,6 @@ public static partial class RegisteredDefinitions
                   "rule": "Always"
                 },
                 {
-                  "key": "admin.intake",
-                  "parent": "admin.sub.ai",
-                  "kind": "link",
-                  "order": 10,
-                  "titleKey": "AIIntakeQueue",
-                  "icon": "bi-inboxes",
-                  "rule": "Module:Administration",
-                  "page": "intake"
-                },
-                {
                   "key": "admin.ocr",
                   "parent": "admin.sub.ai",
                   "kind": "link",

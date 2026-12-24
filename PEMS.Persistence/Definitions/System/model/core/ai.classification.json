@@ -252,15 +252,8 @@
         "default": "none",
         "rules": [
           {
-            "permission": "AIExtraction.View"
-          },
-          {
             "everyone": true,
-            "where": {
-              "file.intake-stage": {
-                "null": false
-              }
-            }
+            "from": "file"
           }
         ]
       }

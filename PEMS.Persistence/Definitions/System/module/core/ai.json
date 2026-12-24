@@ -166,6 +166,15 @@
           "icon": "bi-stars",
           "rule": "Perm:EngineeringDocuments.View|Perm:VDR.View|Perm:Inspection.View",
           "page": "ai-insights"
+        },
+        {
+          "key": "admin.intake",
+          "parent": "admin.sub.ai",
+          "order": 10,
+          "titleKey": "AIIntakeQueue",
+          "icon": "bi-inboxes",
+          "rule": "Module:Administration&Perm:AIExtraction.View|Module:Administration&Perm:EngineeringDocuments.Create|Module:Administration&Perm:Contracts.Create",
+          "page": "intake"
         }
       ]
     },

@@ -8,8 +8,8 @@
     "fa": "فایل تحلیل‌شده"
   },
   "description": {
-    "en": "A file with what the AI read from it, and its place in the intake queue (table DocumentAttachments). A file of the queue is open to every signed-in user, any other file to a holder of a review right.",
-    "fa": "فایل با آنچه هوش مصنوعی از آن خوانده و جایش در صف دریافت (جدول DocumentAttachments). فایلِ صف برای هر کاربر واردشده باز است و فایل‌های دیگر فقط برای دارنده‌ی مجوز بازبینی."
+    "en": "A file with what the AI read from it, and its place in the intake queue (table DocumentAttachments). A holder of the review right sees every file, the uploader keeps their own files of the queue.",
+    "fa": "فایل با آنچه هوش مصنوعی از آن خوانده و جایش در صف دریافت (جدول DocumentAttachments). دارنده‌ی مجوز بازبینی همه‌ی فایل‌ها را می‌بیند و بارگذارنده فایل‌های خودش در صف را."
   },
   "payload": {
     "model": {
@@ -289,6 +289,7 @@
           {
             "everyone": true,
             "where": {
+              "uploaded-by": "$userEmployee",
               "intake-stage": {
                 "null": false
               }

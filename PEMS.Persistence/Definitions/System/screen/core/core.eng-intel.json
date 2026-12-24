@@ -133,6 +133,7 @@
               {
                 "id": "intro",
                 "component": "content-blocks",
+                "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
                 "inputs": {
                   "id": "intro",
                   "blocks": [

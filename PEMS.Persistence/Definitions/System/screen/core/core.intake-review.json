@@ -34,6 +34,7 @@
         "payload": {
           "layout": "detail-page",
           "route": "intake-review",
+          "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
           "regions": {
             "content": [
               {
@@ -275,6 +276,7 @@
             "fa": "رد"
           },
           "actionKey": "intake-reject",
+          "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
           "columns": 1,
           "fields": [
             {
@@ -310,6 +312,7 @@
             "fa": "تأیید و مسیریابی"
           },
           "actionKey": "intake-route",
+          "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
           "columns": 2,
           "fields": [
             {
@@ -939,6 +942,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
           "parameters": {
             "steps": [
               {
@@ -1023,6 +1027,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
           "parameters": {
             "steps": [
               {
