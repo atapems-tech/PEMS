@@ -34,6 +34,7 @@
         "payload": {
           "layout": "list-page",
           "route": "qc-itps",
+          "permission": "Inspection.View",
           "template": "entity-list",
           "args": {
             "url": "/d/qc-itp-list",
@@ -101,6 +102,7 @@
               "en": "New ITP",
               "fa": "ITP جدید"
             },
+            "newPermission": "Inspection.Create",
             "variant": "minimal",
             "fit": "viewport",
             "density": "compact"

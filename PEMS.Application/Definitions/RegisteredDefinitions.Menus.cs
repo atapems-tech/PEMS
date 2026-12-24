@@ -239,7 +239,7 @@ public static partial class RegisteredDefinitions
                   "order": 10,
                   "titleKey": "QC / QA",
                   "icon": "bi-patch-check",
-                  "rule": "Always",
+                  "rule": "Perm:Inspection.View",
                   "page": "qc",
                   "activeControllers": "QC"
                 },

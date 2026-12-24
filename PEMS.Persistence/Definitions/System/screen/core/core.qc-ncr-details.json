@@ -34,6 +34,7 @@
         "payload": {
           "layout": "detail-page",
           "route": "qc-ncr-details",
+          "permission": "Inspection.View",
           "regions": {
             "content": [
               {
@@ -158,10 +159,10 @@
                 }
               },
               {
-                "id": "actions",
+                "id": "disposition",
                 "component": "content-blocks",
                 "inputs": {
-                  "id": "actions",
+                  "id": "disposition",
                   "blocks": [
                     {
                       "type": "link",
@@ -170,7 +171,25 @@
                         "en": "Record the disposition",
                         "fa": "ثبت Disposition"
                       }
-                    },
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/qc-ncr-head",
+                    "idField": "id",
+                    "id": "{{params.id}}",
+                    "showWhen": "record.canDisposition == true"
+                  }
+                }
+              },
+              {
+                "id": "decide",
+                "component": "content-blocks",
+                "visible": "'SystemAdmin' in user.roles or 'QAManager' in user.roles",
+                "inputs": {
+                  "id": "decide",
+                  "blocks": [
                     {
                       "type": "link",
                       "href": "/f/qc-ncr-approve?id={{params.id}}",
@@ -178,7 +197,16 @@
                         "en": "Approve or reject the disposition (QA manager)",
                         "fa": "تأیید یا رد Disposition (مدیر QA)"
                       }
-                    },
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "close",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "close",
+                  "blocks": [
                     {
                       "type": "link",
                       "href": "/f/qc-ncr-close?id={{params.id}}",
@@ -186,7 +214,24 @@
                         "en": "Close the NCR",
                         "fa": "بستن NCR"
                       }
-                    },
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/qc-ncr-head",
+                    "idField": "id",
+                    "id": "{{params.id}}",
+                    "showWhen": "record.canClose == true"
+                  }
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
                     {
                       "type": "link",
                       "href": "/p/qc-ncrs",

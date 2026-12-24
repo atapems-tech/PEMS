@@ -222,7 +222,16 @@
         "toggle",
         "transition",
         "read"
-      ]
+      ],
+      "gates": {
+        "work": {
+          "permission": "Inspection.Create",
+          "message": {
+            "en": "You need the right to record inspections for this step.",
+            "fa": "برای این گام حق ثبت بازرسی لازم است."
+          }
+        }
+      }
     },
     "forms": {
       "qc-itp-add-line-item": {
@@ -246,6 +255,7 @@
             "fa": "افزودن"
           },
           "actionKey": "qc-itp-add-line-item",
+          "permission": "Inspection.Create",
           "columns": 2,
           "warnOnLeave": true,
           "fields": [
@@ -369,6 +379,7 @@
             "fa": "ثبت"
           },
           "actionKey": "qc-itp-perform-inspection",
+          "permission": "Inspection.Create",
           "columns": 1,
           "warnOnLeave": true,
           "fields": [
@@ -449,6 +460,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "Inspection.View",
           "parameters": {
             "recordType": "quality.itp-line",
             "fields": [
@@ -511,6 +523,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "Inspection.Create",
           "parameters": {
             "steps": [
               {
@@ -554,6 +567,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "Inspection.Create",
           "parameters": {
             "steps": [
               {
@@ -617,6 +631,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "Inspection.Create",
           "parameters": {
             "steps": [
               {
