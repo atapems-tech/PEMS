@@ -21,7 +21,8 @@ public static class GridRows
     /// SCRUM-1384: every row of a grid data source, a page at a time and with the rights of the user. When the source refuses, or holds more than <paramref name="most"/> rows (<see cref="DataStatus.Invalid"/>), the status says it
     /// and there are no rows: a list is whole or it is not given.
     /// </summary>
-    public static async Task<(DataStatus Status, List<object> Rows)> EveryAsync(DataSourceExecutor data, string key, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey, CancellationToken ct, int most = int.MaxValue)
+    public static async Task<(DataStatus Status, List<object> Rows)> EveryAsync(DataSourceExecutor data, string key, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey, CancellationToken ct,
+        int most = int.MaxValue)
     {
         var rows = new List<object>();
         for (var page = 1; ; page++)

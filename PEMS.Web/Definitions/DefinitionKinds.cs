@@ -331,8 +331,7 @@ public sealed class PageDefinitionKind : IDefinitionKind
                                     var fltSrc = fltItem["source"] is JsonValue fltSv && fltSv.GetValueKind() == JsonValueKind.String ? (string?)fltSv : null;
                                     if (fltSrc is null || !System.Text.RegularExpressions.Regex.IsMatch(fltSrc, "^/d/[a-z0-9][a-z0-9._-]*$")) errors.Add(new(fltAt + "/source", "invalid", "Def_Err_Binding", "source is /d/{key} of a grid data source."));
                                     if (fltItem["searched"] is { } fltSearched && !(fltSearched is JsonValue fltFlag && fltFlag.TryGetValue<bool>(out _))) errors.Add(new(fltAt + "/searched", "wrong-type", "Def_Err_Type", "searched is true or false."));
-                                    foreach (var fltNeed in new[] { "field", "valueField" })
-                                        if (!(fltItem[fltNeed] is JsonValue fltNv && fltNv.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)fltNv))) errors.Add(new(fltAt + "/" + fltNeed, "required", "Def_Err_Required", fltNeed + " is required."));
+                                    foreach (var fltNeed in new[] { "field", "valueField" }.Where(n => string.IsNullOrWhiteSpace(KindChecks.Str(fltItem[n])))) errors.Add(new(fltAt + "/" + fltNeed, "required", "Def_Err_Required", fltNeed + " is required."));
                                 }
                                 continue;
                             }
