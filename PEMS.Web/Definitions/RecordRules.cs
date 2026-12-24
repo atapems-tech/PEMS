@@ -207,10 +207,10 @@ public static class RecordRules
                 ["row"] = stored is null ? new Dictionary<string, object?>() : Shown(stored),
                 [RecordRuleHolds.Root] = holds?.GetValueOrDefault(rule) is { } h ? h.ToDictionary(x => x.Key, x => x.Value) : new Dictionary<string, object?>(),
             }, now);
-            bool holds;
-            try { holds = ExpressionCompiler.Compile(rule.When, Roots).EvaluateCondition(ctx); }
-            catch (ExpressionException) { holds = false; }   // a value the condition cannot compare (an empty setting): the rule does not hold
-            if (holds) yield return rule;
+            bool broken;
+            try { broken = ExpressionCompiler.Compile(rule.When, Roots).EvaluateCondition(ctx); }
+            catch (ExpressionException) { broken = false; }   // a value the condition cannot compare (an empty setting): the rule does not hold
+            if (broken) yield return rule;
         }
     }
 
