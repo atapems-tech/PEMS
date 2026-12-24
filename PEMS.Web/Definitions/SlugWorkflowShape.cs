@@ -83,7 +83,7 @@ public static class SlugWorkflowShape
                 if (statusList[i] is not JsonObject s) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A status is an object.")); continue; }
                 KindChecks.UnknownProperties(s, at, Status, errors);
                 Named(s, at, "statuses", statuses, errors);
-                foreach (var flag in new[] { "initial", "final", "retired" })
+                foreach (var flag in new[] { "initial", "final", "retired", "aside" })
                     if (s[flag] is { } v && !(v is JsonValue b && b.TryGetValue<bool>(out _))) errors.Add(new(at + "/" + flag, "wrong-type", "Def_Err_Type", flag + " is true or false."));
                 if (s["initial"] is JsonValue iv && iv.TryGetValue<bool>(out var isInitial) && isInitial) initial++;
                 // SCRUM-1304 (E1-B3): the old stage's TimeoutHours and EscalationRole (escalation is never executed, as in the old engine; the role is data for the inbox)

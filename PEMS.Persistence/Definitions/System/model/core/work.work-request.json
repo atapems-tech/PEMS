@@ -87,7 +87,10 @@
           "en": "Request number"
         },
         "maxLength": 50,
-        "numbering": "WR-{yyyy}-{counter:WorkRequest:{yyyy}:4}"
+        "numbering": "WR-{yyyy}-{counter:WorkRequest:{yyyy}:4}",
+        "numberingScheme": {
+          "type": "WorkRequest"
+        }
       },
       {
         "slug": "title",

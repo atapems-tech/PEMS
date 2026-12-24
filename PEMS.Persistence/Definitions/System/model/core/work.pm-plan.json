@@ -1543,9 +1543,6 @@
                     "organization": "originating-organization",
                     "ownDiscipline": "originating-discipline",
                     "requestedBy": "originating-requested-by"
-                  },
-                  "defaults": {
-                    "status": "Open"
                   }
                 },
                 "values": {
@@ -1670,20 +1667,6 @@
                 }
               },
               {
-                "as": "started",
-                "handler": "workflow.start",
-                "parameters": {
-                  "recordType": "work.work-order",
-                  "module": "WorkOrder",
-                  "objectType": "WorkOrderLifecycle",
-                  "context": "Standard",
-                  "permission": "MaintenancePlan.Edit"
-                },
-                "values": {
-                  "recordId": "step:order.id"
-                }
-              },
-              {
                 "as": "history",
                 "handler": "record.create",
                 "parameters": {
@@ -1699,7 +1682,7 @@
                 "values": {
                   "order": "step:order.id",
                   "from": "literal:",
-                  "to": "step:order.status",
+                  "to": "literal:Open",
                   "reason": "literal:Governed after generation"
                 }
               },

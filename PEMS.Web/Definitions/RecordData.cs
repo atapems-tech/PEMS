@@ -426,6 +426,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             if (parameters?[k] is { } vl && (EntityJson.Str(vl) is not { } vn || !(fields.Contains(vn) || vn == "id"
                 || (parameters["labels"] as JsonArray ?? []).OfType<JsonObject>().Any(l => EntityJson.Str(l["name"]) == vn))))   // SCRUM-1250 (ERP round 1): or a "labels" column, so a choice may read "name-code"
                 errors.Add(new("/" + k, "not-exposed", "Def_Err_NotReadable", $"{k} names one of the fields, or a labels column."));
+        PhaseColumns.Validate(parameters?[PhaseColumns.Property], fields, errors);   // SCRUM-1350
         foreach (var named in new[] { "inactiveParam", "versionAs" })   // SCRUM-1250 (wave 2c)
             if (parameters?[named] is { } nameNode && !(EntityJson.Str(nameNode) is { } nameText && RecordLookups.ColumnName.IsMatch(nameText)))
                 errors.Add(new("/" + named, "wrong-type", "Def_Err_Type", named == "inactiveParam" ? "inactiveParam names the request parameter that adds the inactive rows when it is true (letters and digits)." : "versionAs names the new column that carries the row version (letters and digits)."));
@@ -439,7 +440,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         // SCRUM-1250 (wave 2, P5): the read-time columns (counts, labels, computed) and the cap; their names are new columns beside the fields, the lookup columns and the second names
         RecordReadColumns.Check(parameters, fields.Concat(RecordOtherSide.Added(parameters)).Concat((parameters?["lookups"] as JsonArray ?? []).OfType<JsonObject>()
             .SelectMany(l => new[] { EntityJson.Str(l["name"]), EntityJson.Str(l["visibleAs"]) }.Concat((l["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? [])).OfType<string>())
-            .Concat((parameters?[AliasParameter] as JsonObject)?.Select(a => a.Key) ?? []), errors);
+            .Concat((parameters?[AliasParameter] as JsonObject)?.Select(a => a.Key) ?? []).Concat(PhaseColumns.Names(parameters?[PhaseColumns.Property])), errors);   // SCRUM-1350: and the phase columns
         // SCRUM-1250 (MOC pilot): "as" gives a read column a second name, so a page keeps binding the names it bound before (a model's slugs are kebab case)
         if (parameters?[AliasParameter] is { } aliasNode)
         {
@@ -649,6 +650,9 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             for (var i = 0; i < readAliases.Count; i++) row[readAliases[i].Name] = read[i];
         }
         // SCRUM-1250 (wave 2, P5): the read-time columns of the page (a hidden field was read empty above, so nothing of it reaches a template or an expression)
+        // SCRUM-1350: the phase access of the record a row belongs to, before the computed columns (they may read it)
+        if (JsonNode.Parse(request.Parameters.GetValueOrDefault(PhaseColumns.Property) ?? "null") is JsonObject phase)
+            await PhaseColumns.FillAsync(scope.ServiceProvider, phase, EntityJson.Str(phase["record"]) ?? "id", rows, request.Roles, request.Culture);
         await RecordReadColumns.ApplyAsync(scope.ServiceProvider, db, rows, request.Parameters, request.Roles, request.UserName, name => request.Query?.GetValueOrDefault(name), ct);
         await RecordLinkTexts.ApplyAsync(scope.ServiceProvider, rows, request.Parameters, request.Roles, ct);   // SCRUM-1250 (ERP round 1)
         // SCRUM-1250 (wave 2): a second name may stand for an added column (a count, a label, a computed column): the code stays under one name, its text takes the old name

@@ -436,6 +436,9 @@ public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
 
         // مرحله کامل شده - گذار بعدی را طبق WorkflowTransition پیدا کن
         var transition = await SelectTransitionAsync(instance, currentStage.WorkflowStageId, stageOutcome, currentStage);
+        // SCRUM-1350: a Comment is an approval with a note (ApprovalOutcome); a stage with one reviewer has no transition of that name, so it goes on as Approve
+        if (transition == null && stageOutcome == "Comment")
+            transition = await SelectTransitionAsync(instance, currentStage.WorkflowStageId, "Approve", currentStage);
 
         if (transition == null)
             throw new InvalidOperationException(

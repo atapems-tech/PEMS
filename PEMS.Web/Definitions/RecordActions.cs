@@ -507,16 +507,10 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
             return ActionOutcome.Done();
         }
         // a row another record type points to (a lookup) is in use: there are no foreign keys between record tables, so the engine checks (SCRUM-1258: a model's lookups too)
-        var inUse = ActionOutcome.Refused(Msg("This record is in use and cannot be deleted.", "این رکورد در حال استفاده است و حذف نمی‌شود."));
+        var inUse = InUse();
         var cascade = RecordCascade.Of(p);   // SCRUM-1250 (wave 2, P12): the lookups the cascade empties itself are not "in use"
+        if (cascade.Count == 0) return await RemoveAsync(services, db, type, id, current, invocation.UserName, ct) ?? ActionOutcome.Done();
         if (await RecordCascade.InUseAsync(services, db, type, id, RecordCascade.Covered(cascade), ct)) return inUse;
-        if (cascade.Count == 0)
-        {
-            try { await RecordAudit.DeleteAsync(db, type, id, invocation.UserName, ct); }
-            catch (DbException) { return inUse; }
-            await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // SCRUM-35
-            return ActionOutcome.Done();
-        }
         // SCRUM-1250 (wave 2, P12): the parts and the row in one transaction (the steps' one, else its own); a part that fails rolls everything back
         try
         {
@@ -530,6 +524,18 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
             }, ct);
         }
         catch (DbException) { return inUse; }
+    }
+
+    private static ActionOutcome InUse() => ActionOutcome.Refused(Msg("This record is in use and cannot be deleted.", "این رکورد در حال استفاده است و حذف نمی‌شود."));
+
+    /// <summary>SCRUM-1350: removes one row without parts of its own, with its log of changes and the roll-ups; the refusal when another record still points to it, else null. The rights are the caller's.</summary>
+    internal static async Task<ActionOutcome?> RemoveAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> current, string? userName, CancellationToken ct)
+    {
+        if (await RecordCascade.InUseAsync(services, db, type, id, RecordCascade.Covered([]), ct)) return InUse();
+        try { await RecordAudit.DeleteAsync(db, type, id, userName, ct); }
+        catch (DbException) { return InUse(); }
+        await RecordRollups.RefreshAsync(services, db, type, [current], userName, ct);   // SCRUM-35
+        return null;
     }
 }
 

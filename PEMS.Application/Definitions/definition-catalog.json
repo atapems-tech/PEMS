@@ -234,7 +234,8 @@
       "recordType": { "type": "string", "required": true, "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the rows are found under in place of the read right and row access of the model.", "fa": "مجوزی (Module.Action) که ردیف‌ها به‌جای حق خواندن و دسترسی ردیفی مدل با آن خوانده می‌شوند." } },
       "where": { "type": "object", "required": true, "description": { "en": "Which rows change: the filter over the record type; param:name is a value of the step.", "fa": "کدام ردیف‌ها تغییر می‌کنند: پالایه روی نوع رکورد؛ param:name مقداری از گام است." } },
-      "set": { "type": "object", "required": true, "description": { "en": "The values written: a field to an expression over values and row.", "fa": "مقدارهایی که نوشته می‌شوند: فیلد به عبارتی روی values و row." } },
+      "delete": { "type": "boolean", "description": { "en": "The matched rows are removed, in place of set.", "fa": "ردیف‌های یافته‌شده به‌جای تغییر حذف می‌شوند." } },
+      "set": { "type": "object", "description": { "en": "The values written: a field to an expression over values and row.", "fa": "مقدارهایی که نوشته می‌شوند: فیلد به عبارتی روی values و row." } },
       "first": { "$ref": "#/inputs/action:record.update-where.first", "description": { "en": "Only the first matched row in this order changes.", "fa": "فقط نخستین ردیف یافته‌شده در این ترتیب تغییر می‌کند." } },
       "find": { "$ref": "#/inputs/update-where.find", "description": { "en": "The row of a data source for each matched row (root found): source, params.", "fa": "ردیف یک منبع داده برای هر ردیف یافته‌شده (ریشه‌ی found): source، params." } },
       "refuse": { "type": "array", "description": { "en": "Rules over values, row and found that refuse the whole step.", "fa": "قاعده‌هایی روی values، row و found که کل گام را رد می‌کنند." } }
@@ -1330,6 +1331,7 @@
       "initial": { "type": "boolean", "description": { "en": "Marks where a new record starts.", "fa": "جایی را که رکورد جدید آغاز می‌شود مشخص می‌کند." } },
       "final": { "type": "boolean", "description": { "en": "Marks what closes a record.", "fa": "آنچه رکورد را می‌بندد مشخص می‌کند." } },
       "retired": { "description": { "en": "No longer offered; old rows keep it.", "fa": "دیگر عرضه نمی‌شود؛ ردیف‌های قدیمی آن را نگه می‌دارند." } },
+      "aside": { "type": "boolean", "description": { "en": "A status beside the main line: among the stages only when the record is or was in it.", "fa": "وضعیتی کنار مسیر اصلی: فقط وقتی رکورد در آن است یا بوده در مرحله‌ها نشان داده می‌شود." } },
       "responsible": { "$ref": "#/inputs/flow.responsible", "description": { "en": "Who acts in this status: roles, a field or a function.", "fa": "چه کسی در این وضعیت اقدام می‌کند: نقش‌ها، یک فیلد یا یک تابع." } },
       "slaHours": { "description": { "en": "Hours a record may stay in the status.", "fa": "ساعت‌هایی که رکورد می‌تواند در این وضعیت بماند." } },
       "escalationRole": { "type": "string", "description": { "en": "The role told when the stage or status is late.", "fa": "نقشی که هنگام تأخیر مرحله یا وضعیت خبردار می‌شود." } },
@@ -1844,6 +1846,7 @@
     "action:workflow.execute": { "type": "object", "description": { "en": "The parameters of the action handler workflow.execute.", "fa": "پارامترهای هندلر کنش workflow.execute." }, "properties": {
       "objectTypes": { "type": "array", "description": { "en": "The object types the workflow action accepts.", "fa": "نوع شیءهایی که کنش گردش‌کار می‌پذیرد." } },
       "objectType": { "type": "string", "description": { "en": "The object type the runtime keeps the record of the value recordId under (one of objectTypes); it takes the place of instanceId.", "fa": "نوع شیئی که موتور، رکورد مقدار recordId را با آن نگه می‌دارد (یکی از objectTypes)؛ جای instanceId را می‌گیرد." } },
+      "actAs": { "type": "string", "description": { "en": "The participant the actor stands for: a name with {employee} or {discipline} of the signed-in user.", "fa": "شرکت‌کننده‌ای که کاربر به‌جای او اقدام می‌کند: نامی با {employee} یا {discipline} کاربر واردشده." } },
       "idle": { "type": "string", "description": { "en": "skip: a record without a running instance is left as it is.", "fa": "مقدار skip: رکوردی که نمونه در حال اجرا ندارد همان‌گونه می‌ماند." } },
       "unavailable": { "type": "string", "description": { "en": "skip: when the workflow does not offer the action to the user, nothing runs and the steps before it stand.", "fa": "مقدار skip: وقتی گردش‌کار این اقدام را به کاربر نمی‌دهد چیزی اجرا نمی‌شود و گام‌های پیش از آن می‌مانند." } }
     } },
@@ -2014,6 +2017,7 @@
       "searchParam": { "type": "string", "description": { "en": "The request parameter whose text searches the grid.", "fa": "پارامتر درخواستی که متنش جدول را جست‌وجو می‌کند." } },
       "asStored": { "type": "boolean", "description": { "en": "The fields as they are stored, without the Persian twin.", "fa": "فیلدها همان‌گونه که ذخیره شده‌اند، بدون جفت فارسی." } },
       "allRows": { "type": "boolean", "description": { "en": "Reads every row, also the ones row access hides.", "fa": "همه ردیف‌ها را می‌خواند، حتی آن‌هایی که دسترسی ردیفی پنهان می‌کند." } },
+      "phase": { "$ref": "#/inputs/entity.phase", "description": { "en": "Columns from the phase access of the row, or of the record it belongs to.", "fa": "ستون‌هایی از دسترسی مرحله‌ای ردیف یا رکوردی که به آن تعلق دارد." } },
       "tree": { "type": "object", "description": { "en": "The parent lookup that makes the rows a tree.", "fa": "جست‌وجوی والد که ردیف‌ها را درخت می‌کند." } },
       "versionAs": { "type": "string", "description": { "en": "The new column that carries the row version.", "fa": "ستون جدیدی که نسخه ردیف را حمل می‌کند." } },
       "labels": { "type": "array", "description": { "en": "Label columns added for lookups.", "fa": "ستون‌های برچسب که برای جست‌وجوها افزوده می‌شوند." } },

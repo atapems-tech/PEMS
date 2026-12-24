@@ -25,8 +25,7 @@ public sealed record InstrumentCauseEffectRow(int Id, string AlarmTag, string Ca
 /// Was: SCRUM-708: the instrument passport, the logic of InstrumentController moved without change (see <see cref="IInstrumentOperations"/>).
 /// Contract: The instrument passport as operations (SCRUM-708): the list, the passport head and its calibrations and cause and effect (reads; the alarm, control loop and IO point lists and the active switch are entity definitions, SCRUM-1156); the calibration, alarm, cause and effect and control loop commands (append-only calibrations cache the due dates on the instrument); and the two commands that make another record from the passport: a work request from a cause and effect and a calibration work order. The controller checked no module permission, so the operations carry none (signed-in users only, as before). Create and edit are entity definitions.
 /// </summary>
-public sealed class InstrumentFunctions(PEMSDbContext context, IInstrumentService instruments, IRecordCreator records, INumberingService numbering, ICurrentUserService currentUser,
-    IWorkOrderLifecycleService? workOrderLifecycle = null)
+public sealed class InstrumentFunctions(PEMSDbContext context, IInstrumentService instruments, IRecordCreator records, ICurrentUserService currentUser)
 {
     private const int RowLimit = 5000;
 
@@ -173,20 +172,13 @@ public sealed class InstrumentFunctions(PEMSDbContext context, IInstrumentServic
         var instrument = await context.Instruments.Include(x => x.Equipment).FirstOrDefaultAsync(x => x.InstrumentId == instrumentId);
         if (instrument == null) return (false, "Inst_Err_InstrumentNotFound");
 
-        var workOrderNumber = await numbering.GetNextNumberAsync("WorkOrder");
-        await context.WorkOrders.AddAsync(new WorkOrder
+        // SCRUM-1350: the work order is made by the record engine on the model work.work-order: numbered, started in its flow, with the organization and discipline of the user as its origin
+        var (domain, discipline) = await new PEMS.Persistence.Services.OrganizationResolver(context).GetDomainAndDisciplineAsync(await EmployeeIdAsync());
+        var created = await records.CreateAsync("work.work-order", new Dictionary<string, object?>
         {
-            EquipmentId = instrument.EquipmentId, WorkOrderNumber = workOrderNumber, WorkOrderType = "Preventive", Priority = "Medium", Status = "Open",
-            Description = $"Calibration due for instrument {instrument.Equipment?.TagNumber}", IsActive = true, CreatedDate = DateTime.Now
+            ["equipment"] = instrument.EquipmentId, ["work-order-type"] = "Preventive", ["priority"] = "Medium", ["description"] = $"Calibration due for instrument {instrument.Equipment?.TagNumber}",
+            ["originating-organization"] = domain, ["originating-discipline"] = discipline,
         });
-        await context.SaveChangesAsync();
-
-        // Phase 3B: the generated work order becomes governed (origin snapshot of the user and the start of its lifecycle); without a binding it is inert
-        if (workOrderLifecycle != null)
-        {
-            var (ok, govError, _) = await workOrderLifecycle.GovernPendingNewAsync(new PEMS.Application.DTOs.WorkOrderActor(await EmployeeIdAsync(), currentUser.Roles));
-            if (!ok) return (false, govError);
-        }
-        return (true, null);
+        return created.Id.HasValue ? (true, null) : (false, created.Refusal);
     }
 }

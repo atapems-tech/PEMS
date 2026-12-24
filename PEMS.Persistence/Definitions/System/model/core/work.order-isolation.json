@@ -1,0 +1,86 @@
+{
+  "kind": "model",
+  "key": "work.order-isolation",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Isolation point of a permit",
+    "fa": "نقطه‌ی ایزوله‌ی پرمیت"
+  },
+  "description": {
+    "en": "The isolation points of a permit, read by the release check.",
+    "fa": "نقاط ایزوله‌ی یک پرمیت که کنترل آزادسازی می‌خواند."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "order-isolation",
+      "titleField": "status"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "IsolationPoints",
+          "key": "IsolationPointId"
+        },
+        "columns": {
+          "permit": "PermitId",
+          "status": "Status"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "permit",
+        "type": "lookup",
+        "title": {
+          "en": "Permit",
+          "fa": "پرمیت"
+        },
+        "target": "work.order-permit"
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "WorkOrder.View"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -39,6 +39,23 @@ public sealed class WorkOrderNumberSchemeTests
         Assert.Equal(["WorkOrder"], numbers.Asked);
     }
 
+    [Theory]
+    [InlineData("work-request", "request-number", "WorkRequest")]
+    [InlineData("job-plan", "job-plan-number", "JobPlan")]
+    public async Task A_work_request_and_a_job_plan_ask_their_scheme_too(string model, string number, string documentType)
+    {
+        var type = ModelRecords.Parse("work", model, ShippedDefinitions.Payload("model", "work." + model));
+        var numbers = new Numbers("ADM-1");
+        using var services = new ServiceCollection().AddSingleton<INumberingService>(numbers).BuildServiceProvider();
+        var row = new Dictionary<string, object?> { [number] = null };
+
+        Assert.Null(await RecordNumberScheme.ApplyAsync(services, type, row));
+
+        Assert.Equal("ADM-1", row[number]);
+        Assert.Equal([documentType], numbers.Asked);
+        Assert.NotNull(type.Field(number)!.Numbering);
+    }
+
     [Fact]
     public void The_field_keeps_its_pattern_and_the_scheme_step_runs_before_it()
     {

@@ -45,6 +45,7 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.PhaseCheckStep>();   // SCRUM-1250 (ERP round 1): the phase access of a model asked by a step
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.PersonReadStep>();   // SCRUM-1350 (ERP round 1): the discipline and organization domain of a named employee
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.PhaseRecordStep>();   // SCRUM-1250 (ERP round 1): the log row of a change written by a step
+        services.AddScoped<PEMS.Web.Definitions.IRecordFlowPosition, PEMS.Web.Definitions.RecordFlowPosition>();   // SCRUM-1350
         services.AddScoped<PEMS.Web.Definitions.IRecordPhaseAccess, PEMS.Web.Definitions.RecordPhaseAccessService>();   // SCRUM-1250 (ERP round 1): the phase access of the records of a model
         // P11: the named code matchers of a number pattern ({code:key}); wave 2g: they are the codeMatchers of the module settings
         services.AddScoped<PEMS.Application.Numbering.ICodeListMatcher, PEMS.Persistence.Services.CodeListMatcher>();   // SCRUM-1250 (wave 2g): the code lists are data (settings.codeMatchers)

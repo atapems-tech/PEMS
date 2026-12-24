@@ -55,16 +55,11 @@ public static class PemsWorkflowContracts
         new WorkflowModuleContract(PartCatalogueWorkflow.Module, PartCatalogueWorkflow.Context, PartCatalogueWorkflow.EntityType,
             new[] { "Approve", "Return" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
-        // WorkOrderReviewService: reviewing disciplines are passed at start.
-        new WorkflowModuleContract(WorkOrderReviewFlow.Module, WorkOrderReviewFlow.Category, WorkOrderWorkflow.ReviewEntityType,
+        // The actions of the work order page (SCRUM-1350): reviewing disciplines are passed at start.
+        new WorkflowModuleContract(WorkOrderReviewFlow.Module, WorkOrderReviewFlow.Category, "WorkOrderMultiDisciplineReview",
             new[] { "Approve", "Reject" },
             new[] { S("DisciplineReview", Parallel) },
             new[] { T(null, "Start", "DisciplineReview") }),
-
-        // WorkOrderLifecycleService: the Work Order status is the stage's BusinessStatus; Approve moves on, Cancel cancels.
-        new WorkflowModuleContract(WorkOrderWorkflow.Module, WorkOrderWorkflow.LifecycleContext, WorkOrderWorkflow.LifecycleEntityType,
-            new[] { "Approve", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>(),
-            RequiresBusinessStatus: true),
 
         // WarehouseIntakeService (SCRUM-472): Complete when every stock line is sourced; Cancel when the work order no longer needs them.
         new WorkflowModuleContract(WarehouseIntakeFlow.Module, WarehouseIntakeFlow.Category, WarehouseIntakeFlow.BusinessObjectType,
@@ -108,11 +103,11 @@ public static class PemsWorkflowContracts
         {
             (EngineeringDocumentFlow.Module, new[] { "Issue" }),
             (TechnicalQueryFlow.Module, new[] { "Confirm", "Reopen", "Respond" }),
+            (WorkOrderReviewFlow.Module, new[] { "Hold", "Comment" }),
         };
         foreach (var (module, actions) in legacy)
             foreach (var a in actions)
                 registry.RegisterModuleAction(module, a, WorkflowActionKind.Outcome, "Legacy module action");
-        WorkOrderWorkflow.Register(registry);   // Phase 3B: Hold, Comment
         return registry;
     }
 }
