@@ -134,7 +134,7 @@ public sealed record RecordSearchTyped(string Type)
     private static void CheckMark(JsonNode node, RecordType type, List<DefinitionFieldError> errors)
     {
         const string at = "/search/mark";
-        if (node is not JsonObject mark || mark.Any(p => p.Key is not ("when" or "text")) || EntityJson.Str(mark["when"]) is not { } when) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "search.mark is { when, text }: an expression over row and its word.")); return; }
+        if (node is not JsonObject mark || CatalogInputs.Of("search.mark").Unknown(mark).Any() || EntityJson.Str(mark["when"]) is not { } when) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "search.mark is { when, text }: an expression over row and its word.")); return; }
         DataSourceDefinitionKind.CheckLabel(mark["text"], at + "/text", errors);
         try { RecordOrderBy.Check(type, when); }
         catch (Exception ex) when (ex is GridQueryException or PEMS.Application.Expressions.ExpressionException) { errors.Add(new(at + "/when", "invalid", "Def_Err_Expression", ex.Message)); }

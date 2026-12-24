@@ -16,7 +16,7 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1350: "counts": { "late": "row.days > 30" }     the number of rows an expression over row and values holds for; a text takes the same rows with "where", at most "limit" of them, and
 // ends with "more" when rows were left out ({more} is their number): { "row": "{tag}", "separator": ", ", "where": "row.state == 'late'", "limit": 20, "more": " (+{more})" }.
 // SCRUM-1119: in place of source, "lines": { of, limit, separator, cells } reads the lines of a step value as the rows (RowsOfLines).
-// SCRUM-1384: "all": true in place of maxRows counts every row, in batches (RowsInBatches.cs; without texts).
+// SCRUM-1384: "all": true in place of maxRows counts every row, in batches (RowsInBatches.cs); a text then has no limit.
 // It returns count, the names of first, of counts and of texts. args are the args of rows-pipeline over the values of the step. The source is read as the signed-in user, with its own
 // permission, gate and row access; a refused source refuses the step, or with "optional": true (SCRUM-1374) gives it no rows.
 public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
@@ -40,7 +40,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
         foreach (var name in Properties.Unknown(parameters)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of rows.read."));
         CheckSource(parameters, MaxRows, errors);
         RowsInBatches.Check(parameters, errors);
-        if (RowsInBatches.Asked(parameters) && parameters["texts"] is not null) errors.Add(new("/texts", "overlap", "Def_Err_Type", "A text is made of rows held together; with all a step gives count, first and counts."));
+        if (RowsInBatches.Asked(parameters) && (parameters["texts"] as JsonObject ?? []).Any(t => t.Value?["limit"] is not null)) errors.Add(new("/texts", "overlap", "Def_Err_Type", "With all a text is made of every row; leave its limit out."));
         if (parameters["optional"] is { } optional && !(optional is JsonValue o && o.TryGetValue<bool>(out _))) errors.Add(new("/optional", "wrong-type", "Def_Err_Type", "optional is true or false."));
         var names = new HashSet<string>(StringComparer.Ordinal) { "count" };
         foreach (var section in new[] { "first", "counts", "texts" })
@@ -138,10 +138,22 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
         {
             var kept = Kept(EntityJson.Str(text?["where"]));
             var shown = text?["limit"] is JsonValue v && v.TryGetValue<int>(out var limit) ? kept.Take(limit).ToList() : kept;
-            returned[name] = string.Join(EntityJson.Str(text?["separator"]) ?? "; ", shown.Select(row => Fill(EntityJson.Str(text?["row"]) ?? "", row)))
+            returned[name] = string.Join(Separator(text), shown.Select(row => Fill(EntityJson.Str(text?["row"]) ?? "", row)))
                 + (shown.Count < kept.Count ? (EntityJson.Str(text?["more"]) ?? "").Replace("{more}", (kept.Count - shown.Count).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal) : "");
         }
         return returned;
+    }
+
+    private static string Separator(JsonNode? text) => EntityJson.Str(text?["separator"]) ?? "; ";
+
+    /// <summary>What two batches of rows return together: the numbers added, the texts one after the other, the first row of the first batch. Pure.</summary>
+    public static Dictionary<string, string?> Together(JsonObject parameters, Dictionary<string, string?> sum, IReadOnlyDictionary<string, string?> part)
+    {
+        foreach (var name in (parameters["counts"] as JsonObject ?? []).Select(c => c.Key).Append("count"))
+            sum[name] = (int.Parse(sum[name]!, CultureInfo.InvariantCulture) + int.Parse(part[name]!, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
+        foreach (var (name, text) in parameters["texts"] as JsonObject ?? [])
+            sum[name] = string.Join(Separator(text), new[] { sum[name], part[name] }.Where(t => !string.IsNullOrEmpty(t)));
+        return sum;
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -153,9 +165,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
         {
             if (refused is not null && !Optional(p)) return refused;
             var part = Returned(p, rows, invocation.Values);
-            if (returned is null) { returned = part; continue; }
-            foreach (var name in (p["counts"] as JsonObject ?? []).Select(c => c.Key).Append("count"))
-                returned[name] = (int.Parse(returned[name]!, CultureInfo.InvariantCulture) + int.Parse(part[name]!, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
+            returned = returned is null ? part : Together(p, returned, part);
         }
         return ActionOutcome.Done(null, null, returned ?? Returned(p, [], invocation.Values));
     }

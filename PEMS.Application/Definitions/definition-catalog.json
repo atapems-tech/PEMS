@@ -253,7 +253,7 @@
       "optional": { "type": "boolean", "description": { "en": "A source the reader may not read, or that cannot be read, gives no rows instead of a refusal.", "fa": "منبعی که خواننده حق خواندنش را ندارد یا خوانده نمی‌شود، به‌جای رد، هیچ ردیفی نمی‌دهد." } },
       "source": { "type": "string", "description": { "en": "The key of the grid data source whose rows are read.", "fa": "کلید منبع داده‌ی جدولی که ردیف‌هایش خوانده می‌شود." } },
       "args": { "type": "object", "description": { "en": "A filter of the source to param:value (a value of the step), param:value? or literal:text.", "fa": "فیلتر منبع به param:value (مقدار گام)، param:value? یا literal:text." } },
-      "all": { "type": "boolean", "description": { "en": "true: count every row, however many, 500 at a time; in place of maxRows, without texts.", "fa": "true: همه‌ی ردیف‌ها، هر تعداد، ۵۰۰تا ۵۰۰تا شمرده می‌شود؛ به جای maxRows و بدون texts." } },
+      "all": { "type": "boolean", "description": { "en": "true: count every row, however many, 500 at a time; in place of maxRows; a text then has no limit.", "fa": "true: همه‌ی ردیف‌ها، هر تعداد، ۵۰۰تا ۵۰۰تا شمرده می‌شود؛ به جای maxRows؛ متن‌ها در این حالت limit ندارند." } },
       "maxRows": { "type": "integer", "description": { "en": "The most rows read; more is refused.", "fa": "بیشترین ردیفی که خوانده می‌شود؛ بیشتر رد می‌شود." } },
       "first": { "type": "object", "description": { "en": "Name of a value to the column of the first row it takes.", "fa": "نام یک مقدار به ستونی از ردیف نخست." } },
       "counts": { "type": "object", "description": { "en": "Name of a value to an expression over row and values: the number of rows it holds for.", "fa": "نام یک مقدار به عبارتی روی row و values: شمار ردیف‌هایی که برایشان برقرار است." } },
@@ -1542,6 +1542,10 @@
         "holder": {"type": "object", "description": {"en": "{ user, permission }: 1 when the user in that field holds the permission, else 0.", "fa": "{ user, permission }: اگر کاربرِ آن فیلد مجوز را داشته باشد ۱، وگرنه ۰."}},
         "subordinate": {"description": {"en": "A field of this record that holds an employee: 1 when that employee is below the signed-in user in the organization chart, else 0.", "fa": "فیلدی از این رکورد که یک کارمند را نگه می‌دارد: ۱ اگر آن کارمند در چارت سازمانی زیردست کاربر باشد، وگرنه ۰."}}
       } },
+    "search.mark": { "type": "object", "description": { "en": "The word after the sub-label of some rows.", "fa": "واژه‌ی پس از خط دوم برخی ردیف‌ها." }, "properties": {
+      "when": { "type": "string", "description": { "en": "The expression over row; the word is shown where it holds.", "fa": "عبارت روی row؛ واژه در ردیف‌هایی نشان داده می‌شود که برقرار باشد." } },
+      "text": { "$ref": "#/definitions/texts", "description": { "en": "The word, in fa and en.", "fa": "واژه، به فارسی و انگلیسی." } }
+    } },
     "search": { "type": "object", "description": { "en": "The inputs of search.", "fa": "ورودی‌های search." }, "properties": {
       "fields": { "type": "array", "description": { "en": "The fields: of the model, the list, the index or the search.", "fa": "فیلدها: فیلدهای مدل، فهرست، نمایه یا جست‌وجو." } },
       "label": { "description": { "en": "The label shown to the user, in fa and en or a field that gives it.", "fa": "برچسبی که به کاربر نشان داده می‌شود، به فارسی و انگلیسی یا فیلدی که آن را می‌دهد." } },
@@ -1560,7 +1564,7 @@
       "meaning": { "type": "string", "description": { "en": "The source type of the knowledge base used to find rows near in meaning.", "fa": "نوع منبع پایگاه دانش برای یافتن ردیف‌های نزدیک در معنا." } },
       "order": { "type": "array", "description": { "en": "The fields that order rows of the same score.", "fa": "فیلدهایی که ردیف‌های هم‌امتیاز را مرتب می‌کنند." } },
       "texts": { "type": "object", "description": { "en": "The shown text of stored values, by sub-label field.", "fa": "متن نمایشی مقدارهای ذخیره‌شده، برای هر فیلد خط دوم." } },
-      "mark": { "type": "object", "description": { "en": "A word after the sub-label of the rows a condition holds for.", "fa": "واژه‌ای پس از خط دوم، برای ردیف‌هایی که شرط در آن‌ها برقرار است." } }
+      "mark": { "$ref": "#/inputs/search.mark", "description": { "en": "A word after the sub-label of the rows a condition holds for.", "fa": "واژه‌ای پس از خط دوم، برای ردیف‌هایی که شرط در آن‌ها برقرار است." } }
     } },
     "take": { "type": "object", "description": { "en": "The inputs of take.", "fa": "ورودی‌های take." }, "properties": {
       "when": { "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } },

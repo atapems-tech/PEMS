@@ -319,8 +319,7 @@
           "parameters": {
             "recordType": "work.work-order",
             "where": { "is-active": true, "status": { "notIn": ["Closed", "Cancelled", "Rejected"] } },
-            "measures": [{ "name": "count", "fn": "count" }],
-            "allRows": true
+            "measures": [{ "name": "count", "fn": "count" }]
           }
         }
       },

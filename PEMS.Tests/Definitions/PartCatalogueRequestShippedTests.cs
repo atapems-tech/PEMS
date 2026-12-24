@@ -167,7 +167,7 @@ public sealed partial class PartCatalogueRequestShippedTests
     {
         static string? Right(string page) => (string?)(ShippedDefinitions.ContainerPayload("screen", "core." + page)["menu"]!["permission"] ?? ShippedDefinitions.Payload("page", page)["permission"]);
         Assert.Equal("PartCatalogue.Create|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin", Right("pc-requests"));
-        Assert.Equal("PartCatalogue.Admin", Right("pc-admin"));
+        Assert.All(ShippedDefinitions.ContainerPayload("screen", "core.pc-admin")["sources"]!.AsObject(), s => Assert.Equal("PartCatalogue.Admin", (string?)s.Value!["payload"]!["permission"]));   // the page follows what it shows
         Assert.StartsWith("PartCatalogue.View|", Right("pc-report"));
         var set = Module["permissions"]!["part-catalogue-access"]!["payload"]!;
         Assert.Equal(["Admin", "Approve", "Create", "Review", "View"], set["permissions"]!.AsArray().Select(p => p!["name"]!.GetValue<string>()["PartCatalogue.".Length..]).Order());

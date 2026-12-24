@@ -319,8 +319,7 @@
           "parameters": {
             "recordType": "warehouse.store-requisition",
             "where": { "is-active": true, "state": "submitted" },
-            "measures": [{ "name": "count", "fn": "count" }],
-            "allRows": true
+            "measures": [{ "name": "count", "fn": "count" }]
           }
         }
       }
