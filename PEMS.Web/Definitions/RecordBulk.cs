@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
@@ -110,30 +111,33 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         return Answer(p, done, labels, choice, reasons);
     }
 
-    /// <summary>SCRUM-1350: the source shape: the rows are read once, then the one action runs for each (<see cref="RecordBulkSource"/>).</summary>
+    /// <summary>SCRUM-1350: the source shape: the rows are read, then the one action runs for each (<see cref="RecordBulkSource"/>).</summary>
     private async Task<ActionOutcome> ExecuteSourceAsync(JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         if (EntityJson.Str(p["action"]) is not { Length: > 0 } actionKey) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
-        var (rows, refused) = read is null ? await ReadAsync(invocation, ct) : await read(invocation, ct);
-        if (refused is not null) return refused;
         var passed = Passed(p, invocation);
         var failed = new List<string>();
         var reasons = new List<TranslatableText?>();
         var done = 0;
-        foreach (var (id, name) in RecordBulkSource.Rows(p, rows))
+        await foreach (var (rows, refused) in ReadAsync(invocation, ct))
         {
-            var (ok, reason) = await RunOneAsync(actionKey, Inner(invocation, passed, id), ct);
-            if (ok) { done++; continue; }
-            failed.Add(name);
-            reasons.Add(reason);
+            if (refused is not null) return refused;
+            foreach (var (id, name) in RecordBulkSource.Rows(p, rows))
+            {
+                var (ok, reason) = await RunOneAsync(actionKey, Inner(invocation, passed, id), ct);
+                if (ok) { done++; continue; }
+                failed.Add(name);
+                reasons.Add(reason);
+            }
         }
         return Answer(RecordBulkSource.Answer(p, failed.Count), done, failed, null, reasons);
     }
 
-    private async Task<(IReadOnlyList<Dictionary<string, object?>> Rows, ActionOutcome? Refused)> ReadAsync(ActionInvocation invocation, CancellationToken ct)
+    private async IAsyncEnumerable<(IReadOnlyList<Dictionary<string, object?>> Rows, ActionOutcome? Refused)> ReadAsync(ActionInvocation invocation, [EnumeratorCancellation] CancellationToken ct)
     {
+        if (read is not null) { yield return await read(invocation, ct); yield break; }
         using var scope = ActionScope.Open(scopes);
-        return await RowsReadStep.RowsAsync(scope.ServiceProvider, invocation, RecordBulkSource.DefaultRows, ct);
+        await foreach (var batch in RowsInBatches.ReadAsync(scope.ServiceProvider, invocation, RecordBulkSource.DefaultRows, ct)) yield return batch;
     }
 
     /// <summary>The values of <c>pass</c>, by the name the inner action takes them under.</summary>

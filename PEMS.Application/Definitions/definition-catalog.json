@@ -204,6 +204,7 @@
       "gate": { "type": "string", "description": { "en": "The named row gate of the model (access.gates) the actor must pass.", "fa": "دروازه‌ی نام‌دار ردیف مدل (access.gates) که کاربر باید از آن بگذرد." } },
       "source": { "type": "string", "description": { "en": "The key of the grid data source whose rows are read.", "fa": "کلید منبع داده‌ی جدولی که ردیف‌هایش خوانده می‌شود." } },
       "args": { "type": "object", "description": { "en": "A filter of the source to param:value (a value of the step), param:value? or literal:text.", "fa": "فیلتر منبع به param:value (مقدار گام)، param:value? یا literal:text." } },
+      "all": { "type": "boolean", "description": { "en": "true: every row, however many, 500 at a time; in place of maxRows.", "fa": "true: همه‌ی ردیف‌ها، هر تعداد، ۵۰۰تا ۵۰۰تا؛ به جای maxRows." } },
       "maxRows": { "type": "integer", "description": { "en": "The most rows read; more is refused.", "fa": "بیشترین ردیفی که خوانده می‌شود؛ بیشتر رد می‌شود." } },
       "lines": { "description": { "en": "The lines of a step value as rows, in place of source.", "fa": "خط‌های یک مقدار گام به‌جای ردیف‌های منبع." } },
       "where": { "type": "string", "description": { "en": "An expression over row and values; a row it does not hold for is left out.", "fa": "عبارتی روی row و values؛ ردیفی که با آن جور نیست کنار می‌رود." } },
@@ -230,6 +231,7 @@
       "optional": { "type": "boolean", "description": { "en": "A source the reader may not read, or that cannot be read, gives no rows instead of a refusal.", "fa": "منبعی که خواننده حق خواندنش را ندارد یا خوانده نمی‌شود، به‌جای رد، هیچ ردیفی نمی‌دهد." } },
       "source": { "type": "string", "description": { "en": "The key of the grid data source whose rows are read.", "fa": "کلید منبع داده‌ی جدولی که ردیف‌هایش خوانده می‌شود." } },
       "args": { "type": "object", "description": { "en": "A filter of the source to param:value (a value of the step), param:value? or literal:text.", "fa": "فیلتر منبع به param:value (مقدار گام)، param:value? یا literal:text." } },
+      "all": { "type": "boolean", "description": { "en": "true: count every row, however many, 500 at a time; in place of maxRows, without texts.", "fa": "true: همه‌ی ردیف‌ها، هر تعداد، ۵۰۰تا ۵۰۰تا شمرده می‌شود؛ به جای maxRows و بدون texts." } },
       "maxRows": { "type": "integer", "description": { "en": "The most rows read; more is refused.", "fa": "بیشترین ردیفی که خوانده می‌شود؛ بیشتر رد می‌شود." } },
       "first": { "type": "object", "description": { "en": "Name of a value to the column of the first row it takes.", "fa": "نام یک مقدار به ستونی از ردیف نخست." } },
       "counts": { "type": "object", "description": { "en": "Name of a value to an expression over row and values: the number of rows it holds for.", "fa": "نام یک مقدار به عبارتی روی row و values: شمار ردیف‌هایی که برایشان برقرار است." } },
@@ -252,6 +254,7 @@
       "failure": { "description": { "en": "The refusal when the engine cannot be reached ({detail}).", "fa": "پیام رد هنگام در دسترس نبودن موتور ({detail})." } }
     } },
     "action:record.update-where": { "type": "object", "description": { "en": "The parameters of the action handler record.update-where.", "fa": "پارامترهای هندلر کنش record.update-where." }, "properties": {
+      "all": { "type": "boolean", "description": { "en": "true: every row, however many, 500 at a time; in place of maxRows.", "fa": "true: همه‌ی ردیف‌ها، هر تعداد، ۵۰۰تا ۵۰۰تا؛ به جای maxRows." } },
       "maxRows": { "type": "integer", "description": { "en": "The most rows the step may change (1 to 5000, default 500); more refuse it.", "fa": "بیشترین تعداد ردیفی که گام می‌تواند تغییر دهد (۱ تا ۵۰۰۰، پیش‌فرض ۵۰۰)؛ بیش از آن پذیرفته نمی‌شود." } },
       "recordType": { "type": "string", "required": true, "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the rows are found under in place of the read right and row access of the model.", "fa": "مجوزی (Module.Action) که ردیف‌ها به‌جای حق خواندن و دسترسی ردیفی مدل با آن خوانده می‌شوند." } },
@@ -1065,6 +1068,7 @@
       "unknown": { "type": "object", "description": { "en": "The message when the chosen action is not one of the list.", "fa": "پیام وقتی کنش انتخاب‌شده در فهرست نیست." } },
       "source": { "type": "string", "description": { "en": "In place of ids: the key of the grid data source whose rows the action runs for.", "fa": "به‌جای ids: کلید منبع داده‌ی جدولی که کنش برای ردیف‌هایش اجرا می‌شود." } },
       "args": { "type": "object", "description": { "en": "With source: a filter of the source to param:value (a value of the step), param:value? or literal:text.", "fa": "همراه source: فیلتر منبع به param:value (مقدار گام)، param:value? یا literal:text." } },
+      "all": { "type": "boolean", "description": { "en": "true: every row, however many, 500 at a time; in place of maxRows.", "fa": "true: همه‌ی ردیف‌ها، هر تعداد، ۵۰۰تا ۵۰۰تا؛ به جای maxRows." } },
       "maxRows": { "type": "integer", "description": { "en": "With source: the most rows of one run (500 when left out, at most 20000); more is refused.", "fa": "همراه source: بیشترین ردیف یک اجرا (بدون آن ۵۰۰، حداکثر ۲۰۰۰۰)؛ بیشتر رد می‌شود." } },
       "action": { "type": "string", "description": { "en": "With source: the key of the action that runs for each row, each in a transaction of its own.", "fa": "همراه source: کلید کنشی که برای هر ردیف اجرا می‌شود، هر کدام در تراکنش خودش." } },
       "partial": { "type": "object", "description": { "en": "With source: the message in place of result when a row failed, with {done}, {failed} and {failedLabels}.", "fa": "همراه source: پیامی که اگر ردیفی ناموفق باشد به‌جای result می‌آید، با {done}، {failed} و {failedLabels}." } },

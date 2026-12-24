@@ -772,6 +772,9 @@
           "permission": "MaintenanceStrategy.Approve",
           "parameters": {
             "source": "strategy-equipment",
+            "pass": [
+              "equipmentId"
+            ],
             "permission": "MaintenanceStrategy.Approve",
             "maxRows": 50000,
             "stages": [
@@ -926,7 +929,8 @@
                 "join": {
                   "source": "strategy-tag-fit",
                   "args": {
-                    "strategyId": "param:strategyId"
+                    "strategyId": "param:strategyId",
+                    "equipmentId": "rows:equipmentId"
                   },
                   "match": {
                     "equipmentId": "equipmentId"

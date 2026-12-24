@@ -9,14 +9,14 @@ namespace PEMS.Web.Definitions;
 //       "action": "order-remind",                                                            the action that runs for each row; the column id of the row is its posted id
 //       "pass": { "note": "note" }, "label": { "column": "title" },                          values handed on as in the first shape; what a failed row is called: a column of the source
 //       "result": { fa, en }, "partial": { fa, en } } }                                      the answer; partial takes its place when a row failed ({done}, {failed}, {failedLabels})
-// The source is read once, as the signed-in user with the source's own permission, before the first row runs. No row is a success (0 done). Without partial the answer is result as in the first shape.
+// The source is read once, as the signed-in user with the source's own permission, before the first row runs ("all": true in place of maxRows: every row, in batches, RowsInBatches.cs). No row is a success (0 done). Without partial the answer is result as in the first shape.
 // Each row's action opens its own transaction, so an action.steps that holds this step says "transaction": false: a row that fails is rolled back alone and the rows before it stay.
 
 /// <summary>The source shape of <c>record.bulk</c>: its check, and the ids and names of the rows.</summary>
 public static class RecordBulkSource
 {
     public const int DefaultRows = 500, MaxRows = 20000;
-    private static readonly string[] Selection = ["ids", "max", "choose", "actions", "unknown"], Own = ["source", "args", "maxRows", "action", "partial"];
+    private static readonly string[] Selection = ["ids", "max", "choose", "actions", "unknown"], Own = ["source", "args", "maxRows", RowsInBatches.Parameter, "action", "partial"];
 
     /// <summary>Whether the parameters are of the source shape.</summary>
     public static bool Is(JsonObject? parameters) => parameters?["source"] is not null;
@@ -28,6 +28,7 @@ public static class RecordBulkSource
             if (parameters[name] is not null) errors.Add(new("/" + name, "overlap", "Def_Err_Type", Is(parameters) ? $"{name} belongs to selected ids; the rows come from source." : $"{name} needs source."));
         if (!Is(parameters)) return;
         RowsReadStep.CheckSource(parameters, MaxRows, errors);
+        RowsInBatches.Check(parameters, errors);
         if (EntityJson.Str(parameters["action"]) is not { Length: > 0 and <= 200 }) errors.Add(new("/action", "required", "Def_Err_Required", "action is the key of the action that runs for each row."));
         if (parameters["label"] is { } label && !(label is JsonObject { Count: 1 } l && EntityJson.Str(l["column"]) is { Length: > 0 })) errors.Add(new("/label", "wrong-type", "Def_Err_Type", "label is { column }: the column of the source a failed row is called by."));
         if (parameters["partial"] is { } partial) DataSourceDefinitionKind.CheckLabel(partial, "/partial", errors);

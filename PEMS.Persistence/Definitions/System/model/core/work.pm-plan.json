@@ -1716,7 +1716,7 @@
                 "handler": "record.bulk",
                 "parameters": {
                   "source": "maintenance-plan-floating",
-                  "maxRows": 20000,
+                  "all": true,
                   "action": "maintenance-plan-follow-completion",
                   "label": {
                     "column": "plan-number"
@@ -1793,7 +1793,7 @@
                 "handler": "record.bulk",
                 "parameters": {
                   "source": "maintenance-plan-due",
-                  "maxRows": 20000,
+                  "all": true,
                   "action": "maintenance-plan-generate-wo",
                   "label": {
                     "column": "plan-number"

@@ -143,7 +143,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         if (handler is "workflow.start" or "workflow.execute" && scope.ServiceProvider.GetService<IWorkflowRuntime>() is { } runtime) return await OnRuntimeAsync(runtime, db, p, invocation, handler == "workflow.start");
         if (handler == "workflow.start") return await StartAsync(db, p, invocation);
         if (handler == "rows.read")
-            return ActionOutcome.Done(null, null, RowsReadStep.Returned(p, p["lines"] is JsonObject lines ? RowsOfLines.Read(lines, invocation.Values, RowsReadStep.DefaultRows) : RowsPipelineProvider.Filters(p["args"] as JsonObject, invocation.Values) is { } filters
+            return ActionOutcome.Done(null, null, RowsReadStep.Returned(p, p["lines"] is JsonObject lines ? RowsOfLines.Read(lines, invocation.Values) : RowsPipelineProvider.Filters(p["args"] as JsonObject, invocation.Values) is { } filters
                 ? Rows(db, (string)p["source"]!, filters.ToDictionary(f => f.Key[2..], f => f.Value, StringComparer.OrdinalIgnoreCase)) : [], invocation.Values));
         if (handler == "record.create-rows") return await CreateRowsAsync(db, p, invocation, ct);
         if (handler == "workflow.transition") return await MoveAsync(scope.ServiceProvider, db, p, invocation, ct);

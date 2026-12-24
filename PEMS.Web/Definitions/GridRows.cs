@@ -29,6 +29,12 @@ public static class GridRows
         foreach (var f in grid.Filters.Where(f => !taken.Contains(f.Field)))
         {
             var field = f.Field; var value = f.Value;
+            if (f.Op == "in")   // SCRUM-1384: as the database lists take it
+            {
+                var listed = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                query = query.Where(r => Text(r, field) is { } held && listed.Contains(held));
+                continue;
+            }
             query = f.Op == "eq" ? query.Where(r => string.Equals(Text(r, field), value, StringComparison.OrdinalIgnoreCase)) : query.Where(r => (Text(r, field) ?? "").Contains(value, StringComparison.OrdinalIgnoreCase));
         }
         foreach (var (field, expected) in where ?? []) query = query.Where(r => string.Equals(Text(r, field), expected, StringComparison.OrdinalIgnoreCase));

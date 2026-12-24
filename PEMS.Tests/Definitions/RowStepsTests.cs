@@ -19,7 +19,7 @@ public sealed class RowStepsTests
         => RowsPipelineStages.Run((JsonArray)JsonNode.Parse(stages)!, rows, joined.ToDictionary(j => j.At, j => j.Rows), new Dictionary<string, object?>(), Now);
 
     private static List<Dictionary<string, object?>> Lines(string? text, int limit, string more = "")
-        => RowsOfLines.Read(Obj($$"""{ "of": "t", "limit": {{limit}} {{more}} }"""), new Dictionary<string, string?> { ["t"] = text }, 100);
+        => RowsOfLines.Read(Obj($$"""{ "of": "t", "limit": {{limit}} {{more}} }"""), new Dictionary<string, string?> { ["t"] = text });
 
     [Fact]
     public void The_cells_of_a_line_are_the_columns_of_its_row()

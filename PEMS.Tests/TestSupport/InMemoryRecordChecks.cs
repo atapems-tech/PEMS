@@ -128,7 +128,7 @@ public sealed partial class InMemoryRecordSteps
     /// <summary>record.create-rows from the lines of a text or a shipped record source: its fixed where with the args, the labels of its lookups, then the engine's own <see cref="RecordCreateRowsAction.Records"/>.</summary>
     private static async Task<ActionOutcome> CreateRowsAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        var rows = p["lines"] is JsonObject lines ? RowsOfLines.Read(lines, invocation.Values, RecordCreateRowsAction.DefaultRows)
+        var rows = p["lines"] is JsonObject lines ? RowsOfLines.Read(lines, invocation.Values)
             : RowsPipelineProvider.Filters(p["args"] as JsonObject, invocation.Values) is { } filters ? Rows(db, (string)p["source"]!, filters.ToDictionary(f => f.Key[2..], f => f.Value, StringComparer.OrdinalIgnoreCase)) : [];
         var made = new Model(db, (string)p["recordType"]!);
         var (records, problem) = RecordCreateRowsAction.Records(made.Kind, p, rows, invocation.Values, invocation.UserName, DateTime.Now);

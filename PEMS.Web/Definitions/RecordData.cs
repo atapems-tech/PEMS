@@ -258,8 +258,10 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
             case "lte": Add($"{column} <= {Param(Value(f.Value))}"); break;
             case "in":
                 var items = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                if (items.Length is 0 or > MaxListed) throw new GridQueryException($"in takes 1 to {MaxListed} values.");   // SCRUM-1374: a longer list is refused, never cut
-                Add($"{column} IN ({string.Join(", ", items.Select(i => Param(field.IsText ? i : Value(i))))})"); break;
+                if (items.Length == 0) throw new GridQueryException("in takes at least one value.");
+                var listed = items.Select(i => field.IsText ? i : Value(i));
+                // SCRUM-1384: a list longer than the parameters of a statement is one parameter, read by the database
+                Add($"{column} IN ({(items.Length <= MaxListed ? string.Join(", ", listed.Select(Param)) : $"SELECT [value] FROM OPENJSON({Param(new JsonArray(listed.Select(i => (JsonNode?)RowsPipelineStages.Text(i)).ToArray()).ToJsonString())})")})"); break;
             case "range":
                 var parts = f.Value.Split("..");
                 if (parts.Length != 2) throw new GridQueryException("range is from..to.");

@@ -235,8 +235,8 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
     }
 
     /// <summary>One page of a grid data source as the user sees it, and how many rows there are; refused as <see cref="ReadAsync"/>.</summary>
-    private static async Task<(List<Dictionary<string, object?>> Rows, int Total)> PageAsync(DataSourceExecutor executor, string source, List<KeyValuePair<string, string?>> filters, int page, int size, string culture,
-        IReadOnlyCollection<string> roles, string? userName, CancellationToken ct, string? under)
+    internal static async Task<(List<Dictionary<string, object?>> Rows, int Total)> PageAsync(DataSourceExecutor executor, string source, List<KeyValuePair<string, string?>> filters, int page, int size, string culture,
+        IReadOnlyCollection<string> roles, string? userName, CancellationToken ct, string? under = null)
     {
         var query = filters.Append(new("pageSize", size.ToString(CultureInfo.InvariantCulture))).Append(new("page", page.ToString(CultureInfo.InvariantCulture)));
         var result = await executor.QueryAsync(source, query, culture, roles, userName, "core", ct, under);
