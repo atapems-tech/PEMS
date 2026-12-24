@@ -1,0 +1,21 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Application/Common/ActorName.cs | clean | f109908ab1 |  | 
+PEMS.Application/Common/AdminAccountRules.cs | clean | e8940ed30e |  | 
+PEMS.Application/Common/BreakGlassRules.cs | clean | 83df9b4d86 |  | 
+PEMS.Application/Common/DataGridPageSize.cs | clean | 3cc3a4d863 |  | 
+PEMS.Application/Common/EngineeringDocumentDefinitions.cs | clean | 19fa2539f8 |  | 
+PEMS.Application/Common/JalaliDate.cs | clean | 4ec0d9e085 |  | 
+PEMS.Application/Common/KpiCatalog.cs | clean | 280188b565 |  | 
+PEMS.Application/Common/KpiStatusCalculator.cs | clean | 5e0799f1c0 |  | 
+PEMS.Application/Common/LaborRateMissingException.cs | clean | 9ba723f41b |  | 
+PEMS.Application/Common/OperationFile.cs | clean | beb54434aa |  | 
+PEMS.Application/Common/PemsOperationAttribute.cs | clean | 3315ec3192 |  | 
+PEMS.Application/Common/RcmRules.cs | clean | 37731c72c6 |  | 
+PEMS.Application/Common/RecoveryCodeRules.cs | clean | 3a34a6bec2 |  | 
+PEMS.Application/Common/RecoveryRules.cs | clean | 837524af46 |  | 
+PEMS.Application/Common/ReportingPeriod.cs | clean | 7fab488f13 |  | 
+PEMS.Application/Common/TreeRules.cs | clean | ca3efa66ce |  | 
+PEMS.Application/Common/VendorRecoveryTokenRules.cs | clean | 68770dc9af |  | 
+PEMS.Application/Common/WorkOrderSectionPolicy.cs | clean | 9ac9cc2ca6 |  | 
+PEMS.Application/Common/WorkRequestPolicyOptions.cs | clean | c9c9edb860 |  | 
+PEMS.Application/Common/WorkflowActionRules.cs | clean | 7fc2ca6a33 |  | 

@@ -1,0 +1,64 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Persistence/Servises/AccessControlService.cs | clean | ce651f63d9 |  | 
+PEMS.Persistence/Servises/AdminAccountService.cs | clean | 800d675028 |  | 
+PEMS.Persistence/Servises/AdminMfaReset.cs | clean | a3d3e53c08 |  | 
+PEMS.Persistence/Servises/AdminRecoveryCodeService.cs | clean | c64166cf7e |  | 
+PEMS.Persistence/Servises/BreakGlassService.cs | clean | 3d0bae2d1b |  | 
+PEMS.Persistence/Servises/CmmsOperationsService.cs | fix | ee349b2020 | module-code 126 | 
+PEMS.Persistence/Servises/CodeListMatcher.cs | clean | d2c9e5c5ee |  | 
+PEMS.Persistence/Servises/DatabaseUpdateService.cs | clean | e80e6069cc |  | 
+PEMS.Persistence/Servises/DefinitionDesigner.cs | clean | cfadd28302 |  | 
+PEMS.Persistence/Servises/DefinitionImpactService.cs | clean | 50315a5dd1 |  | 
+PEMS.Persistence/Servises/DefinitionPublishGuard.cs | clean | 0282cfb0b1 |  | 
+PEMS.Persistence/Servises/DefinitionService.cs | fix | a8d2d43220 | module-names 8 | 
+PEMS.Persistence/Servises/DefinitionStore.cs | clean | b07b2ee844 |  | 
+PEMS.Persistence/Servises/DefinitionWorkbench.cs | clean | a93731bdaa |  | 
+PEMS.Persistence/Servises/DisciplineMasterService.cs | clean | 57b658352e |  | 
+PEMS.Persistence/Servises/EnterpriseActorResolver.cs | fix | 43c72c2c2c | module-names 2 | 
+PEMS.Persistence/Servises/EnterpriseFileStorageService.cs | clean | ffa5059e7c |  | 
+PEMS.Persistence/Servises/ExcelExportService.cs | clean | 6e060856f3 |  | 
+PEMS.Persistence/Servises/FtpUploadService.cs | clean | e40b5617ef |  | 
+PEMS.Persistence/Servises/HashingStream.cs | clean | 6327ac5cdf |  | 
+PEMS.Persistence/Servises/InventoryTransactionService.cs | fix | 7f3f458184 | module-code 98 | 
+PEMS.Persistence/Servises/KindDesigner.cs | clean | bb81ff1cbe |  | 
+PEMS.Persistence/Servises/MaterialRequisitionLinker.cs | fix | 34c6e0d373 | module-code 47 | 
+PEMS.Persistence/Servises/MaterialStockService.cs | fix | 1402d5ff0c | module-code 301 | 
+PEMS.Persistence/Servises/NavigationMenuService.cs | fix | b562444591 | module-names 1 | 
+PEMS.Persistence/Servises/NavigationVisibilityOverrideService.cs | clean | e12db99683 |  | 
+PEMS.Persistence/Servises/NotificationService.cs | clean | 07981006d2 |  | 
+PEMS.Persistence/Servises/NumberingSchemeService.cs | clean | b887d87b73 |  | 
+PEMS.Persistence/Servises/NumberingService.cs | clean | 9b91e120c0 |  | 
+PEMS.Persistence/Servises/OrganizationHierarchyService.cs | fix | 9b554623e2 | module-code 30 | 
+PEMS.Persistence/Servises/OrganizationManagerChain.cs | clean | 1ee9ad85d7 |  | 
+PEMS.Persistence/Servises/OrganizationResolver.cs | clean | a08540d114 |  | 
+PEMS.Persistence/Servises/OrganizationStructureService.cs | fix | 848b4fdbe0 | module-code 67 | 
+PEMS.Persistence/Servises/OrganizationSubordinateResolver.cs | clean | f284b36b1e |  | 
+PEMS.Persistence/Servises/OrganizationValidationService.cs | fix | 502a9ae057 | module-code 7 | 
+PEMS.Persistence/Servises/PermissionMatrixEditor.cs | clean | 8eabdde655 |  | 
+PEMS.Persistence/Servises/PermissionService.cs | fix | 7c32424ea4 | module-names 13 | 
+PEMS.Persistence/Servises/PostingScope.cs | clean | bb55afd5d7 |  | 
+PEMS.Persistence/Servises/ProductionDowntimeService.cs | fix | f52c28f44e | module-code 91 | 
+PEMS.Persistence/Servises/ProductionTargetService.cs | fix | 6f7179717e | module-code 102 | 
+PEMS.Persistence/Servises/ProjectService.cs | clean | 6fdc37cbeb |  | 
+PEMS.Persistence/Servises/RecoveryEventService.cs | clean | 11aac574e4 |  | 
+PEMS.Persistence/Servises/RichTextSanitizerService.cs | clean | a1feef7002 |  | 
+PEMS.Persistence/Servises/RoleModuleActionService.cs | clean | 0af960dc17 |  | 
+PEMS.Persistence/Servises/RolePermissionAdminService.cs | clean | 85c4ee08fa |  | 
+PEMS.Persistence/Servises/SavedFilterService.cs | clean | d17b17a807 |  | 
+PEMS.Persistence/Servises/ScreenFieldsCheck.cs | clean | 3c372248df |  | 
+PEMS.Persistence/Servises/SparePartService.cs | fix | f1991dc90c | module-code 53 | 
+PEMS.Persistence/Servises/StockRowResolver.cs | fix | 308596b7e6 | module-code 74 | 
+PEMS.Persistence/Servises/StorageProviderClientFactory.cs | clean | 08a6fbfcbb |  | 
+PEMS.Persistence/Servises/StorageProviderService.cs | clean | 6c57d70ba4 |  | 
+PEMS.Persistence/Servises/StorageRouteResolver.cs | clean | 95c4c0e620 |  | 
+PEMS.Persistence/Servises/StorageRouteService.cs | clean | 1c1affda48 |  | 
+PEMS.Persistence/Servises/TechnicalQueryService.cs | fix | 715cf35d00 | module-code 121 | 
+PEMS.Persistence/Servises/TransmittalLinker.cs | fix | a72540fa3f | module-code 43 | 
+PEMS.Persistence/Servises/TransmittalNumberingService.cs | fix | 1329b68d74 | module-code 39 | 
+PEMS.Persistence/Servises/UserAuthorizationSummaryService.cs | clean | 4e1ad72255 |  | 
+PEMS.Persistence/Servises/UserRoleAssignmentSynchronizer.cs | clean | d7be4b3ac5 |  | 
+PEMS.Persistence/Servises/WebAuthnService.cs | clean | 87d354c74b |  | 
+PEMS.Persistence/Servises/WorkOrderSectionGuard.cs | fix | 121c01e0dd | module-code 106 | 
+PEMS.Persistence/Servises/WorkOrderSpareReturn.cs | fix | 96ea849eb2 | module-code 55 | 
+PEMS.Persistence/Servises/WorkRequestService.cs | fix | 0bb4c0a0cf | module-code 464 | 
+PEMS.Persistence/Servises/WorkflowAdministrationService.cs | clean | a24ec24fd5 |  | 

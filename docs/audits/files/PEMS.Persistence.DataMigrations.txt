@@ -1,0 +1,2 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Persistence/DataMigrations/RcmDataMigrationSql.cs | fix | 05b90ef03b | module-code 60 | 

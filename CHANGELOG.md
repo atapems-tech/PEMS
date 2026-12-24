@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-24 - SCRUM-1371: every edit improves the file, stored file audit (hamid)
+
+### Added
+
+- SCRUM-1371: `tools/module-guard/file_audit.py` and the list of all product files in `docs/audits/files/` (ok, clean, fix); the module guard keeps ok files ok; guideline 10 section 0.2c and AGENTS.md hold the rule.
+
 ## 2026-12-24 - SCRUM-1369: the rule for main: every code line is generic, nothing goes backward (hamid)
 
 ### Changed

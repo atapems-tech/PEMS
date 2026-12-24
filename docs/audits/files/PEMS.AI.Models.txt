@@ -1,0 +1,8 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.AI/Models/AIAnalysisResult.cs | clean | ba093a6766 |  | 
+PEMS.AI/Models/ExtractedEngineeringData.cs | clean | 6bc8086ca9 |  | 
+PEMS.AI/Models/ExtractedTableData.cs | clean | 3e78206eee |  | 
+PEMS.AI/Models/OllamaEmbeddingModels.cs | clean | 91d8afa54c |  | 
+PEMS.AI/Models/OllamaGenerateOptions.cs | clean | 2d8dfc5e0f |  | 
+PEMS.AI/Models/OllamaRequest.cs | clean | fd6036d482 |  | 
+PEMS.AI/Models/OllamaResponse.cs | clean | a82902b926 |  | 

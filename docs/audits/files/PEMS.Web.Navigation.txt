@@ -1,0 +1,7 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Web/Navigation/CommandPaletteActions.cs | clean | 74d70f3a99 |  | 
+PEMS.Web/Navigation/DynamicSidebarBuilder.cs | clean | 604e7f61c2 |  | 
+PEMS.Web/Navigation/MenuDefinitions.cs | clean | 0343b37abf |  | 
+PEMS.Web/Navigation/NavigationBadges.cs | clean | 6a0c6dc1fd |  | 
+PEMS.Web/Navigation/NavigationMenuDefaults.cs | clean | 2b72dea384 |  | 
+PEMS.Web/Navigation/SearchResultText.cs | clean | 7bcb3f5fde |  | 

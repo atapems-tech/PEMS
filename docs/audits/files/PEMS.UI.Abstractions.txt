@@ -1,0 +1,15 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.UI.Abstractions/BkChartSpec.cs | clean | d9fe7996d0 |  | 
+PEMS.UI.Abstractions/ColumnDescriptor.cs | clean | b052da0707 |  | 
+PEMS.UI.Abstractions/ComponentSettings.cs | clean | 4ac992061f |  | 
+PEMS.UI.Abstractions/DefaultTexts.cs | clean | fa8c828044 |  | 
+PEMS.UI.Abstractions/FieldDescriptor.cs | clean | 53ead4124f |  | 
+PEMS.UI.Abstractions/FieldMask.cs | clean | c14e18990c |  | 
+PEMS.UI.Abstractions/FormDefinition.cs | clean | 55cf67b61b |  | 
+PEMS.UI.Abstractions/IPemsLocale.cs | clean | 07d442c074 |  | 
+PEMS.UI.Abstractions/KpiCardViewModel.cs | clean | 29f192c79d |  | 
+PEMS.UI.Abstractions/PemsJson.cs | clean | 6b9f88a8a3 |  | 
+PEMS.UI.Abstractions/TranslatableText.cs | clean | 13175f223f |  | 
+PEMS.UI.Abstractions/TranslatableTextJsonConverter.cs | clean | 690746d9a0 |  | 
+PEMS.UI.Abstractions/ValueKind.cs | clean | 875869ea09 |  | 
+PEMS.UI.Abstractions/ViewDescriptor.cs | clean | bc92542cff |  | 

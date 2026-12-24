@@ -1,0 +1,5 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Licensing/Formats/Base64Url.cs | clean | cde4e5aa08 |  | 
+PEMS.Licensing/Formats/LicenseFailure.cs | clean | 13a3adbac2 |  | 
+PEMS.Licensing/Formats/Payloads.cs | clean | 2f13024966 |  | 
+PEMS.Licensing/Formats/SignedFileCodec.cs | clean | 35af4d9c6b |  | 

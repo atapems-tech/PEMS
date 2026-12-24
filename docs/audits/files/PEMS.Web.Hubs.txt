@@ -1,0 +1,3 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Web/Hubs/NotificationHub.cs | clean | 999e29e621 |  | 
+PEMS.Web/Hubs/SignalRNotificationBroadcaster.cs | clean | 35af0d84e1 |  | 

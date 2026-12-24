@@ -1,0 +1,12 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.UI/Rendering/ComponentLook.cs | clean | 6a01924ad3 |  | 
+PEMS.UI/Rendering/PemsComponentAttribute.cs | clean | d85125cc49 |  | 
+PEMS.UI/Rendering/PemsComponentRegistry.cs | clean | d67f70dbc3 |  | 
+PEMS.UI/Rendering/PemsComponentRenderer.cs | clean | a67f1efa19 |  | 
+PEMS.UI/Rendering/PemsFacadeAttribute.cs | clean | c996ec22a2 |  | 
+PEMS.UI/Rendering/PemsHostSetAttribute.cs | clean | 730fc29fff |  | 
+PEMS.UI/Rendering/PemsLocale.cs | clean | 784da6ecaa |  | 
+PEMS.UI/Rendering/PemsTableViewComponent.cs | clean | 6868771da5 |  | 
+PEMS.UI/Rendering/PemsUiOptions.cs | clean | d081a62da8 |  | 
+PEMS.UI/Rendering/ServiceCollectionExtensions.cs | clean | 033072395f |  | 
+PEMS.UI/Rendering/UiKeys.cs | clean | 0b52995a90 |  | 
