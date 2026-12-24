@@ -137,4 +137,13 @@ public sealed class LetterListsShippedTests
             new DataSourceRequest("en", [], "sara", new Dictionary<string, string?> { ["value"] = "id", ["withEmployee"] = "true", ["firstWithPermission"] = "Correspondence.Approve" }), default);
         Assert.Equal(["2", "1"], options.Select(o => o.Value));
     }
+
+    [Fact]
+    public void A_list_sorted_by_the_id_names_the_column_once()
+    {
+        Assert.Equal(["[Name] DESC", "[LetterId] ASC"], RecordGridProvider.WithId(["[Name] DESC"], "[LetterId]"));
+        Assert.Equal(["[Name] DESC", "[LetterId] DESC"], RecordGridProvider.WithId(["[Name] DESC", "[LetterId] DESC"], "[LetterId]"));
+        Assert.Equal(["[LetterId] ASC", "[Name] ASC"], RecordGridProvider.WithId(["[LetterId] ASC", "[Name] ASC", "[LetterId] DESC"], "[LetterId]"));
+        Assert.Equal(["[LetterIdOld] ASC", "[LetterId] ASC"], RecordGridProvider.WithId(["[LetterIdOld] ASC"], "[LetterId]"));
+    }
 }
