@@ -14,9 +14,9 @@
   "payload": {
     "flow": {
       "slug": "letter",
-      "model": "letter"
+      "model": "letter",
+      "start": "given"
     },
-    "start": "given",
     "statuses": [
       {
         "slug": "draft",

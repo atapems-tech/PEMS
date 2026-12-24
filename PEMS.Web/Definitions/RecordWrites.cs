@@ -177,6 +177,9 @@ public static class RecordWrites
                 case Update:
                     // SCRUM-1302 (A13): with an expected row version (hex text, as the board sends it) the row is written only while it still has that version
                     var version = expectedVersion is null ? null : Version(expectedVersion);
+                    // SCRUM-1080: a link list the save did not change keeps its rows, with what they hold besides the linked id (the decision of an approval step)
+                    foreach (var (slug, links) in type.Adopt?.Links ?? new Dictionary<string, AdoptedLinks>())
+                        if (links.Text is null && changes.Count > 1 && changes.TryGetValue(slug, out var listed) && links.Ids(RecordValues.Shown(listed), id).SequenceEqual(links.Ids(RecordValues.Shown(current.GetValueOrDefault(slug)), id))) changes.Remove(slug);
                     var written = 0;
                     var stale = parameters?["stale"] is JsonObject staleText && staleText.Deserialize<TranslatableText>(PemsJson.Options) is { } own ? own : Stale;   // SCRUM-1250 (Tasks): the action's own refusal text
                     refused = expectedVersion is not null && (version is null || ModelViews.VersionColumnOf(type) is null) ? ActionOutcome.Refused(stale)   // SCRUM-1311: no version column, nothing to check against

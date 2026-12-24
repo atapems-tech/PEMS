@@ -241,7 +241,7 @@ public static class RecordRules
             foreach (var c in rule.Counts)
             {
                 if (c.Subordinate is not null) { named[c.Name] = await SubordinateAsync(services, db, RecordLookups.Id(row.GetValueOrDefault(c.Subordinate)), userName, ct) ? 1d : 0d; continue; }
-                if (c.HolderField is not null) { named[c.Name] = await HoldsAsync(db, RecordLookups.Id(row.GetValueOrDefault(c.HolderField)), c.HolderRight, ct) ? 1d : 0d; continue; }   // SCRUM-1080
+                if (c.HolderField is not null) { named[c.Name] = await AllHoldAsync(db, type, c.HolderField, row.GetValueOrDefault(c.HolderField), c.HolderRight, ct) ? 1d : 0d; continue; }   // SCRUM-1080
                 if (c.Entity is not null) { named[c.Name] = await EntityCountAsync(db, c, row, lookups.GetValueOrDefault(rule), ct); continue; }
                 if (await registry.GetAsync(c.RecordType, ct) is not { } counted) { named[c.Name] = 0d; continue; }
                 if (c.Parent is not null && id is null) { named[c.Name] = 0d; continue; }   // a new record has no child rows yet
@@ -270,6 +270,14 @@ public static class RecordRules
     }
 
     /// <summary>SCRUM-1080: whether the active user <paramref name="user"/> has a role that holds <paramref name="permission"/>.</summary>
+    // a link list holds the right when every user of it does (an empty list has nobody who does not)
+    private static async Task<bool> AllHoldAsync(PEMSDbContext db, RecordType type, string field, object? held, string? permission, CancellationToken ct)
+    {
+        if (type.Adopt?.Links.GetValueOrDefault(field) is not { } links) return await HoldsAsync(db, RecordLookups.Id(held), permission, ct);
+        foreach (var user in links.Ids(RecordValues.Shown(held), 0)) if (!await HoldsAsync(db, user, permission, ct)) return false;
+        return true;
+    }
+
     private static async Task<bool> HoldsAsync(PEMSDbContext db, int? user, string? permission, CancellationToken ct)
         => user is { } id && await db.Users.AnyAsync(u => u.Id == id && u.IsActive && db.UserRoles.Any(ur => ur.UserId == u.Id && db.RolePermissionGrants.Any(g => g.IsActive && g.RoleId == ur.RoleId
             && db.Permissions.Any(p => p.PermissionId == g.PermissionId && p.IsActive && p.Name == permission))), ct);

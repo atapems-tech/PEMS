@@ -75,7 +75,7 @@ public static class DefinitionSections
                 ("attachments", "storage", "attachments"),   // SCRUM-1250 (E7): the files of a record (storage.attachments, ModelAttachments)
                 ("link", "link", null), ("palette", "palette", null)),   // SCRUM-1250 (wave 3, E6): the page of a record by document type and the palette actions (ModelLinks)
             ["workflow"] = Rows(("module", "flow", "module"), ("context", "flow", "context"), ("name", "flow", "name"), ("description", "flow", "description"), ("slug", "flow", "slug"),
-                ("model", "flow", "model"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null), ("rows", "rows", null)),
+                ("model", "flow", "model"), ("start", "flow", "start"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null), ("rows", "rows", null)),
             ["screen"] = null,
             ["module"] = Rows(("enabled", "module", "enabled"), ("order", "module", "order"), ("settings", "settings", null)),   // SCRUM-1250 (wave 2f): the shell reads the settings groups (ModuleSettings)
         };

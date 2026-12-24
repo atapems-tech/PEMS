@@ -369,7 +369,8 @@
       "rowKey": { "description": { "en": "The key column of the side row itself.", "fa": "ستون کلید خود ردیف جانبی." } },
       "new": { "description": { "en": "The fixed values of the other columns of a new side row.", "fa": "مقدارهای ثابت ستون‌های دیگر در ردیف جانبی جدید." } }
     } },
-    "model.adopt.linkList": { "type": "object", "description": { "en": "The inputs of model.adopt.linkList.", "fa": "ورودی‌های model.adopt.linkList." }, "properties": {
+    "model.adopt.linkList": { "type": "object", "description": { "en": "The inputs of model.adopt.linkList.", "fa": "ورودی‌های model.adopt.linkList." }, "properties": {      "where": { "type": "object", "description": { "en": "The fixed values of the rows that belong to this list, when several lists share the join table.", "fa": "مقدارهای ثابت ردیف‌های همین فهرست، وقتی چند فهرست یک جدول پیوند دارند." } },
+
       "links": { "description": { "en": "The link rows: the entity or rows a value is linked through.", "fa": "ردیف‌های پیوند: موجودیت یا ردیف‌هایی که مقدار از راه آن‌ها پیوند می‌خورد." } },
       "key": { "description": { "en": "The key: the column, field or name that identifies the row or entry.", "fa": "کلید: ستون، فیلد یا نامی که ردیف یا مدخل را مشخص می‌کند." } },
       "value": { "description": { "en": "The value: a literal, a text or an expression.", "fa": "مقدار: یک مقدار ثابت، متن یا عبارت." } },
@@ -399,7 +400,9 @@
       "profile": { "type": "string", "description": { "en": "The named profile: an upload profile or an import profile.", "fa": "نمایه نام‌دار: نمایه بارگذاری یا نمایه ایمپورت." } },
       "maxFileMb": { "type": "number", "description": { "en": "The largest file, in megabytes.", "fa": "بیشترین اندازه فایل به مگابایت." } }
     } },
-    "action:record.attach": { "type": "object", "description": { "en": "The parameters of the action handler record.attach.", "fa": "پارامترهای هندلر کنش record.attach." }, "properties": {
+    "action:record.attach": { "type": "object", "description": { "en": "The parameters of the action handler record.attach.", "fa": "پارامترهای هندلر کنش record.attach." }, "properties": {      "multiple": { "type": "boolean", "description": { "en": "Stores every file of the field.", "fa": "همه‌ی فایل‌های فیلد را ذخیره می‌کند." } },
+      "optional": { "type": "boolean", "description": { "en": "Does nothing when no file was posted.", "fa": "اگر فایلی ارسال نشده باشد کاری نمی‌کند." } },
+
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "id": { "type": "string", "description": { "en": "The id of the row or of the instance; often a value such as {{params.id}}.", "fa": "شناسه ردیف یا نمونه؛ اغلب مقداری مانند {{params.id}}." } },
       "file": { "type": "string", "description": { "en": "The posted file, by the name of its form field.", "fa": "فایل ارسالی، با نام فیلد فرم آن." } },
@@ -716,6 +719,7 @@
     "pipeline.measure": { "type": "object", "description": { "en": "The inputs of pipeline.measure.", "fa": "ورودی‌های pipeline.measure." }, "properties": {
       "calc": { "description": { "en": "The function: count, countDistinct, sum, avg, min, max, median, first, last, slope, intercept; in a window rank, previous, next, runningSum, sum, count.", "fa": "تابع: count، countDistinct، sum، avg، min، max، median، first، last، slope، intercept؛ در پنجره rank، previous، next، runningSum، sum، count." } },
       "of": { "description": { "en": "The column the function reads.", "fa": "ستونی که تابع می‌خواند." } },
+      "separator": { "type": "string", "description": { "en": "The text between the values of the calc join.", "fa": "متن میان مقدارهای calc join." } },
       "over": { "description": { "en": "The column the regression runs over (slope, intercept).", "fa": "ستونی که رگرسیون روی آن است (slope، intercept)." } },
       "when": { "description": { "en": "A condition on the rows that count, over row and param.", "fa": "شرط ردیف‌هایی که شمرده می‌شوند، روی row و param." } }
     } },
@@ -1552,6 +1556,18 @@
       "states": { "type": "array", "description": { "en": "The resolver's states that lead to otherwise.", "fa": "حالت‌های یافتن مسئول که به otherwise می‌رسند." } },
       "reason": { "type": "string", "description": { "en": "The field the reason is written into.", "fa": "فیلدی که دلیل در آن نوشته می‌شود." } },
       "explain": { "type": "string", "description": { "en": "The permission of who sees the resolver's state in a refusal.", "fa": "مجوز کسی که حالت یافتن مسئول را در پیام رد می‌بیند." } }
+    } },
+    "action:values.ids": { "type": "object", "description": { "en": "The parameters of the action handler values.ids.", "fa": "پارامترهای هندلر کنش values.ids." }, "properties": {
+      "target": { "type": "string", "description": { "en": "The platform entity the ids belong to (entity:Name).", "fa": "موجودیتی که شناسه‌ها از آن است (entity:Name)." } },
+      "targetLabel": { "type": "string", "description": { "en": "How a row is named: a property or a template.", "fa": "نام هر ردیف: یک ویژگی یا یک الگو." } },
+      "from": { "type": "array", "description": { "en": "The values that hold ids, in order.", "fa": "مقدارهایی که شناسه دارند، به ترتیب." } },
+      "typed": { "type": "object", "description": { "en": "A posted text file of names: file, by, unmatched.", "fa": "فایل متنی نام‌ها: file، by، unmatched." } },
+      "notIn": { "type": "array", "description": { "en": "Other lists that may not hold one of the ids.", "fa": "فهرست‌های دیگری که نباید این شناسه‌ها را داشته باشند." } },
+      "repeated": { "type": "object", "description": { "en": "The refusal when an id is in one of them.", "fa": "متن رد وقتی شناسه‌ای در یکی از آن‌ها باشد." } },
+      "max": { "type": "integer", "description": { "en": "The most ids.", "fa": "بیشترین تعداد شناسه." } }
+    } },
+    "action:action.run": { "type": "object", "description": { "en": "The parameters of the action handler action.run.", "fa": "پارامترهای هندلر کنش action.run." }, "properties": {
+      "action": { "type": "string", "description": { "en": "The key of the action to run.", "fa": "کلید کنشی که اجرا می‌شود." } }
     } },
     "action:values.compute": { "type": "object", "description": { "en": "The parameters of the action handler values.compute.", "fa": "پارامترهای handler کنش values.compute." }, "properties": {
       "values": { "type": "object", "description": { "en": "Named values worked out by expressions over the step's values, for the steps after it.", "fa": "مقدارهای نام‌دار که با عبارت روی مقدارهای گام ساخته می‌شوند، برای گام‌های بعدی." } },

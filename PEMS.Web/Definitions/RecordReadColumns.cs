@@ -342,10 +342,22 @@ public static class RecordReadColumns
     public static string? Relation(int? employee, int? me, IEnumerable<int>? managers, IReadOnlySet<int>? subordinates)
         => employee is not { } id || me is null ? null : id == me ? "me" : managers?.Contains(id) == true ? "manager" : subordinates?.Contains(id) == true ? "subordinate" : null;
 
+    /// <summary>SCRUM-1080: the facts of the user's person: the account's full name, the employee's name (empty without an employee), position, department name, e-mail and phone.</summary>
+    public static readonly string[] PersonFacts = ["fullName", "employeeName", "position", "departmentName", "email", "phone"];
+
     /// <summary>The <c>user</c> root of a computed column: name and roles, and the user's id, employee, department and discipline when an expression names one of them (one read).</summary>
     internal static async Task<Dictionary<string, object?>> UserAsync(PEMSDbContext db, string? userName, IReadOnlyCollection<string> roles, IReadOnlyList<string> expressions, CancellationToken ct)
     {
         var user = new Dictionary<string, object?>(StringComparer.Ordinal) { ["name"] = userName, ["roles"] = roles.ToList(), ["id"] = null, ["employee"] = null, ["department"] = null, ["discipline"] = null };
+        if (userName is not null && expressions.Any(x => PersonFacts.Any(f => x.Contains("user." + f, StringComparison.Ordinal))))   // SCRUM-1080: who the user is, for a letter head or a form's sender
+        {
+            var person = await RecordDb.RowsAsync(db, """
+                SELECT TOP (1) COALESCE(NULLIF(u.[FullName], N''), u.[UserName]), NULLIF(LTRIM(RTRIM(CONCAT(e.[FirstName], N' ', e.[LastName]))), N''), COALESCE(p.[Title], e.[Position]), d.[Name], COALESCE(e.[Email], u.[Email]), COALESCE(e.[Phone], u.[PhoneNumber])
+                FROM [AspNetUsers] u LEFT JOIN [Employees] e ON e.[EmployeeId] = u.[EmployeeId] LEFT JOIN [Positions] p ON p.[PositionId] = e.[PositionId] LEFT JOIN [Departments] d ON d.[DepartmentId] = e.[DepartmentId]
+                WHERE u.[UserName] = @p0;
+                """, [userName], PersonFacts, ct);
+            if (person.Count == 1) foreach (var (k, v) in person[0]) user[k] = RecordValues.Shown(v);
+        }
         if (userName is null || !expressions.Any(x => x.Contains("user.id", StringComparison.Ordinal) || x.Contains("employee", StringComparison.Ordinal) || x.Contains("department", StringComparison.Ordinal) || x.Contains("discipline", StringComparison.Ordinal)))
             return user;
         var found = await RecordDb.RowsAsync(db, "SELECT TOP (1) u.[Id], u.[EmployeeId], e.[DepartmentId], e.[DisciplineId] FROM [AspNetUsers] u LEFT JOIN [Employees] e ON e.[EmployeeId] = u.[EmployeeId] WHERE u.[UserName] = @p0;",

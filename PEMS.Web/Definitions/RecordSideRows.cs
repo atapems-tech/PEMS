@@ -74,8 +74,8 @@ public static class RecordSideRows
         foreach (var (slug, posted) in written.Where(w => table.Links.ContainsKey(w.Key)))
         {
             var links = table.Links[slug];
-            statements.Add(new SideStatement($"DELETE FROM {links.Links} WHERE {links.Key} = @p0 AND {links.Value} IS NOT NULL;", [id]));
-            var fixedValues = links.Set.OrderBy(w => w.Key, StringComparer.Ordinal).ToList();
+            statements.Add(new SideStatement($"DELETE FROM {links.Links} WHERE {links.Key} = @p0 AND {links.Value} IS NOT NULL{links.Only("AND")};", [id]));
+            var fixedValues = links.Fixed;
             var place = 0;
             if (links.Text is { } text)   // SCRUM-1069: named texts, one line each
             {

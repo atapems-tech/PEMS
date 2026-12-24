@@ -19,7 +19,7 @@ public static class RowsPipelineStages
 {
     public static readonly IReadOnlySet<string> Names = new HashSet<string>(StringComparer.Ordinal) { "split", "where", "compute", "join", "union", "group", "window", "unpivot", "texts", "sort", "limit", "select" };
     public static readonly IReadOnlySet<string> ComputeFunctions = new HashSet<string>(StringComparer.Ordinal) { "days", "hours", "ln", "exp", "pow" };
-    public static readonly IReadOnlySet<string> MeasureFunctions = new HashSet<string>(StringComparer.Ordinal) { "count", "countDistinct", "sum", "avg", "min", "max", "median", "first", "last", "slope", "intercept" };
+    public static readonly IReadOnlySet<string> MeasureFunctions = new HashSet<string>(StringComparer.Ordinal) { "count", "countDistinct", "sum", "avg", "min", "max", "median", "first", "last", "slope", "intercept", "join" };
     public static readonly IReadOnlySet<string> WindowFunctions = new HashSet<string>(StringComparer.Ordinal) { "rank", "previous", "next", "runningSum", "sum", "count" };
     public static readonly string[] Roots = ["row", "param"];
 
@@ -182,6 +182,7 @@ public static class RowsPipelineStages
             "max" => values.Order(ByValue).Last(),
             "first" => values[0],
             "last" => values[^1],
+            "join" => string.Join(EntityJson.Str(measure["separator"]) ?? ", ", values.Select(Text)),   // SCRUM-1080: the texts of the rows as one text, in their order
             _ => null,
         };
     }

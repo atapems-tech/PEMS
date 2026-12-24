@@ -315,7 +315,7 @@ public static class RecordWhere
         }
         else if (RecordLookups.Id(EntityJson.Str(link["id"]) ?? link["id"]?.ToJsonString()) is { } given) id = param(given);
         else return "1 = 0";
-        return from ? $"{column} IN (SELECT l.{links.Value} FROM {links.Links} l WHERE l.{links.Key} = {id})" : $"{column} IN (SELECT l.{links.Key} FROM {links.Links} l WHERE l.{links.Value} = {id})";
+        return from ? $"{column} IN (SELECT l.{links.Value} FROM {links.Links} l WHERE l.{links.Key} = {id}{links.Only("AND", "l.")})" : $"{column} IN (SELECT l.{links.Key} FROM {links.Links} l WHERE l.{links.Value} = {id}{links.Only("AND", "l.")})";
     }
 
     /// <summary>

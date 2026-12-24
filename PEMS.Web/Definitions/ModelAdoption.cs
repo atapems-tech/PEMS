@@ -194,6 +194,15 @@ public sealed record AdoptedLinks(string Links, string Key, string Value, bool E
     /// <summary>SCRUM-1067: the property (column) that keeps the place of a linked id in the list, 1 for the first: the list is then read and written in its own order. Null: ascending ids.</summary>
     public string? Order { get; init; }
 
+    /// <summary>SCRUM-1080: the fixed values (property, once resolved column, to value) that make a row of the join table one of this list, so several lists may share it (the To and the Cc of a letter): only such rows are read, replaced and added.</summary>
+    public IReadOnlyDictionary<string, string> Where { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+    /// <summary>The conditions of <see cref="Where"/>, each after <paramref name="before"/>; empty without one.</summary>
+    public string Only(string before, string alias = "") => string.Concat(Where.OrderBy(w => w.Key, StringComparer.Ordinal).Select(w => $" {before} {alias}{w.Key} = {ModelAdoptions.Literal(w.Value)}"));
+
+    /// <summary>The values of a new row: <see cref="Set"/> and <see cref="Where"/>.</summary>
+    public IReadOnlyList<KeyValuePair<string, string>> Fixed => Set.Where(s => !Where.ContainsKey(s.Key)).Concat(Where).OrderBy(w => w.Key, StringComparer.Ordinal).ToList();
+
     /// <summary>SCRUM-1069: the property (column) of the text beside the name <see cref="Value"/>: the list is then lines <c>name = text</c>. Null: a list of ids.</summary>
     public string? Text { get; init; }
 
@@ -239,6 +248,7 @@ public sealed record AdoptedLinks(string Links, string Key, string Value, bool E
         => node is JsonObject o && EntityJson.Str(o["links"]) is { } links && EntityJson.Str(o["key"]) is { } key && EntityJson.Str(o["value"]) is { } value
             ? new AdoptedLinks(links, key, value, o["exceptSelf"] is JsonValue e && e.TryGetValue<bool>(out var except) && except,
                 (o["set"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal)) { Table = EntityJson.Str(o["table"]), Target = EntityJson.Str(o["target"]), TargetLabel = EntityJson.Str(o["targetLabel"]), Max = o["max"] is JsonValue m && m.TryGetValue<int>(out var max) ? max : null, Order = EntityJson.Str(o["order"]),
+                    Where = (o["where"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal),
                     Text = EntityJson.Str(o["text"]), Separator = EntityJson.Str(o["separator"]) ?? " = ",
                     Always = o["always"] is JsonObject a && EntityJson.Str(a["name"]) is { } name ? (name, EntityJson.Str(a["text"]) ?? "") : null }
             : null;
@@ -332,8 +342,11 @@ public static class ModelAdoptions
     /// <summary>SCRUM-1250 (P4): the expression that reads the linked ids of a record as a comma list in ascending order (empty: null).</summary>
     public static string LinksReadSql(AdoptedLinks links, string parentKey)
         => links.Text is { } text   // SCRUM-1069: one line per row
-            ? $"(SELECT STRING_AGG(CAST(l.[v] AS nvarchar(max)) + {Literal(links.Separator)} + ISNULL(l.[t], N''), NCHAR(10)) WITHIN GROUP (ORDER BY {(links.Order is null ? "" : "l.[o], ")}l.[v]) FROM (SELECT {links.Key} AS [k], {links.Value} AS [v], {text} AS [t]{(links.Order is { } place ? $", {place} AS [o]" : "")} FROM {links.Links}) l WHERE l.[k] = {parentKey})"
-            : $"(SELECT STRING_AGG(CAST(l.[v] AS nvarchar(20)), N',') WITHIN GROUP (ORDER BY {(links.Order is null ? "" : "l.[o], ")}l.[v]) FROM (SELECT {links.Key} AS [k], {links.Value} AS [v]{(links.Order is { } order ? $", {order} AS [o]" : "")} FROM {links.Links}) l WHERE l.[k] = {parentKey})";
+            ? $"(SELECT STRING_AGG(CAST(l.[v] AS nvarchar(max)) + {Literal(links.Separator)} + ISNULL(l.[t], N''), NCHAR(10)) WITHIN GROUP (ORDER BY {(links.Order is null ? "" : "l.[o], ")}l.[v]) FROM (SELECT {links.Key} AS [k], {links.Value} AS [v], {text} AS [t]{(links.Order is { } place ? $", {place} AS [o]" : "")} FROM {links.Links}{Filter(links)}) l WHERE l.[k] = {parentKey})"
+            : $"(SELECT STRING_AGG(CAST(l.[v] AS nvarchar(20)), N',') WITHIN GROUP (ORDER BY {(links.Order is null ? "" : "l.[o], ")}l.[v]) FROM (SELECT {links.Key} AS [k], {links.Value} AS [v]{(links.Order is { } order ? $", {order} AS [o]" : "")} FROM {links.Links}{Filter(links)}) l WHERE l.[k] = {parentKey})";
+
+    // SCRUM-1080: the rows of this list only, when several lists share the join table
+    private static string Filter(AdoptedLinks links) => links.Where.Count == 0 ? "" : " WHERE 1 = 1" + links.Only("AND");
 
     /// <summary>
     /// SCRUM-1250 (P1): the view a table-per-type adoption reads: the mapped columns of the child and of the base table (their names unchanged) and the key, joined on the key.
@@ -536,6 +549,8 @@ public static class ModelAdoptions
             if (map["exceptSelf"] is { } es && !(es is JsonValue ev && ev.TryGetValue<bool>(out _))) errors.Add(new(mapAt + "/exceptSelf", "wrong-type", "Def_Err_Type", "exceptSelf is true or false."));
             if (map["set"] is { } setNode && (setNode is not JsonObject { Count: <= 10 } fixedSet || fixedSet.Any(w => !IsName(w.Key) || EntityJson.Str(w.Value) is null)))
                 errors.Add(new(mapAt + "/set", "wrong-type", "Def_Err_Type", Both("set gives the fixed values (property to value) of the other columns of a new link row.", "set مقدارهای ثابتِ ستون‌های دیگرِ ردیفِ پیوندِ تازه را می‌دهد.")));
+            if (map["where"] is { } onlyNode && (onlyNode is not JsonObject { Count: > 0 and <= 5 } only || only.Any(w => !IsName(w.Key) || EntityJson.Str(w.Value) is null)))   // SCRUM-1080
+                errors.Add(new(mapAt + "/where", "wrong-type", "Def_Err_Type", "where gives the fixed values (property to value) of the rows that belong to this list, when several lists share the join table."));
             if (type != "text") errors.Add(new(mapAt, "not-allowed", "Def_Err_Type", Both("A link list is a text field (the ids, separated by commas).", "فهرستِ پیوند یک فیلدِ متنی است (شناسه‌ها با ویرگول).")));
             SideUse(slug, mapAt);
         }
@@ -676,8 +691,8 @@ public static class ModelAdoptions
             {
                 if (map.Table is { } joinTable)   // SCRUM-1250 (wave 2f): a plain join table, no EF entity
                 {
-                    if (new[] { joinTable, map.Key, map.Value }.Concat(map.Set.Keys).Append(map.Order ?? map.Key).Append(map.Text ?? map.Key).Any(n => !AdoptedStore.IsIdentifier(n))) { problems.Add($"{where}: the join table of '{slug}' names something that is not a plain identifier."); continue; }
-                    var plain = new AdoptedLinks($"[dbo].{Bracket(joinTable)}", Bracket(map.Key), Bracket(map.Value), map.ExceptSelf, map.Set.ToDictionary(w => Bracket(w.Key), w => w.Value, StringComparer.Ordinal)) { Table = joinTable, Target = map.Target, TargetLabel = map.TargetLabel, Max = map.Max, Order = map.Order is null ? null : Bracket(map.Order), Text = map.Text is null ? null : Bracket(map.Text), Separator = map.Separator, Always = map.Always };
+                    if (new[] { joinTable, map.Key, map.Value }.Concat(map.Set.Keys).Concat(map.Where.Keys).Append(map.Order ?? map.Key).Append(map.Text ?? map.Key).Any(n => !AdoptedStore.IsIdentifier(n))) { problems.Add($"{where}: the join table of '{slug}' names something that is not a plain identifier."); continue; }
+                    var plain = new AdoptedLinks($"[dbo].{Bracket(joinTable)}", Bracket(map.Key), Bracket(map.Value), map.ExceptSelf, map.Set.ToDictionary(w => Bracket(w.Key), w => w.Value, StringComparer.Ordinal)) { Table = joinTable, Where = map.Where.ToDictionary(w => Bracket(w.Key), w => w.Value, StringComparer.Ordinal), Target = map.Target, TargetLabel = map.TargetLabel, Max = map.Max, Order = map.Order is null ? null : Bracket(map.Order), Text = map.Text is null ? null : Bracket(map.Text), Separator = map.Separator, Always = map.Always };
                     linkLists[slug] = plain;
                     columns[slug] = LinksReadSql(plain, ownKey);
                     continue;
@@ -685,11 +700,13 @@ public static class ModelAdoptions
                 if (Side(map.Links, slug) is not { } side) continue;
                 var fixedValues = map.Set.Select(w => (Column: side.Column(w.Key), w.Value)).ToList();
                 if (side.Column(map.Key) is not { } keyColumn || side.Column(map.Value) is not { } valueColumn || fixedValues.Any(w => w.Column is null)) continue;
+                var onlyValues = map.Where.Select(w => (Column: side.Column(w.Key), w.Value)).ToList();   // SCRUM-1080
+                if (onlyValues.Any(w => w.Column is null)) continue;
                 var orderColumn = map.Order is null ? null : side.Column(map.Order);
                 if (map.Order is not null && orderColumn is null) continue;
                 var textColumn = map.Text is null ? null : side.Column(map.Text);
                 if (map.Text is not null && textColumn is null) continue;
-                var resolved = new AdoptedLinks(TableName(side.Type), keyColumn, valueColumn, map.ExceptSelf, fixedValues.ToDictionary(w => w.Column!, w => w.Value, StringComparer.Ordinal)) { Target = map.Target, TargetLabel = map.TargetLabel, Max = map.Max, Order = orderColumn, Text = textColumn, Separator = map.Separator, Always = map.Always };
+                var resolved = new AdoptedLinks(TableName(side.Type), keyColumn, valueColumn, map.ExceptSelf, fixedValues.ToDictionary(w => w.Column!, w => w.Value, StringComparer.Ordinal)) { Where = onlyValues.ToDictionary(w => w.Column!, w => w.Value, StringComparer.Ordinal), Target = map.Target, TargetLabel = map.TargetLabel, Max = map.Max, Order = orderColumn, Text = textColumn, Separator = map.Separator, Always = map.Always };
                 linkLists[slug] = resolved;
                 columns[slug] = LinksReadSql(resolved, ownKey);
             }
