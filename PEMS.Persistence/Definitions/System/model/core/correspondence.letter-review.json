@@ -140,7 +140,8 @@
               "letter",
               "decision",
               "comment",
-              "created-at"
+              "created-at",
+              "reviewer"
             ],
             "where": {
               "letter": "param:id",

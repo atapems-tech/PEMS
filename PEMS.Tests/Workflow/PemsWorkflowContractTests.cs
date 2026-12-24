@@ -138,7 +138,7 @@ public class PemsWorkflowContractTests : IDisposable
         var rows = await _admin.ListAsync(_actor);
         var moduleRows = rows.Where(r => PemsWorkflowContracts.All.Any(c => c.Module == r.Module && c.Category == r.Category) && r.IsActive).ToList();
 
-        Assert.Equal(14, moduleRows.Count);   // SCRUM-1250: the workflows of MOC, VDR and the critical NCR are the model flows moc.change, vdr.item and quality.ncr
+        Assert.Equal(13, moduleRows.Count);   // SCRUM-1250, SCRUM-1069: the workflows of MOC, VDR, the critical NCR and the part catalogue are the model flows moc.change, vdr.item, quality.ncr and part-catalogue.request
         Assert.All(moduleRows, r => Assert.True(r.Editable, $"{r.Module}/{r.Category}: {r.EditableReason}"));
         var doc = moduleRows.Single(r => r.Module == EngineeringDocumentFlow.Module);
         Assert.Contains("IDC (Parallel)", doc.EditableReason);

@@ -64,8 +64,7 @@
         "title": {
           "fa": "مسیر",
           "en": "Path"
-        },
-        "hidden": true
+        }
       }
     ],
     "access": {
@@ -78,7 +77,8 @@
         "delete",
         "export",
         "toggle",
-        "transition"
+        "transition",
+        "read"
       ],
       "rowAccess": {
         "default": "none",

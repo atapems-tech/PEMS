@@ -65,7 +65,7 @@
         "maxLength": 120,
         "normalize": [
           "trim",
-          "cut:120"
+          { "cut": 120 }
         ]
       },
       {
@@ -155,7 +155,7 @@
         "normalize": [
           "trim",
           "emptyNull",
-          "cut:120"
+          { "cut": 120 }
         ]
       },
       {
@@ -169,7 +169,7 @@
         "normalize": [
           "trim",
           "emptyNull",
-          "cut:120"
+          { "cut": 120 }
         ]
       },
       {
@@ -212,7 +212,7 @@
         "normalize": [
           "trim",
           "emptyNull",
-          "cut:300"
+          { "cut": 300 }
         ]
       },
       {

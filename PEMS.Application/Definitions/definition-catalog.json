@@ -117,7 +117,8 @@
         "timers": { "description": { "en": "The timers of the flow.", "fa": "زمان‌سنج‌های گردش‌کار." } },
         "effects": { "description": { "en": "Reserved: effects are written on their transition.", "fa": "رزرو: اثرها روی جابه‌جایی خودشان نوشته می‌شوند." } },
         "legacy": { "type": "object", "description": { "en": "The old workflow key and the map from stage key to status slug.", "fa": "کلید گردش‌کار قدیمی و نگاشت کلید مرحله به نامک وضعیت." } },
-        "rows": { "$ref": "#/inputs/flow.rows", "description": { "en": "A flow whose statuses and transitions are rows of two models, one workflow per scope.", "fa": "گردش‌کاری که وضعیت‌ها و جابه‌جایی‌هایش ردیف‌های دو مدل‌اند، یک گردش‌کار برای هر دامنه." } }
+        "rows": { "$ref": "#/inputs/flow.rows", "description": { "en": "A flow whose statuses and transitions are rows of two models, one workflow per scope.", "fa": "گردش‌کاری که وضعیت‌ها و جابه‌جایی‌هایش ردیف‌های دو مدل‌اند، یک گردش‌کار برای هر دامنه." } },
+        "facts": { "type": "object", "description": { "en": "The values the flow reads besides the record's own fields, by name.", "fa": "مقدارهایی که گردش‌کار جز فیلدهای خود رکورد می‌خواند، به تفکیک نام." } }
       }
     },
     "screen": {

@@ -552,7 +552,7 @@ Where this section and a part above differ, this section is what the engine does
 ### Tasks (SCRUM-1250, hamid; spec tests `PEMS.Tests/Definitions/TasksInputsWave2Tests.cs`)
 - Rule `"missing": true` (with `lookups`): the rule holds when a named lookup field has a value but its row is not there (a typo of an id is a refusal, not a database error); the `when` is not read (use `"true"`). Without it a missing row still does not apply the rule.
 - Create gate branch `{ "blank": "field" }` inside `values` / `$or`: holds when the posted value of the field is empty (a record without the scope the other branches name, like a personal task).
-- Step value sources `context:employeeId` and `context:userId` in `action.steps` `values`: the signed-in user's employee id / user id (a key of a `record.save` that is the actor).
+- Step value sources `context:employeeId`, `context:userId` and `context:userName` in `action.steps` `values`: the signed-in user's employee id / user id / user name (a key of a `record.save` that is the actor).
 - Membership `exists` with a user word in its `where` (`$userEmployee`, `$userId`, `$userDepartment`) needs no `user` field: the member row is picked by the user's own value (a space whose owner department is the user's).
 - Field default `$userId` (a number or lookup field takes the user id); `access.everyone` may list `delete` (the delete permission is then not asked).
 - `record.update` `version` (the posted name of the row version the page was built on) and `stale` (the refusal text of a changed row); `rank.set-scope` reads a posted `0` as none; `record.bulk` needs no `recordType`.

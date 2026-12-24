@@ -251,6 +251,8 @@ the platform permission sets.
 | workflow | `transitions` | `transitions` |
 | workflow | `legacy` | `legacy` |
 | workflow | `timers` | `timers` (SCRUM-1250) |
+| workflow | `facts` | `facts` (SCRUM-1069) |
+| workflow | `rows` | `rows` (SCRUM-1250) |
 | workflow | (added, record workflows) | `legacy` = `{ "workflow", "recordType" (when one record type names it), "stages": { key: key } }` |
 | screen | every property | `screen.<same>` |
 | module | `enabled`, `order` | `module.<same>` |
