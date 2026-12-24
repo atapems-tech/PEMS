@@ -55,21 +55,25 @@ public static partial class OperationSectionGuard
         return (ActionOutcome.Refused(TranslatableText.Of(("en", result.MessageEn), ("fa", result.MessageFa))), null);
     }
 
-    /// <summary>Records the successful change; never throws (the change is already saved).</summary>
-    public static async Task RecordAsync(IServiceProvider services, SectionGuardPlan plan, WoCaller caller, IReadOnlyDictionary<string, object?> arguments, object? answer = null)
-    {
-        var sectionGuard = services.GetService<IWorkOrderSectionGuard>();
-        if (sectionGuard is null) return;
-        var after = plan.Audit is null ? null : Placeholder().Replace(plan.Audit, m =>
+    /// <summary>A text with its {argument} placeholders filled from the arguments (a format can follow a colon); null for no text. Pure.</summary>
+    public static string? Fill(string? template, IReadOnlyDictionary<string, object?> arguments)
+        => template is null ? null : Placeholder().Replace(template, m =>
         {
             arguments.TryGetValue(m.Groups[1].Value, out var value);
             return value is IFormattable f && m.Groups[2].Success ? f.ToString(m.Groups[2].Value, CultureInfo.InvariantCulture) : Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
         });
+
+    /// <summary>Records the successful change; never throws (the change is already saved). <paramref name="was"/> is the text of the row as it was, when the caller knows it (a step).</summary>
+    public static async Task RecordAsync(IServiceProvider services, SectionGuardPlan plan, WoCaller caller, IReadOnlyDictionary<string, object?> arguments, object? answer = null, string? was = null)
+    {
+        var sectionGuard = services.GetService<IWorkOrderSectionGuard>();
+        if (sectionGuard is null) return;
+        var after = Fill(plan.Audit, arguments);
         var recordRef = plan.RecordRef;
         if (plan.RecordRefFromResult)       // the id of the row the service created: the last number of a tuple answer, or an int answer
             recordRef = answer switch { System.Runtime.CompilerServices.ITuple t when t.Length > 2 => Convert.ToString(t[t.Length - 1], CultureInfo.InvariantCulture), int or long => Convert.ToString(answer, CultureInfo.InvariantCulture), _ => recordRef };
         // the text of the row as it was, for a removal: the third item of a tuple answer (Success, Error, Before)
-        var before = plan.BeforeFromResult && answer is System.Runtime.CompilerServices.ITuple b && b.Length > 2 ? b[2] as string : null;
+        var before = was ?? (plan.BeforeFromResult && answer is System.Runtime.CompilerServices.ITuple b && b.Length > 2 ? b[2] as string : null);
         try { await sectionGuard.RecordChangeAsync(plan.WorkOrderId, plan.Section, plan.Action, caller, recordRef, plan.Reason, before, after); }
         catch (Exception) { /* the audit is best-effort, as in the controller */ }
     }

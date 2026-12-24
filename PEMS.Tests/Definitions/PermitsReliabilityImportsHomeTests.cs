@@ -40,19 +40,6 @@ public class PermitsReliabilityImportsHomeTests
         { "Simops", "Resolve", "Simops.Resolve" },
         { "Simops", "AcceptRisk", "Simops.AcceptRisk" },
         { "GasTest", "Create", "GasTest.Create" },
-        { "EquipmentImport", "ToggleRow", "EquipmentImport.Create" },
-        { "EquipmentImport", "Commit", "EquipmentImport.Approve" },
-        { "EquipmentImport", "Discard", "EquipmentImport.Delete" },
-        { "EquipmentImport", "Batches", "EquipmentImport.View" },
-        { "EquipmentImport", "Batch", "EquipmentImport.View" },
-        { "EquipmentImport", "Rows", "EquipmentImport.View" },
-        { "EquipmentImport", "ProjectOptions", "EquipmentImport.View" },
-        { "EquipmentImport", "Upload", "EquipmentImport.Create" },
-        { "EquipmentTagScan", "Scan", "EquipmentImport.Create" },
-        { "EquipmentTagScan", "Candidates", "EquipmentImport.Create" },
-        { "EquipmentTagScan", "Create", "EquipmentImport.Approve" },
-        { "EquipmentTagScan", "Projects", "EquipmentImport.Create" },
-        { "EquipmentTagScan", "Disciplines", "EquipmentImport.Create" },
     };
 
     [Theory]

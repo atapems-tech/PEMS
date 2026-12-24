@@ -162,46 +162,6 @@
           "permission": "MaintenanceMasterData.View"
         }
       }
-    },
-    "sources": {
-      "classification-breakdown": {
-        "version": 1,
-        "title": {
-          "en": "classification breakdown",
-          "fa": "classification breakdown"
-        },
-        "description": {
-          "en": "classification breakdown",
-          "fa": "classification breakdown"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EquipmentClassification",
-            "action": "Breakdown"
-          }
-        }
-      },
-      "classification-summary": {
-        "version": 1,
-        "title": {
-          "en": "classification summary",
-          "fa": "classification summary"
-        },
-        "description": {
-          "en": "classification summary",
-          "fa": "classification summary"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EquipmentClassification",
-            "action": "Summary"
-          }
-        }
-      }
     }
   }
 }

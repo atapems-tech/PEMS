@@ -3088,6 +3088,7 @@
           "permission": "Reliability.View",
           "parameters": {
             "source": "equipment-figures-base",
+            "permission": "Reliability.View",
             "maxRows": 50000,
             "stages": [
               {

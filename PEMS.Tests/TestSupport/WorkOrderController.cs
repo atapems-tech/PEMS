@@ -29,7 +29,6 @@ public class WorkOrderController : Controller
     private readonly IPermissionService _permissionService;
     private readonly IWorkOrderLaborService _laborService;
     private readonly IWorkOrderLifecycleService _lifecycleService;
-    private readonly ICrewService _crewService;
     private readonly INumberingService _numberingService;
     private readonly IMaterialStockService _materialStockService;
     private readonly IWorkOrderSectionGuard? _sectionGuard;
@@ -37,7 +36,7 @@ public class WorkOrderController : Controller
     // sectionGuard اختیاری است تا سازنده‌ی ۹-پارامتری قبلی (تست‌ها) سازگار بماند؛ DI همیشه آن را تأمین می‌کند. بدون آن، تمام جهش‌های بخش‌های فرزند Fail-Closed رد می‌شوند.
     public WorkOrderController(PEMSDbContext context, IWorkOrderReviewService reviewService,
         ICurrentUserService currentUser, IPermissionService permissionService, IWorkOrderLaborService laborService,
-        IWorkOrderLifecycleService lifecycleService, ICrewService crewService, INumberingService numberingService,
+        IWorkOrderLifecycleService lifecycleService, INumberingService numberingService,
         IMaterialStockService materialStockService, IWorkOrderSectionGuard? sectionGuard = null)
     {
         _sectionGuard = sectionGuard;
@@ -47,7 +46,6 @@ public class WorkOrderController : Controller
         _permissionService = permissionService;
         _laborService = laborService;
         _lifecycleService = lifecycleService;
-        _crewService = crewService;
         _numberingService = numberingService;
         _materialStockService = materialStockService;
     }

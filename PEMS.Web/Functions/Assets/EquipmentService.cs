@@ -26,258 +26,6 @@ public class EquipmentService : IEquipmentService
         _functionalLocationService = functionalLocationService;
     }
 
-    // the active vendor documents of each equipment (the rows of the model vdr.item, one count for the page)
-    private async Task FillVdrCountsAsync(List<EquipmentDto> items)
-    {
-        if (_rows is null || items.Count == 0) return;
-        var counts = await _rows.CountByAsync(await _rows.RecordTypeOfAsync("vendor-document"), "equipment", items.Select(x => x.EquipmentId).ToList(), new System.Text.Json.Nodes.JsonObject { ["is-active"] = true });
-        foreach (var item in items) item.VDRItemsCount = counts.GetValueOrDefault(item.EquipmentId);
-    }
-
-    public async Task<List<EquipmentDto>> GetAllAsync(
-        int? projectId = null, int? disciplineId = null, string? equipmentType = null,
-        string? status = null, string? q = null)
-    {
-        var query = _context.Equipments
-            .Include(x => x.Project)
-            .Include(x => x.Discipline)
-            .Where(x => x.IsActive)
-            .AsQueryable();
-
-        if (projectId.HasValue) query = query.Where(x => x.ProjectId == projectId.Value);
-        if (disciplineId.HasValue) query = query.Where(x => x.DisciplineId == disciplineId.Value);
-        if (!string.IsNullOrWhiteSpace(equipmentType)) query = query.Where(x => x.EquipmentType == equipmentType);
-        if (!string.IsNullOrWhiteSpace(status)) query = query.Where(x => x.Status == status);
-
-        if (!string.IsNullOrWhiteSpace(q))
-        {
-            var term = q.Trim().ToLower();
-            query = query.Where(x => x.TagNumber.ToLower().Contains(term) || x.Name.ToLower().Contains(term)
-                || (x.Manufacturer != null && x.Manufacturer.ToLower().Contains(term))
-                || (x.SerialNumber != null && x.SerialNumber.ToLower().Contains(term)));
-        }
-
-        var list = await query
-            .OrderBy(x => x.TagNumber)
-            .Select(x => new EquipmentDto
-            {
-                EquipmentId = x.EquipmentId,
-                TagNumber = x.TagNumber,
-                Name = x.Name,
-                EquipmentType = x.EquipmentType,
-                ProjectId = x.ProjectId,
-                ProjectName = x.Project!.ProjectName,
-                DisciplineId = x.DisciplineId,
-                DisciplineName = x.Discipline!.Name,
-                Manufacturer = x.Manufacturer,
-                Model = x.Model,
-                Status = x.Status,
-                DocumentsCount = x.EngineeringDocuments.Count(d => d.IsActive),
-                WorkOrdersCount = _context.WorkOrders.Count(w => w.EquipmentId == x.EquipmentId && w.IsActive)
-            })
-            .ToListAsync();
-        await FillVdrCountsAsync(list);
-        return list;
-    }
-
-
-    // طبق سند «PEMS — Global Data Grid Standard» (فاز ۵C - A-4): قبلاً کل جدول (سه ستون) با
-    // ToListAsync بارگذاری می‌شد و هر سه شمارنده در حافظه محاسبه می‌شدند. TotalCount/
-    // ActiveCount/ByDiscipline/ByStatus حالا CountAsync/GroupBy واقعی SQL هستند (ریسک کم -
-    // GroupBy روی یک ستون ساده). ByType عمداً همچنان در حافظه محاسبه می‌شود چون Bucket
-    // "نامشخص" (IsNullOrWhiteSpace) قبل از GroupBy اعمال می‌شود؛ ترجمه‌ی دقیق IsNullOrWhiteSpace
-    // به SQL Server (فاصله/Tab/خط‌جدید) ریسک تفاوت رفتار دارد - طبق بند A-4 دست‌نخورده ماند،
-    // فقط با یک Projection سبک‌تر (فقط EquipmentType، نه کل سه ستون).
-    public async Task<EquipmentDashboardDto> GetDashboardAsync(int? projectId = null)
-    {
-        var query = _context.Equipments.Where(x => x.IsActive).AsQueryable();
-        if (projectId.HasValue) query = query.Where(x => x.ProjectId == projectId.Value);
-
-        var totalCount = await query.CountAsync();
-        var activeCount = await query.CountAsync(x => x.Status == "Active");
-
-        var byDiscipline = await query
-            .GroupBy(x => x.Discipline!.Name)
-            .Select(g => new { Name = g.Key, Count = g.Count() })
-            .OrderByDescending(x => x.Count)
-            .ToListAsync();
-
-        var byStatus = await query
-            .GroupBy(x => x.Status)
-            .Select(g => new { Name = g.Key, Count = g.Count() })
-            .OrderByDescending(x => x.Count)
-            .ToListAsync();
-
-        var equipmentTypes = await query.Select(x => x.EquipmentType).ToListAsync();
-
-        return new EquipmentDashboardDto
-        {
-            TotalCount = totalCount,
-            ActiveCount = activeCount,
-            InactiveCount = totalCount - activeCount,
-            ByDiscipline = byDiscipline.Select(x => (x.Name, x.Count)).ToList(),
-            ByType = equipmentTypes
-                .GroupBy(t => string.IsNullOrWhiteSpace(t) ? "نامشخص" : t)
-                .Select(g => (g.Key, g.Count()))
-                .OrderByDescending(x => x.Item2)
-                .ToList(),
-            ByStatus = byStatus.Select(x => (x.Name, x.Count)).ToList()
-        };
-    }
-
-    // طبق سند «PEMS — Global Data Grid Standard» (فاز ۵C - Equipment Reconciliation): همون
-    // فیلترهای GetAllAsync، اما فیلتر/شمارش/صفحه‌بندی/Projection همه در SQL - نه ToListAsync
-    // بدون Skip/Take. GetAllAsync دست‌نخورده می‌ماند (فراخوان‌کننده‌ی دیگری ندارد).
-    public async Task<PagedResult<EquipmentDto>> GetPagedAsync(
-        int page = 1, int pageSize = 50, int? projectId = null, int? disciplineId = null,
-        string? equipmentType = null, string? status = null, string? q = null)
-    {
-        var query = _context.Equipments.Where(x => x.IsActive).AsQueryable();
-
-        if (projectId.HasValue) query = query.Where(x => x.ProjectId == projectId.Value);
-        if (disciplineId.HasValue) query = query.Where(x => x.DisciplineId == disciplineId.Value);
-        if (!string.IsNullOrWhiteSpace(equipmentType)) query = query.Where(x => x.EquipmentType == equipmentType);
-        if (!string.IsNullOrWhiteSpace(status)) query = query.Where(x => x.Status == status);
-
-        if (!string.IsNullOrWhiteSpace(q))
-        {
-            var term = q.Trim().ToLower();
-            query = query.Where(x => x.TagNumber.ToLower().Contains(term) || x.Name.ToLower().Contains(term)
-                || (x.Manufacturer != null && x.Manufacturer.ToLower().Contains(term))
-                || (x.SerialNumber != null && x.SerialNumber.ToLower().Contains(term)));
-        }
-
-        var totalCount = await query.CountAsync();
-
-        page = page < 1 ? 1 : page;
-        pageSize = DataGridPageSize.Normalize(pageSize);
-
-        var items = await query
-            .OrderBy(x => x.TagNumber)
-            .ThenBy(x => x.EquipmentId)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .Select(x => new EquipmentDto
-            {
-                EquipmentId = x.EquipmentId,
-                TagNumber = x.TagNumber,
-                Name = x.Name,
-                EquipmentType = x.EquipmentType,
-                ProjectId = x.ProjectId,
-                ProjectName = x.Project!.ProjectName,
-                DisciplineId = x.DisciplineId,
-                DisciplineName = x.Discipline!.Name,
-                Manufacturer = x.Manufacturer,
-                Model = x.Model,
-                Status = x.Status,
-                DocumentsCount = x.EngineeringDocuments.Count(d => d.IsActive),
-                WorkOrdersCount = _context.WorkOrders.Count(w => w.EquipmentId == x.EquipmentId && w.IsActive)
-            })
-            .ToListAsync();
-        await FillVdrCountsAsync(items);
-
-        return new PagedResult<EquipmentDto> { Items = items, Page = page, PageSize = pageSize, TotalCount = totalCount };
-    }
-
-
-    public async Task<int> CreateAsync(Equipment equipment)
-    {
-        equipment.CreatedDate = DateTime.Now;
-        await _context.Equipments.AddAsync(equipment);
-        await _context.SaveChangesAsync();
-        return equipment.EquipmentId;
-    }
-
-    // طبق CMMS Production Baseline v1 بند ۷: اتصال واقعی به FunctionalLocation و Parent
-    // Equipment - همیشه با تایید صریح کاربر، هرگز حدسی از روی فیلد متنی Area.
-    public async Task<(bool Success, string? Error)> AssignFoundationAsync(
-        int equipmentId, int? functionalLocationId, int? parentEquipmentId, DateTime? installationDate, string? currentUserName)
-    {
-        var equipment = await _context.Equipments.FirstOrDefaultAsync(x => x.EquipmentId == equipmentId);
-        if (equipment == null) return (false, "تجهیز پیدا نشد.");
-
-        if (parentEquipmentId == equipmentId)
-            return (false, "یک تجهیز نمی‌تواند Parent خودش باشد.");
-
-        if (parentEquipmentId.HasValue)
-        {
-            if (!await _context.Equipments.AnyAsync(x => x.EquipmentId == parentEquipmentId.Value && x.IsActive))
-                return (false, "تجهیز Parent انتخاب‌شده نامعتبره.");
-
-            if (await WouldCreateCycleAsync(equipmentId, parentEquipmentId.Value))
-                return (false, "این انتخاب باعث یک حلقه در ساختار درختی تجهیزات می‌شود.");
-        }
-
-        equipment.FunctionalLocationId = functionalLocationId;
-        equipment.ParentEquipmentId = parentEquipmentId;
-        equipment.InstallationDate = installationDate;
-        equipment.ModifiedBy = currentUserName;
-
-        await _context.SaveChangesAsync();
-        return (true, null);
-    }
-
-    public async Task<(bool Success, string? Error)> UpdateDetailsAsync(
-        int equipmentId, string tagNumber, string name, string equipmentType, int projectId, int disciplineId,
-        string? manufacturer, string? model, string? status, string? area, string? pidNumber,
-        int? functionalLocationId, int? parentEquipmentId, DateTime? installationDate, string? description, string? currentUserName)
-    {
-        var equipment = await _context.Equipments.FirstOrDefaultAsync(x => x.EquipmentId == equipmentId);
-        if (equipment == null) return (false, "تجهیز پیدا نشد.");
-
-        var cleanTag = (tagNumber ?? "").Trim();
-        var cleanName = (name ?? "").Trim();
-        var cleanType = (equipmentType ?? "").Trim();
-        if (string.IsNullOrWhiteSpace(cleanTag) || string.IsNullOrWhiteSpace(cleanName) || string.IsNullOrWhiteSpace(cleanType))
-            return (false, "شماره تگ، نام و نوع تجهیز الزامی است.");
-
-        if (parentEquipmentId == equipmentId)
-            return (false, "یک تجهیز نمی‌تواند Parent خودش باشد.");
-
-        if (parentEquipmentId.HasValue)
-        {
-            if (!await _context.Equipments.AnyAsync(x => x.EquipmentId == parentEquipmentId.Value && x.IsActive))
-                return (false, "تجهیز Parent انتخاب‌شده نامعتبر است.");
-
-            if (await WouldCreateCycleAsync(equipmentId, parentEquipmentId.Value))
-                return (false, "این انتخاب باعث یک حلقه در ساختار درختی تجهیزات می‌شود.");
-        }
-
-        equipment.TagNumber = cleanTag;
-        equipment.Name = cleanName;
-        equipment.EquipmentType = cleanType;
-        equipment.ProjectId = projectId;
-        equipment.DisciplineId = disciplineId;
-        equipment.Manufacturer = string.IsNullOrWhiteSpace(manufacturer) ? null : manufacturer.Trim();
-        equipment.Model = string.IsNullOrWhiteSpace(model) ? null : model.Trim();
-        if (!string.IsNullOrWhiteSpace(status)) equipment.Status = status.Trim();
-        equipment.Area = string.IsNullOrWhiteSpace(area) ? null : area.Trim();
-        equipment.PIDNumber = string.IsNullOrWhiteSpace(pidNumber) ? null : pidNumber.Trim();
-        equipment.FunctionalLocationId = functionalLocationId;
-        equipment.ParentEquipmentId = parentEquipmentId;
-        equipment.InstallationDate = installationDate;
-        equipment.Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
-        equipment.ModifiedBy = currentUserName;
-
-        await _context.SaveChangesAsync();
-        return (true, null);
-    }
-
-    private async Task<bool> WouldCreateCycleAsync(int equipmentId, int proposedParentId)
-    {
-        var all = await _context.Equipments.Select(x => new { x.EquipmentId, x.ParentEquipmentId }).ToListAsync();
-        var byId = all.ToDictionary(x => x.EquipmentId, x => x.ParentEquipmentId);
-
-        var cursor = (int?)proposedParentId;
-        while (cursor.HasValue)
-        {
-            if (cursor.Value == equipmentId) return true;
-            byId.TryGetValue(cursor.Value, out cursor);
-        }
-
-        return false;
-    }
-
     public async Task<EquipmentPassportDto?> GetPassportAsync(int equipmentId)
     {
         var equipment = await _context.Equipments
@@ -289,11 +37,6 @@ public class EquipmentService : IEquipmentService
             .FirstOrDefaultAsync(x => x.EquipmentId == equipmentId);
 
         if (equipment == null) return null;
-
-        var children = await _context.Equipments
-            .Where(x => x.ParentEquipmentId == equipmentId && x.IsActive)
-            .Select(x => new ChildEquipmentSummaryDto { EquipmentId = x.EquipmentId, TagNumber = x.TagNumber, Name = x.Name })
-            .ToListAsync();
 
         var passport = new EquipmentPassportDto
         {
@@ -318,36 +61,13 @@ public class EquipmentService : IEquipmentService
                 ParentEquipmentId = equipment.ParentEquipmentId,
                 ParentEquipmentTagNumber = equipment.ParentEquipment?.TagNumber,
                 InstallationDate = equipment.InstallationDate,
-                ChildEquipmentCount = children.Count,
-                ChildEquipments = children,
+                ChildEquipmentCount = await _context.Equipments.CountAsync(x => x.ParentEquipmentId == equipmentId && x.IsActive),
                 CriticalityClass = await _context.EquipmentCriticalities
                     .Where(x => x.EquipmentId == equipmentId && x.IsActive)
                     .Select(x => x.CriticalityClass)
                     .FirstOrDefaultAsync()
             }
         };
-
-        // Engineering Documents (Related Equipment FK)
-        var documents = await _context.EngineeringDocuments
-            .Include(x => x.Project)
-            .Include(x => x.Discipline)
-            .Where(x => x.EquipmentId == equipmentId && x.IsActive)
-            .ToListAsync();
-
-        passport.Documents = documents.Select(d => new EngineeringDocumentDto
-        {
-            DocumentId = d.DocumentId,
-            DocumentNo = d.DocumentNo,
-            Title = d.Title,
-            DocumentType = d.DocumentType,
-            ProjectId = d.ProjectId,
-            ProjectName = d.Project?.ProjectName ?? "",
-            DisciplineId = d.DisciplineId ?? 0,
-            DisciplineName = d.Discipline?.Name ?? "",
-            Status = d.Status,
-            RevisionNo = d.RevisionNo,
-            CreatedDate = d.CreatedDate
-        }).ToList();
 
         // ==============================================================================
         // طبق درخواست: کلیک روی شماره P&ID باید مستقیم به مدرک مهندسی متناظر منتقل کند. طبق
@@ -368,62 +88,9 @@ public class EquipmentService : IEquipmentService
 
             if (bestMatch != null)
             {
-                var pidDoc = await _context.EngineeringDocuments
-                    .Include(x => x.Project)
-                    .Include(x => x.Discipline)
-                    .FirstOrDefaultAsync(x => x.DocumentId == bestMatch.DocumentId);
-
-                if (pidDoc != null)
-                {
-                    passport.PIDDocument = new EngineeringDocumentDto
-                    {
-                        DocumentId = pidDoc.DocumentId,
-                        DocumentNo = pidDoc.DocumentNo,
-                        Title = pidDoc.Title,
-                        DocumentType = pidDoc.DocumentType,
-                        ProjectId = pidDoc.ProjectId,
-                        ProjectName = pidDoc.Project?.ProjectName ?? "",
-                        DisciplineId = pidDoc.DisciplineId ?? 0,
-                        DisciplineName = pidDoc.Discipline?.Name ?? "",
-                        Status = pidDoc.Status,
-                        RevisionNo = pidDoc.RevisionNo,
-                        CreatedDate = pidDoc.CreatedDate
-                    };
-                }
+                passport.Equipment.PIDDocumentId = bestMatch.DocumentId;
             }
         }
-
-        // VDR Items (Direct FK)
-        var vdrRows = _rows is null ? [] : await _rows.RowsAsync(await _rows.RecordTypeOfAsync("vendor-document"), ["document-number", "document-description", "document-type-code", "vendor", "workflow-status", "project"],
-            new System.Text.Json.Nodes.JsonObject { ["equipment"] = equipmentId, ["is-active"] = true });
-        int? Int(object? value) => value is null ? null : Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture);
-        var vdrIds = vdrRows.Select(v => Int(v["id"])!.Value).ToList();
-        var submissionRows = vdrIds.Count == 0 || _rows is null ? [] : await _rows.RowsByAsync(await _rows.RecordTypeOfAsync("vendor-submission"), ["vdr-item", "revision-no", "review-category"], "vdr-item", vdrIds);
-        var vendorIds = vdrRows.Select(v => Int(v["vendor"])).Where(v => v.HasValue).Select(v => v!.Value).Distinct().ToList();
-        var vendorNames = await _context.Vendors.AsNoTracking().Where(v => vendorIds.Contains(v.VendorId)).ToDictionaryAsync(v => v.VendorId, v => v.Name);
-        var projectIds = vdrRows.Select(v => Int(v["project"])).Where(v => v.HasValue).Select(v => v!.Value).Distinct().ToList();
-        var projectNames = await _context.Projects.AsNoTracking().Where(p => projectIds.Contains(p.ProjectId)).ToDictionaryAsync(p => p.ProjectId, p => p.ProjectName);
-
-        passport.VDRItems = vdrRows.Select(v =>
-        {
-            var id = Int(v["id"])!.Value;
-            var latest = submissionRows.Where(s => Int(s["vdr-item"]) == id).OrderBy(s => Int(s["revision-no"])).LastOrDefault();
-            var vendorId = Int(v["vendor"]) ?? 0;
-
-            return new VDRItemDto
-            {
-                VDRItemId = id,
-                DocumentNumber = Convert.ToString(v["document-number"]) ?? "",
-                DocumentDescription = v["document-description"] as string,
-                DocumentTypeCode = Convert.ToString(v["document-type-code"]) ?? "",
-                VendorId = vendorId,
-                VendorName = vendorNames.GetValueOrDefault(vendorId) ?? "",
-                WorkflowStatus = Convert.ToString(v["workflow-status"]) ?? "",
-                LatestRevisionNo = latest is null ? null : Int(latest["revision-no"]),
-                LatestReviewCategory = latest?["review-category"] as string,
-                ProjectName = Int(v["project"]) is { } p ? projectNames.GetValueOrDefault(p) ?? "" : ""
-            };
-        }).ToList();
 
         // ==============================================================================
         // طبق درخواست: "وقتی رابطه تشخیص داده شد، تمام اطلاعات یکپارچه دیده بشه" - MR ای که
@@ -484,21 +151,6 @@ public class EquipmentService : IEquipmentService
             PlannedOrDueDate = n.RaisedDate
         }).ToList();
 
-        var mocs = await _context.MOCs
-            .Where(x => x.RelatedEquipmentId == equipmentId && x.IsActive)
-            .OrderByDescending(x => x.RequestedDate)
-            .ToListAsync();
-
-        passport.MOCs = mocs.Select(m => new RelationshipNodeDto
-        {
-            NodeType = "MOC",
-            NodeId = m.MOCId,
-            Label = m.MOCNumber,
-            SubLabel = $"{m.RiskLevel} — {m.Status}",
-            Priority = m.RiskLevel == "High" ? "Urgent" : null,
-            PlannedOrDueDate = m.RequestedDate
-        }).ToList();
-
         var tqs = await _context.TechnicalQueries
             .Where(x => x.RelatedEquipmentId == equipmentId && x.IsActive)
             .OrderByDescending(x => x.RaisedDate)
@@ -514,139 +166,17 @@ public class EquipmentService : IEquipmentService
             PlannedOrDueDate = t.RequiredResponseDate
         }).ToList();
 
-        // Maintenance History = Work Requests (نه Work Order): درخواست‌هایی که مستقیم به این تجهیز یا
-        // به Asset همین تجهیز وصل‌اند. فقط رکوردهای فعال؛ WorkOrder مرتبط (بعد از تبدیل) فقط برای ردیابی.
-        var assetIds = await _context.Assets.Where(a => a.EquipmentId == equipmentId).Select(a => a.AssetId).ToListAsync();
-        passport.WorkRequests = await _context.WorkRequests
-            .Where(r => r.IsActive && (r.EquipmentId == equipmentId || (r.AssetId != null && assetIds.Contains(r.AssetId.Value))))
-            .OrderByDescending(r => r.RequestedDate).ThenByDescending(r => r.WorkRequestId)
-            .Select(r => new WorkRequestSummaryDto
-            {
-                WorkRequestId = r.WorkRequestId,
-                RequestNumber = r.RequestNumber,
-                Title = r.Title,
-                Status = r.Status,
-                Priority = r.Priority,
-                RequestedDate = r.RequestedDate,
-                LinkedWorkOrderId = r.LinkedWorkOrderId,
-                LinkedWorkOrderNo = r.LinkedWorkOrder != null ? r.LinkedWorkOrder.WorkOrderNumber : null
-            }).ToListAsync();
-
-        // Work Orderهای اجراشده‌ی تجهیز (فقط خواندنی، بخش جداگانه)
-        var workOrders = await _context.WorkOrders
-            .Where(x => x.EquipmentId == equipmentId)
-            .OrderByDescending(x => x.CreatedDate)
-            .ToListAsync();
-
-        passport.WorkOrders = workOrders.Select(w => new WorkOrderSummaryDto
-        {
-            WorkOrderId = w.WorkOrderId,
-            WorkOrderNo = w.WorkOrderNumber,
-            Description = w.Description,
-            Status = w.Status,
-            CreatedDate = w.CreatedDate
-        }).ToList();
-
-        // طبق درخواست: شناسنامه‌ی ابزاردقیق باید بخشی از همین صفحه باشد - همان تجهیزی که در
-        // Instrument/Passport دیده می‌شود، این‌جا هم به‌عنوان یک تب اضافه می‌شود
-        var instrument = await _context.Instruments.FirstOrDefaultAsync(i => i.EquipmentId == equipmentId);
-        if (instrument != null)
-        {
-            passport.Instrument = new InstrumentPassportSummaryDto
-            {
-                InstrumentId = instrument.InstrumentId,
-                InstrumentType = instrument.InstrumentType,
-                LoopNumber = instrument.LoopNumber,
-                System = instrument.System,
-                SignalClass = instrument.SignalClass,
-                ProcessVariable = instrument.ProcessVariable,
-                RangeMin = instrument.RangeMin,
-                RangeMax = instrument.RangeMax,
-                Unit = instrument.Unit,
-                OutputSignal = instrument.OutputSignal,
-                HazardousArea = instrument.HazardousArea,
-                ExProtection = instrument.ExProtection,
-                SIL = instrument.SIL,
-                JunctionBox = instrument.JunctionBox,
-                MarshallingCabinet = instrument.MarshallingCabinet,
-                CableNumber = instrument.CableNumber,
-                IOCardChannel = instrument.IOCardChannel,
-                SystemCabinet = instrument.SystemCabinet,
-                CalibrationInterval = instrument.CalibrationInterval,
-                LastCalibrationDate = instrument.LastCalibrationDate,
-                NextCalibrationDue = instrument.NextCalibrationDue,
-                CalibrationStatus = GetCalibrationStatus(instrument.NextCalibrationDue),
-                LastMaintenanceDate = instrument.LastMaintenanceDate,
-                NextMaintenanceDue = instrument.NextMaintenanceDue,
-                CurrentStatus = instrument.CurrentStatus
-            };
-        }
-
-        // طبق «PEMS — Standards-Based Mechanical Equipment Passport & Condition Monitoring» فاز ۳:
-        // دقیقاً همون الگوی Instrument بالا. EquipmentId روی MechanicalEquipment اختیاری است (زنجیره‌ی
-        // Nullable موجود که باید حفظ شود) - پس این‌جا هنوز با FirstOrDefaultAsync پیدا می‌شود، نه Include.
-        var mechanical = await _context.MechanicalEquipments.FirstOrDefaultAsync(m => m.EquipmentId == equipmentId && m.IsActive);
-        if (mechanical != null)
-        {
-            var rotating = await _context.RotatingEquipments.FirstOrDefaultAsync(r => r.MechanicalEquipmentId == mechanical.MechanicalEquipmentId && r.IsActive);
-            var staticEq = rotating == null
-                ? await _context.StaticEquipments.FirstOrDefaultAsync(s => s.MechanicalEquipmentId == mechanical.MechanicalEquipmentId && s.IsActive)
-                : null;
-
-            passport.MechanicalEquipment = new MechanicalEquipmentPassportSummaryDto
-            {
-                MechanicalEquipmentId = mechanical.MechanicalEquipmentId,
-                TagNumber = mechanical.TagNumber,
-                EquipmentType = mechanical.EquipmentType,
-                DesignPressure = mechanical.DesignPressure,
-                DesignTemperature = mechanical.DesignTemperature,
-                OperatingPressure = mechanical.OperatingPressure,
-                OperatingTemperature = mechanical.OperatingTemperature,
-                Material = mechanical.Material,
-                Manufacturer = mechanical.Manufacturer,
-                Model = mechanical.Model,
-                SubType = rotating != null ? "Rotating" : staticEq != null ? "Static" : "Unclassified",
-                FlowRate = rotating?.FlowRate,
-                Head = rotating?.Head,
-                SpeedRPM = rotating?.SpeedRPM,
-                RotatingPowerKW = rotating?.PowerKW,
-                DriverType = rotating?.DriverType,
-                Volume = staticEq?.Volume,
-                Orientation = staticEq?.Orientation,
-                CodeStandard = staticEq?.CodeStandard
-            };
-        }
-
-        // طبق PEMS_CMMS_ARCHITECTURE.md: چرخه‌عمر CMMS این تجهیز (در صورت وجود) - همان الگوی
-        // Instrument بالا. اهمیت (Criticality) عمداً از خودِ EquipmentCriticality خوانده
-        // می‌شود، نه از فیلد قدیمی/تکراری روی Asset.
-        var asset = await _context.Assets.FirstOrDefaultAsync(a => a.EquipmentId == equipmentId && a.IsActive);
-        if (asset != null)
-        {
-            passport.Asset = new AssetSummaryDto
-            {
-                AssetId = asset.AssetId,
-                AssetNumber = asset.AssetNumber,
-                FunctionalLocation = asset.FunctionalLocation,
-                MaintenanceClass = asset.MaintenanceClass,
-                CommissioningDate = asset.CommissioningDate,
-                Status = asset.Status,
-                CriticalityClass = passport.Equipment.CriticalityClass
-            };
-        }
-
-        passport.Equipment.PIDDocumentId = passport.PIDDocument?.DocumentId;
-        passport.Equipment.CalibrationStatus = passport.Instrument?.CalibrationStatus;
-        passport.Equipment.ChildEquipmentsJson = children.Count > 0
-            ? System.Text.Json.JsonSerializer.Serialize(children, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase })
+        // The lists of these are sources of their models; the head shows how many rows each has.
+        passport.Equipment.CalibrationStatus = await _context.Instruments.Where(i => i.EquipmentId == equipmentId).Select(i => new { i.NextCalibrationDue }).FirstOrDefaultAsync() is { } instrument
+            ? GetCalibrationStatus(instrument.NextCalibrationDue)
             : null;
-        passport.Equipment.DocumentsCount = passport.Documents.Count;
-        passport.Equipment.VDRItemsCount = passport.VDRItems.Count;
+        passport.Equipment.DocumentsCount = await _context.EngineeringDocuments.CountAsync(x => x.EquipmentId == equipmentId && x.IsActive);
+        passport.Equipment.VDRItemsCount = _rows is null ? 0 : await _rows.CountAsync(await _rows.RecordTypeOfAsync("vendor-document"), new System.Text.Json.Nodes.JsonObject { ["equipment"] = equipmentId, ["is-active"] = true });
+        passport.Equipment.WorkRequestsCount = await _context.WorkRequests.CountAsync(r => r.IsActive && (r.EquipmentId == equipmentId || (r.AssetId != null && _context.Assets.Any(a => a.AssetId == r.AssetId && a.EquipmentId == equipmentId))));
+        passport.Equipment.WorkOrdersCount = await _context.WorkOrders.CountAsync(x => x.EquipmentId == equipmentId);
+        passport.Equipment.MOCCount = await _context.MOCs.CountAsync(x => x.RelatedEquipmentId == equipmentId && x.IsActive);
         passport.Equipment.MRCount = passport.RelatedMRs.Count;
-        passport.Equipment.WorkRequestsCount = passport.WorkRequests.Count;
-        passport.Equipment.WorkOrdersCount = passport.WorkOrders.Count;
         passport.Equipment.NCRCount = passport.NonConformanceReports.Count;
-        passport.Equipment.MOCCount = passport.MOCs.Count;
         passport.Equipment.TQCount = passport.TechnicalQueries.Count;
 
         return passport;

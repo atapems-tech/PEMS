@@ -23,7 +23,8 @@ public static class StagedImportClassifier
 
     /// <summary>One row a lookup can resolve to: matched by code, name or alias, active rows only; <paramref name="ParentId"/> for a lookup <c>within</c> a parent field;
     /// <paramref name="ParentCode"/> (SCRUM-1350) is the code of the parent row, for a lookup with <c>parentCode</c> (the parent is named by its text in another column).</summary>
-    public sealed record LookupCandidate(int Id, string? Code, string? Name, IReadOnlyList<string>? Aliases = null, bool Active = true, int? ParentId = null, string? ParentCode = null);
+    public sealed record LookupCandidate(int Id, string? Code, string? Name, IReadOnlyList<string>? Aliases = null, bool Active = true, int? ParentId = null, string? ParentCode = null,
+        IReadOnlyDictionary<string, string>? Compared = null);
 
     /// <summary>A target row that already holds an identity key: its id and its values by field name.</summary>
     public sealed record ExistingTarget(int Id, IReadOnlyDictionary<string, object?> Values);
@@ -93,10 +94,11 @@ public static class StagedImportClassifier
     };
 
     private sealed record LookupSpec(string Field, IReadOnlyList<string> Match, bool Soft, string? Within, bool Create = false, string? WhenBlank = null, bool First = false,
-        string? Source = null, bool Synthetic = false, bool Ignore = false, bool WarnBlank = false, string? ParentSource = null);
+        string? Source = null, bool Synthetic = false, bool Ignore = false, bool WarnBlank = false, string? ParentSource = null,
+        IReadOnlyDictionary<string, string>? Agree = null);
 
     /// <summary>SCRUM-1250 (wave 2, MDR): a group without a record type (<c>Type</c> null) is a bag of texts: its blocks are worked out by its own <c>derive</c> rules and written by the profile's <c>links</c>.</summary>
-    private sealed record GroupSpec(string Name, RecordType? Type, string? Link, bool Replace, IReadOnlyList<LookupSpec> Lookups, IReadOnlySet<string> Lenient, IReadOnlyList<JsonObject> Derive, bool Keyed);
+    private sealed record GroupSpec(string Name, RecordType? Type, string? Link, bool Replace, IReadOnlyList<LookupSpec> Lookups, IReadOnlySet<string> Lenient, IReadOnlyList<JsonObject> Derive, bool Keyed, JsonObject Spec);
 
     private sealed record KeyPart(string? Field, string? Date, IReadOnlyList<string>? Coalesce);
 
@@ -187,7 +189,11 @@ public static class StagedImportClassifier
                 }
 
                 // lookups by text, in declaration order (a lookup within a parent comes after it)
-                var lookupFailure = ResolveLookups(lookups, lookupText, mapped, creates, messages, name => data.Lookups?.GetValueOrDefault(name) ?? [], name => name);
+                var fallbacks = new HashSet<string>(StringComparer.Ordinal);   // the fields whose value is only the first row of `else: first` (the file named none that was found)
+                var lookupFailure = ResolveLookups(lookups, lookupText, mapped, creates, messages, name => data.Lookups?.GetValueOrDefault(name) ?? [], name => name, fallbacks);
+                foreach (var checkedLookup in lookups.Where(l => l.Agree is not null))   // SCRUM-1086: cells that must say the same as the row the lookup found
+                    if (mapped.GetValueOrDefault(checkedLookup.Field) is int foundId && data.Lookups?.GetValueOrDefault(checkedLookup.Field)?.FirstOrDefault(c => c.Id == foundId) is { } found)
+                        messages.AddRange(StagedImportConfirm.Disagreements(checkedLookup.Field, checkedLookup.Agree!, found, piece.Values));
 
                 // the child rows of the repeated column blocks (E1-a): converted by the group's record type, their lookups resolved, the profile's derived fields worked out from them
                 Dictionary<string, IReadOnlyList<ChildRow>>? childRows = null;
@@ -196,7 +202,7 @@ public static class StagedImportClassifier
                     childRows = new Dictionary<string, IReadOnlyList<ChildRow>>(StringComparer.Ordinal);
                     foreach (var group in groups)
                     {
-                        var sources = source.Groups?.GetValueOrDefault(group.Name) ?? [];
+                        var sources = group.Spec["cells"] is JsonObject ? StagedImportRelations.Cells(group.Spec, piece.Values) : source.Groups?.GetValueOrDefault(group.Name) ?? [];   // SCRUM-1111: a child of the line's own cells
                         childRows[group.Name] = sources.Select((s, i) => Child(group, s, i + 1, sources.Count, data, messages)).ToList();
                     }
                     if (messages.All(m => m.Level != Levels.Error))
@@ -221,11 +227,25 @@ public static class StagedImportClassifier
                 foreach (var f in target.Fields.Where(f => f.Default is not null))
                     if (mapped.GetValueOrDefault(f.Name) is null or "" && RecordValues.Default(f, f.Default, data.UserName) is var fv and not EntityJson.NotConvertible)
                         mapped[f.Name] = fv;
-                foreach (var req in required)
-                    if (mapped.GetValueOrDefault(req) is null or "" && !creates.ContainsKey(req) && !messages.Any(m => m.Field == req && m.Level == Levels.Error))
-                        messages.Add(new(req, "required", Levels.Error, TranslatableText.Of(("en", $"{req}: required"), ("fa", $"{req}: الزامی است"))));
 
                 var idKey = StagedImportParser.BuildIdentityKey(KeyRow(keyParts, keyNames, mapped), keyNames);
+                // the record that already holds the key: a row with none is a new record and takes the profile's onCreate values before the required fields are asked;
+                // a row with one may leave a required field empty when the update keeps the record's own value (keepWhenBlank, fill-blanks)
+                var held = string.IsNullOrEmpty(idKey) ? null : data.Existing?.GetValueOrDefault(idKey);
+                if (held is null && onCreate is not null)
+                    foreach (var (name, v) in onCreate)
+                        if (mapped.GetValueOrDefault(name) is null or "" && RecordFields.Of(target, name) is { } cf && RecordValues.Default(cf, v is JsonValue tv && tv.TryGetValue<string>(out var template) && StagedImportTemplates.Expand(template, n => mapped.GetValueOrDefault(n)) is { } expanded ? JsonValue.Create(EntityJson.Show(expanded)) : v, data.UserName) is var cv2 and not EntityJson.NotConvertible)
+                            mapped[name] = cv2;
+                bool Kept(string name) => held is not null && (mode == Modes.Confirm && !written.Contains(name)   // SCRUM-1086: a sheet that only sets some fields never asks for another one, also when the record has none
+                    || !Blank(held.Values.GetValueOrDefault(name)) && (mode == Modes.FillBlanks || mode == Modes.Update && keepWhenBlank.Contains(name)));
+                foreach (var req in required)
+                    if (mapped.GetValueOrDefault(req) is null or "" && !creates.ContainsKey(req) && !Kept(req) && !messages.Any(m => m.Field == req && m.Level == Levels.Error))
+                        messages.Add(new(req, "required", Levels.Error, TranslatableText.Of(("en", $"{req}: required"), ("fa", $"{req}: الزامی است"))));
+
+                // SCRUM-1111 (ERP finish B3): the profile's own refusals of a line, over the line and the record it would change
+                if (messages.All(m => m.Level != Levels.Error) && StagedImportRelations.Refused(p["refuse"], ("values", mapped), ("existing", held?.Values)) is { } lineRefused)
+                    messages.Add(new(null, "refused", Levels.Error, lineRefused));
+
                 if (idField is not null && !string.IsNullOrEmpty(idKey)) mapped[idField] = idKey;
 
                 // the outcome: errors first, then the in-file repeat and the existing row (in the profile's order)
@@ -244,11 +264,6 @@ public static class StagedImportClassifier
                     if (!existingFirst) decided ??= AgainstExisting();
                     outcome = decided ?? Outcomes.New;
                 }
-
-                if (outcome == Outcomes.New && onCreate is not null)   // only a new row takes these: an existing row keeps its own value where the file has none
-                    foreach (var (name, v) in onCreate)
-                        if (mapped.GetValueOrDefault(name) is null or "" && RecordFields.Of(target, name) is { } cf && RecordValues.Default(cf, v is JsonValue tv && tv.TryGetValue<string>(out var template) && StagedImportTemplates.Expand(template, n => mapped.GetValueOrDefault(n)) is { } expanded ? JsonValue.Create(EntityJson.Show(expanded)) : v, data.UserName) is var cv2 and not EntityJson.NotConvertible)
-                            mapped[name] = cv2;
 
                 string? InFile()
                 {
@@ -287,6 +302,7 @@ public static class StagedImportClassifier
                         case Modes.Confirm:
                             changes = compared.Where(f => !Same(old.Values.GetValueOrDefault(f), mapped.GetValueOrDefault(f))).Distinct().ToDictionary(f => f, f => mapped.GetValueOrDefault(f), StringComparer.Ordinal);
                             if (changes.Count == 0) { changes = null; return Outcomes.NoChange; }
+                            if (StagedImportConfirm.Fills(changes.Keys, old.Values)) return Outcomes.Update;   // SCRUM-1086: nothing is overwritten
                             messages.Add(new(null, "already-assigned", Levels.Warning, TranslatableText.Of(("en", "The record already has another value; set replace to change it."), ("fa", "این رکورد مقدار دیگری دارد؛ برای تغییر، جایگزینی را بزنید."))));
                             return Outcomes.AlreadyAssigned;
                         case Modes.Use:   // nothing of the record changes: the row is committed against it (its postings and links run)
@@ -299,6 +315,7 @@ public static class StagedImportClassifier
                                 var before = old.Values.GetValueOrDefault(f);
                                 var after = mapped.GetValueOrDefault(f);
                                 if (mode == Modes.FillBlanks) { if (Blank(before) && !Blank(after)) changes[f] = after; continue; }
+                                if (fallbacks.Contains(f) && keepWhenBlank.Contains(f) && !Blank(before)) continue;   // the first row of `else: first` is not what the file said: a kept field keeps the record's own value
                                 if (Blank(after)) { if (!keepWhenBlank.Contains(f) && !Blank(before)) changes[f] = null; }
                                 else if (!Same(before, after)) changes[f] = after;
                             }
@@ -368,9 +385,9 @@ public static class StagedImportClassifier
 
     private static string Key(string? s) => MultiSpace.Replace((s ?? "").Trim(), " ").ToLowerInvariant();
 
-    private static bool SameText(string? a, string? b) => !string.IsNullOrWhiteSpace(a) && Key(a) == Key(b);
+    internal static bool SameText(string? a, string? b) => !string.IsNullOrWhiteSpace(a) && Key(a) == Key(b);
 
-    private static bool Blank(object? v) => v is null or DBNull || v is string s && string.IsNullOrWhiteSpace(s);
+    internal static bool Blank(object? v) => v is null or DBNull || v is string s && string.IsNullOrWhiteSpace(s);
 
     /// <summary>Two values are the same when both are blank, equal as numbers, or equal as text after trimming and collapsing spaces, ignoring case.</summary>
     private static bool Same(object? a, object? b)
@@ -439,9 +456,10 @@ public static class StagedImportClassifier
             var match = EntityJson.Names(spec["match"]);
             var missing = EntityJson.Str(spec["missing"]);
             return new LookupSpec(x.Key, match.Count > 0 ? match : ["code", "name"], missing is "warn" or "ignore", EntityJson.Str(spec["within"]),
-                missing == "create", EntityJson.Str(spec["whenBlank"]), EntityJson.Str(spec["else"]) == "first",
+                missing is "create" or StagedImportRelations.File, EntityJson.Str(spec["whenBlank"]), EntityJson.Str(spec["else"]) == "first",
                 EntityJson.Str(spec["source"]), EntityJson.Str(spec["entity"]) is not null, missing == "ignore", spec["warnWhenBlank"] is JsonValue wb && wb.TryGetValue<bool>(out var warnBlank) && warnBlank,
-                EntityJson.Str((spec["parentCode"] as JsonObject)?["source"]));   // SCRUM-1350: the column that holds the text of the parent row
+                EntityJson.Str((spec["parentCode"] as JsonObject)?["source"]),   // SCRUM-1350: the column that holds the text of the parent row
+                (spec["agree"] as JsonObject)?.Where(a => EntityJson.Str(a.Value) is not null).ToDictionary(a => a.Key, a => EntityJson.Str(a.Value)!, StringComparer.Ordinal));
         }).ToList();
     }
 
@@ -452,7 +470,7 @@ public static class StagedImportClassifier
         foreach (var (name, spec) in o)
             if (spec is JsonObject g && (g["recordType"] is null || types?.GetValueOrDefault(name) is not null))
                 list.Add(new GroupSpec(name, types?.GetValueOrDefault(name), EntityJson.Str(g["link"]), g["replace"] is JsonValue r && r.TryGetValue<bool>(out var replace) && replace, Lookups(g["lookups"]),
-                    EntityJson.Names(g["lenient"]).ToHashSet(StringComparer.Ordinal), (g["derive"] as JsonArray ?? []).OfType<JsonObject>().ToList(), g["recordType"] is null || g["key"] is not null));
+                    EntityJson.Names(g["lenient"]).ToHashSet(StringComparer.Ordinal), (g["derive"] as JsonArray ?? []).OfType<JsonObject>().ToList(), g["recordType"] is null || g["key"] is not null || g["existing"] is not null, g));
         return list;
     }
 
@@ -462,7 +480,7 @@ public static class StagedImportClassifier
     /// takes the first active row when there is no text or no hit. <paramref name="poolOf"/> gives the candidates of a field, <paramref name="label"/> its name in a message.
     /// </summary>
     private static (string Outcome, string Field)? ResolveLookups(IReadOnlyList<LookupSpec> specs, Dictionary<string, string> lookupText, Dictionary<string, object?> mapped, Dictionary<string, string> creates,
-        List<Message> messages, Func<string, IReadOnlyList<LookupCandidate>> poolOf, Func<string, string> label)
+        List<Message> messages, Func<string, IReadOnlyList<LookupCandidate>> poolOf, Func<string, string> label, ISet<string>? fallbacks = null)
     {
         (string Outcome, string Field)? failure = null;
         foreach (var spec in specs)
@@ -480,7 +498,7 @@ public static class StagedImportClassifier
                 }
                 else
                 {
-                    if (spec.First && pool.OrderBy(c => c.Id).FirstOrDefault() is { } fallback) mapped[spec.Field] = fallback.Id;
+                    if (spec.First && pool.OrderBy(c => c.Id).FirstOrDefault() is { } fallback) { mapped[spec.Field] = fallback.Id; fallbacks?.Add(spec.Field); }
                     continue;
                 }
             }
@@ -509,7 +527,7 @@ public static class StagedImportClassifier
                 messages.Add(new(spec.Field, "ambiguous", Levels.Error, TranslatableText.Of(("en", $"{shown}: '{text}' matches more than one row."), ("fa", $"{shown}: «{text}» با بیش از یک ردیف جور است."))));
                 failure ??= (Outcomes.Ambiguous, spec.Field);
             }
-            else if (spec.First && pool.OrderBy(c => c.Id).FirstOrDefault() is { } first) mapped[spec.Field] = first.Id;
+            else if (spec.First && pool.OrderBy(c => c.Id).FirstOrDefault() is { } first) { mapped[spec.Field] = first.Id; fallbacks?.Add(spec.Field); }
             else if (spec.Create) creates[spec.Field] = MultiSpace.Replace(text.Trim(), " ");
             else if (spec.Ignore) { }   // missing: ignore, the field stays empty without a word (the old matchers answered null)
             else if (spec.Soft)
@@ -538,6 +556,13 @@ public static class StagedImportClassifier
         var creates = new Dictionary<string, string>(StringComparer.Ordinal);
         var lookupText = new Dictionary<string, string>(StringComparer.Ordinal);
         string Label(string field) => $"{group.Name}[{number}].{field}";
+        if (group.Spec["cells"] is JsonObject && group.Derive.Count > 0)   // SCRUM-1111: the texts of a child of the line's cells are worked out before they are converted
+        {
+            var texts = values.ToDictionary(x => x.Key, x => (object?)x.Value, StringComparer.Ordinal);
+            foreach (var rule in group.Derive) ChildDerive(rule, texts);
+            values = texts.ToDictionary(x => x.Key, x => EntityJson.Show(x.Value), StringComparer.Ordinal);
+        }
+        var before = messages.Count(m => m.Level == Levels.Error);
         foreach (var (name, text) in values)
         {
             if (RecordFields.Of(groupType, name) is not { } field) continue;
@@ -555,8 +580,11 @@ public static class StagedImportClassifier
         }
         ResolveLookups(group.Lookups, lookupText, mapped, creates, messages, key => data.Lookups?.GetValueOrDefault(group.Name + "." + key) ?? [], Label);
         foreach (var req in groupType.Fields.Where(f => f.Required && f.Numbering is null && f.Name != group.Link).Select(f => f.Name))
-            if (mapped.GetValueOrDefault(req) is null or "" && !creates.ContainsKey(req))
+            if (mapped.GetValueOrDefault(req) is null or "" && !creates.ContainsKey(req) && (group.Spec["onCreate"] as JsonObject)?.ContainsKey(req) != true)
                 messages.Add(new(Label(req), "required", Levels.Error, TranslatableText.Of(("en", $"{Label(req)}: required"), ("fa", $"{Label(req)}: الزامی است"))));
+        if (messages.Count(m => m.Level == Levels.Error) == before   // SCRUM-1111: the group's own refusals of a child, over its values and its texts
+            && StagedImportRelations.Refused(group.Spec["refuse"], ("values", mapped), ("cells", values.ToDictionary(x => x.Key, x => (object?)x.Value, StringComparer.Ordinal))) is { } refused)
+            messages.Add(new(group.Name, "refused", Levels.Error, refused));
         return new ChildRow(mapped, creates);
     }
 

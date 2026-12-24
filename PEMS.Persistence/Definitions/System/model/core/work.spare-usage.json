@@ -1,0 +1,115 @@
+{
+  "kind": "model",
+  "key": "work.spare-usage",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Spare part usage",
+    "fa": "مصرف قطعه یدکی"
+  },
+  "description": {
+    "en": "The spare parts used in a work order on the MaintenanceSpareUsages table, read only.",
+    "fa": "قطعات یدکی مصرف‌شده در یک دستور کار روی جدول MaintenanceSpareUsages، فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "spare-usage",
+      "titleField": "usage-date"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "MaintenanceSpareUsage",
+        "table": {
+          "name": "MaintenanceSpareUsages",
+          "key": "MaintenanceSpareUsageId"
+        },
+        "columns": {
+          "work-order": "WorkOrderId",
+          "quantity": "Quantity",
+          "unit-cost": "UnitCost",
+          "total-cost": "TotalCost",
+          "usage-date": "UsageDate"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "work-order",
+        "type": "lookup",
+        "title": {
+          "en": "Work order",
+          "fa": "دستور کار"
+        },
+        "target": "work.work-order",
+        "required": true
+      },
+      {
+        "slug": "quantity",
+        "type": "decimal",
+        "title": {
+          "en": "Quantity",
+          "fa": "مقدار"
+        }
+      },
+      {
+        "slug": "unit-cost",
+        "type": "decimal",
+        "title": {
+          "en": "Unit cost",
+          "fa": "هزینه واحد"
+        }
+      },
+      {
+        "slug": "total-cost",
+        "type": "decimal",
+        "title": {
+          "en": "Total cost",
+          "fa": "هزینه کل"
+        }
+      },
+      {
+        "slug": "usage-date",
+        "type": "datetime",
+        "title": {
+          "en": "Usage date",
+          "fa": "تاریخ مصرف"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "WorkOrder.View"
+          }
+        ]
+      }
+    }
+  }
+}

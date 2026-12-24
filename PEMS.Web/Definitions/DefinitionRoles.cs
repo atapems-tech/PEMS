@@ -1,0 +1,30 @@
+using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
+
+namespace PEMS.Web.Definitions;
+
+// SCRUM-1111 (ERP finish B3): "roles": ["SystemAdmin"] on a data source or an action, beside "permission": only a user in one of the roles may read or run it. Both must hold when both are
+// written. It is for a part that no permission of the matrix describes (an administration page that belongs to a role). It never widens anything: a list that cannot be read lets nobody in.
+public static class DefinitionRoles
+{
+    public const string Property = "roles";
+    public const int MaxRoles = 10;
+
+    /// <summary>The role names of a payload; null when it names none.</summary>
+    private static IReadOnlyList<string>? Of(JsonObject root)
+        => root[Property] is not { } node ? null : node is JsonArray list ? list.Select(DataSourceDefinitionKind.Str).Where(r => !string.IsNullOrWhiteSpace(r)).Select(r => r!).ToList() : [];
+
+    /// <summary>The definition check: a list of 1 to <see cref="MaxRoles"/> role names; the conventional action of a key takes its rights from its record type.</summary>
+    public static void Check(JsonObject root, List<DefinitionFieldError> errors)
+    {
+        if (root[Property] is not { } node) return;
+        if (node is not JsonArray list || list.Count is < 1 or > MaxRoles || Of(root)!.Count != list.Count)
+            errors.Add(new("/" + Property, "wrong-type", "Def_Err_Type", $"roles is a list of 1 to {MaxRoles} role names: only a user in one of them may use this part."));
+        if (DataSourceDefinitionKind.Str(root["kind"]) == ActionConventions.Kind)
+            errors.Add(new("/" + Property, "unknown-property", "Def_Err_UnknownProperty", "An action of kind convention takes its rights from its record type, not from roles."));
+    }
+
+    /// <summary>Whether a user with these roles may use the part: it names no role, or the user has one of them.</summary>
+    public static bool Allow(JsonObject root, IReadOnlyCollection<string> roles)
+        => Of(root) is not { } wanted || wanted.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
+}

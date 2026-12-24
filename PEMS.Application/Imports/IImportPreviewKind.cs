@@ -17,7 +17,7 @@ public sealed record ImportPreviewStepResult(bool Success, string? Error, string
 public sealed record ImportPreviewFileResult(bool Success, string? Error, byte[]? Bytes = null, string? FileName = null, string? ContentType = null);
 
 /// <summary>
-/// One import that can be previewed (SCRUM-948): a kind name ("strategies", "assignments", "organization"), its own permission check and its run.
+/// One import that can be previewed (SCRUM-948): a kind name ("strategies"), its own permission check and its run.
 /// RunAsync with commit false only validates; with commit true it writes. A new import joins the preview by registering one more kind, never by a new page.
 /// </summary>
 public interface IImportPreviewKind

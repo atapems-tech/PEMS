@@ -27,6 +27,7 @@ public class NavigationItemOverrideOpensModuleTests
 
         var access = new AccessControlService(ctx);
         await new PermissionService(ctx, access).SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "assets-defaults");   // SCRUM-1086: the seeds of the asset modules moved to the module matrix
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
         var provider = services.BuildServiceProvider();

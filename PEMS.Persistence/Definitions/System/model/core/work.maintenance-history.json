@@ -152,7 +152,10 @@
             ]
           }
         ]
-      }
+      },
+      "everyone": [
+        "read"
+      ]
     },
     "import": {
       "history-import": {

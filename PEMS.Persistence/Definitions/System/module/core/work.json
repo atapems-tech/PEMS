@@ -19,7 +19,10 @@
       "models": [
         "work.work-request",
         "work.maintenance-history",
-        "work.pm-plan"
+        "work.pm-plan",
+        "work.spare-usage",
+        "work.work-order",
+        "work.work-order-labor"
       ]
     },
     "forms": {

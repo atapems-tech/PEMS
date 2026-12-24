@@ -16,17 +16,7 @@
       "slug": "maintenance"
     },
     "contents": {
-      "models": [
-        "maintenance.failure-mode",
-        "maintenance.failure-cause",
-        "maintenance.failure-effect",
-        "maintenance.failure-consequence",
-        "maintenance.strategy-type",
-        "maintenance.strategy",
-        "maintenance.strategy-history",
-        "maintenance.strategy-assignment",
-        "maintenance.activity"
-      ]
+      "models": []
     },
     "seed": {
       "maintenance-failure-causes": {
