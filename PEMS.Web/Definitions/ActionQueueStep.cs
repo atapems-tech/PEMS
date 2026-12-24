@@ -13,7 +13,7 @@ namespace PEMS.Web.Definitions;
 // a security key cannot be queued.
 // "failed": "scan-failed" names the action that is run when the queued one is refused or breaks: it is given the same values and reason, so the record shows what happened. Without it the reason is in
 // the log only.
-// "tries": 3 (1 to 5, 1 when left out; SCRUM-1386) runs an action that broke again, after 5 and 10 minutes, before failed is run: a server that was down for a moment needs no person. Each run starts
+// "tries": 3 (1 to 5, 1 when left out; SCRUM-1386) runs an action that broke again, after 5 and 10 minutes, before failed is run: a database that was locked for a moment needs no person. Each run starts
 // clean (what a broken run wrote is undone). A refusal is an answer: it is never tried again.
 
 public sealed class ActionQueueStep(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
