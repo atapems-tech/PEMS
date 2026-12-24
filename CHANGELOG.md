@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-24 - SCRUM-1369: the rule for main: every code line is generic, nothing goes backward (hamid)
+
+### Changed
+
+- SCRUM-1369: guideline 10 section 0.2b holds the rule; the module code lock v7 judges the direction of each module, refuses a new file that names a module outside the generic folders, holds the accepted pages (only their definition may stand in code, `PEMS.Web/AcceptedPages/`), and runs for `main` only.
+
 ## 2026-12-09 - SCRUM-1238: record actions converted to conventions (hamid)
 
 ### Removed

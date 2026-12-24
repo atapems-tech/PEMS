@@ -9,6 +9,7 @@ name: PEMS module guard
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
+    branches: [main]        # the rule binds main (owner 2026-12-24, SCRUM-1369); a working branch, or a pull request into one, is free
   pull_request_review:
     types: [submitted, dismissed]
   merge_group:
@@ -22,6 +23,7 @@ permissions:
 
 jobs:
   module-code-lock:
+    if: ${{ github.event_name != 'pull_request_review' || github.event.pull_request.base.ref == 'main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -73,7 +75,7 @@ jobs:
 
   module-guard:
     needs: module-code-lock
-    if: ${{ always() }}
+    if: ${{ always() && (github.event_name != 'pull_request_review' || github.event.pull_request.base.ref == 'main') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
