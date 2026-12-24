@@ -289,9 +289,6 @@ internal static class EntityCatalogDefaults
             .Readable("EquipmentId", "ConditionReadingId", "InspectionRecordId", "ObservedAt", "Description", "RecommendedAction", "Condition", "FailureModeId", "FailureCauseId", "WorkRequestId", "Status", "IsActive", "CreatedDate")
             .Writable("Status", "WorkRequestId", "ConditionReadingId", "InspectionRecordId", "Description", "RecommendedAction", "FailureModeId", "FailureCauseId")   // the close, the link to the work request raised from it, and the record from a reading or an inspection
             .ReadFields("Equipment.View", "EquipmentId", "Status", "IsActive"))   // SCRUM-1090: the open findings of an equipment on its page
-        // SCRUM-1250: the effect and the consequence a failure mode names, for the lookup columns of the maintenance master data list
-        .Add<FailureEffect>("FailureEffectId", e => e.Read("MaintenanceMasterData.View").Readable("Code", "Name", "NameFa", "IsActive"))
-        .Add<FailureConsequence>("FailureConsequenceId", e => e.Read("MaintenanceMasterData.View").Readable("Code", "Name", "NameFa", "IsActive"))
         .Add<FailureCause>("FailureCauseId", e => e.Read("CMFinding.View").Readable("Code", "Name", "NameFa", "IsActive", "DisplayOrder")   // the cause choices of the finding forms
             .ReadFields("MaintenanceMasterData.View", "Name", "NameFa", "IsActive")   // SCRUM-1074: the cause choices of the failure mode form; SCRUM-1250: and the cause names of the catalogue list (name / Persian name)
             // SCRUM-1129 (B7; B8 agrees): the failure cause choices of the work order completion forms ("code - name", by display order; WorkOrderDetail.FailureCauseOptions checked WorkOrder.View)
