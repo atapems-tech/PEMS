@@ -156,6 +156,17 @@ public sealed class HomePagesShippedTests
     [InlineData("", null)]
     public void A_link_leads_only_to_a_path_of_this_site(string path, string? expected) => Assert.Equal(expected, LinkToProvider.Local(path));
 
+    [Theory]
+    [InlineData("notification-open")]
+    [InlineData("document-open")]
+    public void A_link_names_a_registered_target(string key)
+    {
+        ILinkTarget[] targets = [new NotificationLinkTarget(), new PEMS.Web.Helpers.DocumentLinkTarget()];
+
+        Assert.Empty(new LinkToProvider(targets).ValidateParameters(Parameters(key).DeepClone().AsObject()));
+        Assert.Contains(new LinkToProvider([]).ValidateParameters(Parameters(key).DeepClone().AsObject()), e => e.Pointer == "/target" && e.Code == "unknown-target");
+    }
+
     [Fact]
     public void The_profile_shows_the_texts_of_the_own_employee_record_and_nothing_else()
     {

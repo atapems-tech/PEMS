@@ -190,7 +190,7 @@ public class NotificationLifecycleTests
     // GET /x/notification-open: the shipped definition over the provider link-to (SCRUM-1087)
     private static Task<string?> OpenPathAsync(INotificationService service, int id)
         => PEMS.Web.Definitions.LinkToProvider.PathAsync(
-            new ServiceCollection().AddSingleton(service).AddSingleton<ICurrentUserContext>(new FakeCurrentUserContext { UserId = 1 }).BuildServiceProvider(),
+            new ServiceCollection().AddSingleton<PEMS.Web.Definitions.ILinkTarget, PEMS.Web.Definitions.NotificationLinkTarget>().AddSingleton(service).AddSingleton<ICurrentUserContext>(new FakeCurrentUserContext { UserId = 1 }).BuildServiceProvider(),
             ShippedDefinitions.Payload("data-source", "notification-open")["parameters"]!.AsObject(),
             new PEMS.Web.Definitions.DataSourceRequest("en", [], "someone", new Dictionary<string, string?>(), new Dictionary<string, string?> { ["id"] = id.ToString() }), CancellationToken.None);
 

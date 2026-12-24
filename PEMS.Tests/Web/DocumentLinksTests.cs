@@ -70,7 +70,7 @@ public class DocumentLinksTests
             new PEMS.Application.Definitions.PublishedDefinition("model", "documents.item", "core", 1, PEMS.Tests.TestSupport.ShippedDefinitions.Payload("model", "documents.item").ToJsonString(), "h2"),
             new PEMS.Application.Definitions.PublishedDefinition("model", "vdr.item", "core", 1, PEMS.Tests.TestSupport.ShippedDefinitions.Payload("model", "vdr.item").ToJsonString(), "h3"));
         // GET /x/document-open: the shipped definition over the provider link-to (SCRUM-1087)
-        var services = new ServiceCollection().AddSingleton(db).AddSingleton(store).BuildServiceProvider();
+        var services = new ServiceCollection().AddSingleton<PEMS.Web.Definitions.ILinkTarget, DocumentLinkTarget>().AddSingleton(db).AddSingleton(store).BuildServiceProvider();
         Task<string?> Open(int id) => PEMS.Web.Definitions.LinkToProvider.PathAsync(services, ShippedDefinitions.Payload("data-source", "document-open")["parameters"]!.AsObject(),
             new PEMS.Web.Definitions.DataSourceRequest("en", [], null, new Dictionary<string, string?>(), new Dictionary<string, string?> { ["id"] = id.ToString() }), CancellationToken.None);
 

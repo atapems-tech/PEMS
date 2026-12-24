@@ -1223,6 +1223,6 @@ A column may also be a list of texts with `when`; the ones that stand are joined
 
 `flow-tasks` (data source, no parameters): the workflow steps waiting for the signed-in user, of every flow. `notifications` (data source; `count: true` gives `{ unread }`) and the action `notification.mark` (`mark`: `read` or `dismissed`, `all`): the notifications of the signed-in user.
 
-`rows-json` and `link-to` answer `GET /x/{key}`: the rows of a grid source as JSON (`first`, `maxRows`, `texts` with `{column}`), and the page of a notification or a document.
+`rows-json` and `link-to` answer `GET /x/{key}`: the rows of a grid source as JSON (`first`, `maxRows`, `texts` with `{column}`), and the page of a thing: `target` is the key of a registered `ILinkTarget` (`notification`, `document`).
 
 `user-row` has `employee`: texts made of the reader's own employee record. `record.update-where` has `"remove": true`: it deletes the rows it finds, each through `record.delete`. A `where` value may be `"$userDisciplines"`, the discipline of the user's employee.

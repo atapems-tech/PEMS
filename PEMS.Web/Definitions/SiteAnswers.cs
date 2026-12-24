@@ -2,10 +2,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
-using PEMS.Application.Interfaces;
-using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
-using PEMS.Web.Helpers;
 
 namespace PEMS.Web.Definitions;
 
@@ -20,7 +17,7 @@ namespace PEMS.Web.Definitions;
 //
 // link-to: leads the browser on to the page of something, a path of this site only.
 //   { "kind": "provider", "provider": "link-to", "parameters": { "target": "notification", "id": "param:id", "else": "/p/notifications" } }
-//   target: notification (one of the signed-in user; it is marked as read, as opening it says) or document (the page the models and modules declare for its type: ModelLinks).
+//   target: the key of a registered ILinkTarget, which finds the page of the thing with that id for the signed-in user.
 //   else: where to go when there is no such page (404 when left out). The page it leads to asks its own rights.
 public sealed class RowsJsonProvider : IDataSourceProvider
 {
@@ -74,10 +71,19 @@ public sealed class RowsJsonProvider : IDataSourceProvider
     }
 }
 
-/// <summary>Leads on to the page of a notification or a document (see the head of the file).</summary>
-public sealed class LinkToProvider : IDataSourceProvider
+/// <summary>One kind of thing <c>link-to</c> can lead to, registered by its owner; the definition names it by its key.</summary>
+public interface ILinkTarget
 {
-    public const string ProviderKey = "link-to", Notification = "notification", Document = "document";
+    string Key { get; }
+
+    /// <summary>The page of the thing with this id for the user of the request; null when there is none.</summary>
+    Task<string?> PathAsync(IServiceProvider services, int id, DataSourceRequest request, CancellationToken ct);
+}
+
+/// <summary>Leads on to the page of a registered <see cref="ILinkTarget"/> (see the head of the file).</summary>
+public sealed class LinkToProvider(IEnumerable<ILinkTarget> targets) : IDataSourceProvider
+{
+    public const string ProviderKey = "link-to";
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:link-to");
 
     public string Key => ProviderKey;
@@ -90,7 +96,8 @@ public sealed class LinkToProvider : IDataSourceProvider
     {
         var p = parameters ?? [];
         var errors = Properties.Unknown(p).Select(name => new DefinitionFieldError("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of link-to.")).ToList();
-        if (EntityJson.Str(p["target"]) is not (Notification or Document)) errors.Add(new("/target", "required", "Def_Err_Required", "target is notification or document."));
+        if (EntityJson.Str(p["target"]) is not { } target) errors.Add(new("/target", "required", "Def_Err_Required", "target names what to lead to."));
+        else if (targets.All(t => t.Key != target)) errors.Add(new("/target", "unknown-target", "Def_Err_Required", $"'{target}' is not a target of link-to; there is: {string.Join(", ", targets.Select(t => t.Key).Order(StringComparer.Ordinal))}."));
         if (EntityJson.Str(p["id"]) is not { } id || !id.StartsWith("param:", StringComparison.Ordinal) || id.Length == 6) errors.Add(new("/id", "required", "Def_Err_Required", "id is param:name, the request value that holds the id."));
         if (p["else"] is { } other && Local(EntityJson.Str(other)) is null) errors.Add(new("/else", "wrong-type", "Def_Err_Type", "else is a path of this site."));
         return errors;
@@ -104,14 +111,8 @@ public sealed class LinkToProvider : IDataSourceProvider
     {
         var asked = EntityJson.Str(parameters["id"]) is { Length: > 6 } name ? request.Query?.GetValueOrDefault(name[6..]) : null;
         if (!int.TryParse(asked, NumberStyles.None, CultureInfo.InvariantCulture, out var id)) return null;
-        string? path = null;
-        if (EntityJson.Str(parameters["target"]) == Notification)
-        {
-            if (SignedInUser.From(services, request.UserName).Id is not { } user) return null;
-            path = await services.GetRequiredService<INotificationService>().OpenAsync(user, id);   // someone else's notification is not found there
-        }
-        else
-            path = await DocumentLinks.TargetAsync(services.GetRequiredService<PEMSDbContext>(), id, await ModelLinks.TargetsAsync(services.GetRequiredService<IDefinitionStore>(), ct), ct);
+        var target = EntityJson.Str(parameters["target"]);
+        var path = services.GetServices<ILinkTarget>().FirstOrDefault(t => t.Key == target) is { } to ? await to.PathAsync(services, id, request, ct) : null;
         return Local(path) ?? Local(EntityJson.Str(parameters["else"]));
     }
 }

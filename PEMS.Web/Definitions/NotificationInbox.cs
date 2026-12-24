@@ -91,3 +91,12 @@ public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : IActio
         return await (dismiss ? service.DismissAsync(user, id) : service.MarkAsReadAsync(user, id)) ? ActionOutcome.Done() : missing;
     }
 }
+
+/// <summary>The page a notification of the signed-in user leads to; opening it marks it read. Someone else's is not found.</summary>
+public sealed class NotificationLinkTarget : ILinkTarget
+{
+    public string Key => "notification";
+
+    public async Task<string?> PathAsync(IServiceProvider services, int id, DataSourceRequest request, CancellationToken ct)
+        => SignedInUser.From(services, request.UserName).Id is { } user ? await services.GetRequiredService<INotificationService>().OpenAsync(user, id) : null;
+}

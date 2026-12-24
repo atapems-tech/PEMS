@@ -45,3 +45,13 @@ public static class DocumentLinks
     private static object? Read(Document document, string property) => document.GetType().GetProperty(property)?.GetValue(document);
     private static string? Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) && !string.IsNullOrWhiteSpace(s) ? s : null;
 }
+
+/// <summary>SCRUM-1087: the page of a document as a target of the provider <c>link-to</c>.</summary>
+public sealed class DocumentLinkTarget : PEMS.Web.Definitions.ILinkTarget
+{
+    public string Key => "document";
+
+    public async Task<string?> PathAsync(IServiceProvider services, int id, PEMS.Web.Definitions.DataSourceRequest request, CancellationToken ct)
+        => await DocumentLinks.TargetAsync(services.GetRequiredService<PEMS.Persistence.Context.PEMSDbContext>(), id,
+            await PEMS.Web.Definitions.ModelLinks.TargetsAsync(services.GetRequiredService<PEMS.Application.Definitions.IDefinitionStore>(), ct), ct);
+}
