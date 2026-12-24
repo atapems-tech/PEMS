@@ -113,11 +113,7 @@ public sealed partial class InMemoryRecordSteps
     private static ActionOutcome? Checked(PEMSDbContext db, Model model, JsonObject p, Dictionary<string, object?> row, Dictionary<string, object?>? stored)
     {
         if ((string?)p["rules"] is { } set && Broken(db, model, set, row, stored) is { } broken)
-        {
-            var message = RecordRules.MessageOf(broken);
-            string Fill(string culture) => row.Aggregate(message.Resolve(CultureInfo.GetCultureInfo(culture)), (t, v) => t.Replace("{" + v.Key + "}", Word(v.Value) ?? ""));
-            return ActionOutcome.Refused(TranslatableText.Of(("en", Fill("en")), ("fa", Fill("fa"))));
-        }
+            return ActionOutcome.Refused(RecordRules.MessageOf(broken));
         foreach (var unique in p["unique"] as JsonArray ?? [])
             if (unique!["where"] is JsonObject where && model.Rows(db).Select(model.Row).Any(r => (stored is null || !Same(r["id"], stored["id"]))
                 && unique["fields"]!.AsArray().All(f => Same(r[(string)f!], row[(string)f!])) && Fits(db, r, where, _ => null)))

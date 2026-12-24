@@ -112,8 +112,8 @@
           {
             "when": "counts.bad > 0",
             "message": {
-              "en": "The quantity must be greater than zero.",
-              "fa": "مقدار باید بیشتر از صفر باشد."
+              "en": "The quantity must be greater than zero: line {counts.rows}.",
+              "fa": "مقدار باید بیشتر از صفر باشد؛ ردیف {counts.rows}."
             },
             "counts": {
               "bad": {
@@ -126,14 +126,27 @@
                     "lte": 0
                   }
                 }
+              },
+              "rows": {
+                "recordType": "core.po-line",
+                "match": {
+                  "order": "id"
+                },
+                "where": {
+                  "quantity": {
+                    "lte": 0
+                  }
+                },
+                "measure": "list",
+                "of": "line-no"
               }
             }
           },
           {
             "when": "counts.bad > 0",
             "message": {
-              "en": "The unit price cannot be negative.",
-              "fa": "قیمت واحد نمی‌تواند منفی باشد."
+              "en": "The unit price cannot be negative: line {counts.rows}.",
+              "fa": "قیمت واحد نمی‌تواند منفی باشد؛ ردیف {counts.rows}."
             },
             "counts": {
               "bad": {
@@ -146,14 +159,27 @@
                     "lt": 0
                   }
                 }
+              },
+              "rows": {
+                "recordType": "core.po-line",
+                "match": {
+                  "order": "id"
+                },
+                "where": {
+                  "unit-price": {
+                    "lt": 0
+                  }
+                },
+                "measure": "list",
+                "of": "line-no"
               }
             }
           },
           {
             "when": "counts.bad > 0",
             "message": {
-              "en": "A stock line needs a delivery warehouse.",
-              "fa": "ردیف انباری باید انبار تحویل داشته باشد."
+              "en": "A stock line needs a delivery warehouse: line {counts.rows}.",
+              "fa": "ردیف انباری باید انبار تحویل داشته باشد؛ ردیف {counts.rows}."
             },
             "counts": {
               "bad": {
@@ -167,14 +193,28 @@
                     "null": true
                   }
                 }
+              },
+              "rows": {
+                "recordType": "core.po-line",
+                "match": {
+                  "order": "id"
+                },
+                "where": {
+                  "is-stock-line": true,
+                  "warehouse-id": {
+                    "null": true
+                  }
+                },
+                "measure": "list",
+                "of": "line-no"
               }
             }
           },
           {
             "when": "settings['catalogue-only-lines'] == true && counts.bad > 0",
             "message": {
-              "en": "Only catalogued parts are allowed on purchase orders (setting Procurement__CatalogueOnlyLines).",
-              "fa": "روی سفارش خرید فقط قطعه‌ی کاتالوگ‌شده مجاز است (تنظیم Procurement__CatalogueOnlyLines)."
+              "en": "Only catalogued parts are allowed on purchase orders (setting Procurement__CatalogueOnlyLines): line {counts.rows}.",
+              "fa": "روی سفارش خرید فقط قطعه‌ی کاتالوگ‌شده مجاز است (تنظیم Procurement__CatalogueOnlyLines)؛ ردیف {counts.rows}."
             },
             "settings": "core.procurement-settings",
             "counts": {
@@ -191,14 +231,30 @@
                     "null": true
                   }
                 }
+              },
+              "rows": {
+                "recordType": "core.po-line",
+                "match": {
+                  "order": "id"
+                },
+                "where": {
+                  "material-item": {
+                    "null": true
+                  },
+                  "catalogue-request": {
+                    "null": true
+                  }
+                },
+                "measure": "list",
+                "of": "line-no"
               }
             }
           },
           {
             "when": "counts.bad > 0",
             "message": {
-              "en": "A line that goes into stock must be a catalogued part; register the part or mark the line as direct use / service.",
-              "fa": "ردیفی که وارد انبار می‌شود باید قطعه‌ی کاتالوگ‌شده باشد؛ قطعه را ثبت کنید یا ردیف را «مصرف مستقیم / خدمات» کنید."
+              "en": "A line that goes into stock must be a catalogued part; register the part or mark the line as direct use / service: line {counts.rows}.",
+              "fa": "ردیفی که وارد انبار می‌شود باید قطعه‌ی کاتالوگ‌شده باشد؛ قطعه را ثبت کنید یا ردیف را «مصرف مستقیم / خدمات» کنید؛ ردیف {counts.rows}."
             },
             "counts": {
               "bad": {
@@ -215,14 +271,31 @@
                   },
                   "is-stock-line": true
                 }
+              },
+              "rows": {
+                "recordType": "core.po-line",
+                "match": {
+                  "order": "id"
+                },
+                "where": {
+                  "material-item": {
+                    "null": true
+                  },
+                  "catalogue-request": {
+                    "null": true
+                  },
+                  "is-stock-line": true
+                },
+                "measure": "list",
+                "of": "line-no"
               }
             }
           },
           {
-            "when": "counts.noGroup > 0 || counts.noReason > 0",
+            "when": "counts.noGroup > 0",
             "message": {
-              "en": "A line that is not catalogued needs a commodity group and a reason.",
-              "fa": "ردیف کاتالوگ‌نشده گروه کالا و دلیل لازم دارد."
+              "en": "A line that is not catalogued needs a commodity group: line {counts.rows}.",
+              "fa": "ردیف کاتالوگ‌نشده گروه کالا لازم دارد؛ ردیف {counts.rows}."
             },
             "counts": {
               "noGroup": {
@@ -242,6 +315,34 @@
                   }
                 }
               },
+              "rows": {
+                "recordType": "core.po-line",
+                "match": {
+                  "order": "id"
+                },
+                "where": {
+                  "material-item": {
+                    "null": true
+                  },
+                  "catalogue-request": {
+                    "null": true
+                  },
+                  "commodity-group-id": {
+                    "null": true
+                  }
+                },
+                "measure": "list",
+                "of": "line-no"
+              }
+            }
+          },
+          {
+            "when": "counts.noReason > 0",
+            "message": {
+              "en": "A line that is not catalogued needs a reason: line {counts.rows}.",
+              "fa": "ردیف کاتالوگ‌نشده دلیل لازم دارد؛ ردیف {counts.rows}."
+            },
+            "counts": {
               "noReason": {
                 "recordType": "core.po-line",
                 "match": {
@@ -258,6 +359,25 @@
                     "null": true
                   }
                 }
+              },
+              "rows": {
+                "recordType": "core.po-line",
+                "match": {
+                  "order": "id"
+                },
+                "where": {
+                  "material-item": {
+                    "null": true
+                  },
+                  "catalogue-request": {
+                    "null": true
+                  },
+                  "free-text-reason": {
+                    "null": true
+                  }
+                },
+                "measure": "list",
+                "of": "line-no"
               }
             }
           }

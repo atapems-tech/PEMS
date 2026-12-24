@@ -233,7 +233,8 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
             {
                 if (count.Parent is not { } parent) throw new NotSupportedException($"The count {count.Name} has no stand-in.");
                 var other = new Model(db, count.RecordType);
-                counted[count.Name] = other.Rows(db).Select(other.Row).Count(r => Same(r[parent], id) && Fits(db, r, count.Where, name => values.GetValueOrDefault(name)));
+                var rows = other.Rows(db).Select(other.Row).Where(r => Same(r[parent], id) && Fits(db, r, count.Where, name => values.GetValueOrDefault(name)));
+                counted[count.Name] = count.Measure == "list" ? rows.Select(r => r[count.Of!]).Distinct().ToList() : rows.Count();
             }
             counts[guard] = counted;
         }

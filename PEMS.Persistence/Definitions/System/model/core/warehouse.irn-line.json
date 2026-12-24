@@ -249,8 +249,8 @@
           },
           "field": "irn",
           "message": {
-            "fa": "قلم فقط در وضعیت پیش‌نویس IRN افزوده می‌شود.",
-            "en": "Lines can only be added while the IRN is in Draft status."
+            "fa": "قلم فقط در وضعیت پیش‌نویس IRN افزوده می‌شود (وضعیت فعلی: {= lookups.receipt.state}).",
+            "en": "Lines can only be added while the IRN is in Draft status (current status: {= lookups.receipt.state})."
           }
         },
         {
@@ -267,8 +267,8 @@
           "when": "not (isEmpty(values['accepted-quantity']) and isEmpty(values['rejected-quantity']) and isEmpty(values['hold-quantity'])) and coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0) != values['received-quantity']",
           "field": "accepted-quantity",
           "message": {
-            "fa": "جمع Accepted+Rejected+Hold هر خط باید دقیقاً برابر مقدار دریافتی آن باشد.",
-            "en": "Accepted + Rejected + Hold of a line must equal exactly its received quantity."
+            "fa": "جمع Accepted+Rejected+Hold هر خط ({= coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0)}) باید دقیقاً برابر مقدار دریافتی آن ({received-quantity}) باشد.",
+            "en": "Accepted + Rejected + Hold of a line ({= coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0)}) must equal exactly its received quantity ({received-quantity})."
           }
         },
         {
@@ -376,8 +376,8 @@
                     {
                       "when": "values.state != 'draft'",
                       "message": {
-                        "en": "Lines can only be added while the receipt is in Draft.",
-                        "fa": "ردیف فقط در وضعیت پیش‌نویس رسید اضافه می‌شود."
+                        "en": "Lines can only be added while the receipt is in Draft (current status: {state}).",
+                        "fa": "ردیف فقط در وضعیت پیش‌نویس رسید اضافه می‌شود (وضعیت فعلی: {state})."
                       }
                     },
                     {
@@ -438,8 +438,8 @@
                     {
                       "when": "values.status != 'Issued'",
                       "message": {
-                        "en": "The purchase order is not issued.",
-                        "fa": "سفارش خرید صادر نشده است."
+                        "en": "The purchase order is not issued (current status: {status}).",
+                        "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {status})."
                       }
                     },
                     {
@@ -622,8 +622,8 @@
                     {
                       "when": "values.state != 'closed'",
                       "message": {
-                        "en": "The decision is possible after the disposition is approved.",
-                        "fa": "تصمیم پس از تأیید نتیجه‌ی بازرسی ممکن است."
+                        "en": "The decision is possible after the disposition is approved (current status: {state}).",
+                        "fa": "تصمیم پس از تأیید نتیجه‌ی بازرسی ممکن است (وضعیت فعلی: {state})."
                       }
                     },
                     {

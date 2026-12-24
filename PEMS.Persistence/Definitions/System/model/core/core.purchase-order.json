@@ -1260,8 +1260,8 @@
                     {
                       "when": "values.state != 'draft'",
                       "message": {
-                        "en": "Lines can be changed only while the PO is a draft.",
-                        "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند."
+                        "en": "Lines can be changed only while the PO is a draft (current status: {state}).",
+                        "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند (وضعیت فعلی: {state})."
                       }
                     },
                     {
@@ -1457,8 +1457,8 @@
                     {
                       "when": "values.state != 'draft'",
                       "message": {
-                        "en": "Lines can be changed only while the PO is a draft.",
-                        "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند."
+                        "en": "Lines can be changed only while the PO is a draft (current status: {state}).",
+                        "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند (وضعیت فعلی: {state})."
                       }
                     },
                     {
@@ -1603,8 +1603,8 @@
                     {
                       "when": "values.state != 'draft'",
                       "message": {
-                        "en": "Lines can be changed only while the PO is a draft.",
-                        "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند."
+                        "en": "Lines can be changed only while the PO is a draft (current status: {state}).",
+                        "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند (وضعیت فعلی: {state})."
                       }
                     }
                   ],
@@ -1691,8 +1691,8 @@
                     {
                       "when": "values.state != 'draft'",
                       "message": {
-                        "en": "Lines can be changed only while the PO is a draft.",
-                        "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند."
+                        "en": "Lines can be changed only while the PO is a draft (current status: {state}).",
+                        "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند (وضعیت فعلی: {state})."
                       }
                     },
                     {
@@ -2061,8 +2061,8 @@
                     {
                       "when": "values.state != 'submitted'",
                       "message": {
-                        "en": "The PO is not waiting for approval.",
-                        "fa": "این سفارش در انتظار تأیید نیست."
+                        "en": "The PO is not waiting for approval (current status: {state}).",
+                        "fa": "این سفارش در انتظار تأیید نیست (وضعیت فعلی: {state})."
                       }
                     },
                     {
@@ -2208,8 +2208,8 @@
                     {
                       "when": "values.state != 'submitted'",
                       "message": {
-                        "en": "The PO is not waiting for approval.",
-                        "fa": "این سفارش در انتظار تأیید نیست."
+                        "en": "The PO is not waiting for approval (current status: {state}).",
+                        "fa": "این سفارش در انتظار تأیید نیست (وضعیت فعلی: {state})."
                       }
                     },
                     {
@@ -2336,8 +2336,8 @@
                     {
                       "when": "values.state != 'approved'",
                       "message": {
-                        "en": "Only an approved purchase order can be issued.",
-                        "fa": "فقط Purchase Order تأییدشده (Approved) قابل صدور است."
+                        "en": "Only an approved purchase order can be issued (current status: {state}).",
+                        "fa": "فقط Purchase Order تأییدشده (Approved) قابل صدور است (وضعیت فعلی: {state})."
                       }
                     }
                   ],

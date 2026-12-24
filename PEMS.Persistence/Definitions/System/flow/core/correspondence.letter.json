@@ -1711,8 +1711,8 @@
           {
             "when": "(values['letter-type'] == 'Outgoing') != (values.state == 'issued')",
             "message": {
-              "fa": "«بستن» از وضعیت فعلی برای این نوع نامه ممکن نیست.",
-              "en": "A letter of this type cannot be closed from its current status."
+              "fa": "«بستن» از وضعیت فعلی برای این نوع نامه ممکن نیست ({state}).",
+              "en": "A letter of this type cannot be closed from its current status ({state})."
             }
           }
         ],

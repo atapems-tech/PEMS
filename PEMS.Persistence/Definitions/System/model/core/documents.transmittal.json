@@ -1815,6 +1815,13 @@
                   "maxRows": 1000,
                   "counts": {
                     "held": "row.isOnHold == true"
+                  },
+                  "texts": {
+                    "heldDocuments": {
+                      "row": "{documentNo}",
+                      "separator": ", ",
+                      "where": "row.isOnHold == true"
+                    }
                   }
                 },
                 "values": {
@@ -1850,8 +1857,8 @@
                     {
                       "when": "values.held != '0'",
                       "message": {
-                        "en": "One or more selected documents are on hold and cannot be transmitted. Remove them and try again.",
-                        "fa": "یک یا چند مدرک انتخاب‌شده معلق هستند و قابل ارسال نیستند. آن‌ها را حذف کرده و دوباره تلاش کنید."
+                        "en": "One or more selected documents are on hold and cannot be transmitted: {heldDocuments}. Remove them and try again.",
+                        "fa": "یک یا چند مدرک انتخاب‌شده معلق هستند و قابل ارسال نیستند: {heldDocuments}. آن‌ها را حذف کرده و دوباره تلاش کنید."
                       }
                     }
                   ],
@@ -1865,7 +1872,8 @@
                   "held": "step:chosen.held",
                   "names": "step:people.names",
                   "to": "field:to",
-                  "number": "field:transmittalNo"
+                  "number": "field:transmittalNo",
+                  "heldDocuments": "step:chosen.heldDocuments"
                 }
               },
               {

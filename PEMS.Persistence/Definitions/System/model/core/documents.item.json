@@ -4043,8 +4043,8 @@
                     {
                       "when": "row.frozen == true",
                       "message": {
-                        "en": "The document is frozen and cannot be edited.",
-                        "fa": "مدرک منجمد (Frozen) است و قابل ویرایش نیست."
+                        "en": "The document {document-no} is frozen and cannot be edited.",
+                        "fa": "مدرک {document-no} منجمد (Frozen) است و قابل ویرایش نیست."
                       }
                     }
                   ]
@@ -4187,8 +4187,8 @@
                     {
                       "when": "row.frozen == true",
                       "message": {
-                        "en": "The document is already frozen.",
-                        "fa": "مدرک از قبل منجمد است."
+                        "en": "The document {document-no} is already frozen.",
+                        "fa": "مدرک {document-no} از قبل منجمد است."
                       }
                     }
                   ]
@@ -4261,8 +4261,8 @@
                     {
                       "when": "row.frozen != true",
                       "message": {
-                        "en": "The document is not frozen.",
-                        "fa": "مدرک منجمد نیست."
+                        "en": "The document {document-no} is not frozen.",
+                        "fa": "مدرک {document-no} منجمد نیست."
                       }
                     }
                   ]
@@ -4622,8 +4622,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Submitted'])",
                       "message": {
-                        "fa": "فقط مدرک ارسال‌شده قابل بررسی است.",
-                        "en": "Only submitted documents can be checked"
+                        "fa": "فقط مدرک ارسال‌شده قابل بررسی است (وضعیت فعلی: {row.status}).",
+                        "en": "Only submitted documents can be checked (current status: {row.status})"
                       }
                     }
                   ]
@@ -4689,8 +4689,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Checked'])",
                       "message": {
-                        "fa": "فقط مدرک بررسی‌شده قابل تأیید است.",
-                        "en": "Only checked documents can be approved"
+                        "fa": "فقط مدرک بررسی‌شده قابل تأیید است (وضعیت فعلی: {row.status}).",
+                        "en": "Only checked documents can be approved (current status: {row.status})"
                       }
                     }
                   ]
@@ -4735,8 +4735,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])",
                       "message": {
-                        "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده قابل رد است.",
-                        "en": "Only submitted or checked documents can be rejected"
+                        "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده قابل رد است (وضعیت فعلی: {row.status}).",
+                        "en": "Only submitted or checked documents can be rejected (current status: {row.status})"
                       }
                     }
                   ]
@@ -4789,8 +4789,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Submitted'])",
                       "message": {
-                        "fa": "فقط مدرک ارسال‌شده قابل بررسی است.",
-                        "en": "Only submitted documents can be checked"
+                        "fa": "فقط مدرک ارسال‌شده قابل بررسی است (وضعیت فعلی: {row.status}).",
+                        "en": "Only submitted documents can be checked (current status: {row.status})"
                       }
                     }
                   ]
@@ -4856,8 +4856,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Checked'])",
                       "message": {
-                        "fa": "فقط مدرک بررسی‌شده قابل تأیید است.",
-                        "en": "Only checked documents can be approved"
+                        "fa": "فقط مدرک بررسی‌شده قابل تأیید است (وضعیت فعلی: {row.status}).",
+                        "en": "Only checked documents can be approved (current status: {row.status})"
                       }
                     }
                   ]
@@ -4902,8 +4902,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])",
                       "message": {
-                        "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده قابل رد است.",
-                        "en": "Only submitted or checked documents can be rejected"
+                        "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده قابل رد است (وضعیت فعلی: {row.status}).",
+                        "en": "Only submitted or checked documents can be rejected (current status: {row.status})"
                       }
                     }
                   ]
@@ -4961,8 +4961,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Draft', 'Rejected', 'Revise & Resubmit'])",
                       "message": {
-                        "fa": "این مدرک در وضعیت فعلی قابل ارسال نیست.",
-                        "en": "Document cannot be submitted in current status"
+                        "fa": "این مدرک در وضعیت فعلی قابل ارسال نیست (وضعیت فعلی: {row.status}).",
+                        "en": "Document cannot be submitted in current status (current status: {row.status})"
                       }
                     }
                   ]
@@ -5006,8 +5006,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])",
                       "message": {
-                        "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده برای اصلاح بازگردانده می‌شود.",
-                        "en": "Only submitted or checked documents can be returned for revision"
+                        "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده برای اصلاح بازگردانده می‌شود (وضعیت فعلی: {row.status}).",
+                        "en": "Only submitted or checked documents can be returned for revision (current status: {row.status})"
                       }
                     }
                   ]
@@ -5101,8 +5101,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['IDC Review'])",
                       "message": {
-                        "fa": "این مدرک در مرحله‌ی بازبینی IDC نیست.",
-                        "en": "This document is not in the IDC review"
+                        "fa": "این مدرک در مرحله‌ی بازبینی IDC نیست (وضعیت فعلی: {row.status}).",
+                        "en": "This document is not in the IDC review (current status: {row.status})"
                       }
                     }
                   ]
@@ -5190,8 +5190,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Approved'])",
                       "message": {
-                        "fa": "فقط مدرک تأییدشده قابل صدور است.",
-                        "en": "Only approved documents can be issued"
+                        "fa": "فقط مدرک تأییدشده قابل صدور است (وضعیت فعلی: {row.status}).",
+                        "en": "Only approved documents can be issued (current status: {row.status})"
                       }
                     }
                   ]
@@ -5386,8 +5386,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Issued'])",
                       "message": {
-                        "fa": "پاسخ کارفرما فقط برای مدرک صادرشده ثبت می‌شود.",
-                        "en": "Client response can only be recorded on issued documents"
+                        "fa": "پاسخ کارفرما فقط برای مدرک صادرشده ثبت می‌شود (وضعیت فعلی: {row.status}).",
+                        "en": "Client response can only be recorded on issued documents (current status: {row.status})"
                       }
                     }
                   ]

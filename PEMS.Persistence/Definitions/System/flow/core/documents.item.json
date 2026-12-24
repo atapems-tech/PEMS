@@ -257,8 +257,8 @@
           {
             "when": "values['on-hold'] == true",
             "message": {
-              "fa": "این مدرک در وضعیت Hold است و قابل تأیید (Approve) نیست - ابتدا Hold را رفع کنید.",
-              "en": "This document is on hold and cannot be approved. Release the hold first."
+              "fa": "این مدرک {document-no} در وضعیت Hold است و قابل تأیید (Approve) نیست - ابتدا Hold را رفع کنید.",
+              "en": "This document {document-no} is on hold and cannot be approved. Release the hold first."
             }
           }
         ],
@@ -537,8 +537,8 @@
           {
             "when": "values['on-hold'] == true",
             "message": {
-              "fa": "این مدرک در وضعیت Hold است و قابل صدور (Issue) نیست - ابتدا Hold را رفع کنید.",
-              "en": "This document is on hold and cannot be issued. Release the hold first."
+              "fa": "این مدرک {document-no} در وضعیت Hold است و قابل صدور (Issue) نیست - ابتدا Hold را رفع کنید.",
+              "en": "This document {document-no} is on hold and cannot be issued. Release the hold first."
             }
           }
         ],
