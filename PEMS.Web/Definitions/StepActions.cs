@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
@@ -184,6 +185,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
         var errors = new List<DefinitionFieldError>();
         if (parameters?["steps"] is not JsonArray steps || steps.Count == 0) return [new("/steps", "required", "Def_Err_Required", "steps is a list of at least one step.")];
         if (steps.Count > MaxSteps) errors.Add(new("/steps", "too-many", "Def_Err_Range", $"An action has at most {MaxSteps} steps."));
+        if (parameters[Failure] is { } failure) DataSourceDefinitionKind.CheckLabel(failure, "/" + Failure, errors);
         if (parameters["transaction"] is { } t && !(t is JsonValue tv && tv.TryGetValue<bool>(out _))) errors.Add(new("/transaction", "wrong-type", "Def_Err_Type", "transaction is true or false."));
 
         var handlers = Handlers();
@@ -270,6 +272,11 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
         });
     }
 
+    /// <summary>SCRUM-1383: <c>"failure": { fa, en }</c>, the refusal when the database could not save the steps and all of them were rolled back.</summary>
+    public const string Failure = "failure";
+
+    private static TranslatableText? FailureOf(JsonObject? parameters) => parameters?[Failure]?.Deserialize<TranslatableText>(PemsJson.Options);
+
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var steps = invocation.Parameters?["steps"] as JsonArray ?? [];
@@ -315,7 +322,13 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
         }
 
         var nested = ActionScope.Running;
-        var result = useTransaction && !nested ? await transaction.RunAsync(RunSteps, ct) : await RunSteps();
+        ActionOutcome result;
+        try { result = useTransaction && !nested ? await transaction.RunAsync(RunSteps, ct) : await RunSteps(); }
+        catch (Exception e) when (useTransaction && !nested && FailureOf(invocation.Parameters) is not null && WriteConflicts.IsFailedSave(e))
+        {
+            services.GetService<ILogger<StepsAction>>()?.LogError(e, "The steps of an action could not be saved; they were rolled back.");
+            result = ActionOutcome.Refused(FailureOf(invocation.Parameters)!);
+        }
         if (result.Ok) return result;
         foreach (var step in kept)
             if (nested) KeepForCaller(step);

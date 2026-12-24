@@ -2091,7 +2091,8 @@
     "flow.stored.transition": { "type": "object", "description": { "en": "The inputs of flow.stored.transition.", "fa": "ورودی‌های flow.stored.transition." }, "include": ["flow.transition", "workflow.transition"] },
     "action:action.steps": { "type": "object", "description": { "en": "The parameters of the action handler action.steps.", "fa": "پارامترهای هندلر کنش action.steps." }, "properties": {
       "steps": { "type": "array", "items": { "$ref": "#/inputs/action:action.steps.step" }, "description": { "en": "The steps, run in order.", "fa": "گام‌ها، به ترتیب اجرا." } },
-      "transaction": { "type": "boolean", "description": { "en": "All steps run in one transaction.", "fa": "همه گام‌ها در یک تراکنش اجرا می‌شوند." } }
+      "transaction": { "type": "boolean", "description": { "en": "All steps run in one transaction.", "fa": "همه گام‌ها در یک تراکنش اجرا می‌شوند." } },
+      "failure": { "type": "object", "description": { "en": "The refusal when the database could not save the steps; all of them were rolled back.", "fa": "متن رد هنگامی که پایگاه داده نتوانست گام‌ها را ثبت کند؛ همه بازگردانده شده‌اند." } }
     } },
     "action:change-set.export": { "type": "object", "description": { "en": "The parameters of the action handler change-set.export.", "fa": "پارامترهای هندلر کنش change-set.export." } },
     "action:change-set.publish": { "type": "object", "description": { "en": "The parameters of the action handler change-set.publish.", "fa": "پارامترهای هندلر کنش change-set.publish." } },

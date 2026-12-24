@@ -1654,4 +1654,9 @@ Used by the global search, the semantic search, the assistant (`ai.file`) and th
 - **Every broken rule is told**, each at its field; `together` is gone. `deny` and `refuse` stay a list where the first that holds stops: put the one that explains the others first.
 - The `match` of a rule's count compares the value in the normalized form of the counted field.
 - **`agree` of `record.read`**: `{rows.field}` in its message shows the different values of the rows found.
+- **`messages` of `find` in a staged import** may show the cells the ways ask for: `{column}`, or `{= matches(values['number'], '^[0-9]+$') ? '...' : '...'}`.
+- **`failure` of `action.steps`**, `{ fa, en }`: the refusal when the database could not save the steps; all of them are rolled back. Without it the error goes on as before.
+- A list in a text goes on lines of its own with `\n`: the form and the message of a page keep the line breaks. The lines come from `texts` of `rows.read`.
+- The right is asked first with `not hasPermission('A.B')` as the first `refuse` of the first `values.compute`, when later refusals would tell more than the user should see.
+- A page that has nothing to show says why: a `record-view` without fields whose `notices` have `when`, over a `user-row` or `steps-row` source.
 - Nothing to write for: a step that is not available (names the status and where the step is taken from), a record that is gone (names the model), an action without the right (names the right).

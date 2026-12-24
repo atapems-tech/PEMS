@@ -80,6 +80,7 @@ public static class StagedImportRuns
                     if (spec["by"] is not JsonArray { Count: > 0 and <= MaxWays } ways || ways.Any(w => !Names(w))) Bad(at + "/by", $"by lists 1 to {MaxWays} ways, each a map of a column of the file to a column of the source.");
                     if (spec["value"] is { } value && string.IsNullOrWhiteSpace(EntityJson.Str(value))) Bad(at + "/value", "value names a column of the source.");
                     if (spec["messages"] is { } messages && (messages is not JsonObject texts || texts.Any(t => !FoundTexts.Contains(t.Key) || !IsText(t.Value)))) Bad(at + "/messages", "messages is { blank, none, many }, each { fa, en }.");
+                    else foreach (var text in spec["messages"] as JsonObject ?? []) RefusalTexts.Check(text.Value, at + "/messages/" + text.Key, ["values"], errors);
                 }
         }
         if (p[Check] is { } check)
@@ -125,7 +126,9 @@ public static class StagedImportRuns
     /// </summary>
     public static (string? Value, TranslatableText? Problem) Found(JsonObject spec, Func<string, string> cell, IReadOnlyList<Dictionary<string, object?>> rows)
     {
-        TranslatableText? Said(string which) => TextOf((spec["messages"] as JsonObject)?[which]);
+        var asks = (spec["by"] as JsonArray ?? []).OfType<JsonObject>().SelectMany(w => w.Select(c => c.Key)).Distinct(StringComparer.Ordinal);
+        TranslatableText? Said(string which)   // SCRUM-1383: with the cells of the line
+            => TextOf((spec["messages"] as JsonObject)?[which]) is { } text ? RefusalTexts.Fill(text, asks.ToDictionary(c => c, c => (object?)cell(c), StringComparer.Ordinal)) : null;
         foreach (var way in (spec["by"] as JsonArray ?? []).OfType<JsonObject>())
         {
             var asked = way.Select(w => (Column: EntityJson.Str(w.Value) ?? "", Text: Key(cell(w.Key)))).ToList();

@@ -353,8 +353,8 @@
                   "fa": "StrategyId یا کد کلاس + کد حالت خرابی + نوع را وارد کنید."
                 },
                 "none": {
-                  "en": "Only an approved or active strategy can be used.",
-                  "fa": "فقط استراتژی تاییدشده یا فعال قابل استفاده است."
+                  "en": "{= isEmpty(trim(values['strategy-id'])) or matches(trim(values['strategy-id']), '^[0-9]+$') ? 'Only an approved or active strategy can be used.' : 'StrategyId is not a valid number.'}",
+                  "fa": "{= isEmpty(trim(values['strategy-id'])) or matches(trim(values['strategy-id']), '^[0-9]+$') ? 'فقط استراتژی تاییدشده یا فعال قابل استفاده است.' : 'StrategyId عدد معتبری نیست.'}"
                 },
                 "many": {
                   "en": "More than one approved strategy matches; use StrategyId.",
@@ -1159,7 +1159,11 @@
                   "skipped": "step:r.skipped"
                 }
               }
-            ]
+            ],
+            "failure": {
+              "en": "The assignment failed and was rolled back; no tag was assigned.",
+              "fa": "تخصیص ناموفق بود و بازگردانده شد؛ هیچ تگی تخصیص نیافت."
+            }
           },
           "success": {
             "en": "Assigned.",

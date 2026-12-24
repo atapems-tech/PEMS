@@ -50,6 +50,13 @@ public sealed class StepActionsTests
         public Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct) => throw new InvalidOperationException("disk full");
     }
 
+    private sealed class Unsaved : IActionHandler
+    {
+        public string Key => "unsaved";
+        public IReadOnlyCollection<string>? AllowedRoles => null;
+        public Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct) => throw new InvalidOperationException("gave up", new Microsoft.EntityFrameworkCore.DbUpdateException("no space"));
+    }
+
     private sealed class Services(params IActionHandler[] handlers) : IServiceProvider
     {
         public object? GetService(Type serviceType) => serviceType == typeof(IEnumerable<IActionHandler>) ? handlers : null;
@@ -380,6 +387,21 @@ public sealed class StepActionsTests
         Assert.False(outcome.Ok);
         Assert.Equal(["begin", "rollback"], tx.Log);                    // step 1 ran, step 2 refused: the transaction is rolled back, so the warehouse is not written
         Assert.Equal(2, entity.Calls.Count);
+    }
+
+    [Fact]   // SCRUM-1383
+    public async Task A_failed_save_gives_the_failure_text_after_the_rollback_and_any_other_error_goes_on()
+    {
+        var tx = new FakeTransaction();
+        var steps = new StepsAction(new Services(new Unsaved(), new Throwing()), tx);
+        const string failure = """ "failure": { "en": "Nothing was saved.", "fa": "چیزی ثبت نشد." } """;
+        var outcome = await steps.ExecuteAsync(Invocation(Params($$"""{ "steps": [ { "handler": "unsaved" } ], {{failure}} }""")), default);
+        Assert.Equal((false, "Nothing was saved."), (outcome.Ok, outcome.FormError!.Texts["en"]));
+        Assert.Equal(["begin", "rollback"], tx.Log);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => steps.ExecuteAsync(Invocation(Params("""{ "steps": [ { "handler": "unsaved" } ] }""")), default));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => steps.ExecuteAsync(Invocation(Params($$"""{ "steps": [ { "handler": "boom" } ], {{failure}} }""")), default));
+        Assert.Contains(steps.ValidateParameters(Params("""{ "steps": [ { "handler": "boom" } ], "failure": "x" }""")), e => e.Pointer == "/failure");
+        Assert.Contains("rolled back", (string)TestSupport.ShippedDefinitions.Payload("action", "strategy-assign")["parameters"]!["failure"]!["en"]!);
     }
 
     // ---- fakes of the definition store and access

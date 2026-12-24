@@ -1,4 +1,6 @@
+using System.Data.Common;
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.UI.Abstractions;
 
@@ -22,6 +24,14 @@ public static class WriteConflicts
     {
         for (var e = exception; e is not null; e = e.InnerException)
             if (e is SqlException sql && Duplicate.Contains(sql.Number)) return true;
+        return false;
+    }
+
+    /// <summary>SCRUM-1383: whether the database could not save: its own error, itself or as the reason of a wrapper (DbUpdateException, a retry that gave up).</summary>
+    public static bool IsFailedSave(Exception? exception)
+    {
+        for (var e = exception; e is not null; e = e.InnerException)
+            if (e is DbException or DbUpdateException) return true;
         return false;
     }
 
