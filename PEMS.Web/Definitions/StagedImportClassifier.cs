@@ -98,7 +98,7 @@ public static class StagedImportClassifier
         IReadOnlyDictionary<string, string>? Agree = null);
 
     /// <summary>SCRUM-1250 (wave 2, MDR): a group without a record type (<c>Type</c> null) is a bag of texts: its blocks are worked out by its own <c>derive</c> rules and written by the profile's <c>links</c>.</summary>
-    private sealed record GroupSpec(string Name, RecordType? Type, string? Link, bool Replace, IReadOnlyList<LookupSpec> Lookups, IReadOnlySet<string> Lenient, IReadOnlyList<JsonObject> Derive, bool Keyed, JsonObject Spec);
+    private sealed record GroupSpec(string Name, RecordType? Type, string? Link, bool Replace, IReadOnlyList<LookupSpec> Lookups, IReadOnlySet<string> Lenient, IReadOnlyList<JsonObject> Derive, bool Keyed, bool FromRepeat, JsonObject Spec);
 
     private sealed record KeyPart(string? Field, string? Date, IReadOnlyList<string>? Coalesce);
 
@@ -143,7 +143,7 @@ public static class StagedImportClassifier
         var warnWhen = (p["warnWhen"] as JsonArray ?? []).OfType<JsonObject>().ToList();
         var skipExistingWhen = (p["existing"] as JsonObject)?["skipWhen"] as JsonObject;   // an existing row with these values is left as it is
         var idField = StagedImportStageAction.IdentityField(target);
-        var seen = new Dictionary<string, (int Row, ChildRow Line, IReadOnlyDictionary<string, IReadOnlyList<ChildRow>>? Groups)>(StringComparer.Ordinal);
+        var seen = new Dictionary<string, (int Row, ChildRow Line, Dictionary<string, IReadOnlyList<ChildRow>>? Groups)>(StringComparer.Ordinal);
         var output = new List<ClassifiedRow>();
 
         foreach (var source in rows)
@@ -269,6 +269,8 @@ public static class StagedImportClassifier
                 {
                     if (string.IsNullOrEmpty(idKey)) return null;
                     if (!seen.TryGetValue(idKey, out var firstSeen)) { seen[idKey] = (source.RowNumber, new ChildRow(mapped, creates), childRows); return null; }
+                    foreach (var group in groups.Where(g => g.FromRepeat && childRows?.GetValueOrDefault(g.Name) is { Count: > 0 } && firstSeen.Groups?.GetValueOrDefault(g.Name) is { Count: 0 }))
+                        firstSeen.Groups![group.Name] = childRows![group.Name];   // SCRUM-1385: the line that is written takes the child a later line of the same key names
                     var n = firstSeen.Row.ToString(CultureInfo.InvariantCulture);
                     if (conflictOn.Any(f => Conflicts(f, firstSeen.Line, firstSeen.Groups, new ChildRow(mapped, creates), childRows)))
                     {
@@ -489,7 +491,7 @@ public static class StagedImportClassifier
         foreach (var (name, spec) in o)
             if (spec is JsonObject g && (g["recordType"] is null || types?.GetValueOrDefault(name) is not null))
                 list.Add(new GroupSpec(name, types?.GetValueOrDefault(name), EntityJson.Str(g["link"]), g["replace"] is JsonValue r && r.TryGetValue<bool>(out var replace) && replace, Lookups(g["lookups"]),
-                    EntityJson.Names(g["lenient"]).ToHashSet(StringComparer.Ordinal), (g["derive"] as JsonArray ?? []).OfType<JsonObject>().ToList(), g["recordType"] is null || g["key"] is not null || g["existing"] is not null, g));
+                    EntityJson.Names(g["lenient"]).ToHashSet(StringComparer.Ordinal), (g["derive"] as JsonArray ?? []).OfType<JsonObject>().ToList(), g["recordType"] is null || g["key"] is not null || g["existing"] is not null, g["fromRepeat"] is JsonValue f && f.TryGetValue<bool>(out var fromRepeat) && fromRepeat, g));
         return list;
     }
 

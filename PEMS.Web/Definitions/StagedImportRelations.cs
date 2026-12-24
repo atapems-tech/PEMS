@@ -17,6 +17,7 @@ namespace PEMS.Web.Definitions;
 //   groups.<name>.refuse                         as refuse, over the child: roots values and cells (its texts).
 //   groups.<name>.onCreate: { field: template }  values a NEW child takes when it has none.
 //   groups.<name>.existing: { where, match, keepWhenBlank, message }   the saved child of the line's record that holds where: with the same match fields it is updated, with others the line is refused.
+//   groups.<name>.fromRepeat: true                                    SCRUM-1385: a line without a child takes the one a later line with the same identity key names.
 //   groups.<name>.uniqueRows: [ { fields, where, message } ]           the unique rules of record.create, asked for every child the commit writes (so also between two lines of the file).
 //   permissions.roles: [ role ]                  only these roles use the import, whatever the target's rights are; a verb without its own permission is then theirs.
 //   template.references: [ { name, source, columns: [ { field, header } ] } ]   sheets of the template filled from data sources, read with the user's own rights.

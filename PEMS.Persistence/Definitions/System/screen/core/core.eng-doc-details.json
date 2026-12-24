@@ -1051,6 +1051,14 @@
                       }
                     },
                     {
+                      "key": "decision",
+                      "width": 120,
+                      "header": {
+                        "en": "Decision",
+                        "fa": "تصمیم"
+                      }
+                    },
+                    {
                       "key": "by",
                       "width": 160,
                       "header": {

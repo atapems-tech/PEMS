@@ -98,6 +98,23 @@ public sealed class ListsAndFormsShippedTests
         Assert.All(given, e => Assert.Equal("Check it and answer today", ExpressionCompiler.Compile(e, ["record"]).Evaluate(new ExpressionContext(record, DateTime.Today))));
     }
 
+    [Fact]
+    public void The_history_of_a_document_has_a_line_for_each_answer_and_its_decision()
+    {
+        var history = ShippedDefinitions.Payload("data-source", "eng-doc-history")["parameters"]!;
+        Dictionary<string, object?> Step(int id, string title, string when, string? decision) => new() { ["id"] = id, ["title"] = title, ["when"] = when, ["from"] = "Submitted", ["to"] = "IDC Review", ["by"] = "A B", ["comment"] = null, ["decision"] = decision, ["tone"] = "info" };
+        Dictionary<string, object?> Answer(int id, string who, string when, string answer) => new() { ["id"] = id, ["title"] = "IDC answer", ["answeredAt"] = when, ["who"] = who, ["comment"] = "ok", ["answer"] = answer, ["tone"] = "success" };
+        var stages = history["stages"]!.AsArray();
+        var union = Enumerable.Range(0, stages.Count).Single(i => stages[i]!["union"] is not null);
+        var rows = RowsPipelineStages.Run(stages, [Step(1, "Check", "2026-12-01T08:00:00", "Approved")],
+            new Dictionary<int, List<Dictionary<string, object?>>> { [union] = [Answer(1, "eli", "2026-12-02T08:00:00", "Commented"), Answer(2, "sam", "2026-12-03T08:00:00", "Approved")] },
+            new Dictionary<string, object?>(), new DateTime(2026, 12, 23));
+        Assert.Equal(["Approved", "Commented", "Approved"], rows.Select(r => r["decision"]));
+        Assert.Equal(["sam", "eli", "A B"], rows.Select(r => r["by"]));
+        Assert.Equal(3, rows.Select(r => Convert.ToString(r["id"])).Distinct().Count());
+        Assert.Equal("Pending", (string?)ShippedDefinitions.Payload("data-source", "eng-doc-history-answers")["parameters"]!["where"]!["decision"]!["ne"]);
+    }
+
     // ---------------------------------------------------------------- names a reader knows
 
     [Theory]

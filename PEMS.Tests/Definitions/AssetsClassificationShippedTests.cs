@@ -139,12 +139,12 @@ public sealed class AssetsClassificationShippedTests
     public void A_tag_pattern_is_the_second_part_of_the_tag_when_it_has_a_letter()
     {
         var stages = ShippedDefinitions.Payload("data-source", "classification-group-tag")["parameters"]!["stages"]!.AsArray();
-        var tags = new[] { "80-PSH-601305", "81-psh-2", "80-123-9", "NOTAG", "82--PSH-7", " " }.Select((t, i) => new Dictionary<string, object?> { ["id"] = i, ["tag-number"] = t }).ToList();
+        var tags = new[] { "80-PSH-601305", "81-psh-2", "80-123-9", "NOTAG", "82--PSH-7", " ", "83-شیر-1", "84-۱۲۳-1" }.Select((t, i) => new Dictionary<string, object?> { ["id"] = i, ["tag-number"] = t }).ToList();
 
         var rows = RowsPipelineStages.Run(stages, tags, new Dictionary<int, List<Dictionary<string, object?>>>(), new Dictionary<string, object?>(), new DateTime(2026, 12, 23));
 
-        Assert.Equal(new[] { "PSH", "(بدون الگوی مشخص)" }, rows.Select(r => (string)r["key"]!));
-        Assert.Equal(new[] { 3, 2 }, rows.Select(r => Convert.ToInt32(r["count"])));   // PSH three times (an empty part is skipped), two tags without a pattern; a blank tag is left out
+        Assert.Equal(new[] { "PSH", "(بدون الگوی مشخص)", "شیر" }, rows.Select(r => (string)r["key"]!));
+        Assert.Equal(new[] { 3, 3, 1 }, rows.Select(r => Convert.ToInt32(r["count"])));   // PSH three times (an empty part is skipped), three tags without a pattern (digits of any alphabet are none), a Persian part (SCRUM-1385); a blank tag is left out
         Assert.All(rows, r => Assert.Equal("Top unclassified tag patterns", r["group"]));
     }
 }
