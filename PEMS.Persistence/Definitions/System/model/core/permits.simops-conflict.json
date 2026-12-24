@@ -275,6 +275,10 @@
               {
                 "name": "acceptance-justification",
                 "hidden": true
+              },
+              {
+                "name": "created-at",
+                "hidden": true
               }
             ],
             "where": {
@@ -1041,20 +1045,22 @@
                     "basis": "basis",
                     "severity": "severity"
                   },
-                  "unique": {
-                    "fields": [
-                      "permit-a",
-                      "permit-b"
-                    ],
-                    "symmetric": true,
-                    "where": {
-                      "is-active": true
-                    },
-                    "message": {
-                      "fa": "تعارضی برای این جفت Permit از قبل ثبت شده.",
-                      "en": "A conflict of these two permits is already recorded."
+                  "unique": [
+                    {
+                      "fields": [
+                        "permit-a",
+                        "permit-b"
+                      ],
+                      "symmetric": true,
+                      "where": {
+                        "is-active": true
+                      },
+                      "message": {
+                        "fa": "تعارضی برای این جفت Permit از قبل ثبت شده.",
+                        "en": "A conflict of these two permits is already recorded."
+                      }
                     }
-                  }
+                  ]
                 },
                 "values": {
                   "a": "field:permitId",

@@ -314,6 +314,10 @@
               {
                 "name": "verified-by",
                 "hidden": true
+              },
+              {
+                "name": "created-at",
+                "hidden": true
               }
             ],
             "where": {

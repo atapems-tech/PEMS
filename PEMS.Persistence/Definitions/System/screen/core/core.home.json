@@ -1061,7 +1061,11 @@
             "fields": [
               "id",
               "document-no",
-              "title"
+              "title",
+              {
+                "name": "created-at",
+                "hidden": true
+              }
             ],
             "where": {
               "is-active": true
