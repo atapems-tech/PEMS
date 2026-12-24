@@ -250,7 +250,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
 /// <c>columns</c> (<c>{ "field": "name", "header": {fa, en} }</c>), <c>maxRows</c> (default 5000, at most 50000). The data source is read with the rights of the user (its permission, the provider's roles, row-level rules); the posted values
 /// (search, sort, filters, as in a list) narrow the rows. A cell that would be read as a formula is written as text.
 /// SCRUM-1250 (use train 1): a column may name a date <c>format</c> (for example <c>yyyy-MM-dd HH:mm:ss</c>, always Gregorian with Latin digits, in both languages) for a date value; <c>get</c> (true or false, default
-/// false) lets a link download the file with <c>GET /a/{key}?f.x=...</c> (a read only export; the permission and the gate are the same as on POST). <c>dateSeparator</c> (<c>-</c> default, or <c>_</c>) is the character between the file name and its date.
+/// false) lets a link download the file with <c>GET /a/{key}?f.x=...</c> (a read only export; the permission and the gate are the same as on POST). <c>dateSeparator</c> (<c>-</c> default, or <c>_</c>) is the character between the file name and its date; <c>dateFormat</c> (SCRUM-1385, <c>yyyyMMdd</c> default) is how the date is written, with the time when it is wanted (<c>yyyyMMdd_HHmm</c>).
 /// <c>fileNameFrom</c> (<c>{ "dataSource": "key", "field": "name", "suffix": "-x" }</c>) names the file after the record it is about: the first row of that grid source, read with the same posted
 /// values and the rights of the user, gives <c>{field}{suffix}.{format}</c> (no date; a character a file name cannot hold becomes <c>_</c>). When that read returns no row the export is refused
 /// (a GET answers not found), so a record the user may not read gives no file at all.
@@ -296,6 +296,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         if (parameters?["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, "/title", errors);
         if (parameters?["landscape"] is { } land && !(land is JsonValue lv && lv.TryGetValue<bool>(out _))) errors.Add(new("/landscape", "wrong-type", "Def_Err_Type", "landscape is true or false."));
         CheckGet(parameters, errors);
+        if (parameters?["dateFormat"] is { } df && !(EntityJson.Str(df) is { Length: <= 20 } stamp && System.Text.RegularExpressions.Regex.IsMatch(stamp, "^[yMdHms]{2,}([-_][yMdHms]{2,})*$"))) errors.Add(new("/dateFormat", "wrong-type", "Def_Err_Type", "dateFormat is a date format of y, M, d, H, m and s, with - or _ between them, e.g. yyyyMMdd_HHmm."));
         if (parameters?["dateSeparator"] is { } ds && EntityJson.Str(ds) is not ("-" or "_")) errors.Add(new("/dateSeparator", "wrong-type", "Def_Err_Type", "dateSeparator is - (default) or _: the character between the file name and its date."));
         if (parameters?["fileName"] is { } fn && (EntityJson.Str(fn) is not { } name || !Name.IsMatch(name))) errors.Add(new("/fileName", "invalid-name", "Def_Err_Type", "fileName is letters, digits, space . _ - (no extension, no path)."));
         if (parameters?["fileNameFrom"] is { } nameFrom)
@@ -469,7 +470,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
             _ => Xlsx(headers, rows, culture.TextInfo.IsRightToLeft),
         };
         var baseName = EntityJson.Str(p?["fileName"]) ?? "export";
-        var fileName = named is not null ? $"{named}.{format}" : $"{baseName}{EntityJson.Str(p?["dateSeparator"]) ?? "-"}{DateTime.UtcNow:yyyyMMdd}.{format}";
+        var fileName = named is not null ? $"{named}.{format}" : $"{baseName}{EntityJson.Str(p?["dateSeparator"]) ?? "-"}{DateTime.Now.ToString(EntityJson.Str(p?["dateFormat"]) ?? "yyyyMMdd", CultureInfo.InvariantCulture)}.{format}";
         var contentType = format switch { "csv" => "text/csv; charset=utf-8", "pdf" => "application/pdf", _ => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
         return ActionOutcome.Download(new FileResult(bytes, fileName, contentType));
     }

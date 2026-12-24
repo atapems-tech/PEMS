@@ -341,7 +341,8 @@
                       "header": {
                         "en": "Project",
                         "fa": "پروژه"
-                      }
+                      },
+                      "formerKey": "project"
                     },
                     {
                       "key": "area",
@@ -358,7 +359,8 @@
                       "header": {
                         "en": "Type",
                         "fa": "نوع"
-                      }
+                      },
+                      "formerKey": "type"
                     },
                     {
                       "key": "disciplineName",
@@ -366,7 +368,8 @@
                       "header": {
                         "en": "Discipline",
                         "fa": "دیسیپلین"
-                      }
+                      },
+                      "formerKey": "discipline"
                     },
                     {
                       "key": "revision",
@@ -383,7 +386,8 @@
                       "header": {
                         "en": "Status",
                         "fa": "وضعیت"
-                      }
+                      },
+                      "formerKey": "status"
                     },
                     {
                       "key": "frozen",

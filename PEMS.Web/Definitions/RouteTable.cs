@@ -24,6 +24,7 @@ namespace PEMS.Web.Definitions;
 /// (<c>p/key</c>, <c>f/key</c>, <c>f/key/{id}</c>), asked by the page and form hosts only when that page or form no longer exists, so a row can never shadow a published one.
 /// SCRUM-1250 (N7): a row with <c>"oldAddress": true</c> sends to another old address of this site (<c>/Warehouse/Inventory/{action}</c>: a path of letters, digits and hyphens with placeholders,
 /// no reserved prefix), which the table or the naming rule resolves again; such a target names no definition.
+/// SCRUM-1385: a row with <c>"filters": true</c> hands the query of the request on as filters of a list (<c>?status=Open</c> becomes <c>?f.status=Open</c>), for the old address of a list or an export.
 /// </summary>
 public sealed class RouteDefinitionKind : IDefinitionKind
 {
@@ -101,6 +102,7 @@ public sealed class RouteDefinitionKind : IDefinitionKind
                 if (!names.Contains(m.Groups[1].Value)) errors.Add(new(at + "/target", "unknown-placeholder", "Def_Err_Placeholder", $"'{{{m.Groups[1].Value}}}' is not a parameter of the pattern."));
         }
         if (root["permanent"] is { } perm && !(perm is JsonValue pv && pv.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.Add(new(at + "/permanent", "wrong-type", "Def_Err_Type", "permanent is true or false."));
+        if (root["filters"] is { } filters && !(filters is JsonValue fiv && fiv.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.Add(new(at + "/filters", "wrong-type", "Def_Err_Type", "filters is true or false."));
         if (root["fromQuery"] is { } fq && (fq is not JsonArray fql || fql.Count == 0 || fql.Any(n => Str(n) is not { } q || !QueryName.IsMatch(q))))
             errors.Add(new(at + "/fromQuery", "wrong-type", "Def_Err_Type", "fromQuery is a list of query parameter names."));
     }
@@ -154,7 +156,7 @@ public sealed record RouteMatch(string Location, bool Permanent);
 /// <summary>The compiled table: matches a request path and builds the target location. Rebuilt only when the published routes change (the signature of their content hashes).</summary>
 public sealed class RouteTable(IDefinitionStore store)
 {
-    private sealed record Entry(string Pattern, TemplateMatcher Matcher, string Target, bool Permanent, string Key, IReadOnlyList<string>? FromQuery = null);
+    private sealed record Entry(string Pattern, TemplateMatcher Matcher, string Target, bool Permanent, string Key, IReadOnlyList<string> FromQuery, bool Filters);
     private sealed record Compiled(string Signature, IReadOnlyList<Entry> Entries, RouteConvention Convention);
     private volatile Compiled _compiled = new("", [], RouteConvention.Empty);
 
@@ -174,11 +176,13 @@ public sealed class RouteTable(IDefinitionStore store)
             segments.Clear();
             if (!e.Matcher.TryMatch("/" + trimmed, segments)) continue;
             var carried = queryString;
-            if (e.FromQuery is { Count: > 0 } names)
+            var names = e.FromQuery;
+            if (names.Count > 0 || (e.Filters && query is not null))
             {
-                if (query is not { } values || names.Any(n => !values.TryGetValue(n, out var qv) || string.IsNullOrEmpty(qv.ToString()))) continue;
-                foreach (var n in names) segments[n] = values[n].ToString();
-                var rest = values.Where(q => !names.Contains(q.Key, StringComparer.Ordinal)).SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string?>(q.Key, v))).ToList();
+                if (names.Any(n => query?.TryGetValue(n, out var qv) != true || string.IsNullOrEmpty(qv.ToString()))) continue;
+                foreach (var n in names) segments[n] = query![n].ToString();
+                var rest = query!.Where(q => !names.Contains(q.Key, StringComparer.Ordinal))
+                    .SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string?>(e.Filters && !q.Key.StartsWith("f.", StringComparison.Ordinal) ? "f." + q.Key : q.Key, v))).ToList();
                 carried = rest.Count == 0 ? null : Microsoft.AspNetCore.Http.QueryString.Create(rest).Value;
             }
             var target = Regex.Replace(e.Target, @"\{([A-Za-z_][A-Za-z0-9_]*)\}", m => segments.TryGetValue(m.Groups[1].Value, out var v) ? Uri.EscapeDataString(v?.ToString() ?? "") : "");
@@ -197,7 +201,7 @@ public sealed class RouteTable(IDefinitionStore store)
     /// the <c>fromQuery</c> parameters <c>1</c>), so whoever lists the old addresses asks the table itself where each goes (an earlier row may win).
     /// </summary>
     public async Task<IReadOnlyList<Row>> RowsAsync(string appKey = "core", CancellationToken ct = default)
-        => (await CompileAsync(appKey, ct)).Entries.Select(e => new Row(e.Pattern, e.Target, e.Permanent, e.Key, e.FromQuery ?? [], Sample(e.Pattern),
+        => (await CompileAsync(appKey, ct)).Entries.Select(e => new Row(e.Pattern, e.Target, e.Permanent, e.Key, e.FromQuery, Sample(e.Pattern),
             e.FromQuery is { Count: > 0 } names ? "?" + string.Join('&', names.Select(n => n + "=1")) : null)).ToList();
 
     private static string Sample(string pattern)
@@ -230,7 +234,7 @@ public sealed class RouteTable(IDefinitionStore store)
                 var pattern = (string)pj!; var target = (string)tj!;
                 if (RouteDefinitionKind.PatternProblem(pattern, hostAddress: true) is not null) continue;
                 entries.Add(new Entry(pattern, new TemplateMatcher(TemplateParser.Parse(pattern), new RouteValueDictionary()), target, o["permanent"] is JsonValue pv && pv.GetValueKind() == JsonValueKind.True, r.Key,
-                    RouteDefinitionKind.FromQuery(o)));
+                    RouteDefinitionKind.FromQuery(o), o["filters"] is JsonValue fv && fv.GetValueKind() == JsonValueKind.True));
             }
         }
         // a page may declare its own public route: /{route} shows /p/{key}
@@ -240,7 +244,7 @@ public sealed class RouteTable(IDefinitionStore store)
             var pattern = ((string)rv!).Trim('/');
             // SCRUM-1250: a row of a route definition wins over a page's route of the same pattern in any case (the template matcher ignores case), as the endpoint it replaced did
             if (pattern.Length == 0 || RouteDefinitionKind.PatternProblem(pattern) is not null || entries.Any(e => string.Equals(e.Pattern, pattern, StringComparison.OrdinalIgnoreCase))) continue;
-            entries.Add(new Entry(pattern, new TemplateMatcher(TemplateParser.Parse(pattern), new RouteValueDictionary()), "/p/" + p.Key, false, p.Key));
+            entries.Add(new Entry(pattern, new TemplateMatcher(TemplateParser.Parse(pattern), new RouteValueDictionary()), "/p/" + p.Key, false, p.Key, [], false));
         }
         // OrderBy is stable, so the rows of one route list keep their order
         var compiled = new Compiled(signature, entries.OrderBy(e => e.Pattern.Contains('{') ? 1 : 0).ThenBy(e => e.Key, StringComparer.Ordinal).ToList(),

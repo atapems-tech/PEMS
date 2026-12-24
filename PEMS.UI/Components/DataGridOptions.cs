@@ -49,6 +49,8 @@ public sealed record GridColumn
     public bool RevealOnHover { get; init; }
     /// <summary>SCRUM-1249: for a column of type <c>due-date</c>, optional boolean row field indicating the item is overdue.</summary>
     public string? OverdueField { get; init; }
+    /// <summary>SCRUM-1385: the key the column had before: a layout or a view the user saved under it is kept for the column.</summary>
+    public string? FormerKey { get; init; }
 }
 
 /// <summary>A button of the bulk bar: it posts the selected ids (or "all matching" with the query) as JSON to <see cref="Url"/>.</summary>

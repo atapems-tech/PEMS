@@ -534,7 +534,8 @@
       "landscape": { "description": { "en": "A landscape page for the PDF.", "fa": "صفحه افقی برای PDF." } },
       "get": { "type": "boolean", "description": { "en": "The action may be run by a link (GET), not only by a form.", "fa": "کنش می‌تواند با پیوند (GET) هم اجرا شود، نه فقط با فرم." } },
       "fileNameFrom": { "$ref": "#/inputs/action:file.export.fileNameFrom", "description": { "en": "Takes the file name from a row: dataSource, field, suffix.", "fa": "نام فایل را از یک ردیف می‌گیرد: dataSource، field، suffix." } },
-      "dateSeparator": { "type": "string", "description": { "en": "The character between the file name and its date.", "fa": "نویسه میان نام فایل و تاریخ آن." } }
+      "dateSeparator": { "type": "string", "description": { "en": "The character between the file name and its date.", "fa": "نویسه میان نام فایل و تاریخ آن." } },
+      "dateFormat": { "type": "string", "description": { "en": "How the date of the file name is written, with the time when wanted: yyyyMMdd (default), yyyyMMdd_HHmm.", "fa": "شیوه نوشتن تاریخ در نام فایل، در صورت نیاز همراه ساعت: yyyyMMdd (پیش‌فرض)، yyyyMMdd_HHmm." } }
     } },
     "action:file.download": { "type": "object", "description": { "en": "The parameters of the action handler file.download.", "fa": "پارامترهای هندلر کنش file.download." }, "properties": {
       "field": { "description": { "en": "The field this part reads or writes.", "fa": "فیلدی که این بخش می‌خواند یا می‌نویسد." } },
@@ -1695,7 +1696,8 @@
       "target": { "description": { "en": "The target: the model or entity a lookup points to, or the address a route leads to.", "fa": "مقصد: مدل یا موجودیتی که جست‌وجو به آن اشاره می‌کند، یا نشانی‌ای که مسیر به آن می‌رسد." } },
       "permanent": { "description": { "en": "A permanent redirect.", "fa": "تغییر مسیر دائمی." } },
       "fromQuery": { "description": { "en": "Query parameters carried into the target.", "fa": "پارامترهای پرس‌وجو که به مقصد برده می‌شوند." } },
-      "oldAddress": { "description": { "en": "The pattern is an old address kept as a redirect.", "fa": "الگو یک نشانی قدیمی است که به‌صورت تغییر مسیر نگه داشته شده است." } }
+      "oldAddress": { "description": { "en": "The pattern is an old address kept as a redirect.", "fa": "الگو یک نشانی قدیمی است که به‌صورت تغییر مسیر نگه داشته شده است." } },
+      "filters": { "type": "boolean", "description": { "en": "The query of the request is handed on as filters of the list: name becomes f.name.", "fa": "پارامترهای درخواست به‌صورت پالایه فهرست برده می‌شوند: name به f.name تبدیل می‌شود." } }
     } },
     "routes": { "type": "object", "description": { "en": "The inputs of routes.", "fa": "ورودی‌های routes." }, "properties": {
       "routes": { "type": "array", "items": { "$ref": "#/inputs/route" }, "description": { "en": "The routes of the table.", "fa": "مسیرهای این جدول." } }

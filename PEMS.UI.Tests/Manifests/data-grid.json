@@ -223,6 +223,12 @@
                 "string",
                 "null"
               ]
+            },
+            "formerKey": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [

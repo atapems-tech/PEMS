@@ -74,6 +74,24 @@ public sealed class ListsAndFormsShippedTests
         => Assert.Equal(file, (string?)ShippedDefinitions.Payload("action", action)["parameters"]!["fileName"]);
 
     [Theory]
+    [InlineData("document-register-export")]
+    [InlineData("document-register-export-selected")]
+    [InlineData("letter-export-xlsx")]
+    [InlineData("letter-export-csv")]
+    public void The_file_name_of_a_register_holds_the_time(string action)
+        => Assert.Equal("yyyyMMdd_HHmm", (string?)ShippedDefinitions.Payload("action", action)["parameters"]!["dateFormat"]);
+
+    [Theory]
+    [InlineData("eng-docs", "status discipline type project")]
+    [InlineData("document-register", "status discipline project")]
+    public void A_saved_view_of_a_list_still_knows_its_columns(string page, string former)
+    {
+        var columns = Objects(ShippedDefinitions.ContainerPayload("screen", "core." + page)).Single(o => o["viewsKey"] is not null)["columns"]!.AsArray().OfType<JsonObject>().ToList();
+        Assert.Equal(former.Split(' ').Order(), columns.Select(c => (string?)c["formerKey"]).OfType<string>().Order());
+        Assert.DoesNotContain(columns, c => former.Split(' ').Contains((string?)c["key"]));
+    }
+
+    [Theory]
     [InlineData("permit-locations")]
     [InlineData("work-request-locations")]
     public void A_location_is_chosen_by_its_code_and_its_path(string source)

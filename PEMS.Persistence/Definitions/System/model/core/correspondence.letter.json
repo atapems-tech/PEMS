@@ -1399,7 +1399,8 @@
                 },
                 "format": "yyyy-MM-dd"
               }
-            ]
+            ],
+            "dateFormat": "yyyyMMdd_HHmm"
           }
         }
       },
@@ -1540,7 +1541,8 @@
                 },
                 "format": "yyyy-MM-dd"
               }
-            ]
+            ],
+            "dateFormat": "yyyyMMdd_HHmm"
           }
         }
       },

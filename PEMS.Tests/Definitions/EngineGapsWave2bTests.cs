@@ -209,6 +209,8 @@ public sealed class EngineGapsWave2bTests
         var export = new FileExportAction(null!);
         var ok = export.ValidateParameters(J("""{ "dataSource": "x", "format": "xlsx", "dateSeparator": "_", "columns": [ { "field": "a", "header": { "en": "A", "fa": "آ" } } ] }"""));
         Assert.DoesNotContain(ok, e => e.Pointer == "/dateSeparator");
+        foreach (var (stamp, valid) in new[] { ("yyyyMMdd_HHmm", true), ("d", false), ("yyyy/MM", false) })   // SCRUM-1385
+            Assert.Equal(!valid, export.ValidateParameters(J($$"""{ "dataSource": "x", "format": "xlsx", "dateFormat": "{{stamp}}", "columns": [ { "field": "a", "header": { "en": "A", "fa": "آ" } } ] }""")).Any(e => e.Pointer == "/dateFormat"));
         Assert.Contains("/dateSeparator", export.ValidateParameters(J("""{ "dataSource": "x", "format": "xlsx", "dateSeparator": "+", "columns": [ { "field": "a", "header": { "en": "A", "fa": "آ" } } ] }""")).Select(e => e.Pointer));
     }
 }
