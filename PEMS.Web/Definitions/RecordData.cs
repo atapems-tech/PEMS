@@ -196,7 +196,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     /// <summary>SCRUM-1250 (P8): the words of the where grammar, for a definition error.</summary>
     public const string WhereShape = "where is an object: a field to a value or to operators (eq, ne, gt, gte, lt, lte, in, notIn, null), a path lookup.field, \"$or\" (2 to 10 groups), exists / notExists ({ model | entity, match, user | userId | employee, where }), and on a link list linkedFrom / linkedTo ({ model, field, id }).";
 
-    public static readonly IReadOnlySet<string> WhereOperators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", EntityFilters.IsNull, RecordCodeKey.Equal, RecordCodeKey.Has };   // SCRUM-1250 (ERP round 1): codeEq, codeHas (RecordCodeKey)
+    public static readonly IReadOnlySet<string> WhereOperators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", "contains", EntityFilters.IsNull, RecordCodeKey.Equal, RecordCodeKey.Has };   // SCRUM-1250 (ERP round 1): codeEq, codeHas (RecordCodeKey)
 
     /// <summary>SCRUM-1250 (E13): the conditions so far, ANDed, without <c>WHERE</c> (<c>1 = 1</c> for none): a measure's own where inside a <c>CASE</c>.</summary>
     public string Condition => _conditions.Count == 0 ? "1 = 1" : string.Join(" AND ", _conditions);
@@ -354,6 +354,10 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
 {
     public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);   // SCRUM-1283
 
+    /// <summary>SCRUM-1086: a parameter of the request, also when the page sends it as a filter ("f.id=7"): the where of a count binds it as the where of the source does.</summary>
+    private static string? Asked(GridDataRequest request, string name)
+        => request.Query?.GetValueOrDefault(name) ?? request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value;
+
     public string Key => "record";
     public IReadOnlyCollection<string>? AllowedRoles => null;
     public const int MaxTreeRows = 2000;
@@ -418,6 +422,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         foreach (var named in new[] { "inactiveParam", "versionAs" })   // SCRUM-1250 (wave 2c)
             if (parameters?[named] is { } nameNode && !(EntityJson.Str(nameNode) is { } nameText && RecordLookups.ColumnName.IsMatch(nameText)))
                 errors.Add(new("/" + named, "wrong-type", "Def_Err_Type", named == "inactiveParam" ? "inactiveParam names the request parameter that adds the inactive rows when it is true (letters and digits)." : "versionAs names the new column that carries the row version (letters and digits)."));
+        RecordRootsOnly.Validate(parameters?[RecordRootsOnly.Parameter], fields, errors);   // SCRUM-1082
         if (parameters?["asStored"] is { } stored && !(stored is JsonValue sv0 && sv0.TryGetValue<bool>(out _))) errors.Add(new("/asStored", "wrong-type", "Def_Err_Type", "asStored is true or false: the fields as they are stored, without the Persian twin."));
         if (parameters?["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
         else if (parameters?["where"] is JsonObject whereShape && !RecordFilter.IsWhere(whereShape)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));   // SCRUM-1250 (P8)
@@ -538,6 +543,11 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             return request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name);
         }, ct);
         filter.Fixed(fixedWhere, request.UserName);
+        RecordRootsOnly.Apply(filter, type, JsonNode.Parse(request.Parameters.GetValueOrDefault(RecordRootsOnly.Parameter) ?? "null") as JsonObject, name =>   // SCRUM-1082
+        {
+            consumed.Add(name);
+            return request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name);
+        });
         var pageFilters = consumed.Count == 0 ? request.Grid.Filters : request.Grid.Filters.Where(f => !(f.Op is "eq" or "" && consumed.Contains(f.Field))).ToList();
         // SCRUM-1250 (wave 2, P5): "limit" caps the rows under the fixed conditions; what the user adds (filters, search, a tree level) then filters within them
         var cap = RecordReadColumns.Limit(request.Parameters.GetValueOrDefault("limit"));
@@ -553,7 +563,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         // SCRUM-1086 (ERP finish B3): or a count or a path: its filter and sort are by the value it shows (RecordShownColumns)
         var counted = JsonNode.Parse(request.Parameters.GetValueOrDefault("counts") ?? "[]") as JsonArray;
         async Task<RecordShownColumns.Column?> ShownAsync(string name) => cap is not null || fields.Contains(Source(name), StringComparer.OrdinalIgnoreCase) ? null
-            : await RecordShownColumns.OfAsync(scope.ServiceProvider, type, counted, labelled, Source(name), open, request.Roles, request.UserName, request.Culture, n => request.Query?.GetValueOrDefault(n), parameters, ct);
+            : await RecordShownColumns.OfAsync(scope.ServiceProvider, type, counted, labelled, Source(name), open, request.Roles, request.UserName, request.Culture, n => Asked(request, n), parameters, ct);
         // SCRUM-1086 (ERP finish B3): else a column worked out after the read: the list is then narrowed and ordered in memory (RecordWholeList)
         var added = RecordWholeList.Added(request.Parameters);
         var worked = new List<string>();
@@ -660,7 +670,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         }
         // SCRUM-1250: the second names. (wave 2) Each takes the value its source had as read, whatever the order of the names (a second name may be the name of another field),
         // and a second name of an added column waits for that column
-        var addedColumns = new[] { "counts", RecordSourceCounts.Property, "labels", "computed" }.SelectMany(k => (JsonNode.Parse(request.Parameters.GetValueOrDefault(k) ?? "[]") as JsonArray ?? []).OfType<JsonObject>())
+        var addedColumns = new[] { "counts", RecordSourceCounts.Property, RecordNearest.Property, "labels", "computed" }.SelectMany(k => (JsonNode.Parse(request.Parameters.GetValueOrDefault(k) ?? "[]") as JsonArray ?? []).OfType<JsonObject>())
             .Select(o => EntityJson.Str(o["name"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
         var readAliases = aliases.Where(a => !addedColumns.Contains(a.Source!)).ToList();
         foreach (var row in rows)
@@ -669,7 +679,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             for (var i = 0; i < readAliases.Count; i++) row[readAliases[i].Name] = read[i];
         }
         // SCRUM-1250 (wave 2, P5): the read-time columns of the page (a hidden field was read empty above, so nothing of it reaches a template or an expression)
-        await RecordReadColumns.ApplyAsync(scope.ServiceProvider, db, rows, request.Parameters, request.Roles, request.UserName, name => request.Query?.GetValueOrDefault(name), ct);
+        await RecordReadColumns.ApplyAsync(scope.ServiceProvider, db, rows, request.Parameters, request.Roles, request.UserName, name => Asked(request, name), ct);
         // SCRUM-1250 (wave 2): a second name may stand for an added column (a count, a label, a computed column): the code stays under one name, its text takes the old name
         if (addedColumns.Count > 0) foreach (var row in rows) foreach (var (aliasName, aliasSource) in aliases) if (addedColumns.Contains(aliasSource!)) row[aliasName] = row.GetValueOrDefault(aliasSource!);
         // SCRUM-1009: the option shape of a dependent select (GET /d/{key}?f.{arg}=value answers items[].value and items[].label)
@@ -848,6 +858,9 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
 /// </summary>
 public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
 {
+    /// <summary>SCRUM-1082: one row may hold the count of every folder of a list page.</summary>
+    public const int MaxMeasures = 20;
+
     /// <summary>SCRUM-1283: the read of the type, as the query asks it first; SCRUM-1301: and no field hidden from the reader in what the definition reads (<see cref="ReadsHidden"/>).</summary>
     public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
     {
@@ -1014,7 +1027,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         if (parameters?["months"] is { } monthsNode && (parameters["bucket"] is null || !(monthsNode is JsonValue mo && mo.TryGetValue<int>(out var months) && months is >= 1 and <= EntityAggregateProvider.MaxMonths)))
             errors.Add(new("/months", "range", "Def_Err_Range", $"months is a whole number from 1 to {EntityAggregateProvider.MaxMonths}, with bucket \"month\": the last months up to the current one, a month without rows counting 0."));
         if (parameters?["maxRows"] is { } mr && !(mr is JsonValue mv && mv.TryGetValue<int>(out var max) && max is >= 1 and <= EntityAggregateProvider.AbsoluteMaxRows)) errors.Add(new("/maxRows", "range", "Def_Err_Range", $"maxRows is a whole number from 1 to {EntityAggregateProvider.AbsoluteMaxRows}."));
-        if (parameters?["measures"] is not JsonArray measures || measures.Count is 0 or > 10) { errors.Add(new("/measures", "required", "Def_Err_Required", "measures is a list of 1 to 10 aggregates.")); return errors; }
+        if (parameters?["measures"] is not JsonArray measures || measures.Count is 0 or > MaxMeasures) { errors.Add(new("/measures", "required", "Def_Err_Required", $"measures is a list of 1 to {MaxMeasures} aggregates.")); return errors; }
         var names = new HashSet<string>(groups, StringComparer.Ordinal);
         var measured = new HashSet<string>(StringComparer.Ordinal);   // the plain measures a share or ratio may name
         for (var i = 0; i < measures.Count; i++)

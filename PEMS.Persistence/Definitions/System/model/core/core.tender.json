@@ -1927,9 +1927,15 @@
                 "permission": "Tender.View"
               },
               {
-                "name": "awardedTo",
+                "name": "awardedBidNumber",
                 "field": "awarded-bid",
-                "label": "{BidNumber} - {FinalValue} {Currency}"
+                "label": "BidNumber",
+                "columns": {
+                  "awardedVendor": "VendorId.Name",
+                  "awardedValue": "FinalValue",
+                  "awardedCurrency": "Currency"
+                },
+                "permission": "Tender.View"
               }
             ],
             "computed": [
@@ -1951,11 +1957,15 @@
               },
               {
                 "name": "canSendInvitations",
-                "expression": "(row['tender-status'] == 'Draft' or row['tender-status'] == 'Open')"
+                "expression": "hasPermission('Tender.Edit') and site.mail and (row['tender-status'] == 'Draft' or row['tender-status'] == 'Open')"
+              },
+              {
+                "name": "emailOff",
+                "expression": "!site.mail"
               },
               {
                 "name": "inviteClosedHint",
-                "expression": "!(row['tender-status'] == 'Draft' or row['tender-status'] == 'Open')"
+                "expression": "hasPermission('Tender.Edit') and !(row['tender-status'] == 'Draft' or row['tender-status'] == 'Open')"
               },
               {
                 "name": "canCreateContract",
@@ -1964,6 +1974,10 @@
               {
                 "name": "hasContract",
                 "expression": "!isEmpty(row.contract)"
+              },
+              {
+                "name": "awardedTo",
+                "expression": "isEmpty(row['awarded-bid']) ? '' : trim(coalesce(row.awardedVendor, '') + ' — ' + coalesce(grouped(number(row.awardedValue)), '') + ' ' + coalesce(row.awardedCurrency, ''))"
               }
             ],
             "as": {

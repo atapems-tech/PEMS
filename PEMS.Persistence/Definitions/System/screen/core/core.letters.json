@@ -718,7 +718,7 @@
                   "blocks": [
                     {
                       "type": "link",
-                      "href": "/x/letter-export?format=xlsx&letterType={{params.letterType|url}}&letterNumber={{params.letterNumber|url}}&subject={{params.subject|url}}&sender={{params.sender|url}}&receiver={{params.receiver|url}}&projectId={{params.projectId|url}}&disciplineId={{params.disciplineId|url}}&status={{params.status|url}}&fromDate={{params.fromDate|url}}&toDate={{params.toDate|url}}&starred={{params.starred|url}}&priority={{params.priority|url}}&hasAttachments={{params.hasAttachments|url}}&hasReferrals={{params.hasReferrals|url}}&overdueReferral={{params.overdueReferral|url}}&overdueResponse={{params.overdueResponse|url}}&unread={{params.unread|url}}&q={{params.q|url}}&folder={{params.folder|url}}&tagId={{params.tagId|url}}&confidentiality={{params.confidentiality|url}}&view={{params.view|url}}",
+                      "href": "/a/letter-export-xlsx?f.letterType={{params.letterType|url}}&f.letterNumber={{params.letterNumber|url}}&f.subject={{params.subject|url}}&f.sender={{params.sender|url}}&f.receiver={{params.receiver|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.starred={{params.starred|url}}&f.priority={{params.priority|url}}&f.hasAttachments={{params.hasAttachments|url}}&f.hasReferrals={{params.hasReferrals|url}}&f.overdueReferral={{params.overdueReferral|url}}&f.overdueResponse={{params.overdueResponse|url}}&f.unread={{params.unread|url}}&f.q={{params.q|url}}&f.folder={{params.folder|url}}&f.tagId={{params.tagId|url}}&f.confidentiality={{params.confidentiality|url}}&f.view={{params.view|url}}",
                       "text": {
                         "en": "Export to Excel",
                         "fa": "خروجی Excel"
@@ -726,7 +726,7 @@
                     },
                     {
                       "type": "link",
-                      "href": "/x/letter-export?format=csv&letterType={{params.letterType|url}}&letterNumber={{params.letterNumber|url}}&subject={{params.subject|url}}&sender={{params.sender|url}}&receiver={{params.receiver|url}}&projectId={{params.projectId|url}}&disciplineId={{params.disciplineId|url}}&status={{params.status|url}}&fromDate={{params.fromDate|url}}&toDate={{params.toDate|url}}&starred={{params.starred|url}}&priority={{params.priority|url}}&hasAttachments={{params.hasAttachments|url}}&hasReferrals={{params.hasReferrals|url}}&overdueReferral={{params.overdueReferral|url}}&overdueResponse={{params.overdueResponse|url}}&unread={{params.unread|url}}&q={{params.q|url}}&folder={{params.folder|url}}&tagId={{params.tagId|url}}&confidentiality={{params.confidentiality|url}}&view={{params.view|url}}",
+                      "href": "/a/letter-export-csv?f.letterType={{params.letterType|url}}&f.letterNumber={{params.letterNumber|url}}&f.subject={{params.subject|url}}&f.sender={{params.sender|url}}&f.receiver={{params.receiver|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.starred={{params.starred|url}}&f.priority={{params.priority|url}}&f.hasAttachments={{params.hasAttachments|url}}&f.hasReferrals={{params.hasReferrals|url}}&f.overdueReferral={{params.overdueReferral|url}}&f.overdueResponse={{params.overdueResponse|url}}&f.unread={{params.unread|url}}&f.q={{params.q|url}}&f.folder={{params.folder|url}}&f.tagId={{params.tagId|url}}&f.confidentiality={{params.confidentiality|url}}&f.view={{params.view|url}}",
                       "text": {
                         "en": "Export to CSV",
                         "fa": "خروجی CSV"
@@ -1541,8 +1541,7 @@
             }
           ],
           "load": {
-            "model": "LetterCompose",
-            "action": "IncomingRecord",
+            "source": "letter-incoming-form",
             "args": {
               "templateId": "param:templateId"
             }
@@ -1773,13 +1772,16 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "entity-options",
           "parameters": {
-            "model": "LetterCompose",
-            "action": "Documents",
-            "value": "value",
-            "label": "label"
-          }
+            "entity": "Document",
+            "value": "DocumentId",
+            "label": "{DocumentNo} - {Title}",
+            "active": "IsActive",
+            "orderBy": "-CreatedDate",
+            "limit": 200
+          },
+          "permission": "Correspondence.Create"
         }
       },
       "letter-compose-requisitions-opts": {
@@ -1802,271 +1804,6 @@
             "orderBy": "-CreatedDate",
             "limit": 200
           }
-        }
-      },
-      "letter-compose-templates-opts": {
-        "version": 1,
-        "title": {
-          "en": "Letter templates",
-          "fa": "قالب‌های نامه"
-        },
-        "description": {
-          "en": "Letter templates",
-          "fa": "قالب‌های نامه"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "LetterTemplate",
-            "value": "LetterTemplateId",
-            "label": "Name",
-            "active": "IsActive",
-            "orderBy": [
-              "Name",
-              "LetterTemplateId"
-            ]
-          }
-        }
-      },
-      "letter-counts": {
-        "version": 1,
-        "title": {
-          "en": "Correspondence folders",
-          "fa": "پوشه‌های مکاتبات"
-        },
-        "description": {
-          "en": "Correspondence folders",
-          "fa": "پوشه‌های مکاتبات"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterPage",
-            "action": "Counts"
-          }
-        }
-      },
-      "letter-list": {
-        "version": 1,
-        "title": {
-          "en": "Correspondence",
-          "fa": "مکاتبات"
-        },
-        "description": {
-          "en": "Correspondence",
-          "fa": "مکاتبات"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterPage",
-            "action": "List",
-            "args": {
-              "letterType": "param:letterType",
-              "letterNumber": "param:letterNumber",
-              "subject": "param:subject",
-              "sender": "param:sender",
-              "receiver": "param:receiver",
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "status": "param:status",
-              "fromDate": "param:fromDate",
-              "toDate": "param:toDate",
-              "starred": "param:starred",
-              "priority": "param:priority",
-              "hasAttachments": "param:hasAttachments",
-              "hasReferrals": "param:hasReferrals",
-              "overdueReferral": "param:overdueReferral",
-              "overdueResponse": "param:overdueResponse",
-              "unread": "param:unread",
-              "q": "param:q",
-              "folder": "param:folder",
-              "tagId": "param:tagId",
-              "confidentiality": "param:confidentiality",
-              "view": "param:view"
-            }
-          }
-        }
-      }
-    },
-    "actions": {
-      "letter-bulk": {
-        "version": 1,
-        "title": {
-          "en": "Run an action on the selected letters",
-          "fa": "اجرای عملیات روی نامه‌های انتخاب‌شده"
-        },
-        "description": {
-          "en": "Run an action on the selected letters",
-          "fa": "اجرای عملیات روی نامه‌های انتخاب‌شده"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Letter",
-            "action": "Bulk",
-            "args": {
-              "op": "field:action",
-              "ids": "field:ids",
-              "reason": "field:reason",
-              "tagId": "field:tagId"
-            }
-          },
-          "success": {
-            "en": "Done.",
-            "fa": "انجام شد."
-          },
-          "redirect": "/p/letters",
-          "redirectBack": true
-        }
-      },
-      "letter-editor-image": {
-        "version": 1,
-        "title": {
-          "en": "Letter editor picture",
-          "fa": "تصویر ویرایشگر نامه"
-        },
-        "description": {
-          "en": "Stores a picture chosen in the rich text editor of a letter",
-          "fa": "ذخیره‌ی تصویر انتخاب‌شده در ویرایشگر متن نامه"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "LetterCompose",
-            "action": "EditorImage",
-            "args": {
-              "file": "file:file"
-            },
-            "upload": {
-              "profile": "image",
-              "maxFileMb": 10
-            }
-          },
-          "success": {
-            "en": "The picture was stored.",
-            "fa": "تصویر ذخیره شد."
-          }
-        }
-      },
-      "letter-row-archive-me": {
-        "version": 1,
-        "title": {
-          "en": "Archive a letter for me",
-          "fa": "بایگانی نامه برای من"
-        },
-        "description": {
-          "en": "Archive a letter for me",
-          "fa": "بایگانی نامه برای من"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Letter",
-            "action": "Bulk",
-            "args": {
-              "op": "literal:archiveme",
-              "ids": "field:id"
-            }
-          },
-          "success": {
-            "en": "Done.",
-            "fa": "انجام شد."
-          },
-          "redirect": "/p/letters",
-          "redirectBack": true
-        }
-      },
-      "letter-row-read": {
-        "version": 1,
-        "title": {
-          "en": "Mark a letter of the list as read",
-          "fa": "علامت خوانده‌شده برای نامه‌ی فهرست"
-        },
-        "description": {
-          "en": "Mark a letter of the list as read (also run quietly when a user who chose it opens the letter)",
-          "fa": "علامت خوانده‌شده برای نامه‌ی فهرست (هنگام باز کردن نامه هم، اگر کاربر انتخاب کرده باشد، اجرا می‌شود)"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Letter",
-            "action": "Bulk",
-            "args": {
-              "op": "literal:read",
-              "ids": "field:id"
-            }
-          },
-          "success": {
-            "en": "Done.",
-            "fa": "انجام شد."
-          },
-          "redirect": "/p/letters",
-          "redirectBack": true
-        }
-      },
-      "letter-row-star": {
-        "version": 1,
-        "title": {
-          "en": "Star or unstar a letter of the list",
-          "fa": "ستاره‌دار کردن نامه‌ی فهرست"
-        },
-        "description": {
-          "en": "Star or unstar a letter of the list",
-          "fa": "ستاره‌دار کردن نامه‌ی فهرست"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Letter",
-            "action": "ToggleStar",
-            "args": {
-              "letterId": "field:id"
-            }
-          },
-          "success": {
-            "en": "Done.",
-            "fa": "انجام شد."
-          },
-          "redirect": "/p/letters",
-          "redirectBack": true
-        }
-      },
-      "letter-row-trash": {
-        "version": 1,
-        "title": {
-          "en": "Move a letter to my trash",
-          "fa": "انتقال نامه به سطل زباله‌ی من"
-        },
-        "description": {
-          "en": "Move a letter to my trash",
-          "fa": "انتقال نامه به سطل زباله‌ی من"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Letter",
-            "action": "Bulk",
-            "args": {
-              "op": "literal:trash",
-              "ids": "field:id"
-            }
-          },
-          "success": {
-            "en": "Done.",
-            "fa": "انجام شد."
-          },
-          "redirect": "/p/letters",
-          "redirectBack": true
         }
       }
     }

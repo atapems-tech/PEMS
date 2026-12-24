@@ -37,6 +37,17 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// <summary>SCRUM-35: the number pattern of a text field (<c>RSK-{jyyyy}-{seq:4}</c>) the engine fills on create when the value is empty; see <see cref="RecordNumbering"/>.</summary>
     public string? Numbering { get; init; }
 
+    /// <summary>SCRUM-1130: <c>"numberingWhen": [ { "when": { "letter-type": "Incoming" }, "numbering": "..." } ]</c>: the pattern of the first case whose fields hold the given values (<c>"*"</c>: any value) takes the place of <see cref="Numbering"/>.</summary>
+    public IReadOnlyList<(IReadOnlyDictionary<string, string> When, string Numbering)>? NumberingCases { get; init; }
+
+    /// <summary>The pattern of this field for <paramref name="row"/>.</summary>
+    public string? NumberingOf(IReadOnlyDictionary<string, object?> row)
+    {
+        foreach (var (when, pattern) in NumberingCases ?? [])
+            if (when.All(w => EntityJson.Show(RecordValues.Shown(row.GetValueOrDefault(w.Key))) is var held && (w.Value == "*" ? held.Trim().Length > 0 : string.Equals(held, w.Value, StringComparison.OrdinalIgnoreCase)))) return pattern;
+        return Numbering;
+    }
+
     /// <summary>SCRUM-1250 (review finding 11): the other fields whose values a numbered field counts within (<c>numberingScope</c>): the <c>{seq:N}</c> number is the next one among the rows with the same values there (<c>C-001</c> for each document), not among the whole table. Null: the whole prefix.</summary>
     public IReadOnlyList<string>? NumberingScope { get; init; }
 
@@ -171,6 +182,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
 
     /// <summary>SCRUM-1014: how the rows are found by the global search (null = not searched); see <see cref="RecordSearch"/>.</summary>
     public RecordSearchSpec? Search { get; init; }
+
+    /// <summary>SCRUM-1130: the platform table whose rows this model follows (null = none); see <see cref="RecordFollows"/>.</summary>
+    public RecordFollow? Follows { get; init; }
 
     /// <summary>SCRUM-1210: the daily reminders of the rows (null = none); see <see cref="RecordReminders"/>.</summary>
     public IReadOnlyList<RecordReminder>? Reminders { get; init; }
@@ -814,6 +828,7 @@ public static class ModelRecords
                     Rollup = RecordRollups.Parse(f["rollup"]),   // SCRUM-1260: a total of the child rows of a model or record type, written by the engine
                     // SCRUM-1284: a numbered text field, filled inside the insert as a record type's (RecordNumbering); a pattern that does not validate is never read, so the insert never works out a wrong prefix
                     Numbering = type == "text" && EntityJson.Str(f["numbering"]) is { } numbering && (RecordNumbering.ModelPattern.IsMatch(numbering) || RecordNumbers.IsComposed(numbering)) ? numbering : null,   // SCRUM-1302 (A9): with lookup tokens
+                    NumberingCases = type == "text" && f["numbering"] is not null ? FieldNormalize.NumberingCases(f["numberingWhen"]) : null,   // SCRUM-1130
                     Scheme = type == "text" && f["numbering"] is null ? RecordNumberScheme.Parse(f[RecordNumberScheme.Property]) : null,   // SCRUM-1250 (ERP round 1)
                     NumberingScope = type == "text" && EntityJson.Str(f["numbering"]) is { } scoped && RecordNumbering.ModelPattern.IsMatch(scoped) ? FieldNormalize.NumberingScope(f["numberingScope"]) : null,   // SCRUM-1250: the sequence per value of these fields
                     // SCRUM-1302 (A13): the field formats of stream E's components (rich text, file, rank)
@@ -880,6 +895,7 @@ public static class ModelRecords
             Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles), root, Slug.Address(module, model)),   // SCRUM-1302: the rules of the cascading lookups after the model's own; A12: the singleton's
             Search = RecordSearch.Parse(root["search"], titleField, detail),
             Reminders = RecordReminders.Parse(root["reminders"], detail),
+            Follows = RecordFollows.Parse(root["follows"]),   // SCRUM-1130
             Index = RecordIndex.Parse(root["index"]),   // SCRUM-1250 (wave 2f)
             UniqueRules = RecordTypeKind.ParseUnique(root["unique"]),   // SCRUM-1284: the model's unique rules over several fields, read by the engine's unique check as a record type's
         };

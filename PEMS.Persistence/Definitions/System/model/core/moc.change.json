@@ -437,7 +437,8 @@
         "delete",
         "export",
         "toggle",
-        "transition"
+        "transition",
+        "read"
       ]
     },
     "detail": {
@@ -1886,11 +1887,11 @@
               },
               {
                 "name": "subLabel",
-                "expression": "text(row['risk-level']) + ' — ' + text(row.status)"
+                "expression": "text(row.riskName) + ' — ' + text(row.statusName)"
               },
               {
                 "name": "priority",
-                "expression": "row['risk-level'] == 'High' ? 'Urgent' : null"
+                "expression": "row['risk-level'] == 'high' ? 'Urgent' : null"
               },
               {
                 "name": "isAIProposed",
@@ -1906,7 +1907,17 @@
               "nodeId": "id",
               "label": "moc-number",
               "plannedOrDueDate": "requested-date"
-            }
+            },
+            "lookups": [
+              {
+                "name": "riskName",
+                "field": "risk-level"
+              },
+              {
+                "name": "statusName",
+                "field": "status"
+              }
+            ]
           }
         }
       }

@@ -41,7 +41,8 @@
           "po-number-raw": "PONumberRaw",
           "equipment-class": "EquipmentClassId",
           "classification-confidence": "ClassificationConfidence",
-          "classification-source": "ClassificationSource"
+          "classification-source": "ClassificationSource",
+          "related-mr": "RelatedMRId"
         },
         "system": {
           "is-active": "IsActive",
@@ -243,6 +244,17 @@
           "fa": "منبع طبقه‌بندی"
         },
         "maxLength": 20
+      },
+      {
+        "slug": "related-mr",
+        "type": "lookup",
+        "title": {
+          "en": "Requisition",
+          "fa": "درخواست خرید"
+        },
+        "target": "entity:MaterialRequisition",
+        "targetLabel": "MRNumber",
+        "labelWith": "model"
       }
     ],
     "access": {
@@ -1356,6 +1368,211 @@
             "as": {
               "equipmentId": "id",
               "tagNumber": "tag-number"
+            }
+          }
+        }
+      },
+      "equipment-head": {
+        "version": 1,
+        "title": {
+          "en": "Head of the equipment page",
+          "fa": "سربرگ صفحه تجهیز"
+        },
+        "description": {
+          "en": "One equipment with its place, parent, criticality, calibration status and the numbers of its lists.",
+          "fa": "یک تجهیز با محل، والد، اهمیت، وضعیت کالیبراسیون و تعداد هر یک از فهرست‌هایش."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.equipment",
+            "fields": [
+              "id",
+              "tag-number",
+              "name",
+              "equipment-type",
+              "project",
+              "discipline",
+              "manufacturer",
+              "model",
+              "status",
+              "description",
+              "area",
+              "pid-number",
+              "functional-location",
+              "parent-equipment",
+              "installation-date"
+            ],
+            "where": {
+              "id": "param:id"
+            },
+            "limit": 1,
+            "lookups": [
+              {
+                "name": "projectName",
+                "field": "project",
+                "label": "ProjectName"
+              },
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "Name"
+              },
+              {
+                "name": "functionalLocationBreadcrumb",
+                "field": "functional-location",
+                "label": "code",
+                "path": true
+              },
+              {
+                "name": "parentEquipmentTagNumber",
+                "field": "parent-equipment",
+                "label": "tag-number"
+              }
+            ],
+            "counts": [
+              {
+                "name": "childEquipmentCount",
+                "recordType": "assets.equipment",
+                "parent": "parent-equipment",
+                "on": "id",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              },
+              {
+                "name": "criticalityClass",
+                "recordType": "assets.equipment-criticality",
+                "parent": "equipment",
+                "on": "id",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true,
+                "measure": "latest",
+                "field": "criticality-class"
+              },
+              {
+                "name": "instruments",
+                "recordType": "assets.instrument",
+                "parent": "equipment",
+                "on": "id",
+                "everyRow": true
+              },
+              {
+                "name": "nextCalibrationDue",
+                "recordType": "assets.instrument",
+                "parent": "equipment",
+                "on": "id",
+                "everyRow": true,
+                "measure": "latest",
+                "field": "next-calibration-due"
+              },
+              {
+                "name": "documentsCount",
+                "recordType": "documents.item",
+                "parent": "equipment",
+                "on": "id",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              },
+              {
+                "name": "vDRItemsCount",
+                "recordType": "vdr.item",
+                "parent": "equipment",
+                "on": "id",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              },
+              {
+                "name": "workOrdersCount",
+                "recordType": "work.work-order",
+                "parent": "equipment",
+                "on": "id",
+                "everyRow": true
+              },
+              {
+                "name": "mOCCount",
+                "recordType": "moc.change",
+                "parent": "related-equipment",
+                "on": "id",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              },
+              {
+                "name": "nCRCount",
+                "recordType": "quality.ncr",
+                "parent": "equipment",
+                "on": "id",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              },
+              {
+                "name": "tQCount",
+                "recordType": "documents.technical-query",
+                "parent": "related-equipment",
+                "on": "id",
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              }
+            ],
+            "sourceCounts": [
+              {
+                "name": "mRCount",
+                "source": "equipment-mrs",
+                "match": {
+                  "id": "id"
+                }
+              },
+              {
+                "name": "workRequestsCount",
+                "source": "equipment-work-requests",
+                "match": {
+                  "id": "id"
+                }
+              }
+            ],
+            "nearest": [
+              {
+                "name": "pIDDocumentId",
+                "field": "pid-number",
+                "recordType": "documents.item",
+                "code": "document-no",
+                "match": {
+                  "project": "project"
+                },
+                "where": {
+                  "is-active": true
+                },
+                "everyRow": true
+              }
+            ],
+            "computed": [
+              {
+                "name": "calibrationStatus",
+                "expression": "row.instruments == 0 ? null : (isEmpty(row.nextCalibrationDue) ? 'Unknown' : (diffDays(today(), row.nextCalibrationDue) > 0 ? 'Overdue' : (diffDays(addDays(today(), 31), row.nextCalibrationDue) > 0 ? 'DueSoon' : 'OK')))"
+              }
+            ],
+            "as": {
+              "equipmentId": "id",
+              "tagNumber": "tag-number",
+              "equipmentType": "equipment-type",
+              "pIDNumber": "pid-number",
+              "functionalLocationId": "functional-location",
+              "parentEquipmentId": "parent-equipment",
+              "installationDate": "installation-date"
             }
           }
         }

@@ -42,6 +42,8 @@ public static class ModuleDataAppliers
         problems.AddRange(await PermissionSetApplier.ApplyAsync(services, ct));
         // SCRUM-1001: value lists and sample rows of the modules into their record types (samples only where Definitions:Samples:Apply is true)
         problems.AddRange(await RecordReferenceDataApplier.ApplyAsync(services, ct));
+        // SCRUM-1130: the models that keep a row for every row of a platform table get the missing ones
+        problems.AddRange(await RecordFollows.ApplyAsync(services, ct));
         // SCRUM-999: the workflow definitions of the modules (new: published; changed: upstream draft for review)
         problems.AddRange(await PEMS.Persistence.Workflow.WorkflowDefinitionApplier.ApplyAsync(services, ct));
         return problems;

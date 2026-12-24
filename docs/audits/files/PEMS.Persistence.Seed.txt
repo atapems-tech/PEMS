@@ -24,8 +24,6 @@ PEMS.Persistence/Seed/NumberingBackfillSeeder.cs | clean | 3013271acb |  |
 PEMS.Persistence/Seed/NumberingSchemeSeeder.cs | clean | 03fd4bd69e |  | 
 PEMS.Persistence/Seed/OperationsOrganizationSeeder.cs | clean | 423bdef1e9 |  | 
 PEMS.Persistence/Seed/PMTemplateSeeder.cs | clean | 24f8b1d8ee |  | 
-PEMS.Persistence/Seed/PartCatalogueSeeder.cs | fix | 517ba74d67 | module-code 153 | 
-PEMS.Persistence/Seed/PartCatalogueWorkflowSeeder.cs | fix | 18e6948dcb | module-code 99 | 
 PEMS.Persistence/Seed/ProcurementReadViewSeeder.cs | fix | 36a0b836a1 | module-code 36 | 
 PEMS.Persistence/Seed/QCDisciplineSeeder.cs | fix | 56e4670b51 | module-code 8 | 
 PEMS.Persistence/Seed/QualificationCertificationSeeder.cs | clean | 0a90db0065 |  | 

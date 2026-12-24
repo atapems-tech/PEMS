@@ -15,7 +15,7 @@ namespace PEMS.Web.Functions.Documents;
 /// Was: SCRUM-838: the engineering document page as read operations over the services of EngineeringDocumentsController.Details.
 /// Contract: SCRUM-838: the reads of the engineering document page (EngineeringDocumentsController.Details), with the discipline scope the controller applied, and the pin of the viewer, as operations.
 /// </summary>
-public sealed class EngDocDetailsFunctions(IEngineeringDocumentService documents, IDocumentWorkflowService workflow, ILetterService letters,
+public sealed class EngDocDetailsFunctions(IEngineeringDocumentService documents, IDocumentWorkflowService workflow, IRecordRows rows,
     IAccessControlService access, IPermissionService permissions, ICurrentUserService currentUser, PEMSDbContext context, IStringLocalizer<SharedResource> localizer)
 {
     private static readonly string[] StageOrder = ["Draft", "Submitted", "IDC Review", "Checked", "Approved", "Issued", "ClientReview"];
@@ -105,7 +105,8 @@ public sealed class EngDocDetailsFunctions(IEngineeringDocumentService documents
 
     [PEMS.Application.Common.PemsOperation("EngDocDetail", "Letters", "EngineeringDocuments.View")]
     public async Task<List<EngDocLetterRow>> LettersAsync(int id)
-        => await VisibleAsync(id) == null ? [] : (await letters.GetRelatedToDocumentAsync(id)).Select(l => new EngDocLetterRow(l.LetterId, l.LetterType, l.LetterNumber, l.Subject, l.LetterDate, l.Status)).ToList();
+        => await VisibleAsync(id) == null ? [] : (await rows.RowsAsync("correspondence.letter", ["letter-type", "letter-number", "subject", "letter-date", "status"], new System.Text.Json.Nodes.JsonObject { ["related-document"] = id, ["is-active"] = true }, "-letter-date"))
+            .Select(l => new EngDocLetterRow(Convert.ToInt32(l["id"]), Convert.ToString(l["letter-type"]) ?? "", Convert.ToString(l["letter-number"]) ?? "", Convert.ToString(l["subject"]) ?? "", Convert.ToDateTime(l["letter-date"]), Convert.ToString(l["status"]) ?? "")).ToList();   // SCRUM-1080: the rows of the letter model
 
     [PEMS.Application.Common.PemsOperation("EngDocDetail", "Preview", "EngineeringDocuments.View")]
     public async Task<List<EngDocPreviewRow>> PreviewAsync(int id)

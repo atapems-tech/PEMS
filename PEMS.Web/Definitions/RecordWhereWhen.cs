@@ -6,12 +6,13 @@ namespace PEMS.Web.Definitions;
 // of the filter once, and the read applies them when the request's parameter has the asked value:
 //   "$when": [ { "param": "lowOnly", "where": { "exists": { ... } } },                      applied when the parameter is "true" (the default value asked)
 //              { "param": "scope", "equals": "mine", "where": { "owner": "$userEmployee" } } ]
-// 1 to 5 entries; the inner where is the where grammar without "$when" and without "byParam"; its entries may not repeat an entry of the where around it or of another entry
-// (an entry of a where has one place). The parameter is read as "param:" is (the grid filter f.name or the query value). Only at the top level of a where.
+// SCRUM-1082: beside "equals", "not": ["all", "trash"] (the parameter is none of these values; also when the request gives none) and "given": true (any value).
+// 1 to 30 entries; the inner where is the where grammar without "$when" and without "byParam". Entries that name the same field or part are joined ("$all"): none replaces another.
+// The parameter is read as "param:" is (the grid filter f.name or the query value). Only at the top level of a where.
 public static class RecordWhereWhen
 {
     public const string Key = "$when";
-    public const int Max = 5;
+    public const int Max = 30;
     private const string DefaultValue = "true";
 
     private static IEnumerable<JsonObject> Entries(JsonNode? node) => (node as JsonArray ?? []).OfType<JsonObject>();
@@ -20,15 +21,16 @@ public static class RecordWhereWhen
     public static bool Shape(JsonNode? node, JsonObject outer)
     {
         if (node is not JsonArray { Count: >= 1 and <= Max } list || list.Any(e => e is not JsonObject)) return false;
-        var taken = new HashSet<string>(outer.Select(o => o.Key), StringComparer.Ordinal);
         foreach (var entry in Entries(list))
         {
             if (entry.Any(p => !PEMS.Application.Definitions.CatalogInputs.Of("where.when").Contains(p.Key))) return false;
             if (EntityJson.Str(entry["param"]) is not { } name || !RecordLookups.Label.IsMatch(name)) return false;
+            if (new[] { "equals", "not", "given" }.Count(k => entry[k] is not null) > 1) return false;
+            if (entry["not"] is { } not && !(not is JsonArray { Count: >= 1 and <= 20 } values && values.All(v => EntityJson.Str(v) is { Length: > 0 and <= 100 }))) return false;
+            if (entry["given"] is { } given && !(given is JsonValue gv && gv.TryGetValue<bool>(out var on) && on)) return false;
             if (entry["equals"] is { } equals && !(equals is JsonValue && EntityJson.Str(equals) is { Length: > 0 and <= 100 })) return false;
             if (entry["where"] is not JsonObject inner || inner.ContainsKey(Key) || inner.Any(p => p.Value is JsonObject o && o.ContainsKey(RecordWhere.ByParam))) return false;
             if (!RecordWhere.IsWhere(inner, requireEntry: true)) return false;
-            if (inner.Any(p => !taken.Add(p.Key))) return false;
         }
         return true;
     }
@@ -36,17 +38,36 @@ public static class RecordWhereWhen
     /// <summary>The own fields the inner wheres read (for the start-up check of a where's names).</summary>
     public static IEnumerable<string> FieldNames(JsonNode? node) => Entries(node).SelectMany(e => RecordWhere.FieldNames(e["where"] as JsonObject));
 
+    /// <summary>Whether the entry holds for the value the request gives: any (<c>given</c>), none of <c>not</c>, or the one of <c>equals</c> ("true" when left out).</summary>
+    private static bool Asked(JsonObject entry, string? asked)
+        => entry["given"] is not null ? !string.IsNullOrEmpty(asked)
+            : entry["not"] is JsonArray not ? !not.Any(v => string.Equals(asked, EntityJson.Str(v), StringComparison.OrdinalIgnoreCase))
+            : string.Equals(asked, EntityJson.Str(entry["equals"]) ?? DefaultValue, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>The where with the entry replaced by the inner wheres the request asks for; the where itself when it has no such entry.</summary>
     public static JsonObject? Apply(JsonObject? where, Func<string, string?>? parameter)
     {
         if (where is null || !where.ContainsKey(Key)) return where;
         var applied = new JsonObject();
+        var joined = new List<JsonNode?>();   // SCRUM-1082: a group whose names the where holds already stands beside it
         foreach (var (name, value) in where) if (name != Key) applied[name] = value?.DeepClone();
         foreach (var entry in Entries(where[Key]))
         {
             var asked = parameter?.Invoke(EntityJson.Str(entry["param"]) ?? "")?.Trim();
-            if (!string.Equals(asked, EntityJson.Str(entry["equals"]) ?? DefaultValue, StringComparison.OrdinalIgnoreCase)) continue;
-            foreach (var (name, value) in entry["where"] as JsonObject ?? []) if (!applied.ContainsKey(name)) applied[name] = value?.DeepClone();
+            if (!Asked(entry, asked)) continue;
+            if (entry["where"] is not JsonObject inner) continue;
+            if (inner.Any(p => applied.ContainsKey(p.Key)))
+            {
+                // bound here: an optional parameter without a value drops its own condition only, never the whole list of groups; a missing required one stays, and the read then keeps no row
+                var bound = EntityFilters.BindParams(inner, parameter ?? (_ => null)) ?? inner;
+                if (bound.Count > 0) joined.Add(bound.DeepClone());
+            }
+            else foreach (var (name, value) in inner) applied[name] = value?.DeepClone();
+        }
+        if (joined.Count > 0)
+        {
+            foreach (var group in RecordWhereGroups.Groups(applied[RecordWhereGroups.AllKey])) joined.Add(group.DeepClone());
+            applied[RecordWhereGroups.AllKey] = new JsonArray(joined.ToArray());
         }
         return applied;
     }

@@ -255,27 +255,6 @@
           "permission": "Correspondence.View"
         }
       }
-    },
-    "sources": {
-      "letter-my-referrals": {
-        "version": 1,
-        "title": {
-          "en": "My referrals",
-          "fa": "ارجاع‌های من"
-        },
-        "description": {
-          "en": "My referrals",
-          "fa": "ارجاع‌های من"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterPage",
-            "action": "MyReferrals"
-          }
-        }
-      }
     }
   }
 }

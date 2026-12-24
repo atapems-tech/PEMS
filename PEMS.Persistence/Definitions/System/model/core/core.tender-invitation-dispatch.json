@@ -388,7 +388,7 @@
                                 }
                               },
                               {
-                                "$expr": "!isEmpty(row['contact-email'])"
+                                "$expr": "len(trim(row['contact-email'])) > 3 and len(trim(row['contact-email'])) <= 256 and len(before(trim(row['contact-email']), '@')) > 0 and contains(after(trim(row['contact-email']), '@'), '.') and !startsWith(after(trim(row['contact-email']), '@'), '.') and !contains(after(trim(row['contact-email']), '@'), '@') and !contains(trim(row['contact-email']), ' ')"
                               }
                             ]
                           }
@@ -597,7 +597,7 @@
             "computed": [
               {
                 "name": "canResend",
-                "expression": "(row.tenderStatus == 'Draft' or row.tenderStatus == 'Open') and (row['dispatch-status'] == 'Failed' or row['dispatch-status'] == 'Skipped')"
+                "expression": "hasPermission('Tender.Edit') and site.mail and (row.tenderStatus == 'Draft' or row.tenderStatus == 'Open') and (row['dispatch-status'] == 'Failed' or row['dispatch-status'] == 'Skipped')"
               }
             ],
             "as": {

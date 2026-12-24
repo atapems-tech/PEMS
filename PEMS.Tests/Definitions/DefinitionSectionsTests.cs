@@ -667,6 +667,7 @@ internal static class SpecSections
             ["singleton"] = ("model", "singleton"), ["reminders"] = ("reminders", null), ["search"] = ("search", null),   // rows added by SCRUM-1250 (N4)
             ["index"] = ("index", null),   // row added by SCRUM-1250 (wave 2f): the knowledge-base entry of a record
             ["attachments"] = ("storage", "attachments"),   // guideline 14 row added by SCRUM-1250 E7 (storage.attachments)
+            ["follows"] = ("storage", "follows"),   // guideline 14 row added by SCRUM-1130 (storage.follows)
             ["everyone"] = ("access", "everyone"), ["derivedOff"] = ("access", "derivedOff"), ["gates"] = ("access", "gates"), ["conditions"] = ("access", "conditions"), ["detailPage"] = ("detail", "page"), ["link"] = ("link", null), ["palette"] = ("palette", null),   // rows added by SCRUM-1250 (wave 3, E6)
                // rows added by SCRUM-1250 (MOC pilot, sections 12)
         },
@@ -675,6 +676,7 @@ internal static class SpecSections
             ["module"] = ("flow", "module"), ["context"] = ("flow", "context"), ["name"] = ("flow", "name"), ["description"] = ("flow", "description"), ["slug"] = ("flow", "slug"),
             ["model"] = ("flow", "model"), ["stages"] = ("statuses", null), ["statuses"] = ("statuses", null), ["transitions"] = ("transitions", null), ["legacy"] = ("legacy", null),
             ["timers"] = ("timers", null),   // row added by SCRUM-1250 (N4)
+            ["start"] = ("flow", "start"),   // guideline 14 row added by SCRUM-1080 (flow.start)
             ["rows"] = ("rows", null),   // row added by SCRUM-1250 (wave 2, Tasks): the P17 rows part of a flow
             ["facts"] = ("facts", null),   // row added by SCRUM-1069: what a flow reads besides the record's own fields
         },

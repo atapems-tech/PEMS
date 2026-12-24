@@ -343,7 +343,8 @@
         "delete",
         "export",
         "toggle",
-        "transition"
+        "transition",
+        "read"
       ]
     },
     "forms": {
@@ -818,6 +819,76 @@
               "correctiveAction": "corrective-action",
               "preventiveAction": "preventive-action",
               "dispositionedDate": "dispositioned-date"
+            }
+          }
+        }
+      },
+      "equipment-ncrs": {
+        "version": 1,
+        "title": {
+          "en": "Non-conformance reports of an equipment",
+          "fa": "گزارش‌های عدم انطباق یک تجهیز"
+        },
+        "description": {
+          "en": "The active non-conformance reports of one equipment, newest first.",
+          "fa": "گزارش‌های فعال عدم انطباق یک تجهیز، جدیدترین اول."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "quality.ncr",
+            "fields": [
+              "id",
+              "ncr-number",
+              "severity",
+              "status",
+              "raised-date"
+            ],
+            "where": {
+              "equipment": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "-raised-date"
+            ],
+            "lookups": [
+              {
+                "name": "severityName",
+                "field": "severity"
+              },
+              {
+                "name": "statusName",
+                "field": "status"
+              }
+            ],
+            "computed": [
+              {
+                "name": "nodeType",
+                "expression": "'NCR'"
+              },
+              {
+                "name": "subLabel",
+                "expression": "text(row.severityName) + ' — ' + text(row.statusName)"
+              },
+              {
+                "name": "priority",
+                "expression": "row.severity == 'critical' ? 'Urgent' : (row.severity == 'major' ? 'High' : null)"
+              },
+              {
+                "name": "isAIProposed",
+                "expression": "false"
+              },
+              {
+                "name": "isConfirmed",
+                "expression": "false"
+              }
+            ],
+            "allRows": true,
+            "as": {
+              "nodeId": "id",
+              "label": "ncr-number",
+              "plannedOrDueDate": "raised-date"
             }
           }
         }

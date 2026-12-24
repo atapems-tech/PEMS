@@ -1443,7 +1443,7 @@
             },
             {
               "pattern": "Letter/Export",
-              "target": "/x/letter-export"
+              "target": "/a/letter-export-xlsx"
             },
             {
               "pattern": "MaintenancePlan/Create",

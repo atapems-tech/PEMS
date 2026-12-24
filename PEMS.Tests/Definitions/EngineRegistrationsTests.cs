@@ -62,8 +62,8 @@ public class EngineRegistrationsTests
             "builder.Services.AddScoped<IExcelExportService, ExcelExportService>();",
             null),
         ("PEMS.Web.Definitions.EngineRegistrations.AddModelEngineJobs(builder.Services, builder.Configuration);",
-            "builder.Services.AddHostedService<PEMS.Web.BackgroundJobs.LetterReminderBackgroundService>();",
-            null),
+            "});",   // the end of AddRateLimiter
+            "builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationSubordinateResolver"),
     ];
 
     private static IConfiguration Config(string runAt = "06:30") =>

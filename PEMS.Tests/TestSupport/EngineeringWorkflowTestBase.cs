@@ -12,13 +12,12 @@ namespace PEMS.Tests.TestSupport;
 /// طبق Phase E-02: زیرساخت مشترک برای تست‌های گردش‌کار مدارک مهندسی - یک PEMSDbContext
 /// InMemory، تعریف گردش‌کار واقعی (EngineeringDocumentWorkflowSeeder، نه یک نسخه‌ی ساده‌شده‌ی
 /// جدا) و یک DocumentWorkflowService واقعی روی موتور WorkflowRuntimeService واقعی. تنها بخش
-/// Fake شده، ILetterService است (طبق توضیح FakeLetterService).
+/// Fake شده، IRecordCreator است (نامه‌ها و گیرنده‌ها رکورد مدل‌اند).
 /// </summary>
 public abstract class EngineeringWorkflowTestBase
 {
     protected PEMSDbContext Ctx { get; }
     protected DocumentWorkflowService WorkflowService { get; }
-    protected FakeLetterService Letters { get; }
     protected FakeRecordCreator Records { get; }
     protected Discipline DisciplineMech { get; }
     protected Discipline DisciplineElec { get; }
@@ -42,9 +41,8 @@ public abstract class EngineeringWorkflowTestBase
         SeedAccessControlPermissions();
 
         var runtime = new WorkflowRuntimeService(Ctx);
-        Letters = new FakeLetterService();
         Records = new FakeRecordCreator();
-        WorkflowService = new DocumentWorkflowService(Ctx, runtime, Letters, Records, new AccessControlService(Ctx));
+        WorkflowService = new DocumentWorkflowService(Ctx, runtime, Records, new AccessControlService(Ctx));
     }
 
     /// <summary>

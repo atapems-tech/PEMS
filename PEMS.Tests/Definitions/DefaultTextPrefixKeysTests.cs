@@ -8,7 +8,6 @@ using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
-using PEMS.Web.Functions.Correspondence;
 
 namespace PEMS.Tests.Definitions;
 
@@ -52,31 +51,5 @@ public sealed class DefaultTextPrefixKeysTests
         // MigratorCenter: a refused package is told by migrator.refused; every other action names itself through migrator.action.{action}
         AllIn("migrator.action.", Enum.GetValues<PackageAction>().Where(a => a != PackageAction.Refused).Select(a => a.ToString().ToLowerInvariant()));
         Assert.NotNull(DefaultTexts.Find("migrator.refused"));
-    }
-
-    [Fact]
-    public void Every_letter_status_type_priority_age_and_attention_reason_of_the_dashboard_has_a_text()
-    {
-        AllIn("letters.dashboard.", LetterStatuses.All);   // SCRUM-1282: the one list of the letter statuses
-        AllIn("letters.dashboard.", LetterTemplateService.LetterTypes.Concat(LetterComposeRules.ComposableTypes));
-        AllIn("letters.dashboard.", LetterTemplateService.Priorities.Concat(LetterComposeRules.Priorities));
-        AllIn("letters.dashboard.", LetterAgingBuckets.All);
-        AllIn("letters.dashboard.", LetterAttentionReasons.All);
-    }
-
-    private static readonly Regex StatusWrite = new(@"\b(?:letter|parent|l)\.Status\s*=\s*\x22(?<status>\w+)\x22", RegexOptions.Compiled);
-
-    [Fact]
-    public void The_one_list_of_letter_statuses_holds_every_status_the_rules_name_and_the_letter_services_write()   // SCRUM-1282
-    {
-        Assert.Equal(LetterStatuses.All.Count, LetterStatuses.All.Distinct(StringComparer.Ordinal).Count());
-        var named = LetterAccessRules.PreSendStatuses.Concat(LetterResponseRules.AnsweredChildStatuses).Concat(LetterResponseRules.FinishedStatuses)
-            .Concat([LetterReviewDecisions.Approved, LetterReviewDecisions.ReturnedForRevision, LetterReviewDecisions.Rejected, new PEMS.Domain.Entities.Letter().Status]);
-        Assert.Empty(named.Except(LetterStatuses.All, StringComparer.Ordinal));
-
-        var folder = Path.Combine(SupportedReleases.RepoRoot(), "PEMS.Web", "Functions", "Correspondence");
-        var written = Directory.EnumerateFiles(folder, "*.cs").SelectMany(f => StatusWrite.Matches(File.ReadAllText(f))).Select(m => m.Groups["status"].Value).Distinct(StringComparer.Ordinal).ToList();
-        Assert.Contains(LetterStatuses.Archived, written);   // the scan finds the writes (Archived was the one the old lists missed)
-        Assert.Empty(written.Except(LetterStatuses.All, StringComparer.Ordinal));
     }
 }

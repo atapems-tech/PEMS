@@ -1,7 +1,7 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.UI/Components/ActionButtonOptions.cs | clean | 27677f874e |  | 
 PEMS.UI/Components/BadgeOptions.cs | clean | aa8a475b08 |  | 
-PEMS.UI/Components/BlockOptions.cs | clean | 9b7e1f166d |  | 
+PEMS.UI/Components/BlockOptions.cs | clean | 54998fb87c |  | 
 PEMS.UI/Components/ButtonOptions.cs | clean | 688b3c9a78 |  | 
 PEMS.UI/Components/ButtonState.cs | clean | c4f54dec57 |  | 
 PEMS.UI/Components/ChatPanelOptions.cs | clean | cc244f5de3 |  | 
@@ -127,7 +127,7 @@ PEMS.UI/Components/PemsRelatedSave.razor | clean | 19ab75914d |  |
 PEMS.UI/Components/PemsRelatedTable.razor | clean | 9b33c37b62 |  | 
 PEMS.UI/Components/PemsRow.razor | clean | 38b27733d5 |  | 
 PEMS.UI/Components/PemsScriptIsland.razor | clean | 8eecb9d86d |  | 
-PEMS.UI/Components/PemsScriptTemplates.razor | clean | a55b07cfa6 |  | 
+PEMS.UI/Components/PemsScriptTemplates.razor | clean | a6b7fad7bd |  | 
 PEMS.UI/Components/PemsSideLink.razor | clean | 4405db21db |  | 
 PEMS.UI/Components/PemsSidePanelNav.razor | clean | ec35c6ae8f |  | 
 PEMS.UI/Components/PemsSidebar.razor | clean | 5c6f058d73 |  | 

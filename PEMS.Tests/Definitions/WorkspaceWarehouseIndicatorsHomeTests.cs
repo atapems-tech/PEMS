@@ -39,7 +39,6 @@ public class WorkspaceWarehouseIndicatorsHomeTests
         { "Kpi", "Targets", "Reliability.View", "Indicators" },
         { "Kpi", "TargetChoices", "Reliability.View", "Indicators" },
         { "Kpi", "SaveTarget", "Reliability.Edit", "Indicators" },
-        { "Report", "Correspondence", null, "Workspace" },
         { "Report", "Engineering", null, "Workspace" },
         { "Report", "Cmms", null, "Workspace" },
         { "Report", "Procurement", "ProcurementPackage.View", "Workspace" },
