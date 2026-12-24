@@ -320,7 +320,7 @@
                 "recordType": "core.procurement-communication-response",
                 "parent": "communication",
                 "measure": "list",
-                "template": "{response-date} {responded-by-name}: {response-text}",
+                "text": "{response-date} {responded-by-name}: {response-text}",
                 "order": "response-date",
                 "separator": "\n",
                 "permission": "Tender.View"

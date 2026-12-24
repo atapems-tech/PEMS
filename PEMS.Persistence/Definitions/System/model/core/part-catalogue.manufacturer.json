@@ -1,0 +1,105 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.manufacturer",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سازنده",
+    "en": "Manufacturer"
+  },
+  "description": {
+    "fa": "سازنده‌های مرجع کاتالوگ قطعه با نام نرمال‌شده، روی جدول PartCatalogueManufacturers.",
+    "en": "The manufacturers of the part catalogue with their compared name, on the table PartCatalogueManufacturers."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "manufacturer",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueManufacturer",
+        "table": {
+          "name": "PartCatalogueManufacturers",
+          "key": "ManufacturerId"
+        },
+        "columns": {
+          "name": "Name",
+          "normalized-name": "NormalizedName",
+          "is-local": "IsLocal",
+          "is-wrong": "IsWrong"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "fa": "نام",
+          "en": "Name"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "normalized-name",
+        "type": "text",
+        "title": {
+          "fa": "نام نرمال‌شده",
+          "en": "Compared name"
+        },
+        "maxLength": 200,
+        "normalize": [
+          "alphanumeric",
+          "upper"
+        ]
+      },
+      {
+        "slug": "is-local",
+        "type": "bool",
+        "title": {
+          "fa": "داخلی (LOCAL)",
+          "en": "Local"
+        },
+        "default": false
+      },
+      {
+        "slug": "is-wrong",
+        "type": "bool",
+        "title": {
+          "fa": "نادرست",
+          "en": "Wrong"
+        },
+        "default": false
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "permissions": {
+        "create": "PartCatalogue.Admin",
+        "edit": "PartCatalogue.Admin",
+        "delete": "PartCatalogue.Admin"
+      },
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

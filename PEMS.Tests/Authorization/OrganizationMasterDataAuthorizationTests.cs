@@ -43,27 +43,6 @@ public class OrganizationMasterDataAuthorizationTests
         return (ctx, permissionService, currentUser);
     }
 
-    private class FakeTeamService : ITeamService
-    {
-        public bool AddOrReactivateCalled;
-        public bool RemoveCalled;
-        public bool MoveCalled;
-        public Task AddOrReactivateMemberAsync(int teamId, int employeeId, int roleId) { AddOrReactivateCalled = true; return Task.CompletedTask; }
-        public Task RemoveMemberAsync(int teamMemberId) { RemoveCalled = true; return Task.CompletedTask; }
-        public Task MoveMemberAsync(int employeeId, int fromTeamId, int toTeamId, int roleId) { MoveCalled = true; return Task.CompletedTask; }
-    }
-
-    private class FakeCrewService : ICrewService
-    {
-        public bool CreateCalled;
-        public bool AddOrReactivateCalled;
-        public bool RemoveCalled;
-        public Task<(bool Success, string? Error, int? CrewId)> CreateAsync(string code, string name, int? workOrderId)
-        { CreateCalled = true; return Task.FromResult<(bool, string?, int?)>((true, null, 1)); }
-        public Task AddOrReactivateMemberAsync(int crewId, int employeeId, int roleId) { AddOrReactivateCalled = true; return Task.CompletedTask; }
-        public Task RemoveMemberAsync(int crewMemberId) { RemoveCalled = true; return Task.CompletedTask; }
-    }
-
     // ================= Team =================
 
 

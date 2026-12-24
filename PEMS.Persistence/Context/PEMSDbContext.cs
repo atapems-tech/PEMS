@@ -375,15 +375,9 @@ public class PEMSDbContext
     // طبق «PEMS — Equipment Passport Audit & CBM» فاز ۱ ممیزی §3.7
     public DbSet<ConditionPriorityMapping> ConditionPriorityMappings { get; set; }
 
-    // طبق «Functional Location Master Data Import»
-    public DbSet<FunctionalLocationImportBatch> FunctionalLocationImportBatches { get; set; }
-    public DbSet<FunctionalLocationImportRow> FunctionalLocationImportRows { get; set; }
-
     // طبق «PEMS CMMS — Equipment Functional Location Assignment & Import»: همون الگوی
     // Staging/Batch بالا - فقط برای پیشنهاد/تایید تخصیص Equipment.FunctionalLocationId موجود،
     // نه ساخت رکورد جدید.
-    public DbSet<EquipmentFunctionalLocationAssignmentBatch> EquipmentFunctionalLocationAssignmentBatches { get; set; }
-    public DbSet<EquipmentFunctionalLocationAssignmentRow> EquipmentFunctionalLocationAssignmentRows { get; set; }
 
     // طبق «PEMS CMMS — Data Migration & Controlled Data Onboarding»: همون الگوی Staging/Batch
     // بالا - برای رکورد تاریخچه‌ی نگهداری/تعمیر (MaintenanceHistory، Append-only).
@@ -452,8 +446,6 @@ public class PEMSDbContext
     public DbSet<WorkflowBinding> WorkflowBindings { get; set; }
     public DbSet<WorkflowConfigAudit> WorkflowConfigAudits { get; set; }
 
-    public DbSet<EquipmentImportBatch> EquipmentImportBatches { get; set; }
-    public DbSet<EquipmentImportRow> EquipmentImportRows { get; set; }
 
     public DbSet<RoutingRule> RoutingRules { get; set; }
     public DbSet<AIConfidenceSettings> AIConfidenceSettings { get; set; }
@@ -485,7 +477,6 @@ public class PEMSDbContext
     public DbSet<LetterContactGroup> LetterContactGroups { get; set; }
     public DbSet<LetterContactGroupMember> LetterContactGroupMembers { get; set; }
     public DbSet<LetterReminder> LetterReminders { get; set; }
-    public DbSet<LetterUserSetting> LetterUserSettings { get; set; }
 
     public DbSet<Tag> Tags { get; set; }
     public DbSet<LetterTag> LetterTags { get; set; }
@@ -955,39 +946,8 @@ public class PEMSDbContext
         // پیکربندی Document, EngineeringDocument, ContractDocument, MaintenanceDocument,
         // DocumentComment به PEMS.Persistence/Configurations/DocumentCoreConfigurations.cs منتقل شد.
 
-        // طبق درخواست: ایمپورت اکسل تجهیزات (CMMS)
-        modelBuilder.Entity<EquipmentImportBatch>()
-            .HasOne(x => x.Project)
-            .WithMany()
-            .HasForeignKey(x => x.ProjectId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<EquipmentImportBatch>()
-            .HasOne(x => x.ImportedBy)
-            .WithMany()
-            .HasForeignKey(x => x.ImportedById)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<EquipmentImportRow>()
-            .HasOne(x => x.Batch)
-            .WithMany(x => x.Rows)
-            .HasForeignKey(x => x.EquipmentImportBatchId)
-            .OnDelete(DeleteBehavior.Cascade);
-
         // طبق «PEMS CMMS — Equipment Functional Location Assignment & Import»: همون الگوی
         // Batch/Row بالا - فقط Staging پیشنهاد تخصیص، بدون ساخت Equipment/FunctionalLocation جدید.
-        modelBuilder.Entity<EquipmentFunctionalLocationAssignmentBatch>()
-            .HasOne(x => x.ImportedBy)
-            .WithMany()
-            .HasForeignKey(x => x.ImportedById)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<EquipmentFunctionalLocationAssignmentRow>()
-            .HasOne(x => x.Batch)
-            .WithMany(x => x.Rows)
-            .HasForeignKey(x => x.EquipmentFunctionalLocationAssignmentBatchId)
-            .OnDelete(DeleteBehavior.Cascade);
-
         // طبق «PEMS CMMS — Data Migration & Controlled Data Onboarding»: همون الگوی Batch/Row
         // بالا - Staging برای رکورد پیشنهادی MaintenanceHistory (بدون هیچ رکورد واقعی تا Commit).
         modelBuilder.Entity<MaintenanceHistoryImportBatch>()

@@ -55,7 +55,7 @@ HEAD = {"model": "model", "flow": "flow", "screen": "screen", "module": "module"
 SECTION_ORDER = {
     "model": ["model", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search", "index",
               "defaults", "seed", "import", "link", "palette", "pages", "forms", "sources", "actions"],
-    "flow": ["flow", "statuses", "transitions", "actors", "timers", "effects", "legacy"],
+    "flow": ["flow", "facts", "statuses", "transitions", "actors", "timers", "effects", "legacy"],
     "screen": ["screen", "pages", "forms", "sources", "actions"],
     "module": ["module", "contents", "menu", "permissions", "settings", "routes", "seed", "pages", "forms", "sources", "actions"],
 }
@@ -81,7 +81,7 @@ HEAD_MAP = {
                  "slug": ("flow", "slug"), "model": ("flow", "model"), "stages": ("statuses", None), "statuses": ("statuses", None),
                  "transitions": ("transitions", None), "legacy": ("legacy", None), "timers": ("timers", None)},   # SCRUM-1250 (N4): flow timers
     "screen": None,   # every property of an old screen goes to the screen section unchanged
-    "module": {"enabled": ("module", "enabled"), "order": ("module", "order"), "settings": ("settings", None)},   # SCRUM-1250 (wave 2f): the shell reads the settings groups
+    "module": {"enabled": ("module", "enabled"), "enabledFrom": ("module", "enabledFrom"), "order": ("module", "order"), "settings": ("settings", None)},   # SCRUM-1250 (wave 2f): the shell reads the settings groups
 }
 NEW_KIND_OF = {"record-type": "model", "model": "model", "workflow": "flow", "screen": "screen", "module": "module", "page": "screen"}
 

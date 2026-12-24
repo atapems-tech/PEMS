@@ -18,6 +18,8 @@ namespace PEMS.Web.Definitions;
 //   "$or": [ { ... }, { ... } ]         2 to 10 groups, each a where of this grammar without "$or"
 //   "exists" / "notExists": { "model": "m.x" | "entity": "Name", "match": { memberField: ownField }, "user" | "userId" | "employee": memberField, "where": { memberField: value }, "activeEmployee": true }
 //                                       a membership sub-select; without a user column a plain existence
+//                                       SCRUM-1250 (ERP round 1): without "match" (then "where" is required) the existence does not depend on the row: any member row with those values
+//   "candidate": true                   the user is a selected candidate of the open flow task of the row, "waiting for me" (SCRUM-1069)
 //   "work-space.owner-department": 5    one level through a lookup to a model: the rows whose lookup points to a row of the target with that value (it filters, it shows nothing)
 // SCRUM-1250 (wave 2, P4), on the linked ids of a link-list field (ModelAdoption.Links):
 //   "id": { "linkedFrom": { "model": "m.x", "field": "related", "id": "param:id" } }   the rows the record m.x/id links to; "linkedTo": the rows that link to it;
@@ -48,6 +50,9 @@ public static class RecordWhere
         catch (ExpressionException) { return null; }
     }
     public const int MaxOr = 10;
+
+    /// <summary>SCRUM-1069: <c>"candidate": true</c>: the rows whose open flow task the user is a selected candidate of ("waiting for me"), as the row access says it (<see cref="RecordRowAccess.CandidateCondition"/>).</summary>
+    private static bool IsCandidate(string name, JsonNode? value) => name == RecordRowAccess.Candidate && value is JsonValue v && v.TryGetValue<bool>(out var on) && on;
 
     /// <summary>
     /// SCRUM-1250 (wave 2c): <c>"status": { "byParam": "statusCategory", "map": { "ToDo": "open", "Done": { "in": ["completed", "cancelled"] } }, "other": ..., "missing": ... }</c>: the condition on the
@@ -104,12 +109,26 @@ public static class RecordWhere
         return key is { Count: 1 } && table.Columns.TryGetValue(key[0].Name, out var column) ? (table.Table, column, table.Columns) : null;
     }
 
+    /// <summary>SCRUM-1111 (ERP finish B3): the foreign key column and the entity a single reference of an entity points to (its navigation, by name); null for an unknown one or a key of more than one column.</summary>
+    internal static (string Column, string Entity)? EntityReference(string name, string navigation)
+    {
+        if (_model is null || EntityTable(name) is not { } table) return null;
+        var reference = _model.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == name && t.GetTableName() is not null)?.FindNavigation(navigation);
+        return reference is { IsOnDependent: true, ForeignKey.Properties: { Count: 1 } key } && table.Columns.TryGetValue(key[0].Name, out var column) ? (column, reference.TargetEntityType.ClrType.Name) : null;
+    }
+
+    /// <summary>SCRUM-1070: the table a one-column foreign key property of an entity points to, with its key and columns; null when the property is no such key.</summary>
+    internal static (string Table, string Key, IReadOnlyDictionary<string, string> Columns)? PointedTable(string entity, string property)
+        => _model?.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == entity)?.GetForeignKeys().FirstOrDefault(k => k.Properties.Count == 1 && k.Properties[0].Name == property) is { } key
+            ? EntityKeyTable(key.PrincipalEntityType.ClrType.Name) : null;
+
     /// <summary>The own fields a where reads (the keys, the first part of a path, the own side of an exists match, the entries of the groups of <c>$or</c>): the names a start-up check holds against the record type.</summary>
     public static IEnumerable<string> FieldNames(JsonObject? where)
     {
         foreach (var (name, value) in where ?? [])
         {
             if (name == ExprKey) { foreach (var n in ExprNames(EntityJson.Str(value)) ?? []) yield return n; }
+            else if (IsCandidate(name, value)) continue;   // SCRUM-1069: no field
             else if (name == RecordWhereWhen.Key) { foreach (var n in RecordWhereWhen.FieldNames(value)) yield return n; }   // SCRUM-1250 (ERP round 1)
             else if (name == EntityFilters.OrKey) { foreach (var branch in (value as JsonArray ?? []).OfType<JsonObject>()) foreach (var inner in FieldNames(branch)) yield return inner; }
             else if (name is Exists or NotExists) { foreach (var own in ((value as JsonObject)?["match"] as JsonObject ?? []).Select(m => EntityJson.Str(m.Value)).OfType<string>()) yield return own; }
@@ -134,7 +153,10 @@ public static class RecordWhere
             }
             if (name is Exists or NotExists)
             {
-                if (value is not JsonObject e || e["match"] is not JsonObject { Count: >= 1 and <= RecordRowAccess.MaxMatch } match) return false;
+                if (value is not JsonObject e) return false;
+                // SCRUM-1250 (ERP round 1): without "match" the member rows are not tied to the row: "a member row with these where values exists at all" (see ExistsSql)
+                var match = e["match"] as JsonObject ?? [];
+                if (e["match"] is null ? e["where"] is not JsonObject { Count: > 0 } : match.Count is 0 or > RecordRowAccess.MaxMatch) return false;
                 var entity = e["entity"] is not null;
                 bool Member(string? n) => entity ? IsProperty(n) : Slug.IsValid(n);
                 if (entity ? !IsProperty(EntityJson.Str(e["entity"])) || e["model"] is not null : !RecordSql.IsModelKey(EntityJson.Str(e["model"]), out _, out _)) return false;
@@ -159,7 +181,9 @@ public static class RecordWhere
                     EntityFilters.IsNull => operand is JsonValue b && b.TryGetValue<bool>(out _),
                     LinkedFrom or LinkedTo => ops.Count == 1 && operand is JsonObject link && RecordSql.IsModelKey(EntityJson.Str(link["model"]), out _, out _) && Slug.IsValid(EntityJson.Str(link["field"]))
                         && link.Count == 3 && (Plain(link["id"]) || link["id"] is JsonObject { Count: 1 } by && by["match"] is JsonObject { Count: >= 1 and <= 3 } found && found.All(m => Slug.IsValid(m.Key) && Plain(m.Value))),
-                    _ => RecordFilter.WhereOperators.Contains(op) && Plain(operand),
+                    _ => RecordFilter.WhereOperators.Contains(op) && Plain(operand)
+                        || op == RecordEndlessWhere.Key && !inOr && ops.Count == 1 && RecordEndlessWhere.IsShape(operand)   // SCRUM-1111 (ERP finish B3): the rows in or under a loop of parents
+                        || op == RecordTreeWhere.Key && !inOr && ops.Count == 1 && RecordTreeWhere.IsShape(operand),   // SCRUM-1086 (ERP finish B3): the rows of the tree a row stands in
                 };
                 if (!fits) return false;
             }
@@ -181,6 +205,8 @@ public static class RecordWhere
             filter.Add("1 = 0");
             return null;
         }
+        if (RecordEndlessWhere.Has(where)) where = await RecordEndlessWhere.ResolveAsync(services, type, where, ct);   // SCRUM-1111 (ERP finish B3)
+        if (RecordTreeWhere.Has(where)) where = await RecordTreeWhere.ResolveAsync(services, type, where, ct);   // SCRUM-1086 (ERP finish B3)
         var paths = where.Select(w => w.Key).Concat((where[EntityFilters.OrKey] as JsonArray ?? []).OfType<JsonObject>().SelectMany(b => b.Select(e => e.Key))).Where(k => k.Contains('.')).ToList();
         if (paths.Count == 0) return where;
         var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
@@ -215,6 +241,7 @@ public static class RecordWhere
             filter.Add("(" + sql + ")");
             return true;
         }
+        if (IsCandidate(name, value)) { filter.Add(RecordRowAccess.CandidateCondition(type, userName, filter.Param)); return true; }   // SCRUM-1069
         if (name == RecordWhereWhen.Key) { filter.Add("1 = 0"); return true; }   // SCRUM-1250 (ERP round 1): a read that did not prepare its where keeps no row (never a wider read)
         if (name == EntityFilters.OrKey)
         {
@@ -260,6 +287,11 @@ public static class RecordWhere
             filter.Add(LinkedSql(RecordSql.Column(type, name), link, from: linked[LinkedFrom] is not null, filter.Param));
             return true;
         }
+        if (value is JsonObject { Count: 1 } endless && endless.ContainsKey(RecordEndlessWhere.Key))   // SCRUM-1111 (ERP finish B3)
+        {
+            filter.Add(RecordEndlessWhere.Sql(RecordSql.Sys(type, "id"), endless[RecordEndlessWhere.Key]));
+            return true;
+        }
         return false;
     }
 
@@ -294,7 +326,11 @@ public static class RecordWhere
     /// </summary>
     public static string ExistsSql(RecordType type, JsonObject? exists, string? userName, Func<object?, string> param)
     {
-        if (exists?["match"] is not JsonObject { Count: > 0 } match) return "1 = 0";
+        if (exists is null) return "1 = 0";
+        // SCRUM-1250 (ERP round 1): no "match" = an existence that does not depend on the row (it needs a where): with "$or" of an exists and such a notExists a list is narrowed by a
+        // map table only while the map has a row for the asked value ("no map row means every row")
+        if (exists["match"] is not JsonObject match) { if (exists["where"] is not JsonObject { Count: > 0 }) return "1 = 0"; match = []; }
+        else if (match.Count == 0) return "1 = 0";
         var userKey = new[] { "user", "userId", "employee" }.FirstOrDefault(k => exists[k] is not null);
         if (userKey is not null && userName is null) return "1 = 0";
         string table;

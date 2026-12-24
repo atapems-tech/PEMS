@@ -1,0 +1,149 @@
+{
+  "kind": "model",
+  "key": "warehouse.replenishment-source",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "منبع تقاضای توصیه",
+    "en": "Source of a recommendation"
+  },
+  "description": {
+    "fa": "یک منبع تقاضای یک بازنگری توصیه روی جدول ReplenishmentRecommendationSources.",
+    "en": "One demand source of a revision of a recommendation, on the table ReplenishmentRecommendationSources."
+  },
+  "payload": {
+    "model": {
+      "module": "warehouse",
+      "slug": "replenishment-source",
+      "titleField": "source-type"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "ReplenishmentRecommendationSource",
+        "table": {
+          "name": "ReplenishmentRecommendationSources",
+          "key": "ReplenishmentRecommendationSourceId"
+        },
+        "write": true,
+        "columns": {
+          "replenishment": "ReplenishmentRecommendationId",
+          "revision": "Revision",
+          "source-type": "SourceType",
+          "store-requisition-line": "StoreRequisitionLineId",
+          "work-order-material": "WorkOrderMaterialId",
+          "gross-quantity": "GrossRemainingQuantity",
+          "covered-quantity": "CoveredByReservation",
+          "unreserved-quantity": "UnreservedQuantity"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "replenishment",
+        "type": "lookup",
+        "title": {
+          "fa": "توصیه",
+          "en": "Recommendation"
+        },
+        "target": "warehouse.replenishment",
+        "required": true
+      },
+      {
+        "slug": "revision",
+        "type": "number",
+        "title": {
+          "fa": "بازنگری",
+          "en": "Revision"
+        },
+        "required": true
+      },
+      {
+        "slug": "source-type",
+        "type": "number",
+        "title": {
+          "fa": "نوع منبع (۱ درخواست کالا، ۲ دستور کار)",
+          "en": "Source type (1 store requisition, 2 work order)"
+        },
+        "required": true
+      },
+      {
+        "slug": "store-requisition-line",
+        "type": "lookup",
+        "title": {
+          "fa": "ردیف درخواست کالا",
+          "en": "Store requisition line"
+        },
+        "target": "warehouse.store-requisition-line"
+      },
+      {
+        "slug": "work-order-material",
+        "type": "number",
+        "title": {
+          "fa": "متریال دستور کار",
+          "en": "Work order material"
+        }
+      },
+      {
+        "slug": "gross-quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "تقاضای کل",
+          "en": "Gross demand"
+        },
+        "precision": 18,
+        "scale": 3
+      },
+      {
+        "slug": "covered-quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "پوشش",
+          "en": "Covered"
+        },
+        "precision": 18,
+        "scale": 3
+      },
+      {
+        "slug": "unreserved-quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "رزروشده‌نشده",
+          "en": "Unreserved"
+        },
+        "precision": 18,
+        "scale": 3
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "ReplenishmentRecommendation.View"
+          }
+        ]
+      }
+    }
+  }
+}

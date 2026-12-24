@@ -9,7 +9,7 @@ using PEMS.Web.Services;
 namespace PEMS.Web.Functions.Correspondence;
 
 /// <summary>SCRUM-828: the letter page as read operations over the services of LetterController.Details (see <c>ILetterDetailsOperations</c> (removed, SCRUM-1324)).</summary>
-public sealed class LetterDetailsFunctions(ILetterService letters, ILetterComposeService compose, ITagService tags, INotificationService notifications, IPermissionService permissions, ICurrentUserService currentUser, PEMSDbContext context, ILetterCartableService? cartable = null)
+public sealed class LetterDetailsFunctions(ILetterService letters, INotificationService notifications, IPermissionService permissions, ICurrentUserService currentUser, PEMSDbContext context, ILetterCartableService? cartable = null)
 {
     private async Task<bool> ReviewerAsync() => await permissions.HasPermissionAsync(currentUser.Roles, "Correspondence", "Approve");
 
@@ -58,38 +58,6 @@ public sealed class LetterDetailsFunctions(ILetterService letters, ILetterCompos
             l.Status == "Rejected" && !string.IsNullOrEmpty(l.RejectReason) ? $"{l.RejectedByName} · {l.RejectedDate:yyyy-MM-dd HH:mm} · {l.RejectReason}" : null)];
     }
 
-    [PEMS.Application.Common.PemsOperation("LetterDetail", "Recipients", "Correspondence.View")]
-    public async Task<List<LetterRecipientRow>> RecipientsAsync(int id)
-        => await DetailAsync(id) is { } d ? d.Recipients.Select(r => new LetterRecipientRow(r.LetterRecipientId, r.RecipientType, r.DisplayName, r.IsRead ? (r.ReadDate?.ToString("yyyy-MM-dd") ?? "Read") : "", d.Letter.LetterId, r.IsRead)).ToList() : [];
-
-    [PEMS.Application.Common.PemsOperation("LetterDetail", "Referrals", "Correspondence.View")]
-    public async Task<List<LetterReferralRow>> ReferralsAsync(int id)
-        => await DetailAsync(id) is { } d ? d.Referrals.Select(r => new LetterReferralRow(r.LetterReferralId, r.ReferredToEmployeeName ?? r.ReferredToDepartmentName ?? "", r.Instructions, r.DueDate, r.Status, r.ReferredByName, r.ReferredDate, r.ResponseNote, r.IsOverdue, r.Status != "Completed", d.Letter.LetterId, r.IsRead)).ToList() : [];
-
-    [PEMS.Application.Common.PemsOperation("LetterDetail", "Attachments", "Correspondence.View")]
-    public async Task<List<LetterAttachmentRow>> AttachmentsAsync(int id)
-    {
-        if (await DetailAsync(id) is not { } d) return [];
-        var editable = currentUser.UserId.HasValue && currentUser.UserId.Value == d.Letter.RegisteredById && d.Letter.Status is "Draft" or "ReturnedForRevision";
-        return d.Attachments.Select(a => new LetterAttachmentRow(a.AttachmentId, a.FileName, id, editable)).ToList();
-    }
-
-    [PEMS.Application.Common.PemsOperation("LetterDetail", "Steps", "Correspondence.View")]
-    public async Task<List<LetterStepRow>> StepsAsync(int id)
-    {
-        var d = await DetailAsync(id);
-        if (d == null) return [];
-        var admin = currentUser.Roles.Contains("SystemAdmin") && d.Letter.Status == "PendingApproval";
-        return d.ApprovalSteps.OrderBy(s => s.StepOrder).Select(s => new LetterStepRow(s.StepOrder, s.StepOrder, s.ApproverName, s.Status, s.DecidedDate, s.Comment, s.IsCurrent, admin && s.Status == "Pending",
-            string.Equals(s.Status, "Approved", StringComparison.OrdinalIgnoreCase) ? "done"
-            : string.Equals(s.Status, "Rejected", StringComparison.OrdinalIgnoreCase) ? "rejected"
-            : s.IsCurrent ? "current" : "upcoming")).ToList();
-    }
-
-    [PEMS.Application.Common.PemsOperation("LetterDetail", "Reviews", "Correspondence.View")]
-    public async Task<List<LetterReviewRow>> ReviewsAsync(int id)
-        => await DetailAsync(id) is { } d ? d.Reviews.Select(r => new LetterReviewRow(r.LetterReviewId, r.ReviewerName, r.Decision, r.Comment, r.CreatedDate)).ToList() : [];
-
     /// <summary>The workflow history; SCRUM-845: as the baseline, oldest or newest first (order asc|desc) and who acted (role all|me|manager|subordinates, from the organization chart).</summary>
     [PEMS.Application.Common.PemsOperation("LetterDetail", "Timeline", "Correspondence.View")]
     public async Task<List<LetterTimelineRow>> TimelineAsync(int id, string? role = null, string? order = null)
@@ -118,13 +86,4 @@ public sealed class LetterDetailsFunctions(ILetterService letters, ILetterCompos
             m.IsCurrent ? "info" : m.Kind == "Referral" ? "warning" : "neutral", m.LetterDate,
             string.Join("\n", new[] { string.IsNullOrWhiteSpace(m.RecipientsSummary) ? null : "→ " + m.RecipientsSummary, string.IsNullOrWhiteSpace(m.CcSummary) ? null : "Cc: " + m.CcSummary, LetterComposeRules.PlainText(m.Body) }.Where(x => !string.IsNullOrWhiteSpace(x))))).ToList();
     }
-
-    [PEMS.Application.Common.PemsOperation("LetterDetail", "Tags", "Correspondence.View")]
-    public async Task<List<LetterTagRow>> TagsAsync(int id) => await DetailAsync(id) is { } d ? d.Letter.Tags.Select(t => new LetterTagRow(t.TagId, t.Name)).ToList() : [];
-
-    [PEMS.Application.Common.PemsOperation("LetterDetail", "TagOptions", "Correspondence.View")]
-    public async Task<List<LetterOption>> TagOptionsAsync() => (await tags.GetAllAsync(currentUser.UserId)).Select(t => new LetterOption(t.TagId.ToString(), t.Name)).ToList();
-
-    [PEMS.Application.Common.PemsOperation("LetterDetail", "Approvers", "Correspondence.View")]
-    public async Task<List<LetterOption>> ApproversAsync() => currentUser.Roles.Contains("SystemAdmin") ? (await compose.GetApproverOptionsAsync()).Select(a => new LetterOption(a.UserId.ToString(), a.FullName)).ToList() : [];
 }

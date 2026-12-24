@@ -1,0 +1,85 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.supplier",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأمین‌کننده",
+    "en": "Supplier"
+  },
+  "description": {
+    "fa": "تأمین‌کننده‌های مرجع کاتالوگ قطعه، روی جدول PartCatalogueSuppliers.",
+    "en": "The reference suppliers of the part catalogue, on the table PartCatalogueSuppliers."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "supplier",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueSupplier",
+        "table": {
+          "name": "PartCatalogueSuppliers",
+          "key": "SupplierId"
+        },
+        "columns": {
+          "name": "Name",
+          "normalized-name": "NormalizedName"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "fa": "نام",
+          "en": "Name"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "slug": "normalized-name",
+        "type": "text",
+        "title": {
+          "fa": "نام نرمال‌شده",
+          "en": "Compared name"
+        },
+        "maxLength": 300,
+        "normalize": [
+          "alphanumeric",
+          "upper"
+        ]
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "permissions": {
+        "create": "PartCatalogue.Admin",
+        "edit": "PartCatalogue.Admin",
+        "delete": "PartCatalogue.Admin"
+      },
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

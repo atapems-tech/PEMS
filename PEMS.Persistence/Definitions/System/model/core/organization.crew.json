@@ -1,0 +1,441 @@
+{
+  "kind": "model",
+  "key": "organization.crew",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Crew",
+    "fa": "گروه کاری"
+  },
+  "description": {
+    "en": "A crew: a code, a name and, when it serves one, its work order; its members are the model organization.crew-member.",
+    "fa": "گروه کاری: کد، نام و در صورت وجود دستورکار آن؛ اعضای آن مدل organization.crew-member هستند."
+  },
+  "payload": {
+    "model": {
+      "module": "organization",
+      "slug": "crew"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "Crew",
+        "table": {
+          "name": "Crews",
+          "key": "CrewId"
+        },
+        "columns": {
+          "code": "Code",
+          "name": "Name",
+          "work-order": "WorkOrderId"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "required": true,
+        "maxLength": 50
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "slug": "work-order",
+        "type": "lookup",
+        "title": {
+          "en": "Work order",
+          "fa": "دستورکار"
+        },
+        "target": "entity:WorkOrder",
+        "targetLabel": "WorkOrderNumber",
+        "labelWith": "model",
+        "mustExist": {
+          "message": {
+            "en": "The chosen work order was not found.",
+            "fa": "Work Order انتخاب‌شده یافت نشد."
+          }
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition",
+        "read"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Crew.View"
+          },
+          {
+            "permission": "Crew.Create"
+          },
+          {
+            "permission": "Crew.Edit"
+          },
+          {
+            "permission": "WorkOrder.Edit"
+          }
+        ]
+      }
+    },
+    "forms": {
+      "crew-create": {
+        "version": 1,
+        "title": {
+          "en": "New crew",
+          "fa": "گروه جدید"
+        },
+        "description": {
+          "en": "New crew",
+          "fa": "گروه جدید"
+        },
+        "payload": {
+          "id": "crew-create",
+          "title": {
+            "en": "New crew",
+            "fa": "گروه جدید"
+          },
+          "openIn": "dialog",
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "crew-create",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "code",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 50
+            },
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "workOrderId",
+              "label": {
+                "en": "Work order (optional)",
+                "fa": "دستورکار (اختیاری)"
+              },
+              "kind": "select",
+              "optionsFrom": "crew-work-orders"
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "crew-list": {
+        "version": 1,
+        "title": {
+          "en": "Crews",
+          "fa": "گروه‌های کاری"
+        },
+        "description": {
+          "en": "Crews",
+          "fa": "گروه‌های کاری"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Crew.View",
+          "parameters": {
+            "recordType": "organization.crew",
+            "fields": [
+              "code",
+              "name",
+              "work-order"
+            ],
+            "where": {
+              "is-active": true
+            },
+            "sort": [
+              "name"
+            ],
+            "limit": 5000,
+            "lookups": [
+              {
+                "name": "workOrderNumber",
+                "field": "work-order",
+                "label": "WorkOrderNumber"
+              }
+            ],
+            "counts": [
+              {
+                "name": "memberCount",
+                "recordType": "organization.crew-member",
+                "parent": "crew",
+                "where": {
+                  "is-active": true
+                }
+              },
+              {
+                "name": "members",
+                "recordType": "organization.crew-member",
+                "parent": "crew",
+                "measure": "list",
+                "text": "{employee.FirstName} {employee.LastName} ({role.Name})",
+                "separator": ", ",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "as": {
+              "workOrder": "workOrderNumber"
+            }
+          }
+        }
+      },
+      "crew-work-orders": {
+        "version": 1,
+        "title": {
+          "en": "Open work orders",
+          "fa": "دستورکارهای باز"
+        },
+        "description": {
+          "en": "Open work orders",
+          "fa": "دستورکارهای باز"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "WorkOrder",
+            "value": "WorkOrderId",
+            "label": "WorkOrderNumber",
+            "active": "IsActive",
+            "where": {
+              "Status": {
+                "notIn": [
+                  "Closed"
+                ]
+              }
+            },
+            "orderBy": "-CreatedDate"
+          }
+        }
+      }
+    },
+    "actions": {
+      "crew-create": {
+        "version": 1,
+        "title": {
+          "en": "New crew",
+          "fa": "گروه جدید"
+        },
+        "description": {
+          "en": "New crew",
+          "fa": "گروه جدید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Crew.Create",
+          "parameters": {
+            "transaction": false,
+            "steps": [
+              {
+                "handler": "section-guard.check",
+                "parameters": {
+                  "section": "Crew",
+                  "action": "Add",
+                  "optional": true
+                },
+                "values": {
+                  "workOrderId": "field:workOrderId",
+                  "recordRef": "field:code"
+                }
+              },
+              {
+                "as": "crew",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "organization.crew",
+                  "map": {
+                    "code": "code",
+                    "name": "name",
+                    "workOrderId": "work-order"
+                  },
+                  "deny": [
+                    {
+                      "when": "isEmpty(values.code) or isEmpty(values.name)",
+                      "message": {
+                        "en": "Crew code and name are required.",
+                        "fa": "کد و نام Crew الزامی هستند."
+                      }
+                    }
+                  ],
+                  "unique": [
+                    {
+                      "fields": [
+                        "code"
+                      ],
+                      "message": {
+                        "en": "A crew with the code \"{code}\" already exists.",
+                        "fa": "Crew با کد «{code}» قبلاً وجود دارد."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "code": "field:code",
+                  "name": "field:name",
+                  "workOrderId": "field:workOrderId"
+                }
+              },
+              {
+                "handler": "section-guard.record",
+                "parameters": {
+                  "section": "Crew",
+                  "action": "Add",
+                  "optional": true,
+                  "audit": "Code={code}; Name={name}"
+                },
+                "values": {
+                  "workOrderId": "field:workOrderId",
+                  "recordRef": "step:crew.id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The crew was created.",
+            "fa": "Crew ساخته شد."
+          },
+          "redirect": "/p/crews"
+        }
+      },
+      "work-order-create-crew": {
+        "version": 1,
+        "title": {
+          "en": "Create crew for work order",
+          "fa": "ساخت Crew برای Work Order"
+        },
+        "description": {
+          "en": "Create crew for work order",
+          "fa": "ساخت Crew برای Work Order"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "WorkOrder.Edit",
+          "parameters": {
+            "transaction": false,
+            "steps": [
+              {
+                "handler": "section-guard.check",
+                "parameters": {
+                  "section": "Crew",
+                  "action": "Add"
+                },
+                "values": {
+                  "workOrderId": "field:workOrderId",
+                  "recordRef": "field:code"
+                }
+              },
+              {
+                "as": "crew",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "organization.crew",
+                  "map": {
+                    "code": "code",
+                    "name": "name",
+                    "workOrderId": "work-order"
+                  },
+                  "deny": [
+                    {
+                      "when": "isEmpty(values.code) or isEmpty(values.name)",
+                      "message": {
+                        "en": "Crew code and name are required.",
+                        "fa": "کد و نام Crew الزامی هستند."
+                      }
+                    }
+                  ],
+                  "unique": [
+                    {
+                      "fields": [
+                        "code"
+                      ],
+                      "message": {
+                        "en": "A crew with the code \"{code}\" already exists.",
+                        "fa": "Crew با کد «{code}» قبلاً وجود دارد."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "code": "field:code",
+                  "name": "field:name",
+                  "workOrderId": "field:workOrderId"
+                }
+              },
+              {
+                "handler": "section-guard.record",
+                "parameters": {
+                  "section": "Crew",
+                  "action": "Add",
+                  "audit": "Code={code}; Name={name}"
+                },
+                "values": {
+                  "workOrderId": "field:workOrderId",
+                  "recordRef": "step:crew.id"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Crew created.",
+            "fa": "Crew ساخته شد."
+          },
+          "redirect": "/WorkOrder/Details/{workOrderId}"
+        }
+      }
+    }
+  }
+}

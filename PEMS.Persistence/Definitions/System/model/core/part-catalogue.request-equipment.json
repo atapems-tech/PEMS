@@ -1,0 +1,187 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.request-equipment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تجهیز درخواست",
+    "en": "Request equipment"
+  },
+  "description": {
+    "fa": "تجهیزهای یک درخواست کاتالوگ قطعه، روی جدول PartCatalogueRequestEquipment.",
+    "en": "The equipment lines of a part catalogue request, on the table PartCatalogueRequestEquipment."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "request-equipment",
+      "titleField": "equipment-text"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueRequestEquipment",
+        "table": {
+          "name": "PartCatalogueRequestEquipment",
+          "key": "RequestEquipmentId"
+        },
+        "columns": {
+          "request": "PartCatalogueRequestId",
+          "equipment": "EquipmentId",
+          "equipment-text": "EquipmentText",
+          "installed-quantity": "InstalledQuantity"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "request",
+        "type": "lookup",
+        "title": {
+          "fa": "درخواست",
+          "en": "Request"
+        },
+        "target": "part-catalogue.request",
+        "required": true
+      },
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز",
+          "en": "Equipment"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "mustExist": {
+          "message": {
+            "en": "Invalid selection.",
+            "fa": "انتخاب نامعتبر است."
+          }
+        }
+      },
+      {
+        "slug": "equipment-text",
+        "type": "text",
+        "title": {
+          "fa": "متن تجهیز",
+          "en": "Equipment text"
+        },
+        "maxLength": 300,
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "installed-quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "تعداد نصب‌شده",
+          "en": "Installed quantity"
+        },
+        "precision": 18,
+        "scale": 4,
+        "default": 0
+      }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "when": "values['installed-quantity'] < 0",
+          "field": "installed-quantity",
+          "message": {
+            "fa": "مقدار نمی‌تواند منفی باشد.",
+            "en": "Value cannot be negative."
+          }
+        },
+        {
+          "when": "lookups.request['is-new-equipment'] == true and isEmpty(values['equipment-text'])",
+          "field": "equipment-text",
+          "lookups": {
+            "request": "request"
+          },
+          "message": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        },
+        {
+          "when": "lookups.request['is-new-equipment'] != true and values.equipment == null",
+          "field": "equipment",
+          "lookups": {
+            "request": "request"
+          },
+          "message": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      ]
+    },
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "permissions": {
+        "create": "PartCatalogue.Create",
+        "edit": "PartCatalogue.Create",
+        "delete": "PartCatalogue.Create"
+      },
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "from": "request"
+          }
+        ]
+      },
+      "gates": {
+        "edit": {
+          "permission": "PartCatalogue.Create",
+          "where": {
+            "request.requester": "$userEmployee",
+            "request.status": {
+              "in": [
+                "Draft",
+                "Returned"
+              ]
+            }
+          },
+          "message": {
+            "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست.",
+            "en": "The request cannot be edited in its current status."
+          }
+        },
+        "create": {
+          "anyOf": [
+            {
+              "on": "request",
+              "gate": "edit"
+            }
+          ],
+          "message": {
+            "en": "The request cannot be edited in its current status.",
+            "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست."
+          }
+        }
+      }
+    }
+  }
+}

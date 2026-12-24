@@ -350,5 +350,50 @@ public sealed class StagedImportClassifierTests
         Assert.Equal((1, 2, 2), (result.Count(C.Outcomes.New), result.Count(C.Outcomes.Invalid), result.Count(C.Outcomes.DuplicateInFile) + result.Count(C.Outcomes.DuplicateExisting)));
     }
 
+    // SCRUM-1250 (ERP round 1, assets): the required fields of an import row are asked after the row is known to be new or held
+
+    [Fact]
+    public void A_required_field_left_empty_is_fine_when_the_update_keeps_the_records_own_value()
+    {
+        var p = P("""{ "identityKey": ["tag"], "required": ["name", "area"], "existing": { "mode": "update", "keepWhenBlank": ["name"] } }""");
+
+        var rows = C.Classify(Ticket, p, [Row(2, ("tag", "T1"), ("name", ""), ("area", "U2")), Row(3, ("tag", "T1 "), ("name", "N"), ("area", ""))], ExistingT1).Rows;
+
+        Assert.Equal(C.Outcomes.Update, rows[0].Outcome);
+        Assert.Equal("area", Assert.Single(rows[0].Changes!).Key);
+        Assert.Equal(C.Outcomes.Invalid, rows[1].Outcome);   // area is not a kept field: empty stays an error
+    }
+
+    [Fact]
+    public void A_new_row_takes_the_onCreate_values_before_its_required_fields_are_asked_and_a_held_row_does_not()
+    {
+        var p = P("""{ "identityKey": ["tag"], "required": ["name"], "onCreate": { "name": "{tag}", "area": "Unspecified" }, "existing": { "mode": "update", "keepWhenBlank": ["name", "area"] } }""");
+
+        var rows = C.Classify(Ticket, p, [Row(2, ("tag", "T9"), ("name", ""), ("area", "")), Row(3, ("tag", "T1"), ("name", ""), ("area", ""))], ExistingT1).Rows;
+
+        Assert.Equal(C.Outcomes.New, rows[0].Outcome);
+        Assert.Equal("T9", rows[0].Values["name"]);
+        Assert.Equal("Unspecified", rows[0].Values["area"]);
+        Assert.Equal(C.Outcomes.NoChange, rows[1].Outcome);   // the record keeps its own name and area
+        Assert.Null(rows[1].Values["area"]);
+    }
+
+    [Fact]
+    public void The_first_row_of_else_first_does_not_replace_the_value_a_kept_field_already_has()
+    {
+        var spec = """ "identityKey": ["tag"], "lookups": { "discipline": { "match": ["code"], "else": "first" } } """;
+        var held = new C.ExistingTarget(7, new Dictionary<string, object?> { ["tag"] = "T1", ["name"] = "Old", ["discipline"] = 2 });
+        var data = new C.Data(Lookups: Lookups(("discipline", Disciplines)), Existing: new Dictionary<string, C.ExistingTarget> { ["t1"] = held });
+        C.SourceRow[] file = [Row(2, ("tag", "T1"), ("name", "Old"), ("discipline", "no such code")), Row(3, ("tag", "T2"), ("name", "New"), ("discipline", ""))];
+
+        var kept = C.Classify(Ticket, P("{" + spec + """, "existing": { "mode": "update", "keepWhenBlank": ["discipline"] } }"""), file, data).Rows;
+        var replaced = C.Classify(Ticket, P("{" + spec + """, "existing": "update" }"""), file, data).Rows;
+
+        Assert.Equal(C.Outcomes.NoChange, kept[0].Outcome);
+        Assert.Equal(Disciplines.Where(d => d.Active).Min(d => d.Id), kept[1].Values["discipline"]);   // a new row still takes the first row
+        Assert.Equal(C.Outcomes.Update, replaced[0].Outcome);   // without keepWhenBlank the behaviour of before
+        Assert.Equal("discipline", Assert.Single(replaced[0].Changes!).Key);
+    }
+
     private static List<string> EntityJsonNames(JsonNode? node) => node is JsonArray a ? a.Select(x => x!.GetValue<string>()).ToList() : [];
 }

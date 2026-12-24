@@ -9,7 +9,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 // SCRUM-1250 (wave 2, batch B; P13, P15, P16): optional inputs of a model's field that change what a write stores. A field without them is written as before.
-//   "normalize": ["trim", "upper", { "cut": 50 }]   P16: the steps a posted text goes through, in order, before its size is checked (trim, upper, lower, collapse, emptyNull, { cut: n })
+//   "normalize": ["trim", "upper", { "cut": 50 }]   P16: the steps a posted text goes through, in order, before its size is checked (trim, upper, lower, collapse, emptyNull, alphanumeric = letters and digits only, { cut: n })
 //   "sanitize": "rich-text"                         P16: the text is cleaned by the rich-text sanitizer on every write, whatever the form
 //   "codec": "node-edge-lines"                      P15: the user edits a text, a named codec stores another form of it (FieldCodecs)
 //   "clampInsteadOfRefuse": true                    P13: a number outside min and max is stored as the nearest limit
@@ -24,7 +24,7 @@ public static class FieldNormalize
     public const int MaxSteps = 6;
     public const int MaxCut = 4000;
     public const string RichText = "rich-text";
-    public static readonly IReadOnlyList<string> Kinds = ["trim", "upper", "lower", "collapse", "emptyNull"];
+    public static readonly IReadOnlyList<string> Kinds = ["trim", "upper", "lower", "collapse", "emptyNull", "alphanumeric"];
     private static readonly Regex Spaces = new(@"\s+", RegexOptions.Compiled);
 
     /// <summary>The steps of a valid <c>normalize</c>; null when the field names none (or the list does not validate: a draft that does not validate is never read).</summary>
@@ -101,6 +101,7 @@ public static class FieldNormalize
                 "lower" => text.ToLowerInvariant(),
                 "collapse" => Spaces.Replace(text, " ").Trim(),
                 "emptyNull" => string.IsNullOrWhiteSpace(text) ? null : text,
+                "alphanumeric" => new string(text.Where(char.IsLetterOrDigit).ToArray()),   // SCRUM-1067: the compared form of a name
                 "cut" => text.Length > step.Length ? text[..step.Length] : text,
                 _ => text,
             };

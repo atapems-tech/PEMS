@@ -17,7 +17,11 @@
     },
     "contents": {
       "models": [
-        "work.work-request"
+        "work.work-request",
+        "work.maintenance-history",
+        "work.spare-usage",
+        "work.work-order",
+        "work.work-order-labor"
       ]
     },
     "forms": {

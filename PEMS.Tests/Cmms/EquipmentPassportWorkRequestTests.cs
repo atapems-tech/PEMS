@@ -13,9 +13,9 @@ namespace PEMS.Tests.Cmms;
 public class EquipmentPassportWorkRequestTests
 {
     [Fact]
-    public async Task Passport_MaintenanceHistory_IsWorkRequests_AndWorkOrdersStaySeparate()
+    public async Task The_head_counts_work_requests_and_work_orders_separately()
     {
-        var ctx = PemsDbContextFactory.CreateInMemory(nameof(Passport_MaintenanceHistory_IsWorkRequests_AndWorkOrdersStaySeparate));
+        var ctx = PemsDbContextFactory.CreateInMemory(nameof(The_head_counts_work_requests_and_work_orders_separately));
         ctx.Projects.Add(new Project { ProjectId = 1, ProjectCode = "TP", ProjectName = "P" });
         ctx.Disciplines.Add(new Discipline { DisciplineId = 1, Code = "MECH", Name = "Mechanical" });
         ctx.Employees.Add(new Employee { EmployeeId = 1, FirstName = "A", LastName = "B" });
@@ -33,8 +33,8 @@ public class EquipmentPassportWorkRequestTests
         var passport = await svc.GetPassportAsync(1);
 
         Assert.NotNull(passport);
-        Assert.Equal(new[] { "WR-1" }, passport!.WorkRequests.Select(x => x.RequestNumber));
-        Assert.Equal(new[] { "WO-1" }, passport.WorkOrders.Select(x => x.WorkOrderNo));
+        Assert.Equal(1, passport!.Equipment.WorkRequestsCount);
+        Assert.Equal(1, passport.Equipment.WorkOrdersCount);
     }
 
 

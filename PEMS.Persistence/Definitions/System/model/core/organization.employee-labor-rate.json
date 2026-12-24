@@ -1,0 +1,380 @@
+{
+  "kind": "model",
+  "key": "organization.employee-labor-rate",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نرخ دستمزد کارمند",
+    "en": "Employee labor rate"
+  },
+  "description": {
+    "fa": "نرخ دستمزد یک کارمند برای هر نوع نرخ، با تاریخچه: نرخ جدید نرخ باز همان نوع را می‌بندد.",
+    "en": "The labor rate of an employee per rate type, with its history: a new rate closes the open one of the same type."
+  },
+  "payload": {
+    "model": {
+      "module": "organization",
+      "slug": "employee-labor-rate"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "EmployeeLaborRate",
+        "table": {
+          "name": "EmployeeLaborRates",
+          "key": "EmployeeLaborRateId"
+        },
+        "columns": {
+          "employee": "EmployeeId",
+          "rate-type": "RateType",
+          "rate": "Rate",
+          "currency": "Currency",
+          "effective-from": "EffectiveFrom",
+          "effective-to": "EffectiveTo"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "employee",
+        "type": "lookup",
+        "title": {
+          "fa": "کارمند",
+          "en": "Employee"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model",
+        "required": true,
+        "mustExist": {
+          "message": {
+            "fa": "کارمند یافت نشد.",
+            "en": "Employee not found."
+          }
+        }
+      },
+      {
+        "slug": "rate-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "required": true,
+        "default": "Normal"
+      },
+      {
+        "slug": "rate",
+        "type": "decimal",
+        "title": {
+          "fa": "نرخ",
+          "en": "Rate"
+        },
+        "required": true
+      },
+      {
+        "slug": "currency",
+        "type": "text",
+        "title": {
+          "fa": "ارز",
+          "en": "Currency"
+        },
+        "required": true,
+        "default": "IRR"
+      },
+      {
+        "slug": "effective-from",
+        "type": "date",
+        "title": {
+          "fa": "از تاریخ",
+          "en": "Effective from"
+        },
+        "required": true
+      },
+      {
+        "slug": "effective-to",
+        "type": "date",
+        "title": {
+          "fa": "تا تاریخ",
+          "en": "Effective to"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition",
+        "read"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin",
+              "EngineeringManager"
+            ]
+          }
+        ]
+      }
+    },
+    "forms": {
+      "employee-labor-rate": {
+        "version": 1,
+        "title": {
+          "en": "Set a labor rate",
+          "fa": "ثبت نرخ دستمزد"
+        },
+        "description": {
+          "en": "Set a new labor rate of an employee",
+          "fa": "ثبت نرخ دستمزد جدید برای کارمند"
+        },
+        "payload": {
+          "id": "employee-labor-rate",
+          "openIn": "dialog",
+          "title": {
+            "en": "Labor rate",
+            "fa": "نرخ دستمزد"
+          },
+          "actionKey": "employee-labor-rate",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "employeeId",
+              "label": {
+                "en": "Employee id",
+                "fa": "شناسه کارمند"
+              },
+              "kind": "number",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Employee id is required.",
+                  "fa": "شناسه کارمند الزامی است."
+                }
+              }
+            },
+            {
+              "name": "rateType",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Normal",
+                  "label": {
+                    "en": "Normal",
+                    "fa": "عادی"
+                  }
+                },
+                {
+                  "value": "Overtime",
+                  "label": {
+                    "en": "Overtime",
+                    "fa": "اضافه‌کاری"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "rate",
+              "label": {
+                "en": "Rate",
+                "fa": "نرخ"
+              },
+              "kind": "number",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Rate is required.",
+                  "fa": "نرخ الزامی است."
+                }
+              }
+            },
+            {
+              "name": "currency",
+              "label": {
+                "en": "Currency",
+                "fa": "واحد پول"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Currency is required.",
+                  "fa": "واحد پول الزامی است."
+                }
+              },
+              "maxLength": 10
+            },
+            {
+              "name": "effectiveFrom",
+              "label": {
+                "en": "Effective from",
+                "fa": "از تاریخ"
+              },
+              "kind": "date",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Effective from is required.",
+                  "fa": "از تاریخ الزامی است."
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "employee-labor-rates": {
+        "version": 1,
+        "title": {
+          "en": "Employee labor rates",
+          "fa": "نرخ دستمزد کارمند"
+        },
+        "description": {
+          "en": "Employee labor rates",
+          "fa": "نرخ دستمزد کارمند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "organization.employee-labor-rate",
+            "fields": [
+              "rate-type",
+              "rate",
+              "currency",
+              "effective-from",
+              "effective-to"
+            ],
+            "where": {
+              "employee": "param:id"
+            },
+            "sort": [
+              "-effective-from"
+            ],
+            "limit": 5000,
+            "computed": [
+              {
+                "name": "effectiveFrom",
+                "expression": "row['effective-from'] == null ? '' : left(text(row['effective-from']), 10)"
+              },
+              {
+                "name": "effectiveTo",
+                "expression": "row['effective-to'] == null ? '' : left(text(row['effective-to']), 10)"
+              }
+            ],
+            "as": {
+              "rateType": "rate-type"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "employee-labor-rate": {
+        "version": 1,
+        "title": {
+          "en": "Set a labor rate",
+          "fa": "ثبت نرخ دستمزد"
+        },
+        "description": {
+          "en": "Set a labor rate",
+          "fa": "ثبت نرخ دستمزد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "as": "closed",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "organization.employee-labor-rate",
+                  "where": {
+                    "employee": "param:employeeId",
+                    "rate-type": "param:rateType",
+                    "is-active": true,
+                    "effective-to": null
+                  },
+                  "set": {
+                    "effective-to": "addDays(values.effectiveFrom, -1)"
+                  }
+                },
+                "values": {
+                  "employeeId": "field:employeeId",
+                  "rateType": "field:rateType",
+                  "effectiveFrom": "field:effectiveFrom"
+                }
+              },
+              {
+                "as": "rate",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "organization.employee-labor-rate",
+                  "map": {
+                    "employeeId": "employee",
+                    "rateType": "rate-type",
+                    "rate": "rate",
+                    "currency": "currency",
+                    "effectiveFrom": "effective-from"
+                  },
+                  "deny": [
+                    {
+                      "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
+                      "message": {
+                        "fa": "اجازه‌ی انجام این کار را ندارید.",
+                        "en": "You may not do this."
+                      }
+                    },
+                    {
+                      "when": "number(values.rate) < 0",
+                      "message": {
+                        "fa": "نرخ نمی‌تواند منفی باشد.",
+                        "en": "The rate cannot be negative."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "employeeId": "field:employeeId",
+                  "rateType": "field:rateType",
+                  "rate": "field:rate",
+                  "currency": "field:currency",
+                  "effectiveFrom": "field:effectiveFrom"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "نرخ دستمزد ثبت شد.",
+            "en": "Labor rate saved."
+          },
+          "redirect": "/p/employee-details?id={employeeId}"
+        }
+      }
+    }
+  }
+}

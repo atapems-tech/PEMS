@@ -677,7 +677,7 @@ internal static class SpecSections
             ["timers"] = ("timers", null),   // row added by SCRUM-1250 (N4)
             ["rows"] = ("rows", null),   // row added by SCRUM-1250 (wave 2, Tasks): the P17 rows part of a flow
         },
-        ["module"] = new() { ["enabled"] = ("module", "enabled"), ["order"] = ("module", "order"), ["settings"] = ("settings", null) },   // SCRUM-1250 (wave 2f, Help)
+        ["module"] = new() { ["enabled"] = ("module", "enabled"), ["enabledFrom"] = ("module", "enabledFrom"), ["order"] = ("module", "order"), ["settings"] = ("settings", null) },   // SCRUM-1250 (wave 2f, Help)
     };
 
     /// <summary>(container kind, container key, sectioned payload) of an old head document.</summary>

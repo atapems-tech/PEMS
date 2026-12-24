@@ -25,7 +25,7 @@ public sealed class CommandPaletteService
         ["Attachment"] = "bi-paperclip", ["Contract"] = "bi-file-earmark-text", ["Discipline"] = "bi-diagram-3",
         ["DocumentRevision"] = "bi-clock-history", ["EngineeringDocument"] = "bi-file-earmark-richtext", ["Equipment"] = "bi-gear",
         ["EquipmentTag"] = "bi-tag", ["Letter"] = "bi-envelope-paper",
-        ["MaterialRequisition"] = "bi-cart", ["Notification"] = "bi-bell", ["PartCatalogueRequest"] = "bi-box-seam",
+        ["MaterialRequisition"] = "bi-cart", ["Notification"] = "bi-bell",
         ["Project"] = "bi-kanban", ["SparePart"] = "bi-nut", ["TechnicalQuery"] = "bi-question-circle",
         ["Vendor"] = "bi-building", ["WorkOrder"] = "bi-tools",
     };

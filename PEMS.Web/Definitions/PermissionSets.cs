@@ -238,7 +238,7 @@ public static class PermissionSetApplier
                 foreach (var roleName in EntityJson.Names(g["roles"]))
                 {
                     var roleId = await db.Roles.Where(x => x.Name == roleName).Select(x => (int?)x.Id).FirstOrDefaultAsync(ct);
-                    if (roleId is null) { problems.Add($"permission-set {set.Key}: the role '{roleName}' does not exist; '{permissionName}' is not granted to it."); continue; }
+                    if (roleId is null) { services.GetService<PermissionSetsWaiting>()?.Add(roleName); problems.Add($"permission-set {set.Key}: the role '{roleName}' does not exist; '{permissionName}' is not granted to it."); continue; }
                     // any grant row, active or not: a grant an administrator switched off stays off, unless the set says keepActive (SCRUM-1150)
                     var existing = await db.RolePermissionGrants.FirstOrDefaultAsync(x => x.RoleId == roleId && x.PermissionId == permissionId, ct);
                     if (existing is not null)

@@ -1,0 +1,128 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.request-note",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "یادداشت درخواست",
+    "en": "Request note"
+  },
+  "description": {
+    "fa": "یادداشت‌های یک درخواست کاتالوگ قطعه، روی جدول PartCatalogueRequestNotes.",
+    "en": "The notes of a part catalogue request, on the table PartCatalogueRequestNotes."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "request-note",
+      "titleField": "text"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueRequestNote",
+        "table": {
+          "name": "PartCatalogueRequestNotes",
+          "key": "RequestNoteId"
+        },
+        "columns": {
+          "request": "PartCatalogueRequestId",
+          "text": "Text",
+          "author": "AuthorEmployeeId",
+          "step-key": "StepKey"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "request",
+        "type": "lookup",
+        "title": {
+          "fa": "درخواست",
+          "en": "Request"
+        },
+        "target": "part-catalogue.request",
+        "required": true
+      },
+      {
+        "slug": "text",
+        "type": "text",
+        "title": {
+          "fa": "متن",
+          "en": "Text"
+        },
+        "maxLength": 2000,
+        "required": true,
+        "multiline": true,
+        "normalize": [
+          "trim"
+        ]
+      },
+      {
+        "slug": "author",
+        "type": "lookup",
+        "title": {
+          "fa": "نویسنده",
+          "en": "Author"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "required": true
+      },
+      {
+        "slug": "step-key",
+        "type": "text",
+        "title": {
+          "fa": "گام",
+          "en": "Step"
+        },
+        "maxLength": 50
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create"
+      ],
+      "permissions": {},
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "from": "request"
+          }
+        ]
+      },
+      "gates": {
+        "create": {
+          "anyOf": [
+            {
+              "on": "request",
+              "gate": "note"
+            }
+          ],
+          "message": {
+            "fa": "برای این اقدام مجوز ندارید.",
+            "en": "You are not authorized for this action."
+          }
+        }
+      }
+    }
+  }
+}

@@ -29,7 +29,7 @@ public sealed class SupplyDifferencesTests
     }
 
     private static RecordType Answer() => ModelRecords.Parse("wq", "answer", """
-        { "model": { "module": "wq", "slug": "answer" }, "fields": [ { "slug": "question", "type": "lookup", "target": "wq.question" }, { "slug": "text", "type": "text" },
+        { "model": { "module": "wq", "slug": "answer" }, "fields": [ { "slug": "question", "type": "lookup", "target": "wq.question" }, { "slug": "text", "type": "text", "multiline": true },
           { "slug": "answered-by", "type": "text" }, { "slug": "answered-at", "type": "datetime" } ] }
         """);
 
@@ -43,32 +43,19 @@ public sealed class SupplyDifferencesTests
     }
 
     [Fact]
-    public void A_list_with_a_template_joins_whole_texts_in_the_order_asked()
+    public void A_list_text_shows_dates_as_dates_and_long_texts_whole()
     {
-        var count = Count("""{ "name": "answers", "recordType": "wq.answer", "parent": "question", "measure": "list", "template": "{answered-at} {answered-by}: {text}", "order": "answered-at", "separator": "\n", "everyRow": true }""");
+        var count = Count("""{ "name": "answers", "recordType": "wq.answer", "parent": "question", "measure": "list", "text": "{answered-at} {answered-by}: {text}", "order": "answered-at", "separator": "\n", "everyRow": true }""");
         Assert.Empty(Errors(count));
         var parameters = new List<object?>();
         var sql = RecordReadColumns.CountSql(Answer(), count, [3], [], null, parameters);
-        Assert.Contains("STRING_AGG(CONCAT(CONVERT(nvarchar(max), N''), CONVERT(nvarchar(10), [answered-at], 23), ", sql);
-        Assert.Contains("CONVERT(nvarchar(max), [text])", sql);
-        Assert.Contains("WITHIN GROUP (ORDER BY [answered-at], [id])", sql);
-        Assert.DoesNotContain("nvarchar(60)", sql);
-        Assert.Equal(new object?[] { 3, " ", ": ", "\n" }, parameters);
-
-        // a field with an order is a text to read too; a list with neither keeps the short form its users read (ids with commas)
-        Assert.Contains("CONVERT(nvarchar(max), [text])", RecordReadColumns.CountSql(Answer(), Count("""{ "name": "a", "recordType": "wq.answer", "parent": "question", "measure": "list", "field": "text", "order": "answered-at", "everyRow": true }"""), [3], [], null, []));
-        Assert.Contains("STRING_AGG(CONVERT(nvarchar(60), [text]), ',')", RecordReadColumns.CountSql(Answer(), Count("""{ "name": "a", "recordType": "wq.answer", "parent": "question", "measure": "list", "field": "text", "everyRow": true }"""), [3], [], null, []));
-    }
-
-    [Fact]
-    public void A_template_is_for_a_list_without_a_field_and_names_fields_of_the_child()
-    {
-        Assert.Contains(Errors(Count("""{ "name": "a", "recordType": "wq.answer", "parent": "question", "measure": "latest", "field": "text", "template": "{text}" }""")), e => e.Pointer == "/counts/0/template");
-        Assert.Contains(Errors(Count("""{ "name": "a", "recordType": "wq.answer", "parent": "question", "measure": "list", "field": "text", "template": "{text}" }""")), e => e.Pointer == "/counts/0/field");
-        Assert.Contains(Errors(Count("""{ "name": "a", "recordType": "wq.answer", "parent": "question", "measure": "list", "field": "text", "separator": "" }""")), e => e.Pointer == "/counts/0/separator");
-        var question = ModelRecords.Parse("wq", "question", """{ "model": { "module": "wq", "slug": "question" }, "fields": [ { "slug": "title", "type": "text" } ] }""");
-        var unknown = new JsonObject { ["counts"] = new JsonArray(Count("""{ "name": "a", "recordType": "wq.answer", "parent": "question", "measure": "list", "template": "{text} {nothing}" }""")) };
-        Assert.Contains(RecordReadColumns.Problems("s", unknown, question, new Dictionary<string, RecordType> { ["wq.answer"] = Answer(), ["wq.question"] = question }), p => p.Contains("'nothing' of template", StringComparison.Ordinal));
+        Assert.Contains("COALESCE(CONVERT(nvarchar(10), [answered-at], 23), N'')", sql);
+        Assert.Contains("COALESCE(CONVERT(nvarchar(400), [answered-by]), N'')", sql);
+        Assert.Contains("COALESCE(CONVERT(nvarchar(max), [text]), N'')", sql);
+        Assert.Contains("[answered-at] AS [o]", sql);
+        Assert.Contains("\n", parameters);
+        Assert.Equal(["answered-at", "answered-by", "text"], RecordListTexts.Fields((string)count["text"]!));   // the fields whose read right is asked
+        Assert.Empty(RecordListTexts.Fields(null));
     }
 
     [Fact]
@@ -76,9 +63,11 @@ public sealed class SupplyDifferencesTests
     {
         var count = Source("tender-clarifications")["counts"]![0]!.AsObject();
         Assert.Equal(("list", "{response-date} {responded-by-name}: {response-text}", "response-date", "\n"),
-            ((string)count["measure"]!, (string)count["template"]!, (string)count["order"]!, (string)count["separator"]!));
+            ((string)count["measure"]!, (string)count["text"]!, (string)count["order"]!, (string)count["separator"]!));
         var type = ModelRecords.Parse("core", "procurement-communication-response", ShippedDefinitions.Payload("model", "core.procurement-communication-response").ToJsonString());
-        Assert.All(RecordListColumn.Names(count), n => Assert.NotNull(type.Field(n)));
+        Assert.All(RecordListTexts.Fields((string)count["text"]!), n => Assert.NotNull(type.Field(n)));
+        Assert.True(type.Field("response-text") is { Type: "text", MaxLength: null, Multiline: true });   // a long text, so an answer is never cut
+        Assert.Equal("datetime", type.Field("response-date")!.Type);
     }
 
     [Theory]

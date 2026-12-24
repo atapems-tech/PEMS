@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
@@ -8,7 +9,7 @@ using PEMS.Persistence.Services;
 namespace PEMS.Web.Functions.Work;
 
 /// <summary>The child-row edits of a Work Order, moved out of WorkOrderController (SCRUM-437); see <see cref="IWorkOrderChildService"/>. Messages keep the wording the controller showed.</summary>
-public sealed class WorkOrderChildService(PEMSDbContext context, IWarehouseIntakeService? warehouseIntake = null) : IWorkOrderChildService
+public sealed class WorkOrderChildService(PEMSDbContext context, IRecordRows? rows = null) : IWorkOrderChildService
 {
     private static bool IsFa() => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
     private static string L(string fa, string en) => IsFa() ? fa : en;
@@ -123,7 +124,7 @@ public sealed class WorkOrderChildService(PEMSDbContext context, IWarehouseIntak
     public async Task<(bool Success, string? Error, string? Before)> RemoveRequiredMaterialAsync(int workOrderMaterialId, int workOrderId)
     {
         // SCRUM-472: a line a live store requisition already supplies cannot be removed (the requisition would lose its origin)
-        if (warehouseIntake != null && !await warehouseIntake.CanRemoveMaterialAsync(workOrderMaterialId))
+        if (rows != null && await rows.CountAsync("warehouse.store-requisition-line", JsonNode.Parse($$"""{ "work-order-material": {{workOrderMaterialId}}, "is-active": true, "store-requisition.is-active": true, "store-requisition.state": { "notIn": ["rejected", "cancelled"] } }""")!.AsObject()) > 0)
             return (false, L("یک درخواست انبار این ردیف را تأمین می‌کند. اول آن درخواست را لغو کنید.", "A store requisition already supplies this line. Cancel that requisition first."), null);
 
         // H27: رکورد باید به همین Work Order تعلق داشته باشد

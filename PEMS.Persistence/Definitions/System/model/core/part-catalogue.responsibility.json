@@ -1,0 +1,271 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.responsibility",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسئولیت گردش‌کار",
+    "en": "Workflow responsibility"
+  },
+  "description": {
+    "fa": "مسئولیت‌هایی که صاحب گام‌های گردش‌کار را تعیین می‌کنند، روی جدول WorkflowActorResponsibilities.",
+    "en": "The responsibilities that decide who owns a workflow step, on the table WorkflowActorResponsibilities."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "responsibility",
+      "titleField": "display-name"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "WorkflowActorResponsibility",
+        "table": {
+          "name": "WorkflowActorResponsibilities",
+          "key": "WorkflowActorResponsibilityId"
+        },
+        "columns": {
+          "responsibility-key": "ResponsibilityKey",
+          "display-name": "DisplayName",
+          "display-name-fa": "DisplayNameFa",
+          "description": "Description",
+          "kind": "Kind",
+          "required-module": "RequiredModule",
+          "required-action": "RequiredAction",
+          "role-name": "RoleName",
+          "scope-type": "ScopeType",
+          "scope-value": "ScopeValue",
+          "manager-level": "ManagerLevel",
+          "selection-strategy": "SelectionStrategy",
+          "positions": {
+            "links": "WorkflowActorResponsibilityPosition",
+            "table": "WorkflowActorResponsibilityPositions",
+            "key": "WorkflowActorResponsibilityId",
+            "value": "PositionId",
+            "order": "Priority"
+          }
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "responsibility-key",
+        "type": "text",
+        "title": {
+          "fa": "کلید",
+          "en": "Key"
+        },
+        "maxLength": 100,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "display-name",
+        "type": "text",
+        "title": {
+          "fa": "نام",
+          "en": "Name"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "display-name-fa",
+        "type": "text",
+        "title": {
+          "fa": "نام فارسی",
+          "en": "Persian name"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "kind",
+        "type": "text",
+        "title": {
+          "fa": "منبع",
+          "en": "Source"
+        },
+        "maxLength": 30,
+        "required": true
+      },
+      {
+        "slug": "required-module",
+        "type": "text",
+        "title": {
+          "fa": "ماژول مجوز",
+          "en": "Permission module"
+        },
+        "maxLength": 60
+      },
+      {
+        "slug": "required-action",
+        "type": "text",
+        "title": {
+          "fa": "مجوز لازم",
+          "en": "Required permission"
+        },
+        "maxLength": 60,
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "role-name",
+        "type": "text",
+        "title": {
+          "fa": "نقش",
+          "en": "Role"
+        },
+        "maxLength": 100,
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "scope-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع محدوده",
+          "en": "Scope type"
+        },
+        "maxLength": 30,
+        "required": true
+      },
+      {
+        "slug": "scope-value",
+        "type": "text",
+        "title": {
+          "fa": "شناسه‌های محدوده",
+          "en": "Scope ids"
+        },
+        "maxLength": 200,
+        "normalize": [
+          "trim",
+          "emptyNull"
+        ]
+      },
+      {
+        "slug": "manager-level",
+        "type": "number",
+        "title": {
+          "fa": "سطح مدیر",
+          "en": "Manager level"
+        }
+      },
+      {
+        "slug": "selection-strategy",
+        "type": "text",
+        "title": {
+          "fa": "راهبرد انتخاب",
+          "en": "Selection"
+        },
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "slug": "positions",
+        "type": "text",
+        "title": {
+          "fa": "سمت‌ها",
+          "en": "Positions"
+        },
+        "maxLength": 500
+      }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "when": "not (values.kind in ['AssignmentPool', 'PositionScope', 'RequesterManager', 'CommodityPosition', 'RecordField'])",
+          "field": "kind",
+          "message": {
+            "fa": "انتخاب نامعتبر است.",
+            "en": "Invalid selection."
+          }
+        },
+        {
+          "when": "not (values['scope-type'] in ['None', 'Department', 'Discipline', 'MaintenanceGroup', 'Team'])",
+          "field": "scope-type",
+          "message": {
+            "fa": "انتخاب نامعتبر است.",
+            "en": "Invalid selection."
+          }
+        },
+        {
+          "when": "not (values['selection-strategy'] in ['Queue', 'SingleActor'])",
+          "field": "selection-strategy",
+          "message": {
+            "fa": "انتخاب نامعتبر است.",
+            "en": "Invalid selection."
+          }
+        },
+        {
+          "when": "values['scope-type'] != 'None' and not matches(coalesce(values['scope-value'], ''), '^.*[1-9].*$')",
+          "field": "scope-value",
+          "message": {
+            "fa": "شناسه‌های محدوده الزامی است.",
+            "en": "The scope ids are required."
+          }
+        },
+        {
+          "when": "values.kind == 'RequesterManager' and not (values['manager-level'] in [1, 2])",
+          "field": "manager-level",
+          "message": {
+            "fa": "سطح مدیر ۱ یا ۲ است.",
+            "en": "The manager level is 1 or 2."
+          }
+        },
+        {
+          "when": "not isEmpty(values['role-name']) and counts.role == 0",
+          "field": "role-name",
+          "counts": {
+            "role": {
+              "entity": "ApplicationRole",
+              "match": {
+                "Name": "role-name"
+              }
+            }
+          },
+          "message": {
+            "fa": "این نقش وجود ندارد.",
+            "en": "This role does not exist."
+          }
+        }
+      ]
+    },
+    "access": {
+      "permissions": {
+        "read": "PartCatalogue.Admin",
+        "create": "PartCatalogue.Admin",
+        "edit": "PartCatalogue.Admin",
+        "delete": "PartCatalogue.Admin"
+      },
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

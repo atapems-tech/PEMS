@@ -457,7 +457,7 @@
                     {
                       "key": "_actions",
                       "type": "actions",
-                      "width": 160,
+                      "width": 220,
                       "sortable": false,
                       "filterable": false,
                       "actions": [
@@ -478,6 +478,20 @@
                           },
                           "url": "/a/{{params.import|url}}-row-exclude",
                           "method": "post"
+                        },
+                        {
+                          "key": "replace",
+                          "label": {
+                            "en": "Replace",
+                            "fa": "جایگزینی"
+                          },
+                          "url": "/a/{{params.import|url}}-row-replace",
+                          "method": "post",
+                          "showWhen": "row.rowStatus == 'AlreadyAssigned'",
+                          "confirm": {
+                            "en": "Replace the value the record already has?",
+                            "fa": "مقداری که رکورد دارد جایگزین شود؟"
+                          }
                         }
                       ]
                     }

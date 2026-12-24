@@ -362,7 +362,7 @@ public static partial class ExpressionCompiler
             ["jalaliYear"] = (1, 1), ["jalaliMonth"] = (1, 1), ["jalaliDay"] = (1, 1),
             ["tokens"] = (1, int.MaxValue), ["except"] = (2, 2),   // SCRUM-1145
             // SCRUM-1250 (wave 2, P10)
-            ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["collapse"] = (1, 1),
+            ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["alphanumeric"] = (1, 1), ["collapse"] = (1, 1),
             ["before"] = (2, 2), ["after"] = (2, 2), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1),
             ["addHours"] = (2, 2),   // SCRUM-1250 (wave 3): a date-time plus hours
             ["replace"] = (3, 3),   // SCRUM-1350: every occurrence of a text in a text
@@ -616,6 +616,7 @@ public static partial class ExpressionCompiler
                     return Str(args[0], "padLeft").PadLeft((int)width, pad[0]);
                 }
                 case "digits": return args[0] is null ? null : string.Concat(Str(args[0], "digits").Where(ch => ch is >= '0' and <= '9'));
+                case "alphanumeric": return args[0] is null ? null : new string(Str(args[0], "alphanumeric").Where(char.IsLetterOrDigit).ToArray());   // SCRUM-1069: only the letters and digits (two codes compared without their separators)
                 case "collapse": return args[0] is null ? null : string.Join(' ', Str(args[0], "collapse").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
                 case "before" or "after":
                 {

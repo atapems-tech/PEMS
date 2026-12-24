@@ -1,0 +1,126 @@
+{
+  "kind": "model",
+  "key": "work.work-order-labor",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Work order labor",
+    "fa": "نیروی کار دستور کار"
+  },
+  "description": {
+    "en": "The hours and cost of the people of a work order on the WorkOrderLabors table, read only.",
+    "fa": "ساعت و هزینه افراد یک دستور کار روی جدول WorkOrderLabors، فقط خواندنی."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "work-order-labor",
+      "titleField": "work-date"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "WorkOrderLabor",
+        "table": {
+          "name": "WorkOrderLabors",
+          "key": "WorkOrderLaborId"
+        },
+        "columns": {
+          "work-order": "WorkOrderId",
+          "employee": "EmployeeId",
+          "work-date": "WorkDate",
+          "regular-hours": "RegularHours",
+          "overtime-hours": "OvertimeHours",
+          "labor-cost": "LaborCost"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "work-order",
+        "type": "lookup",
+        "title": {
+          "en": "Work order",
+          "fa": "دستور کار"
+        },
+        "target": "work.work-order",
+        "required": true
+      },
+      {
+        "slug": "employee",
+        "type": "lookup",
+        "title": {
+          "en": "Employee",
+          "fa": "کارمند"
+        },
+        "target": "organization.employee",
+        "required": true
+      },
+      {
+        "slug": "work-date",
+        "type": "datetime",
+        "title": {
+          "en": "Work date",
+          "fa": "تاریخ کار"
+        }
+      },
+      {
+        "slug": "regular-hours",
+        "type": "decimal",
+        "title": {
+          "en": "Regular hours",
+          "fa": "ساعت عادی"
+        }
+      },
+      {
+        "slug": "overtime-hours",
+        "type": "decimal",
+        "title": {
+          "en": "Overtime hours",
+          "fa": "ساعت اضافه‌کاری"
+        }
+      },
+      {
+        "slug": "labor-cost",
+        "type": "decimal",
+        "title": {
+          "en": "Labor cost",
+          "fa": "هزینه نیروی کار"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "WorkOrder.View"
+          }
+        ]
+      }
+    }
+  }
+}

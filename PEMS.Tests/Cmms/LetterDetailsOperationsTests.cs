@@ -34,8 +34,6 @@ public sealed class LetterDetailsOperationsTests
         };
         var operations = new PEMS.Web.Functions.Correspondence.LetterDetailsFunctions(
             letters,
-            compose: null!,
-            tags: null!,
             notifications: null!,
             permissions: new FakePermissionService(),
             currentUser: new FakeCurrentUserService(),
@@ -43,16 +41,10 @@ public sealed class LetterDetailsOperationsTests
 
         Assert.Single(await operations.HeadAsync(7));
         Assert.Single(await operations.ActionsAsync(7));
-        await operations.RecipientsAsync(7);
-        await operations.ReferralsAsync(7);
-        await operations.AttachmentsAsync(7);
-        await operations.StepsAsync(7);
-        await operations.ReviewsAsync(7);
         await operations.TimelineAsync(7);
-        await operations.TagsAsync(7);
 
         Assert.Equal(1, letters.RecordingDetailReads);
-        Assert.Equal(8, letters.ReadOnlyDetailReads);
+        Assert.Equal(2, letters.ReadOnlyDetailReads);
     }
 
     private static readonly PEMS.Web.Definitions.OperationCatalog Catalog = PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
@@ -61,8 +53,6 @@ public sealed class LetterDetailsOperationsTests
     [Theory]
     [InlineData("Conversation")]
     [InlineData("Timeline")]
-    [InlineData("Recipients")]
-    [InlineData("Referrals")]
     public void TheLetterPageReadsKeepTheViewFloor(string action) => Assert.Equal("Correspondence.View", Catalog.Get("LetterDetail", action)!.Permission);
 
     /// <summary>SCRUM-845: without the cartable service the timeline still honours the order (newest first) and the conversation answers nothing.</summary>
@@ -75,7 +65,7 @@ public sealed class LetterDetailsOperationsTests
             DetailProvider = id => id == 7 ? new LetterDetailDto { Letter = new LetterDto { LetterId = 7, LetterNumber = "LTR-7", Subject = "S", LetterType = "Internal", Status = "Sent", Priority = "Normal", ConfidentialityLevel = "Internal", LetterDate = new DateTime(2026, 12, 1) } } : null,
             TimelineProvider = _ => [new LetterTimelineEventDto { EventDate = new DateTime(2026, 11, 1), EventType = "A", Description = "old" }, new LetterTimelineEventDto { EventDate = new DateTime(2026, 11, 2), EventType = "B", Description = "new" }]
         };
-        var operations = new PEMS.Web.Functions.Correspondence.LetterDetailsFunctions(letters, compose: null!, tags: null!, notifications: null!, permissions: new FakePermissionService(), currentUser: new FakeCurrentUserService(), context: context);
+        var operations = new PEMS.Web.Functions.Correspondence.LetterDetailsFunctions(letters, notifications: null!, permissions: new FakePermissionService(), currentUser: new FakeCurrentUserService(), context: context);
 
         Assert.Equal(["old", "new"], (await operations.TimelineAsync(7)).Select(e => e.Description));
         Assert.Equal(["new", "old"], (await operations.TimelineAsync(7, order: "desc")).Select(e => e.Description));

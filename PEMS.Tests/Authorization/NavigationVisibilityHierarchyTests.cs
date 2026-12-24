@@ -29,6 +29,7 @@ public class NavigationVisibilityHierarchyTests
         var access = new AccessControlService(ctx);
         var permissionService = new PermissionService(ctx, access);
         await permissionService.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "assets-defaults");   // SCRUM-1086: the seeds of the asset modules moved to the module matrix
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
