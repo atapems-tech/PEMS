@@ -171,7 +171,7 @@ PEMS.Domain/Entities/ProcurementCommunicationResponse.cs | clean | a9595cd716 | 
 PEMS.Domain/Entities/ProcurementDemand.cs | clean | 32a8051a66 |  | 
 PEMS.Domain/Entities/ProcurementPackage.cs | clean | 36d6bfaebc |  | 
 PEMS.Domain/Entities/ProductionBatch.cs | clean | de1aa541c9 |  | 
-PEMS.Domain/Entities/ProductionDowntimeEvent.cs | clean | 084d8538d5 |  | 
+PEMS.Domain/Entities/ProductionDowntimeEvent.cs | clean | c6d6143dc6 |  | 
 PEMS.Domain/Entities/ProductionEvent.cs | clean | 9ca7755bf5 |  | 
 PEMS.Domain/Entities/ProductionInput.cs | clean | 0afaf0e3a5 |  | 
 PEMS.Domain/Entities/ProductionLoss.cs | clean | 5d185d3597 |  | 

@@ -84,11 +84,44 @@ public sealed class RecordSetsTests
     [InlineData("""{ "a": { "model": "shop.order", "fields": { "id": "id" }, "wrong": 1 } }""")]
     [InlineData("""{ "a": { "model": "shop.order", "fields": { "id": "id" }, "add": { "x": "other.id" } } }""")]             // an unknown root
     [InlineData("""{ "a": { "model": "shop.order", "fields": { "id": "id" }, "codes": { "x": [ { "list": "row.id", "code": "A" } ] } } }""")]
+    [InlineData("""{ "a": { "rows": [] } }""")]                                                                              // SCRUM-1373: no fixed row
+    [InlineData("""{ "a": { "rows": [ { "x": [ 1 ] } ] } }""")]                                                              // a value that is none
+    [InlineData("""{ "a": { "rows": [ {} ], "from": "b" }, "b": { "rows": [ {} ] } }""")]                                    // two sources
+    [InlineData("""{ "a": { "model": "shop.order", "fields": { "id": "id" }, "where": { "day": { "gte": "expr:row.day" } } } }""")]                                        // a where value has no row
+    [InlineData("""{ "a": { "model": "shop.order", "fields": { "id": "id" }, "where": { "day": "expr:sets.a.size" } } }""")]                                               // it reads its own set
+    [InlineData("""{ "b": { "rows": [ { "code": "x" } ] }, "a": { "model": "shop.item", "fields": { "id": "id" }, "where": { "code": "x" }, "by": { "field": "code", "set": "b", "column": "code", "text": true } } }""")]   // the field twice
     public void A_wrong_set_is_refused(string sets)
     {
         var errors = new List<DefinitionFieldError>();
         RecordSets.Check(JsonNode.Parse(sets), "/sets", errors);
         Assert.NotEmpty(errors);
+    }
+
+    [Fact]
+    public async Task Fixed_rows_hold_values_worked_out_once_and_a_where_reads_them()   // SCRUM-1373
+    {
+        var sets = Json("""
+            { "a": { "model": "shop.order", "fields": { "id": "id" }, "where": { "day": { "gte": "expr:sets.period.first.start" } } },
+              "period": { "rows": [ { "days": 3, "name": "x", "open": true, "none": null } ], "add": { "start": "coalesce(posted.start, addDays(today(), 1 - row.days))" } } }
+            """);
+        var errors = new List<DefinitionFieldError>();
+        RecordSets.Check(sets, "/sets", errors);
+        Assert.Empty(errors);
+
+        var run = await RunAsync(sets, []);
+        var period = Assert.Single(run["period"]);
+        Assert.Null(period["none"]);
+        Assert.Equal((3m, "x", true, "2026-12-21"), ((decimal)period["days"]!, (string)period["name"]!, (bool)period["open"]!, (string)period["start"]!));
+        Assert.Equal("2026-12-01", Assert.Single((await RunAsync(sets, [], new() { ["start"] = "2026-12-01" }))["period"])["start"]);
+    }
+
+    [Fact]
+    public void A_where_value_is_worked_out_and_one_without_a_value_empties_the_set()   // SCRUM-1373
+    {
+        object? Work(string e) => e switch { "day" => "2026-12-01", "number" => 5m, "yes" => true, _ => null };
+        Assert.True(RecordSets.Bind(Json("""{ "day": { "gte": "expr:day" }, "size": "expr:number", "open": "expr:yes" }"""), new Dictionary<string, object?>(), out var bound, Work));
+        Assert.Equal("""{"day":{"gte":"2026-12-01"},"size":5,"open":true}""", bound.ToJsonString());
+        Assert.False(RecordSets.Bind(Json("""{ "day": { "gte": "expr:none" } }"""), new Dictionary<string, object?>(), out _, Work));
     }
 
     /// <summary>Every name here comes, by the alphabet, before what it reads: a set, a join, a column, a list of codes, a digest.</summary>

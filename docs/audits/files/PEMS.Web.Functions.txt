@@ -40,9 +40,6 @@ PEMS.Web/Functions/Indicators/ExecutiveKpiService.cs | fix | a2f439ec6d | module
 PEMS.Web/Functions/Indicators/Kpi.cs | fix | b3e4c419d9 | module-code 116 | 
 PEMS.Web/Functions/Indicators/KpiService.cs | fix | ba898371cc | module-code 100 | 
 PEMS.Web/Functions/Indicators/KpiTargetService.cs | fix | 9f8abdc3aa | module-code 66 | 
-PEMS.Web/Functions/Production/ProductionPlanningService.cs | fix | 8cab21ee63 | module-code 248 | 
-PEMS.Web/Functions/Production/ProductionReads.cs | fix | c86560bccf | module-code 93 | 
-PEMS.Web/Functions/Production/ProductionRecipeService.cs | fix | 7f1a91f2e0 | module-code 40 | 
 PEMS.Web/Functions/Supply/PreProcurementService.cs | fix | 1cc6a6086e | module-code 97 | 
 PEMS.Web/Functions/Workspace/DashboardAndChat.cs | fix | a668e911c5 | module-code 31 | 
 PEMS.Web/Functions/Workspace/ReportReads.cs | fix | 965561f077 | module-code 43 | 

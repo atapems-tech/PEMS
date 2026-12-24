@@ -1118,6 +1118,7 @@
       "model": { "description": { "en": "The model the rows are read from or written to.", "fa": "مدلی که ردیف‌ها از آن خوانده یا در آن نوشته می‌شوند." } },
       "entity": { "description": { "en": "The entity the rows are read from, for a table that has no model yet.", "fa": "موجودیتی که ردیف‌ها از آن خوانده می‌شوند، برای جدولی که هنوز مدل ندارد." } },
       "from": { "description": { "en": "Another row set, or a list of them.", "fa": "یک مجموعه‌ردیف دیگر، یا فهرستی از آن‌ها." } },
+      "rows": { "type": "array", "description": { "en": "Fixed rows, each a column to a value; one empty row holds values worked out once.", "fa": "ردیف‌های ثابت، هر کدام ستون به مقدار؛ یک ردیف خالی مقدارهایی را نگه می‌دارد که یک بار حساب می‌شوند." } },
       "fields": { "description": { "en": "The columns of the set: a column to a field of the model or a property of the entity.", "fa": "ستون‌های مجموعه: ستون به فیلد مدل یا ویژگی موجودیت." } },
       "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
       "by": { "description": { "en": "What the rows are chosen, split or grouped by.", "fa": "آنچه ردیف‌ها بر پایه آن انتخاب، تکه یا گروه می‌شوند." } },
@@ -1135,7 +1136,8 @@
     "sets.by": { "type": "object", "description": { "en": "The inputs of sets.by.", "fa": "ورودی‌های sets.by." }, "properties": {
       "field": { "description": { "en": "The field or column that is read.", "fa": "فیلد یا ستونی که خوانده می‌شود." } },
       "set": { "description": { "en": "The other row set that is read.", "fa": "مجموعه‌ردیف دیگری که خوانده می‌شود." } },
-      "column": { "description": { "en": "The column of that set.", "fa": "ستون آن مجموعه." } }
+      "column": { "description": { "en": "The column of that set.", "fa": "ستون آن مجموعه." } },
+      "text": { "type": "boolean", "description": { "en": "The values are texts, such as a code, and not ids.", "fa": "مقدارها متن هستند، مانند یک کد، نه شناسه." } }
     } },
     "sets.split": { "type": "object", "description": { "en": "The inputs of sets.split.", "fa": "ورودی‌های sets.split." }, "properties": {
       "field": { "description": { "en": "The field or column that is read.", "fa": "فیلد یا ستونی که خوانده می‌شود." } },

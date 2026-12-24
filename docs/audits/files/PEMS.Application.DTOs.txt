@@ -28,7 +28,7 @@ PEMS.Application/DTOs/MyWorkDtos.cs | clean | 4e5cc2b3a6 |  |
 PEMS.Application/DTOs/NavigationMenuDtos.cs | clean | d24a23418a |  | 
 PEMS.Application/DTOs/NavigationVisibilityDtos.cs | clean | 07bac735fc |  | 
 PEMS.Application/DTOs/NotificationDto.cs | clean | ff2a7780e3 |  | 
-PEMS.Application/DTOs/OperationsFoundationDtos.cs | clean | a527a09a0d |  | 
+PEMS.Application/DTOs/OperationsFoundationDtos.cs | clean | 689c2a6e50 |  | 
 PEMS.Application/DTOs/PagedResult.cs | clean | 00de22fcfb |  | 
 PEMS.Application/DTOs/PermissionMatrixEditDtos.cs | clean | f3b5c7b82d |  | 
 PEMS.Application/DTOs/ProjectDto.cs | clean | 95283e3b9b |  | 

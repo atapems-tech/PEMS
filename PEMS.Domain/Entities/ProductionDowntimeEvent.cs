@@ -29,7 +29,7 @@ public class ProductionDowntimeEvent : BaseEntity
     public DateTime? EndTime { get; set; }
 
     // Equipment, Process, Material, Utility, Planned, Other - فهرست کنترل‌شده
-    // (ProductionDowntimeService.CauseCategories اعتبارسنجی می‌کند)
+    // (قاعده‌ی مدل production.downtime اعتبارسنجی می‌کند)
     public string CauseCategory { get; set; } = string.Empty;
 
     public string? Description { get; set; }

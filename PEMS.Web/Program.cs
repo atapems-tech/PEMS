@@ -512,9 +512,6 @@ builder.Services.AddScoped<IWebAuthnService, WebAuthnService>();
 builder.Services.AddScoped<IMaterialStockService, MaterialStockService>();
 builder.Services.AddScoped<IInventoryTransactionService, InventoryTransactionService>();
 
-// طبق «PEMS Operations Phase 2A — Foundational Hardening»
-builder.Services.AddScoped<IProductionDowntimeService, ProductionDowntimeService>();
-
 // The search of the command palette, the search page and the form pickers: its types are declared by the models (search.type, SCRUM-1087)
 builder.Services.AddScoped<IGlobalSearchService, PEMS.Web.Navigation.GlobalSearchService>();
 builder.Services.AddScoped<PEMS.Web.Navigation.CommandPaletteService>();

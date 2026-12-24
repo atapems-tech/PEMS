@@ -1529,3 +1529,12 @@ In a `where`, `"$when": [ { "without": "Module.Action", "where": { … } } ]` ad
 - **`afterRefusal: true` on a step of `action.steps`** (`StepActions.cs`): the step keeps the values it has at its place and runs only when a later step refuses, after the rollback: the log row of a refusal.
 - **`step:<name>.<field>.stored` of `record.read`**: a status or choice of an adopted table as the table keeps it, for a text or a log row that shows the stored word.
 - **Record lookup `from: "id"` + `target`**: labels the row itself through another model or entity over the same table.
+
+## Production planning: a period, fixed rows and a join by code in row sets (SCRUM-1373, hamid; spec tests `PEMS.Tests/Definitions/ProductionPlanningShippedTests.cs`, `RecordSetsTests.cs`; written, waits for the train)
+
+- **Set source `rows`** (`RecordSets.cs`) - fixed rows in place of `model`, `entity` or `from`: `"window": { "rows": [ { "days": 14 } ], "add": { "toDay": "coalesce(addDays(posted.to, 0), today())" } }`. One row holds what is worked out once, such as the asked period with its defaults; the others read `sets.window.first.toDay`. `addDays(x, 0)` is empty for a text that is no date, so a wrong day takes the default.
+- **`expr:` in the `where` of a set** - `"start-date": { "gte": "expr:sets.window.first.fromDay" }`: the value is worked out over `posted`, `user` and `sets` before the read, so the database reads the period only. No value: the set is empty, as with a required `param:`.
+- **`"text": true` in `by`** - the rows are found by a text, such as a code, and not by an id; read in parts of 50.
+- **Expression function `diffHours(a, b)`** (`Expression.cs`, `pems-expr.js`) - the hours from b to a with the time of day; `diffDays` counts whole days. An open interval: `diffHours(coalesce(row.ended, now()), row.started)`.
+- **Pattern: a calculation over several models has no service.** One source of `record-sets` in the model it is about: the period, the reads, a group per child, one join, the columns. A sum over grandchildren is a group per child first and a group of those after; a comparison of two lists is two groups on the same key, a join, and the rows of the second that found no line.
+- Used by: `production.order` (production-schedule, production-work-center-load, production-order-shortage), `production.run` (production-run-variance, production-oee).

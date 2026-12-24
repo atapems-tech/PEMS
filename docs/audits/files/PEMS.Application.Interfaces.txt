@@ -67,9 +67,6 @@ PEMS.Application/Interfaces/IPermissionMatrixEditor.cs | clean | 94ae64bae9 |  |
 PEMS.Application/Interfaces/IPermissionMatrixPageService.cs | clean | b50f923caf |  | 
 PEMS.Application/Interfaces/IPermissionService.cs | clean | 18d77c0b0c |  | 
 PEMS.Application/Interfaces/IPreProcurementService.cs | fix | dce9928974 | module-code 11 | 
-PEMS.Application/Interfaces/IProductionDowntimeService.cs | fix | 582a8eeeb7 | module-code 11 | 
-PEMS.Application/Interfaces/IProductionPlanningService.cs | fix | b5ae610c4d | module-code 62 | 
-PEMS.Application/Interfaces/IProductionRecipeService.cs | fix | c1dcde266e | module-code 29 | 
 PEMS.Application/Interfaces/IProjectService.cs | clean | e30d5888d4 |  | 
 PEMS.Application/Interfaces/IRecordCreator.cs | clean | 40b4c3d284 |  | 
 PEMS.Application/Interfaces/IRecordRows.cs | clean | 07610a4f92 |  | 
