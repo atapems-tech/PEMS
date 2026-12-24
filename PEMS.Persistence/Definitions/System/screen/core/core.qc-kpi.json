@@ -34,6 +34,7 @@
         "payload": {
           "layout": "detail-page",
           "route": "qc-kpi",
+          "permission": "Inspection.View",
           "regions": {
             "content": [
               {
@@ -236,6 +237,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
+          "permission": "Inspection.View",
           "parameters": {
             "recordType": "quality.ncr",
             "where": {
@@ -282,6 +284,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
+          "permission": "Inspection.View",
           "parameters": {
             "recordType": "quality.ncr",
             "where": {
@@ -349,6 +352,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
+          "permission": "Inspection.View",
           "parameters": {
             "recordType": "quality.ncr",
             "where": {
@@ -383,6 +387,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
+          "permission": "Inspection.View",
           "parameters": {
             "recordType": "quality.ncr",
             "where": {

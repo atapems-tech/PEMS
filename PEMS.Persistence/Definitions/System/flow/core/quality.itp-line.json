@@ -68,6 +68,7 @@
           "pending"
         ],
         "to": "notified",
+        "gate": "work",
         "inbox": false
       },
       {
@@ -83,6 +84,7 @@
           "failed"
         ],
         "to": "passed",
+        "gate": "work",
         "inbox": false
       },
       {
@@ -98,6 +100,7 @@
           "failed"
         ],
         "to": "failed",
+        "gate": "work",
         "inbox": false
       }
     ]

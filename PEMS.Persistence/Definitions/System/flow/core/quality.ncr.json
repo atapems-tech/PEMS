@@ -72,6 +72,7 @@
           "closed"
         ],
         "to": "dispositioned",
+        "gate": "disposition",
         "condition": "record.severity != 'critical'",
         "inbox": false,
         "effects": [
@@ -100,6 +101,7 @@
           "closed"
         ],
         "to": "pending-approval",
+        "gate": "disposition",
         "condition": "record.severity == 'critical'",
         "inbox": false,
         "effects": [
@@ -161,6 +163,7 @@
           "dispositioned"
         ],
         "to": "closed",
+        "gate": "approve",
         "inbox": false,
         "effects": [
           {

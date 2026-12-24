@@ -206,7 +206,27 @@
         "toggle",
         "transition",
         "read"
-      ]
+      ],
+      "gates": {
+        "approve-right": {
+          "permission": "Inspection.Approve"
+        },
+        "quality-manager": {
+          "roles": [
+            "QAManager"
+          ]
+        },
+        "approve": {
+          "anyOf": [
+            "approve-right",
+            "quality-manager"
+          ],
+          "message": {
+            "en": "Only the quality manager or a holder of the right to approve inspections may approve an ITP.",
+            "fa": "فقط مدیر کیفیت یا دارنده‌ی حق تأیید بازرسی می‌تواند ITP را تأیید کند."
+          }
+        }
+      }
     },
     "forms": {
       "qc-itp-create": {
@@ -230,6 +250,7 @@
             "fa": "ایجاد"
           },
           "actionKey": "qc-itp-create",
+          "permission": "Inspection.Create",
           "columns": 2,
           "warnOnLeave": true,
           "fields": [
@@ -342,6 +363,7 @@
             "fa": "تأیید"
           },
           "actionKey": "qc-itp-approve",
+          "permission": "Inspection.Create|Inspection.Approve",
           "columns": 1,
           "warnOnLeave": true,
           "fields": [
@@ -372,6 +394,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "Inspection.View",
           "parameters": {
             "recordType": "quality.itp",
             "fields": [
@@ -428,6 +451,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "Inspection.View",
           "parameters": {
             "recordType": "quality.itp",
             "fields": [
@@ -480,7 +504,13 @@
               "contract": "contractName",
               "referenceCodeStandard": "reference-standard",
               "approvedDate": "approved-date"
-            }
+            },
+            "computed": [
+              {
+                "name": "canApprove",
+                "gate": "approve"
+              }
+            ]
           }
         }
       },
@@ -497,6 +527,7 @@
         "payload": {
           "kind": "provider",
           "provider": "entity-options",
+          "permission": "Inspection.View",
           "parameters": {
             "entity": "Project",
             "value": "ProjectId",
@@ -520,6 +551,7 @@
         "payload": {
           "kind": "provider",
           "provider": "entity-options",
+          "permission": "Inspection.View",
           "parameters": {
             "entity": "QCDiscipline",
             "value": "QCDisciplineId",
@@ -543,6 +575,7 @@
         "payload": {
           "kind": "provider",
           "provider": "entity-options",
+          "permission": "Inspection.View",
           "parameters": {
             "entity": "Equipment",
             "value": "EquipmentId",
@@ -570,6 +603,7 @@
         "payload": {
           "kind": "provider",
           "provider": "entity-options",
+          "permission": "Inspection.View",
           "parameters": {
             "entity": "ProcurementPackage",
             "value": "ProcurementPackageId",
@@ -596,6 +630,7 @@
         "payload": {
           "kind": "provider",
           "provider": "entity-options",
+          "permission": "Inspection.View",
           "parameters": {
             "entity": "Contract",
             "value": "ContractId",
@@ -624,6 +659,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "Inspection.Create",
           "parameters": {
             "steps": [
               {
@@ -669,6 +705,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "Inspection.Create|Inspection.Approve",
           "parameters": {
             "steps": [
               {

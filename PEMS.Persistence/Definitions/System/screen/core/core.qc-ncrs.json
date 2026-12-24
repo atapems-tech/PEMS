@@ -34,6 +34,7 @@
         "payload": {
           "layout": "list-page",
           "route": "qc-ncrs",
+          "permission": "Inspection.View",
           "template": "entity-list",
           "args": {
             "url": "/d/qc-ncr-list",
@@ -113,6 +114,7 @@
               "en": "Raise an NCR",
               "fa": "ثبت NCR"
             },
+            "newPermission": "Inspection.Create",
             "variant": "minimal",
             "fit": "viewport",
             "density": "compact"

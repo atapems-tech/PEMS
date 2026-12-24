@@ -345,7 +345,47 @@
         "toggle",
         "transition",
         "read"
-      ]
+      ],
+      "gates": {
+        "approve-right": {
+          "permission": "Inspection.Approve"
+        },
+        "quality-manager": {
+          "roles": [
+            "QAManager"
+          ]
+        },
+        "approve": {
+          "anyOf": [
+            "approve-right",
+            "quality-manager"
+          ],
+          "message": {
+            "en": "Only the quality manager or a holder of the right to approve inspections may close or reopen an NCR.",
+            "fa": "فقط مدیر کیفیت یا دارنده‌ی حق تأیید بازرسی می‌تواند NCR را ببندد یا دوباره باز کند."
+          }
+        },
+        "work": {
+          "permission": "Inspection.Create",
+          "where": {
+            "status": {
+              "notIn": [
+                "closed"
+              ]
+            }
+          }
+        },
+        "disposition": {
+          "anyOf": [
+            "work",
+            "approve"
+          ],
+          "message": {
+            "en": "You need the right to record inspections for a disposition, and the right to approve them when the NCR is closed.",
+            "fa": "برای تعیین تکلیف حق ثبت بازرسی لازم است و برای NCR بسته‌شده حق تأیید بازرسی."
+          }
+        }
+      }
     },
     "forms": {
       "qc-ncr-create": {
@@ -369,6 +409,7 @@
             "fa": "ثبت"
           },
           "actionKey": "qc-ncr-create",
+          "permission": "Inspection.Create",
           "columns": 2,
           "warnOnLeave": true,
           "fields": [
@@ -486,6 +527,7 @@
             "fa": "ثبت"
           },
           "actionKey": "qc-ncr-approve",
+          "permission": "Inspection.Create|Inspection.Approve",
           "columns": 1,
           "warnOnLeave": true,
           "fields": [
@@ -556,6 +598,7 @@
             "fa": "بستن"
           },
           "actionKey": "qc-ncr-close",
+          "permission": "Inspection.Create|Inspection.Approve",
           "columns": 1,
           "warnOnLeave": true,
           "fields": [
@@ -588,6 +631,7 @@
             "fa": "ثبت Disposition"
           },
           "actionKey": "qc-ncr-disposition",
+          "permission": "Inspection.Create",
           "columns": 1,
           "warnOnLeave": true,
           "fields": [
@@ -691,6 +735,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "Inspection.View",
           "parameters": {
             "recordType": "quality.ncr",
             "fields": [
@@ -759,6 +804,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "Inspection.View",
           "parameters": {
             "recordType": "quality.ncr",
             "fields": [
@@ -819,7 +865,17 @@
               "correctiveAction": "corrective-action",
               "preventiveAction": "preventive-action",
               "dispositionedDate": "dispositioned-date"
-            }
+            },
+            "computed": [
+              {
+                "name": "canDisposition",
+                "gate": "disposition"
+              },
+              {
+                "name": "canClose",
+                "gate": "approve"
+              }
+            ]
           }
         }
       },
@@ -908,6 +964,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "Inspection.Create",
           "parameters": {
             "steps": [
               {
@@ -951,6 +1008,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "Inspection.Create",
           "parameters": {
             "steps": [
               {
@@ -1005,6 +1063,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "Inspection.Create|Inspection.Approve",
           "parameters": {
             "steps": [
               {
@@ -1055,6 +1114,7 @@
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
+          "permission": "Inspection.Create|Inspection.Approve",
           "parameters": {
             "steps": [
               {
