@@ -4822,6 +4822,7 @@
         },
         "payload": {
           "kind": "grid",
+          "permission": "Relationship.View",
           "provider": "record",
           "parameters": {
             "recordType": "assets.equipment",
@@ -5094,6 +5095,7 @@
         },
         "payload": {
           "kind": "grid",
+          "permission": "Relationship.View",
           "provider": "record",
           "parameters": {
             "recordType": "assets.equipment",
@@ -5133,6 +5135,7 @@
         },
         "payload": {
           "kind": "grid",
+          "permission": "Relationship.View",
           "provider": "record",
           "parameters": {
             "recordType": "assets.equipment-tag",
@@ -5685,6 +5688,7 @@
         },
         "payload": {
           "kind": "grid",
+          "permission": "Relationship.View",
           "provider": "record",
           "parameters": {
             "recordType": "tasks.meeting",
@@ -5716,6 +5720,7 @@
         },
         "payload": {
           "kind": "grid",
+          "permission": "Relationship.View",
           "provider": "record",
           "parameters": {
             "recordType": "tasks.meeting",
@@ -5755,6 +5760,7 @@
         },
         "payload": {
           "kind": "grid",
+          "permission": "Relationship.View",
           "provider": "record",
           "parameters": {
             "recordType": "quality.itp",
@@ -5838,6 +5844,7 @@
         },
         "payload": {
           "kind": "grid",
+          "permission": "Relationship.View",
           "provider": "record",
           "parameters": {
             "recordType": "assets.equipment",
