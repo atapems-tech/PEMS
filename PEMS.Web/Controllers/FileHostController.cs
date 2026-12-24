@@ -24,10 +24,18 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
         if (!KeyShape.IsMatch(key)) return NotFound();
         var roles = User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
         var published = await store.GetPublishedAsync("data-source", key, "core", ct);
-        if (published is null || JsonNode.Parse(published.PayloadJson) is not JsonObject root || DataSourceDefinitionKind.Str(root["provider"]) is not ("operation-file" or "pdf" or PEMS.Web.Definitions.RecordObjectProvider.ProviderKey)) return NotFound();
-        if (!await access.CanOpenAsync("data-source", key, DataSourceDefinitionKind.Str(root["permission"]), roles, ct)) return Forbid();
+        if (published is null || JsonNode.Parse(published.PayloadJson) is not JsonObject root || DataSourceDefinitionKind.Str(root["provider"]) is not ("operation-file" or "pdf" or PEMS.Web.Definitions.RecordObjectProvider.ProviderKey or WorkbookProvider.ProviderKey or PEMS.Web.Definitions.RowsTreeProvider.ProviderKey)) return NotFound();
+        if (!await access.CanOpenAsync("data-source", key, DataSourceDefinitionKind.Str(root["permission"]), roles, ct) || !PEMS.Web.Definitions.DefinitionRoles.Allow(root, roles)) return Forbid();
 
         if (DataSourceDefinitionKind.Str(root["provider"]) == "pdf") return await PdfAsync(root, roles, ct);
+        if (DataSourceDefinitionKind.Str(root["provider"]) == WorkbookProvider.ProviderKey)   // SCRUM-1067, SCRUM-1069: an Excel file of the rows of grid data sources
+        {
+            var file = await WorkbookProvider.RunAsync(HttpContext.RequestServices.GetRequiredService<DataSourceExecutor>(), root["parameters"] as JsonObject ?? [],
+                Request.Query.ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.OrdinalIgnoreCase), CultureInfo.CurrentUICulture, roles, currentUser.UserName, ct);
+            if (file.Status != DataStatus.Ok) return file.Status == DataStatus.Forbidden ? Forbid() : NotFound();
+            Response.Headers.CacheControl = "no-store";
+            return File(file.Bytes, WorkbookProvider.ContentType, file.FileName);
+        }
         // SCRUM-1250 (wave 2, P24): one record as a JSON object (provider record-object); the model's read right decides, the property names are the definition's
         if (DataSourceDefinitionKind.Str(root["provider"]) == PEMS.Web.Definitions.RecordObjectProvider.ProviderKey)
         {
@@ -37,6 +45,15 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
             if (answer is null) return Forbid();
             Response.Headers.CacheControl = "no-store";
             return Content(answer.ToJsonString(), "application/json; charset=utf-8");
+        }
+        // SCRUM-1111 (ERP finish B3): the rows of grid sources as nested JSON (provider rows-tree); each source keeps its own rights
+        if (DataSourceDefinitionKind.Str(root["provider"]) == PEMS.Web.Definitions.RowsTreeProvider.ProviderKey)
+        {
+            var values = Request.Query.ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal);
+            var asked = new DataSourceRequest(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, roles, currentUser.UserName, new Dictionary<string, string?>(), values);
+            if (root["parameters"] is not JsonObject treeParameters || await PEMS.Web.Definitions.RowsTreeProvider.ReadAsync(HttpContext.RequestServices, treeParameters, asked, values, ct) is not { } nested) return Forbid();
+            Response.Headers.CacheControl = "no-store";
+            return Content(nested.ToJsonString(), "application/json; charset=utf-8");
         }
         var parameters = (root["parameters"] as JsonObject)?.ToDictionary(p => p.Key, p => (string?)DataSourceDefinitionKind.Str(p.Value) ?? p.Value?.ToJsonString(), StringComparer.Ordinal) ?? new Dictionary<string, string?>();
         var query = Request.Query.ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal);
@@ -70,6 +87,13 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
         foreach (var (name, spec) in parameters["datasets"] as JsonObject ?? [])
         {
             if (spec is not JsonObject op) continue;
+            if (FileDatasets.IsSource(op))   // SCRUM-1069: the rows of a grid data source
+            {
+                var (status, found) = await FileDatasets.ReadAsync(HttpContext.RequestServices.GetRequiredService<DataSourceExecutor>(), op, query, culture.TwoLetterISOLanguageName, roles, currentUser.UserName, ct);
+                if (status != DataStatus.Ok) return status == DataStatus.Forbidden ? Forbid() : NotFound();
+                data[name] = found;
+                continue;
+            }
             if (DataSourceDefinitionKind.Str(op["query"]) is { } queryName)   // SCRUM-1324 (G-DL): a named query, read with its own permission through the one path of the computed sources
             {
                 var services = HttpContext.RequestServices;
@@ -92,6 +116,7 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
             var node = System.Text.Json.JsonSerializer.SerializeToNode(invoked.Answer, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
             data[name] = node is JsonArray array ? array : node is JsonObject one ? new JsonArray(one.DeepClone()) : [];
         }
+        data.TryAdd(FileDatasets.Site, FileDatasets.SiteRow(HttpContext.RequestServices.GetRequiredService<IConfiguration>()));   // SCRUM-1082
         if (parameters["layout"] is not JsonObject layout) return NotFound();
         var bytes = PdfLayoutRenderer.Render(layout, data, culture);
         Response.Headers.CacheControl = "no-store";

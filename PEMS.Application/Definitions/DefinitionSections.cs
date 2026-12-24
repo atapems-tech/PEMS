@@ -74,11 +74,13 @@ public static class DefinitionSections
                 ("phaseAccess", "access", "phaseAccess"),   // SCRUM-1250 (ERP round 1): what each phase of a record lets a user do with its parts
                 ("detailPage", "detail", "page"),   // SCRUM-1250 (T3): detail.page
                 ("attachments", "storage", "attachments"),   // SCRUM-1250 (E7): the files of a record (storage.attachments, ModelAttachments)
+                ("follows", "storage", "follows"),   // SCRUM-1130: a row for every row of a platform table (storage.follows, RecordFollows)
                 ("link", "link", null), ("palette", "palette", null)),   // SCRUM-1250 (wave 3, E6): the page of a record by document type and the palette actions (ModelLinks)
             ["workflow"] = Rows(("module", "flow", "module"), ("context", "flow", "context"), ("name", "flow", "name"), ("description", "flow", "description"), ("slug", "flow", "slug"),
-                ("model", "flow", "model"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null), ("rows", "rows", null)),
+                ("model", "flow", "model"), ("start", "flow", "start"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null), ("rows", "rows", null),
+                ("facts", "facts", null)),   // SCRUM-1069: the values the flow reads besides the record's own fields
             ["screen"] = null,
-            ["module"] = Rows(("enabled", "module", "enabled"), ("order", "module", "order"), ("settings", "settings", null)),   // SCRUM-1250 (wave 2f): the shell reads the settings groups (ModuleSettings)
+            ["module"] = Rows(("enabled", "module", "enabled"), ("enabledFrom", "module", "enabledFrom"), ("order", "module", "order"), ("settings", "settings", null)),   // SCRUM-1250 (wave 2f): the shell reads the settings groups (ModuleSettings)
         };
 
     // the head's old kind when it has no origin (a container written after the conversion): the container kind's own
@@ -91,7 +93,7 @@ public static class DefinitionSections
     private static readonly HashSet<string> HeadOwn = new(StringComparer.Ordinal) { "module", "slug", "origin", "replaces" };
 
     // today's flat model properties (ModelDefinitionKind): a model payload with anything else, or with rules as an object, is sectioned
-    private static readonly HashSet<string> FlatModel = new(StringComparer.Ordinal) { "$schema", "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "derivedOff", "detailPage", "attachments", "gates", "conditions", "phaseAccess", "link", "palette" };
+    private static readonly HashSet<string> FlatModel = new(StringComparer.Ordinal) { "$schema", "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "derivedOff", "detailPage", "attachments", "gates", "conditions", "follows", "phaseAccess", "link", "palette" };
 
     private static readonly string[] MemberProperties = ["version", "title", "description", "payload", "appKey"];
 
@@ -200,7 +202,8 @@ public static class DefinitionSections
             foreach (var (prop, _) in head) Take(prop);
         else
             foreach (var (prop, row) in rows)
-                if (!(row.Section == "legacy" && oldKind == "workflow" && props is not null && !props.Contains("legacy")))   // a record workflow's legacy is the converter's stage map
+                // a flow of a model written without an origin names its statuses "statuses"; "stages" is the word of the old record workflow for the same section
+                if (!(prop == "stages" && props is null && head["model"] is not null) && !(row.Section == "legacy" && oldKind == "workflow" && props is not null && !props.Contains("legacy")))   // a record workflow's legacy is the converter's stage map
                     Take(prop);
         if (props is null && flat.Count == 0) return null;   // nothing in the sections (the module core: { slug } alone)
         return new(oldKind, oldKey, flat.ToJsonString(), null, null, null, "");

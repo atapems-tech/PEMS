@@ -105,7 +105,7 @@ public sealed class LetterDefinitionsTests
         var actionGrid = ReadPage("letter-details")["payload"]!["regions"]!["header"]!.AsArray()
             .Select(x => x!.AsObject()).Single(x => (string?)x["id"] == "actions");
         Assert.StartsWith("/d/letter-head-actions", (string?)actionGrid.Opts()?["url"]);
-        Assert.Equal("Actions", (string?)ReadDefinition("data-source", "letter-head-actions")["payload"]?["parameters"]?["action"]);
+        Assert.Equal("correspondence.letter", (string?)ReadDefinition("data-source", "letter-head-actions")["payload"]?["parameters"]?["recordType"]);
 
         foreach (var (form, field, source) in new[]
         {
@@ -120,7 +120,7 @@ public sealed class LetterDefinitionsTests
             Assert.Equal(source, optionSource);
             var provider = ReadDefinition("data-source", source)["payload"]!.AsObject();
             Assert.Equal("provider", (string?)provider["kind"]);
-            if ((string?)provider["provider"] == "entity-options") continue;   // SCRUM-1081: the department list runs on entity-options (its value is the key, its label a field)
+            if ((string?)provider["provider"] is "entity-options" or "record-options" or "user-options") continue;   // SCRUM-1081, SCRUM-1082: the department list runs on entity-options (its value is the key, its label a field)
             Assert.Equal("operation-options", (string?)provider["provider"]);
             Assert.Equal("value", (string?)provider["parameters"]?["value"]);
             Assert.Equal("label", (string?)provider["parameters"]?["label"]);

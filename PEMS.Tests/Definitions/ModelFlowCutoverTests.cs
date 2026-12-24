@@ -261,6 +261,17 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
         Assert.Equal((true, "Approve"), (row.Legacy, row.Action));   // ruling 2: not a start row
     }
 
+    /// <summary>SCRUM-1350: a row of an instance is a step of a started record: the transition of the legacy lifecycle between the same statuses does not hide the flow's own.</summary>
+    [Fact]
+    public void A_history_row_takes_the_transition_of_the_started_lifecycle()
+    {
+        var instance = Instance(1, "Running", _head);
+        var own = Flow.Transitions.Single(t => t.Slug == "approve-review");
+        var both = Flow with { Transitions = [.. Flow.Transitions.Where(t => t != own), own with { Lifecycle = ModelFlowActors.FlowLifecycle }, own with { Slug = "old-approve", Lifecycle = ModelFlowActors.LegacyLifecycle }] };
+
+        Assert.Equal("approve-review", ModelFlowCutover.HistoryRow(History(instance, _review, _head, "Approve", 21), instance, StageKeys, Map, both, new Dictionary<int, string>()).Transition);
+    }
+
     [Fact]
     public void A_history_row_that_ends_the_instance_maps_its_to_status_by_its_action()
     {

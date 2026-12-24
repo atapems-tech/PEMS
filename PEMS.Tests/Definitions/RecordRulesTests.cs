@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Web.Definitions;
 
@@ -67,6 +68,21 @@ public sealed class RecordRulesTests
     [InlineData("[ { \"when\": \"values.visits > 1\", \"message\": { \"fa\": \"م\", \"en\": \"m\" }, \"deny\": true } ]", "/rules/0/deny")]
     public void A_bad_rule_is_refused_at_its_pointer(string rules, string pointer)
         => Assert.Contains(Validate(rules), e => e.Pointer == pointer);
+
+    [Fact]
+    public void Rules_marked_together_show_their_texts_at_once()
+    {
+        static RecordRule Rule(string text, bool together, string? field = null) => new("true", JsonNode.Parse($$"""{ "fa": "{{text}}-fa", "en": "{{text}}" }"""), field, null, []) { Together = together };
+        RecordRule a = Rule("A", true, "visits"), b = Rule("B", false), c = Rule("C", true), again = Rule("A", true);
+        var joined = RecordRules.Together([a, b, c, again])!;
+        Assert.Equal(("A | C", "A-fa | C-fa"), (RecordRules.MessageOf(joined).Texts["en"], RecordRules.MessageOf(joined).Texts["fa"]));
+        Assert.Null(joined.Field);                                  // several texts belong to no single field
+        Assert.Same(a, RecordRules.Together([a, b]));               // one text stays on its field
+        Assert.Same(b, RecordRules.Together([b, a, c]));            // a first rule without it is shown alone
+        Assert.Null(RecordRules.Together([]));
+        Assert.True(Type("""[ { "when": "values.visits > 1", "together": true, "message": { "fa": "م", "en": "m" } } ]""").Rules!.Single().Together);
+        Assert.Contains(Validate("""[ { "when": "values.visits > 1", "together": "yes", "message": { "fa": "م", "en": "m" } } ]"""), e => e.Pointer == "/rules/0/together");
+    }
 
     [Fact]
     public void A_value_below_the_threshold_kept_as_a_setting_breaks_the_rule()

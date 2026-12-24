@@ -313,6 +313,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "Equipment",
+            "permission": "Reliability.View",
             "fields": [
               "TagNumber",
               "Name",
@@ -344,6 +345,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "Equipment",
+            "permission": "Reliability.View",
             "fields": [
               "TagNumber",
               "Name",
@@ -509,6 +511,66 @@
                   "availabilityPercent",
                   "-failureCount"
                 ]
+              }
+            ]
+          }
+        }
+      },
+      "rel-fleet-summary": {
+        "version": 1,
+        "title": {
+          "en": "Fleet reliability in one row",
+          "fa": "قابلیت اطمینان کل تجهیزها در یک ردیف"
+        },
+        "description": {
+          "en": "Fleet reliability in one row",
+          "fa": "قابلیت اطمینان کل تجهیزها در یک ردیف"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Reliability.View",
+          "parameters": {
+            "source": "equipment-failure-totals",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "equipmentCount": {
+                      "calc": "count"
+                    },
+                    "failureCount": {
+                      "calc": "sum",
+                      "of": "failureCount"
+                    },
+                    "mtbfCount": {
+                      "calc": "count",
+                      "when": "not isEmpty(row.mtbfHours)"
+                    },
+                    "mtbfHours": {
+                      "calc": "avg",
+                      "of": "mtbfHours"
+                    },
+                    "mttrCount": {
+                      "calc": "count",
+                      "when": "not isEmpty(row.mttrHours)"
+                    },
+                    "mttrHours": {
+                      "calc": "avg",
+                      "of": "mttrHours"
+                    },
+                    "availabilityCount": {
+                      "calc": "count",
+                      "when": "not isEmpty(row.availabilityPercent)"
+                    },
+                    "availabilityPercent": {
+                      "calc": "avg",
+                      "of": "availabilityPercent"
+                    }
+                  }
+                }
               }
             ]
           }
@@ -1543,6 +1605,42 @@
           }
         }
       },
+      "rel-repeat-summary": {
+        "version": 1,
+        "title": {
+          "en": "Number of repeated failures",
+          "fa": "تعداد خرابی‌های تکراری"
+        },
+        "description": {
+          "en": "Number of repeated failures",
+          "fa": "تعداد خرابی‌های تکراری"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Reliability.View",
+          "parameters": {
+            "source": "failure-repeats",
+            "args": {
+              "from": "param:from?",
+              "to": "param:to?"
+            },
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "groupCount": {
+                      "calc": "count"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
       "rel-monthly-trend": {
         "version": 1,
         "title": {
@@ -1614,6 +1712,7 @@
           "provider": "entity-aggregate",
           "parameters": {
             "entity": "Equipment",
+            "permission": "Reliability.View",
             "where": {
               "IsActive": true
             },
@@ -1641,6 +1740,7 @@
           "provider": "entity-aggregate",
           "parameters": {
             "entity": "WorkOrder",
+            "permission": "Reliability.View",
             "where": {
               "IsActive": true
             },
@@ -1995,6 +2095,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "WorkOrder",
+            "permission": "Reliability.View",
             "fields": [
               "EquipmentId",
               "Status",
@@ -2011,7 +2112,8 @@
                 "name": "equipmentClassId",
                 "entity": "Equipment",
                 "foreignKey": "EquipmentId",
-                "label": "EquipmentClassId"
+                "label": "EquipmentClassId",
+                "labelAccess": "grid"
               }
             ]
           }
@@ -2125,6 +2227,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "WorkOrder",
+            "permission": "Reliability.View",
             "fields": [
               "WorkOrderType",
               "CreatedDate",
@@ -2148,6 +2251,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "WorkOrderLabor",
+            "permission": "Reliability.View",
             "fields": [
               "WorkOrderId",
               "RegularHours",
@@ -2976,6 +3080,71 @@
           }
         }
       },
+      "rel-critical-coverage": {
+        "version": 1,
+        "title": {
+          "en": "Strategy cover of the most critical equipment",
+          "fa": "پوشش استراتژی بحرانی‌ترین تجهیزها"
+        },
+        "description": {
+          "en": "Strategy cover of the most critical equipment",
+          "fa": "پوشش استراتژی بحرانی‌ترین تجهیزها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Reliability.View",
+          "parameters": {
+            "source": "equipment-figures-base",
+            "permission": "Reliability.View",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "equipment-published-criticality",
+                  "match": {
+                    "id": "equipmentId"
+                  },
+                  "columns": {
+                    "criticalityClass": "criticalityClass"
+                  }
+                }
+              },
+              {
+                "where": "row.criticalityClass == 'A'"
+              },
+              {
+                "join": {
+                  "source": "equipment-strategy-counts",
+                  "match": {
+                    "id": "equipmentId"
+                  },
+                  "columns": {
+                    "strategies": "strategies"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "criticalityClass"
+                  ],
+                  "measures": {
+                    "equipmentCount": {
+                      "calc": "count"
+                    },
+                    "uncoveredCount": {
+                      "calc": "count",
+                      "when": "row.strategies == 0"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
       "rel-ram": {
         "version": 1,
         "title": {
@@ -3523,6 +3692,7 @@
           "provider": "entity-aggregate",
           "parameters": {
             "entity": "WorkOrder",
+            "permission": "Reliability.View",
             "where": {
               "IsActive": true
             },
@@ -3914,6 +4084,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "Discipline",
+            "permission": "Reliability.View",
             "fields": [
               "Name"
             ]
@@ -3935,6 +4106,7 @@
           "provider": "entity",
           "parameters": {
             "entity": "Equipment",
+            "permission": "Reliability.View",
             "fields": [
               "TagNumber"
             ]
@@ -3990,6 +4162,7 @@
           "provider": "entity-aggregate",
           "parameters": {
             "entity": "WorkOrder",
+            "permission": "Reliability.View",
             "where": {
               "IsActive": true
             },

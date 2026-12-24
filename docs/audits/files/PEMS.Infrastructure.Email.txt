@@ -1,0 +1,3 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Infrastructure/Email/EmailOptions.cs | clean | 319b4784a9 |  | 
+PEMS.Infrastructure/Email/SmtpEmailSender.cs | clean | 80f9838881 |  | 

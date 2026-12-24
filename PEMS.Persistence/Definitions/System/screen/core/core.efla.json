@@ -18,7 +18,10 @@
       "origin": {
         "kind": "page",
         "key": "efla"
-      }
+      },
+      "replaces": [
+        "efla-review"
+      ]
     },
     "pages": {
       "efla": {
@@ -80,99 +83,90 @@
                 "inputs": {
                   "id": "batches",
                   "url": "/d/efla-batches",
-                  "idField": "batchId",
+                  "idField": "id",
                   "columns": [
                     {
                       "key": "fileName",
+                      "width": 260,
                       "header": {
                         "en": "File",
                         "fa": "فایل"
-                      },
-                      "width": 260
+                      }
                     },
                     {
-                      "key": "importDate",
+                      "key": "createdAtUtc",
+                      "width": 140,
+                      "type": "date",
                       "header": {
                         "en": "Imported",
                         "fa": "تاریخ"
-                      },
-                      "width": 140,
-                      "type": "date"
+                      }
                     },
                     {
                       "key": "status",
                       "width": 110
                     },
                     {
-                      "key": "importedBy",
+                      "key": "createdBy",
+                      "width": 160,
                       "header": {
                         "en": "By",
                         "fa": "توسط"
-                      },
-                      "width": 160
+                      }
                     },
                     {
                       "key": "totalRows",
+                      "width": 80,
+                      "type": "number",
                       "header": {
                         "en": "Rows",
                         "fa": "ردیف"
-                      },
-                      "width": 80,
-                      "type": "number"
+                      }
                     },
                     {
-                      "key": "exactCount",
+                      "key": "validRows",
+                      "width": 80,
+                      "type": "number",
                       "header": {
                         "en": "Exact",
                         "fa": "دقیق"
-                      },
-                      "width": 80,
-                      "type": "number"
+                      }
                     },
                     {
-                      "key": "alreadyAssignedCount",
+                      "key": "conflictRows",
+                      "width": 130,
+                      "type": "number",
                       "header": {
                         "en": "Already assigned",
                         "fa": "قبلاً تخصیص‌یافته"
-                      },
-                      "width": 130,
-                      "type": "number"
+                      }
                     },
                     {
-                      "key": "noChangeCount",
+                      "key": "duplicateRows",
+                      "width": 100,
+                      "type": "number",
                       "header": {
                         "en": "No change",
                         "fa": "بدون تغییر"
-                      },
-                      "width": 100,
-                      "type": "number"
+                      }
                     },
                     {
-                      "key": "unresolvedCount",
+                      "key": "unresolvedRows",
+                      "width": 100,
+                      "type": "number",
                       "header": {
                         "en": "Unresolved",
                         "fa": "نامشخص"
-                      },
-                      "width": 100,
-                      "type": "number"
+                      }
                     },
                     {
-                      "key": "conflictCount",
-                      "header": {
-                        "en": "Conflict",
-                        "fa": "متعارض"
-                      },
-                      "width": 90,
-                      "type": "number"
-                    },
-                    {
-                      "key": "validationErrorCount",
+                      "key": "invalidRows",
+                      "width": 80,
+                      "type": "number",
                       "header": {
                         "en": "Errors",
                         "fa": "خطا"
-                      },
-                      "width": 80,
-                      "type": "number"
+                      }
                     },
                     {
                       "key": "_actions",
@@ -187,7 +181,7 @@
                             "en": "Review",
                             "fa": "بررسی"
                           },
-                          "url": "/p/efla-review?batchId={id}",
+                          "url": "/p/staged-import-review?batchId={id}&import=efla",
                           "method": "get"
                         }
                       ]
@@ -222,7 +216,7 @@
             "en": "Upload",
             "fa": "بارگذاری"
           },
-          "actionKey": "efla-upload",
+          "actionKey": "efla-stage",
           "columns": 1,
           "fields": [
             {
@@ -233,15 +227,135 @@
               },
               "kind": "file",
               "required": true
+            }
+          ]
+        }
+      },
+      "efla-commit": {
+        "version": 1,
+        "title": {
+          "en": "Commit the batch",
+          "fa": "ثبت دسته"
+        },
+        "description": {
+          "en": "Commit the batch",
+          "fa": "ثبت دسته"
+        },
+        "payload": {
+          "id": "efla-commit",
+          "openIn": "dialog",
+          "title": {
+            "en": "Commit the batch",
+            "fa": "ثبت دسته"
+          },
+          "submitLabel": {
+            "en": "Commit the selected assignments",
+            "fa": "ثبت تخصیص‌های انتخاب‌شده"
+          },
+          "actionKey": "efla-commit",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Import batch ID",
+                "fa": "شناسه‌ی دسته‌ی ایمپورت"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            }
+          ]
+        }
+      },
+      "efla-discard": {
+        "version": 1,
+        "title": {
+          "en": "Discard the batch",
+          "fa": "حذف دسته"
+        },
+        "description": {
+          "en": "Discard the batch",
+          "fa": "حذف دسته"
+        },
+        "payload": {
+          "id": "efla-discard",
+          "openIn": "dialog",
+          "title": {
+            "en": "Discard the batch",
+            "fa": "حذف دسته"
+          },
+          "submitLabel": {
+            "en": "Discard the whole batch",
+            "fa": "حذف کل دسته"
+          },
+          "actionKey": "efla-discard",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Import batch ID",
+                "fa": "شناسه‌ی دسته‌ی ایمپورت"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
+            }
+          ]
+        }
+      },
+      "efla-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject assignment rows",
+          "fa": "رد ردیف‌های تخصیص"
+        },
+        "description": {
+          "en": "Reject assignment rows",
+          "fa": "رد ردیف‌های تخصیص"
+        },
+        "payload": {
+          "id": "efla-reject",
+          "openIn": "dialog",
+          "title": {
+            "en": "Reject assignment rows",
+            "fa": "رد ردیف‌های تخصیص"
+          },
+          "submitLabel": {
+            "en": "Confirm reject",
+            "fa": "تأیید رد ردیف‌ها"
+          },
+          "actionKey": "efla-reject",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Import batch ID",
+                "fa": "شناسه‌ی دسته‌ی ایمپورت"
+              },
+              "kind": "number",
+              "required": true,
+              "readonly": true
             },
             {
-              "name": "fileName",
+              "name": "rows",
               "label": {
-                "en": "File name (with extension)",
-                "fa": "نام فایل (با پسوند)"
+                "en": "Row ids to reject (separated by commas)",
+                "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
               },
               "kind": "text",
-              "maxLength": 200
+              "maxLength": 4000
+            },
+            {
+              "name": "status",
+              "label": {
+                "en": "Or the status of the rows",
+                "fa": "یا وضعیت ردیف‌ها"
+              },
+              "kind": "text",
+              "maxLength": 60
             }
           ]
         }
@@ -252,54 +366,133 @@
         "version": 1,
         "title": {
           "en": "Equipment functional location assignment batches",
-          "fa": "تخصیص مکان عملیاتی به تجهیز Batches"
+          "fa": "دسته‌های تخصیص مکان عملیاتی به تجهیز"
         },
         "description": {
-          "en": "Equipment functional location assignment batches",
-          "fa": "تخصیص مکان عملیاتی به تجهیز Batches"
+          "en": "The staged assignment batches, newest first.",
+          "fa": "دسته‌های مرحله‌ای تخصیص، جدیدترین اول."
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "EquipmentFunctionalLocationAssignment",
-            "action": "Batches"
+            "recordType": "staged-import-batch",
+            "fields": [
+              "mappingVersion",
+              "fileName",
+              "status",
+              "totalRows",
+              "validRows",
+              "invalidRows",
+              "duplicateRows",
+              "conflictRows",
+              "unresolvedRows",
+              "committedRows",
+              "createdRows",
+              "committedBy",
+              "committedAt",
+              "createdBy",
+              "createdAtUtc"
+            ],
+            "search": [
+              "fileName"
+            ],
+            "sort": [
+              "-createdAtUtc"
+            ],
+            "where": {
+              "profileKey": "efla-stage"
+            }
           }
         }
       }
     },
     "actions": {
-      "efla-upload": {
+      "efla-row-include": {
         "version": 1,
         "title": {
-          "en": "Upload a workbook",
-          "fa": "بارگذاری فایل"
+          "en": "Include row for commit",
+          "fa": "پذیرش ردیف برای ثبت نهایی"
         },
         "description": {
-          "en": "Upload a workbook",
-          "fa": "بارگذاری فایل"
+          "en": "Marks a staged import row as Include.",
+          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد."
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "record.update",
           "parameters": {
-            "model": "EquipmentFunctionalLocationAssignment",
-            "action": "Upload",
-            "args": {
-              "employeeId": "context:employeeId",
-              "file": "file:file",
-              "fileName": "field:fileName"
+            "recordType": "staged-import-row",
+            "map": {
+              "decision": "decision"
             },
-            "upload": {
-              "profile": "spreadsheet",
-              "maxFileMb": 20
+            "defaults": {
+              "decision": "Include"
             }
           },
           "success": {
-            "en": "The file was staged; open the new batch to review it.",
-            "fa": "فایل مرحله‌بندی شد؛ دسته‌ی جدید را برای بررسی باز کنید."
+            "en": "Row included for commit.",
+            "fa": "ردیف برای ثبت نهایی انتخاب شد."
+          }
+        }
+      },
+      "efla-row-exclude": {
+        "version": 1,
+        "title": {
+          "en": "Exclude row from commit",
+          "fa": "حذف ردیف از ثبت نهایی"
+        },
+        "description": {
+          "en": "Marks a staged import row as Exclude.",
+          "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.update",
+          "parameters": {
+            "recordType": "staged-import-row",
+            "map": {
+              "decision": "decision"
+            },
+            "defaults": {
+              "decision": "Exclude",
+              "replaceExisting": false
+            }
           },
-          "redirect": "/p/efla"
+          "success": {
+            "en": "Row excluded from commit.",
+            "fa": "ردیف از ثبت نهایی کنار گذاشته شد."
+          }
+        }
+      },
+      "efla-row-replace": {
+        "version": 1,
+        "title": {
+          "en": "Replace the present value",
+          "fa": "جایگزینی مقدار موجود"
+        },
+        "description": {
+          "en": "Confirms that the row replaces the location the equipment has, and includes it.",
+          "fa": "تأیید می‌کند که ردیف جای مکان فعلی تجهیز را می‌گیرد و آن را برای ثبت انتخاب می‌کند."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.update",
+          "parameters": {
+            "recordType": "staged-import-row",
+            "map": {
+              "decision": "decision"
+            },
+            "defaults": {
+              "decision": "Include",
+              "replaceExisting": true
+            }
+          },
+          "success": {
+            "en": "The row will replace the present value.",
+            "fa": "این ردیف جایگزین مقدار موجود می‌شود."
+          },
+          "permission": "EquipmentFunctionalLocationAssignment.Approve"
         }
       }
     }

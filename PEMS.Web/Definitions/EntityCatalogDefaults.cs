@@ -64,7 +64,7 @@ internal static class EntityCatalogDefaults
             // SCRUM-1129 (B7; B5 agrees): the discipline choices of the work order forms (WorkOrderDetail.DisciplineOptions checked WorkOrder.View)
             .ReadFields("WorkOrder.View", "Name", "IsActive")
             .ReadFields("Team.View", "Name").ReadFieldsForRoles(OrganizationRoles, "Name", "IsActive")   // B5 (SCRUM-1093): activate / deactivate through entity.toggle and the creation date of entity.create; SCRUM-1171: the discipline choices and labels of pre-procurement and the procurement packages (B10)
-            .ReadFields("Relationship.View", "Name").ReadFields("Reliability.View", "Name"))
+            .ReadFields("Relationship.View", "Name"))
         // B5 PPL (SCRUM-1105): the tasks, activities and deliverables of a discipline, read with the view right and written with the create / edit rights,
         // the rights the task list, add-task and set-status operations checked
         .Add<DisciplineTask>("DisciplineTaskId", e => e.Read("DisciplineWorkspace.View").Create("DisciplineWorkspace.Create").Edit("DisciplineWorkspace.Edit")
@@ -80,11 +80,11 @@ internal static class EntityCatalogDefaults
         .Add<StorageRoute>("StorageRouteId", e => e.Roles(AdminRoles, null).Readable("Module", "DocumentType", "StorageProviderId", "RelativeRootPath", "IsEnabled", "IsDefault", "Priority", "IsActive"))   // R6: the baseline counted the active routes of a provider
         .Add<StorageProvider>("StorageProviderId", e => e.Roles(AdminRoles, null).Readable("Name", "Code", "ProviderType", "Host", "Port", "Username", "RootPath", "BaseUrl", "UseSsl", "UsePassiveMode", "AllowRead", "AllowWrite", "AllowDelete", "IsEnabled", "IsDefault", "LastHealthStatus", "LastHealthCheckAt"))
         // read-only registrations used for related counts and labels
-        .Add<Equipment>("EquipmentId", e => e.Read("Equipment.View").Create("Equipment.Create")   // SCRUM-692: the create form writes the new equipment (the permission EquipmentController checked)
+        .Add<Equipment>("EquipmentId", e => e.Read("Equipment.View")   // SCRUM-1086: read only; the model assets.equipment writes the table
             .Readable("TagNumber", "Name", "IsActive", "Status",
                 // SCRUM-1095 (Robust DEC B6): every scalar column, so the equipment, maintenance and reliability definitions read the register through the generic providers
                 "EquipmentType", "EquipmentClassId", "ClassificationConfidence", "ClassificationSource", "ProjectId", "DisciplineId", "Manufacturer", "Model", "SerialNumber", "Description",
-                "Area", "PIDNumber", "FunctionalLocationId", "ParentEquipmentId", "InstallationDate", "RelatedMRId", "MRNumberRaw", "PONumberRaw", "CreatedDate").Writable("RelatedMRId", "TagNumber", "Name", "EquipmentType", "ProjectId", "DisciplineId", "Manufacturer", "Model", "SerialNumber", "Description", "Status", "IsActive", "CreatedDate")
+                "Area", "PIDNumber", "FunctionalLocationId", "ParentEquipmentId", "InstallationDate", "RelatedMRId", "MRNumberRaw", "PONumberRaw", "CreatedDate")
             .ReadFields("Relationship.View", "TagNumber", "Name", "Area", "IsActive", "ProjectId", "DisciplineId", "RelatedMRId", "MRNumberRaw", "PONumberRaw")   // SCRUM-1349: the link suggestions and the gap report
             .ReadFields("WorkOrder.View", "TagNumber", "Description")   // SCRUM-667: the choices of the AI tag approval form; SCRUM-1171: the equipment tag and description a work order shows (B3)
             .ReadFields("Production.View", "TagNumber", "Name", "IsActive")   // SCRUM-1071 (Robust DEC B2): the equipment choices and the work-center list of production, read with Production.View as the Production operations did
@@ -99,7 +99,6 @@ internal static class EntityCatalogDefaults
             .ReadFields("RCMFMEA.View", "TagNumber", "Name", "IsActive", "EquipmentClassId")
             // SCRUM-1086 (B8, coordinator approval): the equipment tag of the inspection fleet list, read with Inspection.View as Inspection.Fleet did
             .ReadFields("Inspection.View", "TagNumber")
-            .ReadFields("Reliability.View", "TagNumber", "Name", "IsActive", "EquipmentType", "EquipmentClassId", "ParentEquipmentId", "DisciplineId", "ClassificationConfidence", "ClassificationSource")
             .ReadFields("MaintenanceMasterData.View", "EquipmentClassId", "IsActive"))
         .Add<EngineeringDocument>("DocumentId", e => e.Read("EngineeringDocuments.View").Readable("ProjectId", "DisciplineId", "DocumentNo", "Title", "Status", "CommentStatus", "IsActive", "CreatedDate",
             "ModifiedDate", "ApprovedDate", "PlannedDate", "ActualDate", "EquipmentId")   // R6 (D-944-07): the Documents count of a project, read as the engineering documents list; B11 (SCRUM-1135): the fields the reports, executive and home figures of B3 read, with the Status/CommentStatus of the PendingApproval, Rejected and ReturnedWithComments rules
@@ -132,8 +131,7 @@ internal static class EntityCatalogDefaults
             // SCRUM-1058 (B9; B5 agrees): the "First Last" of who posted an inventory transaction (the Inventory.Ledger operation checked MaterialItem.View)
             .ReadFields("MaterialItem.View", "FirstName", "LastName")
             // SCRUM-1070 (B9; dec-sweep for B5 agrees): the requester choices of the part catalogue diagnosis page (PartCatalogueAdmin.EmployeeChoices checked PartCatalogue.Admin)
-            .ReadFields("PartCatalogue.Admin", "FirstName", "LastName", "PersonnelCode", "IsActive")
-            .ReadFields("Reliability.View", "FirstName", "LastName"))
+            .ReadFields("PartCatalogue.Admin", "FirstName", "LastName", "PersonnelCode", "IsActive"))
         .Add<IdentityUserRole<int>>("RoleId", e => e.Roles(AdminRoles, null).Readable("UserId", "RoleId"))
         .Add<RolePermissionGrant>("RolePermissionGrantId", e => e.Roles(AdminRoles, null).Readable("RoleId", "IsActive"))
         // SCRUM-932: the module rows of the permission matrix (one per role and module), read only, for the configured-module count of the role list
@@ -195,16 +193,14 @@ internal static class EntityCatalogDefaults
         .Add<Warehouse>("WarehouseId", e => e.Create("InventoryMasterData.Create").Edit("InventoryMasterData.Edit")
             .Readable("Code", "Name", "Description", "IsActive", "CreatedDate").Writable("Code", "Name", "Description", "IsActive", "CreatedDate"))
         // Mechanical equipment (SCRUM-727): the controller had no permission check beyond signing in; the rotating and static sub-classes are only counted by the list
-        .Add<MechanicalEquipment>("MechanicalEquipmentId", e => e.Readable("EquipmentId", "TagNumber", "EquipmentType", "Manufacturer", "Model", "Material", "DesignPressure", "DesignTemperature", "OperatingPressure", "OperatingTemperature", "Description", "IsActive", "CreatedDate")
-            .Writable("EquipmentId", "TagNumber", "EquipmentType", "Manufacturer", "Model", "Material", "DesignPressure", "DesignTemperature", "OperatingPressure", "OperatingTemperature", "Description", "IsActive", "CreatedDate"))
+        .Add<MechanicalEquipment>("MechanicalEquipmentId", e => e.Readable("EquipmentId", "TagNumber", "EquipmentType", "Manufacturer", "Model", "Material", "DesignPressure", "DesignTemperature", "OperatingPressure", "OperatingTemperature", "Description", "IsActive", "CreatedDate"))   // SCRUM-1086: written by the model assets.mechanical-equipment
         .Add<RotatingEquipment>("RotatingEquipmentId", e => e.Readable("MechanicalEquipmentId", "IsActive"))
         .Add<StaticEquipment>("StaticEquipmentId", e => e.Readable("MechanicalEquipmentId", "IsActive"))
-        // Instruments (SCRUM-708): the controller had no permission check beyond signing in; create and edit are the generic entity actions, the passport and the commands are operations
-        .Add<Instrument>("InstrumentId", e => e.Readable("EquipmentId", "InstrumentType", "LoopNumber", "System", "SignalClass", "RangeMin", "RangeMax", "Unit", "SignalType", "ProcessVariable", "Accuracy", "OutputSignal", "PowerSupply", "Communication", "IPRating", "ProcessConnection", "ElectricalConnection", "HazardousArea", "ExProtection", "Zone", "GasGroup", "TempClass", "FailAction", "AlarmSetpoint", "TripSetpoint", "SIL", "JunctionBox", "MarshallingCabinet", "CableNumber", "BarrierRelay", "IOCardChannel", "SystemCabinet", "CalibrationInterval", "CurrentStatus", "IsActive", "CreatedDate")
-            .Writable("EquipmentId", "InstrumentType", "LoopNumber", "System", "SignalClass", "RangeMin", "RangeMax", "Unit", "SignalType", "ProcessVariable", "Accuracy", "OutputSignal", "PowerSupply", "Communication", "IPRating", "ProcessConnection", "ElectricalConnection", "HazardousArea", "ExProtection", "Zone", "GasGroup", "TempClass", "FailAction", "AlarmSetpoint", "TripSetpoint", "SIL", "JunctionBox", "MarshallingCabinet", "CableNumber", "BarrierRelay", "IOCardChannel", "SystemCabinet", "CalibrationInterval", "CurrentStatus", "IsActive", "CreatedDate"))
-        // Assets and functional locations (SCRUM-670, 700): the controllers had Asset with no permission check and FunctionalLocation with FunctionalLocation.View; create and edit are the generic entity actions, the location edit also runs the Validate operation (unique code, no cycle)
+        // Instruments (SCRUM-708): the controller had no permission check beyond signing in; create, edit and toggle are record actions of the model assets.instrument
+        .Add<Instrument>("InstrumentId", e => e.Readable("EquipmentId", "InstrumentType", "LoopNumber", "System", "SignalClass", "RangeMin", "RangeMax", "Unit", "SignalType", "ProcessVariable", "Accuracy", "OutputSignal", "PowerSupply", "Communication", "IPRating", "ProcessConnection", "ElectricalConnection", "HazardousArea", "ExProtection", "Zone", "GasGroup", "TempClass", "FailAction", "AlarmSetpoint", "TripSetpoint", "SIL", "JunctionBox", "MarshallingCabinet", "CableNumber", "BarrierRelay", "IOCardChannel", "SystemCabinet", "CalibrationInterval", "CurrentStatus", "IsActive", "CreatedDate"))   // SCRUM-1086: written by the model assets.instrument
+        // Assets and functional locations (SCRUM-670, 700): the controllers had Asset with no permission check and FunctionalLocation with FunctionalLocation.View; an asset is written by the generic entity actions, a location by the model assets.functional-location (unique code, no cycle)
         .Add<Asset>("AssetId", e => e.Readable("EquipmentId", "AssetNumber", "FunctionalLocation", "FunctionalLocationId", "MaintenanceClass", "CommissioningDate", "Status", "Description", "IsActive").Writable("EquipmentId", "AssetNumber", "FunctionalLocation", "FunctionalLocationId", "MaintenanceClass", "CommissioningDate", "Status", "Description", "IsActive"))
-        .Add<FunctionalLocation>("FunctionalLocationId", e => e.Read("FunctionalLocation.View").Create("FunctionalLocation.Create").Edit("FunctionalLocation.Edit").Readable("Code", "Name", "ParentId", "Plant", "Area", "Unit", "Description", "IsActive", "CreatedDate").Writable("Code", "Name", "ParentId", "Plant", "Area", "Unit", "Description", "IsActive", "CreatedDate")
+        .Add<FunctionalLocation>("FunctionalLocationId", e => e.Read("FunctionalLocation.View").Readable("Code", "Name", "ParentId", "Plant", "Area", "Unit", "Description", "IsActive", "CreatedDate")
             .ReadFields("Production.View", "Code", "Name"))   // SCRUM-1071 (Robust DEC B2): the functional-location choices and the work-center list of production, read with Production.View as the Production operations did
         // B5 PPL (SCRUM-1108): maintenance teams and nodes, with the permissions TeamOperations checks (Team.View, Team.Create, Team.Edit). Read only for now; the writes stay on the Team operations,
         // which also keep a user without SystemAdmin or EngineeringManager to the teams of their own discipline, until the team slice moves that scope into definitions
@@ -247,8 +243,7 @@ internal static class EntityCatalogDefaults
             .Writable("IsActive")
             // SCRUM-1089 (B8, coordinator approval, B6 closed): the PM template choices of the RCM decision form, the class's templates, read with RCMFMEA.View as RcmFmeaPage.PmTemplateOptions checked
             .ReadFields("RCMFMEA.View", "Name", "IsActive", "EquipmentClassId")
-            .ReadFields("Equipment.View", "EquipmentClassId", "Code", "Name", "TriggerType", "IntervalDays", "IsActive")   // SCRUM-1090: what an equipment inherits from its class (equipment passport)
-            .ReadFields("Reliability.View", "EquipmentClassId", "Code", "Name", "TriggerType", "IntervalDays", "IsActive"))
+            .ReadFields("Equipment.View", "EquipmentClassId", "Code", "Name", "TriggerType", "IntervalDays", "IsActive"))   // SCRUM-1090: what an equipment inherits from its class (equipment passport)
         .Add<StandardReference>("StandardReferenceId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("Code", "Organization", "StandardNumber", "Title", "TitleFa", "Category", "Description", "IsSystemDefault", "IsActive", "Edition", "PublishedDate", "EffectiveFrom", "EffectiveTo", "Status", "CreatedDate")
             .Writable("Code", "Organization", "StandardNumber", "Title", "Category", "Description", "IsSystemDefault", "IsActive", "CreatedDate")
@@ -259,8 +254,7 @@ internal static class EntityCatalogDefaults
             .ReadFieldsForRoles(OrganizationRoles, "Name", "IsActive"))
         .Add<EvaluationProfile>("EvaluationProfileId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("Code", "Name", "NameFa", "StandardReferenceId", "EquipmentClassId", "VariableType", "OperatingCondition", "Version", "EffectiveFrom", "EffectiveTo", "IsActive", "CreatedDate")
-            .Writable("Code", "Name", "NameFa", "StandardReferenceId", "EquipmentClassId", "VariableType", "OperatingCondition", "Version", "EffectiveFrom", "IsActive", "CreatedDate")
-            .ReadFields("Reliability.View", "Code"))
+            .Writable("Code", "Name", "NameFa", "StandardReferenceId", "EquipmentClassId", "VariableType", "OperatingCondition", "Version", "EffectiveFrom", "IsActive", "CreatedDate"))
         .Add<EvaluationLimit>("EvaluationLimitId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("EvaluationProfileId", "Status", "LowValue", "HighValue", "LowInclusive", "HighInclusive", "IsActive", "CreatedDate")
             .Writable("EvaluationProfileId", "Status", "LowValue", "HighValue", "LowInclusive", "HighInclusive", "IsActive", "CreatedDate"))
@@ -294,8 +288,7 @@ internal static class EntityCatalogDefaults
         .Add<Finding>("FindingId", e => e.Read("CMFinding.View").Create("CMFinding.Create").Edit("CMFinding.Create")
             .Readable("EquipmentId", "ConditionReadingId", "InspectionRecordId", "ObservedAt", "Description", "RecommendedAction", "Condition", "FailureModeId", "FailureCauseId", "WorkRequestId", "Status", "IsActive", "CreatedDate")
             .Writable("Status", "WorkRequestId", "ConditionReadingId", "InspectionRecordId", "Description", "RecommendedAction", "FailureModeId", "FailureCauseId")   // the close, the link to the work request raised from it, and the record from a reading or an inspection
-            .ReadFields("Equipment.View", "EquipmentId", "Status", "IsActive")   // SCRUM-1090: the open findings of an equipment on its page
-            .ReadFields("Reliability.View", "Status", "IsActive"))
+            .ReadFields("Equipment.View", "EquipmentId", "Status", "IsActive"))   // SCRUM-1090: the open findings of an equipment on its page
         // SCRUM-1250: the effect and the consequence a failure mode names, for the lookup columns of the maintenance master data list
         .Add<FailureEffect>("FailureEffectId", e => e.Read("MaintenanceMasterData.View").Readable("Code", "Name", "NameFa", "IsActive"))
         .Add<FailureConsequence>("FailureConsequenceId", e => e.Read("MaintenanceMasterData.View").Readable("Code", "Name", "NameFa", "IsActive"))
@@ -318,8 +311,7 @@ internal static class EntityCatalogDefaults
         // Robust DEC B8 REL (SCRUM-1089): the functional requirements and failures of the RCM class page, with the permissions IRcmFmeaOperations / IRcmFmeaPagesOperations checked
         // (read RCMFMEA.View, create RCMFMEA.Edit); Writable is what CreateFunctionalRequirement and CreateFunctionalFailure wrote from the form
         .Add<FunctionalRequirement>("FunctionalRequirementId", e => e.Read("RCMFMEA.View").Create("RCMFMEA.Edit")
-            .Readable("EquipmentClassId", "Code", "Title", "Description", "RequiredFunction", "IsActive", "CreatedDate").Writable("EquipmentClassId", "Code", "Title", "Description", "RequiredFunction")
-            .ReadFields("Reliability.View", "EquipmentClassId", "IsActive"))
+            .Readable("EquipmentClassId", "Code", "Title", "Description", "RequiredFunction", "IsActive", "CreatedDate").Writable("EquipmentClassId", "Code", "Title", "Description", "RequiredFunction"))
         .Add<FunctionalFailure>("FunctionalFailureId", e => e.Read("RCMFMEA.View").Create("RCMFMEA.Edit")
             .Readable("FunctionalRequirementId", "Code", "Title", "FailureDefinition", "IsActive", "CreatedDate").Writable("FunctionalRequirementId", "Code", "Title", "FailureDefinition"))
         // Robust DEC B8 REL (SCRUM-1088): the QC discipline choices of the ITP and NCR forms; the Qc operations had no permission of their own (the menu rule and the signed-in user decide), so neither has this
@@ -335,27 +327,13 @@ internal static class EntityCatalogDefaults
             .Writable("OutgoingEmployeeId", "IncomingEmployeeId", "ShiftLabel", "HandoverDate", "Notes", "Status", "PreparedDate", "AcknowledgedDate", "CompletedDate"))
         .Add<ShiftHandoverStatusHistory>("ShiftHandoverStatusHistoryId", e => e.Read("ShiftHandover.View").Create("ShiftHandover.Create")
             .Readable("ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason").Writable("ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "Reason"))
-        // SCRUM-1250 (ERP round 1): what a shift handover carries at prepare, read with Permit.View (or under the permission a step names): permits, isolation points, gas tests and SIMOPS conflicts
-        .Add<Permit>("PermitId", e => e.Read("Permit.View").Readable("PermitNumber", "PermitType", "Title", "Status", "IsActive"))
-        .Add<IsolationPoint>("IsolationPointId", e => e.Read("Permit.View").Readable("PermitId", "EnergyType", "Location", "Status", "IsActive"))
-        .Add<GasTest>("GasTestId", e => e.Read("Permit.View").Readable("PermitId", "Location", "Status", "ValidUntil", "IsActive"))
-        .Add<SimopsConflict>("SimopsConflictId", e => e.Read("Permit.View").Readable("PermitAId", "PermitBId", "Severity", "Status", "IsActive"))
         // SCRUM-1129 (B7): the labor entries of a work order, read only with WorkOrder.View as WorkOrderDetail.Labor checked (the details page filters them by WorkOrderId); WorkOrderLabor.AddEntry writes them
         .Add<WorkOrderLabor>("WorkOrderLaborId", e => e.Read("WorkOrder.View")
-            .Readable("WorkOrderId", "EmployeeId", "TeamId", "WorkDate", "RegularHours", "OvertimeHours", "LaborCost", "Notes", "IsActive")
-            .ReadFields("Reliability.View", "WorkOrderId", "RegularHours", "OvertimeHours", "LaborCost", "IsActive"))
-        // SCRUM-1129 (B7): the discipline findings of a work order review, read only with WorkOrder.View as WorkOrderDetail.Findings checked (the details page filters them by WorkOrderId)
-        .Add<WorkOrderDisciplineFinding>("WorkOrderDisciplineFindingId", e => e.Read("WorkOrder.View")
-            .Readable("WorkOrderId", "DisciplineId", "CycleNumber", "Decision", "Findings", "FailureModeCode", "FailureCauseCode", "RespondedDate"))
+            .Readable("WorkOrderId", "EmployeeId", "TeamId", "WorkDate", "RegularHours", "OvertimeHours", "LaborCost", "Notes", "IsActive"))
         // Production work centers (SCRUM-1071, Robust DEC B2): the Production.WorkCenters / WorkCenterChoices operations checked Production.View, ProductionWorkCenter.Create checked Production.Create;
         // IsActive keeps the entity's initial value on create, as the operation set it
         .Add<ProductionWorkCenter>("ProductionWorkCenterId", e => e.Read("Production.View").Create("Production.Create").Edit("Production.Edit").Delete("Production.Delete")
             .Readable("Code", "Name", "FunctionalLocationId", "EquipmentId", "Description", "IsActive", "CreatedDate").Writable("Code", "Name", "FunctionalLocationId", "EquipmentId", "Description"))
-        // Letter templates (SCRUM-1068, Robust DEC B4): managing templates needs Correspondence.Approve, as the operations had it; the token check and the sample preview stay operations
-        .Add<LetterTemplate>("LetterTemplateId", e => e.Read("Correspondence.Approve").Create("Correspondence.Approve").Edit("Correspondence.Approve")
-            .Readable("Name", "LetterType", "Subject", "Body", "Priority", "ConfidentialityLevel", "IsActive", "CreatedDate").Writable("Name", "LetterType", "Subject", "Body", "Priority", "ConfidentialityLevel", "IsActive")
-            // SCRUM-1081 (B4 COR): the template choices of the letter compose form (the LetterCompose.Templates operation checked Correspondence.Create)
-            .ReadFields("Correspondence.Create", "Name", "IsActive"))
         // B9 WHS (Robust DEC, SCRUM-1058): stock per material and warehouse, and the inventory ledger, read only with MaterialItem.View, the permission the Inventory and MaterialItem read
         // operations check. The writes (receive, adjust, transfer, issue) stay on IMaterialStockService and IInventoryTransactionService: they post the ledger and the stock together
         .Add<MaterialStock>("MaterialStockId", e => e.Read("MaterialItem.View")
@@ -383,7 +361,6 @@ internal static class EntityCatalogDefaults
             .Readable("JobPlanNumber", "Title", "Scope", "EstimatedDurationHours", "SafetyRequirements", "EquipmentClassId", "PermitRequired", "LOTORequired", "IsActive", "CreatedDate")
             // SCRUM-1128: the job plan choices of the maintenance plan form ("number - title", active), under MaintenancePlan.Create as MaintenancePlanPage.JobPlanChoices checked
             .ReadFields("MaintenancePlan.Create", "JobPlanNumber", "Title", "IsActive")
-            .ReadFields("Reliability.View", "EquipmentClassId", "JobPlanNumber", "Title", "PermitRequired", "LOTORequired", "IsActive")
             .ReadFields("MaintenanceMasterData.View", "EquipmentClassId", "JobPlanNumber", "Title", "IsActive"))
         // Robust DEC B7 MNT (SCRUM-1127): the maintenance plans, for now only the job plan they use and whether they are active: the plan usage count of the job plan list reads them under JobPlan.View;
         // the maintenance plan unit (SCRUM-1128) adds its own fields
@@ -408,18 +385,7 @@ internal static class EntityCatalogDefaults
                 "ResponsibleOrganization", "ResponsibleDisciplineId")
             // SCRUM-1107: the open work order choices of the crew form (number, newest first) under Crew.View, the permission CrewAdmin.WorkOrderChoices checked
             .ReadFields("Crew.View", "WorkOrderNumber", "Status", "IsActive", "CreatedDate")
-            .ReadFields("Relationship.View", "EquipmentId")
-            .ReadFields("Reliability.View", "EquipmentId", "MaintenancePlanId", "WorkOrderNumber", "WorkOrderType", "Status", "IsActive", "CreatedDate", "DueDate", "StartDate", "CompletionDate", "DowntimeHours"))
-        // SCRUM-1250 (ERP round 1): the task check-off, the required skills and the required materials of a work order are steps of the details page (read with WorkOrder.View, written with
-        // WorkOrder.Edit, the permission the WorkOrderTask, WorkOrderSkill and WorkOrderMaterial operations checked); the store requisition rows only answer "does a live requisition supply this line"
-        .Add<WorkOrderTask>("WorkOrderTaskId", e => e.Read("WorkOrder.View").Edit("WorkOrder.Edit")
-            .Readable("WorkOrderId", "TaskNumber", "Title", "Description", "IsCompleted", "CompletedBy", "CompletedDate", "CreatedDate").Writable("IsCompleted", "CompletedBy", "CompletedDate"))
-        .Add<RequiredSkill>("RequiredSkillId", e => e.Read("WorkOrder.View").Create("WorkOrder.Edit").Delete("WorkOrder.Edit")
-            .Readable("WorkOrderId", "SkillId", "MinimumProficiencyLevel", "PlannedHours", "CreatedDate").Writable("WorkOrderId", "SkillId", "MinimumProficiencyLevel", "PlannedHours", "CreatedDate"))
-        .Add<WorkOrderMaterial>("WorkOrderMaterialId", e => e.Read("WorkOrder.View").Create("WorkOrder.Edit").Delete("WorkOrder.Edit")
-            .Readable("WorkOrderId", "MaterialItemId", "RequiredQuantity", "UomId", "SupplyCode", "CreatedDate").Writable("WorkOrderId", "MaterialItemId", "RequiredQuantity", "CreatedDate"))
-        .Add<StoreRequisition>("StoreRequisitionId", e => e.Read("StoreRequisition.View").Readable("Status", "IsActive"))
-        .Add<StoreRequisitionLine>("StoreRequisitionLineId", e => e.Read("StoreRequisition.View").Readable("StoreRequisitionId", "WorkOrderMaterialId", "IsActive"))
+            .ReadFields("Relationship.View", "EquipmentId"))
         .Add<MaintenanceSpareUsage>("MaintenanceSpareUsageId", e => e.Read("WorkOrder.View")
             .Readable("WorkOrderId", "MaterialItemId", "Quantity", "UnitCost", "TotalCost", "ReturnedQuantity", "UsageDate", "Description", "CreatedDate", "IsActive"))
         // Robust DEC B11 DOC (SCRUM-1135): the document tables B3's reports, executive dashboard and home figures read, read only, each with the permission its operations check today
@@ -489,13 +455,10 @@ internal static class EntityCatalogDefaults
             .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "MRNumber", "Status")
             // SCRUM-1081 (B4 COR; B9 agrees): the requisition choices of the letter compose and register-incoming forms (LetterCompose.Requisitions checked Correspondence.Create)
             .ReadFields("Correspondence.Create", "MRNumber", "CreatedDate"))
-        // Robust DEC B4 COR, cartable (SCRUM-1075): a personal routing rule belongs to its owner (OwnerUserId): the owner alone reads, switches and deletes it, with no bypass and no
-        // permission. The list and the save stay operations. Reminders, contact groups and delegations are models that adopt their tables (SCRUM-1080)
-        .Add<LetterRoutingRule>("LetterRoutingRuleId", e => e.Owner("OwnerUserId").Readable("Name", "IsActive").Writable("IsActive"))
         // Robust DEC B4 COR (SCRUM-1081): correspondent parties, read with Correspondence.Create as the LetterCompose.Parties operation checked; the party choices of the compose and
         // contact group forms. Read only; party writes stay where they are
         .Add<CorrespondentParty>("CorrespondentPartyId", e => e.Read("Correspondence.Create").Readable("Name", "IsActive"))
-        // Robust DEC B4 COR (SCRUM-1079): letters, read with Correspondence.View (the letter pages' permission) through the rule of LetterVisibility / LetterAccessRules.CanView
+        // Robust DEC B4 COR (SCRUM-1079): letters, read with Correspondence.View (the letter pages' permission) through the rule of the letters
         // (SCRUM-1182): the author, an approver at any status, and after sending (not a pre-send status) a Public/Internal letter or one the user receives or is referred;
         // Correspondence.Approve (and SystemAdmin) reads every letter. Read only: the lifecycle, compose and numbering stay operations (U5, U6). The fields the lists and B3's reports read
         .Add<Letter>("LetterId", e => e.Read("Correspondence.View")
@@ -561,32 +524,8 @@ internal static class EntityCatalogDefaults
         .Add<MrsImportRow>("MrsImportRowId", e => e.Read("MrsImport.View")
             .Readable("MrsImportRowId", "MrsImportBatchId", "RawMrsNo", "RawItemCode", "RawSupplier", "RawPoNo", "RawDescription", "RawUom", "RawQtyReceived", "RawQtyIssued", "RawInventory", "RawDateReceived",
                 "ResolvedWarehouseCode", "MatchStatus", "MatchedMaterialItemId", "ReviewStatus", "ErrorMessage"))
-        // Robust DEC B9 WHS (SCRUM-1069): the reference lists of the part catalogue request form, read only and without a read permission, as the PcForm Sections, Families,
-        // Currencies, StockGrades, PlanningMethods, TypeDesignations, TechnicalClasses, Manufacturers and Suppliers operations checked none; only the fields the choices read
-        .Add<PartCatalogueSection>("SectionId", e => e.Readable("Code", "SortOrder", "IsActive", "NameFa", "RequiresSparePartsReview", "RoutingNeedsConfirmation")   // SCRUM-1070: the last three for the admin sections grid (its data source checks PartCatalogue.Admin)
-            .Edit("PartCatalogue.Admin").Writable("RequiresSparePartsReview", "IsActive"))   // SCRUM-1070 slice 2: the admin "set section" (RoutingNeedsConfirmation is cleared by a transform)
-        .Add<PartCatalogueProductFamily>("ProductFamilyId", e => e.Readable("Code", "Description", "IsActive"))
-        .Add<PartCatalogueCurrency>("CurrencyId", e => e.Readable("Code", "SortOrder", "IsActive"))
-        .Add<PartCatalogueStockGrade>("StockGradeId", e => e.Readable("Grade", "Description", "IsActive"))
-        .Add<PartCataloguePlanningMethod>("PlanningMethodId", e => e.Readable("Code", "IsActive"))
-        .Add<PartCatalogueTypeDesignation>("TypeDesignationId", e => e.Readable("Code", "SortOrder", "IsActive"))
-        .Add<PartCatalogueTechnicalClass>("TechnicalClassId", e => e.Readable("Code", "Description", "IsActive"))
-        .Add<PartCatalogueManufacturer>("ManufacturerId", e => e.Readable("Name", "IsLocal", "IsWrong", "IsActive"))
-        .Add<PartCatalogueSupplier>("SupplierId", e => e.Readable("Name", "IsActive"))
         // B2 PRD (Robust DEC, SCRUM-1072): production recipes, list and head with Production.View and create with Production.Create, the permissions the recipe operations checked
         .Add<ProductionRecipe>("ProductionRecipeId", e => e.Read("Production.View").Create("Production.Create")
             .Readable("Code", "Name", "ProductionProductId", "ProductCode", "ProductName", "VersionNumber", "ManufacturingMode", "BaseOutputQuantity", "BaseOutputUnit", "IsActive", "Notes")
-            .Writable("Code", "Name", "ProductionProductId", "ProductCode", "ProductName", "VersionNumber", "ManufacturingMode", "BaseOutputQuantity", "BaseOutputUnit", "Notes"))
-        // Robust DEC B9 WHS (SCRUM-1070): the part catalogue admin grids and choices, read under PartCatalogue.Admin as the PartCatalogueAdmin operations checked
-        .Add<PartCatalogueWorkflowStep>("WorkflowStepId", e => e.Read("PartCatalogue.Admin")
-            .Readable("StepKey", "StepOrder", "NameEn", "NameFa", "Kind", "ApproverSource", "ConditionKey", "IsActive", "NeedsConfirmation")
-            .Edit("PartCatalogue.Admin").Writable("StepOrder", "IsActive", "ConditionKey"))
-        .Add<PartCatalogueCommodityGroup>("CommodityGroupId", e => e.Read("PartCatalogue.Admin").Readable("Code", "Description", "IsActive"))
-        .Add<PartCatalogueCommodityGroupChild>("CommodityGroupChildId", e => e.Read("PartCatalogue.Admin").Create("PartCatalogue.Admin").Delete("PartCatalogue.Admin")
-            .Readable("ParentGroupId", "ChildGroupId", "NeedsConfirmation").Writable("ParentGroupId", "ChildGroupId"))
-        // Robust DEC B9 WHS (SCRUM-1070 slice 2): the section commodity group maps and the step approvers of the admin page, written under PartCatalogue.Admin as the PartCatalogueAdmin commands checked
-        .Add<PartCatalogueSectionCommodityGroup>("SectionCommodityGroupId", e => e.Read("PartCatalogue.Admin").Create("PartCatalogue.Admin").Delete("PartCatalogue.Admin")
-            .Readable("SectionId", "CommodityGroupId", "NeedsConfirmation").Writable("SectionId", "CommodityGroupId"))
-        .Add<PartCatalogueApproverAssignment>("ApproverAssignmentId", e => e.Read("PartCatalogue.Admin").Delete("PartCatalogue.Admin")
-            .Readable("StepKey", "EmployeeId", "IsActive").Writable("IsActive"));
+            .Writable("Code", "Name", "ProductionProductId", "ProductCode", "ProductName", "VersionNumber", "ManufacturingMode", "BaseOutputQuantity", "BaseOutputUnit", "Notes"));
 }

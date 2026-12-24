@@ -1,0 +1,112 @@
+{
+  "kind": "model",
+  "key": "work.job-plan-material",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Required material of a job plan",
+    "fa": "متریال موردنیاز طرح کار"
+  },
+  "description": {
+    "en": "The materials of a job plan, read when a work order is generated from it.",
+    "fa": "متریال‌های طرح کار که هنگام ساخت دستور کار از آن خوانده می‌شوند."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "job-plan-material",
+      "titleField": "material-item"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "JobPlanRequiredMaterials",
+          "key": "JobPlanRequiredMaterialId"
+        },
+        "columns": {
+          "job-plan": "JobPlanId",
+          "material-item": "MaterialItemId",
+          "required-quantity": "RequiredQuantity",
+          "uom": "UomId"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "job-plan",
+        "type": "lookup",
+        "title": {
+          "en": "Job plan",
+          "fa": "طرح کار"
+        },
+        "target": "work.job-plan",
+        "required": true
+      },
+      {
+        "slug": "material-item",
+        "type": "lookup",
+        "title": {
+          "en": "Material",
+          "fa": "قلم کالا"
+        },
+        "target": "entity:MaterialItem",
+        "targetLabel": "MaterialCode",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "required-quantity",
+        "type": "decimal",
+        "title": {
+          "en": "Required quantity",
+          "fa": "مقدار موردنیاز"
+        },
+        "precision": 18,
+        "scale": 2,
+        "required": true
+      },
+      {
+        "slug": "uom",
+        "type": "number",
+        "title": {
+          "en": "Unit of measure",
+          "fa": "واحد"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "JobPlan.View"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -49,7 +49,10 @@
           "en": "Job plan number"
         },
         "maxLength": 50,
-        "numbering": "JP-{counter:JobPlan:GLOBAL:4}"
+        "numbering": "JP-{counter:JobPlan:GLOBAL:4}",
+        "numberingScheme": {
+          "type": "JobPlan"
+        }
       },
       {
         "slug": "title",

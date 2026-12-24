@@ -72,7 +72,7 @@
                 "width": 110
               },
               {
-                "key": "parent",
+                "key": "parentCode",
                 "header": {
                   "en": "Parent",
                   "fa": "والد"
@@ -244,27 +244,6 @@
         }
       }
     },
-    "sources": {
-      "functional-location-grid": {
-        "version": 1,
-        "title": {
-          "en": "functional location grid",
-          "fa": "functional location grid"
-        },
-        "description": {
-          "en": "functional location grid",
-          "fa": "functional location grid"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "FunctionalLocation",
-            "action": "List"
-          }
-        }
-      }
-    },
     "actions": {
       "functional-location-create": {
         "version": 1,
@@ -278,36 +257,23 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
+          "permission": "FunctionalLocation.Create",
           "parameters": {
-            "entity": "FunctionalLocation",
+            "recordType": "assets.functional-location",
             "map": {
-              "code": "Code",
-              "name": "Name",
-              "parentId": "ParentId",
-              "plant": "Plant",
-              "area": "Area",
-              "unit": "Unit",
-              "description": "Description"
+              "code": "code",
+              "name": "name",
+              "parentId": "parent",
+              "plant": "plant",
+              "area": "area",
+              "unit": "unit",
+              "description": "description"
             },
             "required": [
-              "Code",
-              "Name"
-            ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
-            "unique": [],
-            "validate": {
-              "model": "FunctionalLocation",
-              "action": "Validate",
-              "args": {
-                "id": "field:id",
-                "code": "field:code",
-                "parentId": "field:parentId"
-              }
-            }
+              "code",
+              "name"
+            ]
           },
           "success": {
             "en": "Functional location created.",
@@ -328,32 +294,23 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
+          "permission": "FunctionalLocation.Edit",
           "parameters": {
-            "entity": "FunctionalLocation",
+            "recordType": "assets.functional-location",
             "map": {
-              "code": "Code",
-              "name": "Name",
-              "parentId": "ParentId",
-              "plant": "Plant",
-              "area": "Area",
-              "unit": "Unit",
-              "description": "Description"
+              "code": "code",
+              "name": "name",
+              "parentId": "parent",
+              "plant": "plant",
+              "area": "area",
+              "unit": "unit",
+              "description": "description"
             },
             "required": [
-              "Code",
-              "Name"
-            ],
-            "unique": [],
-            "validate": {
-              "model": "FunctionalLocation",
-              "action": "Validate",
-              "args": {
-                "id": "field:id",
-                "code": "field:code",
-                "parentId": "field:parentId"
-              }
-            }
+              "code",
+              "name"
+            ]
           },
           "success": {
             "en": "Functional location updated.",

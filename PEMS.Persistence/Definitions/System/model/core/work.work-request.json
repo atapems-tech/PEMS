@@ -87,7 +87,10 @@
           "en": "Request number"
         },
         "maxLength": 50,
-        "numbering": "WR-{yyyy}-{counter:WorkRequest:{yyyy}:4}"
+        "numbering": "WR-{yyyy}-{counter:WorkRequest:{yyyy}:4}",
+        "numberingScheme": {
+          "type": "WorkRequest"
+        }
       },
       {
         "slug": "title",
@@ -511,6 +514,73 @@
           "message": {
             "fa": "شما مجوز این اقدام را ندارید (WorkRequest.Approve).",
             "en": "You do not have permission for this step (WorkRequest.Approve)."
+          }
+        }
+      }
+    },
+    "sources": {
+      "equipment-work-requests": {
+        "version": 1,
+        "title": {
+          "en": "equipment work requests",
+          "fa": "equipment work requests"
+        },
+        "description": {
+          "en": "equipment work requests",
+          "fa": "equipment work requests"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "work.work-request",
+            "fields": [
+              "id",
+              "request-number",
+              "title",
+              "status",
+              "priority",
+              "requested-date"
+            ],
+            "where": {
+              "is-active": true,
+              "$or": [
+                {
+                  "equipment": "param:id"
+                },
+                {
+                  "exists": {
+                    "model": "assets.asset",
+                    "match": {
+                      "id": "asset"
+                    },
+                    "where": {
+                      "equipment": "param:id"
+                    }
+                  }
+                }
+              ]
+            },
+            "sort": [
+              "-requested-date",
+              "-id"
+            ],
+            "counts": [
+              {
+                "name": "linkedWorkOrderNo",
+                "recordType": "work.work-order",
+                "parent": "source-work-request",
+                "measure": "latest",
+                "field": "work-order-number",
+                "everyRow": true
+              }
+            ],
+            "allRows": true,
+            "as": {
+              "workRequestId": "id",
+              "requestNumber": "request-number",
+              "requestedDate": "requested-date"
+            }
           }
         }
       }

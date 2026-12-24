@@ -191,7 +191,7 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "equipment-options"
+              "optionsFrom": "condition-point-equipment-options"
             },
             {
               "name": "variableType",
@@ -523,7 +523,7 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "equipment-options"
+              "optionsFrom": "condition-point-equipment-options"
             },
             {
               "name": "conditionMonitoringPointId",
@@ -548,6 +548,25 @@
       }
     },
     "sources": {
+      "condition-point-equipment-options": {
+        "version": 1,
+        "title": {
+          "en": "Equipment of a condition point",
+          "fa": "تجهیز نقطه پایش وضعیت"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "permission": "Reliability.View",
+          "parameters": {
+            "entity": "Equipment",
+            "value": "EquipmentId",
+            "label": "TagNumber",
+            "model": "reliability.condition-point",
+            "field": "equipment"
+          }
+        }
+      },
       "condition-point-rows": {
         "version": 1,
         "title": {
@@ -947,6 +966,7 @@
           "permission": "Reliability.View",
           "parameters": {
             "entity": "Finding",
+            "permission": "Reliability.View",
             "where": {
               "IsActive": true
             },

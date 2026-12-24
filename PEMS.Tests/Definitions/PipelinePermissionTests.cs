@@ -111,6 +111,7 @@ public sealed class PipelinePermissionTests
         ["reliability.condition-point"] = "Reliability.View",
         ["reliability.condition-reading"] = "Reliability.View",
         ["reliability.ai-insight"] = "Reliability.View",
+        ["reliability.engineering-relationship"] = "Relationship.View",
         ["reliability.rcm-recommendation"] = "Reliability.View",
         ["reliability.failure-record"] = "Reliability.View",
         ["reliability.predictive-model"] = "Reliability.View",

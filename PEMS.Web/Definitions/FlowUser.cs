@@ -31,12 +31,27 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
     /// <summary>SCRUM-1080: the permissions among the ones the rules ask (<c>hasPermission('X.Y')</c>) that the user has; empty when they were not read (<see cref="ForDenyAsync"/>).</summary>
     public IReadOnlyCollection<string> Permissions { get; init; } = [];
 
+    /// <summary>SCRUM-1080: the user's id and full name (the user name when there is none); null when no expression names <c>user.id</c> or <c>user.fullName</c>.</summary>
+    public int? Id { get; init; }
+    public string? FullName { get; init; }
+
     /// <summary>The <c>user</c> root of an expression context.</summary>
     public Dictionary<string, object?> Root() => new(StringComparer.Ordinal)
     {
-        ["name"] = Name, ["roles"] = Roles.ToList(), ["employee"] = Employee, ["discipline"] = Discipline, ["domain"] = Domain,
+        ["name"] = Name, ["roles"] = Roles.ToList(), ["employee"] = Employee, ["discipline"] = Discipline, ["domain"] = Domain, ["id"] = Id, ["fullName"] = FullName,
         ["steps"] = Steps.Cast<object?>().ToList(),
     };
+
+    /// <summary>SCRUM-1080: whether an expression may read <c>user.id</c> or <c>user.fullName</c>.</summary>
+    public static bool NeedsName(string? expression)
+        => expression is not null && (expression.Contains("user.id", StringComparison.Ordinal) || expression.Contains("user.fullName", StringComparison.Ordinal));
+
+    /// <summary>SCRUM-1080: the user with the id and the full name read.</summary>
+    public static async Task<FlowUser> WithNameAsync(PEMSDbContext db, FlowUser user, CancellationToken ct)
+    {
+        var found = string.IsNullOrEmpty(user.Name) ? null : await db.Users.AsNoTracking().Where(u => u.UserName == user.Name).Select(u => new { u.Id, u.FullName }).FirstOrDefaultAsync(ct);
+        return found is null ? user : user with { Id = found.Id, FullName = string.IsNullOrWhiteSpace(found.FullName) ? user.Name : found.FullName };
+    }
 
     /// <summary>The user with name and roles only (no expression names the employee or the discipline).</summary>
     public static FlowUser Of(string? name, IReadOnlyCollection<string> roles) => new(name, roles);
@@ -72,8 +87,9 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
     /// <summary>The user for <paramref name="expressions"/>: with the employee and discipline when one of them names them, else name and roles only.</summary>
     public static async Task<FlowUser> ForAsync(PEMSDbContext db, string? name, IReadOnlyCollection<string> roles, IEnumerable<string?> expressions, CancellationToken ct)
     {
-        var read = expressions.Where(Needs).ToList();
-        return read.Count > 0 ? await OfAsync(db, name, roles, ct, null, read.Any(NeedsDomain)) : Of(name, roles);
+        var read = expressions.ToList();
+        var user = read.Any(Needs) ? await OfAsync(db, name, roles, ct, null, read.Any(NeedsDomain)) : Of(name, roles);
+        return read.Any(NeedsName) ? await WithNameAsync(db, user, ct) : user;   // SCRUM-1080
     }
 
     /// <summary>SCRUM-1350: the user for the rules of a flow step on the record <paramref name="id"/>: as <see cref="ForAsync"/>, and with <see cref="Steps"/> when a rule names them.</summary>

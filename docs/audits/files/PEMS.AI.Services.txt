@@ -1,0 +1,6 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.AI/Services/AIJsonExtractor.cs | clean | e755a535a7 |  | 
+PEMS.AI/Services/AiNamedParts.cs | clean | 8e965c32ba |  | 
+PEMS.AI/Services/DocumentAIService.cs | clean | fe898d8b5c |  | 
+PEMS.AI/Services/DocumentSearchAIService.cs | clean | d2a8038386 |  | 
+PEMS.AI/Services/OllamaService.cs | clean | 29c8017092 |  | 

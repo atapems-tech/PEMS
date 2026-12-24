@@ -147,7 +147,7 @@
                   "filterOptions": [
                     {
                       "field": "strategyId",
-                      "source": "/d/strategy-bulk-strategies",
+                      "source": "/d/strategy-strategies-opts",
                       "valueField": "value"
                     },
                     {
@@ -276,10 +276,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity-aggregate",
+          "permission": "MaintenanceStrategy.Approve",
           "parameters": {
-            "model": "StrategyForm",
-            "action": "Areas"
+            "entity": "FunctionalLocation",
+            "permission": "MaintenanceStrategy.Approve",
+            "groupBy": "Area",
+            "where": {
+              "IsActive": true,
+              "Area": {
+                "null": false,
+                "ne": ""
+              }
+            },
+            "measures": [
+              {
+                "name": "rows",
+                "fn": "count"
+              }
+            ]
           }
         }
       },
@@ -295,29 +310,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity-aggregate",
+          "permission": "MaintenanceStrategy.Approve",
           "parameters": {
-            "model": "StrategyForm",
-            "action": "Plants"
-          }
-        }
-      },
-      "strategy-bulk-strategies": {
-        "version": 1,
-        "title": {
-          "en": "Usable strategies",
-          "fa": "استراتژی‌ها"
-        },
-        "description": {
-          "en": "Usable strategies",
-          "fa": "استراتژی‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "StrategyForm",
-            "action": "Strategies"
+            "entity": "FunctionalLocation",
+            "permission": "MaintenanceStrategy.Approve",
+            "groupBy": "Plant",
+            "where": {
+              "IsActive": true,
+              "Plant": {
+                "null": false,
+                "ne": ""
+              }
+            },
+            "measures": [
+              {
+                "name": "rows",
+                "fn": "count"
+              }
+            ]
           }
         }
       },
@@ -333,10 +344,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity-aggregate",
+          "permission": "MaintenanceStrategy.Approve",
           "parameters": {
-            "model": "StrategyForm",
-            "action": "EquipmentTypes"
+            "entity": "Equipment",
+            "permission": "MaintenanceStrategy.Approve",
+            "groupBy": "EquipmentType",
+            "where": {
+              "IsActive": true,
+              "EquipmentType": {
+                "null": false,
+                "ne": ""
+              }
+            },
+            "measures": [
+              {
+                "name": "rows",
+                "fn": "count"
+              }
+            ]
           }
         }
       },
@@ -352,10 +378,25 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity-aggregate",
+          "permission": "MaintenanceStrategy.Approve",
           "parameters": {
-            "model": "StrategyForm",
-            "action": "Units"
+            "entity": "FunctionalLocation",
+            "permission": "MaintenanceStrategy.Approve",
+            "groupBy": "Unit",
+            "where": {
+              "IsActive": true,
+              "Unit": {
+                "null": false,
+                "ne": ""
+              }
+            },
+            "measures": [
+              {
+                "name": "rows",
+                "fn": "count"
+              }
+            ]
           }
         }
       },
@@ -371,21 +412,126 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "MaintenanceStrategy.Approve",
           "parameters": {
-            "model": "StrategyForm",
-            "action": "Candidates",
+            "source": "strategy-tag-fit",
             "args": {
-              "strategyId": "param:strategyId",
-              "classId": "param:classId",
-              "disciplineId": "param:disciplineId",
-              "equipmentType": "param:equipmentType",
-              "plant": "param:plant",
-              "area": "param:area",
-              "unit": "param:unit",
-              "tagSearch": "param:tagSearch",
-              "tagList": "param:tagList"
-            }
+              "strategyId": "param:strategyId?"
+            },
+            "permission": "MaintenanceStrategy.Approve",
+            "needs": [
+              "classId",
+              "disciplineId",
+              "equipmentType",
+              "plant",
+              "area",
+              "unit",
+              "tagSearch",
+              "tagList"
+            ],
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "askedClass": "param.classId",
+                  "askedDiscipline": "param.disciplineId"
+                }
+              },
+              {
+                "join": {
+                  "source": "strategy-places",
+                  "match": {
+                    "functionalLocationId": "functionalLocationId"
+                  },
+                  "columns": {
+                    "plant": "plant",
+                    "area": "area",
+                    "unit": "unit"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "class-line",
+                  "match": {
+                    "equipmentClassId": "id",
+                    "askedClass": "overId"
+                  },
+                  "columns": {
+                    "classHit": "overId"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "strategy-disciplines",
+                  "match": {
+                    "askedDiscipline": "disciplineId"
+                  },
+                  "columns": {
+                    "askedName": "name"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "strategy-disciplines",
+                  "match": {
+                    "disciplineId": "disciplineId"
+                  },
+                  "columns": {
+                    "ownName": "name",
+                    "ownActive": "isActive"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "narrowed": "not (isEmpty(param.classId) and isEmpty(param.disciplineId) and isEmpty(param.equipmentType) and isEmpty(param.plant) and isEmpty(param.area) and isEmpty(param.unit) and isEmpty(param.tagSearch))",
+                  "fits": "(isEmpty(param.classId) or not isEmpty(row.classHit)) and (isEmpty(param.disciplineId) or text(row.disciplineId) == param.disciplineId or (row.ownActive == true and lower(trim(row.ownName)) == lower(trim(row.askedName)))) and (isEmpty(param.equipmentType) or lower(coalesce(row.equipmentType, '')) == lower(param.equipmentType)) and (isEmpty(param.plant) or lower(coalesce(row.plant, '')) == lower(param.plant)) and (isEmpty(param.area) or lower(coalesce(row.area, '')) == lower(param.area)) and (isEmpty(param.unit) or lower(coalesce(row.unit, '')) == lower(param.unit)) and (isEmpty(param.tagSearch) or contains(lower(row.tagNumber), lower(trim(param.tagSearch))))",
+                  "listed": "not isEmpty(param.tagList) and contains(',' + replace(replace(collapse(replace(replace(replace(lower(param.tagList), '\\n', ','), '\\r', ','), ';', ',')), ', ', ','), ' ,', ',') + ',', ',' + lower(row.tagNumber) + ',')"
+                }
+              },
+              {
+                "where": "(row.narrowed and row.fits) or row.listed"
+              },
+              {
+                "join": {
+                  "source": "class-all-rows",
+                  "match": {
+                    "equipmentClassId": "id"
+                  },
+                  "columns": {
+                    "className": "name"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "willReceive": "isEmpty(row.conflict) or row.conflict == 'None'"
+                }
+              },
+              {
+                "sort": [
+                  "tagNumber"
+                ]
+              },
+              {
+                "limit": 200
+              },
+              {
+                "select": {
+                  "id": "equipmentId",
+                  "tag": "tagNumber",
+                  "name": "name",
+                  "class": "className",
+                  "criticality": "criticality",
+                  "conflict": "conflict",
+                  "willReceive": "willReceive"
+                }
+              }
+            ]
           }
         }
       }

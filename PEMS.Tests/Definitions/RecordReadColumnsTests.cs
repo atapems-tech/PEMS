@@ -80,7 +80,7 @@ public sealed class RecordReadColumnsTests
     [InlineData(""", "limit": 0""", "/limit")]
     [InlineData(""", "limit": 5001""", "/limit")]
     [InlineData(""", "limit": "20" """, "/limit")]
-    [InlineData(""", "sort": ["-n"], "counts": [ { "name": "n", "recordType": "wq.item", "parent": "parent" } ]""", "/sort")]                    // an added column is not sorted by
+    [InlineData(""", "sort": ["-n"], "limit": 20, "counts": [ { "name": "n", "recordType": "wq.item", "parent": "parent" } ]""", "/sort")]       // a source with a limit does not sort by an added column
     public void A_wrong_read_time_input_is_refused_where_it_stands(string more, string pointer) => Assert.Contains(Checked(more), e => e.Pointer == pointer);
 
     [Fact]

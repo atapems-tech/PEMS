@@ -764,15 +764,16 @@
                 "parameters": {
                   "entity": "ShiftHandoverItem",
                   "permission": "ShiftHandover.Prepare",
+                  "batch": 1000,
                   "sources": [
                     {
-                      "entity": "Permit",
+                      "recordType": "permits.permit",
                       "where": {
-                        "IsActive": true,
-                        "Status": {
+                        "is-active": true,
+                        "state": {
                           "in": [
-                            "Issued",
-                            "Active"
+                            "issued",
+                            "active"
                           ]
                         }
                       },
@@ -787,18 +788,18 @@
                           "value": "Permit"
                         },
                         "ReferenceId": {
-                          "from": "PermitId"
+                          "from": "id"
                         },
                         "Description": {
-                          "text": "{PermitNumber} — {PermitType} — {Title} — Status: {Status}"
+                          "text": "{permit-number} — {permit-type} — {title} — Status: {state.stored}"
                         }
                       }
                     },
                     {
-                      "entity": "Permit",
+                      "recordType": "permits.permit",
                       "where": {
-                        "IsActive": true,
-                        "Status": "Suspended"
+                        "is-active": true,
+                        "state": "suspended"
                       },
                       "map": {
                         "ShiftHandoverId": {
@@ -811,10 +812,10 @@
                           "value": "Permit"
                         },
                         "ReferenceId": {
-                          "from": "PermitId"
+                          "from": "id"
                         },
                         "Description": {
-                          "text": "{PermitNumber} — {PermitType} — {Title} — Suspended"
+                          "text": "{permit-number} — {permit-type} — {title} — Suspended"
                         }
                       }
                     },
@@ -848,13 +849,13 @@
                       }
                     },
                     {
-                      "entity": "IsolationPoint",
+                      "recordType": "permits.isolation-point",
                       "where": {
-                        "IsActive": true,
-                        "Status": {
+                        "is-active": true,
+                        "state": {
                           "in": [
-                            "Isolated",
-                            "Verified"
+                            "isolated",
+                            "verified"
                           ]
                         }
                       },
@@ -869,19 +870,19 @@
                           "value": "IsolationPoint"
                         },
                         "ReferenceId": {
-                          "from": "IsolationPointId"
+                          "from": "id"
                         },
                         "Description": {
-                          "text": "{Permit.PermitNumber} / {EnergyType} — {Location} — Status: {Status}"
+                          "text": "{permit.permit-number} / {energy-type} — {location} — Status: {state.stored}"
                         }
                       }
                     },
                     {
-                      "entity": "GasTest",
+                      "recordType": "permits.gas-test",
                       "where": {
-                        "IsActive": true,
-                        "Status": "Passed",
-                        "ValidUntil": {
+                        "is-active": true,
+                        "state": "passed",
+                        "valid-until": {
                           "gte": "$now"
                         }
                       },
@@ -896,18 +897,18 @@
                           "value": "GasTest"
                         },
                         "ReferenceId": {
-                          "from": "GasTestId"
+                          "from": "id"
                         },
                         "Description": {
-                          "text": "{Permit.PermitNumber} — {Location} — Valid Until {ValidUntil:yyyy-MM-dd HH:mm}"
+                          "text": "{permit.permit-number} — {location} — Valid Until {valid-until:yyyy-MM-dd HH:mm}"
                         }
                       }
                     },
                     {
-                      "entity": "Permit",
+                      "recordType": "permits.permit",
                       "where": {
-                        "IsActive": true,
-                        "Status": "UnderReview"
+                        "is-active": true,
+                        "state": "under-review"
                       },
                       "map": {
                         "ShiftHandoverId": {
@@ -920,21 +921,21 @@
                           "value": "Permit"
                         },
                         "ReferenceId": {
-                          "from": "PermitId"
+                          "from": "id"
                         },
                         "Description": {
-                          "text": "{PermitNumber} — در انتظار تایید"
+                          "text": "{permit-number} — در انتظار تایید"
                         }
                       }
                     },
                     {
-                      "entity": "SimopsConflict",
+                      "recordType": "permits.simops-conflict",
                       "where": {
-                        "IsActive": true,
-                        "Status": {
+                        "is-active": true,
+                        "state": {
                           "in": [
-                            "Potential",
-                            "Confirmed"
+                            "potential",
+                            "confirmed"
                           ]
                         }
                       },
@@ -949,10 +950,10 @@
                           "value": "SimopsConflict"
                         },
                         "ReferenceId": {
-                          "from": "SimopsConflictId"
+                          "from": "id"
                         },
                         "Description": {
-                          "text": "{PermitA.PermitNumber} vs {PermitB.PermitNumber} — Severity {Severity} — {Status}"
+                          "text": "{permit-a.permit-number} vs {permit-b.permit-number} — Severity {severity} — {state.stored}"
                         }
                       }
                     },

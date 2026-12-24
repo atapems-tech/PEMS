@@ -126,7 +126,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | Section | Contains |
 |---|---|
 | `model` | `module`, `slug`, `titleField`, `icon`, flags (`singleton`, `system`), `workflow` (the slug of its flow), `legacy` (old `recordType` or entity key; a converted model's table move), `origin` |
-| `storage` | own table, or `adopt` (entity + column map); `indexes`; `system` columns; `attachments` (the files of a record, section 12) |
+| `storage` | own table, or `adopt` (entity + column map); `indexes`; `system` columns; `attachments` (the files of a record, section 12); `follows` (a row for every row of a platform table) |
 | `fields` | list: slug, title, type, component, required, unique, default, choices, lookup, formula, rollup, file profile, view/edit (roles + statuses), help |
 | `rules` | `validation` (old `rules`), `unique` combinations, deny, compute |
 | `numbering` | pattern and tokens |
@@ -151,6 +151,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | Section | Contains |
 |---|---|
 | `flow` | `module`, `model` or `context`, `name`, `slug`, `description`, initial status, `origin` |
+| `facts` | named values the conditions and routes of the flow read: a field of the record or of the row a lookup points to |
 | `statuses` | old `stages` (a record workflow: each stage unchanged, its `key` is the status slug), or the model flow's `statuses` |
 | `transitions` | old `transitions`, unchanged |
 | `actors` | responsible, chains, votes |
@@ -232,6 +233,7 @@ the platform permission sets.
 | model | `indexes` | `storage.indexes` |
 | model | `adopt` | `storage.adopt` (SCRUM-1323: an adopted EF table, entity + column map; see section 11) |
 | model | `attachments` | `storage.attachments` (SCRUM-1250 E7: the files of a record; see section 12) |
+| model | `follows` | `storage.follows` (SCRUM-1130: a row for every active row of a platform table, added at start) |
 | model | `link`, `palette` | `link`, `palette` (SCRUM-1250 wave 3: the page of a record by document type, the command palette actions; chapter 15) |
 | model | (no old property) | `import`: gives the six staged import actions `<key>-stage` ... `-errors` (SCRUM-1250 wave 3; chapter 15) |
 | model | `unique` | `rules.unique` |
@@ -251,6 +253,8 @@ the platform permission sets.
 | workflow | `transitions` | `transitions` |
 | workflow | `legacy` | `legacy` |
 | workflow | `timers` | `timers` (SCRUM-1250) |
+| workflow | `facts` | `facts` (SCRUM-1069) |
+| workflow | `rows` | `rows` (SCRUM-1250) |
 | workflow | (added, record workflows) | `legacy` = `{ "workflow", "recordType" (when one record type names it), "stages": { key: key } }` |
 | screen | every property | `screen.<same>` |
 | module | `enabled`, `order` | `module.<same>` |

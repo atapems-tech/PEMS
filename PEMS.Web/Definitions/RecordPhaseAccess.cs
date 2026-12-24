@@ -359,6 +359,29 @@ public sealed partial record RecordPhaseAccess(string Status, string? InstanceKe
     }
 }
 
+/// <summary>SCRUM-1350: where a record stands in the flow of its model: the slug of its open step (null: none is open), the title of that step, whether it started in the flow (not a record carried
+/// over without a start) and whether the flow still runs.</summary>
+public sealed record RecordPosition(string? Status, string? Stage, bool Started, bool Running);
+
+/// <summary>SCRUM-1350: reads <see cref="RecordPosition"/>; null for a model without a flow.</summary>
+public interface IRecordFlowPosition
+{
+    Task<RecordPosition?> ReadAsync(RecordType type, int id, CancellationToken ct);
+}
+
+/// <summary>SCRUM-1350: the position from the open task and the start row of the record in the flow's own tables.</summary>
+public sealed class RecordFlowPosition(PEMSDbContext db, IServiceProvider services) : IRecordFlowPosition
+{
+    public async Task<RecordPosition?> ReadAsync(RecordType type, int id, CancellationToken ct)
+    {
+        if (await ModelFlows.ForAsync(services, type, ct) is not { } flow) return null;
+        var started = await ModelFlowActors.StartedAsync(db, flow, type, id, ct);
+        var open = (await ModelFlowActors.OpenTaskAsync(db, type, id, ct))?.Status;
+        var status = flow.Status(open);
+        return new RecordPosition(status?.Slug, status?.En ?? status?.Fa ?? status?.Slug, started, started && status is { Final: false });
+    }
+}
+
 /// <summary>The phase access of the records of a model: the one gate of every change to a part of a record, and the flags of its page.</summary>
 public interface IRecordPhaseAccess
 {
@@ -375,7 +398,7 @@ public interface IRecordPhaseAccess
     Task<PhasePage?> PageAsync(string recordType, int recordId, IReadOnlyCollection<string> roles);
 }
 
-public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlService access, RecordTypeRegistry types, EntityCatalog catalog) : IRecordPhaseAccess
+public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlService access, RecordTypeRegistry types, EntityCatalog catalog, IRecordFlowPosition? positions = null) : IRecordPhaseAccess
 {
     private sealed class StoredStatus { public string? Value { get; set; } }
 
@@ -401,7 +424,13 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
             if (await RecordFields.RowAsync(db, type, id, CancellationToken.None) is not { } row) return null;
             stored = status = row.GetValueOrDefault(phaseAccess.Status) as string;
         }
-        if (phaseAccess.InstanceKey is not { } template) return new State(stored, status, null);
+        if (phaseAccess.InstanceKey is not { } template)
+        {
+            // SCRUM-1350: the status of a model with a flow: several of its statuses may share one stored value, and the open step of the record says which of them it is in; the step is the stage
+            if (positions is null || ModelFlow.StatusField(type)?.Name != phaseAccess.Status || await positions.ReadAsync(type, id, CancellationToken.None) is not { } position) return new State(stored, status, null);
+            if (position.Status is { } slug && (type.Adopt?.Values.GetValueOrDefault(phaseAccess.Status)?.Values.GetValueOrDefault(slug) ?? slug) == stored) status = slug;
+            return new State(stored, status, position.Started ? position.Stage : null, position.Running);
+        }
         var key = template.Replace("{id}", id.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         var stage = await db.WorkflowInstances.AsNoTracking().Where(i => i.EntityKey == key).OrderByDescending(i => i.StartDate).ThenByDescending(i => i.WorkflowInstanceId)
             .Select(i => new { Name = i.CurrentStage != null ? i.CurrentStage.Name : null, i.Status }).FirstOrDefaultAsync();
@@ -690,7 +719,7 @@ public sealed class PhaseRecordStep(IServiceScopeFactory scopes) : PhaseGuardSte
 }
 
 /// <summary>
-/// The phase access of the record a grid row belongs to, as columns of an entity grid: <c>"phase": { "recordType": "shop.order", "record": "OrderId", "columns": { "canRemove": "controls:Lines" } }</c>.
+/// The phase access of the record a grid row belongs to, as columns of an entity grid or (SCRUM-1350) of a grid over a model: <c>"phase": { "recordType": "shop.order", "record": "OrderId", "columns": { "canRemove": "controls:Lines" } }</c>.
 /// <c>record</c> is the field of the row that holds the id of the record (or the key of the entity itself). A column is <c>controls:Part</c> (whether the reader may change the part),
 /// <c>access:Part</c> (hidden, read, edit, correct), <c>flag:name</c>, <c>phase</c>, <c>phaseTitle</c>, <c>final</c> or <c>canCorrect</c>. A computed column may read them. It is for a grid on one
 /// record or a few: each record of a page is asked once.
@@ -706,20 +735,25 @@ internal static class PhaseColumns
         => spec is "phase" or "phaseTitle" or "final" or "canCorrect"
            || spec?.Split(':', 2) is ["controls" or "access" or "flag", var name] && RecordPhaseAccess.IsName(name);
 
-    public static void Validate(JsonNode? node, EntityRegistration entity, IReadOnlyList<string> fields, List<DefinitionFieldError> errors)
+    public static void Validate(JsonNode? node, EntityRegistration entity, IReadOnlyList<string> fields, List<DefinitionFieldError> errors) => Validate(node, entity.KeyProperty, fields, EntityCatalog.Camel, errors);
+
+    /// <summary>SCRUM-1350: the same for a grid over a model: the key of a row is <c>id</c> and a field keeps its slug.</summary>
+    public static void Validate(JsonNode? node, IReadOnlyList<string> fields, List<DefinitionFieldError> errors) => Validate(node, "id", fields, f => f, errors);
+
+    private static void Validate(JsonNode? node, string keyField, IReadOnlyList<string> fields, Func<string, string> shown, List<DefinitionFieldError> errors)
     {
         const string at = "/" + Property;
         if (node is null) return;
         if (node is not JsonObject o) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "phase is { recordType, record, columns }.")); return; }
         KindChecks.UnknownProperties(o, at, PhaseInputs.Columns, errors);
         if (!RecordSql.IsModelKey(EntityJson.Str(o["recordType"]), out _, out _)) errors.Add(new(at + "/recordType", "required", "Def_Err_Required", "recordType is the address of the model with the phase access (module.model)."));
-        if (EntityJson.Str(o["record"]) is not { } record || record != entity.KeyProperty && !fields.Contains(record, StringComparer.Ordinal))
+        if (EntityJson.Str(o["record"]) is not { } record || record != keyField && !fields.Contains(record, StringComparer.Ordinal))
             errors.Add(new(at + "/record", "not-exposed", "Def_Err_NotReadable", "record is the field of this data source that holds the id of the record."));
         if (o["columns"] is not JsonObject { Count: > 0 } columns) { errors.Add(new(at + "/columns", "required", "Def_Err_Required", "columns names the columns: { name: controls:Part }.")); return; }
         foreach (var (name, spec) in columns)
         {
             if (!RecordPhaseAccess.IsName(name)) errors.Add(new($"{at}/columns/{name}", "invalid-name", "Def_Err_Key", "A column has a name: letters, digits, - and _, starting with a letter."));
-            else if (fields.Append(entity.KeyProperty).Any(f => string.Equals(EntityCatalog.Camel(f), name, StringComparison.OrdinalIgnoreCase)))
+            else if (fields.Append(keyField).Any(f => string.Equals(shown(f), name, StringComparison.OrdinalIgnoreCase)))
                 errors.Add(new($"{at}/columns/{name}", "duplicate", "Def_Err_Type", $"'{name}' is the key of a field; a phase column has a name of its own."));
             if (!IsColumn(EntityJson.Str(spec))) errors.Add(new($"{at}/columns/{name}", "wrong-type", "Def_Err_Type", "A phase column is controls:Part, access:Part, flag:name, phase, phaseTitle, final or canCorrect."));
         }
@@ -742,11 +776,14 @@ internal static class PhaseColumns
         };
     }
 
-    public static async Task FillAsync(IServiceProvider services, JsonNode? node, EntityRegistration entity, IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string culture)
+    public static Task FillAsync(IServiceProvider services, JsonNode? node, EntityRegistration entity, IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string culture)
+        => FillAsync(services, node, EntityCatalog.Camel(EntityJson.Str((node as JsonObject)?["record"]) ?? entity.KeyProperty), rows, roles, culture);
+
+    /// <summary>SCRUM-1350: the same with the column <paramref name="key"/> of the rows that holds the id of the record.</summary>
+    public static async Task FillAsync(IServiceProvider services, JsonNode? node, string key, IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string culture)
     {
         if (node is not JsonObject o || o["columns"] is not JsonObject columns || rows.Count == 0) return;
         var recordType = EntityJson.Str(o["recordType"]) ?? "";
-        var key = EntityCatalog.Camel(EntityJson.Str(o["record"]) ?? entity.KeyProperty);
         var phaseAccess = services.GetService<IRecordPhaseAccess>();
         var pages = new Dictionary<int, PhasePage?>();
         foreach (var row in rows)

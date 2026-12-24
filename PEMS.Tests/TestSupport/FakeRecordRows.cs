@@ -25,7 +25,7 @@ public sealed class FakeRecordRows : IRecordRows, IRecordCreator
     }
 
     /// <summary>The record type each role stands for, as the shipped module definitions name it (settings.roles).</summary>
-    public Dictionary<string, string> Roles { get; } = new() { ["vendor-document"] = "vdr.item", ["vendor-submission"] = "vdr.submission", ["vendor"] = "core.vendor" };
+    public Dictionary<string, string> Roles { get; } = new() { ["vendor-document"] = "vdr.item", ["ai-link"] = "reliability.engineering-relationship", ["vendor-submission"] = "vdr.submission", ["vendor"] = "core.vendor" };
 
     public Task<string> RecordTypeOfAsync(string role, CancellationToken ct = default) => Task.FromResult(Roles[role]);
 
@@ -48,6 +48,7 @@ public sealed class FakeRecordRows : IRecordRows, IRecordCreator
                         "in" => (operand as JsonArray ?? []).Any(o => Same(value, o)),
                         "notIn" => !(operand as JsonArray ?? []).Any(o => Same(value, o)),
                         "ne" => !Same(value, operand),
+                        "gt" => value is not null && Convert.ToInt64(value, CultureInfo.InvariantCulture) > operand!.GetValue<int>(),
                         "null" => (value is null) == (operand is JsonValue v && v.TryGetValue<bool>(out var b) && b),
                         _ => throw new NotSupportedException("The fake rows do not know the operator " + op)
                     };

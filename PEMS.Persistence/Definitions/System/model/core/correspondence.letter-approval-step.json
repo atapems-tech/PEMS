@@ -1,0 +1,267 @@
+{
+  "kind": "model",
+  "key": "correspondence.letter-approval-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مرحله‌ی تأیید نامه",
+    "en": "Letter approval step"
+  },
+  "description": {
+    "fa": "مرحله‌ی تأیید نامه",
+    "en": "Letter approval step"
+  },
+  "payload": {
+    "model": {
+      "module": "correspondence",
+      "slug": "letter-approval-step"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "LetterApprovalStep",
+        "table": {
+          "name": "LetterApprovalSteps",
+          "key": "LetterApprovalStepId"
+        },
+        "columns": {
+          "letter": "LetterId",
+          "step-order": "StepOrder",
+          "approver": "ApproverUserId",
+          "status": "Status",
+          "decided-date": "DecidedDate",
+          "comment": "Comment"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "letter",
+        "type": "lookup",
+        "title": {
+          "fa": "نامه",
+          "en": "Letter"
+        },
+        "target": "correspondence.letter",
+        "required": true
+      },
+      {
+        "slug": "step-order",
+        "type": "number",
+        "title": {
+          "fa": "مرحله",
+          "en": "Step"
+        }
+      },
+      {
+        "slug": "approver",
+        "type": "lookup",
+        "title": {
+          "fa": "تأییدکننده",
+          "en": "Approver"
+        },
+        "target": "entity:ApplicationUser",
+        "targetLabel": "{FullName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 20
+      },
+      {
+        "slug": "decided-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تصمیم‌گیری",
+          "en": "Decided"
+        }
+      },
+      {
+        "slug": "comment",
+        "type": "text",
+        "title": {
+          "fa": "نظر",
+          "en": "Comment"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "from": "letter"
+          }
+        ]
+      }
+    },
+    "sources": {
+      "letter-steps": {
+        "version": 1,
+        "title": {
+          "fa": "مرحله‌های تأیید نامه",
+          "en": "Letter approval steps"
+        },
+        "description": {
+          "fa": "مرحله‌های تأیید نامه",
+          "en": "Letter approval steps"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.letter-approval-step",
+            "fields": [
+              "id",
+              "letter",
+              "step-order",
+              "status",
+              "decided-date",
+              "comment",
+              "approver"
+            ],
+            "where": {
+              "letter": "param:id"
+            },
+            "sort": [
+              "step-order"
+            ],
+            "lookups": [
+              {
+                "name": "approver",
+                "field": "approver",
+                "label": "{FullName}"
+              },
+              {
+                "name": "letterStatus",
+                "field": "letter",
+                "label": "status"
+              }
+            ],
+            "computed": [
+              {
+                "name": "canReassign",
+                "expression": "'SystemAdmin' in user.roles and row.letterStatus == 'PendingApproval' and row.status == 'Pending'"
+              },
+              {
+                "name": "stepState",
+                "expression": "if(row.status == 'Approved', 'done', if(row.status == 'Rejected', 'rejected', if(row.letterStatus == 'PendingApproval' and row['step-order'] == row.firstPending, 'current', 'upcoming')))"
+              }
+            ],
+            "as": {
+              "letterId": "letter",
+              "order": "step-order",
+              "decided": "decided-date"
+            },
+            "counts": [
+              {
+                "name": "firstPending",
+                "recordType": "correspondence.letter-approval-step",
+                "parent": "letter",
+                "on": "letter",
+                "measure": "min",
+                "field": "step-order",
+                "where": {
+                  "status": "Pending"
+                }
+              }
+            ]
+          },
+          "permission": "Correspondence.View"
+        }
+      }
+    },
+    "rules": {
+      "validation": [
+        {
+          "when": "values.approver != row.approver and lookups.letter.status != 'PendingApproval'",
+          "on": "update",
+          "lookups": {
+            "letter": "letter"
+          },
+          "message": {
+            "fa": "فقط نامه‌ی در انتظار تایید قابل تغییر است.",
+            "en": "Only a letter waiting for approval can be changed."
+          }
+        },
+        {
+          "when": "values.approver != row.approver and row.status != 'Pending'",
+          "on": "update",
+          "message": {
+            "fa": "فقط مرحله‌ی هنوز بلاتکلیف (Pending) قابل جایگزینی است.",
+            "en": "Only a step that is still pending can be reassigned."
+          }
+        },
+        {
+          "when": "values.approver != row.approver and lookups.letter['registered-by'] == values.approver",
+          "on": "update",
+          "lookups": {
+            "letter": "letter"
+          },
+          "message": {
+            "fa": "نویسنده نمی‌تواند تاییدکننده‌ی نامه‌ی خودش باشد.",
+            "en": "The author cannot approve the letter."
+          }
+        },
+        {
+          "when": "values.approver != row.approver and counts.same > 0",
+          "on": "update",
+          "counts": {
+            "same": {
+              "recordType": "correspondence.letter-approval-step",
+              "match": {
+                "letter": "letter",
+                "approver": "approver"
+              }
+            }
+          },
+          "message": {
+            "fa": "این کاربر قبلاً در زنجیره‌ی این نامه هست.",
+            "en": "This user is already in the chain of the letter."
+          }
+        },
+        {
+          "when": "values.approver != row.approver and counts.holds == 0",
+          "on": "update",
+          "counts": {
+            "holds": {
+              "holder": {
+                "user": "approver",
+                "permission": "Correspondence.Approve"
+              }
+            }
+          },
+          "message": {
+            "fa": "این کاربر مجوز Approve مکاتبات را ندارد.",
+            "en": "This user does not hold the approve permission of correspondence."
+          }
+        }
+      ]
+    }
+  }
+}

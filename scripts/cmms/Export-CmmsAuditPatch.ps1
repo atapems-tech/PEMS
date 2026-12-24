@@ -16,13 +16,13 @@ New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
 # Files owned by this work (existing files that were modified + new files)
 $paths = @(
-  'PEMS.Application/Common/LaborRateMissingException.cs','PEMS.Application/Common/WorkRequestPolicyOptions.cs',
+  'PEMS.Application/Common/WorkRequestPolicyOptions.cs',
   'PEMS.Application/Common/WorkRequestRiskAssessor.cs','PEMS.Application/Common/WorkflowActionRules.cs','PEMS.Application/DTOs/FailureOption.cs','PEMS.Application/DTOs/WorkRequestDto.cs',
-  'PEMS.Application/Interfaces/IWorkOrderLaborService.cs','PEMS.Application/Interfaces/IWorkOrderLifecycleService.cs','PEMS.Application/Interfaces/IWorkRequestService.cs',
+  'PEMS.Application/Interfaces/IWorkOrderLifecycleService.cs','PEMS.Application/Interfaces/IWorkRequestService.cs',
   'PEMS.Domain/Entities/WorkOrder.cs','PEMS.Domain/Entities/WorkRequest.cs','PEMS.Domain/Entities/WorkOrderChangeLog.cs',
   'PEMS.Persistence/Configurations/WorkOrderChangeLogConfiguration.cs','PEMS.Persistence/Context/PEMSDbContext.cs','PEMS.Persistence/Migrations',
   'PEMS.Persistence/Seed/DisciplineSeeder.cs','PEMS.Persistence/Seed/MaintenanceGroupSeeder.cs','PEMS.Persistence/Seed/WorkOrderReopenPermissionSeeder.cs',
-  'PEMS.Persistence/Servises/CrewService.cs','PEMS.Persistence/Servises/NumberingService.cs','PEMS.Persistence/Servises/WorkOrderLaborService.cs','PEMS.Persistence/Servises/WorkOrderLifecycleService.cs',
+  'PEMS.Persistence/Servises/CrewService.cs','PEMS.Persistence/Servises/NumberingService.cs','PEMS.Persistence/Servises/WorkOrderLifecycleService.cs',
   'PEMS.Persistence/Servises/WorkRequestService.cs',
   'PEMS.WorkflowPlatform/Interfaces/WorkflowPlatformContracts.cs','PEMS.WorkflowPlatform/Services/WorkflowRuntimeService.cs',
   'PEMS.Web/Areas/Admin/Controllers/UsersController.cs','PEMS.Web/Controllers/CrewController.cs','PEMS.Web/Controllers/HomeController.cs','PEMS.Web/Controllers/WorkOrderController.cs','PEMS.Web/Controllers/WorkRequestController.cs',

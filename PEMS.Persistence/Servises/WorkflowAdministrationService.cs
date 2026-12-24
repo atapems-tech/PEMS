@@ -32,7 +32,7 @@ public class WorkflowAdministrationService : IWorkflowAdministrationService
         _db = db; _access = access; _defs = defs; _bindings = bindings; _contracts = contracts;
     }
 
-    private static string T(string fa, string en) => WorkOrderWorkflow.T(fa, en);
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
     private static WorkflowActor Wa(WorkflowAdminActor a) => new(a.UserId, a.Name);
 
     // ---------------- Authorization ----------------
@@ -107,7 +107,7 @@ public class WorkflowAdministrationService : IWorkflowAdministrationService
     private static string Localize(string message)
     {
         if (message.Contains(" | ")) { var p = message.Split(" | ", 2); return T(p[0], p[1]); }
-        if (WorkOrderWorkflow.T("fa", "en") == "fa") return message;
+        if (T("fa", "en") == "fa") return message;
         var map = new (string Fa, string En)[]
         {
             ("تغییرناپذیر", "The version is immutable. Clone it to make changes."),

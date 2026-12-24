@@ -248,7 +248,8 @@
                     "Cancelled",
                     "Rejected"
                   ]
-                }
+                },
+                "over": "all"
               }
             ],
             "computed": [

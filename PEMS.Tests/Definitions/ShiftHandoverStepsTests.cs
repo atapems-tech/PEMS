@@ -56,8 +56,18 @@ public sealed class ShiftHandoverStepsTests
 
     private static JsonObject Shipped(string action) => (JsonObject)ShippedDefinitions.Payload("action", action)["parameters"]!;
 
+    /// <summary>SCRUM-1350: the shipped action without the sources that read a model: their reads need SQL Server; the texts they write are checked on their own below.</summary>
+    private static JsonObject InMemory(string action)
+    {
+        var parameters = (JsonObject)Shipped(action).DeepClone();
+        foreach (var step in parameters["steps"]!.AsArray().OfType<JsonObject>())
+            if (step["parameters"]!["sources"] is JsonArray sources)
+                foreach (var source in sources.OfType<JsonObject>().Where(EntityCreateManyModels.Is).ToList()) sources.Remove(source);
+        return parameters;
+    }
+
     private static ActionInvocation Invocation(string action, string user, params (string, string?)[] values)
-        => new(values.ToDictionary(v => v.Item1, v => v.Item2, StringComparer.Ordinal), "en", ["Operator"], user, Shipped(action));
+        => new(values.ToDictionary(v => v.Item1, v => v.Item2, StringComparer.Ordinal), "en", ["Operator"], user, InMemory(action));
 
     private static string En(ActionOutcome outcome) => outcome.FormError?.Resolve(CultureInfo.GetCultureInfo("en")) ?? string.Join(" | ", outcome.FieldErrors?.Select(e => e.Key + ": " + e.Value.Resolve(CultureInfo.GetCultureInfo("en"))) ?? []);
 
@@ -117,24 +127,13 @@ public sealed class ShiftHandoverStepsTests
     private static void SeedPlant(string db)
     {
         using var ctx = PemsDbContextFactory.CreateInMemory(db);
-        var issued = new Permit { PermitNumber = "PTW-1", PermitType = "Hot", Title = "Weld", Status = "Issued", RequestedByEmployeeId = Outgoing, IsActive = true };
-        var suspended = new Permit { PermitNumber = "PTW-2", PermitType = "Cold", Title = "Paint", Status = "Suspended", RequestedByEmployeeId = Outgoing, IsActive = true };
-        var review = new Permit { PermitNumber = "PTW-3", PermitType = "Hot", Title = "Cut", Status = "UnderReview", RequestedByEmployeeId = Outgoing, IsActive = true };
-        var closed = new Permit { PermitNumber = "PTW-4", PermitType = "Hot", Title = "Old", Status = "Closed", RequestedByEmployeeId = Outgoing, IsActive = true };
-        ctx.Permits.AddRange(issued, suspended, review, closed);
-        ctx.SaveChanges();
         ctx.WorkOrders.Add(new WorkOrder { EquipmentId = 1, WorkOrderNumber = "WO-1", WorkOrderType = "Corrective", Status = "Open", IsActive = true });
         ctx.WorkOrders.Add(new WorkOrder { EquipmentId = 1, WorkOrderNumber = "WO-2", WorkOrderType = "Corrective", Status = "Closed", IsActive = true });
-        ctx.IsolationPoints.Add(new IsolationPoint { PermitId = issued.PermitId, EnergyType = "Electrical", Location = "MCC-1", Status = "Verified", IsActive = true });
-        ctx.IsolationPoints.Add(new IsolationPoint { PermitId = issued.PermitId, EnergyType = "Steam", Location = "V-2", Status = "Requested", IsActive = true });
-        ctx.GasTests.Add(new GasTest { PermitId = issued.PermitId, Location = "Tank T-1", TesterEmployeeId = Outgoing, TestedAt = DateTime.Now, Status = "Passed", ValidUntil = new DateTime(2099, 1, 2, 3, 4, 0), IsActive = true });
-        ctx.GasTests.Add(new GasTest { PermitId = issued.PermitId, Location = "Tank T-2", TesterEmployeeId = Outgoing, TestedAt = DateTime.Now, Status = "Passed", ValidUntil = new DateTime(2020, 1, 1), IsActive = true });
-        ctx.SimopsConflicts.Add(new SimopsConflict { PermitAId = issued.PermitId, PermitBId = suspended.PermitId, ConflictBasis = "Area", Severity = "High", Status = "Confirmed", RaisedByEmployeeId = Outgoing, IsActive = true });
         ctx.SaveChanges();
     }
 
     [Fact]
-    public async Task Prepare_by_the_outgoing_employee_snapshots_the_plant_and_the_note_lines_and_writes_the_history()
+    public async Task Prepare_by_the_outgoing_employee_snapshots_the_open_work_orders_and_the_note_lines_and_writes_the_history()
     {
         // the reads of the snapshot need no permit or work order right of their own: the named permission of the step stands for them
         var (steps, db) = Setup(permission => permission is not null && permission.StartsWith("ShiftHandover.", StringComparison.Ordinal));
@@ -152,13 +151,7 @@ public sealed class ShiftHandoverStepsTests
         Assert.All(items, i => Assert.Equal(id, i.ShiftHandoverId));
         Assert.Equal(
         [
-            "ActivePermit|Permit|PTW-1 — Hot — Weld — Status: Issued",
-            "SuspendedPermit|Permit|PTW-2 — Cold — Paint — Suspended",
             "OpenWorkOrder|WorkOrder|WO-1 — Corrective — Status: Open",
-            "ActiveIsolation|IsolationPoint|PTW-1 / Electrical — MCC-1 — Status: Verified",
-            "ValidGasTest|GasTest|PTW-1 — Tank T-1 — Valid Until 2099-01-02 03:04",
-            "OpenApproval|Permit|PTW-3 — در انتظار تایید",
-            "OutstandingHazard|SimopsConflict|PTW-1 vs PTW-2 — Severity High — Confirmed",
             "OutstandingAction||check pump P-101",
             "OutstandingAction||call the lab",
         ], items.Select(i => $"{i.ItemType}|{i.ReferenceType}|{i.Description}"));
@@ -207,13 +200,127 @@ public sealed class ShiftHandoverStepsTests
         Assert.False(await closed.MayAsync(Invocation("shift-handover-prepare", "out", ("id", Id(id))), default));
     }
 
+    // ---- the rows of the models (SCRUM-1350) ----
+
+    private static JsonArray Sources() => (JsonArray)Shipped("shift-handover-prepare")["steps"]!.AsArray().Single(s => (string?)s!["as"] == "items")!["parameters"]!["sources"]!;
+    private static RecordType Model(string key) => ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], ShippedDefinitions.Payload("model", key));
+
+    [Fact]
+    public void The_snapshot_lists_the_plant_in_the_old_order_with_the_old_texts()
+    {
+        var permit = new Dictionary<string, object?> { ["id"] = 1, ["permit-number"] = "PTW-1", ["permit-type"] = "Hot", ["title"] = "Weld", ["state"] = "issued", ["state.stored"] = "Issued" };
+        var other = new Dictionary<string, object?> { ["id"] = 2, ["permit-number"] = "PTW-2" };
+        var pointed = new Dictionary<int, Dictionary<string, object?>> { [1] = permit, [2] = other };
+        var rows = new Dictionary<string, Dictionary<string, object?>>
+        {
+            ["permits.permit"] = permit,
+            ["permits.isolation-point"] = new() { ["id"] = 3, ["permit"] = 1, ["energy-type"] = "Electrical", ["location"] = "MCC-1", ["state"] = "verified", ["state.stored"] = "Verified" },
+            ["permits.gas-test"] = new() { ["id"] = 4, ["permit"] = 1, ["location"] = "Tank T-1", ["state"] = "passed", ["valid-until"] = new DateTime(2099, 1, 2, 3, 4, 0) },
+            ["permits.simops-conflict"] = new() { ["id"] = 5, ["permit-a"] = 1, ["permit-b"] = 2, ["severity"] = "High", ["state"] = "confirmed", ["state.stored"] = "Confirmed" },
+        };
+        var texts = new List<string>();
+        foreach (var source in Sources().OfType<JsonObject>())
+        {
+            var map = (JsonObject)source["map"]!;
+            if (!EntityCreateManyModels.Is(source)) { texts.Add((string)map["ItemType"]!["value"]!); continue; }
+            var model = (string)source["recordType"]!;
+            var row = rows[model];
+            var read = new EntityCreateManyModels.Read([row], EntityCreateManyModels.Names(map).Pointed.Keys.ToDictionary(k => k, _ => (IReadOnlyDictionary<int, Dictionary<string, object?>>)pointed));
+            string? Of(string property) => EntityCreateManyModels.Value((JsonObject)map[property]!, row, read, new Dictionary<string, string?> { ["id"] = "70" });
+            Assert.Equal("70", Of("ShiftHandoverId"));
+            Assert.Equal(EntityJson.Show(row["id"]), Of("ReferenceId"));
+            texts.Add($"{Of("ItemType")}|{Of("ReferenceType")}|{Of("Description")}");
+        }
+        Assert.Equal(
+        [
+            "ActivePermit|Permit|PTW-1 — Hot — Weld — Status: Issued",
+            "SuspendedPermit|Permit|PTW-1 — Hot — Weld — Suspended",
+            "OpenWorkOrder",
+            "ActiveIsolation|IsolationPoint|PTW-1 / Electrical — MCC-1 — Status: Verified",
+            "ValidGasTest|GasTest|PTW-1 — Tank T-1 — Valid Until 2099-01-02 03:04",
+            "OpenApproval|Permit|PTW-1 — در انتظار تایید",
+            "OutstandingHazard|SimopsConflict|PTW-1 vs PTW-2 — Severity High — Confirmed",
+            "OutstandingAction",
+        ], texts);
+    }
+
+    [Fact]
+    public void Every_place_and_condition_of_the_snapshot_is_a_field_of_its_model_and_only_active_rows_are_taken()
+    {
+        foreach (var source in Sources().OfType<JsonObject>().Where(EntityCreateManyModels.Is))
+        {
+            var type = Model((string)source["recordType"]!);
+            var (own, pointed) = EntityCreateManyModels.Names((JsonObject)source["map"]!);
+            Assert.All(own, n => Assert.NotNull(RecordFields.Of(type, n)));
+            Assert.All(EntityCreateManyModels.StoredNames((JsonObject)source["map"]!), n => Assert.Equal("status", type.Field(n)!.Type));
+            foreach (var (lookup, fields) in pointed)
+            {
+                Assert.Equal("lookup", type.Field(lookup)!.Type);
+                Assert.All(fields, f => Assert.NotNull(RecordFields.Of(Model(type.Field(lookup)!.Target!), f)));
+            }
+            var where = (JsonObject)source["where"]!;
+            Assert.All(where, w => Assert.NotNull(RecordFields.Of(type, w.Key)));
+            Assert.True((bool)where["is-active"]!);
+        }
+        Assert.Equal("$now", (string?)Sources().OfType<JsonObject>().Single(s => (string?)s["recordType"] == "permits.gas-test")["where"]!["valid-until"]!["gte"]);
+        foreach (var entity in new[] { "Permit", "IsolationPoint", "GasTest", "SimopsConflict" }) Assert.Null(EntityCatalog.Default().Get(entity));
+    }
+
+    [Theory]
+    [InlineData("permits.permit")]
+    [InlineData("permits.isolation-point")]
+    [InlineData("permits.gas-test")]
+    [InlineData("permits.simops-conflict")]
+    public void The_permit_rows_belong_to_the_readers_of_permits(string model)
+    {
+        var access = ShippedDefinitions.Payload("model", model)["access"]!;
+        Assert.Equal("none", (string?)access["rowAccess"]!["default"]);
+        Assert.Equal(["Permit.View"], access["rowAccess"]!["rules"]!.AsArray().Select(r => (string?)r!["permission"]).OfType<string>());
+        Assert.Contains("read", access["everyone"]!.AsArray().Select(v => (string)v!));
+    }
+
     // ---- the inputs of entity.createMany on their own ----
 
     [Theory]
-    [InlineData("""{ "entity": "ShiftHandoverItem", "sources": [ { "entity": "IsolationPoint", "map": { "Description": { "text": "{Nope.PermitNumber}" } } } ] }""")]      // not a reference
-    [InlineData("""{ "entity": "ShiftHandoverItem", "sources": [ { "entity": "IsolationPoint", "map": { "Description": { "text": "{Permit.Description}" } } } ] }""")]      // not readable there
-    [InlineData("""{ "entity": "ShiftHandoverItem", "sources": [ { "entity": "IsolationPoint", "map": { "Description": { "text": "no place" } } } ] }""")]
-    [InlineData("""{ "entity": "ShiftHandoverItem", "sources": [ { "entity": "IsolationPoint", "map": { "Description": { "text": "{Location" } } } ] }""")]                // a stray brace
+    [InlineData("""{ "recordType": "shop.test", "map": { "Description": { "from": "place" } } }""", null)]
+    [InlineData("""{ "recordType": "shop.test", "where": { "status": { "in": [ "a" ] } }, "sort": "-place", "limit": 5, "map": { "Description": { "text": "{order.number} {at:yyyy}" } } }""", null)]
+    [InlineData("""{ "recordType": "no model", "map": { "Description": { "from": "place" } } }""", "/sources/0/recordType")]
+    [InlineData("""{ "recordType": "shop.test", "entity": "WorkOrder", "map": { "Description": { "from": "place" } } }""", "/sources/0/entity")]
+    [InlineData("""{ "recordType": "shop.test", "sort": "a b", "map": { "Description": { "from": "place" } } }""", "/sources/0/sort")]
+    [InlineData("""{ "recordType": "shop.test", "limit": 0, "map": { "Description": { "from": "place" } } }""", "/sources/0/limit")]
+    [InlineData("""{ "recordType": "shop.test" }""", "/sources/0/map")]
+    [InlineData("""{ "recordType": "shop.test", "map": { "Nope": { "from": "place" } } }""", "/sources/0/map/Nope")]
+    [InlineData("""{ "recordType": "shop.test", "map": { "Description": { "text": "no place" } } }""", "/sources/0/map/Description")]
+    [InlineData("""{ "recordType": "shop.test", "map": { "Description": { "text": "{place" } } }""", "/sources/0/map/Description")]
+    [InlineData("""{ "recordType": "shop.test", "map": { "Description": { "template": "{place}" } } }""", "/sources/0/map/Description")]
+    public void A_model_source_is_checked_when_the_definition_is_loaded(string source, string? pointer)
+    {
+        var parameters = new JsonObject { ["entity"] = "ShiftHandoverItem", ["sources"] = new JsonArray(JsonNode.Parse(source)) };
+        var errors = new EntityCreateManyAction(null!, EntityCatalog.Default()).ValidateParameters(parameters);
+        if (pointer is null) Assert.Empty(errors); else Assert.Contains(errors, e => e.Pointer == pointer);
+    }
+
+    [Fact]
+    public void An_empty_place_of_a_model_source_is_replaced_by_nothing()
+    {
+        var read = new EntityCreateManyModels.Read([], new Dictionary<string, IReadOnlyDictionary<int, Dictionary<string, object?>>>());
+        var row = new Dictionary<string, object?> { ["id"] = 1, ["place"] = null, ["order"] = null };
+        string? Of(string spec, params (string Name, object? Value)[] more)
+            => EntityCreateManyModels.Value((JsonObject)JsonNode.Parse(spec)!, new(row.Concat(more.Select(m => KeyValuePair.Create(m.Name, m.Value)))), read, new Dictionary<string, string?>());
+        Assert.Equal(" -  - end", Of("""{ "text": "{order.number} - {place} - end" }"""));
+        Assert.Equal("(Under Review)", Of("""{ "text": "({state.stored})" }""", ("state.stored", "Under Review")));
+        Assert.Equal("()", Of("""{ "text": "({state.stored})" }"""));
+        Assert.Null(Of("""{ "from": "place" }"""));
+        Assert.Null(Of("""{ "value": null }"""));
+        Assert.Equal("7", Of("""{ "value": 7 }"""));
+    }
+
+
+    [Theory]
+    [InlineData("""{ "entity": "ShiftHandoverItem", "sources": [ { "entity": "WorkOrder", "map": { "Description": { "text": "{Nope.TagNumber}" } } } ] }""")]      // not a reference
+    [InlineData("""{ "entity": "ShiftHandoverItem", "sources": [ { "entity": "WorkOrder", "map": { "Description": { "text": "{Equipment.RowVersion}" } } } ] }""")]      // not readable there
+    [InlineData("""{ "entity": "ShiftHandoverItem", "sources": [ { "entity": "WorkOrder", "map": { "Description": { "text": "no place" } } } ] }""")]
+    [InlineData("""{ "entity": "ShiftHandoverItem", "sources": [ { "entity": "WorkOrder", "map": { "Description": { "text": "{WorkOrderNumber" } } } ] }""")]                // a stray brace
     [InlineData("""{ "entity": "ShiftHandoverItem", "sources": [ { "lines": "notes", "map": { "Description": { "from": "Location" } } } ] }""")]                           // only the line
     [InlineData("""{ "entity": "ShiftHandoverItem", "sources": [ { "lines": "notes", "where": { }, "map": { "Description": { "from": "line" } } } ] }""")]                 // a line source has no where
     [InlineData("""{ "entity": "ShiftHandoverItem", "sources": [ { "lines": "", "map": { "Description": { "from": "line" } } } ] }""")]
@@ -223,10 +330,10 @@ public sealed class ShiftHandoverStepsTests
     [Fact]
     public void Without_a_named_permission_the_sources_and_the_rows_they_point_to_are_read_under_their_own_right()
     {
-        var parameters = """{ "entity": "ShiftHandoverItem", "sources": [ { "entity": "IsolationPoint", "map": { "Description": { "text": "{Permit.PermitNumber} {Location}" } } } ] }""";
+        var parameters = """{ "entity": "ShiftHandoverItem", "sources": [ { "entity": "WorkOrder", "map": { "Description": { "text": "{Equipment.TagNumber} {WorkOrderNumber}" } } } ] }""";
         Assert.Empty(new EntityCreateManyAction(null!, EntityCatalog.Default()).ValidateParameters((JsonObject)JsonNode.Parse(parameters)!));
         var sp = new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory("handover-gate-" + Guid.NewGuid()))
-            .AddSingleton<IDefinitionAccess>(new Access(permission => permission != "Permit.View")).BuildServiceProvider();
+            .AddSingleton<IDefinitionAccess>(new Access(permission => permission != "Equipment.View")).BuildServiceProvider();
         var many = new EntityCreateManyAction(sp.GetRequiredService<IServiceScopeFactory>(), EntityCatalog.Default());
         var invocation = new ActionInvocation(new Dictionary<string, string?>(), "en", ["Operator"], "out", (JsonObject)JsonNode.Parse(parameters)!);
         Assert.False(many.MayAsync(invocation, default).GetAwaiter().GetResult());

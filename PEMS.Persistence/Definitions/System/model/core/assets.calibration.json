@@ -1,0 +1,234 @@
+{
+  "kind": "model",
+  "key": "assets.calibration",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کالیبراسیون",
+    "en": "Calibration"
+  },
+  "description": {
+    "fa": "سابقه‌ی کالیبراسیون یک ابزار روی جدول CalibrationHistories (فقط افزودنی، بدون پرچم فعال): نوع Routine و نتیجه Pass است وقتی فرم خالی بگذارد؛ سررسید بعدی را کنش از دوره‌ی کالیبراسیون ابزار حساب می‌کند.",
+    "en": "The calibration history of an instrument on the CalibrationHistories table (append only, no active flag): the type is Routine and the result Pass when the form leaves them empty; the next due date is worked out by the action from the interval of the instrument."
+  },
+  "payload": {
+    "model": {
+      "module": "assets",
+      "slug": "calibration",
+      "titleField": "calibration-type"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "CalibrationHistory",
+        "write": true,
+        "columns": {
+          "instrument": "InstrumentId",
+          "calibration-date": "CalibrationDate",
+          "calibration-type": "CalibrationType",
+          "standard-reference": "StandardReference",
+          "range-unit": "RangeUnit",
+          "as-found": "AsFound",
+          "as-left": "AsLeft",
+          "result": "Result",
+          "technician-employee": "TechnicianEmployeeId",
+          "certificate-no": "CertificateNo",
+          "next-due": "NextDue",
+          "remarks": "Remarks"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "instrument",
+        "type": "lookup",
+        "title": {
+          "fa": "ابزار",
+          "en": "Instrument"
+        },
+        "target": "assets.instrument",
+        "required": true
+      },
+      {
+        "slug": "calibration-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ کالیبراسیون",
+          "en": "Calibration date"
+        },
+        "required": true
+      },
+      {
+        "slug": "calibration-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "standard-reference",
+        "type": "text",
+        "title": {
+          "fa": "مرجع استاندارد",
+          "en": "Standard reference"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "range-unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد محدوده",
+          "en": "Range unit"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "as-found",
+        "type": "text",
+        "title": {
+          "fa": "As found",
+          "en": "As found"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "as-left",
+        "type": "text",
+        "title": {
+          "fa": "As left",
+          "en": "As left"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "result",
+        "type": "text",
+        "title": {
+          "fa": "نتیجه",
+          "en": "Result"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "technician-employee",
+        "type": "lookup",
+        "title": {
+          "fa": "تکنسین",
+          "en": "Technician"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "certificate-no",
+        "type": "text",
+        "title": {
+          "fa": "شماره گواهی",
+          "en": "Certificate no"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "next-due",
+        "type": "datetime",
+        "title": {
+          "fa": "سررسید بعدی",
+          "en": "Next due"
+        }
+      },
+      {
+        "slug": "remarks",
+        "type": "text",
+        "title": {
+          "fa": "ملاحظات",
+          "en": "Remarks"
+        },
+        "maxLength": 2000,
+        "multiline": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition",
+        "read"
+      ]
+    },
+    "sources": {
+      "instrument-calibrations": {
+        "version": 1,
+        "title": {
+          "en": "Instrument calibrations",
+          "fa": "ابزار Calibrations"
+        },
+        "description": {
+          "en": "Instrument calibrations",
+          "fa": "ابزار Calibrations"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "assets.calibration",
+            "fields": [
+              "id",
+              "calibration-date",
+              "calibration-type",
+              "standard-reference",
+              "as-found",
+              "as-left",
+              "result",
+              "technician-employee",
+              "certificate-no",
+              "next-due",
+              "remarks"
+            ],
+            "where": {
+              "instrument": "param:id"
+            },
+            "sort": [
+              "-calibration-date"
+            ],
+            "lookups": [
+              {
+                "name": "technician",
+                "field": "technician-employee",
+                "label": "{FirstName} {LastName}"
+              }
+            ],
+            "as": {
+              "calibrationDate": "calibration-date",
+              "calibrationType": "calibration-type",
+              "standardReference": "standard-reference",
+              "asFound": "as-found",
+              "asLeft": "as-left",
+              "certificateNo": "certificate-no",
+              "nextDue": "next-due"
+            }
+          }
+        }
+      }
+    }
+  }
+}

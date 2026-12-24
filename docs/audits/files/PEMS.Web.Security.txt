@@ -1,0 +1,25 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Web/Security/AntiforgeryHeaderAlias.cs | clean | 56b463b4e4 |  | 
+PEMS.Web/Security/ApplicationUserClaimsPrincipalFactory.cs | clean | b63bb7e4db |  | 
+PEMS.Web/Security/BreakGlassAccess.cs | clean | e5f8a3d2c2 |  | 
+PEMS.Web/Security/CurrentUserContext.cs | clean | d7aeb9a429 |  | 
+PEMS.Web/Security/CurrentUserService.cs | clean | 9cad2f1318 |  | 
+PEMS.Web/Security/DevAdminPasswordReset.cs | clean | 5c799de5bc |  | 
+PEMS.Web/Security/HangfireDashboardAuthFilter.cs | clean | bcebd8daed |  | 
+PEMS.Web/Security/ICurrentUserService.cs | clean | a3905f2e80 |  | 
+PEMS.Web/Security/IdentitySeeder.cs | clean | 0bfcb61aba |  | 
+PEMS.Web/Security/ImportCatalog.cs | clean | 4b355f330a |  | 
+PEMS.Web/Security/LocalizedIdentityErrorDescriber.cs | clean | 8faec222ac |  | 
+PEMS.Web/Security/MenuAccess.cs | clean | 9a6d158993 |  | 
+PEMS.Web/Security/NavigationCatalog.cs | clean | 515099564b |  | 
+PEMS.Web/Security/NavigationVisibilityResolver.cs | clean | 1447a7b254 |  | 
+PEMS.Web/Security/NavigationVisibilityRowDescription.cs | clean | 3d0620fa3b |  | 
+PEMS.Web/Security/NavigationVisibilitySnapshot.cs | clean | 1f03e08c9f |  | 
+PEMS.Web/Security/NavigationVisibilityTree.cs | clean | bd754282b1 |  | 
+PEMS.Web/Security/PasswordChangeGateFilter.cs | clean | 6b6d8154a4 |  | 
+PEMS.Web/Security/PasswordHistory.cs | clean | 3f2b0c3a6b |  | 
+PEMS.Web/Security/ProtectedActionGuard.cs | clean | f1fd3acc37 |  | 
+PEMS.Web/Security/RecoveryRateLimiting.cs | clean | ed17356d00 |  | 
+PEMS.Web/Security/RequirePermissionAttribute.cs | clean | d0bad1782f |  | 
+PEMS.Web/Security/Uploads/SafeFileHeaders.cs | clean | af7908ea41 |  | 
+PEMS.Web/Security/Uploads/UploadGuardFilter.cs | clean | eecee4a4d8 |  | 

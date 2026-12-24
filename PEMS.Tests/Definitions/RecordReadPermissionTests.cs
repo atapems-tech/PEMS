@@ -73,6 +73,9 @@ public sealed class RecordReadPermissionTests
             var update = (string p) => new RecordUpdateAction(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.line", "map": { "a": "b" }, "permission": "{{p}}" }"""));
             Assert.DoesNotContain(update(good), e => e.Pointer == "/permission");
             Assert.Contains(update(bad), e => e.Pointer == "/permission");
+            var delete = (string p) => new RecordDeleteAction(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.line", "permission": "{{p}}" }"""));   // SCRUM-1350
+            Assert.DoesNotContain(delete(good), e => e.Pointer == "/permission");
+            Assert.Contains(delete(bad), e => e.Pointer == "/permission");
             Assert.Contains(new RecordUpdateWhereAction(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.line", "where": { "a": 1 }, "set": { "b": "1" }, "permission": "{{bad}}" }""")), e => e.Pointer == "/permission");
             var counts = new List<DefinitionFieldError>();
             RecordReadColumns.Check(Obj($$"""{ "counts": [ { "name": "n", "recordType": "wq.item", "parent": "line", "permission": "{{bad}}" } ] }"""), ["a"], counts);
@@ -127,6 +130,25 @@ public sealed class RecordReadPermissionTests
             .Where(k => (Rules(Payload(k)) ?? []).Where(r => r != "roles").Select(ModuleOf).Distinct().Count() > 1).Except(known).ToList();
         Assert.True(wide.Count == 0, "Name the permission on the step, source or lookup that reads the rows, not in the rowAccess of: " + string.Join(", ", wide));
     }
+
+    /// <summary>
+    /// "everyone": ["read"] only lets the model's own sources and steps read, each with its right. Without a row rule it also opens the derived addresses (/api/m/..., /d/m....) to every signed-in user,
+    /// so such a model turns them off ("derivedOff": "read"). SCRUM-1372 closed the last seven; there is no exception.
+    /// </summary>
+    [Fact]
+    public void A_model_every_user_may_read_has_a_row_rule_or_no_derived_reads()
+    {
+        static bool Has(JsonNode? access, string list) => access?[list] is JsonArray verbs && verbs.Any(v => (string?)v == "read");
+        var open = Directory.GetFiles(Path.Combine(ShippedDefinitions.Folder, "model", "core"), "*.json").Select(f => Path.GetFileNameWithoutExtension(f)!)
+            .Where(k => Payload(k)["access"] is { } access && Has(access, "everyone") && !Has(access, "derivedOff") && access["rowAccess"] is null).ToList();
+        Assert.True(open.Count == 0, "Add \"read\" to derivedOff (or a rowAccess) of: " + string.Join(", ", open));
+    }
+
+    /// <summary>"permissions" under access is read for a record type only (a model that says "legacy"). On any other model it does nothing, and its writes would ask a right nobody holds.</summary>
+    [Fact]
+    public void Only_a_record_type_keeps_its_rights_in_access_permissions()
+        => Assert.Empty(Directory.GetFiles(Path.Combine(ShippedDefinitions.Folder, "model", "core"), "*.json").Select(f => Path.GetFileNameWithoutExtension(f)!)
+            .Where(k => Payload(k) is var p && p["access"]?["permissions"] is not null && p["model"]?["legacy"] is null));
 
     [Theory]
     [InlineData(Demand)]

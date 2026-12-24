@@ -1,0 +1,9 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.AI/Parser/DeterministicTableExtractor.cs | clean | bfed4f974d |  | 
+PEMS.AI/Parser/DocumentTextExtractorFactory.cs | clean | 85b8fc0a36 |  | 
+PEMS.AI/Parser/ExcelTextExtractor.cs | clean | 6892d331f6 |  | 
+PEMS.AI/Parser/ExtractedDocumentText.cs | clean | fb6ecbf2cd |  | 
+PEMS.AI/Parser/ITextExtractor.cs | clean | 1cb31108ac |  | 
+PEMS.AI/Parser/ImageTextExtractor.cs | clean | d2abd6e26c |  | 
+PEMS.AI/Parser/PdfTextExtractor.cs | clean | ee905e0206 |  | 
+PEMS.AI/Parser/WordTextExtractor.cs | clean | 8cded719b7 |  | 

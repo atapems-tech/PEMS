@@ -39,7 +39,8 @@
           "updated-at": null,
           "updated-by": "ModifiedBy"
         },
-        "write": true
+        "write": true,
+        "entity": "EquipmentCriticality"
       }
     },
     "fields": [

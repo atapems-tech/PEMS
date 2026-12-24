@@ -8,10 +8,8 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
-using PEMS.Web.Functions.Maintenance;
 using PEMS.Web.Controllers;
 using PEMS.Web.Services;
-using PEMS.Web.Functions.Work;
 
 namespace PEMS.Tests.TestSupport;
 
@@ -26,18 +24,47 @@ public sealed class RcmEnv
     public FakeCurrentUserService User { get; init; } = null!;
     public FakeWorkflowRuntime Runtime { get; init; } = new();
 
-    public MaintenanceStrategyCommandService Commands => new(Ctx, Runtime);
-    public StrategyAssignmentService Assignments => new(Ctx);
+    /// <summary>Assigns a strategy to tags as the bulk page does: the shipped action strategy-assign with the ids of the chosen rows.</summary>
+    public async Task<StrategyAssigned> AssignAsync(int strategyId, IEnumerable<int> equipmentIds, StrategyActor actor)
+    {
+        var en = System.Globalization.CultureInfo.GetCultureInfo("en");
+        var outcome = await StepsAsync("strategy-assign", actor, [("strategyId", strategyId), ("ids", string.Join(",", equipmentIds))]);
+        return new(outcome.Ok ? null : outcome.FormError?.Resolve(en) ?? "refused", outcome.Message?.Resolve(en), outcome.Returned);
+    }
+
+    /// <summary>The equipment the bulk page offers for its filters, from the shipped source strategy-candidates.</summary>
+    public List<Dictionary<string, object?>> Candidates(params (string Name, object? Value)[] filters)
+        => InMemoryRecordSteps.Rows(Ctx, "strategy-candidates", filters.ToDictionary(f => f.Name, f => Convert.ToString(f.Value, System.Globalization.CultureInfo.InvariantCulture), StringComparer.OrdinalIgnoreCase));
+
     /// <summary>Runs a shipped action of the strategy page as the actor (its steps over the in-memory rows); the English text of a refusal, or null.</summary>
     public async Task<string?> RunAsync(string action, StrategyActor actor, params (string Name, object? Value)[] values)
+    {
+        var outcome = await StepsAsync(action, actor, values);
+        return outcome.Ok ? null : outcome.FormError?.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")) ?? "refused";
+    }
+
+    private async Task<PEMS.Web.Definitions.ActionOutcome> StepsAsync(string action, StrategyActor actor, (string Name, object? Value)[] values)
     {
         var user = await Ctx.Users.FirstOrDefaultAsync(u => u.UserName == actor.UserName);
         if (user is null) Ctx.Users.Add(user = new ApplicationUser { UserName = actor.UserName });
         user.EmployeeId = actor.EmployeeId;
         await Ctx.SaveChangesAsync();
-        var outcome = await ShippedSteps.RunAsync(Ctx, ShippedDefinitions.Payload("action", action), actor.UserName!, actor.Roles, values);
-        return outcome.Ok ? null : outcome.FormError?.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")) ?? "refused";
+        return await ShippedSteps.RunAsync(Ctx, Runtime, ShippedDefinitions.Payload("action", action), actor.UserName!, actor.Roles, values);
     }
+
+    /// <summary>Runs a shipped action that ends on the page of a strategy: the refusal, or the id its redirect names.</summary>
+    private async Task<StrategySaved> SaveAsync(string action, string idOf, StrategyActor actor, (string Name, object? Value)[] values)
+    {
+        var outcome = await StepsAsync(action, actor, values);
+        return outcome.Ok ? new(null, int.Parse(outcome.Returned![idOf]!, System.Globalization.CultureInfo.InvariantCulture))
+            : new(outcome.FormError?.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")) ?? "refused", null);
+    }
+
+    public Task<StrategySaved> CreateAsync(StrategyPost post, StrategyActor actor) => SaveAsync("strategy-create", "n.id", actor, post.Values());
+    public Task<StrategySaved> UpdateAsync(int id, StrategyPost post, StrategyActor actor) => SaveAsync("strategy-save", "r.id", actor, [("id", id), .. post.Values()]);
+    public Task<string?> SubmitAsync(int id, StrategyActor actor) => RunAsync("strategy-submit", actor, ("id", id));
+    public Task<string?> ReviewAsync(int id, bool approve, string? comment, StrategyActor actor) => RunAsync(approve ? "strategy-review-approve" : "strategy-review-reject", actor, ("id", id), ("comment", comment));
+    public Task<string?> ActivateAsync(int id, bool move, StrategyActor actor) => RunAsync("strategy-activate", actor, ("id", id), ("moveAssignments", move ? "true" : "false"));
 
     public Task<string?> RetireAsync(int id, string? comment, StrategyActor actor) => RunAsync("strategy-retire", actor, ("id", id), ("comment", comment));
     public Task<string?> UnassignAsync(int assignmentId, string? comment, StrategyActor actor) => RunAsync("strategy-unassign", actor, ("assignmentId", assignmentId), ("comment", comment));
@@ -67,6 +94,59 @@ public sealed class RcmEnv
         await Ctx.SaveChangesAsync();
         return plan;
     }
+}
+
+/// <summary>Who acts in a test: the employee, the user name and the roles.</summary>
+public sealed record StrategyActor(int? EmployeeId, string? UserName, IReadOnlyList<string> Roles);
+
+/// <summary>What a save of the strategy form answers: the English text of the refusal, or the id of the strategy it leads to.</summary>
+public sealed record StrategySaved(string? Error, int? Id)
+{
+    public bool Success => Error is null;
+    public bool Refused(string text) => Error?.Contains(text, StringComparison.Ordinal) == true;
+}
+
+/// <summary>What the assignment of a strategy answers: the English text of the refusal or of the success, and how many tags were taken or left out, for each reason.</summary>
+public sealed record StrategyAssigned(string? Error, string? Message, IReadOnlyDictionary<string, string?>? Returned)
+{
+    public bool Success => Error is null;
+    private int Count(string name) => Success && Returned?.GetValueOrDefault("r." + name) is { } n ? int.Parse(n, System.Globalization.CultureInfo.InvariantCulture) : 0;
+    public int Assigned => Count("receive");
+    public int SkippedAlreadyAssigned => Count("already");
+    public int SkippedConflict => Count("conflict");
+    public int SkippedCriticality => Count("critical");
+    public int SkippedNotFound => Count("missing");
+}
+
+/// <summary>The fields of the strategy form a test posts.</summary>
+public sealed class StrategyPost
+{
+    public string? StrategyType { get; set; }
+    public string? ConsequenceCategory { get; set; }
+    public bool IsHiddenFailure { get; set; }
+    public int? EquipmentClassId { get; set; }
+    public int? FailureModeId { get; set; }
+    public int? FailureCauseId { get; set; }
+    public string? Title { get; set; }
+    public string? Justification { get; set; }
+    public string? Frequency { get; set; }
+    public int? DefaultIntervalDays { get; set; }
+    public string? RecommendedTriggerType { get; set; }
+    public DateTime? StartDate { get; set; }
+    public string? CbmParameter { get; set; }
+    public int? PfIntervalDays { get; set; }
+    public int? InspectionIntervalDays { get; set; }
+    public int? OwnerDisciplineId { get; set; }
+    public string? RequiredSkills { get; set; }
+    public byte[]? RowVersion { get; set; }
+
+    public (string Name, object? Value)[] Values() =>
+    [
+        ("strategyType", StrategyType), ("consequenceCategory", ConsequenceCategory), ("isHiddenFailure", IsHiddenFailure ? "true" : null), ("equipmentClassId", EquipmentClassId), ("failureModeId", FailureModeId), ("failureCauseId", FailureCauseId),
+        ("title", Title), ("justification", Justification), ("frequency", Frequency), ("defaultIntervalDays", DefaultIntervalDays), ("recommendedTriggerType", RecommendedTriggerType),
+        ("startDate", StartDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)), ("cbmParameter", CbmParameter), ("pfIntervalDays", PfIntervalDays),
+        ("inspectionIntervalDays", InspectionIntervalDays), ("ownerDisciplineId", OwnerDisciplineId), ("requiredSkills", RequiredSkills), ("rowVersion", RowVersion is null ? null : Convert.ToHexString(RowVersion)),
+    ];
 }
 
 public static class RcmTestFactory
@@ -129,7 +209,7 @@ public static class RcmTestFactory
 
     public const string GoodJustification = "OEM manual section 7 requires periodic inspection of this component.";
 
-    public static StrategyInputDto ValidInput(int classId, int modeId, string type = "Preventive", string consequence = "Operational") => new()
+    public static StrategyPost ValidInput(int classId, int modeId, string type = "Preventive", string consequence = "Operational") => new()
     {
         StrategyType = type,
         ConsequenceCategory = consequence,
@@ -151,12 +231,12 @@ public static class RcmTestFactory
     {
         var author = Actor(1, "author");
         var reviewer = Actor(2, "reviewer");
-        var created = await env.Commands.CreateAsync(ValidInput(classId, modeId, type, consequence), author);
-        if (!created.Success) throw new InvalidOperationException(string.Join(",", created.Errors.Select(e => e.Code)));
-        await env.Commands.SubmitForReviewAsync(created.Id!.Value, author);
-        await env.Commands.ReviewAsync(created.Id.Value, true, null, reviewer);
-        if (activate) await env.Commands.ActivateAsync(created.Id.Value, true, reviewer);
-        return created.Id.Value;
+        var created = await env.CreateAsync(ValidInput(classId, modeId, type, consequence), author);
+        if (!created.Success) throw new InvalidOperationException(created.Error);
+        var id = created.Id!.Value;
+        foreach (var refused in new[] { await env.SubmitAsync(id, author), await env.ReviewAsync(id, true, null, reviewer), activate ? await env.ActivateAsync(id, true, reviewer) : null })
+            if (refused is not null) throw new InvalidOperationException(refused);
+        return id;
     }
 
     public static async Task<JobPlan> AddJobPlanAsync(PEMSDbContext ctx)

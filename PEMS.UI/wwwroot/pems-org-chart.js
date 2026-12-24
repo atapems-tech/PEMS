@@ -40,7 +40,7 @@
             add(node); (t.children || []).forEach(function (x) { team(x, node.id); }); (t.positions || []).forEach(function (x, index) { position(x, node.id, index); });
         }
         function position(p, parent, index) {
-            add({ id: "position-" + parent + "-" + index, parentId: parent, title: text(p.title), subtitle: p.isVacant ? "" : text(p.currentAssignment && p.currentAssignment.employeeName), badge: p.isVacant ? vacant : "", kind: p.isVacant ? "Position-Vacant" : "Position-Occupied", raw: p });
+            add({ id: "position-" + parent + "-" + index, parentId: parent, title: text(p.title), subtitle: p.isVacant ? "" : text(p.employeeName), badge: p.isVacant ? vacant : "", kind: p.isVacant ? "Position-Vacant" : "Position-Occupied", raw: p });
         }
         (tree || []).forEach(function (g) { group(g, top.id); });
     }

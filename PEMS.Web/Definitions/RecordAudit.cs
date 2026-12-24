@@ -290,6 +290,10 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : IGridData
             errors.Add(new("/also", "wrong-type", "Def_Err_Type", $"also is a list of 1 to {MaxAlso} entity names whose audit rows carry the same key (for example the rows of a side table)."));
         if (parameters?["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxLimit))
             errors.Add(new("/limit", "wrong-type", "Def_Err_Type", $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out)."));
+        // SCRUM-1082: "fields": only the changes of these columns (a row without one of them is left out); "gate": a named row gate of the model the reader must pass, else there is no history
+        if (parameters?["fields"] is { } only && (only is not JsonArray onlyNames || onlyNames.Count is 0 or > 20 || onlyNames.Any(n => !EntityName.IsMatch(EntityJson.Str(n) ?? ""))))
+            errors.Add(new("/fields", "wrong-type", "Def_Err_Type", "fields is a list of 1 to 20 column names as the audit log writes them."));
+        if (parameters?["gate"] is { } gate && EntityJson.Str(gate) is not { Length: > 0 }) errors.Add(new("/gate", "wrong-type", "Def_Err_Type", "gate is the name of a row gate of the model."));
         if (parameters?["roles"] is { } roles && (roles is not JsonArray list || list.Count == 0 || list.Any(r => string.IsNullOrWhiteSpace(EntityJson.Str(r)))))
             errors.Add(new("/roles", "wrong-type", "Def_Err_Type", "roles is a list of role names: who may read the history beside the read right of the record."));
         return errors;
@@ -312,6 +316,13 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : IGridData
         try { node = alsoJson is null ? null : JsonNode.Parse(alsoJson); }
         catch (System.Text.Json.JsonException) { node = null; }
         return (node as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().Where(n => EntityName.IsMatch(n)).Take(MaxAlso).Prepend(RecordAudit.EntityOf(type)).Distinct(StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>SCRUM-1082: the parts of a change summary ("Name: old -> new | ...") that are of <paramref name="fields"/>; null when it has none. Pure.</summary>
+    public static string? Only(string? summary, IReadOnlyCollection<string> fields)
+    {
+        var parts = (summary ?? "").Split(" | ").Where(p => fields.Any(f => p.StartsWith(f + ": ", StringComparison.OrdinalIgnoreCase))).ToList();
+        return parts.Count == 0 ? null : string.Join(" | ", parts);
     }
 
     /// <summary>The cap of a source (<c>limit</c>, else <see cref="DefaultLimit"/>).</summary>
@@ -343,9 +354,16 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : IGridData
         var db = services.GetRequiredService<PEMSDbContext>();
         if (await RecordFields.RowAsync(db, type, id, ct) is null || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct)) return ([], 0);
         if (!RoleAllows(request.Parameters.GetValueOrDefault("roles"), request.Roles)) throw new UnauthorizedAccessException();
+        if (request.Parameters.GetValueOrDefault("gate") is { Length: > 0 } gateName && !(await RecordGates.AllowedAsync(services, db, type, gateName, [id], request.Roles, request.UserName, ct)).Contains(id)) return ([], 0);   // SCRUM-1082
         var parameters = new List<object?>();
         var sql = Sql(Entities(type, request.Parameters.GetValueOrDefault("also")), id, Limit(request.Parameters.GetValueOrDefault("limit")), parameters);
         var rows = await RecordDb.RowsAsync(db, sql, parameters, ["timestamp", "entityName", "action", "changes", "userName"], ct);
+        if (request.Parameters.GetValueOrDefault("fields") is { } onlyJson)   // SCRUM-1082
+        {
+            var only = EntityJson.Names(JsonNode.Parse(onlyJson)).ToList();
+            foreach (var row in rows) row["changes"] = Only(row["changes"] as string, only);
+            rows = rows.Where(r => r["changes"] is not null).ToList();
+        }
         foreach (var row in rows)
         {
             foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);

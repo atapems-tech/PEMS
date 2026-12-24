@@ -1,6 +1,8 @@
-using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
+using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 
@@ -99,6 +101,31 @@ public sealed class StepActionsTests
         Assert.Equal(written, log.Calls.Count);
         Assert.Equal(transaction + (refused ? ",log" : ""), string.Join(',', tx.Log));
         if (refused) Assert.Equal("42", log.Calls[0].Values["parentId"]);   // the values it had at its place
+    }
+
+    [Theory]
+    [InlineData(true, 1)]    // the action that ran it was rolled back
+    [InlineData(false, 0)]   // it was committed
+    public async Task What_a_nested_action_kept_for_its_refusal_waits_for_the_action_that_runs_it(bool rolledBack, int written)
+    {
+        var log = new Recorder("make.log", _ => ActionOutcome.Done());
+        await using var root = new ServiceCollection()
+            .AddDbContext<PEMSDbContext>(o => o.UseInMemoryDatabase("kept-" + Guid.NewGuid()))
+            .AddSingleton<IActionHandler>(new Recorder("make.parent", _ => ActionOutcome.Done(returned: new Dictionary<string, string?> { ["id"] = "42" })))
+            .AddSingleton<IActionHandler>(log)
+            .AddSingleton<IActionHandler>(new Recorder("make.child", _ => ActionOutcome.Refused("no")))
+            .BuildServiceProvider();
+        using var outer = root.CreateScope();
+        var tx = new FakeTransaction();
+
+        using (ActionScope.Enter(outer.ServiceProvider))
+            Assert.False((await new StepsAction(root, tx).ExecuteAsync(Invocation(Params(KeptStep)), default)).Ok);
+
+        Assert.Empty(tx.Log);      // no transaction of its own
+        Assert.Empty(log.Calls);   // not inside the open transaction, which would undo it
+        var db = outer.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        if (rolledBack) await ActionAfterRollback.ReleaseAsync(db); else ActionAfterRollback.Discard(db);
+        Assert.Equal(written, log.Calls.Count);
     }
 
     // ---- 593: ordered steps, one transaction

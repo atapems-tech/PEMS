@@ -56,7 +56,7 @@ public sealed class EntityDefinitionsTests
         Assert.Equal(3, all.Total);
         var first = (Dictionary<string, object?>)all.Items[0];
         Assert.Equal("Old unit", first["name"]);
-        Assert.Equal(["code", "name", "isActive", "materialUOMId"], first.Keys);       // only the exposed fields, camel case
+        Assert.Equal(["code", "name", "isActive", "materialUOMId", "id"], first.Keys);       // only the exposed fields, camel case, and the key also as id (SCRUM-1350)
         Assert.False(first.ContainsKey("description"));                                  // a column not in fields never leaves the server
         Assert.Equal(2, all.Items.Count);
         Assert.Equal(["M"], (await grid.QueryAsync(Grid("MaterialUOM", fields, search, ("q", "metre")), CancellationToken.None)).Items.Cast<Dictionary<string, object?>>().Select(r => (string)r["code"]!));

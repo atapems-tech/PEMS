@@ -55,7 +55,7 @@ HEAD = {"model": "model", "flow": "flow", "screen": "screen", "module": "module"
 SECTION_ORDER = {
     "model": ["model", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search", "index",
               "defaults", "seed", "import", "link", "palette", "pages", "forms", "sources", "actions"],
-    "flow": ["flow", "statuses", "transitions", "actors", "timers", "effects", "legacy"],
+    "flow": ["flow", "facts", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],
     "screen": ["screen", "pages", "forms", "sources", "actions"],
     "module": ["module", "contents", "menu", "permissions", "settings", "routes", "seed", "pages", "forms", "sources", "actions"],
 }
@@ -76,12 +76,13 @@ HEAD_MAP = {
               "everyone": ("access", "everyone"), "derivedOff": ("access", "derivedOff"),
               "gates": ("access", "gates"), "conditions": ("access", "conditions"), "phaseAccess": ("access", "phaseAccess"),   # SCRUM-1250 (wave 2, P19)   # SCRUM-1250 (E11, E6, E6c)
               "detailPage": ("detail", "page"),   # SCRUM-1250 (T3): the page the model names as its detail page
-              "attachments": ("storage", "attachments"), "link": ("link", None), "palette": ("palette", None)},   # SCRUM-1250 (E7): the files of a record (ModelAttachments)
+              "attachments": ("storage", "attachments"), "follows": ("storage", "follows"), "link": ("link", None), "palette": ("palette", None)},   # SCRUM-1250 (E7): the files of a record (ModelAttachments)
     "workflow": {"module": ("flow", "module"), "context": ("flow", "context"), "name": ("flow", "name"), "description": ("flow", "description"),
-                 "slug": ("flow", "slug"), "model": ("flow", "model"), "stages": ("statuses", None), "statuses": ("statuses", None),
-                 "transitions": ("transitions", None), "legacy": ("legacy", None), "timers": ("timers", None)},   # SCRUM-1250 (N4): flow timers
+                 "slug": ("flow", "slug"), "model": ("flow", "model"), "start": ("flow", "start"), "stages": ("statuses", None), "statuses": ("statuses", None),
+                 "transitions": ("transitions", None), "legacy": ("legacy", None), "timers": ("timers", None),
+                 "facts": ("facts", None), "rows": ("rows", None)},   # SCRUM-1250 (N4): flow timers
     "screen": None,   # every property of an old screen goes to the screen section unchanged
-    "module": {"enabled": ("module", "enabled"), "order": ("module", "order"), "settings": ("settings", None)},   # SCRUM-1250 (wave 2f): the shell reads the settings groups
+    "module": {"enabled": ("module", "enabled"), "enabledFrom": ("module", "enabledFrom"), "order": ("module", "order"), "settings": ("settings", None)},   # SCRUM-1250 (wave 2f): the shell reads the settings groups
 }
 NEW_KIND_OF = {"record-type": "model", "model": "model", "workflow": "flow", "screen": "screen", "module": "module", "page": "screen"}
 

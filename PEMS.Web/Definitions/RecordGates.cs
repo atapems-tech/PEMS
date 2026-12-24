@@ -24,7 +24,11 @@ namespace PEMS.Web.Definitions;
 /// <summary>An entry of a gate's <c>anyOf</c>: another gate of the model (<see cref="On"/> null), or a gate of the model the lookup <see cref="On"/> points to.</summary>
 public sealed record GateRef(string? On, string Gate);
 
-public sealed record RecordGate(string Name, string? Permission, JsonObject? Where, IReadOnlyList<string> Any, IReadOnlyList<GateRef> AnyOf, JsonNode? Message, JsonObject? Values);
+public sealed record RecordGate(string Name, string? Permission, JsonObject? Where, IReadOnlyList<string> Any, IReadOnlyList<GateRef> AnyOf, JsonNode? Message, JsonObject? Values)
+{
+    /// <summary>SCRUM-1250 (ERP round 1): <c>"roles": [ ... ]</c>, the user is in one of these roles (as the roles of a row access rule); empty = not asked.</summary>
+    public IReadOnlyList<string> Roles { get; init; } = [];
+}
 
 public sealed record RecordGateSet(IReadOnlyDictionary<string, RecordGate> Gates, IReadOnlyDictionary<string, JsonObject> Conditions);
 
@@ -50,7 +54,7 @@ public static class RecordGates
             if (!IsName(name) || node is not JsonObject o) continue;
             var anyOf = (o["anyOf"] as JsonArray ?? []).Select(a => a is JsonObject r ? new GateRef(EntityJson.Str(r["on"]), EntityJson.Str(r["gate"]) ?? "") : new GateRef(null, EntityJson.Str(a) ?? "")).ToList();
             parsed[name] = new RecordGate(name, EntityJson.Str(o["permission"]), o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null, EntityJson.Names(o["any"]).ToList(), anyOf,
-                o["message"]?.DeepClone(), o["values"] is JsonObject v ? (JsonObject)v.DeepClone() : null);
+                o["message"]?.DeepClone(), o["values"] is JsonObject v ? (JsonObject)v.DeepClone() : null) { Roles = EntityJson.Names(o["roles"]).ToList() };
         }
         return new RecordGateSet(parsed, named);
     }
@@ -72,15 +76,17 @@ public static class RecordGates
             if (gates is null) errors.Add(new("/conditions", "unused", "Def_Err_Type", "conditions are read by gates; the model has none."));
         }
         if (gates is null) return;
-        if (gates is not JsonObject g || g.Count is 0 or > MaxGates) { errors.Add(new("/gates", "wrong-type", "Def_Err_Type", $"gates is an object of 1 to {MaxGates} named gates {{ permission, where, any, anyOf, message, values }}.")); return; }
+        if (gates is not JsonObject g || g.Count is 0 or > MaxGates) { errors.Add(new("/gates", "wrong-type", "Def_Err_Type", $"gates is an object of 1 to {MaxGates} named gates {{ permission, roles, where, any, anyOf, message, values }}.")); return; }
         foreach (var (name, node) in g)
         {
             var at = $"/gates/{name}";
             if (!IsName(name)) errors.Add(new(at, "invalid-name", "Def_Err_Key", "A gate name starts with a letter and has letters, digits and dashes (at most 40)."));
-            if (node is not JsonObject o || o.Count == 0) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A gate is { permission, where, any, anyOf, message, values }.")); continue; }
+            if (node is not JsonObject o || o.Count == 0) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A gate is { permission, roles, where, any, anyOf, message, values }.")); continue; }
             foreach (var p in o) if (!GateProperties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a gate."));
             if (o["permission"] is { } permission && (EntityJson.Str(permission) is not { } pn || !RecordSql.Permission.IsMatch(pn)))
                 errors.Add(new($"{at}/permission", "wrong-type", "Def_Err_Type", "permission is a permission name (Module.Action)."));
+            if (o["roles"] is { } gateRoles && (gateRoles is not JsonArray roleList || roleList.Count is 0 or > MaxGates || roleList.Any(r => string.IsNullOrWhiteSpace(EntityJson.Str(r)))))
+                errors.Add(new($"{at}/roles", "wrong-type", "Def_Err_Type", "roles is a list of role names: the user is in one of them."));
             if (o["where"] is { } where) RecordRowAccess.ValidateWhere(where, type, $"{at}/where", errors);
             if (o["message"] is { } message) DataSourceDefinitionKind.CheckLabel(message, $"{at}/message", errors);
             if (o["any"] is { } any)
@@ -142,6 +148,11 @@ public static class RecordGates
 
     public static IEnumerable<string?> Permissions(RecordType type) => type.Gates?.Gates.Values.Select(g => g.Permission) ?? [];
 
+    /// <summary>SCRUM-1250 (ERP round 1): whether a gate of the model asks a role (the bind then carries the reader's roles).</summary>
+    public static bool AsksRoles(RecordType type) => type.Gates?.Gates.Values.Any(g => g.Roles.Count > 0) == true;
+
+    private static bool RolesHold(RecordType type, RecordGate gate) => gate.Roles.Count == 0 || type.RowBound?.Roles.Any(r => gate.Roles.Contains(r, StringComparer.Ordinal)) == true;
+
     /// <summary>The lookups whose target models the gates ask (<c>on</c>).</summary>
     public static IEnumerable<string> Lookups(RecordType type) => type.Gates?.Gates.Values.SelectMany(g => g.AnyOf).Select(a => a.On).OfType<string>() ?? [];
 
@@ -155,6 +166,7 @@ public static class RecordGates
     {
         if (depth > MaxDepth || type.Gates is not { } set || !set.Gates.TryGetValue(gateName, out var gate) || gate.Values is not null) return "1 = 0";
         if (gate.Permission is { } permission && type.RowBound?.Permissions.Contains(permission) != true) return "1 = 0";
+        if (!RolesHold(type, gate)) return "1 = 0";
         var all = new List<string>();
         if (gate.Where is { Count: > 0 } where) all.Add(RecordRowAccess.WhereCondition(type, where, userName, param));
         if (gate.Any.Count > 0)
@@ -177,6 +189,7 @@ public static class RecordGates
     {
         if (type.Gates is not { } set || !set.Gates.TryGetValue(gateName, out var gate)) return "1 = 0";
         if (gate.Permission is { } permission && type.RowBound?.Permissions.Contains(permission) != true) return "1 = 0";
+        if (!RolesHold(type, gate)) return "1 = 0";
         // SCRUM-1250 (wave 2): a gate that names a permission and nothing about a row is the gate of a create too (who holds the permission may add a row)
         if (gate.Values is null && gate.Permission is not null && gate.Where is null && gate.Any.Count == 0 && gate.AnyOf.Count == 0) return "1 = 1";
         if (gate.Values is null && !(gate.AnyOf.Count > 0 && gate.Where is null && gate.Any.Count == 0)) return "1 = 0";

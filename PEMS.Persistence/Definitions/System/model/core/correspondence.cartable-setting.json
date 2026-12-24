@@ -1,0 +1,508 @@
+{
+  "kind": "model",
+  "key": "correspondence.cartable-setting",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تنظیمات نمایش کارتابل",
+    "en": "Cartable display settings"
+  },
+  "description": {
+    "fa": "یک ردیف برای هر کاربر",
+    "en": "One row per user"
+  },
+  "payload": {
+    "model": {
+      "module": "correspondence",
+      "slug": "cartable-setting"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "LetterUserSetting",
+        "table": {
+          "name": "LetterUserSettings",
+          "key": "LetterUserSettingId"
+        },
+        "columns": {
+          "owner": "ApplicationUserId",
+          "view": "DefaultView",
+          "density": "Density",
+          "hidden-columns": "HiddenColumns",
+          "frozen-columns": "FrozenColumns",
+          "open-preview": "OpenPreviewPane",
+          "confirm-trash": "ConfirmTrash",
+          "mark-read": "MarkReadOnOpen",
+          "page-size": "PageSize"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": "UpdatedDate",
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "owner",
+        "type": "number",
+        "title": {
+          "fa": "کاربر",
+          "en": "User"
+        },
+        "required": true
+      },
+      {
+        "slug": "view",
+        "type": "choice",
+        "title": {
+          "fa": "نمای پیش‌فرض",
+          "en": "Default view"
+        },
+        "default": "flat",
+        "choices": [
+          {
+            "slug": "flat",
+            "title": {
+              "fa": "نمای تخت",
+              "en": "Flat list"
+            }
+          },
+          {
+            "slug": "thread",
+            "title": {
+              "fa": "نمای گفتگو",
+              "en": "Threaded conversations"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "density",
+        "type": "choice",
+        "title": {
+          "fa": "تراکم ردیف‌ها",
+          "en": "Row density"
+        },
+        "default": "normal",
+        "choices": [
+          {
+            "slug": "normal",
+            "title": {
+              "fa": "راحت",
+              "en": "Comfortable"
+            }
+          },
+          {
+            "slug": "compact",
+            "title": {
+              "fa": "فشرده",
+              "en": "Compact"
+            }
+          },
+          {
+            "slug": "dense",
+            "title": {
+              "fa": "فشرده",
+              "en": "Dense"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "hidden-columns",
+        "type": "text",
+        "title": {
+          "fa": "ستون‌های پنهان",
+          "en": "Hidden columns"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "frozen-columns",
+        "type": "number",
+        "title": {
+          "fa": "تعداد ستون‌های ثابت",
+          "en": "Frozen columns"
+        },
+        "default": 0,
+        "min": 0,
+        "max": 3,
+        "clampInsteadOfRefuse": true
+      },
+      {
+        "slug": "open-preview",
+        "type": "bool",
+        "title": {
+          "fa": "باز کردن پنل خواندن",
+          "en": "Open the reading pane"
+        },
+        "default": true
+      },
+      {
+        "slug": "confirm-trash",
+        "type": "bool",
+        "title": {
+          "fa": "پرسش پیش از سطل زباله",
+          "en": "Ask before moving to trash"
+        },
+        "default": true
+      },
+      {
+        "slug": "mark-read",
+        "type": "bool",
+        "title": {
+          "fa": "خوانده‌شده هنگام باز کردن",
+          "en": "Mark as read when opened"
+        },
+        "default": true
+      },
+      {
+        "slug": "page-size",
+        "type": "number",
+        "title": {
+          "fa": "تعداد ردیف در صفحه",
+          "en": "Rows per page"
+        },
+        "default": 50,
+        "min": 20,
+        "max": 100,
+        "clampInsteadOfRefuse": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "where": {
+              "owner": "$userId"
+            }
+          }
+        ]
+      }
+    },
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "owner"
+          ],
+          "message": {
+            "fa": "تنظیمات این کاربر از قبل ثبت شده است.",
+            "en": "The settings of this user are already stored."
+          }
+        }
+      ]
+    },
+    "forms": {
+      "cartable-settings": {
+        "version": 1,
+        "title": {
+          "en": "Cartable display settings",
+          "fa": "تنظیمات نمایش کارتابل"
+        },
+        "description": {
+          "en": "Personal display, density, preview pane and confirmation preferences for correspondence",
+          "fa": "تنظیمات شخصی نمایش، تراکم، پنل خواندن و تأیید حذف در کارتابل مکاتبات"
+        },
+        "payload": {
+          "id": "cartable-settings",
+          "title": {
+            "en": "Cartable display settings",
+            "fa": "تنظیمات نمایش کارتابل"
+          },
+          "submitLabel": {
+            "en": "Save settings",
+            "fa": "ذخیره‌ی تنظیمات"
+          },
+          "actionKey": "cartable-settings-save",
+          "columns": 2,
+          "variant": "card",
+          "cancelUrl": "/p/letters",
+          "cancelLabel": {
+            "en": "Back to correspondence",
+            "fa": "بازگشت به مکاتبات"
+          },
+          "permission": "Correspondence.View",
+          "load": {
+            "source": "cartable-settings-row",
+            "args": {}
+          },
+          "sections": [
+            {
+              "key": "display",
+              "title": {
+                "en": "Display & layout",
+                "fa": "نمایش و چیدمان"
+              },
+              "columns": 2,
+              "presentation": "card",
+              "fields": [
+                "view",
+                "density",
+                "pageSize",
+                "frozenColumns",
+                "hiddenColumns"
+              ]
+            },
+            {
+              "key": "behavior",
+              "title": {
+                "en": "Reading & confirmation",
+                "fa": "خواندن و تأیید عملیات"
+              },
+              "columns": 2,
+              "presentation": "card",
+              "fields": [
+                "openPreviewPane",
+                "markReadOnOpen",
+                "confirmTrash"
+              ]
+            }
+          ],
+          "fields": [
+            {
+              "name": "view",
+              "label": {
+                "en": "Default view",
+                "fa": "نمای پیش‌فرض"
+              },
+              "kind": "select",
+              "default": "flat",
+              "options": [
+                {
+                  "value": "flat",
+                  "label": {
+                    "en": "Flat list",
+                    "fa": "نمای تخت"
+                  }
+                },
+                {
+                  "value": "thread",
+                  "label": {
+                    "en": "Threaded conversations",
+                    "fa": "نمای گفتگو"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "density",
+              "label": {
+                "en": "Row density",
+                "fa": "تراکم ردیف‌ها"
+              },
+              "kind": "select",
+              "default": "normal",
+              "options": [
+                {
+                  "value": "normal",
+                  "label": {
+                    "en": "Comfortable",
+                    "fa": "راحت"
+                  }
+                },
+                {
+                  "value": "compact",
+                  "label": {
+                    "en": "Compact",
+                    "fa": "فشرده"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "pageSize",
+              "label": {
+                "en": "Rows per page",
+                "fa": "تعداد ردیف در صفحه"
+              },
+              "kind": "select",
+              "default": "50",
+              "options": [
+                {
+                  "value": "20",
+                  "label": {
+                    "en": "20",
+                    "fa": "۲۰"
+                  }
+                },
+                {
+                  "value": "50",
+                  "label": {
+                    "en": "50",
+                    "fa": "۵۰"
+                  }
+                },
+                {
+                  "value": "100",
+                  "label": {
+                    "en": "100",
+                    "fa": "۱۰۰"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "frozenColumns",
+              "label": {
+                "en": "Frozen columns",
+                "fa": "تعداد ستون‌های ثابت"
+              },
+              "kind": "number",
+              "default": "0",
+              "min": 0,
+              "max": 5
+            },
+            {
+              "name": "hiddenColumns",
+              "label": {
+                "en": "Hidden columns (comma-separated)",
+                "fa": "ستون‌های پنهان (با کاما)"
+              },
+              "kind": "text",
+              "span": 2,
+              "default": "discipline,attachments,lastActivity"
+            },
+            {
+              "name": "openPreviewPane",
+              "label": {
+                "en": "Open reading pane beside the list",
+                "fa": "باز کردن پنل خواندن کنار فهرست"
+              },
+              "kind": "switch",
+              "default": "true"
+            },
+            {
+              "name": "markReadOnOpen",
+              "label": {
+                "en": "Mark as read when opened",
+                "fa": "علامت‌گذاری خوانده‌شده هنگام باز کردن"
+              },
+              "kind": "switch",
+              "default": "true"
+            },
+            {
+              "name": "confirmTrash",
+              "label": {
+                "en": "Ask before moving to trash",
+                "fa": "پرسش پیش از انتقال به سطل زباله"
+              },
+              "kind": "switch",
+              "default": "true"
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "cartable-settings-row": {
+        "version": 1,
+        "title": {
+          "fa": "تنظیمات کارتابل من",
+          "en": "My cartable settings"
+        },
+        "description": {
+          "fa": "ردیف تنظیمات خود کاربر",
+          "en": "The user's own settings row"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.cartable-setting",
+            "fields": [
+              "id",
+              "view",
+              "density",
+              "hidden-columns",
+              "frozen-columns",
+              "open-preview",
+              "confirm-trash",
+              "mark-read",
+              "page-size"
+            ],
+            "where": {
+              "owner": "$userId"
+            },
+            "as": {
+              "hiddenColumns": "hidden-columns",
+              "frozenColumns": "frozen-columns",
+              "openPreviewPane": "open-preview",
+              "confirmTrash": "confirm-trash",
+              "markReadOnOpen": "mark-read",
+              "pageSize": "page-size"
+            }
+          },
+          "permission": "Correspondence.View"
+        }
+      }
+    },
+    "actions": {
+      "cartable-settings-save": {
+        "version": 1,
+        "title": {
+          "en": "Save the cartable settings",
+          "fa": "ذخیره‌ی تنظیمات کارتابل"
+        },
+        "description": {
+          "en": "Save the cartable settings",
+          "fa": "ذخیره‌ی تنظیمات کارتابل"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "correspondence.cartable-setting",
+                  "key": [
+                    "owner"
+                  ],
+                  "onExisting": "update",
+                  "map": {
+                    "owner": "owner",
+                    "view": "view",
+                    "density": "density",
+                    "hiddenColumns": "hidden-columns",
+                    "frozenColumns": "frozen-columns",
+                    "openPreviewPane": "open-preview",
+                    "confirmTrash": "confirm-trash",
+                    "markReadOnOpen": "mark-read",
+                    "pageSize": "page-size"
+                  }
+                },
+                "values": {
+                  "owner": "context:userId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          }
+        }
+      }
+    }
+  }
+}

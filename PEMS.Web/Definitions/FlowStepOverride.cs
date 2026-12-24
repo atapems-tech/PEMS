@@ -24,11 +24,6 @@ public static class FlowStepOverride
     /// <summary>The decision the authorization log holds for a step taken against a rule (the word the old services wrote).</summary>
     public const string Decision = "SoDOverride";
 
-    /// <summary>What a step's <c>comment</c> says when it needs one.</summary>
-    public const string CommentRequired = "required";
-
-    public static TranslatableText CommentNeeded { get; } = TranslatableText.Of(("en", "A comment is required for this step."), ("fa", "برای این گام توضیح الزامی است."));
-
     private static bool Passes(JsonObject rule, FlowUser user) => EntityJson.Names(rule[Property]).Any(r => user.Roles.Contains(r, StringComparer.OrdinalIgnoreCase));
 
     /// <summary>The rules of <paramref name="deny"/> that bind the user.</summary>

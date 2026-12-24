@@ -385,46 +385,7 @@
         }
       }
     },
-    "sources": {
-      "instrument-counts": {
-        "version": 1,
-        "title": {
-          "en": "instrument-counts",
-          "fa": "instrument-counts"
-        },
-        "description": {
-          "en": "instrument-counts",
-          "fa": "instrument-counts"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Instrument",
-            "action": "Counts"
-          }
-        }
-      },
-      "instrument-grid": {
-        "version": 1,
-        "title": {
-          "en": "Instrument list",
-          "fa": "ابزار List"
-        },
-        "description": {
-          "en": "Instrument list",
-          "fa": "ابزار List"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Instrument",
-            "action": "List"
-          }
-        }
-      }
-    },
+    "sources": {},
     "actions": {
       "instrument-create": {
         "version": 1,
@@ -438,35 +399,34 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "Instrument",
+            "recordType": "assets.instrument",
             "map": {
-              "equipmentId": "EquipmentId",
-              "instrumentType": "InstrumentType",
-              "loopNumber": "LoopNumber",
-              "system": "System",
-              "signalClass": "SignalClass",
-              "rangeMin": "RangeMin",
-              "rangeMax": "RangeMax",
-              "unit": "Unit",
-              "signalType": "SignalType",
-              "processVariable": "ProcessVariable",
-              "accuracy": "Accuracy",
-              "calibrationInterval": "CalibrationInterval"
+              "equipmentId": "equipment",
+              "instrumentType": "instrument-type",
+              "loopNumber": "loop-number",
+              "system": "system",
+              "signalClass": "signal-class",
+              "rangeMin": "range-min",
+              "rangeMax": "range-max",
+              "unit": "unit",
+              "signalType": "signal-type",
+              "processVariable": "process-variable",
+              "accuracy": "accuracy",
+              "calibrationInterval": "calibration-interval"
             },
             "required": [
-              "EquipmentId",
-              "InstrumentType"
+              "equipment",
+              "instrument-type"
             ],
             "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
+              "current-status": "InService"
             },
             "unique": [
               {
                 "fields": [
-                  "EquipmentId"
+                  "equipment"
                 ],
                 "message": {
                   "en": "This equipment already has an instrument profile.",
@@ -579,10 +539,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.toggle",
+          "handler": "record.toggle",
           "parameters": {
-            "entity": "Instrument",
-            "property": "IsActive"
+            "recordType": "assets.instrument"
           },
           "success": {
             "en": "Instrument updated.",

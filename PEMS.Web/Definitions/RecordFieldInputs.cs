@@ -9,7 +9,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 // SCRUM-1250 (wave 2, batch B; P13, P15, P16): optional inputs of a model's field that change what a write stores. A field without them is written as before.
-//   "normalize": ["trim", "upper", { "cut": 50 }]   P16: the steps a posted text goes through, in order, before its size is checked (trim, upper, lower, collapse, emptyNull, { cut: n }, { replace: [from, to] })
+//   "normalize": ["trim", "upper", { "cut": 50 }]   P16: the steps a posted text goes through, in order, before its size is checked (trim, upper, lower, collapse, emptyNull, alphanumeric = letters and digits only, { cut: n }, { replace: [from, to] })
 //   "sanitize": "rich-text"                         P16: the text is cleaned by the rich-text sanitizer on every write, whatever the form
 //   "codec": "node-edge-lines"                      P15: the user edits a text, a named codec stores another form of it (FieldCodecs)
 //   "clampInsteadOfRefuse": true                    P13: a number outside min and max is stored as the nearest limit
@@ -24,7 +24,7 @@ public static class FieldNormalize
     public const int MaxSteps = 6;
     public const int MaxCut = 4000;
     public const string RichText = "rich-text";
-    public static readonly IReadOnlyList<string> Kinds = ["trim", "upper", "lower", "collapse", "emptyNull"];
+    public static readonly IReadOnlyList<string> Kinds = ["trim", "upper", "lower", "collapse", "emptyNull", "alphanumeric"];
     private static readonly Regex Spaces = new(@"\s+", RegexOptions.Compiled);
 
     /// <summary>The steps of a valid <c>normalize</c>; null when the field names none (or the list does not validate: a draft that does not validate is never read).</summary>
@@ -43,6 +43,19 @@ public static class FieldNormalize
         return steps;
     }
 
+    /// <summary>SCRUM-1130: the cases of <c>numberingWhen</c>; null when the node is not such a list.</summary>
+    public static IReadOnlyList<(IReadOnlyDictionary<string, string> When, string Numbering)>? NumberingCases(JsonNode? node)
+    {
+        if (node is not JsonArray { Count: >= 1 and <= 5 } list) return null;
+        var cases = new List<(IReadOnlyDictionary<string, string>, string)>();
+        foreach (var item in list)
+        {
+            if (item is not JsonObject { Count: 2 } o || o["when"] is not JsonObject { Count: > 0 } when || EntityJson.Str(o["numbering"]) is not { } pattern || !RecordNumbers.IsComposed(pattern) || when.Any(w => EntityJson.Str(w.Value) is null)) return null;
+            cases.Add((when.ToDictionary(w => w.Key, w => EntityJson.Str(w.Value)!, StringComparer.Ordinal), pattern));
+        }
+        return cases;
+    }
+
     /// <summary>The definition check of <c>normalize</c>, <c>sanitize</c>, <c>clampInsteadOfRefuse</c> and a <c>default.next</c> of one field.</summary>
     public static void Validate(JsonObject f, string? type, string at, JsonArray fields, List<DefinitionFieldError> errors)
     {
@@ -50,8 +63,13 @@ public static class FieldNormalize
             errors.Add(new(at + "/normalize", "wrong-type", "Def_Err_Type", $"normalize is a list of 1 to {MaxSteps} steps on a text field: {string.Join(", ", Kinds)} or {{ \"cut\": 1..{MaxCut} }} or {{ \"replace\": [from, to] }}."));
         if (f["sanitize"] is { } sanitize && (type != "text" || EntityJson.Str(sanitize) != RichText))
             errors.Add(new(at + "/sanitize", "wrong-type", "Def_Err_Type", $"sanitize is \"{RichText}\", on a text field."));
+        if (f["derived"] is { } derived && !(derived is JsonValue dv && dv.TryGetValue<bool>(out _)))   // SCRUM-1080
+            errors.Add(new(at + "/derived", "wrong-type", "Def_Err_Type", "derived is true or false: false leaves the field out of the model's derived pages, forms and exports."));
         if (f["clampInsteadOfRefuse"] is { } clamp && (type is not ("number" or "decimal") || clamp is not JsonValue cv || !cv.TryGetValue<bool>(out _) || f["min"] is null && f["max"] is null))
             errors.Add(new(at + "/clampInsteadOfRefuse", "wrong-type", "Def_Err_Type", "clampInsteadOfRefuse is true or false, on a number or decimal field with min or max."));
+        if (f["numberingWhen"] is { } cases && (type != "text" || f["numbering"] is null || NumberingCases(cases) is not { } read || read.Any(c => c.When.Keys.Any(k => !fields.OfType<JsonObject>().Any(o => EntityJson.Str(o["slug"]) == k))
+            || RecordNumbers.Problem(c.Numbering, n => EntityJson.Str(fields.OfType<JsonObject>().FirstOrDefault(o => EntityJson.Str(o["slug"]) == n)?["type"]), withId: false) is not null)))   // SCRUM-1130
+            errors.Add(new(at + "/numberingWhen", "wrong-type", "Def_Err_Type", "numberingWhen is a list of 1 to 5 { when: { field: value }, numbering } on a numbered text field; a numbering there is a composed pattern over fields of the model."));
         if (f["numberingScope"] is { } numberingScope)
         {
             if (type != "text" || EntityJson.Str(f["numbering"]) is not { } pattern || !RecordNumbering.ModelPattern.IsMatch(pattern) || NumberingScope(numberingScope) is not { } counted)
@@ -103,6 +121,7 @@ public static class FieldNormalize
                 "lower" => text.ToLowerInvariant(),
                 "collapse" => Spaces.Replace(text, " ").Trim(),
                 "emptyNull" => string.IsNullOrWhiteSpace(text) ? null : text,
+                "alphanumeric" => new string(text.Where(char.IsLetterOrDigit).ToArray()),   // SCRUM-1067: the compared form of a name
                 "cut" => text.Length > step.Length ? text[..step.Length] : text,
                 "replace" => text.Replace(step.From!, step.To ?? "", StringComparison.Ordinal),   // SCRUM-1250 (ERP round 1)
                 _ => text,

@@ -16,14 +16,17 @@ namespace PEMS.Web.Definitions;
 //       "lines": { "of": "text", "limit": 5 },                                             the lines of the step value text: row.text, row.index (from 1); blank lines are left out
 //       "where": "row.count >= 3",                                                         keeps the rows it holds for
 //       "values": { "order": "row.id", "note": "'Late: ' + row.title", "by": "values.actor" },   field to an expression over row and values
+//       "start": { "workflow": "shop-notice", "objectType": "Notice" },                    each new record starts this workflow: the parameters of workflow.start without recordType (SCRUM-1350)
 //       "empty": { fa, en } } }                                                            no row refuses with it (left out: no row is a success, count 0)
 // It returns count. A field that is not named takes its default.
 public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.create-rows";
+    public const string Start = "start";
     public const int DefaultRows = 500, MaxRows = 2000;
     public static readonly IReadOnlyCollection<string> Roots = ["row", "values"];
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.create-rows"), LineProperties = CatalogInputs.Of("action:record.create-rows.lines");
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.create-rows"), LineProperties = CatalogInputs.Of("action:record.create-rows.lines"),
+        StartProperties = CatalogInputs.Of("action:record.create-rows.start");
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     private static readonly TranslatableText Denied = Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.");
 
@@ -55,7 +58,21 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
             Expression(node, "/values/" + field);
         }
         if (parameters["empty"] is { } empty) DataSourceDefinitionKind.CheckLabel(empty, "/empty", errors);
+        if (parameters[Start] is JsonObject start)
+        {
+            foreach (var name in StartProperties.Unknown(start)) errors.Add(new("/start/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a part of start."));
+            errors.AddRange(new WorkflowStartAction(scopes).ValidateParameters(StartOf(parameters)).Select(e => e with { Pointer = "/" + Start + e.Pointer }));
+        }
+        else if (parameters[Start] is not null) errors.Add(new("/start", "wrong-type", "Def_Err_Type", "start is the workflow each new record starts: the parameters of workflow.start without recordType."));
         return errors;
+    }
+
+    /// <summary>The parameters of <c>workflow.start</c> for a record this step wrote: those of <c>start</c> with the record type of the step. Pure.</summary>
+    public static JsonObject StartOf(JsonObject parameters)
+    {
+        var start = (JsonObject)parameters[Start]!.DeepClone();
+        start["recordType"] = EntityJson.Str(parameters["recordType"]);
+        return start;
     }
 
     /// <summary>The lines of a text as rows: <c>text</c> trimmed and <c>index</c> from 1; blank lines left out, at most <paramref name="limit"/>.</summary>
@@ -127,12 +144,20 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
         if (records.Count == 0 && p["empty"]?.Deserialize<TranslatableText>(PemsJson.Options) is { } empty) return ActionOutcome.Refused(empty);
 
         var db = services.GetRequiredService<PEMSDbContext>();
+        var starts = p[Start] is JsonObject ? StartOf(p) : null;
+        using var _ = ActionScope.Enter(services);   // SCRUM-1350: the start of a workflow works on the same connection and transaction as the new row
         var refused = await RecordTransaction.RunAsync<ActionOutcome?>(db, async () =>
         {
             foreach (var record in records)
             {
                 if (await RecordGates.RefusalAsync(services, db, type, p, record, invocation, ct) is { } gated) return gated;
                 if (await RecordWrites.CreateAsync(services, db, type, record, invocation.UserName, invocation.Roles, null, ct) is { } stopped) return stopped;
+                if (starts is null) continue;
+                var started = await new WorkflowStartAction(scopes).ExecuteAsync(invocation with
+                {
+                    Parameters = starts, Values = new Dictionary<string, string?>(StringComparer.Ordinal) { ["recordId"] = Convert.ToString(record["id"], CultureInfo.InvariantCulture) },
+                }, ct);
+                if (!started.Ok) return started;
             }
             return null;
         }, stopped => stopped is null, ct);

@@ -117,6 +117,7 @@
         "rules": [
           {
             "everyone": true,
+            "from": "letter",
             "where": {
               "owner": "$userId"
             }

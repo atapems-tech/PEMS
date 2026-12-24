@@ -1,0 +1,21 @@
+{
+  "kind": "module",
+  "key": "replenishment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "توصیه‌های تأمین",
+    "en": "Replenishment recommendations"
+  },
+  "description": {
+    "fa": "کلید روشن و خاموش صفحه‌ها، فرم‌ها، کنش‌ها و منبع‌های توصیه‌ی تأمین (کلیدهایی که با replenishment شروع می‌شوند). خاموش عرضه می‌شود؛ برای روشن کردن، enabled را true کنید. نصبی که کلید قدیمی‌اش (enabledFrom) روشن بوده، روشن می‌ماند.",
+    "en": "The switch of the pages, forms, actions and sources of the replenishment recommendations (the keys that start with replenishment). It ships off; set enabled to true to turn it on. An installation whose earlier setting (enabledFrom) is on stays on."
+  },
+  "payload": {
+    "module": {
+      "slug": "replenishment",
+      "enabled": false,
+      "enabledFrom": "Features:ReplenishmentRecommendations:Enabled"
+    }
+  }
+}
