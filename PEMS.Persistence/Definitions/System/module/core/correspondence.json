@@ -1179,46 +1179,6 @@
       }
     },
     "sources": {
-      "cartable-tag-list": {
-        "version": 1,
-        "title": {
-          "en": "Correspondence tags",
-          "fa": "برچسب‌های مکاتبات"
-        },
-        "description": {
-          "en": "The tag tree of the signed-in user with letter counts (SCRUM-845)",
-          "fa": "درخت برچسب‌های کاربر با تعداد نامه‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Cartable",
-            "action": "Tags"
-          }
-        }
-      },
-      "cartable-tag-options": {
-        "version": 1,
-        "title": {
-          "en": "Parent tag options",
-          "fa": "گزینه‌های برچسب والد"
-        },
-        "description": {
-          "en": "Tags the user can see, as options for a parent tag (SCRUM-845)",
-          "fa": "برچسب‌های قابل‌دیدن، به‌عنوان گزینه‌ی برچسب والد"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "Cartable",
-            "action": "Tags",
-            "value": "tagId",
-            "label": "name"
-          }
-        }
-      },
       "letter-compose-approvers-opts": {
         "version": 1,
         "title": {
@@ -1307,31 +1267,6 @@
               "FirstName"
             ],
             "limit": 3000
-          }
-        }
-      },
-      "letter-compose-groups-opts": {
-        "version": 1,
-        "title": {
-          "en": "Contact groups (letter compose)",
-          "fa": "گروه‌های مخاطبین (نگارش نامه)"
-        },
-        "description": {
-          "en": "Contact groups (letter compose)",
-          "fa": "گروه‌های مخاطبین (نگارش نامه)"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "LetterContactGroup",
-            "value": "LetterContactGroupId",
-            "label": "Name",
-            "active": "IsActive",
-            "orderBy": [
-              "OwnerUserId",
-              "Name"
-            ]
           }
         }
       },
