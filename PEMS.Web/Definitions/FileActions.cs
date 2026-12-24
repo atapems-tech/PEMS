@@ -455,8 +455,8 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
                 DataStatus.Forbidden => Text("You may not do this.", "اجازه‌ی انجام این کار را ندارید."),
                 DataStatus.Invalid => TranslatableText.Literal(result.Error ?? "The request is not valid."),
                 // SCRUM-1250 (wave 2d): a filter that matches more rows than maxRows is refused, never cut silently (the message the exports had before)
-                _ when result.Total > maxRows => Text($"Export limited to {Number(maxRows)} rows; the current filter matches {Number(result.Total)}. Narrow the filter and try again.",
-                    $"خروجی حداکثر {Number(maxRows)} ردیف است؛ فیلتر فعلی {Number(result.Total)} ردیف را شامل می‌شود. فیلتر را محدودتر کنید و دوباره تلاش کنید."),
+                _ when result.Total > maxRows => TranslatableText.Of(("en", $"Export limited to {Number(maxRows)} rows; the current filter matches {Number(result.Total)}. Narrow the filter and try again."),
+                    ("fa", $"خروجی حداکثر {Number(maxRows)} ردیف است؛ فیلتر فعلی {Number(result.Total)} ردیف را شامل می‌شود. فیلتر را محدودتر کنید و دوباره تلاش کنید.")),
                 _ => null,
             };
             if (refused is not null) { refuse(ActionOutcome.Refused(refused)); yield break; }
