@@ -1,0 +1,254 @@
+{
+  "kind": "model",
+  "key": "ai.file",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Analysed file",
+    "fa": "فایل تحلیل‌شده"
+  },
+  "description": {
+    "en": "A file with what the AI read from it, and its place in the intake queue (table DocumentAttachments). A file of the queue is open to every signed-in user, any other file to a holder of a review right.",
+    "fa": "فایل با آنچه هوش مصنوعی از آن خوانده و جایش در صف دریافت (جدول DocumentAttachments). فایلِ صف برای هر کاربر واردشده باز است و فایل‌های دیگر فقط برای دارنده‌ی مجوز بازبینی."
+  },
+  "payload": {
+    "model": {
+      "module": "ai",
+      "slug": "file",
+      "titleField": "file-name"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "DocumentAttachments",
+          "key": "AttachmentId"
+        },
+        "columns": {
+          "document": "DocumentId",
+          "project": "IntakeProjectId",
+          "file-name": "FileName",
+          "file-extension": "FileExtension",
+          "file-path": "FilePath",
+          "file-size": "FileSize",
+          "mime-type": "MimeType",
+          "uploaded-by": "UploadedById",
+          "intake-stage": "IntakeStage",
+          "routed-module": "RoutedModule",
+          "routed-id": "RoutedEntityId",
+          "ai-status": "AIStatus",
+          "ai-summary": "AISummary",
+          "ai-keywords": "AIKeywords",
+          "ai-tags": "AITags",
+          "ai-confidence": "AIConfidence",
+          "ai-error": "AIError",
+          "ai-processed-at": "AIProcessedDate"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "UploadDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "document",
+        "type": "lookup",
+        "title": {
+          "en": "Document",
+          "fa": "مدرک"
+        },
+        "target": "documents.item"
+      },
+      {
+        "slug": "project",
+        "type": "lookup",
+        "title": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "target": "entity:Project",
+        "targetLabel": "ProjectName",
+        "labelWith": "model"
+      },
+      {
+        "slug": "file-name",
+        "type": "text",
+        "title": {
+          "en": "File name",
+          "fa": "نام فایل"
+        },
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "slug": "file-extension",
+        "type": "text",
+        "title": {
+          "en": "Extension",
+          "fa": "پسوند"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "file-path",
+        "type": "text",
+        "title": {
+          "en": "Path",
+          "fa": "مسیر"
+        }
+      },
+      {
+        "slug": "file-size",
+        "type": "number",
+        "title": {
+          "en": "Size",
+          "fa": "اندازه"
+        }
+      },
+      {
+        "slug": "mime-type",
+        "type": "text",
+        "title": {
+          "en": "File type",
+          "fa": "نوع فایل"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "uploaded-by",
+        "type": "lookup",
+        "title": {
+          "en": "Uploaded by",
+          "fa": "بارگذارنده"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model",
+        "default": "$employee"
+      },
+      {
+        "slug": "intake-stage",
+        "type": "text",
+        "title": {
+          "en": "Intake stage",
+          "fa": "مرحله‌ی دریافت"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "routed-module",
+        "type": "text",
+        "title": {
+          "en": "Routed to",
+          "fa": "مسیریابی به"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "routed-id",
+        "type": "number",
+        "title": {
+          "en": "Routed record",
+          "fa": "رکورد مقصد"
+        }
+      },
+      {
+        "slug": "ai-status",
+        "type": "text",
+        "title": {
+          "en": "AI status",
+          "fa": "وضعیت هوش مصنوعی"
+        },
+        "maxLength": 50,
+        "default": "Pending"
+      },
+      {
+        "slug": "ai-summary",
+        "type": "text",
+        "title": {
+          "en": "Summary",
+          "fa": "خلاصه"
+        }
+      },
+      {
+        "slug": "ai-keywords",
+        "type": "text",
+        "title": {
+          "en": "Keywords",
+          "fa": "کلیدواژه‌ها"
+        }
+      },
+      {
+        "slug": "ai-tags",
+        "type": "text",
+        "title": {
+          "en": "Tags",
+          "fa": "برچسب‌ها"
+        }
+      },
+      {
+        "slug": "ai-confidence",
+        "type": "decimal",
+        "title": {
+          "en": "Confidence",
+          "fa": "اطمینان"
+        }
+      },
+      {
+        "slug": "ai-error",
+        "type": "text",
+        "title": {
+          "en": "AI error",
+          "fa": "خطای هوش مصنوعی"
+        }
+      },
+      {
+        "slug": "ai-processed-at",
+        "type": "datetime",
+        "title": {
+          "en": "Analysed at",
+          "fa": "زمان تحلیل"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "AIExtraction.View"
+          },
+          {
+            "permission": "TableExtraction.View"
+          },
+          {
+            "everyone": true,
+            "where": {
+              "intake-stage": {
+                "null": false
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

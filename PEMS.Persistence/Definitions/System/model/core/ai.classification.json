@@ -1,0 +1,269 @@
+{
+  "kind": "model",
+  "key": "ai.classification",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "AI classification",
+    "fa": "طبقه‌بندی هوش مصنوعی"
+  },
+  "description": {
+    "en": "What the AI suggests for a file: category, target module and the values of its title block (table AIDocumentClassifications).",
+    "fa": "پیشنهاد هوش مصنوعی برای یک فایل: دسته، ماژول مقصد و مقدارهای جدول عنوان (جدول AIDocumentClassifications)."
+  },
+  "payload": {
+    "model": {
+      "module": "ai",
+      "slug": "classification"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "AIDocumentClassifications",
+          "key": "AIDocumentClassificationId"
+        },
+        "columns": {
+          "file": "AttachmentId",
+          "document": "DocumentId",
+          "category": "PredictedCategory",
+          "document-type": "PredictedDocumentType",
+          "discipline-code": "PredictedDisciplineCode",
+          "project-hint": "PredictedProjectHint",
+          "area": "PredictedArea",
+          "unit": "PredictedUnit",
+          "system": "PredictedSystem",
+          "subsystem": "PredictedSubsystem",
+          "revision-no": "PredictedRevisionNo",
+          "issue-purpose": "PredictedIssuePurpose",
+          "vendor-name": "PredictedVendorName",
+          "mr-number": "PredictedMRNumber",
+          "equipment-tag": "PredictedEquipmentTagNumber",
+          "confidence": "ConfidenceScore",
+          "confidence-level": "ConfidenceLevel",
+          "target-module": "SuggestedTargetModule",
+          "review-status": "ReviewStatus",
+          "reviewed-by": "ReviewedById",
+          "reviewed-at": "ReviewedDate"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "file",
+        "type": "lookup",
+        "title": {
+          "en": "File",
+          "fa": "فایل"
+        },
+        "target": "ai.file",
+        "required": true
+      },
+      {
+        "slug": "document",
+        "type": "number",
+        "title": {
+          "en": "Document",
+          "fa": "مدرک"
+        }
+      },
+      {
+        "slug": "category",
+        "type": "text",
+        "title": {
+          "en": "Category",
+          "fa": "دسته"
+        }
+      },
+      {
+        "slug": "document-type",
+        "type": "text",
+        "title": {
+          "en": "Document type",
+          "fa": "نوع مدرک"
+        }
+      },
+      {
+        "slug": "discipline-code",
+        "type": "text",
+        "title": {
+          "en": "Discipline",
+          "fa": "دیسیپلین"
+        }
+      },
+      {
+        "slug": "project-hint",
+        "type": "text",
+        "title": {
+          "en": "Project hint",
+          "fa": "اشاره‌ی پروژه"
+        }
+      },
+      {
+        "slug": "area",
+        "type": "text",
+        "title": {
+          "en": "Area",
+          "fa": "منطقه"
+        }
+      },
+      {
+        "slug": "unit",
+        "type": "text",
+        "title": {
+          "en": "Unit",
+          "fa": "یونیت"
+        }
+      },
+      {
+        "slug": "system",
+        "type": "text",
+        "title": {
+          "en": "System",
+          "fa": "سیستم"
+        }
+      },
+      {
+        "slug": "subsystem",
+        "type": "text",
+        "title": {
+          "en": "Subsystem",
+          "fa": "زیرسیستم"
+        }
+      },
+      {
+        "slug": "revision-no",
+        "type": "text",
+        "title": {
+          "en": "Revision",
+          "fa": "بازنگری"
+        }
+      },
+      {
+        "slug": "issue-purpose",
+        "type": "text",
+        "title": {
+          "en": "Issue purpose",
+          "fa": "هدف صدور"
+        }
+      },
+      {
+        "slug": "vendor-name",
+        "type": "text",
+        "title": {
+          "en": "Vendor",
+          "fa": "فروشنده"
+        }
+      },
+      {
+        "slug": "mr-number",
+        "type": "text",
+        "title": {
+          "en": "MR number",
+          "fa": "شماره MR"
+        }
+      },
+      {
+        "slug": "equipment-tag",
+        "type": "text",
+        "title": {
+          "en": "Equipment tag",
+          "fa": "تگ تجهیز"
+        }
+      },
+      {
+        "slug": "confidence",
+        "type": "decimal",
+        "title": {
+          "en": "Confidence",
+          "fa": "اطمینان"
+        },
+        "default": 0
+      },
+      {
+        "slug": "confidence-level",
+        "type": "text",
+        "title": {
+          "en": "Confidence level",
+          "fa": "سطح اطمینان"
+        },
+        "maxLength": 20,
+        "default": "Low"
+      },
+      {
+        "slug": "target-module",
+        "type": "text",
+        "title": {
+          "en": "Suggested module",
+          "fa": "ماژول پیشنهادی"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "review-status",
+        "type": "text",
+        "title": {
+          "en": "Review status",
+          "fa": "وضعیت بررسی"
+        },
+        "maxLength": 20,
+        "default": "Draft"
+      },
+      {
+        "slug": "reviewed-by",
+        "type": "number",
+        "title": {
+          "en": "Reviewed by (user id)",
+          "fa": "بررسی‌کننده (شناسه کاربر)"
+        }
+      },
+      {
+        "slug": "reviewed-at",
+        "type": "datetime",
+        "title": {
+          "en": "Reviewed at",
+          "fa": "زمان بررسی"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "AIExtraction.View"
+          },
+          {
+            "everyone": true,
+            "where": {
+              "file.intake-stage": {
+                "null": false
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -43,37 +43,4 @@ public sealed class TableExtractionFunctions(PEMSDbContext context, ITableExtrac
             throw new InvalidOperationException($"خطا در استخراج/Stage: {ex.Message}", ex);
         }
     }
-
-    [PEMS.Application.Common.PemsOperation("TableExtraction", "ConfirmRow", "TableExtraction.Approve")]
-    public async Task<(bool Success, string? Error)> ConfirmRowAsync(int rowId, int equipmentId, int? employeeId)
-    {
-        await import.ConfirmRowAsync(rowId, equipmentId, employeeId);
-        return (true, "تایید شد و به Instrument متصل شد.");
-    }
-
-    [PEMS.Application.Common.PemsOperation("TableExtraction", "BulkConfirm", "TableExtraction.Approve")]
-    public async Task<(bool Success, string? Error)> BulkConfirmAsync(List<int> selectedRowIds, int? employeeId)
-    {
-        if (selectedRowIds.Count == 0) return (false, "هیچ ردیفی انتخاب نشده.");
-        var (confirmed, errors) = await import.BulkConfirmMatchedAsync(selectedRowIds, employeeId);
-        var message = $"{confirmed} ردیف تایید و به Instrument متصل شد.";
-        if (errors.Count > 0) message += $" {errors.Count} ردیف خطا داشت: " + string.Join(" | ", errors.Take(5));
-        return (true, message);
-    }
-
-    [PEMS.Application.Common.PemsOperation("TableExtraction", "ConfirmRowManual", "TableExtraction.Approve")]
-    public async Task<(bool Success, string? Error)> ConfirmRowManualAsync(int rowId, string equipmentTagNumber, int? employeeId)
-    {
-        var equipment = await context.Equipments.FirstOrDefaultAsync(e => e.TagNumber == equipmentTagNumber);
-        if (equipment is null) return (false, $"هیچ Equipment ای با تگ «{equipmentTagNumber}» پیدا نشد.");
-        await import.ConfirmRowAsync(rowId, equipment.EquipmentId, employeeId);
-        return (true, "تایید شد و به Instrument متصل شد.");
-    }
-
-    [PEMS.Application.Common.PemsOperation("TableExtraction", "RejectRow", "TableExtraction.Create")]
-    public async Task<(bool Success, string? Error)> RejectRowAsync(int rowId, string? comment, int? employeeId)
-    {
-        await import.RejectRowAsync(rowId, employeeId, comment);
-        return (true, null);
-    }
 }

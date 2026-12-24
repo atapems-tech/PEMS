@@ -10,8 +10,6 @@ namespace PEMS.Web.Functions.Ai;
 
 public class DocumentAIIngestionService : IDocumentAIIngestionService
 {
-    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
-
     private readonly PEMSDbContext _context;
     private readonly IDocumentAIService _documentAIService;
     private readonly ILogger<DocumentAIIngestionService> _logger;
@@ -180,89 +178,6 @@ public class DocumentAIIngestionService : IDocumentAIIngestionService
                 parentDocument.AIWorkflowStage = "Classified";
             }
         }
-
-        await _context.SaveChangesAsync();
-    }
-
-    public async Task ApproveExtractedTagAsync(int extractedTagId, int equipmentId, int? reviewedById = null)
-    {
-        var extractedTag = await _context.AIExtractedTags.FirstOrDefaultAsync(x => x.ExtractedTagId == extractedTagId);
-        if (extractedTag == null) throw new Exception(T("رکورد استخراج‌شده یافت نشد", "Extracted record not found"));
-
-        var equipmentExists = await _context.Equipments.AnyAsync(x => x.EquipmentId == equipmentId);
-        if (!equipmentExists) throw new Exception(T("تجهیز انتخاب‌شده یافت نشد", "Selected equipment not found"));
-
-        var existingTag = await _context.EquipmentTags
-            .FirstOrDefaultAsync(x => x.TagNumber == extractedTag.TagNumber && x.IsActive);
-
-        EquipmentTag equipmentTag;
-        if (existingTag != null)
-        {
-            equipmentTag = existingTag;
-        }
-        else
-        {
-            equipmentTag = new EquipmentTag
-            {
-                EquipmentId = equipmentId,
-                TagNumber = extractedTag.TagNumber,
-                TagType = extractedTag.TagType ?? string.Empty,
-                Area = extractedTag.Area,
-                Service = extractedTag.Service,
-                Description = extractedTag.Description,
-                CreatedDate = DateTime.Now,
-                IsActive = true
-            };
-
-            _context.EquipmentTags.Add(equipmentTag);
-            await _context.SaveChangesAsync();
-        }
-
-        extractedTag.ReviewStatus = "Approved";
-        extractedTag.LinkedEquipmentId = equipmentId;
-        extractedTag.CreatedTagId = equipmentTag.TagId;
-        extractedTag.ReviewedById = reviewedById;
-        extractedTag.ReviewedDate = DateTime.Now;
-
-        await _context.SaveChangesAsync();
-    }
-
-    public async Task RejectExtractedTagAsync(int extractedTagId, string? comment = null, int? reviewedById = null)
-    {
-        var extractedTag = await _context.AIExtractedTags.FirstOrDefaultAsync(x => x.ExtractedTagId == extractedTagId);
-        if (extractedTag == null) throw new Exception(T("رکورد استخراج‌شده یافت نشد", "Extracted record not found"));
-
-        extractedTag.ReviewStatus = "Rejected";
-        extractedTag.ReviewComment = comment;
-        extractedTag.ReviewedById = reviewedById;
-        extractedTag.ReviewedDate = DateTime.Now;
-
-        await _context.SaveChangesAsync();
-    }
-
-    public async Task ApproveExtractedSpecificationAsync(int extractedSpecificationId, int? reviewedById = null)
-    {
-        var spec = await _context.AIExtractedSpecifications
-            .FirstOrDefaultAsync(x => x.ExtractedSpecificationId == extractedSpecificationId);
-        if (spec == null) throw new Exception(T("رکورد استخراج‌شده یافت نشد", "Extracted record not found"));
-
-        spec.ReviewStatus = "Approved";
-        spec.ReviewedById = reviewedById;
-        spec.ReviewedDate = DateTime.Now;
-
-        await _context.SaveChangesAsync();
-    }
-
-    public async Task RejectExtractedSpecificationAsync(int extractedSpecificationId, string? comment = null, int? reviewedById = null)
-    {
-        var spec = await _context.AIExtractedSpecifications
-            .FirstOrDefaultAsync(x => x.ExtractedSpecificationId == extractedSpecificationId);
-        if (spec == null) throw new Exception(T("رکورد استخراج‌شده یافت نشد", "Extracted record not found"));
-
-        spec.ReviewStatus = "Rejected";
-        spec.ReviewComment = comment;
-        spec.ReviewedById = reviewedById;
-        spec.ReviewedDate = DateTime.Now;
 
         await _context.SaveChangesAsync();
     }

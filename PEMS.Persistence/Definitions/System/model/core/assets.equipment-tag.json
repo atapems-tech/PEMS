@@ -23,14 +23,18 @@
           "name": "EquipmentTags",
           "key": "TagId"
         },
-        "write": false,
+        "write": true,
         "columns": {
           "equipment": "EquipmentId",
           "tag-number": "TagNumber",
-          "tag-type": "TagType",
+          "tag-type": {
+            "column": "TagType",
+            "empty": ""
+          },
           "area": "Area",
           "service": "Service",
-          "loop-number": "LoopNumber"
+          "loop-number": "LoopNumber",
+          "description": "Description"
         },
         "system": {
           "is-active": "IsActive",
@@ -92,11 +96,20 @@
           "en": "Loop number",
           "fa": "شماره لوپ"
         }
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        }
       }
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create"
       ],
       "derivedOff": [
         "read",

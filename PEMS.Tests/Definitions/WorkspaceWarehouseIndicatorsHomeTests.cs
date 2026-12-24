@@ -15,9 +15,7 @@ public class WorkspaceWarehouseIndicatorsHomeTests
 {
     public static TheoryData<string, string, string?, string> Operations => new()
     {
-        { "ChatAssistant", "History", null, "Workspace" },
         { "ChatAssistant", "Ask", null, "Workspace" },
-        { "ChatAssistant", "Clear", null, "Workspace" },
     };
 
     [Theory]

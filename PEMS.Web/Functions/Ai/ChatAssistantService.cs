@@ -33,22 +33,6 @@ public class ChatAssistantService : IChatAssistantService
         _knowledgeBaseService = knowledgeBaseService;
     }
 
-    public async Task<List<ChatMessageDto>> GetHistoryAsync(int userId)
-    {
-        return await _context.ChatMessages
-            .Where(x => x.UserId == userId)
-            .OrderBy(x => x.CreatedDate)
-            .Select(x => new ChatMessageDto { Role = x.Role, Content = x.Content, CreatedDate = x.CreatedDate })
-            .ToListAsync();
-    }
-
-    public async Task ClearHistoryAsync(int userId)
-    {
-        var messages = await _context.ChatMessages.Where(x => x.UserId == userId).ToListAsync();
-        _context.ChatMessages.RemoveRange(messages);
-        await _context.SaveChangesAsync();
-    }
-
     public async Task<string> AskAsync(int userId, string question)
     {
         await _context.ChatMessages.AddAsync(new ChatMessage

@@ -13,20 +13,8 @@ public class VdrImportsAiHomeTests
 {
     public static TheoryData<string, string, string?, string> Operations => new()
     {
-        { "Intake", "Queue", null, "Ai" },
-        { "Intake", "Detail", null, "Ai" },
-        { "Intake", "Disciplines", null, "Ai" },
         { "Intake", "Route", null, "Ai" },
-        { "Intake", "Reject", null, "Ai" },
         { "DocumentUpload", "Upload", null, "Ai" },
-        { "AiExtraction", "Files", "AIExtraction.View", "Ai" },
-        { "AiExtraction", "Review", "AIExtraction.View", "Ai" },
-        { "AiExtraction", "Tags", "AIExtraction.View", "Ai" },
-        { "AiExtraction", "Specs", "AIExtraction.View", "Ai" },
-        { "AiExtraction", "ApproveTag", "AIExtraction.Approve", "Ai" },
-        { "AiExtraction", "RejectTag", "AIExtraction.Create", "Ai" },
-        { "AiExtraction", "ApproveSpec", "AIExtraction.Approve", "Ai" },
-        { "AiExtraction", "RejectSpec", "AIExtraction.Create", "Ai" },
     };
 
     [Theory]
@@ -57,18 +45,5 @@ public class VdrImportsAiHomeTests
 
         var service = Assert.Single(home);
         Assert.Equal(EngineRegistrations.FunctionNamespace + "." + module, service.Namespace);
-    }
-
-    [Theory]
-    [InlineData("Set")]
-    [InlineData("SetConfidence")]
-    public void SCRUM_1335_the_routing_rule_operations_keep_their_contract_and_role(string action)
-    {
-        var operation = OperationCatalog.Scan(typeof(PemsOperationAttribute).Assembly).Get("RoutingRule", action);
-
-        Assert.NotNull(operation);
-        Assert.Equal(typeof(IRoutingRuleService), operation!.ServiceType);
-        Assert.Null(operation.Permission);
-        Assert.Equal(new[] { "SystemAdmin" }, operation.Roles);
     }
 }

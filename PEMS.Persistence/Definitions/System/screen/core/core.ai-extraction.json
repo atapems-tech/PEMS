@@ -136,11 +136,90 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "AIExtraction.View",
           "parameters": {
-            "model": "AiExtraction",
-            "action": "Files",
-            "args": {}
+            "source": "ai-extraction-files-read",
+            "stages": [
+              {
+                "sort": [
+                  "-ai-processed-at"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "ai-extraction-files-read": {
+        "version": 1,
+        "title": {
+          "en": "AI analysed files (read)",
+          "fa": "فایل‌های تحلیل‌شده با هوش مصنوعی (خواندن)"
+        },
+        "description": {
+          "en": "AI analysed files (read)",
+          "fa": "فایل‌های تحلیل‌شده با هوش مصنوعی (خواندن)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "AIExtraction.View",
+          "parameters": {
+            "recordType": "ai.file",
+            "permission": "AIExtraction.View",
+            "fields": [
+              "id",
+              "file-name",
+              "document",
+              "ai-summary",
+              "ai-confidence",
+              "ai-processed-at"
+            ],
+            "where": {
+              "ai-status": "Completed"
+            },
+            "sort": [
+              "-ai-processed-at"
+            ],
+            "lookups": [
+              {
+                "name": "documentNo",
+                "field": "document",
+                "label": "document-no",
+                "labelAccess": "grid"
+              }
+            ],
+            "counts": [
+              {
+                "name": "pendingTags",
+                "recordType": "ai.extracted-tag",
+                "parent": "file",
+                "permission": "AIExtraction.View",
+                "where": {
+                  "review-status": "Draft"
+                }
+              },
+              {
+                "name": "pendingSpecs",
+                "recordType": "ai.extracted-spec",
+                "parent": "file",
+                "permission": "AIExtraction.View",
+                "where": {
+                  "review-status": "Draft"
+                }
+              }
+            ],
+            "computed": [
+              {
+                "name": "confidence",
+                "expression": "isEmpty(row['ai-confidence']) ? '-' : text(round(row['ai-confidence'] * 100, 0)) + ' %'"
+              }
+            ],
+            "as": {
+              "attachmentId": "id",
+              "fileName": "file-name",
+              "summary": "ai-summary"
+            }
           }
         }
       }

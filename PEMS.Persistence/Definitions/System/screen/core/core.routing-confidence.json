@@ -216,15 +216,21 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "entity",
+          "provider": "record",
           "parameters": {
-            "entity": "AIConfidenceSettings",
+            "recordType": "ai.confidence-setting",
             "fields": [
-              "HighThreshold",
-              "MediumThreshold",
-              "ModifiedDate"
+              "id",
+              "high",
+              "medium",
+              "updated-at"
             ],
-            "search": []
+            "as": {
+              "aIConfidenceSettingsId": "id",
+              "highThreshold": "high",
+              "mediumThreshold": "medium",
+              "modifiedDate": "updated-at"
+            }
           }
         }
       }
@@ -242,25 +248,23 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "record.save",
+          "roles": [
+            "SystemAdmin"
+          ],
           "parameters": {
-            "model": "RoutingRule",
-            "action": "SetConfidence",
-            "args": {
-              "highThreshold": "field:highThreshold",
-              "mediumThreshold": "field:mediumThreshold"
+            "recordType": "ai.confidence-setting",
+            "map": {
+              "highThreshold": "high",
+              "mediumThreshold": "medium"
             },
-            "load": {
-              "entity": "AIConfidenceSettings",
+            "update": {
               "map": {
-                "highThreshold": "HighThreshold",
-                "mediumThreshold": "MediumThreshold"
-              },
-              "defaults": {
-                "highThreshold": 0.85,
-                "mediumThreshold": 0.5
+                "highThreshold": "high",
+                "mediumThreshold": "medium"
               }
-            }
+            },
+            "create": false
           },
           "success": {
             "en": "Confidence thresholds saved.",

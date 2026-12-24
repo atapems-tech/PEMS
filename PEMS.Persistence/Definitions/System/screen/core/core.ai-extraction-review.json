@@ -424,12 +424,31 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "AIExtraction.View",
           "parameters": {
-            "model": "AiExtraction",
-            "action": "Review",
-            "args": {
-              "attachmentId": "param:id"
+            "recordType": "ai.file",
+            "permission": "AIExtraction.View",
+            "fields": [
+              "id",
+              "file-name",
+              "document",
+              "ai-summary",
+              "ai-confidence"
+            ],
+            "where": {
+              "id": "param:id"
+            },
+            "computed": [
+              {
+                "name": "confidence",
+                "expression": "isEmpty(row['ai-confidence']) ? '-' : text(round(row['ai-confidence'] * 100, 0)) + ' %'"
+              }
+            ],
+            "as": {
+              "fileName": "file-name",
+              "summary": "ai-summary",
+              "documentId": "document"
             }
           }
         }
@@ -446,12 +465,33 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "AIExtraction.View",
           "parameters": {
-            "model": "AiExtraction",
-            "action": "Specs",
-            "args": {
-              "attachmentId": "param:id"
+            "recordType": "ai.extracted-spec",
+            "permission": "AIExtraction.View",
+            "fields": [
+              "id",
+              "file",
+              "related-tag",
+              "field-name",
+              "field-value",
+              "unit",
+              "review-status"
+            ],
+            "where": {
+              "file": "param:id"
+            },
+            "sort": [
+              "id"
+            ],
+            "as": {
+              "extractedSpecificationId": "id",
+              "attachmentId": "file",
+              "relatedTag": "related-tag",
+              "field": "field-name",
+              "value": "field-value",
+              "status": "review-status"
             }
           }
         }
@@ -468,12 +508,33 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "AIExtraction.View",
           "parameters": {
-            "model": "AiExtraction",
-            "action": "Tags",
-            "args": {
-              "attachmentId": "param:id"
+            "recordType": "ai.extracted-tag",
+            "permission": "AIExtraction.View",
+            "fields": [
+              "id",
+              "file",
+              "tag-number",
+              "tag-type",
+              "area",
+              "service",
+              "description",
+              "review-status"
+            ],
+            "where": {
+              "file": "param:id"
+            },
+            "sort": [
+              "id"
+            ],
+            "as": {
+              "extractedTagId": "id",
+              "attachmentId": "file",
+              "tagNumber": "tag-number",
+              "tagType": "tag-type",
+              "status": "review-status"
             }
           }
         }
@@ -492,13 +553,48 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "AIExtraction.Approve",
           "parameters": {
-            "model": "AiExtraction",
-            "action": "ApproveSpec",
-            "args": {
-              "extractedSpecificationId": "field:id"
-            }
+            "steps": [
+              {
+                "as": "r",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.extracted-spec",
+                  "permission": "AIExtraction.Approve",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The extracted record was not found.",
+                    "fa": "رکورد استخراج‌شده پیدا نشد."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.extracted-spec",
+                  "permission": "AIExtraction.Approve",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "review-status": "'Approved'",
+                    "reviewed-by": "values.actor",
+                    "reviewed-at": "now()"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "actor": "context:employeeId"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Specification approved.",
@@ -518,13 +614,48 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "AIExtraction.Create",
           "parameters": {
-            "model": "AiExtraction",
-            "action": "RejectSpec",
-            "args": {
-              "extractedSpecificationId": "field:id"
-            }
+            "steps": [
+              {
+                "as": "r",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.extracted-spec",
+                  "permission": "AIExtraction.Create",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The extracted record was not found.",
+                    "fa": "رکورد استخراج‌شده پیدا نشد."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.extracted-spec",
+                  "permission": "AIExtraction.Create",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "review-status": "'Rejected'",
+                    "reviewed-by": "values.actor",
+                    "reviewed-at": "now()"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "actor": "context:employeeId"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Specification rejected.",
@@ -544,14 +675,100 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "AIExtraction.Approve",
           "parameters": {
-            "model": "AiExtraction",
-            "action": "ApproveTag",
-            "args": {
-              "extractedTagId": "field:extractedTagId",
-              "equipmentId": "field:equipmentId"
-            }
+            "steps": [
+              {
+                "as": "t",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.extracted-tag",
+                  "permission": "AIExtraction.Approve",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The extracted record was not found.",
+                    "fa": "رکورد استخراج‌شده پیدا نشد."
+                  }
+                },
+                "values": {
+                  "id": "field:extractedTagId"
+                }
+              },
+              {
+                "as": "e",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "assets.equipment",
+                  "permission": "AIExtraction.Approve",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The selected equipment was not found.",
+                    "fa": "تجهیز انتخاب‌شده پیدا نشد."
+                  }
+                },
+                "values": {
+                  "id": "field:equipmentId"
+                }
+              },
+              {
+                "as": "tag",
+                "handler": "record.save",
+                "parameters": {
+                  "recordType": "assets.equipment-tag",
+                  "key": [
+                    "tag-number"
+                  ],
+                  "keyWhere": {
+                    "is-active": true
+                  },
+                  "onExisting": "keep",
+                  "map": {
+                    "tagNumber": "tag-number",
+                    "equipment": "equipment",
+                    "tagType": "tag-type",
+                    "area": "area",
+                    "service": "service",
+                    "description": "description"
+                  }
+                },
+                "values": {
+                  "tagNumber": "step:t.tag-number",
+                  "equipment": "field:equipmentId",
+                  "tagType": "step:t.tag-type",
+                  "area": "step:t.area",
+                  "service": "step:t.service",
+                  "description": "step:t.description"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.extracted-tag",
+                  "permission": "AIExtraction.Approve",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "review-status": "'Approved'",
+                    "equipment": "values.equipment",
+                    "created-tag": "values.tag",
+                    "reviewed-by": "values.actor",
+                    "reviewed-at": "now()"
+                  }
+                },
+                "values": {
+                  "id": "field:extractedTagId",
+                  "equipment": "field:equipmentId",
+                  "tag": "step:tag.id",
+                  "actor": "context:employeeId"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Tag approved and linked to equipment.",
@@ -572,13 +789,48 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "AIExtraction.Create",
           "parameters": {
-            "model": "AiExtraction",
-            "action": "RejectTag",
-            "args": {
-              "extractedTagId": "field:id"
-            }
+            "steps": [
+              {
+                "as": "r",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.extracted-tag",
+                  "permission": "AIExtraction.Create",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The extracted record was not found.",
+                    "fa": "رکورد استخراج‌شده پیدا نشد."
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.extracted-tag",
+                  "permission": "AIExtraction.Create",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "review-status": "'Rejected'",
+                    "reviewed-by": "values.actor",
+                    "reviewed-at": "now()"
+                  }
+                },
+                "values": {
+                  "id": "field:id",
+                  "actor": "context:employeeId"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Tag rejected.",

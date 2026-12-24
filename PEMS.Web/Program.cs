@@ -824,9 +824,6 @@ using (var scope = app.Services.CreateScope())
     // RoleAssignment) کپی می‌کند - باید بعد از دو Seed بالا اجرا شود
     await PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(scope.ServiceProvider);
 
-    var routingRuleService = scope.ServiceProvider.GetRequiredService<IRoutingRuleService>();
-    await routingRuleService.SeedDefaultsAsync();
-
     // Phase C: documents already in progress that have no workflow instance get one. SCRUM-1250 (U2): the workflow is the flow
     // documents.engineering-document-approval, installed before this by ModuleDataAppliers (the C# seeder is deleted).
     await PEMS.Web.Functions.Documents.EngineeringDocumentWorkflowBackfillService.BackfillAsync(scope.ServiceProvider);

@@ -15,14 +15,8 @@ public interface IIntakeService
 
     Task ProcessIntakeAsync(int attachmentId);
 
-    Task<PagedResult<IntakeQueueItemDto>> GetQueueAsync(string? stage = null, int page = 1, int pageSize = 50);
-
-    Task<IntakeDetailDto?> GetDetailAsync(int attachmentId);
-
     // مسیریابی نهایی (خودکار در Confidence بالا، یا با تایید/اصلاح انسانی در سطح متوسط/پایین)
     Task<(string module, int entityId)> RouteAsync(int attachmentId, string targetModule,
         string? category, string? documentType, string? disciplineCode, int? projectId, string? area,
         string? revisionNo, string? issuePurpose, string? vendorName, string? mrNumber, int? reviewedById);
-
-    Task RejectAsync(int attachmentId, int? reviewedById);
 }

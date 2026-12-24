@@ -472,13 +472,79 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "Intake",
-            "action": "Detail",
+            "source": "intake-file",
             "args": {
               "id": "param:id"
-            }
+            },
+            "stages": [
+              {
+                "join": {
+                  "source": "intake-classification",
+                  "args": {
+                    "id": "row:id"
+                  },
+                  "match": {
+                    "id": "file"
+                  },
+                  "columns": {
+                    "category": "category",
+                    "documentType": "document-type",
+                    "discipline": "discipline-code",
+                    "projectHint": "project-hint",
+                    "area": "area",
+                    "unit": "unit",
+                    "system": "system",
+                    "subsystem": "subsystem",
+                    "revision": "revision-no",
+                    "issuePurpose": "issue-purpose",
+                    "vendor": "vendor-name",
+                    "mrNumber": "mr-number",
+                    "equipmentTag": "equipment-tag",
+                    "score": "confidence",
+                    "level": "confidence-level",
+                    "suggestedModule": "target-module",
+                    "review": "review-status"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "confidence": "text(round(coalesce(row.score, 0) * 100, 0)) + ' %'",
+                  "confidenceLevel": "coalesce(row.level, 'Low')",
+                  "reviewStatus": "coalesce(row.review, 'Draft')"
+                }
+              },
+              {
+                "select": {
+                  "attachmentId": "id",
+                  "fileName": "file-name",
+                  "project": "projectName",
+                  "aiStatus": "ai-status",
+                  "aiError": "ai-error",
+                  "stage": "intake-stage",
+                  "routedModule": "routed-module",
+                  "category": "category",
+                  "documentType": "documentType",
+                  "discipline": "discipline",
+                  "projectHint": "projectHint",
+                  "area": "area",
+                  "unit": "unit",
+                  "system": "system",
+                  "subsystem": "subsystem",
+                  "revision": "revision",
+                  "issuePurpose": "issuePurpose",
+                  "vendor": "vendor",
+                  "mrNumber": "mrNumber",
+                  "equipmentTag": "equipmentTag",
+                  "confidence": "confidence",
+                  "confidenceLevel": "confidenceLevel",
+                  "suggestedModule": "suggestedModule",
+                  "reviewStatus": "reviewStatus"
+                }
+              }
+            ]
           }
         }
       },
@@ -494,12 +560,105 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "entity-options",
           "parameters": {
-            "model": "Intake",
-            "action": "Disciplines",
-            "value": "value",
-            "label": "label"
+            "entity": "Discipline",
+            "value": "Code",
+            "label": "Name",
+            "active": "IsActive"
+          }
+        }
+      },
+      "intake-file": {
+        "version": 1,
+        "title": {
+          "en": "File of the intake queue",
+          "fa": "فایل صف دریافت"
+        },
+        "description": {
+          "en": "File of the intake queue",
+          "fa": "فایل صف دریافت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "ai.file",
+            "fields": [
+              "id",
+              "file-name",
+              "project",
+              "ai-status",
+              "ai-error",
+              "intake-stage",
+              "routed-module"
+            ],
+            "where": {
+              "$all": [
+                {
+                  "id": "param:id"
+                },
+                {
+                  "intake-stage": {
+                    "null": false
+                  }
+                }
+              ]
+            },
+            "lookups": [
+              {
+                "name": "projectName",
+                "field": "project",
+                "label": "ProjectName",
+                "labelAccess": "grid"
+              }
+            ]
+          }
+        }
+      },
+      "intake-classification": {
+        "version": 1,
+        "title": {
+          "en": "Latest AI classification of a file",
+          "fa": "آخرین طبقه‌بندی هوش مصنوعی فایل"
+        },
+        "description": {
+          "en": "Latest AI classification of a file",
+          "fa": "آخرین طبقه‌بندی هوش مصنوعی فایل"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "ai.classification",
+            "fields": [
+              "id",
+              "file",
+              "area",
+              "category",
+              "confidence",
+              "confidence-level",
+              "discipline-code",
+              "document-type",
+              "equipment-tag",
+              "issue-purpose",
+              "mr-number",
+              "project-hint",
+              "review-status",
+              "revision-no",
+              "subsystem",
+              "system",
+              "target-module",
+              "unit",
+              "vendor-name"
+            ],
+            "where": {
+              "file": "param:id"
+            },
+            "sort": [
+              "-id"
+            ],
+            "limit": 1
           }
         }
       }
@@ -517,14 +676,70 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "Intake",
-            "action": "Reject",
-            "args": {
-              "attachmentId": "field:attachmentId",
-              "userId": "context:userId"
-            }
+            "steps": [
+              {
+                "as": "f",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The file is not in the intake queue.",
+                    "fa": "فایل در صف دریافت نیست."
+                  },
+                  "where": {
+                    "intake-stage": {
+                      "null": false
+                    }
+                  }
+                },
+                "values": {
+                  "id": "field:attachmentId"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.file",
+                  "where": {
+                    "id": "param:id"
+                  },
+                  "set": {
+                    "intake-stage": "'Rejected'"
+                  }
+                },
+                "values": {
+                  "id": "field:attachmentId"
+                }
+              },
+              {
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "ai.classification",
+                  "where": {
+                    "file": "param:id",
+                    "review-status": "Draft"
+                  },
+                  "set": {
+                    "review-status": "'Rejected'",
+                    "reviewed-by": "values.user",
+                    "reviewed-at": "now()"
+                  },
+                  "first": {
+                    "order": "id",
+                    "desc": true
+                  }
+                },
+                "values": {
+                  "id": "field:attachmentId",
+                  "user": "context:userId"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The file was rejected and removed from the queue.",

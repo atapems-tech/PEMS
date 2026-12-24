@@ -1,0 +1,116 @@
+{
+  "kind": "model",
+  "key": "assets.io-point",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "IO point",
+    "fa": "نقطه‌ی IO"
+  },
+  "description": {
+    "en": "An input or output point of an instrument (table IOPoints).",
+    "fa": "یک نقطه‌ی ورودی یا خروجی ابزار دقیق (جدول IOPoints)."
+  },
+  "payload": {
+    "model": {
+      "module": "assets",
+      "slug": "io-point",
+      "titleField": "tag-number"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "IOPoints",
+          "key": "IOPointId"
+        },
+        "columns": {
+          "instrument": "InstrumentId",
+          "tag-number": "TagNumber",
+          "io-type": {
+            "column": "IOType",
+            "empty": ""
+          },
+          "channel": "Channel",
+          "address": "Address",
+          "description": "Description"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "instrument",
+        "type": "lookup",
+        "title": {
+          "en": "Instrument",
+          "fa": "ابزار دقیق"
+        },
+        "target": "assets.instrument",
+        "required": true
+      },
+      {
+        "slug": "tag-number",
+        "type": "text",
+        "title": {
+          "en": "Tag",
+          "fa": "تگ"
+        },
+        "required": true
+      },
+      {
+        "slug": "io-type",
+        "type": "text",
+        "title": {
+          "en": "IO type",
+          "fa": "نوع IO"
+        }
+      },
+      {
+        "slug": "channel",
+        "type": "text",
+        "title": {
+          "en": "Channel",
+          "fa": "کانال"
+        }
+      },
+      {
+        "slug": "address",
+        "type": "text",
+        "title": {
+          "en": "Address",
+          "fa": "آدرس"
+        }
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

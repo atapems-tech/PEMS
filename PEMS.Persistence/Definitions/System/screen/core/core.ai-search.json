@@ -196,10 +196,19 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity",
           "parameters": {
-            "model": "AiSearch",
-            "action": "Disciplines"
+            "entity": "Discipline",
+            "fields": [
+              "Name"
+            ],
+            "search": [],
+            "computed": [
+              {
+                "name": "value",
+                "expression": "Name"
+              }
+            ]
           }
         }
       },
@@ -215,10 +224,24 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "AiSearch",
-            "action": "DocumentTypes"
+            "source": "ai-search-document-types-used",
+            "stages": [
+              {
+                "where": "not isEmpty(row['document-type'])"
+              },
+              {
+                "select": {
+                  "value": "document-type"
+                }
+              },
+              {
+                "sort": [
+                  "value"
+                ]
+              }
+            ]
           }
         }
       },
@@ -259,10 +282,88 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
           "parameters": {
-            "model": "AiSearch",
-            "action": "Statuses"
+            "source": "ai-search-statuses-used",
+            "stages": [
+              {
+                "where": "not isEmpty(row['status'])"
+              },
+              {
+                "select": {
+                  "value": "status"
+                }
+              },
+              {
+                "sort": [
+                  "value"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "ai-search-document-types-used": {
+        "version": 1,
+        "title": {
+          "en": "Document types (used)",
+          "fa": "انواع مدرک (به‌کاررفته)"
+        },
+        "description": {
+          "en": "Document types (used)",
+          "fa": "انواع مدرک (به‌کاررفته)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.item",
+            "allRows": true,
+            "groupBy": "document-type",
+            "where": {
+              "document-type": {
+                "null": false
+              }
+            },
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ],
+            "limit": 500
+          }
+        }
+      },
+      "ai-search-statuses-used": {
+        "version": 1,
+        "title": {
+          "en": "Statuses (used)",
+          "fa": "وضعیت‌ها (به‌کاررفته)"
+        },
+        "description": {
+          "en": "Statuses (used)",
+          "fa": "وضعیت‌ها (به‌کاررفته)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "documents.item",
+            "allRows": true,
+            "groupBy": "status",
+            "where": {
+              "status": {
+                "null": false
+              }
+            },
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ],
+            "limit": 500
           }
         }
       }

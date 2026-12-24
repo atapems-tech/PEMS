@@ -15,6 +15,19 @@
     "module": {
       "slug": "ai"
     },
+    "contents": {
+      "models": [
+        "ai.chat-message",
+        "ai.classification",
+        "ai.confidence-setting",
+        "ai.extracted-spec",
+        "ai.extracted-tag",
+        "ai.file",
+        "ai.routing-rule",
+        "ai.table-batch",
+        "ai.table-row"
+      ]
+    },
     "forms": {
       "chat-ask": {
         "version": 1,
@@ -72,13 +85,27 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "ChatAssistant",
-            "action": "History",
-            "args": {
-              "userName": "context:userName"
-            }
+            "recordType": "ai.chat-message",
+            "fields": [
+              "id",
+              "role",
+              "content",
+              "created-at"
+            ],
+            "where": {
+              "owner": "$userId"
+            },
+            "sort": [
+              "id"
+            ],
+            "computed": [
+              {
+                "name": "createdDate",
+                "expression": "replace(left(text(row['created-at']), 16), 'T', ' ')"
+              }
+            ]
           }
         }
       }
@@ -124,13 +151,14 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "record.update-where",
           "parameters": {
-            "model": "ChatAssistant",
-            "action": "Clear",
-            "args": {
-              "userName": "context:userName"
-            }
+            "recordType": "ai.chat-message",
+            "where": {
+              "owner": "$userId"
+            },
+            "delete": true,
+            "maxRows": 5000
           },
           "success": {
             "en": "The chat was cleared.",

@@ -1,0 +1,100 @@
+{
+  "kind": "model",
+  "key": "ai.chat-message",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Chat message",
+    "fa": "پیام گفتگو"
+  },
+  "description": {
+    "en": "One line of a user's chat with the assistant; only its own user reads it (table ChatMessages).",
+    "fa": "یک سطر از گفتگوی کاربر با دستیار؛ فقط خود کاربر آن را می‌بیند (جدول ChatMessages)."
+  },
+  "payload": {
+    "model": {
+      "module": "ai",
+      "slug": "chat-message"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "ChatMessages",
+          "key": "ChatMessageId"
+        },
+        "columns": {
+          "owner": "UserId",
+          "role": "Role",
+          "content": "Content"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "owner",
+        "type": "number",
+        "title": {
+          "en": "User",
+          "fa": "کاربر"
+        },
+        "required": true
+      },
+      {
+        "slug": "role",
+        "type": "text",
+        "title": {
+          "en": "Role",
+          "fa": "نقش"
+        },
+        "required": true,
+        "maxLength": 20,
+        "default": "User"
+      },
+      {
+        "slug": "content",
+        "type": "text",
+        "title": {
+          "en": "Text",
+          "fa": "متن"
+        },
+        "required": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "delete"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "where": {
+              "owner": "$userId"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

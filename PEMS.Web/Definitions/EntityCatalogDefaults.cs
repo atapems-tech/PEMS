@@ -75,8 +75,6 @@ internal static class EntityCatalogDefaults
         .Add<ContractApprovalAuthorityRule>("ContractApprovalAuthorityRuleId", e => e.Roles(AdminRoles, AdminRoles)
             .Readable("MinValue", "MaxValue", "CriticalityClass", "RequiredApproverRole", "Description", "Priority", "IsActive")
             .Writable("MinValue", "MaxValue", "CriticalityClass", "RequiredApproverRole", "Description", "Priority", "IsActive"))
-        .Add<RoutingRule>("RoutingRuleId", e => e.Roles(AdminRoles, null).Readable("DocumentCategory", "TargetModule", "AllowAutoRouting", "Description", "IsActive"))
-        .Add<AIConfidenceSettings>("AIConfidenceSettingsId", e => e.Roles(AdminRoles, null).Readable("HighThreshold", "MediumThreshold", "ModifiedDate"))
         .Add<StorageRoute>("StorageRouteId", e => e.Roles(AdminRoles, null).Readable("Module", "DocumentType", "StorageProviderId", "RelativeRootPath", "IsEnabled", "IsDefault", "Priority", "IsActive"))   // R6: the baseline counted the active routes of a provider
         .Add<StorageProvider>("StorageProviderId", e => e.Roles(AdminRoles, null).Readable("Name", "Code", "ProviderType", "Host", "Port", "Username", "RootPath", "BaseUrl", "UseSsl", "UsePassiveMode", "AllowRead", "AllowWrite", "AllowDelete", "IsEnabled", "IsDefault", "LastHealthStatus", "LastHealthCheckAt"))
         // read-only registrations used for related counts and labels
@@ -93,7 +91,6 @@ internal static class EntityCatalogDefaults
             .ReadFields("MaintenancePlan.View", "TagNumber", "Name")   // SCRUM-1250 (ERP round 1): the equipment tag and name of the maintenance plan list, read with MaintenancePlan.View as MaintenancePlanPage.List did
             // SCRUM-1090: the equipment tag, its class and the number of active equipment in the criticality assessments and the published criticality, read with their own view rights
             .ReadFields("CriticalityAssessment.View", "TagNumber", "IsActive", "EquipmentClassId").ReadFields("EquipmentCriticality.View", "TagNumber", "IsActive")
-            .ReadFields("TableExtraction.View", "TagNumber")   // SCRUM-1132 (Robust DEC B11): the matched equipment tag of a table extraction row (TablePage.BatchRows checked TableExtraction.View)
             .ReadFields("CMFinding.View", "TagNumber")   // SCRUM-1083 (B8, coordinator approval, B6 closed): the equipment tag of the findings list, read with CMFinding.View as Finding.List did
             // SCRUM-1089 (B8, coordinator approval, B6 closed): the "Tag - Name" equipment choices of the RCM decision apply form, the class's equipment, read with RCMFMEA.View as RcmFmeaPage.EquipmentOptions checked
             .ReadFields("RCMFMEA.View", "TagNumber", "Name", "IsActive", "EquipmentClassId")
@@ -407,14 +404,7 @@ internal static class EntityCatalogDefaults
             .ReadFields("ProcurementPackage.View", "MRId", "MRQNumber", "ProcurementPackageId", "VendorName", "QuotedAmount", "QuotationStatus", "ApprovalStatus")
             .Writable("MRQNumber", "MRId", "VendorName", "QuotationStatus", "IsActive", "CreatedDate"))
         .Add<DocumentAttachment>("AttachmentId", e => e.Read("OCRProcessing.View")
-            .Readable("AIStatus", "IntakeStage", "IsActive", "FileName", "FileExtension", "UploadDate")
-            .ReadFields("TableExtraction.View", "FileName", "FileExtension", "UploadDate", "AIStatus", "IsActive"))   // SCRUM-1132: the attachment list of table extraction (TablePage.Attachments checked TableExtraction.View)
-        // Robust DEC B11 table (SCRUM-1132): the review batch of a table extraction and its rows, read only with TableExtraction.View as TablePage.BatchHead/BatchRows checked;
-        // confirming, rejecting and linking a row stay on their operations (service rules)
-        .Add<TableExtractionBatch>("TableExtractionBatchId", e => e.Read("TableExtraction.View")
-            .Readable("SourceAttachmentId", "SourceFileName", "ExtractionMethod", "TotalRows", "CreatedDate"))
-        .Add<TableExtractionRow>("TableExtractionRowId", e => e.Read("TableExtraction.View")
-            .Readable("TableExtractionBatchId", "TagNumber", "Description", "JunctionBox", "CableNo", "DcsTagNo", "MatchStatus", "MatchedEquipmentId", "ResultInstrumentId"))
+            .Readable("AIStatus", "IntakeStage", "IsActive", "FileName", "FileExtension", "UploadDate"))
         .Add<Transmittal>("TransmittalId", e => e.Read("Transmittal.View")
             .Readable("TransmittalNo", "ProjectId", "Status", "TransmittalDate", "IsActive")
             // SCRUM-1250 (wave 2, E1-b): a staged import creates the transmittal a submission refers to when it does not exist (no create permission: only an import profile writes it)

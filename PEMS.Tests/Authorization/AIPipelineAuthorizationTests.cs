@@ -44,24 +44,12 @@ public class AIPipelineAuthorizationTests
 
     private class FakeDocumentAIIngestionService : IDocumentAIIngestionService
     {
-        public bool ApproveTagCalled;
-        public bool RejectTagCalled;
         public Task ProcessAttachmentAsync(int attachmentId) => Task.CompletedTask;
-        public Task ApproveExtractedTagAsync(int extractedTagId, int equipmentId, int? reviewedById = null) { ApproveTagCalled = true; return Task.CompletedTask; }
-        public Task RejectExtractedTagAsync(int extractedTagId, string? comment = null, int? reviewedById = null) { RejectTagCalled = true; return Task.CompletedTask; }
-        public Task ApproveExtractedSpecificationAsync(int extractedSpecificationId, int? reviewedById = null) => Task.CompletedTask;
-        public Task RejectExtractedSpecificationAsync(int extractedSpecificationId, string? comment = null, int? reviewedById = null) => Task.CompletedTask;
     }
 
     private class FakeTableExtractionImportService : ITableExtractionImportService
     {
-        public bool ConfirmRowCalled;
-        public bool BulkConfirmCalled;
         public Task<int> StageAsync(int attachmentId, string extractionMethod, List<TableExtractionRowInput> rows, int? createdById) => Task.FromResult(1);
-        public Task ConfirmRowAsync(int rowId, int equipmentId, int? reviewedById) { ConfirmRowCalled = true; return Task.CompletedTask; }
-        public Task RejectRowAsync(int rowId, int? reviewedById, string? comment) => Task.CompletedTask;
-        public Task<(int Confirmed, List<string> Errors)> BulkConfirmMatchedAsync(List<int> rowIds, int? reviewedById)
-        { BulkConfirmCalled = true; return Task.FromResult<(int, List<string>)>((rowIds.Count, new List<string>())); }
     }
 
     private class FakeEngineeringDocumentIntelligenceService : IEngineeringDocumentIntelligenceService
