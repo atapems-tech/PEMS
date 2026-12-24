@@ -80,6 +80,18 @@ The lock (section 4a) checks points 2 to 4 for `main`.
    Read for what a script does not see: a list, label, limit, role or column of one module written in the code, a branch for one case, a component made for one page. Do not audit files the job does not edit.
 5. **The guard protects ok files.** `file_audit.py --check` runs for every pull request to `main`: an ok file that gets a problem is red, and so is an ok mark on a file with one. An edited file that did not get better is a note; the pull request says why. A merge conflict in the lists is solved by `file_audit.py --update`; the merge train runs it once before it merges.
 
+### 0.2d Less code, efficient, as simple as possible (owner 2026-12-24, SCRUM-1378)
+
+**The best line is the one we do not need.** This holds for engines, components, definitions, tests and tools, in every job:
+
+1. **Before writing:** can an existing input, engine or component do it, or can the need be dropped? Use, then extend, then create (section 0.3). A new engine that only passes values on is not made.
+2. **One place per idea.** The same steps twice become one function; the same settings twice in definitions become one shared part or the default. A default is not written down again.
+3. **Short and flat.** A method does one thing and reads from top to bottom: at most 60 code lines and 5 blocks deep. A file has at most 400 code lines and is split by what it does, not by size. Return early instead of nesting.
+4. **No code for "maybe later".** No unused input, option, parameter, layer or interface with one implementation and no test need. What a change makes unused goes in the same change.
+5. **Efficient.** One query for all rows, never one per row; the database filters, sorts and pages; only the needed columns are read; what does not change in a request is read once. A loop over batches is right.
+6. **Simple is not short at any price.** Clear names and one statement per line; packing code onto long lines makes it worse. Checks, rights, row rules, transactions and texts in both languages are never cut to save lines.
+7. **The check:** `python tools/module-guard/simple.py --check --base origin/main --head HEAD` before the push. Red: a **new file** that is over a limit or repeats a block, and a change that leaves the edited code **less simple in sum**. An engine may take a line more when the same change removes more elsewhere. A single file that got worse, a database call in a loop and a packed line are notes: read them. `simple.py <file>` names the method and the line.
+
 ### 0.3 Where a need goes
 
 | The need | The layer | How |
