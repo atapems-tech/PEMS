@@ -90,7 +90,7 @@ public sealed class WarehouseIntakeShippedTests
     [Fact]
     public async Task Nothing_is_requested_when_every_stock_line_is_supplied()
     {
-        var world = World();
+        var world = World(instance: null);   // no open intake: that refusal comes first, as in the old service
         world["needs"] = [Need(1, 4, "Stock"), Need(3, 2, "DirectPurchase")];
 
         Assert.Equal("Whi_Err_NothingToRequest|Whi_Err_NothingToRequest", Column(await SourceAsync("work-order-intake-lines", "answer", world), "refusal"));
