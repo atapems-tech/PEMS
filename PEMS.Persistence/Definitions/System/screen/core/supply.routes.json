@@ -16,6 +16,7 @@
         "key": "supply-routes"
       }
     },
+    "menu": { "in": "supply", "order": 2 },
     "pages": {
       "supply-routes": {
         "version": 1,

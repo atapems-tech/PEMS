@@ -31,6 +31,7 @@
         ]
       }
     },
+    "menu": { "in": "km", "order": 105, "icon": "bi-people" },
     "fields": [
       {
         "name": "code",

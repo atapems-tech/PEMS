@@ -142,6 +142,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -166,6 +167,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -197,6 +199,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -244,6 +247,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -268,6 +272,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -299,6 +304,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },

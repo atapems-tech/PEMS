@@ -1,39 +1,170 @@
 {
   "addresses": {
     "/a/barcode-bulk-generate": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "barcode-bulk-generate",
       "kind": "action",
       "parameters": {
-        "action": "BulkGenerate",
-        "args": {
-          "employeeId": "context:employeeId",
-          "equipmentIds": "field:ids",
-          "symbology": "field:symbology"
-        },
-        "model": "Barcode"
+        "steps": [
+          {
+            "as": "v",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Choose at least one equipment.",
+                    "fa": "حداقل یک تجهیز را انتخاب کنید."
+                  },
+                  "when": "isEmpty(trim(replace(replace(coalesce(values.ids, ''), ',', ''), ';', '')))"
+                }
+              ],
+              "values": {
+                "symbology": "isEmpty(values.symbology) ? 'Code128' : values.symbology"
+              }
+            }
+          },
+          {
+            "as": "plan",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "ids": "param:ids"
+              },
+              "maxRows": 1000,
+              "source": "barcode-equipment-chosen",
+              "texts": {
+                "fresh": {
+                  "row": "{id}",
+                  "separator": ",",
+                  "where": "number(coalesce(row.marked, 0)) == 0"
+                }
+              }
+            }
+          },
+          {
+            "handler": "record.create-rows",
+            "parameters": {
+              "args": {
+                "ids": "param:ids"
+              },
+              "empty": {
+                "en": "Every chosen equipment already has an active barcode.",
+                "fa": "همه‌ی تجهیزات انتخاب‌شده از قبل بارکد فعال دارند."
+              },
+              "maxRows": 1000,
+              "recordType": "barcode.identity",
+              "source": "barcode-equipment-chosen",
+              "values": {
+                "last-printed-at": "now()",
+                "print-count": "1",
+                "symbology": "values.symbology",
+                "target-id": "row.id",
+                "target-type": "'Equipment'"
+              },
+              "where": "number(coalesce(row.marked, 0)) == 0"
+            },
+            "values": {
+              "symbology": "step:v.symbology"
+            }
+          },
+          {
+            "as": "made",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "targetIds": "param:fresh"
+              },
+              "maxRows": 1000,
+              "source": "barcode-made",
+              "texts": {
+                "ids": {
+                  "row": "{id}",
+                  "separator": ","
+                }
+              }
+            },
+            "values": {
+              "fresh": "step:plan.fresh"
+            }
+          }
+        ]
       },
-      "redirect": "/x/barcode-label-sheet?targetType=Equipment&ids={result}",
+      "permission": "Barcode.Approve",
+      "redirect": "/x/barcode-label-sheet?ids={made.ids}",
       "success": {
         "en": "The barcodes were generated.",
         "fa": "بارکدها ساخته شدند."
       }
     },
     "/a/barcode-disable": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "barcode-disable",
       "kind": "action",
       "parameters": {
-        "action": "Disable",
-        "args": {
-          "employeeId": "context:employeeId",
-          "id": "field:id",
-          "reason": "field:reason"
-        },
-        "model": "Barcode"
+        "steps": [
+          {
+            "as": "b",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "The barcode was not found.",
+                "fa": "بارکد پیدا نشد."
+              },
+              "permission": "Barcode.Delete",
+              "recordType": "barcode.identity"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Only an active barcode can be disabled.",
+                    "fa": "فقط بارکد فعال قابل غیرفعال‌سازی است."
+                  },
+                  "when": "values.status != 'Active'"
+                }
+              ]
+            },
+            "values": {
+              "status": "step:b.status"
+            }
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "permission": "Barcode.Delete",
+              "recordType": "barcode.identity",
+              "set": {
+                "disable-reason": "values.reason",
+                "disabled-at": "now()",
+                "disabled-by": "values.actor",
+                "status": "'Disabled'"
+              },
+              "where": {
+                "id": "param:id",
+                "status": "Active"
+              }
+            },
+            "values": {
+              "actor": "context:employeeId",
+              "id": "field:id",
+              "reason": "field:reason"
+            }
+          }
+        ]
       },
+      "permission": "Barcode.Delete",
       "redirect": "/p/barcodes",
       "success": {
         "en": "The barcode was disabled.",
@@ -41,20 +172,84 @@
       }
     },
     "/a/barcode-generate": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "barcode-generate",
       "kind": "action",
       "parameters": {
-        "action": "Generate",
-        "args": {
-          "employeeId": "context:employeeId",
-          "symbology": "field:symbology",
-          "targetId": "field:targetId",
-          "targetType": "field:targetType"
-        },
-        "model": "Barcode"
+        "steps": [
+          {
+            "as": "v",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The target type \"{targetType}\" is not supported.",
+                    "fa": "نوع هدف «{targetType}» پشتیبانی نمی‌شود."
+                  },
+                  "when": "not (values.targetType in ['Equipment', 'MaterialItem', 'Warehouse', 'StorageLocation', 'ProductionBatch'])"
+                }
+              ],
+              "values": {
+                "symbology": "isEmpty(values.symbology) ? 'Code128' : values.symbology"
+              }
+            }
+          },
+          {
+            "as": "t",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "targetId": "param:targetId",
+                "targetType": "param:targetType"
+              },
+              "maxRows": 1,
+              "source": "barcode-target"
+            }
+          },
+          {
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The record ({targetType} #{targetId}) was not found.",
+                    "fa": "رکورد هدف ({targetType} #{targetId}) پیدا نشد."
+                  },
+                  "when": "values.found == '0'"
+                }
+              ]
+            },
+            "values": {
+              "found": "step:t.count"
+            }
+          },
+          {
+            "handler": "record.save",
+            "parameters": {
+              "key": [
+                "target-type",
+                "target-id"
+              ],
+              "keyWhere": {
+                "status": "Active"
+              },
+              "map": {
+                "symbology": "symbology",
+                "targetId": "target-id",
+                "targetType": "target-type"
+              },
+              "onExisting": "keep",
+              "recordType": "barcode.identity"
+            },
+            "values": {
+              "symbology": "step:v.symbology"
+            }
+          }
+        ]
       },
+      "permission": "Barcode.Create",
       "redirect": "/p/barcodes",
       "success": {
         "en": "The barcode was generated.",
@@ -62,37 +257,212 @@
       }
     },
     "/a/barcode-print": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "barcode-print",
       "kind": "action",
       "parameters": {
-        "action": "Print",
-        "args": {
-          "id": "field:id"
-        },
-        "model": "Barcode"
+        "steps": [
+          {
+            "as": "b",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "The barcode was not found.",
+                "fa": "بارکد پیدا نشد."
+              },
+              "permission": "Barcode.Create",
+              "recordType": "barcode.identity"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Only an active barcode can be printed.",
+                    "fa": "فقط بارکد فعال قابل چاپ است."
+                  },
+                  "when": "values.status != 'Active'"
+                }
+              ]
+            },
+            "values": {
+              "status": "step:b.status"
+            }
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "permission": "Barcode.Create",
+              "recordType": "barcode.identity",
+              "set": {
+                "last-printed-at": "now()",
+                "print-count": "row['print-count'] + 1"
+              },
+              "where": {
+                "id": "param:id",
+                "status": "Active"
+              }
+            },
+            "values": {
+              "id": "field:id"
+            }
+          }
+        ]
       },
-      "redirect": "/x/barcode-label-pdf?id={result}",
+      "permission": "Barcode.Create",
+      "redirect": "/x/barcode-label-pdf?id={id}",
       "success": {
         "en": "The print was recorded.",
         "fa": "چاپ ثبت شد."
       }
     },
     "/a/barcode-replace": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "barcode-replace",
       "kind": "action",
       "parameters": {
-        "action": "Replace",
-        "args": {
-          "employeeId": "context:employeeId",
-          "id": "field:id",
-          "symbology": "field:symbology"
-        },
-        "model": "Barcode"
+        "steps": [
+          {
+            "as": "b",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "The barcode was not found.",
+                "fa": "بارکد پیدا نشد."
+              },
+              "permission": "Barcode.Delete",
+              "recordType": "barcode.identity"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "m",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "others",
+                  "recordType": "barcode.identity",
+                  "where": {
+                    "id": {
+                      "ne": "param:id"
+                    },
+                    "status": "Active",
+                    "target-id": "param:target",
+                    "target-type": "param:type"
+                  }
+                }
+              ]
+            },
+            "values": {
+              "id": "field:id",
+              "target": "step:b.target-id",
+              "type": "step:b.target-type"
+            }
+          },
+          {
+            "as": "v",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "This barcode was already revoked or replaced.",
+                    "fa": "این بارکد از قبل باطل یا جایگزین شده است."
+                  },
+                  "when": "values.status in ['Revoked', 'Replaced']"
+                },
+                {
+                  "message": {
+                    "en": "The record already has another active barcode.",
+                    "fa": "این رکورد بارکد فعال دیگری دارد."
+                  },
+                  "when": "values.others != '0'"
+                }
+              ],
+              "values": {
+                "symbology": "isEmpty(values.symbology) ? 'Code128' : values.symbology"
+              }
+            },
+            "values": {
+              "others": "step:m.others",
+              "status": "step:b.status"
+            }
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "permission": "Barcode.Delete",
+              "recordType": "barcode.identity",
+              "set": {
+                "revoke-reason": "'Replaced by a new barcode'",
+                "revoked-at": "now()",
+                "revoked-by": "values.actor",
+                "status": "'Replaced'"
+              },
+              "where": {
+                "id": "param:id"
+              }
+            },
+            "values": {
+              "actor": "context:employeeId",
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "new",
+            "handler": "record.create",
+            "parameters": {
+              "map": {
+                "replaces": "replaces",
+                "symbology": "symbology",
+                "targetId": "target-id",
+                "targetType": "target-type"
+              },
+              "recordType": "barcode.identity"
+            },
+            "values": {
+              "replaces": "field:id",
+              "symbology": "step:v.symbology",
+              "targetId": "step:b.target-id",
+              "targetType": "step:b.target-type"
+            }
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "permission": "Barcode.Delete",
+              "recordType": "barcode.identity",
+              "set": {
+                "replaced-by": "values.next"
+              },
+              "where": {
+                "id": "param:id"
+              }
+            },
+            "values": {
+              "id": "field:id",
+              "next": "step:new.id"
+            }
+          }
+        ]
       },
+      "permission": "Barcode.Delete",
       "redirect": "/p/barcodes",
       "success": {
         "en": "The barcode was replaced.",
@@ -100,53 +470,164 @@
       }
     },
     "/a/barcode-revoke": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "barcode-revoke",
       "kind": "action",
       "parameters": {
-        "action": "Revoke",
-        "args": {
-          "employeeId": "context:employeeId",
-          "id": "field:id",
-          "reason": "field:reason"
-        },
-        "model": "Barcode"
+        "steps": [
+          {
+            "as": "b",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "The barcode was not found.",
+                "fa": "بارکد پیدا نشد."
+              },
+              "permission": "Barcode.Delete",
+              "recordType": "barcode.identity"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "This barcode was already revoked or replaced.",
+                    "fa": "این بارکد از قبل باطل یا جایگزین شده است."
+                  },
+                  "when": "values.status in ['Revoked', 'Replaced']"
+                }
+              ]
+            },
+            "values": {
+              "status": "step:b.status"
+            }
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "permission": "Barcode.Delete",
+              "recordType": "barcode.identity",
+              "set": {
+                "revoke-reason": "values.reason",
+                "revoked-at": "now()",
+                "revoked-by": "values.actor",
+                "status": "'Revoked'"
+              },
+              "where": {
+                "id": "param:id"
+              }
+            },
+            "values": {
+              "actor": "context:employeeId",
+              "id": "field:id",
+              "reason": "field:reason"
+            }
+          }
+        ]
       },
+      "permission": "Barcode.Delete",
       "redirect": "/p/barcodes",
       "success": {
         "en": "The barcode was revoked.",
         "fa": "بارکد باطل شد."
       }
     },
+    "/barcode/identity": {
+      "kind": "slug",
+      "target": "/p/barcode.identity"
+    },
+    "/barcode/identity/new": {
+      "kind": "slug",
+      "target": "/f/barcode.identity"
+    },
+    "/barcode/identity/{id}": {
+      "kind": "slug",
+      "target": "/p/barcode.identity._detail?id={id}"
+    },
+    "/barcode/identity/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/barcode.identity/{id}"
+    },
     "/d/barcode-active": {
       "key": "barcode-active",
       "kind": "data-source",
       "parameters": {
-        "action": "Active",
         "args": {
+          "status": "literal:Active",
           "targetId": "param:targetId",
           "targetType": "param:targetType"
         },
-        "model": "Barcode"
+        "source": "barcode-labelled",
+        "stages": [
+          {
+            "limit": 1
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Barcode.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-asked": {
+      "key": "barcode-asked",
+      "kind": "data-source",
+      "parameters": {
+        "rows": [
+          {
+            "columns": {
+              "asked": "trim(coalesce(param.code, ''))"
+            }
+          }
+        ]
+      },
+      "permission": "Barcode.View",
+      "provider": "figures",
       "serves": "grid"
     },
     "/d/barcode-candidates": {
       "key": "barcode-candidates",
       "kind": "data-source",
       "parameters": {
-        "action": "Candidates",
         "args": {
-          "disciplineId": "param:disciplineId",
-          "equipmentType": "param:equipmentType",
-          "tagSearch": "param:tagSearch"
+          "disciplineId": "param:disciplineId?",
+          "equipmentType": "param:equipmentType?",
+          "tagSearch": "param:tagSearch?"
         },
-        "model": "Barcode"
+        "needs": [
+          "disciplineId",
+          "equipmentType",
+          "tagSearch"
+        ],
+        "source": "barcode-equipment-found",
+        "stages": [
+          {
+            "compute": {
+              "alreadyBarcoded": "number(coalesce(row.marked, 0)) > 0"
+            }
+          },
+          {
+            "select": {
+              "alreadyBarcoded": "alreadyBarcoded",
+              "equipmentId": "id",
+              "equipmentType": "equipmentType",
+              "name": "name",
+              "tagNumber": "tagNumber"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Barcode.Approve",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -154,10 +635,176 @@
       "key": "barcode-disciplines-filter",
       "kind": "data-source",
       "parameters": {
-        "action": "Disciplines",
-        "model": "Barcode"
+        "source": "barcode-equipment-disciplines",
+        "stages": [
+          {
+            "compute": {
+              "value": "text(row.discipline)"
+            }
+          },
+          {
+            "sort": [
+              "label"
+            ]
+          },
+          {
+            "select": {
+              "label": "label",
+              "value": "value"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Barcode.Approve",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-equipment-chosen": {
+      "key": "barcode-equipment-chosen",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "equipmentType": "equipment-type",
+          "tagNumber": "tag-number"
+        },
+        "counts": [
+          {
+            "name": "marked",
+            "on": "id",
+            "parent": "target-id",
+            "permission": "Barcode.Approve",
+            "recordType": "barcode.identity",
+            "where": {
+              "status": "Active",
+              "target-type": "Equipment"
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "tag-number",
+          "name",
+          "equipment-type"
+        ],
+        "permission": "Barcode.Approve",
+        "recordType": "assets.equipment",
+        "sort": [
+          "tag-number"
+        ],
+        "where": {
+          "id": {
+            "in": "param:ids"
+          }
+        }
+      },
+      "permission": "Barcode.Approve",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-equipment-disciplines": {
+      "key": "barcode-equipment-disciplines",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "discipline",
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "Name",
+            "labelAccess": "grid",
+            "name": "label"
+          }
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "count"
+          }
+        ],
+        "permission": "Barcode.Approve",
+        "recordType": "assets.equipment",
+        "where": {
+          "discipline": {
+            "null": false
+          },
+          "is-active": true
+        }
+      },
+      "permission": "Barcode.Approve",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-equipment-found": {
+      "key": "barcode-equipment-found",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "equipmentType": "equipment-type",
+          "tagNumber": "tag-number"
+        },
+        "counts": [
+          {
+            "name": "marked",
+            "on": "id",
+            "parent": "target-id",
+            "permission": "Barcode.Approve",
+            "recordType": "barcode.identity",
+            "where": {
+              "status": "Active",
+              "target-type": "Equipment"
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "tag-number",
+          "name",
+          "equipment-type"
+        ],
+        "limit": 200,
+        "permission": "Barcode.Approve",
+        "recordType": "assets.equipment",
+        "sort": [
+          "tag-number"
+        ],
+        "where": {
+          "discipline": "param:disciplineId?",
+          "equipment-type": "param:equipmentType?",
+          "is-active": true,
+          "tag-number": {
+            "contains": "param:tagSearch?"
+          }
+        }
+      },
+      "permission": "Barcode.Approve",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-equipment-types": {
+      "key": "barcode-equipment-types",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "equipment-type",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "count"
+          }
+        ],
+        "permission": "Barcode.Approve",
+        "recordType": "assets.equipment",
+        "where": {
+          "equipment-type": {
+            "null": false
+          },
+          "is-active": true
+        }
+      },
+      "permission": "Barcode.Approve",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -165,10 +812,26 @@
       "key": "barcode-equipment-types-filter",
       "kind": "data-source",
       "parameters": {
-        "action": "EquipmentTypes",
-        "model": "Barcode"
+        "source": "barcode-equipment-types",
+        "stages": [
+          {
+            "where": "not isEmpty(row['equipment-type'])"
+          },
+          {
+            "select": {
+              "label": "equipment-type",
+              "value": "equipment-type"
+            }
+          },
+          {
+            "sort": [
+              "label"
+            ]
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Barcode.Approve",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -178,11 +841,11 @@
       "parameters": {
         "datasets": {
           "labels": {
-            "action": "LabelPdf",
             "args": {
-              "id": "param:id"
+              "ids": "param:id"
             },
-            "model": "Barcode"
+            "required": true,
+            "source": "barcode-labels"
           }
         },
         "disposition": "attachment",
@@ -212,16 +875,18 @@
               "type": "text"
             },
             {
-              "field": "svg",
+              "field": "code",
               "height": 100,
               "showWhen": "isQr",
-              "type": "svg"
+              "symbology": "{{symbology}}",
+              "type": "code"
             },
             {
-              "field": "svg",
+              "field": "code",
               "height": 55,
               "showWhen": "isLinear",
-              "type": "svg"
+              "symbology": "{{symbology}}",
+              "type": "code"
             },
             {
               "align": "center",
@@ -252,6 +917,7 @@
           "pagePerRecord": "labels"
         }
       },
+      "permission": "Barcode.View",
       "provider": "pdf",
       "serves": "provider"
     },
@@ -261,12 +927,11 @@
       "parameters": {
         "datasets": {
           "labels": {
-            "action": "LabelSheet",
             "args": {
-              "ids": "param:ids",
-              "targetType": "param:targetType"
+              "ids": "param:ids"
             },
-            "model": "Barcode"
+            "required": true,
+            "source": "barcode-labels"
           }
         },
         "disposition": "attachment",
@@ -296,16 +961,18 @@
               "type": "text"
             },
             {
-              "field": "svg",
+              "field": "code",
               "height": 100,
               "showWhen": "isQr",
-              "type": "svg"
+              "symbology": "{{symbology}}",
+              "type": "code"
             },
             {
-              "field": "svg",
+              "field": "code",
               "height": 55,
               "showWhen": "isLinear",
-              "type": "svg"
+              "symbology": "{{symbology}}",
+              "type": "code"
             },
             {
               "align": "center",
@@ -336,31 +1003,143 @@
           "pagePerRecord": "labels"
         }
       },
+      "permission": "Barcode.View",
       "provider": "pdf",
       "serves": "provider"
+    },
+    "/d/barcode-labelled": {
+      "key": "barcode-labelled",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "code": "param:code?",
+          "ids": "param:ids?",
+          "status": "param:status?",
+          "targetId": "param:targetId?",
+          "targetType": "param:targetType?"
+        },
+        "source": "barcode-rows",
+        "stages": [
+          {
+            "compute": {
+              "label": "coalesce(row.targetType == 'Equipment' ? row.equipmentName : row.targetType == 'MaterialItem' ? row.materialItemName : row.targetType == 'Warehouse' ? row.warehouseName : row.targetType == 'StorageLocation' ? row.storageLocationName : row.targetType == 'ProductionBatch' ? row.productionBatchName : '', '')"
+            }
+          },
+          {
+            "select": {
+              "barcodeIdentityId": "id",
+              "code": "code",
+              "createdDate": "createdDate",
+              "label": "label",
+              "printCount": "printCount",
+              "status": "status",
+              "symbology": "symbology",
+              "targetId": "targetId",
+              "targetType": "targetType"
+            }
+          }
+        ]
+      },
+      "permission": "Barcode.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-labels": {
+      "key": "barcode-labels",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "ids": "param:ids"
+        },
+        "source": "barcode-labelled",
+        "stages": [
+          {
+            "compute": {
+              "isLinear": "row.symbology != 'QR'",
+              "isQr": "row.symbology == 'QR'",
+              "metaLine": "'Generated ' + left(text(row.createdDate), 10)",
+              "subtitleLine": "row.targetType",
+              "titleLine": "isEmpty(row.label) ? row.targetType + ' #' + text(row.targetId) : row.label"
+            }
+          }
+        ]
+      },
+      "permission": "Barcode.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-made": {
+      "key": "barcode-made",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id"
+        ],
+        "permission": "Barcode.Approve",
+        "recordType": "barcode.identity",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "status": "Active",
+          "target-id": {
+            "in": "param:targetIds"
+          },
+          "target-type": "Equipment"
+        }
+      },
+      "permission": "Barcode.Approve",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/d/barcode-png": {
       "key": "barcode-png",
       "kind": "data-source",
       "parameters": {
-        "action": "Png",
         "args": {
-          "id": "param:id"
+          "ids": "param:id"
         },
-        "disposition": "inline",
-        "model": "Barcode"
+        "code": "code",
+        "format": "png",
+        "source": "barcode-labelled",
+        "symbology": "symbology"
       },
-      "provider": "operation-file",
+      "permission": "Barcode.View",
+      "provider": "code-image",
       "serves": "provider"
     },
     "/d/barcode-recent": {
       "key": "barcode-recent",
       "kind": "data-source",
       "parameters": {
-        "action": "Recent",
-        "model": "Barcode"
+        "as": {
+          "barcodeIdentityId": "id",
+          "createdDate": "created-at",
+          "printCount": "print-count",
+          "targetId": "target-id",
+          "targetType": "target-type"
+        },
+        "fields": [
+          "id",
+          "code",
+          "symbology",
+          "target-type",
+          "target-id",
+          "status",
+          "created-at",
+          "print-count"
+        ],
+        "limit": 50,
+        "recordType": "barcode.identity",
+        "sort": [
+          "-created-at"
+        ]
       },
-      "provider": "operation",
+      "permission": "Barcode.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -368,15 +1147,75 @@
       "key": "barcode-resolution",
       "kind": "data-source",
       "parameters": {
-        "action": "Resolve",
         "args": {
-          "code": "param:code",
-          "expectedTargetId": "param:expectedTargetId",
-          "expectedTargetType": "param:expectedTargetType"
+          "code": "param:code?"
         },
-        "model": "Barcode"
+        "source": "barcode-asked",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "code": "row:asked"
+              },
+              "columns": {
+                "label": "label",
+                "status": "status",
+                "targetId": "targetId",
+                "targetType": "targetType"
+              },
+              "source": "barcode-labelled"
+            }
+          },
+          {
+            "compute": {
+              "errorCode": "isEmpty(row.asked) ? 'BARCODE_INVALID' : isEmpty(row.status) ? 'BARCODE_NOT_FOUND' : row.status == 'Active' ? '' : row.status == 'Disabled' ? 'BARCODE_DISABLED' : 'BARCODE_REVOKED'",
+              "mismatch": "row.status == 'Active' and not isEmpty(param.expectedTargetType) and not isEmpty(param.expectedTargetId) and (lower(row.targetType) != lower(param.expectedTargetType) or text(row.targetId) != text(param.expectedTargetId))",
+              "success": "row.status == 'Active'",
+              "targetUrl": "row.status != 'Active' ? '' : row.targetType == 'Equipment' ? '/Equipment/Details/' + text(row.targetId) : row.targetType == 'MaterialItem' ? '/p/material-item-details?id=' + text(row.targetId) : row.targetType in ['Warehouse', 'StorageLocation'] ? '/p/inventory-master-data' : ''"
+            }
+          },
+          {
+            "texts": {
+              "errorMessage": {
+                "of": "errorCode",
+                "texts": {
+                  "BARCODE_DISABLED": {
+                    "en": "This barcode is disabled.",
+                    "fa": "این بارکد غیرفعال است."
+                  },
+                  "BARCODE_INVALID": {
+                    "en": "The code is empty.",
+                    "fa": "بارکد خالی است."
+                  },
+                  "BARCODE_NOT_FOUND": {
+                    "en": "This barcode is not known in PEMS.",
+                    "fa": "این بارکد در PEMS شناخته‌شده نیست."
+                  },
+                  "BARCODE_REVOKED": {
+                    "en": "This barcode was revoked or replaced.",
+                    "fa": "این بارکد باطل یا جایگزین شده است."
+                  }
+                }
+              }
+            }
+          },
+          {
+            "select": {
+              "errorCode": "errorCode",
+              "errorMessage": "errorMessage",
+              "label": "label",
+              "mismatch": "mismatch",
+              "status": "status",
+              "success": "success",
+              "targetId": "targetId",
+              "targetType": "targetType",
+              "targetUrl": "targetUrl"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Barcode.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -384,29 +1223,276 @@
       "key": "barcode-resolve-json",
       "kind": "data-source",
       "parameters": {
-        "action": "ResolveJson",
         "args": {
-          "code": "param:code"
+          "code": "param:code?"
         },
-        "disposition": "inline",
-        "model": "Barcode"
+        "first": true,
+        "source": "barcode-resolution"
       },
-      "provider": "operation-file",
+      "permission": "Barcode.View",
+      "provider": "rows-json",
       "serves": "provider"
+    },
+    "/d/barcode-rows": {
+      "key": "barcode-rows",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "createdDate": "created-at",
+          "printCount": "print-count",
+          "targetId": "target-id",
+          "targetType": "target-type"
+        },
+        "fields": [
+          "id",
+          "code",
+          "symbology",
+          "target-type",
+          "target-id",
+          "status",
+          "created-at",
+          "print-count"
+        ],
+        "lookups": [
+          {
+            "from": "target-id",
+            "label": "{TagNumber} - {Name}",
+            "labelAccess": "grid",
+            "name": "equipmentName",
+            "target": "entity:Equipment"
+          },
+          {
+            "from": "target-id",
+            "label": "{MaterialCode} - {Description}",
+            "labelAccess": "grid",
+            "name": "materialItemName",
+            "target": "entity:MaterialItem"
+          },
+          {
+            "from": "target-id",
+            "label": "{Code} - {Name}",
+            "labelAccess": "grid",
+            "name": "warehouseName",
+            "target": "entity:Warehouse"
+          },
+          {
+            "from": "target-id",
+            "label": "{Code} - {Name}",
+            "labelAccess": "grid",
+            "name": "storageLocationName",
+            "target": "entity:StorageLocation"
+          },
+          {
+            "from": "target-id",
+            "label": "{BatchNumber} - {QualityStatus}",
+            "labelAccess": "grid",
+            "name": "productionBatchName",
+            "target": "entity:ProductionBatch"
+          }
+        ],
+        "recordType": "barcode.identity",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "code": "param:code?",
+          "id": {
+            "in": "param:ids?"
+          },
+          "status": "param:status?",
+          "target-id": "param:targetId?",
+          "target-type": "param:targetType?"
+        }
+      },
+      "permission": "Barcode.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/d/barcode-svg": {
       "key": "barcode-svg",
       "kind": "data-source",
       "parameters": {
-        "action": "Svg",
         "args": {
-          "id": "param:id"
+          "ids": "param:id"
         },
-        "disposition": "inline",
-        "model": "Barcode"
+        "code": "code",
+        "format": "svg",
+        "source": "barcode-labelled",
+        "symbology": "symbology"
       },
-      "provider": "operation-file",
+      "permission": "Barcode.View",
+      "provider": "code-image",
       "serves": "provider"
+    },
+    "/d/barcode-target": {
+      "key": "barcode-target",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "id": "param:targetId"
+        },
+        "source": "barcode-target-equipment",
+        "stages": [
+          {
+            "compute": {
+              "type": "'Equipment'"
+            }
+          },
+          {
+            "union": {
+              "args": {
+                "id": "param:targetId"
+              },
+              "source": "barcode-target-material"
+            }
+          },
+          {
+            "compute": {
+              "type": "isEmpty(row.type) ? 'MaterialItem' : row.type"
+            }
+          },
+          {
+            "union": {
+              "args": {
+                "id": "param:targetId"
+              },
+              "source": "barcode-target-warehouse"
+            }
+          },
+          {
+            "compute": {
+              "type": "isEmpty(row.type) ? 'Warehouse' : row.type"
+            }
+          },
+          {
+            "union": {
+              "args": {
+                "id": "param:targetId"
+              },
+              "source": "barcode-target-location"
+            }
+          },
+          {
+            "compute": {
+              "type": "isEmpty(row.type) ? 'StorageLocation' : row.type"
+            }
+          },
+          {
+            "union": {
+              "args": {
+                "id": "param:targetId"
+              },
+              "source": "barcode-target-batch"
+            }
+          },
+          {
+            "compute": {
+              "type": "isEmpty(row.type) ? 'ProductionBatch' : row.type"
+            }
+          },
+          {
+            "where": "row.type == param.targetType"
+          },
+          {
+            "select": {
+              "type": "type"
+            }
+          }
+        ]
+      },
+      "permission": "Barcode.Create",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-target-batch": {
+      "key": "barcode-target-batch",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id"
+        ],
+        "permission": "Barcode.Create",
+        "recordType": "production.batch",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "Barcode.Create",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-target-equipment": {
+      "key": "barcode-target-equipment",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id"
+        ],
+        "permission": "Barcode.Create",
+        "recordType": "assets.equipment",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "Barcode.Create",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-target-location": {
+      "key": "barcode-target-location",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "StorageLocation",
+        "fields": [
+          "Code"
+        ],
+        "where": {
+          "StorageLocationId": "param:id"
+        }
+      },
+      "permission": "Barcode.Create",
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-target-material": {
+      "key": "barcode-target-material",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id"
+        ],
+        "permission": "Barcode.Create",
+        "recordType": "warehouse.material-item",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "Barcode.Create",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/barcode-target-warehouse": {
+      "key": "barcode-target-warehouse",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Warehouse",
+        "fields": [
+          "Code"
+        ],
+        "where": {
+          "WarehouseId": "param:id"
+        }
+      },
+      "permission": "Barcode.Create",
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/f/barcode-bulk-generate": {
       "fieldOrder": [
@@ -439,6 +1525,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "symbology": {
@@ -478,6 +1565,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -521,6 +1609,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "symbology": {
@@ -560,6 +1649,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -599,6 +1689,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -623,6 +1714,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -662,6 +1754,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -686,6 +1779,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -742,6 +1836,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "targetId": {
@@ -765,6 +1860,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "targetType": {
@@ -788,6 +1884,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -844,6 +1941,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "targetId": {
@@ -867,6 +1965,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "targetType": {
@@ -890,6 +1989,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -928,6 +2028,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -966,6 +2067,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1005,6 +2107,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "symbology": {
@@ -1044,6 +2147,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1083,6 +2187,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "symbology": {
@@ -1122,6 +2227,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1161,6 +2267,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1185,6 +2292,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1224,6 +2332,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1248,6 +2357,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1259,6 +2369,14 @@
         "en": "Revoke a barcode (never reactivated)",
         "fa": "ابطال بارکد (هرگز فعال نمی‌شود)"
       }
+    },
+    "/f/barcode.identity": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/barcode.identity/{id}": {
+      "found": false,
+      "kind": "form"
     },
     "/p/barcode-bulk": {
       "key": "barcode-bulk",
@@ -1797,6 +2915,14 @@
         "fa": "تطبیق بارکد"
       }
     },
+    "/p/barcode.identity": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/barcode.identity._detail": {
+      "found": false,
+      "kind": "page"
+    },
     "redirect /Barcode/BulkGenerate": {
       "declared": "/p/barcode-bulk",
       "definition": "legacy-redirects",
@@ -1852,16 +2978,31 @@
     ],
     "data-source": [
       "barcode-active",
+      "barcode-asked",
       "barcode-candidates",
       "barcode-disciplines-filter",
+      "barcode-equipment-chosen",
+      "barcode-equipment-disciplines",
+      "barcode-equipment-found",
+      "barcode-equipment-types",
       "barcode-equipment-types-filter",
       "barcode-label-pdf",
       "barcode-label-sheet",
+      "barcode-labelled",
+      "barcode-labels",
+      "barcode-made",
       "barcode-png",
       "barcode-recent",
       "barcode-resolution",
       "barcode-resolve-json",
-      "barcode-svg"
+      "barcode-rows",
+      "barcode-svg",
+      "barcode-target",
+      "barcode-target-batch",
+      "barcode-target-equipment",
+      "barcode-target-location",
+      "barcode-target-material",
+      "barcode-target-warehouse"
     ],
     "form": [
       "barcode-bulk-generate",
@@ -1871,26 +3012,81 @@
       "barcode-replace",
       "barcode-revoke"
     ],
+    "model": [
+      "barcode.identity"
+    ],
     "page": [
       "barcode-bulk",
       "barcode-scan",
       "barcode-verify"
+    ],
+    "permission-set": [
+      "barcode-defaults"
     ]
   },
   "facts": {
     "flows": {},
-    "records": {}
+    "records": {
+      "barcode.identity": {
+        "fields": {
+          "code": {
+            "numbering": "PEMS-BR-{random:16}",
+            "unique": true
+          },
+          "disable-reason": {},
+          "disabled-at": {},
+          "disabled-by": {},
+          "generated-by": {
+            "default": "$employee"
+          },
+          "last-printed-at": {},
+          "print-count": {
+            "default": 0
+          },
+          "replaced-by": {},
+          "replaces": {},
+          "revoke-reason": {},
+          "revoked-at": {},
+          "revoked-by": {},
+          "status": {
+            "default": "Active"
+          },
+          "symbology": {
+            "default": "Code128"
+          },
+          "target-id": {},
+          "target-type": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "Barcode.View",
+            "roles": []
+          },
+          {
+            "permission": "Barcode.Create",
+            "roles": []
+          },
+          {
+            "permission": "Barcode.Approve",
+            "roles": []
+          },
+          {
+            "permission": "Barcode.Delete",
+            "roles": []
+          }
+        ],
+        "write": {
+          "delete": "barcode.identity.delete"
+        }
+      }
+    }
   },
   "group": "platform/barcode",
   "menus": {},
   "roles": {
     "(nothing)": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -1909,11 +3105,6 @@
     },
     "Admin": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -1932,11 +3123,6 @@
     },
     "Avl.Manager": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -1955,11 +3141,6 @@
     },
     "Avl.Specialist": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -1978,11 +3159,6 @@
     },
     "Avl.Viewer": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2001,11 +3177,6 @@
     },
     "ContractManager": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2024,11 +3195,6 @@
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2047,11 +3213,6 @@
     },
     "CorpStrategy.Council": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2070,11 +3231,6 @@
     },
     "CorpStrategy.Office": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2093,11 +3249,6 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2116,11 +3267,6 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2139,11 +3285,6 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2162,11 +3303,6 @@
     },
     "Definitions.Editor": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2185,11 +3321,6 @@
     },
     "DisciplineEngineer": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2208,11 +3339,6 @@
     },
     "DocumentController": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2238,16 +3364,31 @@
         "/a/barcode-replace": true,
         "/a/barcode-revoke": true,
         "/d/barcode-active": true,
+        "/d/barcode-asked": true,
         "/d/barcode-candidates": true,
         "/d/barcode-disciplines-filter": true,
+        "/d/barcode-equipment-chosen": true,
+        "/d/barcode-equipment-disciplines": true,
+        "/d/barcode-equipment-found": true,
+        "/d/barcode-equipment-types": true,
         "/d/barcode-equipment-types-filter": true,
         "/d/barcode-label-pdf": true,
         "/d/barcode-label-sheet": true,
+        "/d/barcode-labelled": true,
+        "/d/barcode-labels": true,
+        "/d/barcode-made": true,
         "/d/barcode-png": true,
         "/d/barcode-recent": true,
         "/d/barcode-resolution": true,
         "/d/barcode-resolve-json": true,
+        "/d/barcode-rows": true,
         "/d/barcode-svg": true,
+        "/d/barcode-target": true,
+        "/d/barcode-target-batch": true,
+        "/d/barcode-target-equipment": true,
+        "/d/barcode-target-location": true,
+        "/d/barcode-target-material": true,
+        "/d/barcode-target-warehouse": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2283,11 +3424,6 @@
     },
     "EngineeringSupervisor": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2306,11 +3442,6 @@
     },
     "Erm.Auditor": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2329,11 +3460,6 @@
     },
     "Erm.Committee": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2352,11 +3478,6 @@
     },
     "Erm.RiskExpert": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2375,11 +3496,6 @@
     },
     "Erm.RiskManager": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2398,11 +3514,6 @@
     },
     "Erm.RiskOwner": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2421,11 +3532,6 @@
     },
     "Finance": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2444,11 +3550,6 @@
     },
     "HSE": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2467,11 +3568,6 @@
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2490,11 +3586,6 @@
     },
     "Indicators.Owner": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2513,11 +3604,6 @@
     },
     "Knowledge.Committee": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2536,11 +3622,6 @@
     },
     "Knowledge.Contributor": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2559,11 +3640,6 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2582,11 +3658,6 @@
     },
     "Knowledge.Hr": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2605,11 +3676,6 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2628,11 +3694,6 @@
     },
     "Knowledge.Specialist": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2651,11 +3712,6 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2674,11 +3730,6 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2697,11 +3748,6 @@
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2720,11 +3766,6 @@
     },
     "Legal": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2743,11 +3784,6 @@
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2766,11 +3802,6 @@
     },
     "MNT.Expert": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2789,11 +3820,6 @@
     },
     "MNT.Manager": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2812,11 +3838,6 @@
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2835,11 +3856,6 @@
     },
     "MNT.PlanningHead": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2858,11 +3874,6 @@
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2888,16 +3899,31 @@
         "/a/barcode-replace": true,
         "/a/barcode-revoke": true,
         "/d/barcode-active": true,
+        "/d/barcode-asked": true,
         "/d/barcode-candidates": true,
         "/d/barcode-disciplines-filter": true,
+        "/d/barcode-equipment-chosen": true,
+        "/d/barcode-equipment-disciplines": true,
+        "/d/barcode-equipment-found": true,
+        "/d/barcode-equipment-types": true,
         "/d/barcode-equipment-types-filter": true,
         "/d/barcode-label-pdf": true,
         "/d/barcode-label-sheet": true,
+        "/d/barcode-labelled": true,
+        "/d/barcode-labels": true,
+        "/d/barcode-made": true,
         "/d/barcode-png": true,
         "/d/barcode-recent": true,
         "/d/barcode-resolution": true,
         "/d/barcode-resolve-json": true,
+        "/d/barcode-rows": true,
         "/d/barcode-svg": true,
+        "/d/barcode-target": true,
+        "/d/barcode-target-batch": true,
+        "/d/barcode-target-equipment": true,
+        "/d/barcode-target-location": true,
+        "/d/barcode-target-material": true,
+        "/d/barcode-target-warehouse": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2933,11 +3959,6 @@
     },
     "Maturity.Assessor": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2956,11 +3977,6 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -2979,11 +3995,6 @@
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3002,11 +4013,6 @@
     },
     "PRC.Buyer": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3025,11 +4031,6 @@
     },
     "PRC.Manager": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3048,11 +4049,6 @@
     },
     "Productivity.Assessor": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3071,11 +4067,6 @@
     },
     "Productivity.Committee": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3094,11 +4085,6 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3117,11 +4103,6 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3140,11 +4121,6 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3163,11 +4139,6 @@
     },
     "Productivity.Specialist": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3186,11 +4157,6 @@
     },
     "Productivity.UnitManager": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3209,11 +4175,6 @@
     },
     "QAManager": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3232,11 +4193,6 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3255,11 +4211,6 @@
     },
     "Services.Analyst": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3278,11 +4229,6 @@
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3301,11 +4247,6 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3324,11 +4265,6 @@
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3347,11 +4283,6 @@
     },
     "Services.Manager": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3370,11 +4301,6 @@
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3393,11 +4319,6 @@
     },
     "Services.Requester": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3416,11 +4337,6 @@
     },
     "Services.Security": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3439,11 +4355,6 @@
     },
     "Services.SportOfficer": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3462,11 +4373,6 @@
     },
     "Services.TravelOfficer": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3485,11 +4391,6 @@
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3508,11 +4409,6 @@
     },
     "Supply.Buyer": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3531,11 +4427,6 @@
     },
     "Supply.Committee": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3554,11 +4445,6 @@
     },
     "Supply.Evaluator": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3577,11 +4463,6 @@
     },
     "Supply.Expeditor": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3600,11 +4481,6 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3623,11 +4499,6 @@
     },
     "Supply.Manager": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3646,11 +4517,6 @@
     },
     "Supply.Planner": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3669,11 +4535,6 @@
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3692,11 +4553,6 @@
     },
     "Survey.Analyst": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3715,11 +4571,6 @@
     },
     "Survey.Manager": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3738,11 +4589,6 @@
     },
     "Survey.Respondent": {
       "may": {
-        "/d/barcode-label-pdf": true,
-        "/d/barcode-label-sheet": true,
-        "/d/barcode-png": true,
-        "/d/barcode-resolve-json": true,
-        "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3768,16 +4614,31 @@
         "/a/barcode-replace": true,
         "/a/barcode-revoke": true,
         "/d/barcode-active": true,
+        "/d/barcode-asked": true,
         "/d/barcode-candidates": true,
         "/d/barcode-disciplines-filter": true,
+        "/d/barcode-equipment-chosen": true,
+        "/d/barcode-equipment-disciplines": true,
+        "/d/barcode-equipment-found": true,
+        "/d/barcode-equipment-types": true,
         "/d/barcode-equipment-types-filter": true,
         "/d/barcode-label-pdf": true,
         "/d/barcode-label-sheet": true,
+        "/d/barcode-labelled": true,
+        "/d/barcode-labels": true,
+        "/d/barcode-made": true,
         "/d/barcode-png": true,
         "/d/barcode-recent": true,
         "/d/barcode-resolution": true,
         "/d/barcode-resolve-json": true,
+        "/d/barcode-rows": true,
         "/d/barcode-svg": true,
+        "/d/barcode-target": true,
+        "/d/barcode-target-batch": true,
+        "/d/barcode-target-equipment": true,
+        "/d/barcode-target-location": true,
+        "/d/barcode-target-material": true,
+        "/d/barcode-target-warehouse": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3814,12 +4675,16 @@
     "Viewer": {
       "may": {
         "/d/barcode-active": true,
+        "/d/barcode-asked": true,
         "/d/barcode-label-pdf": true,
         "/d/barcode-label-sheet": true,
+        "/d/barcode-labelled": true,
+        "/d/barcode-labels": true,
         "/d/barcode-png": true,
         "/d/barcode-recent": true,
         "/d/barcode-resolution": true,
         "/d/barcode-resolve-json": true,
+        "/d/barcode-rows": true,
         "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
@@ -3851,12 +4716,16 @@
     "WH.Manager": {
       "may": {
         "/d/barcode-active": true,
+        "/d/barcode-asked": true,
         "/d/barcode-label-pdf": true,
         "/d/barcode-label-sheet": true,
+        "/d/barcode-labelled": true,
+        "/d/barcode-labels": true,
         "/d/barcode-png": true,
         "/d/barcode-recent": true,
         "/d/barcode-resolution": true,
         "/d/barcode-resolve-json": true,
+        "/d/barcode-rows": true,
         "/d/barcode-svg": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
@@ -3890,13 +4759,23 @@
         "/a/barcode-generate": true,
         "/a/barcode-print": true,
         "/d/barcode-active": true,
+        "/d/barcode-asked": true,
         "/d/barcode-label-pdf": true,
         "/d/barcode-label-sheet": true,
+        "/d/barcode-labelled": true,
+        "/d/barcode-labels": true,
         "/d/barcode-png": true,
         "/d/barcode-recent": true,
         "/d/barcode-resolution": true,
         "/d/barcode-resolve-json": true,
+        "/d/barcode-rows": true,
         "/d/barcode-svg": true,
+        "/d/barcode-target": true,
+        "/d/barcode-target-batch": true,
+        "/d/barcode-target-equipment": true,
+        "/d/barcode-target-location": true,
+        "/d/barcode-target-material": true,
+        "/d/barcode-target-warehouse": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,

@@ -40,6 +40,7 @@
         ]
       }
     },
+    "menu": { "in": "services", "order": 41, "key": "services-quota-delivery" },
     "fields": [
       {
         "slug": "number",

@@ -534,6 +534,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "targetVersionId": {
@@ -558,6 +559,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -597,6 +599,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "targetVersionId": {
@@ -621,6 +624,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -660,6 +664,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         }
@@ -700,6 +705,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         }
@@ -742,6 +748,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -767,6 +774,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -791,6 +799,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -832,6 +841,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -857,6 +867,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -881,6 +892,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -960,6 +972,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "businessStatus": {
@@ -984,6 +997,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -1008,6 +1022,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1032,6 +1047,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "minimumApprovalCount": {
@@ -1056,6 +1072,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -1080,6 +1097,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -1104,6 +1122,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responsibleEmployeeId": {
@@ -1128,6 +1147,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responsibleRole": {
@@ -1152,6 +1172,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1177,6 +1198,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "stageType": {
@@ -1216,6 +1238,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "timeoutHours": {
@@ -1240,6 +1263,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1319,6 +1343,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "businessStatus": {
@@ -1343,6 +1368,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -1367,6 +1393,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1391,6 +1418,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "minimumApprovalCount": {
@@ -1415,6 +1443,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -1439,6 +1468,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -1463,6 +1493,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responsibleEmployeeId": {
@@ -1487,6 +1518,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responsibleRole": {
@@ -1511,6 +1543,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1536,6 +1569,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "stageType": {
@@ -1575,6 +1609,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "timeoutHours": {
@@ -1599,6 +1634,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1678,6 +1714,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "businessStatus": {
@@ -1702,6 +1739,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -1726,6 +1764,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1750,6 +1789,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "minimumApprovalCount": {
@@ -1774,6 +1814,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -1798,6 +1839,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -1822,6 +1864,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responsibleEmployeeId": {
@@ -1846,6 +1889,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responsibleRole": {
@@ -1870,6 +1914,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1895,6 +1940,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "stageType": {
@@ -1934,6 +1980,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "timeoutHours": {
@@ -1958,6 +2005,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2037,6 +2085,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "businessStatus": {
@@ -2061,6 +2110,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -2085,6 +2135,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2109,6 +2160,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "minimumApprovalCount": {
@@ -2133,6 +2185,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -2157,6 +2210,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nameFa": {
@@ -2181,6 +2235,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responsibleEmployeeId": {
@@ -2205,6 +2260,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responsibleRole": {
@@ -2229,6 +2285,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2254,6 +2311,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "stageType": {
@@ -2293,6 +2351,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "timeoutHours": {
@@ -2317,6 +2376,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2364,6 +2424,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "conditionExpression": {
@@ -2388,6 +2449,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2412,6 +2474,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fromStageId": {
@@ -2436,6 +2499,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "label": {
@@ -2460,6 +2524,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "labelFa": {
@@ -2484,6 +2549,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -2508,6 +2574,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requiredPermission": {
@@ -2532,6 +2599,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "toStageId": {
@@ -2556,6 +2624,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2603,6 +2672,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "conditionExpression": {
@@ -2627,6 +2697,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2651,6 +2722,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fromStageId": {
@@ -2675,6 +2747,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "label": {
@@ -2699,6 +2772,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "labelFa": {
@@ -2723,6 +2797,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -2747,6 +2822,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requiredPermission": {
@@ -2771,6 +2847,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "toStageId": {
@@ -2795,6 +2872,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2842,6 +2920,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "conditionExpression": {
@@ -2866,6 +2945,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2890,6 +2970,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fromStageId": {
@@ -2914,6 +2995,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "label": {
@@ -2938,6 +3020,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "labelFa": {
@@ -2962,6 +3045,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -2986,6 +3070,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requiredPermission": {
@@ -3010,6 +3095,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "toStageId": {
@@ -3034,6 +3120,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3081,6 +3168,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "conditionExpression": {
@@ -3105,6 +3193,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -3129,6 +3218,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fromStageId": {
@@ -3153,6 +3243,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "label": {
@@ -3177,6 +3268,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "labelFa": {
@@ -3201,6 +3293,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -3225,6 +3318,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requiredPermission": {
@@ -3249,6 +3343,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "toStageId": {
@@ -3273,6 +3368,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -5505,7 +5601,11 @@
       "kind": "Link",
       "order": 30,
       "parent": "admin.sub.access",
-      "rule": "Module:Administration",
+      "rule": "Always",
+      "title": {
+        "en": "Workflow Management",
+        "fa": "مدیریت گردش‌کار"
+      },
       "titleKey": "Workflow Management",
       "url": "/p/workflow-management"
     }

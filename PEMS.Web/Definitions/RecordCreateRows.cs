@@ -12,7 +12,7 @@ namespace PEMS.Web.Definitions;
 // create pipeline (rules, unique, numbering, audit, stamps), all of them or none.
 //   { "handler": "record.create-rows", "as": "made", "values": { "days": "literal:90", "actor": "context:userName" }, "parameters": {
 //       "recordType": "shop.notice", "gate": "create",
-//       "source": "late-orders", "args": { "days": "param:days" }, "maxRows": 500,        the rows (the args of rows-pipeline over the step's values), or
+//       "source": "late-orders", "args": { "days": "param:days" }, "maxRows": 500,        the rows (the args of rows-pipeline over the step's values; "all": true in place of maxRows: every row, in batches), or
 //       "lines": { "of": "text", "limit": 5 },                                             the lines of the step value text: row.text, row.index (from 1), or its cells (RowsOfLines)
 //       "where": "row.count >= 3",                                                         keeps the rows it holds for
 //       "values": { "order": "row.id", "note": "'Late: ' + row.title", "by": "values.actor" },   field to an expression over row and values
@@ -41,6 +41,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
         foreach (var name in Properties.Unknown(parameters)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of record.create-rows."));
         RecordGates.CheckParameter(parameters, errors);
         RowsReadStep.CheckSource(parameters, MaxRows, errors);
+        RowsInBatches.Check(parameters, errors);
         void Expression(JsonNode? node, string at)
         {
             if (EntityJson.Str(node) is not { Length: > 0 and <= 4000 } source) errors.Add(new(at, "wrong-type", "Def_Err_Type", "An expression over row and values is expected."));
@@ -122,30 +123,37 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : IActio
         if (!await RecordAccess.CanWriteAsync(services, type, type.CreatePermission, invocation.Roles, ct)) return ActionOutcome.Refused(Denied);
         type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
 
-        var read = await RowsReadStep.RowsAsync(services, invocation, DefaultRows, ct);
-        if (read.Refused is { } refusedRead) return refusedRead;
-        var (records, problem) = Records(type, p, read.Rows, invocation.Values, invocation.UserName, DateTime.Now);
-        if (records is null) return ActionOutcome.Refused(problem!);
-        if (records.Count == 0 && p["empty"]?.Deserialize<TranslatableText>(PemsJson.Options) is { } empty) return ActionOutcome.Refused(empty);
-
         var db = services.GetRequiredService<PEMSDbContext>();
         var starts = p[Start] is JsonObject ? StartOf(p) : null;
+        var count = 0;
         using var _ = ActionScope.Enter(services);   // SCRUM-1350: the start of a workflow works on the same connection and transaction as the new row
         var refused = await RecordTransaction.RunAsync<ActionOutcome?>(db, async () =>
         {
-            foreach (var record in records)
+            count = 0;   // the work may be run again after a lost connection
+            await foreach (var (rows, refusedRead) in RowsInBatches.ReadAsync(services, invocation, DefaultRows, ct))
             {
-                if (await RecordGates.RefusalAsync(services, db, type, p, record, invocation, ct) is { } gated) return gated;
-                if (await RecordWrites.CreateAsync(services, db, type, record, invocation.UserName, invocation.Roles, null, ct) is { } stopped) return stopped;
-                if (starts is null) continue;
-                var started = await new WorkflowStartAction(scopes).ExecuteAsync(invocation with
-                {
-                    Parameters = starts, Values = new Dictionary<string, string?>(StringComparer.Ordinal) { ["recordId"] = Convert.ToString(record["id"], CultureInfo.InvariantCulture) },
-                }, ct);
-                if (!started.Ok) return started;
+                if (refusedRead is not null) return refusedRead;
+                var (records, problem) = Records(type, p, rows, invocation.Values, invocation.UserName, DateTime.Now);
+                if (records is null) return ActionOutcome.Refused(problem!);
+                foreach (var record in records)
+                    if (await WriteAsync(services, db, type, p, starts, record, invocation, ct) is { } stopped) return stopped;
+                count += records.Count;
             }
-            return null;
+            return count == 0 && p["empty"]?.Deserialize<TranslatableText>(PemsJson.Options) is { } empty ? ActionOutcome.Refused(empty) : null;
         }, stopped => stopped is null, ct);
-        return refused ?? ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = records.Count.ToString(CultureInfo.InvariantCulture) });
+        return refused ?? ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = count.ToString(CultureInfo.InvariantCulture) });
+    }
+
+    /// <summary>Writes one record, through its gate, and starts its workflow; the refusal, or null.</summary>
+    private async Task<ActionOutcome?> WriteAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, JsonObject? starts, Dictionary<string, object?> record, ActionInvocation invocation, CancellationToken ct)
+    {
+        if (await RecordGates.RefusalAsync(services, db, type, p, record, invocation, ct) is { } gated) return gated;
+        if (await RecordWrites.CreateAsync(services, db, type, record, invocation.UserName, invocation.Roles, null, ct) is { } stopped) return stopped;
+        if (starts is null) return null;
+        var started = await new WorkflowStartAction(scopes).ExecuteAsync(invocation with
+        {
+            Parameters = starts, Values = new Dictionary<string, string?>(StringComparer.Ordinal) { ["recordId"] = Convert.ToString(record["id"], CultureInfo.InvariantCulture) },
+        }, ct);
+        return started.Ok ? null : started;
     }
 }

@@ -20,6 +20,7 @@
         "key": "permits"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 220, "key": "cmms.permit", "title": {"en": "Permits", "fa": "مجوزهای کار"}, "icon": "bi-shield-check" },
     "pages": {
       "permits": {
         "version": 1,

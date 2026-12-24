@@ -303,12 +303,16 @@
                 "hidden": true
               }
             ],
+            "orderBy": [
+              {
+                "expression": "row.status == 'Open'",
+                "desc": true
+              }
+            ],
             "sort": [
-              "-status",
               "-raised-at",
               "-id"
             ],
-            "limit": 500,
             "lookups": [
               {
                 "name": "materialCode",

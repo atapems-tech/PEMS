@@ -18,7 +18,7 @@ public sealed class ReportPagesShippedTests
     [InlineData("operations", "Production.View", 9)]
     public void Each_tile_reads_a_column_of_the_first_row_of_a_shipped_source_that_asks_for_the_right_of_the_report(string report, string permission, int tiles)
     {
-        var bindings = Content(report).Select(c => c!["bindings"]?["record"]).OfType<JsonObject>().ToList();
+        var bindings = Content(report).Select(c => c!["bindings"]?["record"]).OfType<JsonObject>().Where(b => b["map"] is not null).ToList();
 
         Assert.Equal(tiles, bindings.Count);
         foreach (var binding in bindings)
@@ -28,6 +28,25 @@ public sealed class ReportPagesShippedTests
             Assert.Equal(permission, Source(key)["permission"]!.GetValue<string>());
             Assert.Contains($"\"{binding["map"]!["value"]!.GetValue<string>()}\"", Parameters(key).ToJsonString());   // a measure or a computed column of that name
         }
+    }
+
+    [Theory]   // SCRUM-1383: the page says why a custom range shows nothing
+    [InlineData("CustomRange", "2026-01-01", "2026-01-31", "", "")]
+    [InlineData("CustomRange", "2026-01-01", "", "true", "")]
+    [InlineData("CustomRange", null, null, "true", "")]
+    [InlineData("CustomRange", "2026-02-01", "2026-01-31", "", "true")]
+    [InlineData("Month", "2026-02-01", "", "", "")]
+    [InlineData(null, null, null, "", "")]
+    public async Task A_custom_range_without_both_days_or_in_the_wrong_order_is_told(string? type, string? from, string? to, string incomplete, string reversed)
+    {
+        var parameters = Parameters("report-operations-period")["steps"]![0]!["parameters"]!.AsObject();
+        Assert.Empty(new ValuesComputeStep().ValidateParameters(parameters));
+        var outcome = await new ValuesComputeStep().ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["type"] = type, ["from"] = from, ["to"] = to }, "en", [], "tester", parameters, null, null), default);
+        Assert.Equal((incomplete, reversed), (outcome.Returned!["incomplete"], outcome.Returned["reversed"]));
+
+        var notices = Content("operations").Single(c => (string?)c!["id"] == "report-operations-notice")!["inputs"]!["notices"]!.AsArray();
+        Assert.Equal(["incomplete", "reversed"], notices.Select(n => (string)n!["when"]!));
+        Assert.All(notices, n => Assert.True(Parameters("report-operations-period")["row"]!.AsObject().ContainsKey((string)n!["when"]!)));
     }
 
     [Theory]

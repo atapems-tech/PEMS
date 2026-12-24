@@ -16,10 +16,10 @@ public sealed class RelationshipShippedTests
     private static Dictionary<string, object?> Unit(int id, string tag, string? requisition = null, string? order = null, int? linked = null)
         => Row(("id", id), ("tagNumber", tag), ("name", tag), ("area", "A"), ("disciplineName", null), ("relatedMRId", linked), ("mRNumberRaw", requisition), ("pONumberRaw", order));
 
-    private static ShippedRows Links() => new(Now, new(StringComparer.Ordinal)
+    private static ShippedRows Links(string? tagOfRequisition = null) => new(Now, new(StringComparer.Ordinal)
     {
         ["relationship-equipment-rows"] = [Unit(1, "P-1", " mr-7 "), Unit(2, "P-10", "MR-7", "PO-3"), Unit(3, "P-3", "MR-7", linked: 70), Unit(4, "P-4", "MR-NONE")],
-        ["relationship-requisition-rows"] = [Row(("id", 70), ("mRNumber", "MR-7"))],
+        ["relationship-requisition-rows"] = [Row(("id", 70), ("mRNumber", "MR-7"), ("equipmentTagNumber", tagOfRequisition))],
         ["relationship-order-rows"] = [Row(("id", 30), ("poNumber", "po-3"))],
         ["relationship-free-document-rows"] = [Row(("id", 500), ("documentNumber", "VD-1"), ("orderId", 30)), Row(("id", 501), ("documentNumber", "VD-2"), ("orderId", 30))]
     });
@@ -76,10 +76,23 @@ public sealed class RelationshipShippedTests
     [InlineData("1", true)]
     public async Task A_link_that_is_no_longer_suggested_is_refused(string found, bool ok)
     {
-        var step = ((JsonArray)ShippedDefinitions.Payload("action", "relationship-confirm-suggestion")["parameters"]!["steps"]!).OfType<JsonObject>().Single(s => (string?)s["handler"] == "values.compute");
+        var step = ((JsonArray)ShippedDefinitions.Payload("action", "relationship-confirm-suggestion")["parameters"]!["steps"]!).OfType<JsonObject>().Last(s => (string?)s["handler"] == "values.compute");
         var outcome = await new ValuesComputeStep().ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["found"] = found }, "en", [], "sara", (JsonObject)step["parameters"]!.DeepClone()), CancellationToken.None);
 
         Assert.Equal(ok, outcome.Ok);
+    }
+
+    [Theory]   // SCRUM-1383
+    [InlineData("false", "MR-9", "", "Equipment P-1 is already linked to MR «MR-9».")]
+    [InlineData("true", "", "VD-1", "The VDR item VD-1 is already linked to equipment «P-1».")]
+    [InlineData("true", "MR-9", "", "This link is no longer suggested")]
+    public async Task A_refused_link_names_what_is_linked_already(string document, string requisition, string number, string text)
+    {
+        var step = ((JsonArray)ShippedDefinitions.Payload("action", "relationship-confirm-suggestion")["parameters"]!["steps"]!).OfType<JsonObject>().Last(s => (string?)s["handler"] == "values.compute");
+        var values = new Dictionary<string, string?> { ["found"] = "0", ["tag"] = "P-1", ["document"] = document, ["requisition"] = requisition, ["number"] = number };
+        var outcome = await new ValuesComputeStep().ExecuteAsync(new ActionInvocation(values, "en", [], "sara", (JsonObject)step["parameters"]!.DeepClone()), CancellationToken.None);
+
+        Assert.StartsWith(text, outcome.FormError!.Texts["en"]);
     }
 
     [Fact]
@@ -112,6 +125,11 @@ public sealed class RelationshipShippedTests
         Assert.Equal(["70", "70", "500"], rows.Select(r => Convert.ToString(r["nodeId"])));
         Assert.All(rows, r => Assert.Equal(true, r["isAIProposed"]));
         Assert.Equal("param:equipmentId?", (string?)Source("relationship-equipment-rows")["parameters"]!["where"]!["EquipmentId"]);
+        // SCRUM-1385: a requisition that names the unit stands on the page already, so it is not suggested too; the list of all suggestions keeps it
+        var named = Links("p-10");
+        Assert.Equal(["70", "500"], named.Read("equipment-suggested-links", ("id", "2")).Select(r => Convert.ToString(r["nodeId"])));   // of the other unit, and the document
+        Assert.DoesNotContain(named.Read("relationship-suggested", ("kind", "equipment"), ("id", "2")), r => (string)r["nodeType"]! == "MR");
+        Assert.Contains(named.Read("relationship-suggestions"), r => (string)r["nodeType"]! == "MR" && (string)r["equipmentTag"]! == "P-10");
         Assert.Equal("param:id", (string?)Source("equipment-suggested-links")["parameters"]!["args"]!["equipmentId"]);
     }
 

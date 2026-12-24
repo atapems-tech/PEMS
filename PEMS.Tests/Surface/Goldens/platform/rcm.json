@@ -1,23 +1,91 @@
 {
   "addresses": {
     "/a/rcm-add-decision": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "rcm-add-decision",
       "kind": "action",
       "parameters": {
-        "action": "AddRcmDecision",
-        "args": {
-          "consequenceCategory": "field:consequenceCategory",
-          "decisionType": "field:decisionType",
-          "fmeaItemId": "field:fmeaItemId",
-          "maintenanceStrategyTypeId": "field:maintenanceStrategyTypeId",
-          "rationale": "field:rationale",
-          "rcmAnalysisId": "field:rcmAnalysisId",
-          "recommendedPMTemplateId": "field:recommendedPMTemplateId"
-        },
-        "model": "RcmFmea"
+        "steps": [
+          {
+            "as": "analysis",
+            "handler": "record.read",
+            "parameters": {
+              "missing": {
+                "en": "RCM analysis not found.",
+                "fa": "تحلیل RCM یافت نشد."
+              },
+              "permission": "RCMFMEA.Edit",
+              "recordType": "reliability.rcm-analysis"
+            },
+            "values": {
+              "id": "field:rcmAnalysisId"
+            }
+          },
+          {
+            "as": "open",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))"
+              }
+            },
+            "values": {
+              "state": "step:analysis.state"
+            }
+          },
+          {
+            "as": "draft",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Cannot add decisions to an RCM analysis with status '{status}'. Only DRAFT analyses are editable.",
+                    "fa": "به تحلیل RCM با وضعیت «{status}» نمی‌توان تصمیم افزود؛ فقط تحلیل پیش‌نویس قابل ویرایش است."
+                  },
+                  "when": "values.state != 'draft'"
+                }
+              ],
+              "values": {
+                "ok": "'true'"
+              }
+            },
+            "values": {
+              "state": "step:analysis.state",
+              "status": "step:open.status"
+            }
+          },
+          {
+            "as": "new",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "create",
+              "map": {
+                "consequenceCategory": "consequence-category",
+                "decisionType": "decision-type",
+                "fmeaItemId": "item",
+                "maintenanceStrategyTypeId": "strategy-type",
+                "rationale": "rationale",
+                "rcmAnalysisId": "analysis",
+                "recommendedPMTemplateId": "pm-template"
+              },
+              "recordType": "reliability.rcm-decision"
+            },
+            "values": {
+              "consequenceCategory": "field:consequenceCategory",
+              "decisionType": "field:decisionType",
+              "fmeaItemId": "field:fmeaItemId",
+              "id": "literal:",
+              "maintenanceStrategyTypeId": "field:maintenanceStrategyTypeId",
+              "rationale": "field:rationale",
+              "rcmAnalysisId": "field:rcmAnalysisId",
+              "recommendedPMTemplateId": "field:recommendedPMTemplateId"
+            }
+          }
+        ]
       },
+      "permission": "RCMFMEA.Edit",
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "RCM decision added.",
@@ -25,17 +93,36 @@
       }
     },
     "/a/rcm-approve": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "rcm-approve",
       "kind": "action",
       "parameters": {
-        "action": "ApproveRcm",
-        "args": {
-          "rcmAnalysisId": "field:rcmAnalysisId"
-        },
-        "model": "RcmFmea"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This analysis is not ready for approval.",
+                    "fa": "این تحلیل آماده‌ی تایید نیست."
+                  },
+                  "when": "row.state != 'under-review'"
+                }
+              ],
+              "permission": "RCMFMEA.Approve",
+              "recordType": "reliability.rcm-analysis"
+            },
+            "values": {
+              "id": "field:rcmAnalysisId",
+              "transition": "literal:approve"
+            }
+          }
+        ]
       },
+      "permission": "RCMFMEA.Approve",
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "RCM approved.",
@@ -43,18 +130,35 @@
       }
     },
     "/a/rcm-create-draft": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "rcm-create-draft",
       "kind": "action",
       "parameters": {
-        "action": "CreateRcmDraft",
-        "args": {
-          "equipmentClassId": "field:equipmentClassId",
-          "fmeaAnalysisId": "field:fmeaAnalysisId"
-        },
-        "model": "RcmFmea"
+        "steps": [
+          {
+            "as": "new",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "prepared-by": "$user"
+              },
+              "gate": "create",
+              "map": {
+                "equipmentClassId": "equipment-class",
+                "fmeaAnalysisId": "fmea-analysis"
+              },
+              "recordType": "reliability.rcm-analysis"
+            },
+            "values": {
+              "equipmentClassId": "field:equipmentClassId",
+              "fmeaAnalysisId": "field:fmeaAnalysisId",
+              "id": "literal:"
+            }
+          }
+        ]
       },
+      "permission": "RCMFMEA.Edit",
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "RCM draft created.",
@@ -62,18 +166,450 @@
       }
     },
     "/a/rcm-decision-apply": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "rcm-decision-apply",
       "kind": "action",
       "parameters": {
-        "action": "ApplyRcmDecision",
-        "args": {
-          "equipmentId": "field:equipmentId",
-          "rcmDecisionId": "field:rcmDecisionId"
-        },
-        "model": "RcmFmea"
+        "steps": [
+          {
+            "as": "d",
+            "handler": "record.read",
+            "parameters": {
+              "missing": {
+                "en": "The RCM decision was not found.",
+                "fa": "RCM Decision یافت نشد."
+              },
+              "permission": "RCMFMEA.Approve",
+              "recordType": "reliability.rcm-decision"
+            },
+            "values": {
+              "id": "field:rcmDecisionId"
+            }
+          },
+          {
+            "as": "q",
+            "handler": "entity.read",
+            "parameters": {
+              "entity": "Equipment",
+              "match": {
+                "EquipmentId": "id"
+              },
+              "missing": {
+                "en": "The equipment was not found or is not active.",
+                "fa": "تجهیز یافت نشد یا فعال نیست."
+              },
+              "permission": "RCMFMEA.Approve",
+              "where": {
+                "IsActive": true
+              }
+            },
+            "values": {
+              "id": "field:equipmentId"
+            }
+          },
+          {
+            "as": "a",
+            "handler": "record.read",
+            "parameters": {
+              "permission": "RCMFMEA.Approve",
+              "recordType": "reliability.rcm-analysis"
+            },
+            "values": {
+              "id": "step:d.analysis"
+            }
+          },
+          {
+            "as": "i",
+            "handler": "record.read",
+            "parameters": {
+              "permission": "RCMFMEA.Approve",
+              "recordType": "reliability.fmea-item"
+            },
+            "values": {
+              "id": "step:d.item"
+            }
+          },
+          {
+            "as": "m",
+            "handler": "record.read",
+            "parameters": {
+              "missing": {
+                "en": "The decision has no catalogue failure mode; a strategy without a failure mode is not allowed.",
+                "fa": "حالت خرابی کاتالوگ برای این تصمیم مشخص نیست؛ استراتژی بدون حالت خرابی مجاز نیست."
+              },
+              "permission": "RCMFMEA.Approve",
+              "recordType": "maintenance.failure-mode"
+            },
+            "values": {
+              "id": "step:i.failure-mode"
+            }
+          },
+          {
+            "as": "st",
+            "handler": "record.read",
+            "parameters": {
+              "permission": "RCMFMEA.Approve",
+              "recordType": "maintenance.strategy-type"
+            },
+            "values": {
+              "id": "step:d.strategy-type"
+            },
+            "when": "not isEmpty(steps.d['strategy-type'])"
+          },
+          {
+            "as": "k",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Only RCM decisions in the APPROVED status can be applied.",
+                    "fa": "فقط تصمیمات RCM با وضعیت APPROVED قابل اعمال هستند (وضعیت فعلی: DRAFT)."
+                  },
+                  "when": "values.status != 'approved'"
+                },
+                {
+                  "message": {
+                    "en": "The equipment class does not match the class of the RCM analysis of this decision.",
+                    "fa": "کلاس تجهیز با کلاس تحلیل RCM این تصمیم مطابقت ندارد."
+                  },
+                  "when": "text(values.own) != text(values.of)"
+                }
+              ],
+              "values": {
+                "consequence": "if(lower(trim(text(values.consequence))) in ['safety','ایمنی'], 'Safety', if(lower(trim(text(values.consequence))) in ['environmental','environment','زیست‌محیطی','زیست محیطی','محیط زیست','محیط‌زیست'], 'Environmental', if(lower(trim(text(values.consequence))) in ['economic','nonoperational','non_operational','non-operational','اقتصادی','غیرعملیاتی'], 'NonOperational', if(lower(trim(text(values.consequence))) in ['hidden','پنهان'], 'Hidden', 'Operational'))))",
+                "fromCode": "if(lower(trim(text(values.code))) in ['pm','preventive','پیشگیرانه'], 'Preventive', if(lower(trim(text(values.code))) in ['pdm','predictive','پیش‌بینانه','پیش‌بینی'], 'Predictive', if(lower(trim(text(values.code))) in ['cbm','مبتنی بر وضعیت','پایش وضعیت'], 'CBM', if(lower(trim(text(values.code))) in ['cm','corrective','اصلاحی'], 'Corrective', if(lower(trim(text(values.code))) in ['rtf','run_to_failure','run-to-failure','runtofailure','run to failure','اجرا تا خرابی'], 'RunToFailure', if(lower(trim(text(values.code))) in ['failure_finding','failure-finding','failurefinding','failure finding'], 'FailureFinding', if(lower(trim(text(values.code))) in ['redesign','بازطراحی'], 'Redesign', '')))))))",
+                "fromDecision": "if(lower(trim(text(values.decision))) in ['pm','preventive','پیشگیرانه'], 'Preventive', if(lower(trim(text(values.decision))) in ['pdm','predictive','پیش‌بینانه','پیش‌بینی'], 'Predictive', if(lower(trim(text(values.decision))) in ['cbm','مبتنی بر وضعیت','پایش وضعیت'], 'CBM', if(lower(trim(text(values.decision))) in ['cm','corrective','اصلاحی'], 'Corrective', if(lower(trim(text(values.decision))) in ['rtf','run_to_failure','run-to-failure','runtofailure','run to failure','اجرا تا خرابی'], 'RunToFailure', if(lower(trim(text(values.decision))) in ['failure_finding','failure-finding','failurefinding','failure finding'], 'FailureFinding', if(lower(trim(text(values.decision))) in ['redesign','بازطراحی'], 'Redesign', '')))))))",
+                "shown": "if(isEmpty(values.code), values.decision, values.code)"
+              }
+            },
+            "values": {
+              "code": "step:st.code",
+              "consequence": "step:d.consequence-category",
+              "decision": "step:d.decision-type",
+              "of": "step:a.equipment-class",
+              "own": "step:q.EquipmentClassId",
+              "status": "step:d.state"
+            }
+          },
+          {
+            "as": "z",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The decision type '{shown}' does not map to a strategy type.",
+                    "fa": "نوع تصمیم «{shown}» به نوع استراتژی نگاشت نمی‌شود."
+                  },
+                  "when": "isEmpty(values.type) and isEmpty(values.other)"
+                },
+                {
+                  "message": {
+                    "en": "By the RCM decision logic (SAE JA1011) a run-to-failure or corrective strategy is not allowed for the consequence {consequence}.",
+                    "fa": "طبق منطق تصمیم RCM (SAE JA1011) برای پیامد {consequence} استراتژی اجرا تا خرابی یا اصلاحی مجاز نیست."
+                  },
+                  "when": "values.consequence in ['Safety','Environmental','Hidden'] and if(isEmpty(values.type), values.other, values.type) in ['RunToFailure','Corrective']"
+                }
+              ],
+              "values": {
+                "comment": "'From approved RCM Decision #' + text(values.id)",
+                "hidden": "if(values.consequence == 'Hidden', 'true', 'false')",
+                "note": "trim('Applied by ' + text(values.actor) + ' from RCM Decision #' + text(values.id) + ' (approved by ' + text(values.by) + ' on ' + left(text(values.at), 10) + '). ' + text(values.why))",
+                "type": "if(isEmpty(values.type), values.other, values.type)"
+              }
+            },
+            "values": {
+              "actor": "context:userName",
+              "at": "step:d.approved-at",
+              "by": "step:d.approved-by",
+              "consequence": "step:k.consequence",
+              "id": "field:rcmDecisionId",
+              "other": "step:k.fromDecision",
+              "shown": "step:k.shown",
+              "type": "step:k.fromCode",
+              "why": "step:d.rationale"
+            }
+          },
+          {
+            "as": "s",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "equipment-class": "class",
+                "failure-mode": "mode",
+                "strategy-type": "type"
+              },
+              "optional": true,
+              "permission": "RCMFMEA.Approve",
+              "recordType": "maintenance.strategy",
+              "where": {
+                "is-active": true,
+                "status": {
+                  "in": [
+                    "Active",
+                    "Approved"
+                  ]
+                }
+              }
+            },
+            "values": {
+              "class": "step:a.equipment-class",
+              "mode": "step:m.id",
+              "type": "step:z.type"
+            }
+          },
+          {
+            "as": "ns",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "recommended-trigger-type": "Calendar",
+                "source": "RcmStudy",
+                "status": "Active"
+              },
+              "gate": "fromDecision",
+              "map": {
+                "at": "approved-at",
+                "by": "approved-by",
+                "class": "equipment-class",
+                "code": "failure-mode-code",
+                "consequence": "consequence-category",
+                "hidden": "is-hidden-failure",
+                "mode": "failure-mode",
+                "note": "justification",
+                "ref": "type-ref",
+                "type": "strategy-type"
+              },
+              "recordType": "maintenance.strategy"
+            },
+            "values": {
+              "at": "step:d.approved-at",
+              "by": "step:d.approved-by",
+              "class": "step:a.equipment-class",
+              "code": "step:m.code",
+              "consequence": "step:k.consequence",
+              "hidden": "step:z.hidden",
+              "id": "literal:",
+              "mode": "step:m.id",
+              "note": "step:z.note",
+              "ref": "step:d.strategy-type",
+              "type": "step:z.type"
+            },
+            "when": "steps.s.found != 'true'"
+          },
+          {
+            "as": "nh",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "fromDecision",
+              "map": {
+                "action": "action",
+                "actor": "actor-name",
+                "comment": "comment",
+                "status": "to-status",
+                "strategy": "strategy"
+              },
+              "recordType": "maintenance.strategy-history"
+            },
+            "values": {
+              "action": "literal:Created",
+              "actor": "context:userName",
+              "comment": "step:z.comment",
+              "id": "literal:",
+              "status": "literal:Active",
+              "strategy": "step:ns.id"
+            },
+            "when": "steps.s.found != 'true'"
+          },
+          {
+            "as": "sid",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "id": "if(isEmpty(values.old), values.new, values.old)"
+              }
+            },
+            "values": {
+              "new": "step:ns.id",
+              "old": "step:s.id"
+            }
+          },
+          {
+            "as": "g",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "equipment": "equipment",
+                "strategy": "strategy"
+              },
+              "optional": true,
+              "permission": "RCMFMEA.Approve",
+              "recordType": "maintenance.strategy-assignment",
+              "where": {
+                "is-active": true
+              }
+            },
+            "values": {
+              "equipment": "field:equipmentId",
+              "strategy": "step:sid.id"
+            }
+          },
+          {
+            "as": "ng",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "fromDecision",
+              "map": {
+                "equipment": "equipment",
+                "strategy": "strategy"
+              },
+              "recordType": "maintenance.strategy-assignment"
+            },
+            "values": {
+              "equipment": "field:equipmentId",
+              "id": "literal:",
+              "strategy": "step:sid.id"
+            },
+            "when": "steps.g.found != 'true'"
+          },
+          {
+            "as": "t",
+            "handler": "entity.read",
+            "parameters": {
+              "entity": "PMTemplate",
+              "match": {
+                "PMTemplateId": "id"
+              },
+              "optional": true,
+              "permission": "RCMFMEA.Approve"
+            },
+            "values": {
+              "id": "step:d.pm-template"
+            },
+            "when": "not isEmpty(steps.d['pm-template'])"
+          },
+          {
+            "as": "gid",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "id": "if(isEmpty(values.old), values.new, values.old)",
+                "title": "text(values.name) + ' (from RCM Decision #' + text(values.id) + ')'"
+              }
+            },
+            "values": {
+              "id": "field:rcmDecisionId",
+              "name": "step:t.Name",
+              "new": "step:ng.id",
+              "old": "step:g.id"
+            }
+          },
+          {
+            "as": "p",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "equipment": "equipment"
+              },
+              "optional": true,
+              "permission": "RCMFMEA.Approve",
+              "recordType": "work.pm-plan",
+              "where": {
+                "$or": [
+                  {
+                    "strategy-assignment": "param:assignment"
+                  },
+                  {
+                    "strategy": "param:strategy"
+                  }
+                ],
+                "is-active": true
+              }
+            },
+            "values": {
+              "assignment": "step:gid.id",
+              "equipment": "field:equipmentId",
+              "strategy": "step:sid.id"
+            },
+            "when": "not isEmpty(steps.t.id)"
+          },
+          {
+            "as": "pa",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "id": "if(isEmpty(values.now), values.new, values.now)"
+              }
+            },
+            "values": {
+              "new": "step:gid.id",
+              "now": "step:p.strategy-assignment"
+            }
+          },
+          {
+            "as": "up",
+            "handler": "record.update",
+            "parameters": {
+              "gate": "fromDecision",
+              "map": {
+                "assignment": "strategy-assignment",
+                "interval": "interval-days",
+                "jobPlan": "job-plan",
+                "meterInterval": "meter-interval",
+                "meterType": "meter-type",
+                "trigger": "trigger-type"
+              },
+              "permission": "RCMFMEA.Approve",
+              "recordType": "work.pm-plan"
+            },
+            "values": {
+              "assignment": "step:pa.id",
+              "id": "step:p.id",
+              "interval": "step:t.IntervalDays",
+              "jobPlan": "step:t.JobPlanId",
+              "meterInterval": "step:t.MeterInterval",
+              "meterType": "step:t.MeterType",
+              "trigger": "step:t.TriggerType"
+            },
+            "when": "steps.p.found == 'true'"
+          },
+          {
+            "as": "np",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "fromDecision",
+              "map": {
+                "assignment": "strategy-assignment",
+                "equipment": "equipment",
+                "interval": "interval-days",
+                "jobPlan": "job-plan",
+                "meterInterval": "meter-interval",
+                "meterType": "meter-type",
+                "strategy": "strategy",
+                "title": "title",
+                "trigger": "trigger-type"
+              },
+              "recordType": "work.pm-plan"
+            },
+            "values": {
+              "assignment": "step:gid.id",
+              "equipment": "field:equipmentId",
+              "id": "literal:",
+              "interval": "step:t.IntervalDays",
+              "jobPlan": "step:t.JobPlanId",
+              "meterInterval": "step:t.MeterInterval",
+              "meterType": "step:t.MeterType",
+              "strategy": "step:sid.id",
+              "title": "step:gid.title",
+              "trigger": "step:t.TriggerType"
+            },
+            "when": "not isEmpty(steps.t.id) and steps.p.found != 'true'"
+          }
+        ]
       },
+      "permission": "RCMFMEA.Approve",
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "The maintenance strategy was created or updated.",
@@ -81,17 +617,36 @@
       }
     },
     "/a/rcm-decision-approve": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "rcm-decision-approve",
       "kind": "action",
       "parameters": {
-        "action": "ApproveRcmDecision",
-        "args": {
-          "rcmDecisionId": "field:rcmDecisionId"
-        },
-        "model": "RcmFmea"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This decision is not ready for approval.",
+                    "fa": "این تصمیم آماده‌ی تایید نیست."
+                  },
+                  "when": "row.state != 'draft'"
+                }
+              ],
+              "permission": "RCMFMEA.Approve",
+              "recordType": "reliability.rcm-decision"
+            },
+            "values": {
+              "id": "field:rcmDecisionId",
+              "transition": "literal:approve"
+            }
+          }
+        ]
       },
+      "permission": "RCMFMEA.Approve",
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "RCM decision approved.",
@@ -99,27 +654,158 @@
       }
     },
     "/a/rcm-fmea-add-item": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "rcm-fmea-add-item",
       "kind": "action",
       "parameters": {
-        "action": "AddFmeaItem",
-        "args": {
-          "detectability": "field:detectability",
-          "detectionMethod": "field:detectionMethod",
-          "existingControl": "field:existingControl",
-          "failureModeId": "field:failureModeId",
-          "fmeaAnalysisId": "field:fmeaAnalysisId",
-          "functionalFailureId": "field:functionalFailureId",
-          "maintenanceStrategyTypeId": "field:maintenanceStrategyTypeId",
-          "occurrence": "field:occurrence",
-          "recommendedAction": "field:recommendedAction",
-          "severity": "field:severity",
-          "standardReferenceId": "field:standardReferenceId"
-        },
-        "model": "RcmFmea"
+        "steps": [
+          {
+            "as": "mode",
+            "handler": "record.read",
+            "parameters": {
+              "missing": {
+                "en": "The failure mode was not found.",
+                "fa": "Failure Mode یافت نشد."
+              },
+              "permission": "RCMFMEA.Edit",
+              "recordType": "maintenance.failure-mode"
+            },
+            "values": {
+              "id": "field:failureModeId"
+            }
+          },
+          {
+            "as": "analysis",
+            "handler": "record.read",
+            "parameters": {
+              "missing": {
+                "en": "FMEA analysis not found.",
+                "fa": "تحلیل FMEA یافت نشد."
+              },
+              "permission": "RCMFMEA.Edit",
+              "recordType": "reliability.fmea-analysis"
+            },
+            "values": {
+              "id": "field:fmeaAnalysisId"
+            }
+          },
+          {
+            "as": "open",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))"
+              }
+            },
+            "values": {
+              "state": "step:analysis.state"
+            }
+          },
+          {
+            "as": "draft",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Cannot add items to an FMEA analysis with status '{status}'. Only DRAFT analyses are editable.",
+                    "fa": "به تحلیل FMEA با وضعیت «{status}» نمی‌توان مورد افزود؛ فقط تحلیل پیش‌نویس قابل ویرایش است."
+                  },
+                  "when": "values.state != 'draft'"
+                }
+              ],
+              "values": {
+                "ok": "'true'"
+              }
+            },
+            "values": {
+              "state": "step:analysis.state",
+              "status": "step:open.status"
+            }
+          },
+          {
+            "as": "first",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "cause": "if(isEmpty(values.causes), '', before(text(values.causes), ','))"
+              }
+            },
+            "values": {
+              "causes": "step:mode.causes"
+            }
+          },
+          {
+            "as": "cause",
+            "handler": "record.read",
+            "parameters": {
+              "permission": "RCMFMEA.Edit",
+              "recordType": "maintenance.failure-cause"
+            },
+            "values": {
+              "id": "step:first.cause"
+            },
+            "when": "not isEmpty(steps.first.cause)"
+          },
+          {
+            "as": "way",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "mechanism": "if(isEmpty(values.mechanisms), '', before(text(values.mechanisms), ','))"
+              }
+            },
+            "values": {
+              "mechanisms": "step:cause.mechanisms"
+            }
+          },
+          {
+            "as": "new",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "create",
+              "map": {
+                "cause": "cause",
+                "consequence": "consequence",
+                "detectability": "detectability",
+                "detectionMethod": "detection-method",
+                "effect": "effect",
+                "existingControl": "existing-control",
+                "failureModeId": "failure-mode",
+                "fmeaAnalysisId": "analysis",
+                "functionalFailureId": "functional-failure",
+                "maintenanceStrategyTypeId": "strategy-type",
+                "mechanism": "mechanism",
+                "occurrence": "occurrence",
+                "recommendedAction": "recommended-action",
+                "severity": "severity",
+                "standardReferenceId": "standard-reference"
+              },
+              "recordType": "reliability.fmea-item"
+            },
+            "values": {
+              "cause": "step:first.cause",
+              "consequence": "step:mode.consequence",
+              "detectability": "field:detectability",
+              "detectionMethod": "field:detectionMethod",
+              "effect": "step:mode.effect",
+              "existingControl": "field:existingControl",
+              "failureModeId": "field:failureModeId",
+              "fmeaAnalysisId": "field:fmeaAnalysisId",
+              "functionalFailureId": "field:functionalFailureId",
+              "id": "literal:",
+              "maintenanceStrategyTypeId": "field:maintenanceStrategyTypeId",
+              "mechanism": "step:way.mechanism",
+              "occurrence": "field:occurrence",
+              "recommendedAction": "field:recommendedAction",
+              "severity": "field:severity",
+              "standardReferenceId": "field:standardReferenceId"
+            }
+          }
+        ]
       },
+      "permission": "RCMFMEA.Edit",
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "FMEA item added.",
@@ -127,17 +813,36 @@
       }
     },
     "/a/rcm-fmea-approve": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "rcm-fmea-approve",
       "kind": "action",
       "parameters": {
-        "action": "ApproveFmea",
-        "args": {
-          "fmeaAnalysisId": "field:fmeaAnalysisId"
-        },
-        "model": "RcmFmea"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This analysis is not ready for approval.",
+                    "fa": "این تحلیل آماده‌ی تایید نیست."
+                  },
+                  "when": "row.state != 'under-review'"
+                }
+              ],
+              "permission": "RCMFMEA.Approve",
+              "recordType": "reliability.fmea-analysis"
+            },
+            "values": {
+              "id": "field:fmeaAnalysisId",
+              "transition": "literal:approve"
+            }
+          }
+        ]
       },
+      "permission": "RCMFMEA.Approve",
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "FMEA approved.",
@@ -145,19 +850,46 @@
       }
     },
     "/a/rcm-fmea-create-draft": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "rcm-fmea-create-draft",
       "kind": "action",
       "parameters": {
-        "action": "CreateFmeaDraft",
-        "args": {
-          "description": "field:description",
-          "equipmentClassId": "field:equipmentClassId",
-          "title": "field:title"
-        },
-        "model": "RcmFmea"
+        "steps": [
+          {
+            "as": "new",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "prepared-by": "$user"
+              },
+              "deny": [
+                {
+                  "message": {
+                    "en": "The title of the FMEA analysis is required.",
+                    "fa": "عنوان تحلیل FMEA الزامی است."
+                  },
+                  "when": "isEmpty(trim(text(values.title)))"
+                }
+              ],
+              "gate": "create",
+              "map": {
+                "description": "description",
+                "equipmentClassId": "equipment-class",
+                "title": "title"
+              },
+              "recordType": "reliability.fmea-analysis"
+            },
+            "values": {
+              "description": "field:description",
+              "equipmentClassId": "field:equipmentClassId",
+              "id": "literal:",
+              "title": "field:title"
+            }
+          }
+        ]
       },
+      "permission": "RCMFMEA.Edit",
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "FMEA draft created.",
@@ -165,17 +897,36 @@
       }
     },
     "/a/rcm-fmea-reject": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "rcm-fmea-reject",
       "kind": "action",
       "parameters": {
-        "action": "RejectFmea",
-        "args": {
-          "fmeaAnalysisId": "field:fmeaAnalysisId"
-        },
-        "model": "RcmFmea"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This analysis is not ready to be returned.",
+                    "fa": "این تحلیل آماده‌ی رد نیست."
+                  },
+                  "when": "row.state != 'under-review'"
+                }
+              ],
+              "permission": "RCMFMEA.Approve",
+              "recordType": "reliability.fmea-analysis"
+            },
+            "values": {
+              "id": "field:fmeaAnalysisId",
+              "transition": "literal:reject"
+            }
+          }
+        ]
       },
+      "permission": "RCMFMEA.Approve",
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "Returned to DRAFT.",
@@ -183,17 +934,36 @@
       }
     },
     "/a/rcm-fmea-submit": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "rcm-fmea-submit",
       "kind": "action",
       "parameters": {
-        "action": "SubmitFmea",
-        "args": {
-          "fmeaAnalysisId": "field:fmeaAnalysisId"
-        },
-        "model": "RcmFmea"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This analysis is not in the DRAFT status.",
+                    "fa": "این تحلیل در وضعیت DRAFT نیست."
+                  },
+                  "when": "row.state != 'draft'"
+                }
+              ],
+              "permission": "RCMFMEA.Edit",
+              "recordType": "reliability.fmea-analysis"
+            },
+            "values": {
+              "id": "field:fmeaAnalysisId",
+              "transition": "literal:submit"
+            }
+          }
+        ]
       },
+      "permission": "RCMFMEA.Edit",
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "Submitted for review.",
@@ -272,17 +1042,36 @@
       }
     },
     "/a/rcm-reject": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "rcm-reject",
       "kind": "action",
       "parameters": {
-        "action": "RejectRcm",
-        "args": {
-          "rcmAnalysisId": "field:rcmAnalysisId"
-        },
-        "model": "RcmFmea"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This analysis is not ready to be returned.",
+                    "fa": "این تحلیل آماده‌ی رد نیست."
+                  },
+                  "when": "row.state != 'under-review'"
+                }
+              ],
+              "permission": "RCMFMEA.Approve",
+              "recordType": "reliability.rcm-analysis"
+            },
+            "values": {
+              "id": "field:rcmAnalysisId",
+              "transition": "literal:reject"
+            }
+          }
+        ]
       },
+      "permission": "RCMFMEA.Approve",
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "Returned to DRAFT.",
@@ -290,95 +1079,546 @@
       }
     },
     "/a/rcm-submit": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "rcm-submit",
       "kind": "action",
       "parameters": {
-        "action": "SubmitRcm",
-        "args": {
-          "rcmAnalysisId": "field:rcmAnalysisId"
-        },
-        "model": "RcmFmea"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This analysis is not in the DRAFT status.",
+                    "fa": "این تحلیل در وضعیت DRAFT نیست."
+                  },
+                  "when": "row.state != 'draft'"
+                }
+              ],
+              "permission": "RCMFMEA.Edit",
+              "recordType": "reliability.rcm-analysis"
+            },
+            "values": {
+              "id": "field:rcmAnalysisId",
+              "transition": "literal:submit"
+            }
+          }
+        ]
       },
+      "permission": "RCMFMEA.Edit",
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "Submitted for review.",
         "fa": "برای بازبینی ارسال شد."
       }
     },
+    "/d/rcm-activity-rows": {
+      "key": "rcm-activity-rows",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "classIds": "classes",
+          "standardIds": "standards",
+          "strategyTypeIds": "strategy-types"
+        },
+        "fields": [
+          {
+            "hidden": true,
+            "name": "strategy-types"
+          },
+          {
+            "hidden": true,
+            "name": "standards"
+          },
+          {
+            "hidden": true,
+            "name": "classes"
+          },
+          "id"
+        ],
+        "recordType": "maintenance.activity",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-analysis-rows": {
+      "key": "rcm-analysis-rows",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "approvedAt": "approved-at",
+          "approvedBy": "approved-by",
+          "preparedBy": "prepared-by",
+          "rcmAnalysisId": "id"
+        },
+        "fields": [
+          "revision",
+          "state",
+          "prepared-by",
+          "approved-by",
+          "approved-at"
+        ],
+        "recordType": "reliability.rcm-analysis",
+        "sort": [
+          "-revision"
+        ],
+        "where": {
+          "equipment-class": "param:id",
+          "is-active": true
+        }
+      },
+      "permission": "RCMFMEA.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/rcm-approved-fmea-item-options": {
       "key": "rcm-approved-fmea-item-options",
       "kind": "data-source",
       "parameters": {
-        "action": "ApprovedFmeaItemOptions",
-        "args": {
-          "equipmentClassId": "param:equipmentClassId"
-        },
-        "label": "label",
-        "model": "RcmFmeaPage",
-        "value": "value"
+        "fields": [
+          {
+            "hidden": true,
+            "name": "analysis"
+          },
+          {
+            "hidden": true,
+            "name": "failure-mode"
+          },
+          "id"
+        ],
+        "label": "choice",
+        "labels": [
+          {
+            "name": "choice",
+            "template": "{mode} ({analysisTitle})"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "failure-mode",
+            "label": "name",
+            "name": "mode",
+            "permission": "RCMFMEA.View"
+          },
+          {
+            "field": "analysis",
+            "label": "title",
+            "name": "analysisTitle"
+          }
+        ],
+        "recordType": "reliability.fmea-item",
+        "sort": [
+          "-analysis",
+          "id"
+        ],
+        "value": "id",
+        "where": {
+          "analysis.equipment-class": "param:equipmentClassId",
+          "analysis.is-active": true,
+          "analysis.state": "approved"
+        }
       },
-      "provider": "operation-options",
+      "permission": "RCMFMEA.View",
+      "provider": "record",
       "providerGate": true,
-      "serves": "provider"
+      "serves": "grid"
     },
     "/d/rcm-approved-fmea-options": {
       "key": "rcm-approved-fmea-options",
       "kind": "data-source",
       "parameters": {
-        "entity": "FMEAAnalysis",
-        "label": "{Title} (Rev. {Revision})",
-        "limit": 5000,
-        "orderBy": "-Revision",
-        "value": "FMEAAnalysisId",
+        "fields": [
+          "title",
+          "revision"
+        ],
+        "label": "choice",
+        "labels": [
+          {
+            "name": "choice",
+            "template": "{title} (Rev. {revision})"
+          }
+        ],
+        "recordType": "reliability.fmea-analysis",
+        "sort": [
+          "-revision"
+        ],
+        "value": "id",
         "where": {
-          "EquipmentClassId": "param:equipmentClassId",
-          "IsActive": true,
-          "Status": "APPROVED"
+          "equipment-class": "param:equipmentClassId",
+          "is-active": true,
+          "state": "approved"
         }
       },
-      "provider": "entity-options",
+      "permission": "RCMFMEA.View",
+      "provider": "record",
       "providerGate": true,
-      "serves": "provider"
+      "serves": "grid"
+    },
+    "/d/rcm-class-activities": {
+      "key": "rcm-class-activities",
+      "kind": "data-source",
+      "parameters": {
+        "source": "rcm-activity-rows",
+        "stages": [
+          {
+            "split": {
+              "as": "classId",
+              "column": "classIds"
+            }
+          },
+          {
+            "group": {
+              "by": [
+                "classId"
+              ],
+              "measures": {
+                "activities": {
+                  "calc": "count"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-class-causes": {
+      "key": "rcm-class-causes",
+      "kind": "data-source",
+      "parameters": {
+        "source": "rcm-mode-rows",
+        "stages": [
+          {
+            "split": {
+              "as": "causeId",
+              "column": "causeIds"
+            }
+          },
+          {
+            "group": {
+              "by": [
+                "classId"
+              ],
+              "measures": {
+                "causes": {
+                  "calc": "countDistinct",
+                  "of": "causeId"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-class-equipment": {
+      "key": "rcm-class-equipment",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Equipment",
+        "groupBy": "EquipmentClassId",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "count"
+          }
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-class-fmea-counts": {
+      "key": "rcm-class-fmea-counts",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": [
+          "equipment-class"
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "approved",
+            "where": {
+              "state": "approved"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "draft",
+            "where": {
+              "state": {
+                "in": [
+                  "draft",
+                  "under-review"
+                ]
+              }
+            }
+          }
+        ],
+        "recordType": "reliability.fmea-analysis",
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-class-functions": {
+      "key": "rcm-class-functions",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "FunctionalRequirement",
+        "groupBy": "EquipmentClassId",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "count"
+          }
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-class-modes": {
+      "key": "rcm-class-modes",
+      "kind": "data-source",
+      "parameters": {
+        "source": "rcm-mode-rows",
+        "stages": [
+          {
+            "group": {
+              "by": [
+                "classId"
+              ],
+              "measures": {
+                "consequences": {
+                  "calc": "countDistinct",
+                  "of": "consequenceId"
+                },
+                "effects": {
+                  "calc": "countDistinct",
+                  "of": "effectId"
+                },
+                "modes": {
+                  "calc": "count"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-class-rcm-counts": {
+      "key": "rcm-class-rcm-counts",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": [
+          "equipment-class"
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "approved",
+            "where": {
+              "state": "approved"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "draft",
+            "where": {
+              "state": {
+                "in": [
+                  "draft",
+                  "under-review"
+                ]
+              }
+            }
+          }
+        ],
+        "recordType": "reliability.rcm-analysis",
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-classes": {
+      "key": "rcm-classes",
+      "kind": "data-source",
+      "parameters": {
+        "asStored": true,
+        "fields": [
+          "code",
+          "name"
+        ],
+        "recordType": "assets.equipment-class",
+        "sort": [
+          "name"
+        ],
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-decision-rows": {
+      "key": "rcm-decision-rows",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "consequenceCategory": "consequence-category",
+          "decisionType": "decision-type",
+          "fmeaItemId": "item",
+          "rcmDecisionId": "id"
+        },
+        "fields": [
+          "decision-type",
+          "consequence-category",
+          "state",
+          {
+            "hidden": true,
+            "name": "analysis"
+          },
+          {
+            "hidden": true,
+            "name": "item"
+          },
+          {
+            "hidden": true,
+            "name": "strategy-type"
+          },
+          {
+            "hidden": true,
+            "name": "pm-template"
+          }
+        ],
+        "lookups": [
+          {
+            "columns": {
+              "rcmState": "state"
+            },
+            "field": "analysis",
+            "label": "revision",
+            "name": "rcmRevision"
+          },
+          {
+            "field": "strategy-type",
+            "label": "name",
+            "name": "strategyTypeName",
+            "permission": "RCMFMEA.View"
+          },
+          {
+            "field": "pm-template",
+            "label": "Name",
+            "name": "pmTemplateName"
+          }
+        ],
+        "recordType": "reliability.rcm-decision",
+        "sort": [
+          "-analysis"
+        ],
+        "where": {
+          "analysis.equipment-class": "param:id",
+          "analysis.is-active": true
+        }
+      },
+      "permission": "RCMFMEA.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/d/rcm-draft-fmea-options": {
       "key": "rcm-draft-fmea-options",
       "kind": "data-source",
       "parameters": {
-        "entity": "FMEAAnalysis",
-        "label": "{Title} (Rev. {Revision})",
-        "limit": 5000,
-        "orderBy": "-Revision",
-        "value": "FMEAAnalysisId",
+        "fields": [
+          "title",
+          "revision"
+        ],
+        "label": "choice",
+        "labels": [
+          {
+            "name": "choice",
+            "template": "{title} (Rev. {revision})"
+          }
+        ],
+        "recordType": "reliability.fmea-analysis",
+        "sort": [
+          "-revision"
+        ],
+        "value": "id",
         "where": {
-          "EquipmentClassId": "param:equipmentClassId",
-          "IsActive": true,
-          "Status": "DRAFT"
+          "equipment-class": "param:equipmentClassId",
+          "is-active": true,
+          "state": "draft"
         }
       },
-      "provider": "entity-options",
+      "permission": "RCMFMEA.View",
+      "provider": "record",
       "providerGate": true,
-      "serves": "provider"
+      "serves": "grid"
     },
     "/d/rcm-draft-rcm-options": {
       "key": "rcm-draft-rcm-options",
       "kind": "data-source",
       "parameters": {
-        "entity": "RCMAnalysis",
-        "label": "RCM Rev. {Revision}",
-        "limit": 5000,
-        "orderBy": "-Revision",
-        "value": "RCMAnalysisId",
+        "fields": [
+          "revision"
+        ],
+        "label": "choice",
+        "labels": [
+          {
+            "name": "choice",
+            "template": "RCM Rev. {revision}"
+          }
+        ],
+        "recordType": "reliability.rcm-analysis",
+        "sort": [
+          "-revision"
+        ],
+        "value": "id",
         "where": {
-          "EquipmentClassId": "param:equipmentClassId",
-          "IsActive": true,
-          "Status": "DRAFT"
+          "equipment-class": "param:equipmentClassId",
+          "is-active": true,
+          "state": "draft"
         }
       },
-      "provider": "entity-options",
+      "permission": "RCMFMEA.View",
+      "provider": "record",
       "providerGate": true,
-      "serves": "provider"
+      "serves": "grid"
     },
     "/d/rcm-equipment-options": {
       "key": "rcm-equipment-options",
@@ -387,7 +1627,6 @@
         "active": "IsActive",
         "entity": "Equipment",
         "label": "{TagNumber} - {Name}",
-        "limit": 5000,
         "orderBy": "TagNumber",
         "value": "EquipmentId",
         "where": {
@@ -398,6 +1637,84 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/rcm-evidence-due": {
+      "key": "rcm-evidence-due",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "rcm-strategy-equipment",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "allDowntime": "downtime",
+                "allFailures": "failures"
+              },
+              "default": 0,
+              "match": {
+                "equipmentId": "equipmentId"
+              },
+              "source": "rcm-window-by-equipment"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "modeDowntime": "downtime",
+                "modeFailures": "failures"
+              },
+              "default": 0,
+              "match": {
+                "code": "code",
+                "equipmentId": "equipmentId"
+              },
+              "source": "rcm-window-by-mode"
+            }
+          },
+          {
+            "compute": {
+              "downtime": "if(isEmpty(trim(text(row.code))), row.allDowntime, row.modeDowntime)",
+              "failures": "if(isEmpty(trim(text(row.code))), row.allFailures, row.modeFailures)",
+              "reasons": "if(row.failures >= 2, 'RepeatFailure,', '') + if(row.failures >= 3, 'HighFailureFrequency,', '') + if(row.failures > 0 and row.downtime >= 24, 'HighDowntime', '')"
+            }
+          },
+          {
+            "split": {
+              "as": "reason",
+              "column": "reasons"
+            }
+          },
+          {
+            "where": "not isEmpty(row.reason)"
+          },
+          {
+            "join": {
+              "columns": {
+                "pending": "id"
+              },
+              "match": {
+                "reason": "reason",
+                "strategyId": "strategyId"
+              },
+              "source": "rcm-pending-reasons"
+            }
+          },
+          {
+            "where": "isEmpty(row.pending)"
+          },
+          {
+            "compute": {
+              "evidence": "if(row.reason == 'RepeatFailure', text(row.failures) + ' occurrences of this failure mode within 90 days, including at least one pair 90 days or less apart.', if(row.reason == 'HighFailureFrequency', text(row.failures) + ' qualifying failures recorded in the last 90 days (threshold: 3).', text(round(row.downtime, 1)) + ' hours of recorded downtime in the last 90 days (threshold: 24h).'))"
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/rcm-failure-mode-options": {
       "key": "rcm-failure-mode-options",
       "kind": "data-source",
@@ -405,7 +1722,6 @@
         "active": "IsActive",
         "entity": "FailureMode",
         "label": "Name",
-        "limit": 5000,
         "orderBy": "Name",
         "value": "FailureModeId",
         "where": {
@@ -420,24 +1736,70 @@
       "key": "rcm-fmea-analyses",
       "kind": "data-source",
       "parameters": {
-        "entity": "FMEAAnalysis",
+        "args": {
+          "id": "param:id"
+        },
+        "source": "rcm-fmea-analysis-rows",
+        "stages": [
+          {
+            "compute": {
+              "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))"
+            }
+          }
+        ]
+      },
+      "permission": "RCMFMEA.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-fmea-analysis-rows": {
+      "key": "rcm-fmea-analysis-rows",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "approvedAt": "approved-at",
+          "approvedBy": "approved-by",
+          "preparedBy": "prepared-by"
+        },
         "fields": [
-          "Title",
-          "Revision",
-          "Status",
-          "PreparedBy",
-          "ApprovedBy",
-          "ApprovedAt"
+          "title",
+          "revision",
+          "state",
+          "prepared-by",
+          "approved-by",
+          "approved-at"
         ],
+        "recordType": "reliability.fmea-analysis",
         "sort": [
-          "-Revision"
+          "-revision"
         ],
         "where": {
-          "EquipmentClassId": "param:id",
-          "IsActive": true
+          "equipment-class": "param:id",
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "permission": "RCMFMEA.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-fmea-class-rows": {
+      "key": "rcm-fmea-class-rows",
+      "kind": "data-source",
+      "parameters": {
+        "permission": "RCMFMEA.View",
+        "source": "rcm-fmea-readiness",
+        "stages": [
+          {
+            "sort": [
+              "equipmentClassId"
+            ]
+          }
+        ]
+      },
+      "permission": "RCMFMEA.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -445,11 +1807,16 @@
       "key": "rcm-fmea-classes",
       "kind": "data-source",
       "parameters": {
-        "action": "Coverage",
-        "model": "RcmFmeaPage",
-        "path": "Classes"
+        "permission": "RCMFMEA.View",
+        "source": "rcm-fmea-readiness",
+        "stages": [
+          {
+            "where": "row.equipmentCount > 0"
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "RCMFMEA.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -457,13 +1824,36 @@
       "key": "rcm-fmea-decisions",
       "kind": "data-source",
       "parameters": {
-        "action": "RcmDecisions",
         "args": {
-          "equipmentClassId": "param:id"
+          "id": "param:id"
         },
-        "model": "RcmFmeaPage"
+        "source": "rcm-decision-rows",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "id": "param:id"
+              },
+              "columns": {
+                "failureModeName": "failureModeName"
+              },
+              "default": "",
+              "match": {
+                "fmeaItemId": "id"
+              },
+              "source": "rcm-item-modes"
+            }
+          },
+          {
+            "compute": {
+              "rcmStatus": "if(row.rcmState == 'draft', 'DRAFT', if(row.rcmState == 'under-review', 'UNDER_REVIEW', upper(row.rcmState)))",
+              "status": "upper(row.state)"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "RCMFMEA.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -525,17 +1915,116 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/rcm-fmea-item-rows": {
+      "key": "rcm-fmea-item-rows",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "fmeaItemId": "id"
+        },
+        "fields": [
+          "severity",
+          "occurrence",
+          "detectability",
+          {
+            "hidden": true,
+            "name": "analysis"
+          },
+          {
+            "hidden": true,
+            "name": "failure-mode"
+          },
+          {
+            "hidden": true,
+            "name": "cause"
+          },
+          {
+            "hidden": true,
+            "name": "effect"
+          },
+          {
+            "hidden": true,
+            "name": "consequence"
+          },
+          {
+            "hidden": true,
+            "name": "strategy-type"
+          }
+        ],
+        "lookups": [
+          {
+            "columns": {
+              "analysisState": "state",
+              "revision": "revision"
+            },
+            "field": "analysis",
+            "label": "title",
+            "name": "analysisTitle"
+          },
+          {
+            "field": "failure-mode",
+            "label": "name",
+            "name": "failureModeName",
+            "permission": "RCMFMEA.View"
+          },
+          {
+            "field": "cause",
+            "label": "name",
+            "name": "failureCauseName",
+            "permission": "RCMFMEA.View"
+          },
+          {
+            "field": "effect",
+            "label": "name",
+            "name": "failureEffectName",
+            "permission": "RCMFMEA.View"
+          },
+          {
+            "field": "consequence",
+            "label": "name",
+            "name": "failureConsequenceName",
+            "permission": "RCMFMEA.View"
+          },
+          {
+            "field": "strategy-type",
+            "label": "name",
+            "name": "strategyTypeName",
+            "permission": "RCMFMEA.View"
+          }
+        ],
+        "recordType": "reliability.fmea-item",
+        "sort": [
+          "-analysis"
+        ],
+        "where": {
+          "analysis.equipment-class": "param:id",
+          "analysis.is-active": true
+        }
+      },
+      "permission": "RCMFMEA.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/rcm-fmea-items": {
       "key": "rcm-fmea-items",
       "kind": "data-source",
       "parameters": {
-        "action": "FmeaItems",
         "args": {
-          "equipmentClassId": "param:id"
+          "id": "param:id"
         },
-        "model": "RcmFmeaPage"
+        "source": "rcm-fmea-item-rows",
+        "stages": [
+          {
+            "compute": {
+              "analysisStatus": "if(row.analysisState == 'draft', 'DRAFT', if(row.analysisState == 'under-review', 'UNDER_REVIEW', upper(row.analysisState)))",
+              "riskPriorityNumber": "if(row.severity == null or row.occurrence == null or row.detectability == null, null, row.severity * row.occurrence * row.detectability)"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "RCMFMEA.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -543,23 +2032,20 @@
       "key": "rcm-fmea-rcm-analyses",
       "kind": "data-source",
       "parameters": {
-        "entity": "RCMAnalysis",
-        "fields": [
-          "Revision",
-          "Status",
-          "PreparedBy",
-          "ApprovedBy",
-          "ApprovedAt"
-        ],
-        "sort": [
-          "-Revision"
-        ],
-        "where": {
-          "EquipmentClassId": "param:id",
-          "IsActive": true
-        }
+        "args": {
+          "id": "param:id"
+        },
+        "source": "rcm-analysis-rows",
+        "stages": [
+          {
+            "compute": {
+              "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))"
+            }
+          }
+        ]
       },
-      "provider": "entity",
+      "permission": "RCMFMEA.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -567,13 +2053,132 @@
       "key": "rcm-fmea-readiness",
       "kind": "data-source",
       "parameters": {
-        "action": "Readiness",
-        "args": {
-          "equipmentClassId": "param:id"
-        },
-        "model": "RcmFmeaPage"
+        "source": "rcm-classes",
+        "stages": [
+          {
+            "select": {
+              "code": "code",
+              "equipmentClassId": "id",
+              "name": "name"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "equipmentCount": "count"
+              },
+              "default": 0,
+              "match": {
+                "equipmentClassId": "equipmentClassId"
+              },
+              "source": "rcm-class-equipment"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "functionalRequirementCount": "count"
+              },
+              "default": 0,
+              "match": {
+                "equipmentClassId": "equipmentClassId"
+              },
+              "source": "rcm-class-functions"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "failureConsequenceCount": "consequences",
+                "failureEffectCount": "effects",
+                "failureModeCount": "modes"
+              },
+              "default": 0,
+              "match": {
+                "equipmentClassId": "classId"
+              },
+              "source": "rcm-class-modes"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "failureCauseCount": "causes"
+              },
+              "default": 0,
+              "match": {
+                "equipmentClassId": "classId"
+              },
+              "source": "rcm-class-causes"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "activityCount": "activities"
+              },
+              "default": 0,
+              "match": {
+                "equipmentClassId": "classId"
+              },
+              "source": "rcm-class-activities"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "strategyTypeTotal": "total"
+              },
+              "default": 0,
+              "source": "rcm-strategy-type-total"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "approvedFMEACount": "approved",
+                "draftFMEACount": "draft"
+              },
+              "default": 0,
+              "match": {
+                "equipmentClassId": "equipment-class"
+              },
+              "source": "rcm-class-fmea-counts"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "approvedRCMCount": "approved",
+                "draftRCMCount": "draft"
+              },
+              "default": 0,
+              "match": {
+                "equipmentClassId": "equipment-class"
+              },
+              "source": "rcm-class-rcm-counts"
+            }
+          },
+          {
+            "compute": {
+              "strategyTypeCount": "if(row.activityCount > 0, row.strategyTypeTotal, 0)"
+            }
+          },
+          {
+            "compute": {
+              "fmeaReadiness": "if(row.equipmentCount == 0, 'NOT_APPLICABLE', if(row.failureModeCount == 0, 'INSUFFICIENT_DATA', if(row.functionalRequirementCount > 0 and row.failureCauseCount > 0 and row.failureEffectCount > 0 and row.failureConsequenceCount > 0, 'READY', 'PARTIALLY_READY')))",
+              "rcmReadiness": "if(row.equipmentCount == 0, 'NOT_APPLICABLE', if(row.approvedFMEACount == 0, 'INSUFFICIENT_DATA', if(row.strategyTypeCount == 0, 'PARTIALLY_READY', if(row.approvedRCMCount > 0, 'READY', 'PARTIALLY_READY'))))"
+            }
+          },
+          {
+            "sort": [
+              "-equipmentCount",
+              "name"
+            ]
+          }
+        ]
       },
-      "provider": "operation",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -581,10 +2186,48 @@
       "key": "rcm-fmea-summary",
       "kind": "data-source",
       "parameters": {
-        "action": "Coverage",
-        "model": "RcmFmeaPage"
+        "permission": "RCMFMEA.View",
+        "source": "rcm-fmea-readiness",
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "classesFmeaPartiallyReady": {
+                  "calc": "count",
+                  "when": "row.fmeaReadiness == 'PARTIALLY_READY'"
+                },
+                "classesFmeaReady": {
+                  "calc": "count",
+                  "when": "row.fmeaReadiness == 'READY'"
+                },
+                "classesRcmPartiallyReady": {
+                  "calc": "count",
+                  "when": "row.rcmReadiness == 'PARTIALLY_READY'"
+                },
+                "classesRcmReady": {
+                  "calc": "count",
+                  "when": "row.rcmReadiness == 'READY'"
+                },
+                "classesWithEquipment": {
+                  "calc": "count",
+                  "when": "row.equipmentCount > 0"
+                },
+                "totalApprovedFMEAs": {
+                  "calc": "sum",
+                  "of": "approvedFMEACount"
+                },
+                "totalApprovedRCMs": {
+                  "calc": "sum",
+                  "of": "approvedRCMCount"
+                }
+              }
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "RCMFMEA.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -622,6 +2265,106 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/rcm-item-modes": {
+      "key": "rcm-item-modes",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id",
+          {
+            "hidden": true,
+            "name": "failure-mode"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "failure-mode",
+            "label": "name",
+            "name": "failureModeName",
+            "permission": "RCMFMEA.View"
+          }
+        ],
+        "recordType": "reliability.fmea-item",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "analysis.equipment-class": "param:id"
+        }
+      },
+      "permission": "RCMFMEA.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-mode-rows": {
+      "key": "rcm-mode-rows",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "causeIds": "causes",
+          "classId": "equipment-class",
+          "consequenceId": "consequence",
+          "effectId": "effect"
+        },
+        "fields": [
+          {
+            "hidden": true,
+            "name": "equipment-class"
+          },
+          {
+            "hidden": true,
+            "name": "causes"
+          },
+          {
+            "hidden": true,
+            "name": "effect"
+          },
+          {
+            "hidden": true,
+            "name": "consequence"
+          },
+          "id"
+        ],
+        "recordType": "maintenance.failure-mode",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "equipment-class": {
+            "null": false
+          },
+          "is-active": true
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-pending-reasons": {
+      "key": "rcm-pending-reasons",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "strategyId": "strategy"
+        },
+        "fields": [
+          "reason",
+          {
+            "hidden": true,
+            "name": "strategy"
+          }
+        ],
+        "recordType": "reliability.rcm-recommendation",
+        "where": {
+          "status": "PENDING"
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/rcm-pm-template-options": {
       "key": "rcm-pm-template-options",
       "kind": "data-source",
@@ -629,7 +2372,6 @@
         "active": "IsActive",
         "entity": "PMTemplate",
         "label": "Name",
-        "limit": 5000,
         "orderBy": "Name",
         "value": "PMTemplateId",
         "where": {
@@ -639,6 +2381,121 @@
       "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/d/rcm-strategies-assigned": {
+      "key": "rcm-strategies-assigned",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "equipmentId": "equipment",
+          "strategyId": "strategy"
+        },
+        "fields": [
+          "status",
+          {
+            "hidden": true,
+            "name": "strategy"
+          },
+          {
+            "hidden": true,
+            "name": "equipment"
+          }
+        ],
+        "recordType": "maintenance.strategy-assignment",
+        "where": {
+          "is-active": true,
+          "status": "Active"
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-strategies-own": {
+      "key": "rcm-strategies-own",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "code": "failure-mode-code",
+          "equipmentId": "equipment"
+        },
+        "fields": [
+          "failure-mode-code",
+          {
+            "hidden": true,
+            "name": "equipment"
+          }
+        ],
+        "recordType": "maintenance.strategy",
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-strategy-equipment": {
+      "key": "rcm-strategy-equipment",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "rcm-strategies-assigned",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "code": "code",
+                "known": "id"
+              },
+              "match": {
+                "strategyId": "id"
+              },
+              "source": "rcm-strategies-own"
+            }
+          },
+          {
+            "where": "not isEmpty(row.known)"
+          },
+          {
+            "select": {
+              "code": "code",
+              "equipmentId": "equipmentId",
+              "strategyId": "strategyId"
+            }
+          },
+          {
+            "union": {
+              "columns": {
+                "code": "code",
+                "equipmentId": "equipmentId",
+                "strategyId": "id"
+              },
+              "source": "rcm-strategies-own"
+            }
+          },
+          {
+            "where": "not isEmpty(row.equipmentId)"
+          },
+          {
+            "group": {
+              "by": [
+                "strategyId",
+                "equipmentId"
+              ],
+              "measures": {
+                "code": {
+                  "calc": "first",
+                  "of": "code"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/d/rcm-strategy-type-options": {
       "key": "rcm-strategy-type-options",
@@ -653,6 +2510,140 @@
       "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/d/rcm-strategy-type-rows": {
+      "key": "rcm-strategy-type-rows",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id"
+        ],
+        "recordType": "maintenance.strategy-type",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-strategy-type-total": {
+      "key": "rcm-strategy-type-total",
+      "kind": "data-source",
+      "parameters": {
+        "source": "rcm-strategy-type-rows",
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "total": {
+                  "calc": "count"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-window-by-equipment": {
+      "key": "rcm-window-by-equipment",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "rcm-window-failures",
+        "stages": [
+          {
+            "group": {
+              "by": [
+                "equipmentId"
+              ],
+              "measures": {
+                "downtime": {
+                  "calc": "sum",
+                  "of": "downtimeHours"
+                },
+                "failures": {
+                  "calc": "count"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-window-by-mode": {
+      "key": "rcm-window-by-mode",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "rcm-window-failures",
+        "stages": [
+          {
+            "compute": {
+              "codes": "if(isEmpty(row.modeCode), text(row.failureMode), if(isEmpty(row.failureMode) or lower(row.failureMode) == lower(row.modeCode), row.modeCode, row.modeCode + '||' + row.failureMode))"
+            }
+          },
+          {
+            "where": "not isEmpty(row.codes)"
+          },
+          {
+            "split": {
+              "as": "code",
+              "column": "codes",
+              "separator": "||"
+            }
+          },
+          {
+            "group": {
+              "by": [
+                "equipmentId",
+                "code"
+              ],
+              "measures": {
+                "downtime": {
+                  "calc": "sum",
+                  "of": "downtimeHours"
+                },
+                "failures": {
+                  "calc": "count"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rcm-window-failures": {
+      "key": "rcm-window-failures",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "failure-rows",
+        "stages": [
+          {
+            "where": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()"
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/f/rcm-add-decision": {
       "fieldOrder": [
@@ -717,6 +2708,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "decisionType": {
@@ -805,6 +2797,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentClassId": {
@@ -828,6 +2821,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fmeaItemId": {
@@ -855,6 +2849,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "maintenanceStrategyTypeId": {
@@ -879,6 +2874,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rationale": {
@@ -903,6 +2899,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rcmAnalysisId": {
@@ -930,6 +2927,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "recommendedPMTemplateId": {
@@ -957,6 +2955,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -1032,6 +3031,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "decisionType": {
@@ -1120,6 +3120,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentClassId": {
@@ -1143,6 +3144,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fmeaItemId": {
@@ -1170,6 +3172,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "maintenanceStrategyTypeId": {
@@ -1194,6 +3197,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rationale": {
@@ -1218,6 +3222,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rcmAnalysisId": {
@@ -1245,6 +3250,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "recommendedPMTemplateId": {
@@ -1272,6 +3278,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -1311,6 +3318,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rcmAnalysisId": {
@@ -1334,6 +3342,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1373,6 +3382,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rcmAnalysisId": {
@@ -1396,6 +3406,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1435,6 +3446,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fmeaAnalysisId": {
@@ -1462,6 +3474,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1501,6 +3514,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fmeaAnalysisId": {
@@ -1528,6 +3542,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1568,6 +3583,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -1595,6 +3611,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "rcmDecisionId": {
@@ -1618,6 +3635,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1658,6 +3676,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -1685,6 +3704,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "rcmDecisionId": {
@@ -1708,6 +3728,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1747,6 +3768,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rcmDecisionId": {
@@ -1770,6 +3792,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1809,6 +3832,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rcmDecisionId": {
@@ -1832,6 +3856,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1882,6 +3907,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "detectionMethod": {
@@ -1906,6 +3932,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentClassId": {
@@ -1929,6 +3956,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "existingControl": {
@@ -1953,6 +3981,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "failureModeId": {
@@ -1980,6 +4009,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "fmeaAnalysisId": {
@@ -2007,6 +4037,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "functionalFailureId": {
@@ -2034,6 +4065,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "maintenanceStrategyTypeId": {
@@ -2058,6 +4090,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "occurrence": {
@@ -2083,6 +4116,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "recommendedAction": {
@@ -2107,6 +4141,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "severity": {
@@ -2132,6 +4167,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2182,6 +4218,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "detectionMethod": {
@@ -2206,6 +4243,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentClassId": {
@@ -2229,6 +4267,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "existingControl": {
@@ -2253,6 +4292,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "failureModeId": {
@@ -2280,6 +4320,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "fmeaAnalysisId": {
@@ -2307,6 +4348,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "functionalFailureId": {
@@ -2334,6 +4376,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "maintenanceStrategyTypeId": {
@@ -2358,6 +4401,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "occurrence": {
@@ -2383,6 +4427,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "recommendedAction": {
@@ -2407,6 +4452,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "severity": {
@@ -2432,6 +4478,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2471,6 +4518,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fmeaAnalysisId": {
@@ -2494,6 +4542,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2533,6 +4582,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fmeaAnalysisId": {
@@ -2556,6 +4606,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2597,6 +4648,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentClassId": {
@@ -2620,6 +4672,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -2644,6 +4697,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2685,6 +4739,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentClassId": {
@@ -2708,6 +4763,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -2732,6 +4788,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2771,6 +4828,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fmeaAnalysisId": {
@@ -2794,6 +4852,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2833,6 +4892,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fmeaAnalysisId": {
@@ -2856,6 +4916,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2895,6 +4956,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fmeaAnalysisId": {
@@ -2918,6 +4980,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2957,6 +5020,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fmeaAnalysisId": {
@@ -2980,6 +5044,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3023,6 +5088,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentClassId": {
@@ -3046,6 +5112,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "failureDefinition": {
@@ -3070,6 +5137,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "functionalRequirementId": {
@@ -3097,6 +5165,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -3121,6 +5190,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3164,6 +5234,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentClassId": {
@@ -3187,6 +5258,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "failureDefinition": {
@@ -3211,6 +5283,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "functionalRequirementId": {
@@ -3238,6 +5311,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -3262,6 +5336,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3305,6 +5380,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -3329,6 +5405,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentClassId": {
@@ -3352,6 +5429,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requiredFunction": {
@@ -3376,6 +5454,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -3400,6 +5479,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3443,6 +5523,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -3467,6 +5548,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentClassId": {
@@ -3490,6 +5572,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requiredFunction": {
@@ -3514,6 +5597,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -3538,6 +5622,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3577,6 +5662,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rcmAnalysisId": {
@@ -3600,6 +5686,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3639,6 +5726,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rcmAnalysisId": {
@@ -3662,6 +5750,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3701,6 +5790,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rcmAnalysisId": {
@@ -3724,6 +5814,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3763,6 +5854,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rcmAnalysisId": {
@@ -3786,6 +5878,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -6392,25 +8485,51 @@
       "rcm-submit"
     ],
     "data-source": [
+      "rcm-activity-rows",
+      "rcm-analysis-rows",
       "rcm-approved-fmea-item-options",
       "rcm-approved-fmea-options",
+      "rcm-class-activities",
+      "rcm-class-causes",
+      "rcm-class-equipment",
+      "rcm-class-fmea-counts",
+      "rcm-class-functions",
+      "rcm-class-modes",
+      "rcm-class-rcm-counts",
+      "rcm-classes",
+      "rcm-decision-rows",
       "rcm-draft-fmea-options",
       "rcm-draft-rcm-options",
       "rcm-equipment-options",
+      "rcm-evidence-due",
       "rcm-failure-mode-options",
       "rcm-fmea-analyses",
+      "rcm-fmea-analysis-rows",
+      "rcm-fmea-class-rows",
       "rcm-fmea-classes",
       "rcm-fmea-decisions",
       "rcm-fmea-functional-failures",
       "rcm-fmea-functional-requirements",
+      "rcm-fmea-item-rows",
       "rcm-fmea-items",
       "rcm-fmea-rcm-analyses",
       "rcm-fmea-readiness",
       "rcm-fmea-summary",
       "rcm-functional-failure-options",
       "rcm-functional-requirement-options",
+      "rcm-item-modes",
+      "rcm-mode-rows",
+      "rcm-pending-reasons",
       "rcm-pm-template-options",
-      "rcm-strategy-type-options"
+      "rcm-strategies-assigned",
+      "rcm-strategies-own",
+      "rcm-strategy-equipment",
+      "rcm-strategy-type-options",
+      "rcm-strategy-type-rows",
+      "rcm-strategy-type-total",
+      "rcm-window-by-equipment",
+      "rcm-window-by-mode",
+      "rcm-window-failures"
     ],
     "form": [
       "rcm-add-decision",
@@ -6443,7 +8562,11 @@
       "kind": "Link",
       "order": 160,
       "parent": "sec.cmms",
-      "rule": "CmmsItem:RcmFmea",
+      "rule": "Always",
+      "title": {
+        "en": "RCM / FMEA",
+        "fa": "RCM / FMEA"
+      },
       "titleKey": "RCM / FMEA",
       "url": "/p/rcm-fmea"
     }
@@ -6451,6 +8574,19 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -6485,6 +8621,19 @@
     },
     "Admin": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -6519,6 +8668,19 @@
     },
     "Avl.Manager": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -6553,6 +8715,19 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -6587,6 +8762,19 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -6621,6 +8809,19 @@
     },
     "ContractManager": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -6655,6 +8856,19 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -6689,6 +8903,19 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -6723,6 +8950,19 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -6757,6 +8997,19 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -6791,6 +9044,19 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -6825,6 +9091,19 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -6859,6 +9138,19 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -6893,7 +9185,19 @@
     },
     "DisciplineEngineer": {
       "may": {
-        "/d/rcm-equipment-options": true,
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -6928,7 +9232,19 @@
     },
     "DocumentController": {
       "may": {
-        "/d/rcm-equipment-options": true,
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -6964,38 +9280,57 @@
     "EngineeringManager": {
       "may": {
         "/a/rcm-add-decision": true,
-        "/a/rcm-approve": true,
         "/a/rcm-create-draft": true,
         "/a/rcm-decision-apply": true,
-        "/a/rcm-decision-approve": true,
         "/a/rcm-fmea-add-item": true,
-        "/a/rcm-fmea-approve": true,
         "/a/rcm-fmea-create-draft": true,
-        "/a/rcm-fmea-reject": true,
-        "/a/rcm-fmea-submit": true,
         "/a/rcm-functional-failure-create": true,
         "/a/rcm-functional-requirement-create": true,
-        "/a/rcm-reject": true,
-        "/a/rcm-submit": true,
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-analysis-rows": true,
         "/d/rcm-approved-fmea-item-options": true,
         "/d/rcm-approved-fmea-options": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-equipment": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-decision-rows": true,
         "/d/rcm-draft-fmea-options": true,
         "/d/rcm-draft-rcm-options": true,
         "/d/rcm-equipment-options": true,
+        "/d/rcm-evidence-due": true,
         "/d/rcm-failure-mode-options": true,
         "/d/rcm-fmea-analyses": true,
+        "/d/rcm-fmea-analysis-rows": true,
+        "/d/rcm-fmea-class-rows": true,
         "/d/rcm-fmea-classes": true,
         "/d/rcm-fmea-decisions": true,
         "/d/rcm-fmea-functional-failures": true,
         "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-fmea-item-rows": true,
         "/d/rcm-fmea-items": true,
         "/d/rcm-fmea-rcm-analyses": true,
         "/d/rcm-fmea-readiness": true,
         "/d/rcm-fmea-summary": true,
         "/d/rcm-functional-failure-options": true,
         "/d/rcm-functional-requirement-options": true,
+        "/d/rcm-item-modes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-pending-reasons": true,
         "/d/rcm-pm-template-options": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
         "/d/rcm-strategy-type-options": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
+        "/d/rcm-window-by-equipment": true,
+        "/d/rcm-window-by-mode": true,
+        "/d/rcm-window-failures": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7093,38 +9428,57 @@
     "EngineeringSupervisor": {
       "may": {
         "/a/rcm-add-decision": true,
-        "/a/rcm-approve": true,
         "/a/rcm-create-draft": true,
         "/a/rcm-decision-apply": true,
-        "/a/rcm-decision-approve": true,
         "/a/rcm-fmea-add-item": true,
-        "/a/rcm-fmea-approve": true,
         "/a/rcm-fmea-create-draft": true,
-        "/a/rcm-fmea-reject": true,
-        "/a/rcm-fmea-submit": true,
         "/a/rcm-functional-failure-create": true,
         "/a/rcm-functional-requirement-create": true,
-        "/a/rcm-reject": true,
-        "/a/rcm-submit": true,
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-analysis-rows": true,
         "/d/rcm-approved-fmea-item-options": true,
         "/d/rcm-approved-fmea-options": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-equipment": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-decision-rows": true,
         "/d/rcm-draft-fmea-options": true,
         "/d/rcm-draft-rcm-options": true,
         "/d/rcm-equipment-options": true,
+        "/d/rcm-evidence-due": true,
         "/d/rcm-failure-mode-options": true,
         "/d/rcm-fmea-analyses": true,
+        "/d/rcm-fmea-analysis-rows": true,
+        "/d/rcm-fmea-class-rows": true,
         "/d/rcm-fmea-classes": true,
         "/d/rcm-fmea-decisions": true,
         "/d/rcm-fmea-functional-failures": true,
         "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-fmea-item-rows": true,
         "/d/rcm-fmea-items": true,
         "/d/rcm-fmea-rcm-analyses": true,
         "/d/rcm-fmea-readiness": true,
         "/d/rcm-fmea-summary": true,
         "/d/rcm-functional-failure-options": true,
         "/d/rcm-functional-requirement-options": true,
+        "/d/rcm-item-modes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-pending-reasons": true,
         "/d/rcm-pm-template-options": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
         "/d/rcm-strategy-type-options": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
+        "/d/rcm-window-by-equipment": true,
+        "/d/rcm-window-by-mode": true,
+        "/d/rcm-window-failures": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7221,6 +9575,19 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7255,6 +9622,19 @@
     },
     "Erm.Committee": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7289,6 +9669,19 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7323,6 +9716,19 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7357,6 +9763,19 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7391,6 +9810,19 @@
     },
     "Finance": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7425,6 +9857,19 @@
     },
     "HSE": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7459,6 +9904,19 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7493,6 +9951,19 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7527,6 +9998,19 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7561,6 +10045,19 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7595,6 +10092,19 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7629,6 +10139,19 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7663,6 +10186,19 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7697,6 +10233,19 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7731,6 +10280,19 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7765,6 +10327,19 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7799,6 +10374,19 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7833,6 +10421,19 @@
     },
     "Legal": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7867,6 +10468,19 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7901,6 +10515,19 @@
     },
     "MNT.Expert": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7935,6 +10562,19 @@
     },
     "MNT.Manager": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -7969,6 +10609,19 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8003,6 +10656,19 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8037,6 +10703,19 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8075,29 +10754,53 @@
         "/a/rcm-create-draft": true,
         "/a/rcm-fmea-add-item": true,
         "/a/rcm-fmea-create-draft": true,
-        "/a/rcm-fmea-submit": true,
         "/a/rcm-functional-failure-create": true,
         "/a/rcm-functional-requirement-create": true,
-        "/a/rcm-submit": true,
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-analysis-rows": true,
         "/d/rcm-approved-fmea-item-options": true,
         "/d/rcm-approved-fmea-options": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-equipment": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-decision-rows": true,
         "/d/rcm-draft-fmea-options": true,
         "/d/rcm-draft-rcm-options": true,
         "/d/rcm-equipment-options": true,
+        "/d/rcm-evidence-due": true,
         "/d/rcm-failure-mode-options": true,
         "/d/rcm-fmea-analyses": true,
+        "/d/rcm-fmea-analysis-rows": true,
+        "/d/rcm-fmea-class-rows": true,
         "/d/rcm-fmea-classes": true,
         "/d/rcm-fmea-decisions": true,
         "/d/rcm-fmea-functional-failures": true,
         "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-fmea-item-rows": true,
         "/d/rcm-fmea-items": true,
         "/d/rcm-fmea-rcm-analyses": true,
         "/d/rcm-fmea-readiness": true,
         "/d/rcm-fmea-summary": true,
         "/d/rcm-functional-failure-options": true,
         "/d/rcm-functional-requirement-options": true,
+        "/d/rcm-item-modes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-pending-reasons": true,
         "/d/rcm-pm-template-options": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
         "/d/rcm-strategy-type-options": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
+        "/d/rcm-window-by-equipment": true,
+        "/d/rcm-window-by-mode": true,
+        "/d/rcm-window-failures": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8194,6 +10897,19 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8228,6 +10944,19 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8262,6 +10991,19 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8296,6 +11038,19 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8330,6 +11085,19 @@
     },
     "PRC.Manager": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8364,6 +11132,19 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8398,6 +11179,19 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8432,6 +11226,19 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8466,6 +11273,19 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8500,6 +11320,19 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8534,6 +11367,19 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8568,6 +11414,19 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8602,7 +11461,19 @@
     },
     "QAManager": {
       "may": {
-        "/d/rcm-equipment-options": true,
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8637,6 +11508,19 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8671,6 +11555,19 @@
     },
     "Services.Analyst": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8705,6 +11602,19 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8739,6 +11649,19 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8773,6 +11696,19 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8807,6 +11743,19 @@
     },
     "Services.Manager": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8841,6 +11790,19 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8875,6 +11837,19 @@
     },
     "Services.Requester": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8909,6 +11884,19 @@
     },
     "Services.Security": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8943,6 +11931,19 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -8977,6 +11978,19 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -9011,6 +12025,19 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -9045,6 +12072,19 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -9079,6 +12119,19 @@
     },
     "Supply.Committee": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -9113,6 +12166,19 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -9147,6 +12213,19 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -9181,6 +12260,19 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -9215,6 +12307,19 @@
     },
     "Supply.Manager": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -9249,6 +12354,19 @@
     },
     "Supply.Planner": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -9283,6 +12401,19 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -9317,6 +12448,19 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -9351,6 +12495,19 @@
     },
     "Survey.Manager": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -9385,6 +12542,19 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -9433,25 +12603,51 @@
         "/a/rcm-functional-requirement-create": true,
         "/a/rcm-reject": true,
         "/a/rcm-submit": true,
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-analysis-rows": true,
         "/d/rcm-approved-fmea-item-options": true,
         "/d/rcm-approved-fmea-options": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-equipment": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-decision-rows": true,
         "/d/rcm-draft-fmea-options": true,
         "/d/rcm-draft-rcm-options": true,
         "/d/rcm-equipment-options": true,
+        "/d/rcm-evidence-due": true,
         "/d/rcm-failure-mode-options": true,
         "/d/rcm-fmea-analyses": true,
+        "/d/rcm-fmea-analysis-rows": true,
+        "/d/rcm-fmea-class-rows": true,
         "/d/rcm-fmea-classes": true,
         "/d/rcm-fmea-decisions": true,
         "/d/rcm-fmea-functional-failures": true,
         "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-fmea-item-rows": true,
         "/d/rcm-fmea-items": true,
         "/d/rcm-fmea-rcm-analyses": true,
         "/d/rcm-fmea-readiness": true,
         "/d/rcm-fmea-summary": true,
         "/d/rcm-functional-failure-options": true,
         "/d/rcm-functional-requirement-options": true,
+        "/d/rcm-item-modes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-pending-reasons": true,
         "/d/rcm-pm-template-options": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
         "/d/rcm-strategy-type-options": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
+        "/d/rcm-window-by-equipment": true,
+        "/d/rcm-window-by-mode": true,
+        "/d/rcm-window-failures": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -9548,25 +12744,51 @@
     },
     "Viewer": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-analysis-rows": true,
         "/d/rcm-approved-fmea-item-options": true,
         "/d/rcm-approved-fmea-options": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-equipment": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-functions": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-decision-rows": true,
         "/d/rcm-draft-fmea-options": true,
         "/d/rcm-draft-rcm-options": true,
         "/d/rcm-equipment-options": true,
+        "/d/rcm-evidence-due": true,
         "/d/rcm-failure-mode-options": true,
         "/d/rcm-fmea-analyses": true,
+        "/d/rcm-fmea-analysis-rows": true,
+        "/d/rcm-fmea-class-rows": true,
         "/d/rcm-fmea-classes": true,
         "/d/rcm-fmea-decisions": true,
         "/d/rcm-fmea-functional-failures": true,
         "/d/rcm-fmea-functional-requirements": true,
+        "/d/rcm-fmea-item-rows": true,
         "/d/rcm-fmea-items": true,
         "/d/rcm-fmea-rcm-analyses": true,
         "/d/rcm-fmea-readiness": true,
         "/d/rcm-fmea-summary": true,
         "/d/rcm-functional-failure-options": true,
         "/d/rcm-functional-requirement-options": true,
+        "/d/rcm-item-modes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-pending-reasons": true,
         "/d/rcm-pm-template-options": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
         "/d/rcm-strategy-type-options": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
+        "/d/rcm-window-by-equipment": true,
+        "/d/rcm-window-by-mode": true,
+        "/d/rcm-window-failures": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -9598,7 +12820,9 @@
         "/p/rcm-fmea": true,
         "/p/rcm-fmea-class": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.rcm": true
+      },
       "shows": {
         "/p/rcm-fmea": {
           "classes": {
@@ -9661,6 +12885,19 @@
     },
     "WH.Manager": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,
@@ -9695,6 +12932,19 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/d/rcm-activity-rows": true,
+        "/d/rcm-class-activities": true,
+        "/d/rcm-class-causes": true,
+        "/d/rcm-class-fmea-counts": true,
+        "/d/rcm-class-modes": true,
+        "/d/rcm-class-rcm-counts": true,
+        "/d/rcm-classes": true,
+        "/d/rcm-mode-rows": true,
+        "/d/rcm-strategies-assigned": true,
+        "/d/rcm-strategies-own": true,
+        "/d/rcm-strategy-equipment": true,
+        "/d/rcm-strategy-type-rows": true,
+        "/d/rcm-strategy-type-total": true,
         "/f/rcm-add-decision": true,
         "/f/rcm-add-decision/{id}": true,
         "/f/rcm-approve": true,

@@ -29,6 +29,7 @@
         ]
       }
     },
+    "menu": { "in": "corp-strategy", "order": 45, "key": "corp-strategy-action-cost-link" },
     "fields": [
       {
         "name": "actionId",

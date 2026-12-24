@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Expressions;
 using PEMS.Tests.TestSupport;
+using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 using static PEMS.Tests.Definitions.RecordSetsTests;
 
@@ -43,11 +44,34 @@ public sealed class WorkOrderMaterialRequestShippedTests
     [InlineData("1", "Whi_Err_NothingToRequest", "2", null)]   // direct-purchase lines alone are enough
     public void The_request_is_refused_only_when_nothing_was_sent(string raised, string refusal, string lines, string? message)
     {
-        var values = new Dictionary<string, object?> { ["raised"] = raised, ["refusal"] = refusal, ["lines"] = lines };
+        var values = new Dictionary<string, object?> { ["raised"] = raised, ["refusal"] = refusal, ["lines"] = lines, ["stockLines"] = "• M-1 - Seal: 2 / 2", ["purchaseLines"] = "• M-2 - Bearing" };
         var context = new ExpressionContext(new Dictionary<string, object?> { ["values"] = values }, DateTime.Now);
         var refused = ((JsonArray)Step("work-order-request-materials", "values.compute")["parameters"]!["refuse"]!)
             .FirstOrDefault(r => ExpressionCompiler.Compile((string)r!["when"]!, ["values"]).EvaluateCondition(context));
-        Assert.Equal(message, (string?)refused?["message"]!["en"]);
+        if (message is null) { Assert.Null(refused); return; }
+        Assert.StartsWith(message, (string)refused!["message"]!["en"]!);
+        // SCRUM-1383: nothing left to request says why for each line
+        if (!message.StartsWith("There is no stock line", StringComparison.Ordinal)) return;
+        var told = RefusalTexts.Fill(TranslatableText.Of(("en", (string)refused["message"]!["en"]!), ("fa", (string)refused["message"]!["fa"]!)), new Dictionary<string, object?> { ["values"] = values }, "values");
+        Assert.Equal(message + "\nAlready supplied / required:\n• M-1 - Seal: 2 / 2\nDirect purchase, already sent to procurement or without a quantity:\n• M-2 - Bearing", told.Texts["en"]);
+        Assert.Contains("• M-2 - Bearing", told.Texts["fa"]);
+    }
+
+    [Fact]
+    public void The_lines_of_the_request_are_read_for_its_texts_and_one_audit_line_names_them()
+    {
+        var read = Step("work-order-request-materials", RowsReadStep.HandlerKey)["parameters"]!.AsObject();
+        var rows = new List<Dictionary<string, object?>>
+        {
+            Row(("material", "M-1 - Seal"), ("supply", "Stock"), ("progress", "0 / 2"), ("unsourced", 2m), ("refusal", "")),
+            Row(("material", "M-2 - Bearing"), ("supply", "DirectPurchase"), ("progress", "-"), ("unsourced", 0m), ("refusal", "")),
+        };
+        var returned = RowsReadStep.Returned(read, rows);
+        Assert.Equal(("• M-1 - Seal: 0 / 2", "• M-2 - Bearing", "M-1 - Seal x 2"), (returned["stockLines"], returned["purchaseLines"], returned["openLines"]));
+
+        var columns = ShippedDefinitions.Payload("data-source", "work-order-intake-lines")["parameters"]!["columns"]!.AsArray().Select(c => (string)c!).ToList();
+        Assert.All(["material", "supply", "progress", "unsourced", "refusal"], c => Assert.Contains(c, columns));
+        Assert.Equal("RequestMaterials", (string?)Step("work-order-request-materials", RecordNoteStep.HandlerKey)["parameters"]!["action"]);
     }
 
     [Fact]

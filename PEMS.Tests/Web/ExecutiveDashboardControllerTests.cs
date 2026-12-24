@@ -50,7 +50,7 @@ public class ExecutiveDashboardControllerTests
     [Fact]
     public void Navigation_HasTheDashboardRightAfterHome_InTheMenuDefinition()
     {
-        var items = NavigationMenuDefaults.All.Where(i => i.ParentKey == null && i.Kind == NavigationMenuItemKinds.Link).OrderBy(i => i.SortOrder).Take(3).ToList();
+        var items = PEMS.Tests.TestSupport.ShippedMenu.All.Where(i => i.ParentKey == null && i.Kind == NavigationMenuItemKinds.Link).OrderBy(i => i.SortOrder).Take(3).ToList();
         Assert.Equal(new[] { "home", "exec.dashboard", "mywork" }, items.Select(i => i.Key));
         Assert.Equal("/p/executive-dashboard", items[1].ExternalPath);   // B12 (SCRUM-1142): the definition is the only sidebar (the former sidebar view is gone)
     }

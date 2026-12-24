@@ -191,6 +191,76 @@ public sealed class EntityFlowCutoverSqlTests
     }
 
     [Fact]
+    public async Task A_row_on_a_stage_an_administrator_added_goes_on_and_holds_nothing_back()   // SCRUM-1386
+    {
+        await using var sql = await DisposableSqlDatabase.CreateAsync();
+        await using var db = sql.NewContext();
+        var p = await SeedAsync(sql, db, ("moc", MocModel));
+        var record = await InsertAsync(sql, db, "moc", "LegalCheck");
+        var other = await InsertAsync(sql, db, "moc", "Approved");
+        var version = new WorkflowVersion { Definition = new WorkflowDefinition { Name = "Desk MOC", Category = "DeskMoc", Module = "Desk" }, VersionNumber = 1, Status = "Published" };
+        var approval = new WorkflowStage { Version = version, Name = "Approval", StageOrder = 1 };
+        var legal = new WorkflowStage { Version = version, Name = "Legal check", StageOrder = 2 };
+        db.AddRange(version, approval, legal);
+        await db.SaveChangesAsync();
+        var instance = new WorkflowInstance
+        {
+            WorkflowVersionId = version.WorkflowVersionId, Module = "Desk", BusinessObjectType = "DeskMoc", BusinessObjectId = record, CurrentStageId = legal.WorkflowStageId, Status = "Running",
+            InitiatedById = p.Requester, StartDate = new DateTime(2026, 2, 1),
+        };
+        db.WorkflowInstances.Add(instance);
+        await db.SaveChangesAsync();
+        db.WorkflowHistories.Add(new WorkflowHistory { WorkflowInstanceId = instance.WorkflowInstanceId, FromStageId = approval.WorkflowStageId, ToStageId = legal.WorkflowStageId, ActionType = "Approve", UserId = p.Manager, ActionDate = new DateTime(2026, 2, 2) });
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        var flow = JsonNode.Parse(MocFlow)!.AsObject();
+        flow["legacy"]!["cases"] = JsonNode.Parse("""[ { "stage": "Approval", "status": "pending-approval" }, { "value": "Approved", "stage": null, "status": "approved" } ]""");   // strict, as the work orders
+        var services = Services(db, new PublishedDefinition("workflow", "desk.moc", "core", 1, flow.ToJsonString(), "w1"), new PublishedDefinition("model", "desk.moc", "core", 1, MocModel, "m1"));
+
+        Assert.Contains("Legal check", Assert.Single(await EntityFlowCutoverRun.ApplyAsync(services, default)));
+        Assert.Empty(await EntityFlowCutoverRun.ApplyAsync(services, default));
+
+        Assert.Equal(1, await CountAsync(sql, "[desk].[moc] WHERE [id] = @id AND [status] = N'pending-approval'", ("@id", record)));
+        Assert.Equal(1, await CountAsync(sql, "[desk].[moc] WHERE [id] = @id AND [status] = N'approved'", ("@id", other)));
+        Assert.Equal(1, await CountAsync(sql, "[admin].[workflow-task] WHERE [record] = @id AND [status] = N'pending-approval' AND [closed-at] IS NULL", ("@id", record)));
+    }
+
+    [Fact]
+    public async Task The_person_an_open_step_was_assigned_to_keeps_it()   // SCRUM-1386
+    {
+        const string order = """{ "fields": [ { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } } ] }""";
+        const string step = """
+            { "fields": [ { "slug": "order", "type": "lookup", "target": "desk.order", "title": { "fa": "سفارش", "en": "Order" } },
+                          { "slug": "state", "type": "text", "maxLength": 20, "title": { "fa": "حالت", "en": "State" } },
+                          { "slug": "assigned-to", "type": "lookup", "target": "entity:Employee", "title": { "fa": "مسئول", "en": "Assigned to" } } ] }
+            """;
+        const string flow = """
+            { "slug": "order", "model": "order",
+              "statuses": [ { "slug": "review", "initial": true, "responsible": { "kind": "responsibility", "key": "Desk.Reviewer" } }, { "slug": "blocked" }, { "slug": "done", "final": true } ],
+              "transitions": [ { "slug": "finish", "from": [ "review", "blocked" ], "to": "done" } ],
+              "legacy": { "entity": "DeskOrder", "businessObjectType": "DeskOrder", "workflow": "desk-order", "values": { "InReview": "review" }, "stages": {}, "histories": [],
+                "unstarted": { "otherwise": "blocked", "assigned": { "model": "desk.order-step", "match": "order", "employee": "assigned-to", "where": { "state": "Active" } } } } }
+            """;
+        await using var sql = await DisposableSqlDatabase.CreateAsync();
+        await using var db = sql.NewContext();
+        var p = await SeedAsync(sql, db, ("order", order), ("order-step", step));
+        var held = await InsertAsync(sql, db, "order", "InReview");
+        var nobody = await InsertAsync(sql, db, "order", "InReview");
+        await db.Database.ExecuteSqlRawAsync("INSERT INTO [desk].[order-step] ([order], [state], [assigned-to]) VALUES ({0}, N'Done', {1}), ({0}, N'Active', {2}), ({3}, N'Active', NULL);", held, p.Deputy, p.Manager, nobody);
+        var services = new ServiceCollection().AddSingleton(db).AddSingleton<IDefinitionStore>(new StubDefinitionStore(
+            [new PublishedDefinition("workflow", "desk.order", "core", 1, flow, "w1"), new PublishedDefinition("model", "desk.order", "core", 1, order, "m1"), new PublishedDefinition("model", "desk.order-step", "core", 1, step, "m2")]))
+            .AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
+
+        await EntityFlowCutoverRun.ApplyAsync(services, default);
+        await EntityFlowCutoverRun.ApplyAsync(services, default);   // a second run opens nothing
+
+        Assert.Equal(1, await CountAsync(sql, "[desk].[order] WHERE [id] = @id AND [status] = N'review'", ("@id", held)));
+        Assert.Equal(1, await CountAsync(sql, "[admin].[workflow-candidate] c JOIN [admin].[workflow-task] t ON t.[id] = c.[task] WHERE t.[record] = @id AND c.[selected] = 1 AND c.[employee] = @e", ("@id", held), ("@e", p.Manager)));
+        Assert.Equal(1, await CountAsync(sql, "[admin].[workflow-candidate]"));
+        Assert.Equal(1, await CountAsync(sql, "[desk].[order] WHERE [id] = @id AND [status] = N'blocked'", ("@id", nobody)));   // assigned to nobody and nobody found: as before
+    }
+
+    [Fact]
     public async Task A_second_run_changes_nothing()
     {
         await using var sql = await DisposableSqlDatabase.CreateAsync();

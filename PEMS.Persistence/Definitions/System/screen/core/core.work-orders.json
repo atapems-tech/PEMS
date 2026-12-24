@@ -20,6 +20,7 @@
         "key": "work-orders"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 70, "key": "cmms.workorder", "title": {"en": "Work Order", "fa": "دستورکار"}, "icon": "bi-clipboard-check", "badge": "source:work-order-open-count" },
     "pages": {
       "work-orders": {
         "version": 1,
@@ -107,7 +108,8 @@
                       "field": "equipmentId",
                       "source": "/d/equipment-options",
                       "valueField": "value",
-                      "labelField": "label"
+                      "labelField": "label",
+                      "searched": true
                     }
                   ]
                 },
@@ -300,6 +302,27 @@
       }
     },
     "sources": {
+      "work-order-open-count": {
+        "version": 1,
+        "title": {
+          "en": "Open work orders",
+          "fa": "دستور کارهای باز"
+        },
+        "description": {
+          "en": "The number of work orders that are not closed, cancelled or rejected (the badge of the side menu).",
+          "fa": "تعداد دستور کارهایی که بسته، لغو یا رد نشده‌اند (شمارنده‌ی منوی کناری)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "WorkOrder.View",
+          "parameters": {
+            "recordType": "work.work-order",
+            "where": { "is-active": true, "status": { "notIn": ["Closed", "Cancelled", "Rejected"] } },
+            "measures": [{ "name": "count", "fn": "count" }]
+          }
+        }
+      },
       "work-order-list": {
         "version": 1,
         "title": {

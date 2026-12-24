@@ -196,7 +196,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "organization-employees"
+              "optionsFrom": "organization-employees",
+              "searched": true
             },
             {
               "name": "isPrimary",

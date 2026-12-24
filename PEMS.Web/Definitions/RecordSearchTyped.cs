@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
+using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
@@ -15,6 +16,7 @@ namespace PEMS.Web.Definitions;
 /// <item><c>meaning</c>: the source type of the knowledge base whose entries stand for these rows: rows near in meaning are found too.</item>
 /// <item><c>order</c>: the fields that order rows of the same score (a leading - is descending); the label without it.</item>
 /// <item><c>texts</c>: by sub-label field, the shown text of its stored values.</item>
+/// <item><c>mark</c>: <c>{ "when": "row.stock &lt;= row.least", "text": { fa, en } }</c>: a word after the sub-label of the rows the condition holds for (SCRUM-1385); not shown to who may not read a field it names.</item>
 /// <item><c>url</c> may be a list: the first address whose fields all have a value; and one address may be a field that holds the whole address (<c>"{link}"</c>).</item>
 /// </list>
 /// A <c>where</c> of a typed search is the where of a record source (<see cref="RecordWhere"/>), without request parameters.
@@ -23,7 +25,7 @@ public sealed record RecordSearchTyped(string Type)
 {
     public const int MaxUrls = 5, MaxOrder = 3;
     private static readonly string[] Flags = ["pick", "palette", "near"];
-    private static readonly string[] Own = [.. Flags, "codes", "meaning", "order", "texts"];
+    private static readonly string[] Own = [.. Flags, "codes", "meaning", "order", "texts", "mark"];
     private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
     private static readonly Regex Slot = new(@"\{([A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z][A-Za-z0-9-]*)?)\}", RegexOptions.Compiled);
 
@@ -37,6 +39,7 @@ public sealed record RecordSearchTyped(string Type)
     /// <summary>The addresses of the list form of <c>url</c>, or the one address.</summary>
     public IReadOnlyList<string> Urls { get; init; } = [];
     public JsonObject? Texts { get; init; }
+    public (string When, JsonNode Text)? Mark { get; init; }
 
     public static RecordSearchTyped? Parse(JsonObject? search) => EntityJson.Str(search?["type"]) is not { } type ? null : new(type)
     {
@@ -48,6 +51,7 @@ public sealed record RecordSearchTyped(string Type)
         Order = Names(search["order"]),
         Urls = search["url"] is JsonArray ? Names(search["url"]) : EntityJson.Str(search["url"]) is { } url ? [url] : [],
         Texts = search["texts"]?.DeepClone() as JsonObject,
+        Mark = search["mark"] is JsonObject mark && EntityJson.Str(mark["when"]) is { } when && mark["text"] is { } text ? (when, text.DeepClone()) : null,
     };
 
     private static bool On(JsonNode? node, bool otherwise) => node is JsonValue v && v.TryGetValue<bool>(out var on) ? on : otherwise;
@@ -118,12 +122,22 @@ public sealed record RecordSearchTyped(string Type)
             Wrong("order", "unknown-field", $"search.order lists 1 to {MaxOrder} fields of the record type, a leading - for descending.");
         if (search["url"] is JsonArray urls && (urls.Count is 0 or > MaxUrls || !urls.All(u => Address(EntityJson.Str(u), type))))
             Wrong("url", "wrong-type", $"The list form of search.url is 1 to {MaxUrls} local addresses with {{id}} or a {{field}} of the record type.");
+        if (search["mark"] is { } mark) CheckMark(mark, type, errors);
         if (search["texts"] is null) return;
         if (search["texts"] is not JsonObject texts) { Wrong("texts", "wrong-type", "search.texts is an object: a sub-label field to its values, each { fa, en }."); return; }
         var shown = search["subLabel"] is JsonArray ? Names(search["subLabel"]) : [];
         foreach (var (field, values) in texts)
             if (!shown.Contains(field) || values is not JsonObject map || !map.All(v => v.Value is JsonObject t && !string.IsNullOrWhiteSpace(EntityJson.Str(t["fa"])) && !string.IsNullOrWhiteSpace(EntityJson.Str(t["en"]))))
                 Wrong("texts/" + field, "wrong-type", "search.texts names a field of the subLabel list and gives each stored value { fa, en }.");
+    }
+
+    private static void CheckMark(JsonNode node, RecordType type, List<DefinitionFieldError> errors)
+    {
+        const string at = "/search/mark";
+        if (node is not JsonObject mark || CatalogInputs.Of("search.mark").Unknown(mark).Any() || EntityJson.Str(mark["when"]) is not { } when) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "search.mark is { when, text }: an expression over row and its word.")); return; }
+        DataSourceDefinitionKind.CheckLabel(mark["text"], at + "/text", errors);
+        try { RecordOrderBy.Check(type, when); }
+        catch (Exception ex) when (ex is GridQueryException or PEMS.Application.Expressions.ExpressionException) { errors.Add(new(at + "/when", "invalid", "Def_Err_Expression", ex.Message)); }
     }
 
     internal static void CheckWhere(JsonObject where, RecordType type, List<DefinitionFieldError> errors)

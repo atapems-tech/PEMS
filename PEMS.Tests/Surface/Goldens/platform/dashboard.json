@@ -1,16 +1,16 @@
 {
   "addresses": {
     "/a/dashboard-reset": {
-      "handler": "operation.invoke",
+      "handler": "record.update-where",
       "handlerGate": true,
       "key": "dashboard-reset",
       "kind": "action",
       "parameters": {
-        "action": "Reset",
-        "args": {
-          "userName": "context:userName"
-        },
-        "model": "DashboardSettings"
+        "delete": true,
+        "recordType": "workspace.dashboard-widget",
+        "where": {
+          "owner": "$userId"
+        }
       },
       "redirect": "/p/dashboard-settings",
       "success": {
@@ -19,20 +19,85 @@
       }
     },
     "/a/dashboard-widget-save": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "dashboard-widget-save",
       "kind": "action",
       "parameters": {
-        "action": "SaveWidget",
-        "args": {
-          "displayOrder": "field:displayOrder",
-          "key": "field:key",
-          "size": "field:size",
-          "userName": "context:userName",
-          "visible": "field:visible"
-        },
-        "model": "DashboardSettings"
+        "steps": [
+          {
+            "as": "now",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "widgetKey": "param:key"
+              },
+              "first": {
+                "order": "displayOrder",
+                "shown": "isVisible",
+                "size": "size"
+              },
+              "source": "dashboard-layout-grid"
+            },
+            "values": {
+              "key": "field:key"
+            }
+          },
+          {
+            "as": "v",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Unknown widget.",
+                    "fa": "ابزارک ناشناخته است."
+                  },
+                  "when": "number(values.found) != 1"
+                }
+              ],
+              "values": {
+                "order": "if(isEmpty(trim(coalesce(values.newOrder, ''))), values.order, trim(values.newOrder))",
+                "shown": "lower(if(isEmpty(trim(coalesce(values.newShown, ''))), values.shown, trim(values.newShown)))",
+                "size": "if(values.newSize in ['Small', 'Medium', 'Large'], values.newSize, values.size)"
+              }
+            },
+            "values": {
+              "found": "step:now.count",
+              "newOrder": "field:displayOrder",
+              "newShown": "field:visible",
+              "newSize": "field:size",
+              "order": "step:now.order",
+              "shown": "step:now.shown",
+              "size": "step:now.size"
+            }
+          },
+          {
+            "handler": "record.save",
+            "parameters": {
+              "key": [
+                "owner",
+                "widget-key"
+              ],
+              "map": {
+                "key": "widget-key",
+                "order": "display-order",
+                "owner": "owner",
+                "shown": "shown",
+                "size": "size"
+              },
+              "onExisting": "update",
+              "recordType": "workspace.dashboard-widget"
+            },
+            "values": {
+              "key": "field:key",
+              "order": "step:v.order",
+              "owner": "context:userId",
+              "shown": "step:v.shown",
+              "size": "step:v.size"
+            }
+          }
+        ]
       },
       "redirect": "/p/dashboard-settings",
       "success": {
@@ -44,13 +109,52 @@
       "key": "dashboard-layout-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "Layout",
-        "args": {
-          "userName": "context:userName"
-        },
-        "model": "DashboardSettings"
+        "source": "dashboard-widgets",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "saved": "id",
+                "savedOrder": "displayOrder",
+                "savedShown": "shown",
+                "savedSize": "size"
+              },
+              "match": {
+                "widgetKey": "widgetKey"
+              },
+              "source": "dashboard-widgets-mine"
+            }
+          },
+          {
+            "compute": {
+              "displayOrder": "if(isEmpty(row.saved), row.place, row.savedOrder)",
+              "isVisible": "if(isEmpty(row.saved), row.starts, row.savedShown)",
+              "size": "if(isEmpty(row.saved), 'Medium', row.savedSize)"
+            }
+          },
+          {
+            "compute": {
+              "visible": "if(row.isVisible, row.yes, row.no)"
+            }
+          },
+          {
+            "sort": [
+              "displayOrder"
+            ]
+          },
+          {
+            "select": {
+              "displayOrder": "displayOrder",
+              "isVisible": "isVisible",
+              "name": "name",
+              "size": "size",
+              "visible": "visible",
+              "widgetKey": "widgetKey"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -58,14 +162,202 @@
       "key": "dashboard-widget-options",
       "kind": "data-source",
       "parameters": {
-        "action": "WidgetChoices",
-        "label": "label",
-        "model": "DashboardSettings",
-        "value": "value"
+        "label": "{name}",
+        "source": "dashboard-widgets",
+        "value": "widgetKey"
       },
-      "provider": "operation-options",
+      "provider": "rows-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/d/dashboard-widgets": {
+      "key": "dashboard-widgets",
+      "kind": "data-source",
+      "parameters": {
+        "rows": [
+          {
+            "columns": {
+              "name": {
+                "en": "Pending Engineering Documents",
+                "fa": "مدارک مهندسی در انتظار اقدام"
+              },
+              "no": {
+                "en": "No",
+                "fa": "خیر"
+              },
+              "place": "0",
+              "starts": "true",
+              "widgetKey": "'PendingDocuments'",
+              "yes": {
+                "en": "Yes",
+                "fa": "بله"
+              }
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "My Correspondence Referrals",
+                "fa": "ارجاعات مکاتبات من"
+              },
+              "no": {
+                "en": "No",
+                "fa": "خیر"
+              },
+              "place": "1",
+              "starts": "true",
+              "widgetKey": "'MyReferrals'",
+              "yes": {
+                "en": "Yes",
+                "fa": "بله"
+              }
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Overdue Correspondence",
+                "fa": "مکاتبات سررسیدگذشته"
+              },
+              "no": {
+                "en": "No",
+                "fa": "خیر"
+              },
+              "place": "2",
+              "starts": "true",
+              "widgetKey": "'OverdueLetters'",
+              "yes": {
+                "en": "Yes",
+                "fa": "بله"
+              }
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Recently Created Documents",
+                "fa": "مدارک اخیراً ایجادشده"
+              },
+              "no": {
+                "en": "No",
+                "fa": "خیر"
+              },
+              "place": "3",
+              "starts": "true",
+              "widgetKey": "'RecentDocuments'",
+              "yes": {
+                "en": "Yes",
+                "fa": "بله"
+              }
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Vendor Document Register Summary",
+                "fa": "خلاصه رجیستر مدارک فروشنده"
+              },
+              "no": {
+                "en": "No",
+                "fa": "خیر"
+              },
+              "place": "4",
+              "starts": "false",
+              "widgetKey": "'VDRSummary'",
+              "yes": {
+                "en": "Yes",
+                "fa": "بله"
+              }
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "AI Intake Queue Summary",
+                "fa": "خلاصه صف دریافت هوش مصنوعی"
+              },
+              "no": {
+                "en": "No",
+                "fa": "خیر"
+              },
+              "place": "5",
+              "starts": "false",
+              "widgetKey": "'IntakeSummary'",
+              "yes": {
+                "en": "Yes",
+                "fa": "بله"
+              }
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "My Discipline Tasks",
+                "fa": "کارهای دیسیپلین من"
+              },
+              "no": {
+                "en": "No",
+                "fa": "خیر"
+              },
+              "place": "6",
+              "starts": "false",
+              "widgetKey": "'MyDisciplineTasks'",
+              "yes": {
+                "en": "Yes",
+                "fa": "بله"
+              }
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Knowledge Base Quick Search",
+                "fa": "جستجوی سریع پایگاه دانش"
+              },
+              "no": {
+                "en": "No",
+                "fa": "خیر"
+              },
+              "place": "7",
+              "starts": "false",
+              "widgetKey": "'KnowledgeBaseShortcut'",
+              "yes": {
+                "en": "Yes",
+                "fa": "بله"
+              }
+            }
+          }
+        ]
+      },
+      "provider": "figures",
+      "serves": "grid"
+    },
+    "/d/dashboard-widgets-mine": {
+      "key": "dashboard-widgets-mine",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "displayOrder": "display-order",
+          "widgetKey": "widget-key"
+        },
+        "fields": [
+          "id",
+          "widget-key",
+          "display-order",
+          "size",
+          "shown"
+        ],
+        "recordType": "workspace.dashboard-widget",
+        "sort": [
+          "display-order"
+        ],
+        "where": {
+          "owner": "$userId"
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/f/dashboard-widget": {
       "fieldOrder": [
@@ -96,6 +388,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "key": {
@@ -126,6 +419,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -173,6 +467,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "visible": {
@@ -212,6 +507,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -253,6 +549,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "key": {
@@ -283,6 +580,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -330,6 +628,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "visible": {
@@ -369,6 +668,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -509,7 +809,9 @@
     ],
     "data-source": [
       "dashboard-layout-grid",
-      "dashboard-widget-options"
+      "dashboard-widget-options",
+      "dashboard-widgets",
+      "dashboard-widgets-mine"
     ],
     "form": [
       "dashboard-widget"
@@ -531,6 +833,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -550,6 +854,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -569,6 +875,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -588,6 +896,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -607,6 +917,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -626,6 +938,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -645,6 +959,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -664,6 +980,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -683,6 +1001,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -702,6 +1022,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -721,6 +1043,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -740,6 +1064,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -759,6 +1085,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -778,6 +1106,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -797,6 +1127,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -816,6 +1148,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -835,6 +1169,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -854,6 +1190,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -873,6 +1211,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -892,6 +1232,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -911,6 +1253,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -930,6 +1274,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -949,6 +1295,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -968,6 +1316,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -987,6 +1337,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1006,6 +1358,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1025,6 +1379,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1044,6 +1400,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1063,6 +1421,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1082,6 +1442,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1101,6 +1463,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1120,6 +1484,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1139,6 +1505,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1158,6 +1526,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1177,6 +1547,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1196,6 +1568,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1215,6 +1589,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1234,6 +1610,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1253,6 +1631,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1272,6 +1652,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1291,6 +1673,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1310,6 +1694,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1329,6 +1715,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1348,6 +1736,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1367,6 +1757,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1386,6 +1778,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1405,6 +1799,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1424,6 +1820,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1443,6 +1841,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1462,6 +1862,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1481,6 +1883,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1500,6 +1904,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1519,6 +1925,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1538,6 +1946,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1557,6 +1967,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1576,6 +1988,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1595,6 +2009,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1614,6 +2030,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1633,6 +2051,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1652,6 +2072,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1671,6 +2093,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1690,6 +2114,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1709,6 +2135,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1728,6 +2156,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1747,6 +2177,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1766,6 +2198,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1785,6 +2219,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1804,6 +2240,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1823,6 +2261,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1842,6 +2282,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1861,6 +2303,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1880,6 +2324,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1899,6 +2345,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1918,6 +2366,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1937,6 +2387,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1956,6 +2408,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1975,6 +2429,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -1994,6 +2450,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -2013,6 +2471,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -2032,6 +2492,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -2051,6 +2513,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -2070,6 +2534,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true
@@ -2089,6 +2555,8 @@
         "/a/dashboard-widget-save": true,
         "/d/dashboard-layout-grid": true,
         "/d/dashboard-widget-options": true,
+        "/d/dashboard-widgets": true,
+        "/d/dashboard-widgets-mine": true,
         "/f/dashboard-widget": true,
         "/f/dashboard-widget/{id}": true,
         "/p/dashboard-settings": true

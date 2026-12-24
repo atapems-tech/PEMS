@@ -93,217 +93,63 @@
       ]
     },
     "menu": {
-      "rule": "Perm:CorpStrategy.View",
-      "order": 910,
       "title": {
-        "fa": "مدیریت استراتژیک",
-        "en": "Strategic management"
+        "en": "Strategic management",
+        "fa": "مدیریت استراتژیک"
       },
       "icon": "bi-compass",
-      "menuTitle": {
-        "fa": "منوی مدیریت استراتژیک",
-        "en": "Strategic management menu"
-      },
+      "order": 910,
       "hidden": true,
-      "linkSuffix": "-link",
       "items": [
         {
-          "order": 10,
-          "kind": "subheading",
           "key": "corp-strategy-direction",
-          "icon": "bi-flag",
-          "title": {
-            "fa": "ارکان و استراتژی‌های کلان",
-            "en": "Direction and macro strategies"
-          }
-        },
-        {
-          "order": 11,
-          "page": "corp-strategy-statement"
-        },
-        {
-          "order": 12,
-          "page": "corp-strategy-macro-goal"
-        },
-        {
-          "order": 13,
-          "page": "corp-strategy-macro-strategy"
-        },
-        {
-          "order": 14,
-          "page": "corp-strategy-body-member"
-        },
-        {
-          "order": 15,
-          "page": "corp-strategy-body-meeting"
-        },
-        {
-          "order": 16,
-          "page": "corp-strategy-macro-strategy-goal"
-        },
-        {
-          "order": 20,
           "kind": "subheading",
+          "order": 10,
+          "title": {
+            "en": "Direction and macro strategies",
+            "fa": "ارکان و استراتژی‌های کلان"
+          },
+          "icon": "bi-flag"
+        },
+        {
           "key": "corp-strategy-analysis",
-          "icon": "bi-grid",
-          "title": {
-            "fa": "ذی‌نفعان و تحلیل SWOT",
-            "en": "Stakeholders and SWOT"
-          }
-        },
-        {
-          "order": 21,
-          "page": "corp-strategy-stakeholder"
-        },
-        {
-          "order": 22,
-          "page": "corp-strategy-stakeholder-item"
-        },
-        {
-          "order": 23,
-          "page": "corp-strategy-stakeholder-review"
-        },
-        {
-          "order": 24,
-          "page": "corp-strategy-cycle"
-        },
-        {
-          "order": 25,
-          "page": "corp-strategy-factor"
-        },
-        {
-          "order": 26,
-          "page": "corp-strategy-survey-response"
-        },
-        {
-          "order": 27,
-          "page": "corp-strategy-swot"
-        },
-        {
-          "order": 28,
-          "page": "corp-strategy-ife-efe"
-        },
-        {
-          "order": 30,
           "kind": "subheading",
+          "order": 20,
+          "title": {
+            "en": "Stakeholders and SWOT",
+            "fa": "ذی‌نفعان و تحلیل SWOT"
+          },
+          "icon": "bi-grid"
+        },
+        {
           "key": "corp-strategy-scorecard",
-          "icon": "bi-bullseye",
-          "title": {
-            "fa": "کارت امتیازی و نقشه",
-            "en": "Scorecard and map"
-          }
-        },
-        {
-          "order": 31,
-          "page": "corp-strategy-objective"
-        },
-        {
-          "order": 32,
-          "page": "corp-strategy-objective-goal"
-        },
-        {
-          "order": 33,
-          "page": "corp-strategy-objective-strategy"
-        },
-        {
-          "order": 34,
-          "page": "corp-strategy-objective-target"
-        },
-        {
-          "order": 35,
-          "page": "corp-strategy-unit-importance"
-        },
-        {
-          "order": 36,
-          "page": "corp-strategy-map-link"
-        },
-        {
-          "order": 37,
-          "page": "corp-strategy-map"
-        },
-        {
-          "order": 38,
-          "page": "corp-strategy-weights"
-        },
-        {
-          "order": 40,
           "kind": "subheading",
+          "order": 30,
+          "title": {
+            "en": "Scorecard and map",
+            "fa": "کارت امتیازی و نقشه"
+          },
+          "icon": "bi-bullseye"
+        },
+        {
           "key": "corp-strategy-units",
-          "icon": "bi-diagram-3",
-          "title": {
-            "fa": "برنامه‌های واحدها",
-            "en": "Unit programmes"
-          }
-        },
-        {
-          "order": 41,
-          "page": "corp-strategy-unit-strategy"
-        },
-        {
-          "order": 42,
-          "page": "corp-strategy-micro-objective"
-        },
-        {
-          "order": 43,
-          "page": "corp-strategy-action"
-        },
-        {
-          "order": 44,
-          "page": "corp-strategy-action-step"
-        },
-        {
-          "order": 45,
-          "page": "corp-strategy-action-cost"
-        },
-        {
-          "order": 46,
-          "page": "corp-strategy-action-component"
-        },
-        {
-          "order": 47,
-          "page": "corp-strategy-risk-notice"
-        },
-        {
-          "order": 48,
-          "page": "corp-strategy-settings"
-        },
-        {
-          "order": 49,
-          "page": "corp-strategy-action-progress"
-        },
-        {
-          "order": 50,
           "kind": "subheading",
+          "order": 40,
+          "title": {
+            "en": "Unit programmes",
+            "fa": "برنامه‌های واحدها"
+          },
+          "icon": "bi-diagram-3"
+        },
+        {
           "key": "corp-strategy-monitoring",
-          "icon": "bi-graph-up",
+          "kind": "subheading",
+          "order": 50,
           "title": {
-            "fa": "پایش و اقدام اصلاحی",
-            "en": "Monitoring and corrective action"
-          }
-        },
-        {
-          "order": 51,
-          "page": "corp-strategy-dashboard",
-          "title": {
-            "fa": "داشبورد پایش",
-            "en": "Monitoring dashboard"
-          }
-        },
-        {
-          "order": 52,
-          "page": "corp-strategy-scorecard"
-        },
-        {
-          "order": 53,
-          "page": "corp-strategy-unit-scorecard"
-        },
-        {
-          "order": 54,
-          "page": "corp-strategy-measurement"
-        },
-        {
-          "order": 55,
-          "page": "corp-strategy-corrective-action"
+            "en": "Monitoring and corrective action",
+            "fa": "پایش و اقدام اصلاحی"
+          },
+          "icon": "bi-graph-up"
         }
       ]
     },

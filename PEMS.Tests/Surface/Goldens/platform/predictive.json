@@ -1,0 +1,729 @@
+{
+  "addresses": {
+    "/d/predictive-model-total": {
+      "key": "predictive-model-total",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "modelCount"
+          },
+          {
+            "fn": "count",
+            "name": "validatedModelCount",
+            "where": {
+              "validation-status": "VALIDATED"
+            }
+          }
+        ],
+        "recordType": "reliability.predictive-model",
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/predictive-result-total": {
+      "key": "predictive-result-total",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "resultCount"
+          }
+        ],
+        "recordType": "reliability.predictive-result",
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "predictive-model-total",
+      "predictive-result-total"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/predictive",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/predictive-model-total": true,
+        "/d/predictive-result-total": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

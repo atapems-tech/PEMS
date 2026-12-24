@@ -18,6 +18,23 @@
       "titleField": "moc-number",
       "workflow": "change"
     },
+    "menu": {
+      "in": "sec.quality",
+      "order": 20,
+      "key": "quality.moc",
+      "title": {
+        "en": "MOC",
+        "fa": "MOC"
+      },
+      "icon": "bi-arrow-repeat",
+      "roles": [
+        "SystemAdmin",
+        "EngineeringManager",
+        "EngineeringSupervisor",
+        "QAManager",
+        "ContractManager"
+      ]
+    },
     "storage": {
       "adopt": {
         "entity": "MOC",

@@ -27,7 +27,6 @@
           "Reason",
           "InventoryTransactionId"
         ],
-        "limit": 50,
         "lookups": [
           {
             "entity": "MaterialItem",
@@ -1370,7 +1369,11 @@
       "kind": "Link",
       "order": 10,
       "parent": "proc.sub.warehouse",
-      "rule": "Module:Inventory&Perm:MaterialItem.View",
+      "rule": "Always",
+      "title": {
+        "en": "Dashboard",
+        "fa": "داشبورد"
+      },
       "titleKey": "Dashboard",
       "url": "/p/inventory"
     },
@@ -1378,7 +1381,11 @@
       "kind": "Link",
       "order": 40,
       "parent": "proc.sub.warehouse",
-      "rule": "Module:Inventory&Perm:MaterialItem.View",
+      "rule": "Always",
+      "title": {
+        "en": "Transaction Ledger",
+        "fa": "دفتر تراکنش‌ها"
+      },
       "titleKey": "Transaction Ledger",
       "url": "/p/inventory-ledger"
     },
@@ -1386,7 +1393,11 @@
       "kind": "Link",
       "order": 70,
       "parent": "proc.sub.warehouse",
-      "rule": "Module:Inventory&Perm:InventoryMasterData.View",
+      "rule": "Always",
+      "title": {
+        "en": "Master Data",
+        "fa": "داده‌های پایه"
+      },
       "titleKey": "Master Data",
       "url": "/p/inventory-master-data"
     }
@@ -2171,7 +2182,11 @@
         "/p/inventory-ledger": true,
         "/p/inventory-master-data": true
       },
-      "menu": {},
+      "menu": {
+        "proc.wh.dashboard": true,
+        "proc.wh.ledger": true,
+        "proc.wh.masterdata": true
+      },
       "shows": {
         "/p/inventory": {
           "go": true,

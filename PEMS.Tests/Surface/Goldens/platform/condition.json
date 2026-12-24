@@ -1,0 +1,486 @@
+{
+  "addresses": {
+    "/d/condition-equipment-readings": {
+      "key": "condition-equipment-readings",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "condition-point-rows",
+        "stages": [
+          {
+            "group": {
+              "by": [
+                "equipmentId"
+              ],
+              "measures": {
+                "readings": {
+                  "calc": "sum",
+                  "of": "readingCount"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/condition-point-equipment-options": {
+      "key": "condition-point-equipment-options",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Equipment",
+        "field": "equipment",
+        "label": "TagNumber",
+        "model": "reliability.condition-point",
+        "value": "EquipmentId"
+      },
+      "permission": "Reliability.View",
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/condition-point-row": {
+      "key": "condition-point-row",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "alarmThresholdHigh": "alarm-high",
+          "alarmThresholdLow": "alarm-low",
+          "equipmentId": "equipment",
+          "evaluationProfileId": "evaluation-profile",
+          "variableType": "variable-type"
+        },
+        "counts": [
+          {
+            "name": "readingCount",
+            "parent": "point",
+            "recordType": "reliability.condition-reading"
+          },
+          {
+            "field": "reading-date",
+            "measure": "latest",
+            "name": "lastReadingDate",
+            "order": "reading-date",
+            "parent": "point",
+            "recordType": "reliability.condition-reading"
+          },
+          {
+            "field": "value",
+            "measure": "latest",
+            "name": "lastValue",
+            "order": "reading-date",
+            "parent": "point",
+            "recordType": "reliability.condition-reading"
+          },
+          {
+            "field": "is-alarm",
+            "measure": "latest",
+            "name": "lastIsAlarm",
+            "order": "reading-date",
+            "parent": "point",
+            "recordType": "reliability.condition-reading"
+          },
+          {
+            "field": "evaluation-status",
+            "measure": "latest",
+            "name": "lastStatus",
+            "order": "reading-date",
+            "parent": "point",
+            "recordType": "reliability.condition-reading"
+          },
+          {
+            "field": "id",
+            "measure": "latest",
+            "name": "lastReadingId",
+            "order": "reading-date",
+            "parent": "point",
+            "recordType": "reliability.condition-reading"
+          },
+          {
+            "name": "cbmStrategyCount",
+            "parent": "condition-point",
+            "permission": "Reliability.View",
+            "recordType": "maintenance.strategy",
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "variable-type",
+          "tag",
+          "unit",
+          "alarm-low",
+          "alarm-high",
+          {
+            "hidden": true,
+            "name": "equipment"
+          },
+          {
+            "hidden": true,
+            "name": "evaluation-profile"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "name": "equipmentTagNumber"
+          },
+          {
+            "field": "evaluation-profile",
+            "label": "Code",
+            "name": "evaluationProfileCode"
+          }
+        ],
+        "recordType": "reliability.condition-point",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/condition-point-rows": {
+      "key": "condition-point-rows",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "alarmThresholdHigh": "alarm-high",
+          "alarmThresholdLow": "alarm-low",
+          "equipmentId": "equipment",
+          "evaluationProfileId": "evaluation-profile",
+          "variableType": "variable-type"
+        },
+        "counts": [
+          {
+            "name": "readingCount",
+            "parent": "point",
+            "recordType": "reliability.condition-reading"
+          },
+          {
+            "field": "reading-date",
+            "measure": "latest",
+            "name": "lastReadingDate",
+            "order": "reading-date",
+            "parent": "point",
+            "recordType": "reliability.condition-reading"
+          },
+          {
+            "field": "value",
+            "measure": "latest",
+            "name": "lastValue",
+            "order": "reading-date",
+            "parent": "point",
+            "recordType": "reliability.condition-reading"
+          },
+          {
+            "field": "is-alarm",
+            "measure": "latest",
+            "name": "lastIsAlarm",
+            "order": "reading-date",
+            "parent": "point",
+            "recordType": "reliability.condition-reading"
+          },
+          {
+            "field": "evaluation-status",
+            "measure": "latest",
+            "name": "lastStatus",
+            "order": "reading-date",
+            "parent": "point",
+            "recordType": "reliability.condition-reading"
+          },
+          {
+            "field": "id",
+            "measure": "latest",
+            "name": "lastReadingId",
+            "order": "reading-date",
+            "parent": "point",
+            "recordType": "reliability.condition-reading"
+          },
+          {
+            "name": "cbmStrategyCount",
+            "parent": "condition-point",
+            "permission": "Reliability.View",
+            "recordType": "maintenance.strategy",
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "variable-type",
+          "tag",
+          "unit",
+          "alarm-low",
+          "alarm-high",
+          {
+            "hidden": true,
+            "name": "equipment"
+          },
+          {
+            "hidden": true,
+            "name": "evaluation-profile"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "name": "equipmentTagNumber"
+          },
+          {
+            "field": "evaluation-profile",
+            "label": "Code",
+            "name": "evaluationProfileCode"
+          }
+        ],
+        "recordType": "reliability.condition-point",
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/condition-point-total": {
+      "key": "condition-point-total",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "monitoringPointCount"
+          }
+        ],
+        "recordType": "reliability.condition-point",
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "Reliability.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/condition-reading-rows": {
+      "key": "condition-reading-rows",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "evaluationStatus": "evaluation-status",
+          "isAlarm": "is-alarm",
+          "pointId": "point",
+          "readingDate": "reading-date"
+        },
+        "fields": [
+          "reading-date",
+          "value",
+          "evaluation-status",
+          "is-alarm",
+          {
+            "hidden": true,
+            "name": "point"
+          }
+        ],
+        "recordType": "reliability.condition-reading",
+        "sort": [
+          "reading-date"
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/condition-reading-total": {
+      "key": "condition-reading-total",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "readingCount"
+          }
+        ],
+        "recordType": "reliability.condition-reading"
+      },
+      "permission": "Reliability.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/condition-trend-range": {
+      "key": "condition-trend-range",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "id": "param:pointId"
+        },
+        "source": "condition-point-row",
+        "stages": [
+          {
+            "compute": {
+              "custom": "param.range == 'custom' and not isEmpty(param.from) and not isEmpty(param.to)",
+              "days": "if(param.range == '7', 7, if(param.range == '90', 90, if(param.range == '365', 365, 30)))",
+              "fromDate": "if(row.custom, if(diffDays(left(param.to, 10), left(param.from, 10)) >= 730, addDays(left(param.to, 10), -730) + 'T23:59:59', left(param.from, 10) + 'T00:00:00'), addHours(now(), -24 * row.days))",
+              "toDate": "if(row.custom, left(param.to, 10) + 'T23:59:59', now())"
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/condition-trend-total": {
+      "key": "condition-trend-total",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "pointId": "param:pointId"
+        },
+        "source": "condition-reading-rows",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "from": "param:from?",
+                "pointId": "param:pointId",
+                "range": "param:range?",
+                "to": "param:to?"
+              },
+              "columns": {
+                "fromDate": "fromDate",
+                "toDate": "toDate"
+              },
+              "source": "condition-trend-range"
+            }
+          },
+          {
+            "where": "row.readingDate >= row.fromDate and row.readingDate <= row.toDate"
+          },
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "totalInRange": {
+                  "calc": "count"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "condition-equipment-readings",
+      "condition-point-equipment-options",
+      "condition-point-row",
+      "condition-point-rows",
+      "condition-point-total",
+      "condition-reading-rows",
+      "condition-reading-total",
+      "condition-trend-range",
+      "condition-trend-total"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/condition",
+  "menus": {},
+  "roles": {
+    "EngineeringManager": {
+      "may": {
+        "/d/condition-equipment-readings": true,
+        "/d/condition-point-equipment-options": true,
+        "/d/condition-point-row": true,
+        "/d/condition-point-rows": true,
+        "/d/condition-point-total": true,
+        "/d/condition-reading-rows": true,
+        "/d/condition-reading-total": true,
+        "/d/condition-trend-range": true,
+        "/d/condition-trend-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/condition-equipment-readings": true,
+        "/d/condition-point-equipment-options": true,
+        "/d/condition-point-row": true,
+        "/d/condition-point-rows": true,
+        "/d/condition-point-total": true,
+        "/d/condition-reading-rows": true,
+        "/d/condition-reading-total": true,
+        "/d/condition-trend-range": true,
+        "/d/condition-trend-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/condition-equipment-readings": true,
+        "/d/condition-point-equipment-options": true,
+        "/d/condition-point-row": true,
+        "/d/condition-point-rows": true,
+        "/d/condition-point-total": true,
+        "/d/condition-reading-rows": true,
+        "/d/condition-reading-total": true,
+        "/d/condition-trend-range": true,
+        "/d/condition-trend-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/condition-equipment-readings": true,
+        "/d/condition-point-equipment-options": true,
+        "/d/condition-point-row": true,
+        "/d/condition-point-rows": true,
+        "/d/condition-point-total": true,
+        "/d/condition-reading-rows": true,
+        "/d/condition-reading-total": true,
+        "/d/condition-trend-range": true,
+        "/d/condition-trend-total": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/d/condition-equipment-readings": true,
+        "/d/condition-point-equipment-options": true,
+        "/d/condition-point-row": true,
+        "/d/condition-point-rows": true,
+        "/d/condition-point-total": true,
+        "/d/condition-reading-rows": true,
+        "/d/condition-reading-total": true,
+        "/d/condition-trend-range": true,
+        "/d/condition-trend-total": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

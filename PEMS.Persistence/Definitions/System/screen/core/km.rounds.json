@@ -20,6 +20,7 @@
         "key": "km-rounds"
       }
     },
+    "menu": { "in": "km", "order": 30, "title": {"en": "Identification rounds", "fa": "دورهای شناسایی"}, "icon": "bi-calendar-check" },
     "pages": {
       "km-rounds": {
         "version": 1,

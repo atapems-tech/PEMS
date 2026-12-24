@@ -30,6 +30,7 @@
         ]
       }
     },
+    "menu": { "in": "erm", "order": 2, "key": "erm-rbs-link" },
     "fields": [
       {
         "name": "code",

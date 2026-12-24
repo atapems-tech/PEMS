@@ -20,6 +20,7 @@
         "key": "component-catalog"
       }
     },
+    "menu": { "in": "definition-studio", "order": 50, "key": "definition-studio.components", "icon": "bi-grid-3x3-gap", "permission": "Definitions.View" },
     "pages": {
       "component-catalog": {
         "version": 1,

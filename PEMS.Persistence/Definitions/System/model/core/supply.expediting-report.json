@@ -27,6 +27,7 @@
         ]
       }
     },
+    "menu": { "in": "supply", "order": 7 },
     "fields": [
       {
         "name": "code",
@@ -396,6 +397,7 @@
               },
               "kind": "select",
               "optionsFrom": "irn-purchase-orders",
+              "searched": true,
               "required": true
             },
             {

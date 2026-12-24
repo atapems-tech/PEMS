@@ -152,8 +152,8 @@
           {
             "when": "counts.pending > 0",
             "message": {
-              "en": "Not every required discipline has recorded its review yet.",
-              "fa": "همه‌ی رشته‌های الزامی هنوز بازبینی خود را ثبت نکرده‌اند."
+              "en": "Not every required discipline has recorded its review yet: {counts.disciplines}.",
+              "fa": "همه‌ی رشته‌های الزامی هنوز بازبینی خود را ثبت نکرده‌اند؛ رشته‌ی باقی‌مانده: {counts.disciplines}."
             },
             "counts": {
               "pending": {
@@ -165,6 +165,18 @@
                   "is-required": true,
                   "decision": "Pending"
                 }
+              },
+              "disciplines": {
+                "recordType": "supply.contract-review",
+                "match": {
+                  "contract": "id"
+                },
+                "where": {
+                  "is-required": true,
+                  "decision": "Pending"
+                },
+                "measure": "list",
+                "of": "discipline"
               }
             }
           }
@@ -317,8 +329,8 @@
           {
             "when": "values['requires-inspection'] == true and counts.open > 0",
             "message": {
-              "en": "Some ITPs of this contract are not Closed yet: completion is blocked until every mandatory inspection is complete.",
-              "fa": "برخی ITP های این قرارداد هنوز به وضعیت Closed نرسیده‌اند - تکمیل مسدود است تا همه‌ی بازرسی‌های الزامی کامل شوند."
+              "en": "{counts.open} ITP(s) of this contract are not Closed yet: completion is blocked until every mandatory inspection is complete.",
+              "fa": "{counts.open} ITP این قرارداد هنوز به وضعیت Closed نرسیده است - تکمیل مسدود است تا همه‌ی بازرسی‌های الزامی کامل شوند."
             },
             "counts": {
               "open": {

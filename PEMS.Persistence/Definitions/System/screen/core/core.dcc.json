@@ -20,6 +20,7 @@
         "key": "dcc"
       }
     },
+    "menu": { "in": "sec.correspondence", "order": 30, "key": "corr.dcc", "title": {"en": "DCC", "fa": "DCC"}, "icon": "bi-building-gear" },
     "pages": {
       "dcc": {
         "version": 1,
@@ -316,7 +317,8 @@
                 "fa": "فرستنده (طرف موجود)"
               },
               "kind": "select",
-              "optionsFrom": "letter-compose-parties-opts"
+              "optionsFrom": "letter-compose-parties-opts",
+              "searched": true
             },
             {
               "name": "newPartyName",
@@ -616,6 +618,7 @@
               },
               "kind": "multiSelect",
               "optionsFrom": "dcc-incoming-employees-opts",
+              "searched": true,
               "span": 2
             },
             {
@@ -685,7 +688,8 @@
               },
               "kind": "multiSelect",
               "span": 2,
-              "optionsFrom": "dcc-incoming-transmittals-opts"
+              "optionsFrom": "dcc-incoming-transmittals-opts",
+              "searched": true
             },
             {
               "name": "confirmDuplicate",

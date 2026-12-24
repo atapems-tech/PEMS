@@ -50,6 +50,7 @@
         ]
       }
     },
+    "menu": { "in": "productivity", "order": 17, "key": "productivity-settings", "title": {"en": "Settings", "fa": "تنظیمات"} },
     "fields": [
       {
         "slug": "title",

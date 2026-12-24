@@ -51,6 +51,7 @@
         ]
       }
     },
+    "menu": { "in": "productivity", "order": 3, "key": "productivity-evidence", "title": {"en": "Evidence checklist", "fa": "چک‌لیست شواهد"} },
     "fields": [
       {
         "slug": "code",

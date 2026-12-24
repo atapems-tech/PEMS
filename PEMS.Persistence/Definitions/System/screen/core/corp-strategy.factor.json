@@ -20,6 +20,7 @@
         "key": "corp-strategy-factor"
       }
     },
+    "menu": { "in": "corp-strategy", "order": 25, "key": "corp-strategy-factor-link" },
     "pages": {
       "corp-strategy-factor": {
         "version": 1,

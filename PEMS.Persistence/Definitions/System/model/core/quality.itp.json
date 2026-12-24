@@ -291,7 +291,8 @@
                 "fa": "تجهیز"
               },
               "kind": "select",
-              "optionsFrom": "qc-equipment-options"
+              "optionsFrom": "qc-equipment-options",
+              "searched": true
             },
             {
               "name": "procurementPackageId",
@@ -300,7 +301,8 @@
                 "fa": "پکیج"
               },
               "kind": "select",
-              "optionsFrom": "qc-package-options"
+              "optionsFrom": "qc-package-options",
+              "searched": true
             },
             {
               "name": "contractId",
@@ -309,7 +311,8 @@
                 "fa": "قرارداد"
               },
               "kind": "select",
-              "optionsFrom": "qc-contract-options"
+              "optionsFrom": "qc-contract-options",
+              "searched": true
             },
             {
               "name": "title",
@@ -585,8 +588,7 @@
             "field": "equipment",
             "orderBy": [
               "TagNumber"
-            ],
-            "limit": 300
+            ]
           }
         }
       },

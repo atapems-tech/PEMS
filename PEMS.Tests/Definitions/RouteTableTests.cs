@@ -1,4 +1,5 @@
 using PEMS.Application.Definitions;
+using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -166,5 +167,17 @@ public sealed class RouteTableTests
     {
         Assert.Empty(Validate("""{ "pattern": "LetterCompose/ComplianceExport", "fromQuery": ["id"], "target": "/a/letter-compliance-csv?f.id={id}" }"""));
         Assert.Contains(Validate("""{ "pattern": "LetterCompose/ComplianceExport", "target": "/a/letter-compliance-csv?f.id={id}" }"""), e => e.Pointer == "/target");   // id is not read
+    }
+
+    [Fact]
+    public async Task An_old_address_of_a_list_keeps_its_filters()   // SCRUM-1385
+    {
+        const string row = """{ "pattern": "Order/Export", "target": "/a/order-export", "filters": true }""";
+        Assert.Empty(Validate(row));
+        Assert.Contains(Validate("""{ "pattern": "Order/Export", "target": "/a/order-export", "filters": "yes" }"""), e => e.Pointer == "/filters");
+        var table = new RouteTable(new Store(("route", "r", row)));
+        Assert.Equal("/a/order-export?f.status=Open&f.kind=A%20B", (await table.MatchAsync("/Order/Export", "?status=Open&f.kind=A+B"))!.Location);
+        Assert.Equal("/a/order-export", (await table.MatchAsync("/Order/Export", null))!.Location);
+        Assert.True(ShippedDefinitions.ContainerPayload("module", "core").ToJsonString().Contains("""{"pattern":"Letter/Export","target":"/a/letter-export-xlsx","filters":true}""", StringComparison.Ordinal));
     }
 }

@@ -183,6 +183,18 @@
     },
     {
       "kind": "controller",
+      "type": "PEMS.Web.Controllers.FormOptionsController",
+      "status": "host",
+      "reason": "generic host, sign-in or infrastructure controller: code by decision"
+    },
+    {
+      "kind": "controller",
+      "type": "PEMS.Web.Controllers.PageOptionsController",
+      "status": "host",
+      "reason": "generic host, sign-in or infrastructure controller: code by decision"
+    },
+    {
+      "kind": "controller",
       "type": "PEMS.Web.Controllers.FunctionalLocationController",
       "status": "converted",
       "reason": "the type was deleted: converted to definitions"

@@ -50,7 +50,7 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
 
         if (parameters is null) { errors.Add(new("/figures", "required", "Def_Err_Required", "figures is required.")); return errors; }
         Known(parameters, Parameters, "");
-        RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
+        IReadsUnderPermission.Check(parameters, errors);
         if (parameters["figures"] is null && parameters["rows"] is not null) { }   // a fixed list
         else if (parameters["figures"] is not JsonObject { Count: > 0 and <= MaxFigures } figures) errors.Add(new("/figures", "required", "Def_Err_Required", $"figures is an object of 1 to {MaxFigures} named figures."));
         else
@@ -132,8 +132,8 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
             var rows = JsonNode.Parse(request.Parameters.GetValueOrDefault("rows") ?? "null") as JsonArray;
             using var scope = ActionScope.Open(scopes);
             var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
-            var under = request.Parameters.GetValueOrDefault(RecordAccess.Permission);
-            var held = await HeldAsync(scope.ServiceProvider, figures.Select(f => EntityJson.Str(f.Value?["expr"])).Concat(Expressions(rows)), request.Roles);
+            var under = IReadsUnderPermission.Of(request.Parameters);
+            var held = await HeldPermissions.OfAsync(scope.ServiceProvider, HeldPermissions.AskedBy(figures.Select(f => EntityJson.Str(f.Value?["expr"])).Concat(Expressions(rows))), request.Roles, ct);
             var param = given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.Ordinal);
             var user = new Dictionary<string, object?> { ["roles"] = request.Roles.ToList(), ["name"] = request.UserName };
 
@@ -230,13 +230,4 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
     private static IEnumerable<string?> Expressions(JsonArray? rows)
         => (rows ?? []).OfType<JsonObject>().SelectMany(r => (r["columns"] as JsonObject ?? [])
             .SelectMany(c => c.Value is JsonArray texts ? texts.OfType<JsonObject>().Select(t => EntityJson.Str(t["when"])) : [c.Value is JsonObject ? null : EntityJson.Str(c.Value)]).Append(EntityJson.Str(r["when"])));
-
-    /// <summary>The permissions the expressions ask for and the reader holds, each resolved once.</summary>
-    internal static async Task<IReadOnlyCollection<string>> HeldAsync(IServiceProvider services, IEnumerable<string?> expressions, IReadOnlyCollection<string> roles)
-    {
-        var held = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var asked in expressions.OfType<string>().SelectMany(e => ExpressionCompiler.TryCompile(e, out var compiled, out _) ? compiled!.Permissions : []).Distinct(StringComparer.Ordinal))
-            if (asked.Split('.') is [var module, var action] && await services.GetRequiredService<IPermissionService>().HasPermissionAsync(roles, module, action)) held.Add(asked);
-        return held;
-    }
 }

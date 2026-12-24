@@ -20,6 +20,7 @@
         "key": "cmms-operations"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 150, "key": "cmms.operations", "title": {"en": "CMMS Operations", "fa": "عملیات CMMS"}, "icon": "bi-speedometer2" },
     "pages": {
       "cmms-operations": {
         "version": 1,

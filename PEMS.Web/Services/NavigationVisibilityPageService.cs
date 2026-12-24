@@ -1,47 +1,73 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Localization;
+using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
+using PEMS.Domain.Entities;
 using PEMS.Persistence.Identity;
-using PEMS.Web.Security;
+using PEMS.Web.Navigation;
+using PEMS.Web.Resources;
 
 namespace PEMS.Web.Services;
 
-public sealed class NavigationVisibilityPageService(NavigationVisibilityResolver resolver, INavigationVisibilityOverrideService overrides, RoleManager<ApplicationRole> roles, UserManager<ApplicationUser> users) : INavigationVisibilityPageService
+/// <summary>SCRUM-637, SCRUM-1387: the nodes are the entries of the side menu itself (the key of a node is the key of its entry), so an entry a definition brings can be set per role at once.</summary>
+public sealed class NavigationVisibilityPageService(INavigationMenuService menu, MenuVisibility visibility, INavigationVisibilityOverrideService overrides, RoleManager<ApplicationRole> roles,
+    UserManager<ApplicationUser> users, IStringLocalizer<SharedResource> l) : INavigationVisibilityPageService
 {
-    private static string NodeKey(string module, string? item) => string.IsNullOrEmpty(item) ? module : module + "~" + item;
+    private sealed record Node(NavigationMenuItemDto Item, string Section, string Title);
 
-    private static NavigationVisibilityRowDto Row(string roleName, int? userId, NavigationVisibilityRowDescription d) => new()
+    /// <summary>The entries of the menu in its order, each with the titles of its section and of itself.</summary>
+    private async Task<List<Node>> TreeAsync()
     {
-        RoleName = roleName, UserId = userId, Node = NodeKey(d.ModuleKey, d.ItemKey), ModuleKey = d.ModuleKey, ItemKey = d.ItemKey ?? string.Empty, DefaultVisible = d.DefaultVisible,
-        Override = d.OverrideVisible is null ? string.Empty : d.OverrideVisible.Value ? "Show" : "Hide", EffectiveVisible = d.EffectiveVisible, Source = d.DefaultSource
-    };
+        var isFa = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
+        var byParent = (await menu.GetMenuAsync()).ToLookup(i => i.ParentKey ?? "");
+        var nodes = new List<Node>();
+        void Add(string parent, string? section, int depth)
+        {
+            foreach (var item in byParent[parent])
+            {
+                var title = DynamicSidebarBuilder.Title(item, isFa, k => l[k]);
+                nodes.Add(new Node(item, section ?? title, title));
+                if (depth < MenuVisibility.MaxDepth) Add(item.Key, section ?? title, depth + 1);
+            }
+        }
+        Add("", null, 0);
+        return nodes;
+    }
 
     public async Task<List<NavigationVisibilityRowDto>> RoleRowsAsync(string roleName)
     {
         if (string.IsNullOrWhiteSpace(roleName)) return [];
-        return (await resolver.DescribeForRoleAsync(roleName.Trim())).Select(d => Row(roleName.Trim(), null, d)).ToList();
+        var role = roleName.Trim();
+        var nodes = await TreeAsync();
+        var items = nodes.Select(n => n.Item).ToList();
+        var (byDefault, effective) = (await visibility.KeysAsync(items, [role], withOverrides: false), await visibility.KeysAsync(items, [role]));
+        var set = (await overrides.GetOverridesForRoleNamesAsync([role])).Where(o => o.ItemKey is null).ToDictionary(o => o.ModuleKey, o => o.IsVisible, StringComparer.Ordinal);
+        return nodes.Select(n => new NavigationVisibilityRowDto
+        {
+            RoleName = role, Node = n.Item.Key, ModuleKey = n.Section, ItemKey = n.Item.ParentKey is null ? string.Empty : n.Title, DefaultVisible = byDefault.Contains(n.Item.Key),
+            Override = set.TryGetValue(n.Item.Key, out var visible) ? visible ? "Show" : "Hide" : string.Empty, EffectiveVisible = effective.Contains(n.Item.Key),
+            Source = n.Item.VisibilityRule == NavigationVisibilityRules.Always ? n.Item.ExternalPath ?? string.Empty : n.Item.VisibilityRule
+        }).ToList();
     }
 
-    /// <summary>What a user sees is what any of the roles of the user shows (the union, as the sidebar resolves it); the source lists the roles that show the node.</summary>
+    /// <summary>What a user sees is what any of the roles of the user shows (the union, as the side menu works it out); the source lists the roles that show the node.</summary>
     public async Task<List<NavigationVisibilityRowDto>> UserRowsAsync(int userId)
     {
-        var user = await users.FindByIdAsync(userId.ToString());
+        var user = await users.FindByIdAsync(userId.ToString(CultureInfo.InvariantCulture));
         if (user == null) return [];
-        var names = (await users.GetRolesAsync(user)).OrderBy(r => r).ToList();
-        var perRole = new List<(string Role, NavigationVisibilityRowDescription Row)>();
-        foreach (var role in names) perRole.AddRange((await resolver.DescribeForRoleAsync(role)).Select(d => (role, d)));
-        return perRole.GroupBy(x => NodeKey(x.Row.ModuleKey, x.Row.ItemKey)).Select(g => new NavigationVisibilityRowDto
+        var rows = new List<NavigationVisibilityRowDto>();
+        foreach (var role in (await users.GetRolesAsync(user)).OrderBy(r => r)) rows.AddRange(await RoleRowsAsync(role));
+        return rows.GroupBy(r => r.Node).Select(g => new NavigationVisibilityRowDto
         {
-            UserId = userId, Node = g.Key, ModuleKey = g.First().Row.ModuleKey, ItemKey = g.First().Row.ItemKey ?? string.Empty, DefaultVisible = g.Any(x => x.Row.DefaultVisible),
-            Override = string.Join(",", g.Where(x => x.Row.OverrideVisible.HasValue).Select(x => x.Role + ":" + (x.Row.OverrideVisible!.Value ? "Show" : "Hide"))), EffectiveVisible = g.Any(x => x.Row.EffectiveVisible),
-            Source = string.Join(",", g.Where(x => x.Row.EffectiveVisible).Select(x => x.Role))
-        }).OrderBy(r => r.Node, StringComparer.Ordinal).ToList();
+            UserId = userId, Node = g.Key, ModuleKey = g.First().ModuleKey, ItemKey = g.First().ItemKey, DefaultVisible = g.Any(r => r.DefaultVisible),
+            Override = string.Join(",", g.Where(r => r.Override.Length > 0).Select(r => r.RoleName + ":" + r.Override)), EffectiveVisible = g.Any(r => r.EffectiveVisible),
+            Source = string.Join(",", g.Where(r => r.EffectiveVisible).Select(r => r.RoleName))
+        }).ToList();
     }
 
     public async Task<List<NavigationNodeRowDto>> NodesAsync()
-    {
-        var anyRole = roles.Roles.Select(r => r.Name).FirstOrDefault(n => n != null) ?? "SystemAdmin";
-        return (await resolver.DescribeForRoleAsync(anyRole)).Select(d => new NavigationNodeRowDto { Node = NodeKey(d.ModuleKey, d.ItemKey), Label = NodeKey(d.ModuleKey, d.ItemKey).Replace("~", " / ") }).ToList();
-    }
+        => (await TreeAsync()).Select(n => new NavigationNodeRowDto { Node = n.Item.Key, Label = n.Item.ParentKey is null ? n.Title : n.Section + " / " + n.Title }).ToList();
 
     public async Task<List<NavigationOverridesRowDto>> OverridesOfRoleAsync(string roleName)
     {
@@ -60,16 +86,12 @@ public sealed class NavigationVisibilityPageService(NavigationVisibilityResolver
             var parts = cell.Split('|');
             if (parts.Length == 2 && (parts[1] is "Show" or "Hide")) wanted[parts[0]] = parts[1];      // a node ticked as Show and Hide: the last one wins
         }
-        foreach (var d in await resolver.DescribeForRoleAsync(role.Name!))
+        foreach (var row in await RoleRowsAsync(role.Name!))
         {
-            var node = NodeKey(d.ModuleKey, d.ItemKey);
-            var item = string.IsNullOrEmpty(d.ItemKey) ? null : d.ItemKey;
-            if (wanted.TryGetValue(node, out var state))
-            {
-                var visible = state == "Show";
-                if (d.OverrideVisible != visible) await overrides.SetOverrideAsync(role.Id, d.ModuleKey, item, visible, null, actingUser ?? "system");
-            }
-            else if (d.HasOverride) await overrides.ClearOverrideAsync(role.Id, d.ModuleKey, item);
+            var state = wanted.GetValueOrDefault(row.Node, string.Empty);
+            if (state == row.Override) continue;
+            if (state == string.Empty) await overrides.ClearOverrideAsync(role.Id, row.Node, null);
+            else await overrides.SetOverrideAsync(role.Id, row.Node, null, state == "Show", null, actingUser ?? "system");
         }
         return new NavigationSaveResult(true, null);
     }

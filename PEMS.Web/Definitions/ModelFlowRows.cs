@@ -28,7 +28,6 @@ public static class ModelFlowRows
     private static readonly CatalogInputs StatusProperties = CatalogInputs.Of("flow.rows.statuses");
     private static readonly CatalogInputs TransitionProperties = CatalogInputs.Of("flow.rows.transitions");
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-    public static readonly TranslatableText NotAvailable = Msg("This step is not available at the record's current status.", "این گام در وضعیت فعلی رکورد در دسترس نیست.");
     public static readonly TranslatableText NoInitial = Msg("The scope has no active initial status.", "این دامنه وضعیت آغازین فعال ندارد.");
 
     public static string StatusSlug(int id) => "s" + id.ToString(CultureInfo.InvariantCulture);
@@ -207,8 +206,12 @@ public static class ModelFlowRows
         if (await ResolveAsync(services, db, flow, rows, row, ct) is not { } resolved || type.Field(EntityJson.Str(rows["field"])) is not { } field) return notSetUp;
         var current = Current(resolved.Flow, rows, row);
         var toId = StatusId(target is not null && target.Contains('-') ? target[(target.LastIndexOf('-') + 1)..] : target);
-        if (toId is null || current is null || resolved.Flow.Leaving(current, TransitionSlug(StatusId(current) ?? 0, toId.Value)) is not { } transition) return ActionOutcome.Refused(NotAvailable);
-        if (target!.Contains('-') && target != transition.Slug) return ActionOutcome.Refused(NotAvailable);
+        if (toId is null || current is null || resolved.Flow.Leaving(current, TransitionSlug(StatusId(current) ?? 0, toId.Value)) is not { } transition)
+        {
+            var steps = resolved.Flow.Transitions.Where(t => toId is { } to && t.To == StatusSlug(to)).Select(t => t.Slug).ToList();
+            return ActionOutcome.Refused(await resolved.Flow.NotAvailableAsync(services, type, current, steps, ct));
+        }
+        if (target!.Contains('-') && target != transition.Slug) return ActionOutcome.Refused(RefusalTexts.NotAvailable);
         comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
         if (comment is { Length: > ModelFlows.MaxComment })
             return ActionOutcome.Refused("comment", Msg($"The comment has at most {ModelFlows.MaxComment} characters.", $"توضیح حداکثر {ModelFlows.MaxComment} نویسه است."));

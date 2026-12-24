@@ -374,6 +374,14 @@
    "expect": 3.14
   },
   {
+   "expr": "roundEven(52.5) + roundEven(53.5) + roundEven(-2.5)",
+   "expect": 104
+  },
+  {
+   "expr": "roundEven(3.14159, 2)",
+   "expect": 3.14
+  },
+  {
    "expr": "round(values.nothing)",
    "expect": null
   },
@@ -799,6 +807,14 @@
   {
    "expr": "after(null, '|')",
    "expect": null
+  },
+  {
+   "expr": "without('a<q>1</q>b<q>2<q>3</q>4</q>c', '<q>', '</q>')",
+   "expect": "a b c"
+  },
+  {
+   "expr": "without('plain', '<q>', '</q>') + coalesce(without(null, '<q>', '</q>'), '-')",
+   "expect": "plain-"
   },
   {
    "expr": "replace('Dear {Vendor}, {Vendor}!', '{Vendor}', 'Pump Co')",

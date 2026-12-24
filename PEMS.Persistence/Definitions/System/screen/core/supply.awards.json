@@ -16,6 +16,7 @@
         "key": "supply-awards"
       }
     },
+    "menu": { "in": "supply", "order": 5 },
     "pages": {
       "supply-awards": {
         "version": 1,
@@ -205,7 +206,8 @@
                 "en": "Winner"
               },
               "kind": "select",
-              "optionsFrom": "po-vendors"
+              "optionsFrom": "po-vendors",
+              "searched": true
             },
             {
               "name": "awardAmount",

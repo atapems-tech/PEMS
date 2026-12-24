@@ -237,9 +237,9 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
         if (into.Count == 0 || into.Any(n => type.Field(n) is not { Type: "text" }) || RecordNumbers.Problem(pattern, n => type.Field(n)?.Type, withId: true) is not null) return NotSetUp();
         if (into.Any(n => !type.Field(n)!.CanWrite(invocation.Roles))) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;
-        if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return NotFound();
-        if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return NotFound();
-        if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, await FlowUser.ForDenyAsync(services, db, p["deny"], invocation.UserName, invocation.Roles, ct)) is { } denied) return ActionOutcome.Refused(denied);
+        if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return type.NotFound();
+        if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return type.NotFound();
+        if (await RefusalTexts.DeniedAsync(services, db, type, p["deny"], current, invocation, ct) is { } denied) return ActionOutcome.Refused(denied);
         current["id"] = id;
         // the counter and the write are one unit: a number that is not written uses no counter value
         return await RecordTransaction.RunAsync(db, async () =>

@@ -48,7 +48,7 @@ public sealed class PmPlanShippedTests
         Assert.Equal("maintenance.strategy", Type().Field("strategy")!.Target);
         Assert.True((bool)list["where"]!["is-active"]!);
         Assert.Equal("next-due-date", (string?)((JsonArray)list["sort"]!)[0]);   // the nearest due first, as the old list
-        Assert.Equal(500, (int)list["limit"]!);
+        Assert.Null(list["limit"]);   // SCRUM-1384: every row, paged
 
         var names = new HashSet<string>(StringComparer.Ordinal) { "id", "title" };
         foreach (var a in (JsonObject)list["as"]!) names.Add(a.Key);

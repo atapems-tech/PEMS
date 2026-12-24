@@ -462,7 +462,6 @@
         "entity": "Equipment",
         "field": "equipment",
         "label": "{TagNumber} - {Name}",
-        "limit": 300,
         "model": "quality.itp",
         "orderBy": [
           "TagNumber"
@@ -1137,6 +1136,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "activity": {
@@ -1161,6 +1161,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "inspectionCategory": {
@@ -1214,6 +1215,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "itpId": {
@@ -1237,6 +1239,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "qcDisciplineId": {
@@ -1261,6 +1264,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "referenceCodeStandard": {
@@ -1285,6 +1289,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responsibleParty": {
@@ -1309,6 +1314,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1355,6 +1361,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "activity": {
@@ -1379,6 +1386,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "inspectionCategory": {
@@ -1432,6 +1440,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "itpId": {
@@ -1455,6 +1464,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "qcDisciplineId": {
@@ -1479,6 +1489,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "referenceCodeStandard": {
@@ -1503,6 +1514,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "responsibleParty": {
@@ -1527,6 +1539,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1566,6 +1579,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1605,6 +1619,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1653,6 +1668,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "description": {
@@ -1677,6 +1693,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -1701,6 +1718,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "itpNumber": {
@@ -1725,6 +1743,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "procurementPackageId": {
@@ -1749,6 +1768,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "projectId": {
@@ -1773,6 +1793,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "qcDisciplineId": {
@@ -1797,6 +1818,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "referenceCodeStandard": {
@@ -1821,6 +1843,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -1845,6 +1868,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1893,6 +1917,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "description": {
@@ -1917,6 +1942,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -1941,6 +1967,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "itpNumber": {
@@ -1965,6 +1992,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "procurementPackageId": {
@@ -1989,6 +2017,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "projectId": {
@@ -2013,6 +2042,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "qcDisciplineId": {
@@ -2037,6 +2067,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "referenceCodeStandard": {
@@ -2061,6 +2092,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -2085,6 +2117,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2128,6 +2161,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "inspector": {
@@ -2152,6 +2186,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "lineItemId": {
@@ -2175,6 +2210,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "result": {
@@ -2221,6 +2257,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2264,6 +2301,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "inspector": {
@@ -2288,6 +2326,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "lineItemId": {
@@ -2311,6 +2350,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "result": {
@@ -2357,6 +2397,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2399,6 +2440,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "decision": {
@@ -2438,6 +2480,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "id": {
@@ -2461,6 +2504,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2503,6 +2547,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "decision": {
@@ -2542,6 +2587,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "id": {
@@ -2565,6 +2611,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2604,6 +2651,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2643,6 +2691,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2689,6 +2738,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -2713,6 +2763,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "itpLineItemId": {
@@ -2736,6 +2787,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "ncrNumber": {
@@ -2760,6 +2812,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -2784,6 +2837,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "qcDisciplineId": {
@@ -2808,6 +2862,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "severity": {
@@ -2854,6 +2909,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2900,6 +2956,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -2924,6 +2981,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "itpLineItemId": {
@@ -2947,6 +3005,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "ncrNumber": {
@@ -2971,6 +3030,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -2995,6 +3055,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "qcDisciplineId": {
@@ -3019,6 +3080,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "severity": {
@@ -3065,6 +3127,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3109,6 +3172,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disposition": {
@@ -3169,6 +3233,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "id": {
@@ -3192,6 +3257,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "preventiveAction": {
@@ -3216,6 +3282,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rootCause": {
@@ -3240,6 +3307,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3284,6 +3352,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disposition": {
@@ -3344,6 +3413,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "id": {
@@ -3367,6 +3437,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "preventiveAction": {
@@ -3391,6 +3462,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rootCause": {
@@ -3415,6 +3487,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3434,7 +3507,6 @@
       "layout": "detail-page",
       "partOrder": [
         "links",
-        "new-links",
         "counts",
         "itp-counts",
         "recent-itps",
@@ -3501,17 +3573,11 @@
           "component": "content-blocks",
           "links": {
             "blocks[0].href": "/p/qc-kpi",
-            "blocks[1].href": "/p/qc-itps",
-            "blocks[2].href": "/p/qc-ncrs"
+            "blocks[1].href": "/f/qc-itp-create",
+            "blocks[2].href": "/f/qc-ncr-create",
+            "blocks[3].href": "/p/qc-itps",
+            "blocks[4].href": "/p/qc-ncrs"
           }
-        },
-        "new-links": {
-          "component": "content-blocks",
-          "links": {
-            "blocks[0].href": "/f/qc-itp-create",
-            "blocks[1].href": "/f/qc-ncr-create"
-          },
-          "permission": "Inspection.Create"
         },
         "recent-itps": {
           "columnOrder": [
@@ -3877,8 +3943,6 @@
       "layout": "detail-page",
       "partOrder": [
         "record",
-        "approve",
-        "work",
         "actions",
         "lines",
         "lines.title",
@@ -3888,13 +3952,9 @@
         "actions": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/p/qc-itps"
-          }
-        },
-        "approve": {
-          "component": "content-blocks",
-          "links": {
-            "blocks[0].href": "/f/qc-itp-approve?id={{params.id}}"
+            "blocks[0].href": "/f/qc-itp-approve?id={{params.id}}",
+            "blocks[1].href": "/f/qc-itp-add-line-item?itpId={{params.id}}",
+            "blocks[2].href": "/p/qc-itps"
           }
         },
         "lines": {
@@ -4408,18 +4468,11 @@
               }
             }
           }
-        },
-        "work": {
-          "component": "content-blocks",
-          "links": {
-            "blocks[0].href": "/f/qc-itp-add-line-item?itpId={{params.id}}"
-          },
-          "permission": "Inspection.Create"
         }
       },
       "permission": "Inspection.View",
       "problems": {
-        "Instance \"approve\": the record cannot be read here.": true,
+        "Instance \"actions\": the record cannot be read here.": true,
         "Instance \"record\": the record cannot be read here.": true
       },
       "route": "qc-itp-details",
@@ -4893,35 +4946,16 @@
       "layout": "detail-page",
       "partOrder": [
         "record",
-        "disposition",
-        "decide",
-        "close",
         "actions"
       ],
       "parts": {
         "actions": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/p/qc-ncrs"
-          }
-        },
-        "close": {
-          "component": "content-blocks",
-          "links": {
-            "blocks[0].href": "/f/qc-ncr-close?id={{params.id}}"
-          }
-        },
-        "decide": {
-          "component": "content-blocks",
-          "links": {
-            "blocks[0].href": "/f/qc-ncr-approve?id={{params.id}}"
-          },
-          "visible": "'SystemAdmin' in user.roles or 'QAManager' in user.roles"
-        },
-        "disposition": {
-          "component": "content-blocks",
-          "links": {
-            "blocks[0].href": "/f/qc-ncr-disposition?id={{params.id}}"
+            "blocks[0].href": "/f/qc-ncr-disposition?id={{params.id}}",
+            "blocks[1].href": "/f/qc-ncr-approve?id={{params.id}}",
+            "blocks[2].href": "/f/qc-ncr-close?id={{params.id}}",
+            "blocks[3].href": "/p/qc-ncrs"
           }
         },
         "record": {
@@ -5053,8 +5087,7 @@
       },
       "permission": "Inspection.View",
       "problems": {
-        "Instance \"close\": the record cannot be read here.": true,
-        "Instance \"disposition\": the record cannot be read here.": true,
+        "Instance \"actions\": the record cannot be read here.": true,
         "Instance \"record\": the record cannot be read here.": true
       },
       "route": "qc-ncr-details",
@@ -5430,7 +5463,11 @@
       "kind": "Link",
       "order": 10,
       "parent": "sec.quality",
-      "rule": "Perm:Inspection.View",
+      "rule": "Always",
+      "title": {
+        "en": "QC / QA",
+        "fa": "کنترل کیفیت / تضمین کیفیت"
+      },
       "titleKey": "QC / QA",
       "url": "/p/qc"
     }
@@ -5494,7 +5531,6 @@
           "counts": true,
           "itp-counts": true,
           "links": true,
-          "new-links": true,
           "recent-itps": {
             "open": true
           },
@@ -5504,7 +5540,6 @@
         },
         "/p/qc-itp-details": {
           "actions": true,
-          "approve": true,
           "lines": {
             "inspect": true,
             "notify": true
@@ -5514,8 +5549,7 @@
             "notify": true
           },
           "lines.title": true,
-          "record": true,
-          "work": true
+          "record": true
         },
         "/p/qc-itps": {
           "grid": {
@@ -5532,8 +5566,6 @@
         },
         "/p/qc-ncr-details": {
           "actions": true,
-          "close": true,
-          "disposition": true,
           "record": true
         },
         "/p/qc-ncrs": {
@@ -5602,7 +5634,6 @@
           "counts": true,
           "itp-counts": true,
           "links": true,
-          "new-links": true,
           "recent-itps": {
             "open": true
           },
@@ -5612,7 +5643,6 @@
         },
         "/p/qc-itp-details": {
           "actions": true,
-          "approve": true,
           "lines": {
             "inspect": true,
             "notify": true
@@ -5622,8 +5652,7 @@
             "notify": true
           },
           "lines.title": true,
-          "record": true,
-          "work": true
+          "record": true
         },
         "/p/qc-itps": {
           "grid": {
@@ -5640,8 +5669,6 @@
         },
         "/p/qc-ncr-details": {
           "actions": true,
-          "close": true,
-          "disposition": true,
           "record": true
         },
         "/p/qc-ncrs": {
@@ -5702,13 +5729,14 @@
         "/p/qc-ncr-details": true,
         "/p/qc-ncrs": true
       },
-      "menu": {},
+      "menu": {
+        "quality.qc": true
+      },
       "shows": {
         "/p/qc": {
           "counts": true,
           "itp-counts": true,
           "links": true,
-          "new-links": true,
           "recent-itps": {
             "open": true
           },
@@ -5718,7 +5746,6 @@
         },
         "/p/qc-itp-details": {
           "actions": true,
-          "approve": true,
           "lines": {
             "inspect": true,
             "notify": true
@@ -5728,8 +5755,7 @@
             "notify": true
           },
           "lines.title": true,
-          "record": true,
-          "work": true
+          "record": true
         },
         "/p/qc-itps": {
           "grid": {
@@ -5746,8 +5772,6 @@
         },
         "/p/qc-ncr-details": {
           "actions": true,
-          "close": true,
-          "disposition": true,
           "record": true
         },
         "/p/qc-ncrs": {
@@ -5816,7 +5840,6 @@
           "counts": true,
           "itp-counts": true,
           "links": true,
-          "new-links": true,
           "recent-itps": {
             "open": true
           },
@@ -5826,7 +5849,6 @@
         },
         "/p/qc-itp-details": {
           "actions": true,
-          "approve": true,
           "lines": {
             "inspect": true,
             "notify": true
@@ -5836,8 +5858,7 @@
             "notify": true
           },
           "lines.title": true,
-          "record": true,
-          "work": true
+          "record": true
         },
         "/p/qc-itps": {
           "grid": {
@@ -5854,9 +5875,6 @@
         },
         "/p/qc-ncr-details": {
           "actions": true,
-          "close": true,
-          "decide": true,
-          "disposition": true,
           "record": true
         },
         "/p/qc-ncrs": {
@@ -5925,7 +5943,6 @@
           "counts": true,
           "itp-counts": true,
           "links": true,
-          "new-links": true,
           "recent-itps": {
             "open": true
           },
@@ -5935,7 +5952,6 @@
         },
         "/p/qc-itp-details": {
           "actions": true,
-          "approve": true,
           "lines": {
             "inspect": true,
             "notify": true
@@ -5945,8 +5961,7 @@
             "notify": true
           },
           "lines.title": true,
-          "record": true,
-          "work": true
+          "record": true
         },
         "/p/qc-itps": {
           "grid": {
@@ -5963,9 +5978,6 @@
         },
         "/p/qc-ncr-details": {
           "actions": true,
-          "close": true,
-          "decide": true,
-          "disposition": true,
           "record": true
         },
         "/p/qc-ncrs": {
@@ -6001,7 +6013,9 @@
         "/p/qc-ncr-details": true,
         "/p/qc-ncrs": true
       },
-      "menu": {},
+      "menu": {
+        "quality.qc": true
+      },
       "shows": {
         "/p/qc": {
           "counts": true,
@@ -6016,7 +6030,6 @@
         },
         "/p/qc-itp-details": {
           "actions": true,
-          "approve": true,
           "lines": {
             "inspect": true,
             "notify": true
@@ -6039,8 +6052,6 @@
         },
         "/p/qc-ncr-details": {
           "actions": true,
-          "close": true,
-          "disposition": true,
           "record": true
         },
         "/p/qc-ncrs": {

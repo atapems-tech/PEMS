@@ -929,8 +929,7 @@
             },
             "sort": [
               "-CreatedDate"
-            ],
-            "limit": 2000
+            ]
           }
         }
       },

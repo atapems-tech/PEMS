@@ -20,6 +20,7 @@
         "key": "erm-dashboard"
       }
     },
+    "menu": { "in": "erm", "order": 0, "key": "erm-dashboard-link", "title": {"en": "Dashboard", "fa": "داشبورد"} },
     "pages": {
       "erm-dashboard": {
         "version": 1,

@@ -400,6 +400,7 @@
               "required": true,
               "span": 2,
               "optionsFrom": "equipment-options",
+              "searched": true,
               "messages": {
                 "required": {
                   "en": "Choose the equipment.",

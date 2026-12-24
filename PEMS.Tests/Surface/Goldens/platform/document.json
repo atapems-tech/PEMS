@@ -1,28 +1,57 @@
 {
   "addresses": {
     "/a/document-approve": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "document-approve",
       "kind": "action",
       "parameters": {
-        "action": "Approve",
-        "args": {
-          "actionByEmployeeId": "context:employeeId",
-          "actorRoles": "context:roles",
-          "comment": "field:comment",
-          "documentId": "field:id",
-          "ipAddress": "context:ip",
-          "userAgent": "context:userAgent"
-        },
-        "guard": {
-          "action": "Approve",
-          "mode": "sod",
-          "resource": "EngineeringDocuments",
-          "resourceId": "field:id"
-        },
-        "model": "DocumentWorkflow"
+        "steps": [
+          {
+            "handler": "access.check",
+            "parameters": {
+              "action": "Approve",
+              "mode": "sod",
+              "resource": "EngineeringDocuments"
+            },
+            "values": {
+              "resourceId": "field:id"
+            }
+          },
+          {
+            "as": "who",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "name": "coalesce(user.employeeName, '')"
+              }
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Only checked documents can be approved (current status: {row.status})",
+                    "fa": "فقط مدرک بررسی‌شده قابل تأیید است (وضعیت فعلی: {row.status})."
+                  },
+                  "when": "!(coalesce(row.status, 'Draft') in ['Checked'])"
+                }
+              ],
+              "recordType": "documents.item"
+            },
+            "values": {
+              "actorName": "step:who.name",
+              "comment": "field:comment",
+              "id": "field:id",
+              "transition": "literal:approve"
+            }
+          }
+        ]
       },
+      "permission": "EngineeringDocuments.Approve",
       "redirect": "/p/document-workflow",
       "success": {
         "en": "Document approved.",
@@ -30,21 +59,44 @@
       }
     },
     "/a/document-check": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "document-check",
       "kind": "action",
       "parameters": {
-        "action": "Check",
-        "args": {
-          "actionByEmployeeId": "context:employeeId",
-          "actorRoles": "context:roles",
-          "comment": "field:comment",
-          "documentId": "field:id",
-          "ipAddress": "context:ip",
-          "userAgent": "context:userAgent"
-        },
-        "model": "DocumentWorkflow"
+        "steps": [
+          {
+            "as": "who",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "name": "coalesce(user.employeeName, '')"
+              }
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Only submitted documents can be checked (current status: {row.status})",
+                    "fa": "فقط مدرک ارسال‌شده قابل بررسی است (وضعیت فعلی: {row.status})."
+                  },
+                  "when": "!(coalesce(row.status, 'Draft') in ['Submitted'])"
+                }
+              ],
+              "recordType": "documents.item"
+            },
+            "values": {
+              "actorName": "step:who.name",
+              "comment": "field:comment",
+              "id": "field:id",
+              "transition": "literal:check"
+            }
+          }
+        ]
       },
       "redirect": "/p/document-workflow",
       "success": {
@@ -52,22 +104,197 @@
         "fa": "مدرک بررسی شد؛ آماده‌ی تأیید."
       }
     },
+    "/a/document-register-export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "document-register-export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "documentNo",
+            "header": {
+              "en": "Document No",
+              "fa": "Document No"
+            }
+          },
+          {
+            "field": "title",
+            "header": {
+              "en": "Title",
+              "fa": "Title"
+            }
+          },
+          {
+            "field": "documentType",
+            "header": {
+              "en": "Type",
+              "fa": "Type"
+            }
+          },
+          {
+            "field": "disciplineText",
+            "header": {
+              "en": "Discipline",
+              "fa": "Discipline"
+            }
+          },
+          {
+            "field": "projectName",
+            "header": {
+              "en": "Project",
+              "fa": "Project"
+            }
+          },
+          {
+            "field": "revision",
+            "header": {
+              "en": "Revision",
+              "fa": "Revision"
+            }
+          },
+          {
+            "field": "statusText",
+            "header": {
+              "en": "Status",
+              "fa": "Status"
+            }
+          },
+          {
+            "field": "issue-purpose",
+            "header": {
+              "en": "Issue Purpose",
+              "fa": "Issue Purpose"
+            }
+          },
+          {
+            "field": "created",
+            "format": "yyyy-MM-dd",
+            "header": {
+              "en": "Created Date",
+              "fa": "Created Date"
+            }
+          }
+        ],
+        "dataSource": "document-register-list",
+        "dateFormat": "yyyyMMdd_HHmm",
+        "dateSeparator": "_",
+        "fileName": "DocumentRegister",
+        "format": "xlsx",
+        "get": true
+      },
+      "permission": "DocumentRegister.View"
+    },
+    "/a/document-register-export-selected": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "document-register-export-selected",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "documentNo",
+            "header": {
+              "en": "Document No",
+              "fa": "Document No"
+            }
+          },
+          {
+            "field": "title",
+            "header": {
+              "en": "Title",
+              "fa": "Title"
+            }
+          },
+          {
+            "field": "documentType",
+            "header": {
+              "en": "Type",
+              "fa": "Type"
+            }
+          },
+          {
+            "field": "disciplineText",
+            "header": {
+              "en": "Discipline",
+              "fa": "Discipline"
+            }
+          },
+          {
+            "field": "projectName",
+            "header": {
+              "en": "Project",
+              "fa": "Project"
+            }
+          },
+          {
+            "field": "revision",
+            "header": {
+              "en": "Revision",
+              "fa": "Revision"
+            }
+          },
+          {
+            "field": "statusText",
+            "header": {
+              "en": "Status",
+              "fa": "Status"
+            }
+          },
+          {
+            "field": "issue-purpose",
+            "header": {
+              "en": "Issue Purpose",
+              "fa": "Issue Purpose"
+            }
+          },
+          {
+            "field": "created",
+            "format": "yyyy-MM-dd",
+            "header": {
+              "en": "Created Date",
+              "fa": "Created Date"
+            }
+          }
+        ],
+        "dataSource": "document-register-selected",
+        "dateFormat": "yyyyMMdd_HHmm",
+        "dateSeparator": "_",
+        "fileName": "DocumentRegister_Selected",
+        "format": "xlsx",
+        "get": true
+      },
+      "permission": "DocumentRegister.View"
+    },
     "/a/document-reject": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "document-reject",
       "kind": "action",
       "parameters": {
-        "action": "Reject",
-        "args": {
-          "actionByEmployeeId": "context:employeeId",
-          "actorRoles": "context:roles",
-          "comment": "field:comment",
-          "documentId": "field:id",
-          "ipAddress": "context:ip",
-          "userAgent": "context:userAgent"
-        },
-        "model": "DocumentWorkflow"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Only submitted or checked documents can be rejected (current status: {row.status})",
+                    "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده قابل رد است (وضعیت فعلی: {row.status})."
+                  },
+                  "when": "!(coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])"
+                }
+              ],
+              "recordType": "documents.item"
+            },
+            "values": {
+              "comment": "field:comment",
+              "id": "field:id",
+              "transition": "literal:reject-check,reject-final"
+            }
+          }
+        ]
       },
       "redirect": "/p/document-workflow",
       "success": {
@@ -76,23 +303,78 @@
       }
     },
     "/a/document-upload": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "document-upload",
       "kind": "action",
       "parameters": {
-        "action": "Upload",
-        "args": {
-          "employeeId": "context:employeeId",
-          "files": "file:files",
-          "projectId": "field:projectId",
-          "userRoles": "context:roles"
-        },
-        "model": "DocumentUpload",
-        "upload": {
-          "maxFileMb": 50,
-          "profile": "attachment"
-        }
+        "steps": [
+          {
+            "as": "files",
+            "handler": "file.upload-each",
+            "parameters": {
+              "field": "files",
+              "folder": "intake",
+              "maxFileMb": 50,
+              "profile": "attachment",
+              "required": true,
+              "steps": [
+                {
+                  "as": "row",
+                  "handler": "record.create",
+                  "parameters": {
+                    "defaults": {
+                      "ai-status": "Pending",
+                      "intake-stage": "Uploaded",
+                      "official": false,
+                      "uploaded-by": "$employee"
+                    },
+                    "map": {
+                      "contentType": "mime-type",
+                      "extension": "file-extension",
+                      "fileName": "file-name",
+                      "hash": "file-hash",
+                      "key": "file-path",
+                      "project": "project",
+                      "size": "file-size"
+                    },
+                    "recordType": "ai.file"
+                  },
+                  "values": {
+                    "project": "field:projectId"
+                  }
+                },
+                {
+                  "handler": "action.queue",
+                  "parameters": {
+                    "action": "intake-start",
+                    "pass": [
+                      "id"
+                    ]
+                  },
+                  "values": {
+                    "id": "step:row.id"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "handler": "values.compute",
+            "parameters": {
+              "message": {
+                "en": "{count} file(s) uploaded to the AI Intake Queue and are being classified.",
+                "fa": "{count} فایل در صف ورودی هوشمند بارگذاری شد و در حال طبقه‌بندی است."
+              },
+              "values": {
+                "count": "values.count"
+              }
+            },
+            "values": {
+              "count": "step:files.count"
+            }
+          }
+        ]
       },
       "redirect": "/p/intake",
       "success": {
@@ -104,10 +386,610 @@
       "key": "document-history",
       "kind": "data-source",
       "parameters": {
-        "filterRows": true,
-        "query": "documents.workflow-history"
+        "source": "document-history-steps",
+        "stages": [
+          {
+            "compute": {
+              "key": "'step-' + text(row.id)"
+            }
+          },
+          {
+            "select": {
+              "actionBy": "by",
+              "actionDate": "when",
+              "actionType": "title",
+              "comment": "comment",
+              "documentNo": "documentNo",
+              "fromStatus": "from",
+              "toStatus": "to",
+              "workflowId": "key"
+            }
+          },
+          {
+            "union": {
+              "columns": {
+                "actionBy": "person",
+                "actionDate": "when",
+                "actionType": "title",
+                "comment": "comment",
+                "documentNo": "documentNo",
+                "fromStatus": "from",
+                "toStatus": "to",
+                "workflowId": "key"
+              },
+              "source": "document-history-old"
+            }
+          },
+          {
+            "sort": [
+              "-actionDate"
+            ]
+          },
+          {
+            "limit": 30
+          }
+        ]
       },
-      "provider": "computed",
+      "permission": "EngineeringDocuments.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/document-history-old": {
+      "key": "document-history-old",
+      "kind": "data-source",
+      "parameters": {
+        "computed": [
+          {
+            "expression": "'import-' + text(row.id)",
+            "name": "key"
+          },
+          {
+            "expression": "row['from-status']",
+            "name": "from",
+            "texts": {
+              "Approved": {
+                "en": "Approved",
+                "fa": "تاییدشده"
+              },
+              "Archived": {
+                "en": "Archived",
+                "fa": "بایگانی‌شده"
+              },
+              "Checked": {
+                "en": "Checked",
+                "fa": "بررسی‌شده"
+              },
+              "Client Approved": {
+                "en": "Client Approved",
+                "fa": "تایید کارفرما"
+              },
+              "Draft": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "IDC Review": {
+                "en": "IDC Review",
+                "fa": "بازبینی IDC"
+              },
+              "Issued": {
+                "en": "Issued",
+                "fa": "صادرشده"
+              },
+              "Rejected": {
+                "en": "Rejected",
+                "fa": "ردشده"
+              },
+              "Revise & Resubmit": {
+                "en": "Revise & Resubmit",
+                "fa": "اصلاح و ارسال مجدد"
+              },
+              "Submitted": {
+                "en": "Submitted",
+                "fa": "ارسال‌شده"
+              },
+              "Superseded": {
+                "en": "Superseded",
+                "fa": "منسوخ‌شده"
+              }
+            }
+          },
+          {
+            "expression": "row['to-status']",
+            "name": "to",
+            "texts": {
+              "Approved": {
+                "en": "Approved",
+                "fa": "تاییدشده"
+              },
+              "Archived": {
+                "en": "Archived",
+                "fa": "بایگانی‌شده"
+              },
+              "Checked": {
+                "en": "Checked",
+                "fa": "بررسی‌شده"
+              },
+              "Client Approved": {
+                "en": "Client Approved",
+                "fa": "تایید کارفرما"
+              },
+              "Draft": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "IDC Review": {
+                "en": "IDC Review",
+                "fa": "بازبینی IDC"
+              },
+              "Issued": {
+                "en": "Issued",
+                "fa": "صادرشده"
+              },
+              "Rejected": {
+                "en": "Rejected",
+                "fa": "ردشده"
+              },
+              "Revise & Resubmit": {
+                "en": "Revise & Resubmit",
+                "fa": "اصلاح و ارسال مجدد"
+              },
+              "Submitted": {
+                "en": "Submitted",
+                "fa": "ارسال‌شده"
+              },
+              "Superseded": {
+                "en": "Superseded",
+                "fa": "منسوخ‌شده"
+              }
+            }
+          },
+          {
+            "expression": "row.action",
+            "name": "title",
+            "texts": {
+              "Approve": {
+                "en": "Approve",
+                "fa": "تأیید"
+              },
+              "AutoSkip": {
+                "en": "Skipped",
+                "fa": "رد شدن خودکار"
+              },
+              "Cancel": {
+                "en": "Cancel",
+                "fa": "لغو"
+              },
+              "Comment": {
+                "en": "Comment",
+                "fa": "نظر"
+              },
+              "Complete": {
+                "en": "Complete",
+                "fa": "تکمیل"
+              },
+              "Issue": {
+                "en": "Issue",
+                "fa": "صدور"
+              },
+              "Reject": {
+                "en": "Reject",
+                "fa": "رد"
+              },
+              "Return": {
+                "en": "Return",
+                "fa": "بازگشت"
+              },
+              "Start": {
+                "en": "Submit for review",
+                "fa": "ارسال برای بازبینی"
+              },
+              "approve": {
+                "en": "Approve",
+                "fa": "تأیید"
+              },
+              "check": {
+                "en": "Check",
+                "fa": "بررسی"
+              },
+              "client-approve": {
+                "en": "Client approval",
+                "fa": "تأیید کارفرما"
+              },
+              "client-return": {
+                "en": "Client comments",
+                "fa": "نظر کارفرما"
+              },
+              "created": {
+                "en": "Created",
+                "fa": "ایجاد"
+              },
+              "idc-approve": {
+                "en": "IDC answer",
+                "fa": "پاسخ IDC"
+              },
+              "idc-reject": {
+                "en": "IDC objection",
+                "fa": "مخالفت IDC"
+              },
+              "issue": {
+                "en": "Issue",
+                "fa": "صدور"
+              },
+              "reject-check": {
+                "en": "Reject",
+                "fa": "رد"
+              },
+              "reject-final": {
+                "en": "Reject",
+                "fa": "رد"
+              },
+              "revise-check": {
+                "en": "Return for revision",
+                "fa": "بازگرداندن برای اصلاح"
+              },
+              "revise-final": {
+                "en": "Return for revision",
+                "fa": "بازگرداندن برای اصلاح"
+              },
+              "submit": {
+                "en": "Submit for review",
+                "fa": "ارسال برای بازبینی"
+              }
+            }
+          },
+          {
+            "expression": "isEmpty(trim(row.byName)) ? null : row.byName",
+            "name": "person"
+          },
+          {
+            "expression": "row['created-at']",
+            "name": "when"
+          }
+        ],
+        "fields": [
+          "id",
+          "comment",
+          {
+            "hidden": true,
+            "name": "document"
+          },
+          {
+            "hidden": true,
+            "name": "from-status"
+          },
+          {
+            "hidden": true,
+            "name": "to-status"
+          },
+          {
+            "hidden": true,
+            "name": "action"
+          },
+          {
+            "hidden": true,
+            "name": "by"
+          },
+          {
+            "hidden": true,
+            "name": "created-at"
+          }
+        ],
+        "limit": 30,
+        "lookups": [
+          {
+            "field": "document",
+            "label": "document-no",
+            "name": "documentNo"
+          },
+          {
+            "field": "by",
+            "label": "{FirstName} {LastName}",
+            "labelAccess": "grid",
+            "name": "byName"
+          }
+        ],
+        "permission": "EngineeringDocuments.View",
+        "recordType": "documents.import-step",
+        "sort": [
+          "-created-at",
+          "-id"
+        ]
+      },
+      "permission": "EngineeringDocuments.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/document-history-steps": {
+      "key": "document-history-steps",
+      "kind": "data-source",
+      "parameters": {
+        "computed": [
+          {
+            "expression": "localTime(row['created-at'])",
+            "name": "when"
+          },
+          {
+            "expression": "row.transition != null ? row.transition : row.legacy == true or row.action != null ? row.action : 'created'",
+            "name": "title",
+            "texts": {
+              "Approve": {
+                "en": "Approve",
+                "fa": "تأیید"
+              },
+              "AutoSkip": {
+                "en": "Skipped",
+                "fa": "رد شدن خودکار"
+              },
+              "Cancel": {
+                "en": "Cancel",
+                "fa": "لغو"
+              },
+              "Comment": {
+                "en": "Comment",
+                "fa": "نظر"
+              },
+              "Complete": {
+                "en": "Complete",
+                "fa": "تکمیل"
+              },
+              "Issue": {
+                "en": "Issue",
+                "fa": "صدور"
+              },
+              "Reject": {
+                "en": "Reject",
+                "fa": "رد"
+              },
+              "Return": {
+                "en": "Return",
+                "fa": "بازگشت"
+              },
+              "Start": {
+                "en": "Submit for review",
+                "fa": "ارسال برای بازبینی"
+              },
+              "approve": {
+                "en": "Approve",
+                "fa": "تأیید"
+              },
+              "check": {
+                "en": "Check",
+                "fa": "بررسی"
+              },
+              "client-approve": {
+                "en": "Client approval",
+                "fa": "تأیید کارفرما"
+              },
+              "client-return": {
+                "en": "Client comments",
+                "fa": "نظر کارفرما"
+              },
+              "created": {
+                "en": "Created",
+                "fa": "ایجاد"
+              },
+              "idc-approve": {
+                "en": "IDC answer",
+                "fa": "پاسخ IDC"
+              },
+              "idc-reject": {
+                "en": "IDC objection",
+                "fa": "مخالفت IDC"
+              },
+              "issue": {
+                "en": "Issue",
+                "fa": "صدور"
+              },
+              "reject-check": {
+                "en": "Reject",
+                "fa": "رد"
+              },
+              "reject-final": {
+                "en": "Reject",
+                "fa": "رد"
+              },
+              "revise-check": {
+                "en": "Return for revision",
+                "fa": "بازگرداندن برای اصلاح"
+              },
+              "revise-final": {
+                "en": "Return for revision",
+                "fa": "بازگرداندن برای اصلاح"
+              },
+              "submit": {
+                "en": "Submit for review",
+                "fa": "ارسال برای بازبینی"
+              }
+            }
+          },
+          {
+            "expression": "row['from-status']",
+            "name": "from",
+            "texts": {
+              "approved": {
+                "en": "Approved",
+                "fa": "تاییدشده"
+              },
+              "archived": {
+                "en": "Archived",
+                "fa": "بایگانی‌شده"
+              },
+              "checked": {
+                "en": "Checked",
+                "fa": "بررسی‌شده"
+              },
+              "client-approved": {
+                "en": "Client Approved",
+                "fa": "تایید کارفرما"
+              },
+              "draft": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "idc-review": {
+                "en": "IDC Review",
+                "fa": "بازبینی IDC"
+              },
+              "issued": {
+                "en": "Issued",
+                "fa": "صادرشده"
+              },
+              "rejected": {
+                "en": "Rejected",
+                "fa": "ردشده"
+              },
+              "revise": {
+                "en": "Revise & Resubmit",
+                "fa": "اصلاح و ارسال مجدد"
+              },
+              "submitted": {
+                "en": "Submitted",
+                "fa": "ارسال‌شده"
+              },
+              "superseded": {
+                "en": "Superseded",
+                "fa": "منسوخ‌شده"
+              }
+            }
+          },
+          {
+            "expression": "row['to-status']",
+            "name": "to",
+            "texts": {
+              "approved": {
+                "en": "Approved",
+                "fa": "تاییدشده"
+              },
+              "archived": {
+                "en": "Archived",
+                "fa": "بایگانی‌شده"
+              },
+              "checked": {
+                "en": "Checked",
+                "fa": "بررسی‌شده"
+              },
+              "client-approved": {
+                "en": "Client Approved",
+                "fa": "تایید کارفرما"
+              },
+              "draft": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "idc-review": {
+                "en": "IDC Review",
+                "fa": "بازبینی IDC"
+              },
+              "issued": {
+                "en": "Issued",
+                "fa": "صادرشده"
+              },
+              "rejected": {
+                "en": "Rejected",
+                "fa": "ردشده"
+              },
+              "revise": {
+                "en": "Revise & Resubmit",
+                "fa": "اصلاح و ارسال مجدد"
+              },
+              "submitted": {
+                "en": "Submitted",
+                "fa": "ارسال‌شده"
+              },
+              "superseded": {
+                "en": "Superseded",
+                "fa": "منسوخ‌شده"
+              }
+            }
+          },
+          {
+            "expression": "isEmpty(trim(row.employeeName)) ? row['created-by'] : row.employeeName",
+            "name": "by"
+          },
+          {
+            "expression": "row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject' ? 'danger' : row['to-status'] in ['approved', 'issued', 'client-approved'] ? 'success' : 'info'",
+            "name": "tone"
+          }
+        ],
+        "fields": [
+          "id",
+          "comment",
+          {
+            "hidden": true,
+            "name": "record"
+          },
+          {
+            "hidden": true,
+            "name": "transition"
+          },
+          {
+            "hidden": true,
+            "name": "from-status"
+          },
+          {
+            "hidden": true,
+            "name": "to-status"
+          },
+          {
+            "hidden": true,
+            "name": "role"
+          },
+          {
+            "hidden": true,
+            "name": "employee"
+          },
+          {
+            "hidden": true,
+            "name": "created-by"
+          },
+          {
+            "hidden": true,
+            "name": "legacy"
+          },
+          {
+            "hidden": true,
+            "name": "action"
+          },
+          {
+            "hidden": true,
+            "name": "created-at"
+          }
+        ],
+        "limit": 30,
+        "lookups": [
+          {
+            "from": "employee",
+            "label": "{first-name} {last-name}",
+            "labelAccess": "grid",
+            "name": "employeeName",
+            "target": "organization.employee"
+          },
+          {
+            "from": "record",
+            "label": "document-no",
+            "labelAccess": "grid",
+            "name": "documentNo",
+            "target": "documents.item"
+          }
+        ],
+        "permission": "EngineeringDocuments.View",
+        "recordType": "admin.workflow-history",
+        "sort": [
+          "-created-at",
+          "-id"
+        ],
+        "where": {
+          "model": "item",
+          "module": "documents",
+          "transition": {
+            "null": false
+          }
+        }
+      },
+      "permission": "EngineeringDocuments.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -115,27 +997,152 @@
       "key": "document-open",
       "kind": "data-source",
       "parameters": {
-        "action": "OpenDocument",
-        "args": {
-          "id": "param:id"
-        },
-        "disposition": "inline",
-        "model": "Shell"
+        "id": "param:id",
+        "target": "document"
       },
-      "provider": "operation-file",
+      "provider": "link-to",
       "serves": "provider"
     },
     "/d/document-pending": {
       "key": "document-pending",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "status": "param:status?"
+        "as": {
+          "documentId": "id",
+          "documentNo": "document-no",
+          "revisionNo": "revision-no"
         },
-        "filterRows": true,
-        "query": "documents.pending"
+        "fields": [
+          "id",
+          "document-no",
+          "title",
+          "status",
+          "revision-no",
+          {
+            "hidden": true,
+            "name": "project"
+          },
+          {
+            "hidden": true,
+            "name": "discipline"
+          },
+          {
+            "hidden": true,
+            "name": "updated-at"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "project",
+            "label": "ProjectName",
+            "name": "projectName"
+          },
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          }
+        ],
+        "permission": "EngineeringDocuments.View",
+        "recordType": "documents.item",
+        "sort": [
+          "updated-at",
+          "id"
+        ],
+        "where": {
+          "$when": [
+            {
+              "given": true,
+              "param": "status",
+              "where": {
+                "status": "param:status"
+              }
+            },
+            {
+              "not": [
+                "Draft",
+                "Submitted",
+                "IDC Review",
+                "Checked",
+                "Approved",
+                "Issued",
+                "Rejected",
+                "Revise & Resubmit",
+                "Client Approved",
+                "Archived",
+                "Superseded"
+              ],
+              "param": "status",
+              "where": {
+                "status": {
+                  "in": [
+                    "Submitted",
+                    "Checked"
+                  ]
+                }
+              }
+            }
+          ],
+          "is-active": true
+        }
       },
-      "provider": "computed",
+      "permission": "EngineeringDocuments.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/document-register-discipline-rows": {
+      "key": "document-register-discipline-rows",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": [
+          "discipline"
+        ],
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          }
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "documents"
+          }
+        ],
+        "permission": "DocumentRegister.View",
+        "recordType": "documents.item",
+        "where": {
+          "$when": [
+            {
+              "where": {
+                "$or": [
+                  {
+                    "discipline": "$userDisciplines"
+                  },
+                  {},
+                  {
+                    "notExists": {
+                      "employee": "EmployeeId",
+                      "entity": "Employee",
+                      "where": {
+                        "EmployeeId": {
+                          "ne": 0
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "without": "EngineeringDocuments.ViewAllDisciplines"
+            }
+          ],
+          "is-active": true
+        }
+      },
+      "permission": "DocumentRegister.View",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -143,58 +1150,229 @@
       "key": "document-register-disciplines",
       "kind": "data-source",
       "parameters": {
-        "action": "RegisterDisciplines",
-        "model": "DocumentPage"
+        "source": "document-register-discipline-rows",
+        "stages": [
+          {
+            "compute": {
+              "name": "coalesce(row.disciplineName, 'none')",
+              "value": "isEmpty(row.discipline) ? 'none' : text(row.discipline)"
+            }
+          },
+          {
+            "texts": {
+              "label": {
+                "of": "name",
+                "texts": {
+                  "none": {
+                    "en": "Unassigned",
+                    "fa": "تخصیص‌نیافته"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "sort": [
+              "label"
+            ]
+          },
+          {
+            "select": {
+              "label": "label",
+              "value": "value"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "DocumentRegister.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
-    },
-    "/d/document-register-export": {
-      "key": "document-register-export",
-      "kind": "data-source",
-      "parameters": {
-        "action": "RegisterExport",
-        "args": {
-          "disciplines": "param:disciplines",
-          "project": "param:project",
-          "q": "param:q",
-          "status": "param:status"
-        },
-        "disposition": "attachment",
-        "model": "DocumentPage"
-      },
-      "provider": "operation-file",
-      "serves": "provider"
-    },
-    "/d/document-register-export-selected": {
-      "key": "document-register-export-selected",
-      "kind": "data-source",
-      "parameters": {
-        "action": "RegisterExportSelected",
-        "args": {
-          "ids": "param:ids"
-        },
-        "disposition": "attachment",
-        "model": "DocumentPage"
-      },
-      "provider": "operation-file",
-      "serves": "provider"
     },
     "/d/document-register-list": {
       "key": "document-register-list",
       "kind": "data-source",
       "parameters": {
-        "action": "RegisterList",
-        "args": {
-          "disciplines": "param:disciplines",
-          "project": "param:project",
-          "q": "param:q",
-          "status": "param:status"
+        "as": {
+          "commentStatus": "comment-status",
+          "created": "created-at",
+          "documentNo": "document-no",
+          "documentType": "document-type"
         },
-        "model": "DocumentPage"
+        "computed": [
+          {
+            "expression": "coalesce(row['revision-no'], '00')",
+            "name": "revision"
+          },
+          {
+            "expression": "coalesce(row['status'], 'Draft')",
+            "name": "statusText",
+            "texts": {
+              "Approved": {
+                "en": "Approved",
+                "fa": "تاییدشده"
+              },
+              "Archived": {
+                "en": "Archived",
+                "fa": "بایگانی‌شده"
+              },
+              "Checked": {
+                "en": "Checked",
+                "fa": "بررسی‌شده"
+              },
+              "Client Approved": {
+                "en": "Client Approved",
+                "fa": "تایید کارفرما"
+              },
+              "Draft": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "IDC Review": {
+                "en": "IDC Review",
+                "fa": "بازبینی IDC"
+              },
+              "Issued": {
+                "en": "Issued",
+                "fa": "صادرشده"
+              },
+              "Rejected": {
+                "en": "Rejected",
+                "fa": "ردشده"
+              },
+              "Revise & Resubmit": {
+                "en": "Revise & Resubmit",
+                "fa": "اصلاح و ارسال مجدد"
+              },
+              "Submitted": {
+                "en": "Submitted",
+                "fa": "ارسال‌شده"
+              },
+              "Superseded": {
+                "en": "Superseded",
+                "fa": "منسوخ‌شده"
+              }
+            }
+          },
+          {
+            "expression": "coalesce(row.disciplineName, '-')",
+            "name": "disciplineText",
+            "texts": {
+              "-": {
+                "en": "Unassigned",
+                "fa": "تخصیص‌نیافته"
+              }
+            }
+          },
+          {
+            "expression": "diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1 ? diffDays(coalesce(row['actual-date'], now()), row['planned-date']) : null",
+            "name": "delayDays"
+          }
+        ],
+        "fields": [
+          "id",
+          "document-no",
+          "title",
+          "document-type",
+          "area",
+          "comment-status",
+          "frozen",
+          "issue-purpose",
+          {
+            "hidden": true,
+            "name": "revision-no"
+          },
+          "created-at",
+          {
+            "hidden": true,
+            "name": "project"
+          },
+          {
+            "hidden": true,
+            "name": "discipline"
+          },
+          {
+            "hidden": true,
+            "name": "status"
+          },
+          {
+            "hidden": true,
+            "name": "planned-date"
+          },
+          {
+            "hidden": true,
+            "name": "actual-date"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "project",
+            "label": "ProjectName",
+            "name": "projectName"
+          },
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          }
+        ],
+        "permission": "DocumentRegister.View",
+        "recordType": "documents.item",
+        "search": [
+          "document-no",
+          "title"
+        ],
+        "searchParam": "search",
+        "sort": [
+          "-created-at",
+          "-id"
+        ],
+        "where": {
+          "$when": [
+            {
+              "where": {
+                "$or": [
+                  {
+                    "discipline": "$userDisciplines"
+                  },
+                  {},
+                  {
+                    "notExists": {
+                      "employee": "EmployeeId",
+                      "entity": "Employee",
+                      "where": {
+                        "EmployeeId": {
+                          "ne": 0
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "without": "EngineeringDocuments.ViewAllDisciplines"
+            },
+            {
+              "not": [
+                "none"
+              ],
+              "param": "discipline",
+              "where": {
+                "discipline": "param:discipline?"
+              }
+            },
+            {
+              "equals": "none",
+              "param": "discipline",
+              "where": {}
+            }
+          ],
+          "is-active": true,
+          "project": "param:project?",
+          "status": "param:status?"
+        }
       },
-      "provider": "operation",
+      "permission": "DocumentRegister.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -202,10 +1380,271 @@
       "key": "document-register-projects",
       "kind": "data-source",
       "parameters": {
-        "action": "RegisterProjects",
-        "model": "DocumentPage"
+        "groupBy": [
+          "project"
+        ],
+        "lookups": [
+          {
+            "field": "project",
+            "label": "ProjectName",
+            "name": "projectName"
+          }
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "documents"
+          }
+        ],
+        "permission": "DocumentRegister.View",
+        "recordType": "documents.item",
+        "where": {
+          "$when": [
+            {
+              "where": {
+                "$or": [
+                  {
+                    "discipline": "$userDisciplines"
+                  },
+                  {},
+                  {
+                    "notExists": {
+                      "employee": "EmployeeId",
+                      "entity": "Employee",
+                      "where": {
+                        "EmployeeId": {
+                          "ne": 0
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "without": "EngineeringDocuments.ViewAllDisciplines"
+            }
+          ],
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "DocumentRegister.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/document-register-selected": {
+      "key": "document-register-selected",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "commentStatus": "comment-status",
+          "created": "created-at",
+          "documentNo": "document-no",
+          "documentType": "document-type"
+        },
+        "computed": [
+          {
+            "expression": "coalesce(row['revision-no'], '00')",
+            "name": "revision"
+          },
+          {
+            "expression": "coalesce(row['status'], 'Draft')",
+            "name": "statusText",
+            "texts": {
+              "Approved": {
+                "en": "Approved",
+                "fa": "تاییدشده"
+              },
+              "Archived": {
+                "en": "Archived",
+                "fa": "بایگانی‌شده"
+              },
+              "Checked": {
+                "en": "Checked",
+                "fa": "بررسی‌شده"
+              },
+              "Client Approved": {
+                "en": "Client Approved",
+                "fa": "تایید کارفرما"
+              },
+              "Draft": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "IDC Review": {
+                "en": "IDC Review",
+                "fa": "بازبینی IDC"
+              },
+              "Issued": {
+                "en": "Issued",
+                "fa": "صادرشده"
+              },
+              "Rejected": {
+                "en": "Rejected",
+                "fa": "ردشده"
+              },
+              "Revise & Resubmit": {
+                "en": "Revise & Resubmit",
+                "fa": "اصلاح و ارسال مجدد"
+              },
+              "Submitted": {
+                "en": "Submitted",
+                "fa": "ارسال‌شده"
+              },
+              "Superseded": {
+                "en": "Superseded",
+                "fa": "منسوخ‌شده"
+              }
+            }
+          },
+          {
+            "expression": "coalesce(row.disciplineName, '-')",
+            "name": "disciplineText",
+            "texts": {
+              "-": {
+                "en": "Unassigned",
+                "fa": "تخصیص‌نیافته"
+              }
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "document-no",
+          "title",
+          "document-type",
+          "area",
+          "comment-status",
+          "frozen",
+          "issue-purpose",
+          {
+            "hidden": true,
+            "name": "revision-no"
+          },
+          "created-at",
+          {
+            "hidden": true,
+            "name": "project"
+          },
+          {
+            "hidden": true,
+            "name": "discipline"
+          },
+          {
+            "hidden": true,
+            "name": "status"
+          },
+          {
+            "hidden": true,
+            "name": "planned-date"
+          },
+          {
+            "hidden": true,
+            "name": "actual-date"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "project",
+            "label": "ProjectName",
+            "name": "projectName"
+          },
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          }
+        ],
+        "permission": "DocumentRegister.View",
+        "recordType": "documents.item",
+        "search": [
+          "document-no",
+          "title"
+        ],
+        "sort": [
+          "-created-at",
+          "-id"
+        ],
+        "where": {
+          "$when": [
+            {
+              "where": {
+                "$or": [
+                  {
+                    "discipline": "$userDisciplines"
+                  },
+                  {},
+                  {
+                    "notExists": {
+                      "employee": "EmployeeId",
+                      "entity": "Employee",
+                      "where": {
+                        "EmployeeId": {
+                          "ne": 0
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "without": "EngineeringDocuments.ViewAllDisciplines"
+            }
+          ],
+          "id": {
+            "in": "param:ids"
+          },
+          "is-active": true
+        }
+      },
+      "permission": "DocumentRegister.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/document-register-status-rows": {
+      "key": "document-register-status-rows",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": [
+          "status"
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "documents"
+          }
+        ],
+        "permission": "DocumentRegister.View",
+        "recordType": "documents.item",
+        "where": {
+          "$when": [
+            {
+              "where": {
+                "$or": [
+                  {
+                    "discipline": "$userDisciplines"
+                  },
+                  {},
+                  {
+                    "notExists": {
+                      "employee": "EmployeeId",
+                      "entity": "Employee",
+                      "where": {
+                        "EmployeeId": {
+                          "ne": 0
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "without": "EngineeringDocuments.ViewAllDisciplines"
+            }
+          ],
+          "is-active": true
+        }
+      },
+      "permission": "DocumentRegister.View",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -213,10 +1652,76 @@
       "key": "document-register-statuses",
       "kind": "data-source",
       "parameters": {
-        "action": "RegisterStatuses",
-        "model": "DocumentPage"
+        "source": "document-register-status-rows",
+        "stages": [
+          {
+            "texts": {
+              "label": {
+                "of": "status",
+                "texts": {
+                  "Approved": {
+                    "en": "Approved",
+                    "fa": "تاییدشده"
+                  },
+                  "Archived": {
+                    "en": "Archived",
+                    "fa": "بایگانی‌شده"
+                  },
+                  "Checked": {
+                    "en": "Checked",
+                    "fa": "بررسی‌شده"
+                  },
+                  "Client Approved": {
+                    "en": "Client Approved",
+                    "fa": "تایید کارفرما"
+                  },
+                  "Draft": {
+                    "en": "Draft",
+                    "fa": "پیش‌نویس"
+                  },
+                  "IDC Review": {
+                    "en": "IDC Review",
+                    "fa": "بازبینی IDC"
+                  },
+                  "Issued": {
+                    "en": "Issued",
+                    "fa": "صادرشده"
+                  },
+                  "Rejected": {
+                    "en": "Rejected",
+                    "fa": "ردشده"
+                  },
+                  "Revise & Resubmit": {
+                    "en": "Revise & Resubmit",
+                    "fa": "اصلاح و ارسال مجدد"
+                  },
+                  "Submitted": {
+                    "en": "Submitted",
+                    "fa": "ارسال‌شده"
+                  },
+                  "Superseded": {
+                    "en": "Superseded",
+                    "fa": "منسوخ‌شده"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "sort": [
+              "status"
+            ]
+          },
+          {
+            "select": {
+              "label": "label",
+              "value": "status"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "DocumentRegister.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -224,13 +1729,69 @@
       "key": "document-revisions",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "documentId": "param:documentId?"
+        "as": {
+          "documentId": "document",
+          "issuePurpose": "issue-purpose",
+          "previousRevisionNo": "previous-revision-no",
+          "revisionDate": "revision-date",
+          "revisionNo": "revision-no"
         },
-        "filterRows": true,
-        "query": "documents.revisions"
+        "fields": [
+          "id",
+          "document",
+          "revision-no",
+          "previous-revision-no",
+          "status",
+          "issue-purpose",
+          "revision-date",
+          {
+            "hidden": true,
+            "name": "prepared-by"
+          },
+          {
+            "hidden": true,
+            "name": "checked-by"
+          },
+          {
+            "hidden": true,
+            "name": "approved-by"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "document",
+            "label": "document-no",
+            "name": "documentNo"
+          },
+          {
+            "field": "prepared-by",
+            "label": "{FirstName} {LastName}",
+            "name": "preparedBy"
+          },
+          {
+            "field": "checked-by",
+            "label": "{FirstName} {LastName}",
+            "name": "checkedBy"
+          },
+          {
+            "field": "approved-by",
+            "label": "{FirstName} {LastName}",
+            "name": "approvedBy"
+          }
+        ],
+        "permission": "EngineeringDocuments.View",
+        "recordType": "documents.revision",
+        "sort": [
+          "-revision-date",
+          "-id"
+        ],
+        "where": {
+          "document": "param:documentId?",
+          "is-active": true
+        }
       },
-      "provider": "computed",
+      "permission": "EngineeringDocuments.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -238,12 +1799,16 @@
       "key": "document-revisions-documents-filter",
       "kind": "data-source",
       "parameters": {
-        "filterRows": true,
-        "query": "documents.revision-documents"
+        "activeOnly": false,
+        "label": "{document-no} - {title}",
+        "order": "document-no",
+        "permission": "EngineeringDocuments.View",
+        "recordType": "documents.item"
       },
-      "provider": "computed",
+      "permission": "EngineeringDocuments.View",
+      "provider": "record-options",
       "providerGate": true,
-      "serves": "grid"
+      "serves": "provider"
     },
     "/d/document-transmittals": {
       "key": "document-transmittals",
@@ -333,6 +1898,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -358,6 +1924,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -402,6 +1969,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -427,6 +1995,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -455,18 +2024,18 @@
           "fieldOrder": [
             "q",
             "project",
-            "disciplines",
+            "discipline",
             "status"
           ],
           "fields": {
-            "disciplines": {
+            "discipline": {
               "kind": "select",
               "label": {
                 "en": "Discipline",
                 "fa": "دیسیپلین"
               },
-              "name": "disciplines",
-              "value": "{{params.disciplines}}"
+              "name": "discipline",
+              "value": "{{params.discipline}}"
             },
             "project": {
               "kind": "select",
@@ -506,10 +2075,10 @@
             "title",
             "documentType",
             "area",
-            "discipline",
-            "project",
+            "disciplineText",
+            "projectName",
             "revision",
-            "status",
+            "statusText",
             "frozen",
             "commentStatus",
             "delayDays",
@@ -614,9 +2183,10 @@
               "type": "number",
               "width": 90
             },
-            "discipline": {
+            "disciplineText": {
               "actions": [],
               "filterable": true,
+              "formerKey": "discipline",
               "header": {
                 "en": "Discipline",
                 "fa": "دیسیپلین"
@@ -624,7 +2194,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "discipline",
+              "key": "disciplineText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -683,9 +2253,10 @@
               "type": "bool",
               "width": 80
             },
-            "project": {
+            "projectName": {
               "actions": [],
               "filterable": true,
+              "formerKey": "project",
               "header": {
                 "en": "Project",
                 "fa": "پروژه"
@@ -693,7 +2264,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "project",
+              "key": "projectName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -717,9 +2288,10 @@
               "type": "text",
               "width": 80
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
+              "formerKey": "status",
               "header": {
                 "en": "Status",
                 "fa": "وضعیت"
@@ -727,7 +2299,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -754,9 +2326,9 @@
           },
           "component": "def:entity-list",
           "links": {
-            "bulkActions[export-selected].formUrl": "/x/document-register-export-selected",
-            "exportUrl": "/x/document-register-export?project={{params.project|url}}&disciplines={{params.disciplines|url}}&status={{params.status|url}}&q={{params.q|url}}",
-            "url": "/d/document-register-list?f.project={{params.project|url}}&f.disciplines={{params.disciplines|url}}&f.status={{params.status|url}}&f.q={{params.q|url}}"
+            "bulkActions[export-selected].formUrl": "/a/document-register-export-selected",
+            "exportUrl": "/a/document-register-export?f.project={{params.project|url}}&f.discipline={{params.discipline|url}}&f.status={{params.status|url}}&f.search={{params.q|url}}",
+            "url": "/d/document-register-list?f.project={{params.project|url}}&f.discipline={{params.discipline|url}}&f.status={{params.status|url}}&f.search={{params.q|url}}"
           }
         },
         "list.grid": {
@@ -765,10 +2337,10 @@
             "title",
             "documentType",
             "area",
-            "discipline",
-            "project",
+            "disciplineText",
+            "projectName",
             "revision",
-            "status",
+            "statusText",
             "frozen",
             "commentStatus",
             "delayDays",
@@ -873,9 +2445,10 @@
               "type": "number",
               "width": 90
             },
-            "discipline": {
+            "disciplineText": {
               "actions": [],
               "filterable": true,
+              "formerKey": "discipline",
               "header": {
                 "en": "Discipline",
                 "fa": "دیسیپلین"
@@ -883,7 +2456,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "discipline",
+              "key": "disciplineText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -942,9 +2515,10 @@
               "type": "bool",
               "width": 80
             },
-            "project": {
+            "projectName": {
               "actions": [],
               "filterable": true,
+              "formerKey": "project",
               "header": {
                 "en": "Project",
                 "fa": "پروژه"
@@ -952,7 +2526,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "project",
+              "key": "projectName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -976,9 +2550,10 @@
               "type": "text",
               "width": 80
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
+              "formerKey": "status",
               "header": {
                 "en": "Status",
                 "fa": "وضعیت"
@@ -986,7 +2561,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1013,9 +2588,9 @@
           },
           "component": "data-grid",
           "links": {
-            "bulkActions[export-selected].formUrl": "/x/document-register-export-selected",
-            "exportUrl": "/x/document-register-export?project={{params.project|url}}&disciplines={{params.disciplines|url}}&status={{params.status|url}}&q={{params.q|url}}",
-            "url": "/d/document-register-list?f.project={{params.project|url}}&f.disciplines={{params.disciplines|url}}&f.status={{params.status|url}}&f.q={{params.q|url}}"
+            "bulkActions[export-selected].formUrl": "/a/document-register-export-selected",
+            "exportUrl": "/a/document-register-export?f.project={{params.project|url}}&f.discipline={{params.discipline|url}}&f.status={{params.status|url}}&f.search={{params.q|url}}",
+            "url": "/d/document-register-list?f.project={{params.project|url}}&f.discipline={{params.discipline|url}}&f.status={{params.status|url}}&f.search={{params.q|url}}"
           }
         },
         "nav": {
@@ -1492,8 +3067,8 @@
           "columnOrder": [
             "documentNo",
             "title",
-            "project",
-            "discipline",
+            "projectName",
+            "disciplineName",
             "revisionNo",
             "status",
             "_actions"
@@ -1568,7 +3143,7 @@
               "type": "actions",
               "width": 330
             },
-            "discipline": {
+            "disciplineName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -1578,7 +3153,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "discipline",
+              "key": "disciplineName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1602,7 +3177,7 @@
               "type": "text",
               "width": 150
             },
-            "project": {
+            "projectName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -1612,7 +3187,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "project",
+              "key": "projectName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1686,6 +3261,13 @@
         "fa": "گردش‌کار مدارک"
       }
     },
+    "redirect /DocumentRegister/ExportExcel": {
+      "declared": "/a/document-register-export",
+      "definition": "legacy-redirects",
+      "goesTo": "/a/document-register-export",
+      "kind": "redirect",
+      "sample": "/DocumentRegister/ExportExcel"
+    },
     "redirect /DocumentUpload": {
       "declared": "/f/document-upload",
       "definition": "legacy-redirects",
@@ -1727,18 +3309,23 @@
     "action": [
       "document-approve",
       "document-check",
+      "document-register-export",
+      "document-register-export-selected",
       "document-reject",
       "document-upload"
     ],
     "data-source": [
       "document-history",
+      "document-history-old",
+      "document-history-steps",
       "document-open",
       "document-pending",
+      "document-register-discipline-rows",
       "document-register-disciplines",
-      "document-register-export",
-      "document-register-export-selected",
       "document-register-list",
       "document-register-projects",
+      "document-register-selected",
+      "document-register-status-rows",
       "document-register-statuses",
       "document-revisions",
       "document-revisions-documents-filter",
@@ -1766,7 +3353,11 @@
       "kind": "Link",
       "order": 60,
       "parent": "sec.eng",
-      "rule": "Always",
+      "rule": "Perm:EngineeringDocuments.View",
+      "title": {
+        "en": "Document Workflow",
+        "fa": "گردش‌کار مدرک"
+      },
       "titleKey": "Document Workflow",
       "url": "/p/document-workflow"
     },
@@ -1775,14 +3366,22 @@
       "order": 40,
       "parent": "sec.eng",
       "rule": "Always",
-      "titleKey": "DocumentRegister",
+      "title": {
+        "en": "Document Register",
+        "fa": "رجیستر مدارک"
+      },
+      "titleKey": "Document Register",
       "url": "/p/document-register"
     },
     "eng.revisions": {
       "kind": "Link",
       "order": 50,
       "parent": "sec.eng",
-      "rule": "Always",
+      "rule": "Perm:EngineeringDocuments.View",
+      "title": {
+        "en": "Document Revision",
+        "fa": "ویرایش مدرک"
+      },
       "titleKey": "Document Revision",
       "url": "/p/document-revisions"
     }
@@ -1792,14 +3391,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -1831,14 +3423,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -1870,14 +3455,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -1909,14 +3487,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -1948,14 +3519,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -1988,13 +3552,7 @@
         "/a/document-check": true,
         "/a/document-reject": true,
         "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2026,14 +3584,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2065,14 +3616,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2104,14 +3648,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2143,14 +3680,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2182,14 +3712,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2221,14 +3744,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2260,14 +3776,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2301,10 +3810,10 @@
         "/a/document-reject": true,
         "/a/document-upload": true,
         "/d/document-history": true,
+        "/d/document-history-old": true,
+        "/d/document-history-steps": true,
         "/d/document-open": true,
         "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
         "/d/document-transmittals": true,
@@ -2315,7 +3824,6 @@
       },
       "menu": {
         "eng.docworkflow": true,
-        "eng.register": true,
         "eng.revisions": true
       },
       "shows": {
@@ -2345,10 +3853,10 @@
         "/a/document-reject": true,
         "/a/document-upload": true,
         "/d/document-history": true,
+        "/d/document-history-old": true,
+        "/d/document-history-steps": true,
         "/d/document-open": true,
         "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
         "/d/document-transmittals": true,
@@ -2359,7 +3867,6 @@
       },
       "menu": {
         "eng.docworkflow": true,
-        "eng.register": true,
         "eng.revisions": true
       },
       "shows": {
@@ -2390,10 +3897,10 @@
         "/a/document-reject": true,
         "/a/document-upload": true,
         "/d/document-history": true,
+        "/d/document-history-old": true,
+        "/d/document-history-steps": true,
         "/d/document-open": true,
         "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
         "/d/document-transmittals": true,
@@ -2404,7 +3911,6 @@
       },
       "menu": {
         "eng.docworkflow": true,
-        "eng.register": true,
         "eng.revisions": true
       },
       "shows": {
@@ -2433,12 +3939,11 @@
         "/a/document-approve": true,
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
         "/d/document-history": true,
+        "/d/document-history-old": true,
+        "/d/document-history-steps": true,
         "/d/document-open": true,
         "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
         "/d/document-transmittals": true,
@@ -2449,7 +3954,6 @@
       },
       "menu": {
         "eng.docworkflow": true,
-        "eng.register": true,
         "eng.revisions": true
       },
       "shows": {
@@ -2477,14 +3981,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2516,14 +4013,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2555,14 +4045,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2594,14 +4077,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2633,14 +4109,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2672,14 +4141,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2711,14 +4173,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2750,14 +4205,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2789,14 +4237,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2828,14 +4269,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2867,14 +4301,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2906,14 +4333,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2945,14 +4365,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -2984,14 +4397,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3023,14 +4429,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3062,14 +4461,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3101,14 +4493,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3140,14 +4525,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3179,14 +4557,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3218,14 +4589,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3257,14 +4621,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3296,14 +4653,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3335,14 +4685,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3374,14 +4717,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3413,14 +4749,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3452,14 +4781,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3491,14 +4813,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3530,14 +4845,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3569,14 +4877,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3608,14 +4909,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3647,14 +4941,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3686,14 +4973,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3725,14 +5005,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3764,14 +5037,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3803,14 +5069,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3842,14 +5101,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3881,14 +5133,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3920,14 +5165,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3959,14 +5197,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3998,14 +5229,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4037,14 +5261,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4076,14 +5293,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4115,14 +5325,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4154,14 +5357,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4193,14 +5389,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4232,14 +5421,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4271,14 +5453,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4310,14 +5485,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4349,14 +5517,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4388,14 +5549,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4427,14 +5581,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4466,14 +5613,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4505,14 +5645,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4544,14 +5677,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4583,14 +5709,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4622,14 +5741,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4661,14 +5773,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4700,14 +5805,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4739,14 +5837,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4778,14 +5869,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4817,14 +5901,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4856,14 +5933,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4895,16 +5965,21 @@
       "may": {
         "/a/document-approve": true,
         "/a/document-check": true,
+        "/a/document-register-export": true,
+        "/a/document-register-export-selected": true,
         "/a/document-reject": true,
         "/a/document-upload": true,
         "/d/document-history": true,
+        "/d/document-history-old": true,
+        "/d/document-history-steps": true,
         "/d/document-open": true,
         "/d/document-pending": true,
+        "/d/document-register-discipline-rows": true,
         "/d/document-register-disciplines": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
         "/d/document-register-list": true,
         "/d/document-register-projects": true,
+        "/d/document-register-selected": true,
+        "/d/document-register-status-rows": true,
         "/d/document-register-statuses": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
@@ -4955,12 +6030,11 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
         "/d/document-history": true,
+        "/d/document-history-old": true,
+        "/d/document-history-steps": true,
         "/d/document-open": true,
         "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
         "/d/document-transmittals": true,
@@ -4971,7 +6045,6 @@
       },
       "menu": {
         "eng.docworkflow": true,
-        "eng.register": true,
         "eng.revisions": true
       },
       "shows": {
@@ -4999,14 +6072,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5038,14 +6104,7 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/a/document-upload": true,
-        "/d/document-history": true,
         "/d/document-open": true,
-        "/d/document-pending": true,
-        "/d/document-register-export": true,
-        "/d/document-register-export-selected": true,
-        "/d/document-revisions": true,
-        "/d/document-revisions-documents-filter": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,

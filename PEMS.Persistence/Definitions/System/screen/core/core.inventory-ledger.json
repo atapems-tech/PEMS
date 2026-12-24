@@ -20,6 +20,7 @@
         "key": "inventory-ledger"
       }
     },
+    "menu": { "in": "proc.sub.warehouse", "order": 40, "key": "proc.wh.ledger", "title": {"en": "Transaction Ledger", "fa": "دفتر تراکنش‌ها"}, "icon": "bi-list-ul" },
     "pages": {
       "inventory-ledger": {
         "version": 1,
@@ -275,7 +276,6 @@
               "-TransactionDate",
               "-InventoryTransactionId"
             ],
-            "limit": 50,
             "computed": [
               {
                 "name": "reference",

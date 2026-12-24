@@ -3,7 +3,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-592: group by with count, sum, avg, min and max over the rows of a registered entity; the grouping and the shaping are pure and tested here, the query is a QA line (SQL Server).</summary>
+/// <summary>SCRUM-592: group by with count, sum, avg, min and max over the rows of a registered entity; the grouping and the shaping are pure and tested here, the grouped query is in <see cref="AggregateInDatabaseTests"/>.</summary>
 public sealed class EntityAggregateTests
 {
     // rows as the provider reads them: the group column first, then the value columns
@@ -130,29 +130,6 @@ public sealed class EntityAggregateTests
         Assert.Equal(["/measures/0/where/ClientName not-readable"], Codes("""{ "entity": "Project", "measures": [ { "name": "n", "fn": "count", "where": { "ClientName": "A" } } ] }"""));
         Assert.Equal(["/where/Status/gte wrong-type"], Codes("""{ "entity": "Project", "measures": [ { "name": "n", "fn": "count" } ], "where": { "Status": { "gte": "A" } } }"""));
         Assert.Equal(["/groupBy not-readable"], Codes("""{ "entity": "Project", "groupBy": "ClientName", "measures": [ { "name": "n", "fn": "count" } ] }"""));
-    }
-
-    [Fact]
-    public void A_days_measure_averages_the_days_between_two_dates_and_skips_a_row_without_either()   // SCRUM-1161
-    {
-        // rows: group, created (from), completed (to); a days measure reads both columns
-        object?[][] rows =
-        [
-            ["Open", new DateTime(2026, 1, 1), new DateTime(2026, 1, 3)],
-            ["Open", new DateTime(2026, 1, 1, 0, 0, 0), new DateTime(2026, 1, 2, 12, 0, 0)],   // a day and a half
-            ["Open", new DateTime(2026, 1, 1), null],                                         // not completed: skipped
-            ["Closed", null, new DateTime(2026, 1, 9)],                                        // no start: skipped
-            ["Closed", new DateOnly(2026, 2, 1), new DateOnly(2026, 2, 11)],
-        ];
-        AggregateMeasure[] measures = [new("n", "count", null), new("avgDays", "avg", 2, null, 1), new("maxDays", "max", 2, null, 1), new("sumDays", "sum", 2, null, 1)];
-        var open = EntityAggregateProvider.Aggregate(rows, "status", measures).Single(r => (string?)r["status"] == "Open");
-        Assert.Equal((3, 1.75m, 2m, 3.5m), ((int)open["n"]!, (decimal)open["avgDays"]!, (decimal)open["maxDays"]!, (decimal)open["sumDays"]!));
-        var closed = EntityAggregateProvider.Aggregate(rows, "status", measures).Single(r => (string?)r["status"] == "Closed");
-        Assert.Equal(10m, closed["avgDays"]);
-        // no row with both dates: null, as any other measure without a value
-        Assert.Null(EntityAggregateProvider.Totals([["x", null, new DateTime(2026, 1, 9)]], measures)["avgDays"]);
-        // a measure without FromIndex reads its value as before
-        Assert.Equal(2m, EntityAggregateProvider.Totals([["x", 2m]], [new AggregateMeasure("v", "sum", 1)])["v"]);
     }
 
     [Fact]

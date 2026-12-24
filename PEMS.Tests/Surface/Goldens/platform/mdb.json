@@ -296,7 +296,7 @@
         "where": {
           "exists": {
             "match": {
-              "project-id": "project-id"
+              "project-id": "project"
             },
             "model": "documents.mdb",
             "where": {
@@ -371,11 +371,14 @@
       "key": "mdb-equipment-options",
       "kind": "data-source",
       "parameters": {
-        "label": "label",
-        "query": "documents.mdb-equipment",
-        "value": "value"
+        "active": "IsActive",
+        "entity": "Equipment",
+        "field": "equipment-id",
+        "label": "TagNumber",
+        "model": "documents.mdb",
+        "value": "EquipmentId"
       },
-      "provider": "computed-options",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -628,11 +631,13 @@
       "key": "mdb-po-options",
       "kind": "data-source",
       "parameters": {
-        "label": "label",
-        "query": "documents.mdb-purchase-orders",
-        "value": "value"
+        "entity": "PurchaseOrder",
+        "field": "po-id",
+        "label": "PoNumber",
+        "model": "documents.mdb",
+        "value": "PoId"
       },
-      "provider": "computed-options",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -657,11 +662,14 @@
       "key": "mdb-vendor-options",
       "kind": "data-source",
       "parameters": {
-        "label": "label",
-        "query": "documents.mdb-vendors",
-        "value": "value"
+        "active": "IsActive",
+        "entity": "Vendor",
+        "field": "vendor-id",
+        "label": "Name",
+        "model": "documents.mdb",
+        "value": "VendorId"
       },
-      "provider": "computed-options",
+      "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -718,6 +726,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "dvdVolumeNo": {
@@ -741,6 +750,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "isNotApplicable": {
@@ -764,6 +774,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mdbId": {
@@ -787,6 +798,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "notes": {
@@ -810,6 +822,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -834,6 +847,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -857,6 +871,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -905,6 +920,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "dvdVolumeNo": {
@@ -928,6 +944,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "isNotApplicable": {
@@ -951,6 +968,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mdbId": {
@@ -974,6 +992,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "notes": {
@@ -997,6 +1016,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1021,6 +1041,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -1044,6 +1065,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1087,6 +1109,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "plannedFinalIssueDate": {
@@ -1110,6 +1133,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "poId": {
@@ -1134,6 +1158,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "projectId": {
@@ -1158,6 +1183,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -1182,6 +1208,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -1225,6 +1252,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "plannedFinalIssueDate": {
@@ -1248,6 +1276,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "poId": {
@@ -1272,6 +1301,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "projectId": {
@@ -1296,6 +1326,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "vendorId": {
@@ -1320,6 +1351,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -1359,6 +1391,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mdbId": {
@@ -1382,6 +1415,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1421,6 +1455,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mdbId": {
@@ -1444,6 +1479,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3062,6 +3098,10 @@
       "order": 90,
       "parent": "sec.eng",
       "rule": "Always",
+      "title": {
+        "en": "MDB",
+        "fa": "MDB"
+      },
       "titleKey": "MDB",
       "url": "/p/mdb"
     }
@@ -3358,9 +3398,7 @@
         "/f/mdb-hard-copy-shipped": true,
         "/f/mdb-hard-copy-shipped/{id}": true
       },
-      "menu": {
-        "eng.mdb": true
-      },
+      "menu": {},
       "shows": {}
     },
     "DocumentController": {
@@ -3381,9 +3419,7 @@
         "/f/mdb-hard-copy-shipped": true,
         "/f/mdb-hard-copy-shipped/{id}": true
       },
-      "menu": {
-        "eng.mdb": true
-      },
+      "menu": {},
       "shows": {}
     },
     "EngineeringManager": {
@@ -3404,9 +3440,7 @@
         "/f/mdb-hard-copy-shipped": true,
         "/f/mdb-hard-copy-shipped/{id}": true
       },
-      "menu": {
-        "eng.mdb": true
-      },
+      "menu": {},
       "shows": {}
     },
     "EngineeringSupervisor": {
@@ -3427,9 +3461,7 @@
         "/f/mdb-hard-copy-shipped": true,
         "/f/mdb-hard-copy-shipped/{id}": true
       },
-      "menu": {
-        "eng.mdb": true
-      },
+      "menu": {},
       "shows": {}
     },
     "Erm.Auditor": {
@@ -4829,9 +4861,7 @@
         "/f/mdb-hard-copy-shipped": true,
         "/f/mdb-hard-copy-shipped/{id}": true
       },
-      "menu": {
-        "eng.mdb": true
-      },
+      "menu": {},
       "shows": {}
     },
     "WH.Manager": {

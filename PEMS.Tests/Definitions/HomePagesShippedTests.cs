@@ -61,6 +61,13 @@ public sealed class HomePagesShippedTests
         Assert.True(OpenCounts.On(Parameters(key).ToDictionary(p => p.Key, p => p.Value is JsonValue v && v.TryGetValue<string>(out var text) ? text : p.Value?.ToJsonString())));
     }
 
+    [Fact]
+    public void The_disciplines_of_the_start_page_keep_their_names_for_everybody()   // SCRUM-1386: the label comes with the count, no right to the disciplines is asked
+    {
+        var item = ModelRecords.Parse("documents", "item", ShippedDefinitions.Payload("model", "documents.item"));
+        Assert.True(ModelLabelWith.Covers(RecordFields.Of(item, "discipline"), "Discipline", "Name"));
+    }
+
     private static Dictionary<string, object?> Setup(Dictionary<string, object?> counts, bool ai)
     {
         var values = new Dictionary<string, object?>(StringComparer.Ordinal);

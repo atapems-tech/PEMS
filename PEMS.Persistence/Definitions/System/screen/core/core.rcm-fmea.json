@@ -20,6 +20,7 @@
         "key": "rcm-fmea"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 160, "key": "cmms.rcm", "title": {"en": "RCM / FMEA", "fa": "RCM / FMEA"}, "icon": "bi-clipboard2-pulse" },
     "pages": {
       "rcm-fmea": {
         "version": 1,

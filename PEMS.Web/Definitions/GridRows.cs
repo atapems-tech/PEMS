@@ -17,6 +17,25 @@ public static class GridRows
         _ => row.GetType().GetProperties().Where(p => p.GetIndexParameters().Length == 0).ToDictionary(p => char.ToLowerInvariant(p.Name[0]) + p.Name[1..], p => p.GetValue(row), StringComparer.Ordinal),
     };
 
+    /// <summary>
+    /// SCRUM-1384: every row of a grid data source, a page at a time and with the rights of the user. When the source refuses, or holds more than <paramref name="most"/> rows (<see cref="DataStatus.Invalid"/>), the status says it
+    /// and there are no rows: a list is whole or it is not given.
+    /// </summary>
+    public static async Task<(DataStatus Status, List<object> Rows)> EveryAsync(DataSourceExecutor data, string key, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey, CancellationToken ct,
+        int most = int.MaxValue)
+    {
+        var rows = new List<object>();
+        for (var page = 1; ; page++)
+        {
+            var query = new List<KeyValuePair<string, string?>> { new("page", page.ToString(CultureInfo.InvariantCulture)), new("pageSize", GridRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture)) };
+            var result = await data.QueryAsync(key, query, culture, roles, userName, appKey, ct);
+            if (result.Status != DataStatus.Ok) return (result.Status, []);
+            if (result.Total > most) return (DataStatus.Invalid, []);
+            rows.AddRange(result.Items ?? []);
+            if (result.Items is not { Count: > 0 } || rows.Count >= result.Total) return (DataStatus.Ok, rows);
+        }
+    }
+
     /// <summary>The page of <paramref name="rows"/> the request asks. A filter named in <paramref name="taken"/> was already used by the source of the rows; <paramref name="search"/> false: so was the search text.</summary>
     public static (IReadOnlyList<object> Items, int Total) Page(IEnumerable<IDictionary<string, object?>> rows, GridRequest grid, IReadOnlySet<string> taken, bool search = true, IEnumerable<KeyValuePair<string, string?>>? where = null)
     {
@@ -29,6 +48,12 @@ public static class GridRows
         foreach (var f in grid.Filters.Where(f => !taken.Contains(f.Field)))
         {
             var field = f.Field; var value = f.Value;
+            if (f.Op == "in")   // SCRUM-1384: as the database lists take it
+            {
+                var listed = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                query = query.Where(r => Text(r, field) is { } held && listed.Contains(held));
+                continue;
+            }
             query = f.Op == "eq" ? query.Where(r => string.Equals(Text(r, field), value, StringComparison.OrdinalIgnoreCase)) : query.Where(r => (Text(r, field) ?? "").Contains(value, StringComparison.OrdinalIgnoreCase));
         }
         foreach (var (field, expected) in where ?? []) query = query.Where(r => string.Equals(Text(r, field), expected, StringComparison.OrdinalIgnoreCase));

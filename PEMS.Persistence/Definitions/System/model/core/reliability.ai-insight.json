@@ -264,7 +264,6 @@
             "sort": [
               "-generated-date"
             ],
-            "limit": 200,
             "lookups": [
               {
                 "name": "equipmentTagNumber",

@@ -30,6 +30,7 @@
         ]
       }
     },
+    "menu": { "in": "erm", "order": 23, "key": "erm-initiative-link" },
     "fields": [
       {
         "name": "code",

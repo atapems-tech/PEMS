@@ -80,7 +80,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
     {
         if (node is not JsonObject rule || rule["message"] is not { } message) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A refusal is { when, message }.")); return; }
         RecordSets.CheckExpression(rule["when"], at + "/when", roots, errors);
-        DataSourceDefinitionKind.CheckLabel(message, at + "/message", errors);
+        RefusalTexts.Check(message, at + "/message", roots, errors);
     }
 
     private static void CheckCases(JsonNode? node, string at, IReadOnlyList<string> known, List<DefinitionFieldError> errors, bool required)
@@ -213,7 +213,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
                 }
             }
             if (outcome.Ok || ambient) return outcome;
-            var error = EveryLanguage(outcome.FormError ?? outcome.FieldErrors?.Values.FirstOrDefault() ?? outcome.Message);
+            var error = EveryLanguage(outcome.Reason ?? outcome.Message);
             var roots = new Dictionary<string, object?>(head, StringComparer.Ordinal) { ["run"] = started, ["error"] = error };
             await WriteLogAsync(logType, id, log["failed"], roots);
             return outcome;

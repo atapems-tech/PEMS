@@ -4,46 +4,110 @@
       "key": "my-profile",
       "kind": "data-source",
       "parameters": {
-        "action": "Profile",
-        "args": {
-          "userName": "context:userName"
-        },
-        "model": "MyProfile"
+        "computed": [
+          {
+            "expression": "user.employee == null",
+            "name": "message",
+            "texts": {
+              "true": {
+                "en": "No employee is linked to this account - to save a photo or a signature the account must be linked to an employee record.",
+                "fa": "کارمند مرتبط با این حساب کاربری یافت نشد - برای ثبت عکس/امضا باید حساب شما به یک رکورد کارمند وصل باشد."
+              }
+            }
+          }
+        ],
+        "employee": {
+          "fullName": "{FirstName} {LastName}",
+          "personnelCode": "{PersonnelCode}",
+          "photoUrl": "{PhotoPath}",
+          "position": "{Position}",
+          "signatureUrl": "{SignaturePath}"
+        }
       },
-      "provider": "operation",
+      "provider": "user-row",
+      "serves": "grid"
+    },
+    "/d/my-work-counts": {
+      "key": "my-work-counts",
+      "kind": "data-source",
+      "parameters": {
+        "source": "my-work-grid",
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "other": {
+                  "calc": "count",
+                  "when": "!(row.module in ['Permit', 'EngineeringDocument'])"
+                },
+                "overdue": {
+                  "calc": "count",
+                  "when": "row.isOverdue"
+                },
+                "permits": {
+                  "calc": "count",
+                  "when": "row.module == 'Permit'"
+                },
+                "personal": {
+                  "calc": "count",
+                  "when": "row.isPersonal"
+                },
+                "total": {
+                  "calc": "count"
+                },
+                "withSla": {
+                  "calc": "count",
+                  "when": "!isEmpty(row.dueDate)"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
     "/d/my-work-grid": {
       "key": "my-work-grid",
       "kind": "data-source",
-      "parameters": {
-        "action": "Approvals",
-        "args": {
-          "culture": "context:culture",
-          "employeeId": "context:employeeId",
-          "roles": "context:roles"
-        },
-        "model": "MyWork"
-      },
-      "provider": "operation",
-      "providerGate": true,
+      "provider": "flow-tasks",
       "serves": "grid"
     },
     "/d/my-work-summary": {
       "key": "my-work-summary",
       "kind": "data-source",
       "parameters": {
-        "action": "Summary",
-        "args": {
-          "employeeId": "context:employeeId",
-          "roles": "context:roles",
-          "userId": "context:userId"
-        },
-        "model": "MyWork"
+        "figures": {
+          "overdue": {
+            "column": "overdue",
+            "else": 0,
+            "source": "my-work-counts"
+          },
+          "personal": {
+            "column": "personal",
+            "else": 0,
+            "source": "my-work-counts"
+          },
+          "total": {
+            "column": "total",
+            "else": 0,
+            "source": "my-work-counts"
+          },
+          "unreadNotifications": {
+            "column": "unread",
+            "else": 0,
+            "source": "notification-count"
+          },
+          "withSla": {
+            "column": "withSla",
+            "else": 0,
+            "source": "my-work-counts"
+          }
+        }
       },
-      "provider": "operation",
-      "providerGate": true,
+      "provider": "figures",
       "serves": "grid"
     },
     "/f/my-profile-photo": {
@@ -78,6 +142,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -122,6 +187,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -534,6 +600,7 @@
   "definitions": {
     "data-source": [
       "my-profile",
+      "my-work-counts",
       "my-work-grid",
       "my-work-summary"
     ],
@@ -555,6 +622,10 @@
       "kind": "Link",
       "order": 20,
       "rule": "Always",
+      "title": {
+        "en": "My Work",
+        "fa": "کارهای من"
+      },
       "titleKey": "My Work",
       "url": "/p/my-work"
     }
@@ -563,6 +634,7 @@
     "(nothing)": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -603,6 +675,7 @@
     "Admin": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -643,6 +716,7 @@
     "Avl.Manager": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -683,6 +757,7 @@
     "Avl.Specialist": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -723,6 +798,7 @@
     "Avl.Viewer": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -763,6 +839,7 @@
     "ContractManager": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -803,6 +880,7 @@
     "CorpStrategy.Committee": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -843,6 +921,7 @@
     "CorpStrategy.Council": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -883,6 +962,7 @@
     "CorpStrategy.Office": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -923,6 +1003,7 @@
     "CorpStrategy.UnitManager": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -963,6 +1044,7 @@
     "CorpStrategy.UnitRep": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1003,6 +1085,7 @@
     "CorpStrategy.Viewer": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1043,6 +1126,7 @@
     "Definitions.Editor": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1083,6 +1167,7 @@
     "DisciplineEngineer": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1123,6 +1208,7 @@
     "DocumentController": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1163,6 +1249,7 @@
     "EngineeringManager": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1203,6 +1290,7 @@
     "EngineeringSupervisor": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1243,6 +1331,7 @@
     "Erm.Auditor": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1283,6 +1372,7 @@
     "Erm.Committee": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1323,6 +1413,7 @@
     "Erm.RiskExpert": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1363,6 +1454,7 @@
     "Erm.RiskManager": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1403,6 +1495,7 @@
     "Erm.RiskOwner": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1443,6 +1536,7 @@
     "Finance": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1483,6 +1577,7 @@
     "HSE": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1523,6 +1618,7 @@
     "Indicators.BankKeeper": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1563,6 +1659,7 @@
     "Indicators.Owner": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1603,6 +1700,7 @@
     "Knowledge.Committee": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1643,6 +1741,7 @@
     "Knowledge.Contributor": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1683,6 +1782,7 @@
     "Knowledge.ExpertReviewer": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1723,6 +1823,7 @@
     "Knowledge.Hr": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1763,6 +1864,7 @@
     "Knowledge.ProcessOwner": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1803,6 +1905,7 @@
     "Knowledge.Specialist": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1843,6 +1946,7 @@
     "Knowledge.SuggestionCommittee": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1883,6 +1987,7 @@
     "Knowledge.SuggestionSecretary": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1923,6 +2028,7 @@
     "Knowledge.UnitManager": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -1963,6 +2069,7 @@
     "Legal": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2003,6 +2110,7 @@
     "MNT.DisciplineHead": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2043,6 +2151,7 @@
     "MNT.Expert": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2083,6 +2192,7 @@
     "MNT.Manager": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2123,6 +2233,7 @@
     "MNT.PlanningExpert": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2163,6 +2274,7 @@
     "MNT.PlanningHead": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2203,6 +2315,7 @@
     "MNT.SeniorExpert": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2243,6 +2356,7 @@
     "MaintenanceEngineer": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2283,6 +2397,7 @@
     "Maturity.Assessor": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2323,6 +2438,7 @@
     "Maturity.ProcessOwner": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2363,6 +2479,7 @@
     "OPS.IssueAuthority": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2403,6 +2520,7 @@
     "PRC.Buyer": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2443,6 +2561,7 @@
     "PRC.Manager": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2483,6 +2602,7 @@
     "Productivity.Assessor": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2523,6 +2643,7 @@
     "Productivity.Committee": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2563,6 +2684,7 @@
     "Productivity.FinanceReviewer": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2603,6 +2725,7 @@
     "Productivity.ProcessOwner": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2643,6 +2766,7 @@
     "Productivity.ProjectLeader": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2683,6 +2807,7 @@
     "Productivity.Specialist": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2723,6 +2848,7 @@
     "Productivity.UnitManager": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2763,6 +2889,7 @@
     "QAManager": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2803,6 +2930,7 @@
     "Services.AccommodationOfficer": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2843,6 +2971,7 @@
     "Services.Analyst": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2883,6 +3012,7 @@
     "Services.CateringSupervisor": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2923,6 +3053,7 @@
     "Services.GeneralServicesOfficer": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -2963,6 +3094,7 @@
     "Services.GroundsOfficer": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3003,6 +3135,7 @@
     "Services.Manager": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3043,6 +3176,7 @@
     "Services.NutritionOfficer": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3083,6 +3217,7 @@
     "Services.Requester": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3123,6 +3258,7 @@
     "Services.Security": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3163,6 +3299,7 @@
     "Services.SportOfficer": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3203,6 +3340,7 @@
     "Services.TravelOfficer": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3243,6 +3381,7 @@
     "Services.VehicleOfficer": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3283,6 +3422,7 @@
     "Supply.Buyer": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3323,6 +3463,7 @@
     "Supply.Committee": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3363,6 +3504,7 @@
     "Supply.Evaluator": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3403,6 +3545,7 @@
     "Supply.Expeditor": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3443,6 +3586,7 @@
     "Supply.FinanceGuarantee": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3483,6 +3627,7 @@
     "Supply.Manager": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3523,6 +3668,7 @@
     "Supply.Planner": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3563,6 +3709,7 @@
     "Supply.ProcessOwner": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3603,6 +3750,7 @@
     "Survey.Analyst": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3643,6 +3791,7 @@
     "Survey.Manager": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3683,6 +3832,7 @@
     "Survey.Respondent": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3723,6 +3873,7 @@
     "SystemAdmin": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3763,6 +3914,7 @@
     "Viewer": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3803,6 +3955,7 @@
     "WH.Manager": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,
@@ -3843,6 +3996,7 @@
     "WH.Storekeeper": {
       "may": {
         "/d/my-profile": true,
+        "/d/my-work-counts": true,
         "/d/my-work-grid": true,
         "/d/my-work-summary": true,
         "/f/my-profile-photo": true,

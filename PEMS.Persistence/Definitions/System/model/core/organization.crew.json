@@ -159,7 +159,8 @@
                 "fa": "دستورکار (اختیاری)"
               },
               "kind": "select",
-              "optionsFrom": "crew-work-orders"
+              "optionsFrom": "crew-work-orders",
+              "searched": true
             }
           ]
         }
@@ -193,7 +194,6 @@
             "sort": [
               "name"
             ],
-            "limit": 5000,
             "lookups": [
               {
                 "name": "workOrderNumber",

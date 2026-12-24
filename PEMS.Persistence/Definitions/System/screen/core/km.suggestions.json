@@ -20,6 +20,7 @@
         "key": "km-suggestions"
       }
     },
+    "menu": { "in": "km", "order": 110, "icon": "bi-lightbulb" },
     "pages": {
       "km-suggestions": {
         "version": 1,

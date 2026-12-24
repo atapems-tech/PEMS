@@ -470,6 +470,10 @@
       "order": 80,
       "parent": "sec.eng",
       "rule": "Always",
+      "title": {
+        "en": "Transmittal",
+        "fa": "ترنسمیتال"
+      },
       "titleKey": "Transmittal",
       "url": "/p/transmittals"
     }

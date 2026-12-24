@@ -439,6 +439,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "assess-date": {
@@ -462,6 +463,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "assessor": {
@@ -486,6 +488,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "period": {
@@ -510,6 +513,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "process": {
@@ -534,6 +538,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -578,6 +583,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "assess-date": {
@@ -601,6 +607,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "assessor": {
@@ -625,6 +632,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "period": {
@@ -649,6 +657,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "process": {
@@ -673,6 +682,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -717,6 +727,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "assess-date": {
@@ -740,6 +751,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "assessor": {
@@ -764,6 +776,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "period": {
@@ -788,6 +801,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "process": {
@@ -812,6 +826,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -856,6 +871,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "assess-date": {
@@ -879,6 +895,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "assessor": {
@@ -903,6 +920,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "period": {
@@ -927,6 +945,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "process": {
@@ -951,6 +970,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -995,6 +1015,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "criterion-fa": {
@@ -1019,6 +1040,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "level": {
@@ -1044,6 +1066,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "process": {
@@ -1068,6 +1091,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sub-process": {
@@ -1092,6 +1116,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1136,6 +1161,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "criterion-fa": {
@@ -1160,6 +1186,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "level": {
@@ -1185,6 +1212,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "process": {
@@ -1209,6 +1237,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sub-process": {
@@ -1233,6 +1262,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1277,6 +1307,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "criterion-fa": {
@@ -1301,6 +1332,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "level": {
@@ -1326,6 +1358,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "process": {
@@ -1350,6 +1383,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sub-process": {
@@ -1374,6 +1408,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1418,6 +1453,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "criterion-fa": {
@@ -1442,6 +1478,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "level": {
@@ -1467,6 +1504,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "process": {
@@ -1491,6 +1529,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sub-process": {
@@ -1515,6 +1554,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1559,6 +1599,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1584,6 +1625,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "current-level": {
@@ -1609,6 +1651,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "evidence": {
@@ -1632,6 +1675,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1657,6 +1701,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "target-level": {
@@ -1682,6 +1727,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1726,6 +1772,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1751,6 +1798,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "current-level": {
@@ -1776,6 +1824,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "evidence": {
@@ -1799,6 +1848,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1824,6 +1874,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "target-level": {
@@ -1849,6 +1900,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1893,6 +1945,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1918,6 +1971,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "current-level": {
@@ -1943,6 +1997,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "evidence": {
@@ -1966,6 +2021,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1991,6 +2047,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "target-level": {
@@ -2016,6 +2073,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2060,6 +2118,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2085,6 +2144,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "current-level": {
@@ -2110,6 +2170,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "evidence": {
@@ -2133,6 +2194,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2158,6 +2220,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "target-level": {
@@ -2183,6 +2246,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4421,7 +4485,9 @@
       "maturity.row.level-mix"
     ],
     "menu": [
-      "maturity-menu"
+      "maturity-menu",
+      "maturity.assessment-model-menu",
+      "maturity.criterion-model-menu"
     ],
     "model": [
       "maturity.assessment",
@@ -4607,7 +4673,7 @@
       "kind": "Link",
       "order": 51,
       "parent": "erm",
-      "rule": "Perm:maturity.criterion.read",
+      "rule": "Always",
       "title": {
         "en": "Maturity criteria",
         "fa": "معیارهای بلوغ"
@@ -4619,7 +4685,7 @@
       "kind": "Link",
       "order": 50,
       "parent": "erm",
-      "rule": "Perm:maturity.assessment.read",
+      "rule": "Always",
       "title": {
         "en": "Maturity assessment",
         "fa": "ارزیابی بلوغ"
@@ -4631,7 +4697,7 @@
       "kind": "Link",
       "order": 180,
       "parent": "km",
-      "rule": "Perm:maturity.assessment.read",
+      "rule": "Always",
       "title": {
         "en": "Maturity assessment",
         "fa": "ارزیابی بلوغ"
@@ -4643,7 +4709,7 @@
       "kind": "Link",
       "order": 185,
       "parent": "km",
-      "rule": "Perm:maturity.criterion.read",
+      "rule": "Always",
       "title": {
         "en": "Maturity criteria",
         "fa": "معیارهای بلوغ"
@@ -4655,7 +4721,7 @@
       "active": false,
       "kind": "Section",
       "order": 650,
-      "rule": "Perm:maturity.assessment.read",
+      "rule": "Always",
       "title": {
         "en": "Process maturity",
         "fa": "بلوغ فرآیند"
@@ -4666,7 +4732,7 @@
       "kind": "Link",
       "order": 1,
       "parent": "maturity",
-      "rule": "Perm:maturity.assessment.read",
+      "rule": "Always",
       "title": {
         "en": "Maturity assessments",
         "fa": "ارزیابی‌های بلوغ"
@@ -4678,7 +4744,7 @@
       "kind": "Link",
       "order": 2,
       "parent": "maturity",
-      "rule": "Perm:maturity.criterion.read",
+      "rule": "Always",
       "title": {
         "en": "Maturity criteria",
         "fa": "معیارهای بلوغ"

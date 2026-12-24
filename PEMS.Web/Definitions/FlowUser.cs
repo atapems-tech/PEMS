@@ -131,13 +131,4 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
         foreach (var permission in asked) if (await access.CanOpenAsync(permission, roles, ct)) held.Add(permission);
         return user with { Permissions = held };
     }
-
-    /// <summary>The first deny rule that holds over the row, the posted values and the user (read with the employee and discipline only when a rule names them); null when none holds.</summary>
-    public static async Task<TranslatableText?> DeniedAsync(PEMSDbContext db, JsonNode? deny, IReadOnlyDictionary<string, object?>? row, IReadOnlyDictionary<string, string?> values, string? name,
-        IReadOnlyCollection<string> roles, CancellationToken ct)
-    {
-        if (deny is not JsonArray) return null;
-        var user = await ForAsync(db, name, roles, Whens(deny), ct);
-        return EntityJson.Denied(deny, row, values, user);
-    }
 }

@@ -103,7 +103,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
                     var rule = (JsonObject)refuse[i]!;
                     Expression(rule["when"], $"/refuse/{i}/when", errors);
                     if (rule["message"] is null) errors.Add(new($"/refuse/{i}/message", "required", "Def_Err_Required", "A refusal has a message."));
-                    else DataSourceDefinitionKind.CheckLabel(rule["message"], $"/refuse/{i}/message", errors);
+                    else RefusalTexts.Check(rule["message"], $"/refuse/{i}/message", Roots, errors);
                 }
         }
         return errors;
@@ -120,15 +120,16 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
         var notWorkedOut = ActionOutcome.Refused(TranslatableText.Of(("en", "The value could not be worked out."), ("fa", "مقدار محاسبه نشد.")));
         var expressions = Values(invocation.Parameters).Select(v => EntityJson.Str(v.Value)).Concat((invocation.Parameters?["refuse"] as JsonArray ?? []).OfType<JsonObject>().Select(r => EntityJson.Str(r["when"]))).OfType<string>().ToList();
         var (user, permissions) = await UserAsync(expressions, invocation, ct);
-        var context = new ExpressionContext(new Dictionary<string, object?>
-            { ["values"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["user"] = user, ["site"] = Site(configuration, mail) }, DateTime.Now) { Permissions = permissions };
+        var roots = new Dictionary<string, object?>(StringComparer.Ordinal)
+            { ["values"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["user"] = user, ["site"] = Site(configuration, mail) };
+        var context = new ExpressionContext(roots, DateTime.Now) { Permissions = permissions };
         try
         {
             foreach (var rule in (invocation.Parameters?["refuse"] as JsonArray ?? []).OfType<JsonObject>())
                 if (ExpressionCompiler.Compile(EntityJson.Str(rule["when"]) ?? "", Roots).EvaluateCondition(context))
-                    // the message may show a value of the step: {name} (a name of small letters and digits), as the refusal of a save rule shows a field (RecordWrites.Fill)
-                    return ActionOutcome.Refused(RecordWrites.Fill(rule["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")),
-                        invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal)));
+                    // the message may show a value of the step (what a step read is what the user may read): {name}, {root.name} or {= expression}, see RefusalTexts
+                    return ActionOutcome.Refused(RefusalTexts.Fill(rule["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")),
+                        roots, "values"));
 
             var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
             foreach (var (name, node) in Values(invocation.Parameters))
@@ -139,7 +140,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
             }
             foreach (var (name, text) in Texts(invocation.Parameters)) returned[name] = TextIn(text, invocation.Culture);   // SCRUM-1350
             var shown = invocation.Parameters?["message"]?.Deserialize<TranslatableText>(PemsJson.Options) is { } message
-                ? RecordWrites.Fill(message, invocation.Values.Where(v => !returned.ContainsKey(v.Key)).Concat(returned).ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal)) : null;
+                ? RefusalTexts.Fill(message, invocation.Values.Where(v => !returned.ContainsKey(v.Key)).Concat(returned).ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal)) : null;
             return ActionOutcome.Done(shown, null, returned);
         }
         catch (ExpressionException) { return notWorkedOut; }
@@ -147,12 +148,11 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
 
     private async Task<(Dictionary<string, object?> User, IReadOnlyCollection<string> Permissions)> UserAsync(IReadOnlyList<string> expressions, ActionInvocation invocation, CancellationToken ct)
     {
-        var asked = expressions.SelectMany(x => ExpressionCompiler.TryCompile(x, out var e, out _, Roots) ? e!.Permissions : []).Distinct(StringComparer.Ordinal).ToList();
+        var asked = HeldPermissions.AskedBy(expressions, Roots).ToList();
         if (scopes is null || asked.Count == 0 && !expressions.Any(x => x.Contains("user.", StringComparison.Ordinal)))
             return (new Dictionary<string, object?>(StringComparer.Ordinal) { ["name"] = invocation.UserName, ["roles"] = invocation.Roles.ToList() }, []);
         using var scope = ActionScope.Open(scopes);
-        var held = new List<string>();
-        foreach (var permission in asked) if (await scope.ServiceProvider.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, invocation.Roles, ct)) held.Add(permission);
+        var held = await HeldPermissions.OfAsync(scope.ServiceProvider, asked, invocation.Roles, ct);
         return (await RecordReadColumns.UserAsync(scope.ServiceProvider.GetRequiredService<PEMS.Persistence.Context.PEMSDbContext>(), invocation.UserName, invocation.Roles, expressions, ct), held);
     }
 }

@@ -350,6 +350,7 @@
           "page"
         ]
       }
-    }
+    },
+    "menu": { "in": "services", "order": 9, "key": "services-travel-dashboard", "icon": "bi-speedometer2" }
   }
 }

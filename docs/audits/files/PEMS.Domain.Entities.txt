@@ -42,7 +42,7 @@ PEMS.Domain/Entities/Department.cs | clean | 633491dfd9 |  |
 PEMS.Domain/Entities/Discipline.cs | clean | 577240caf4 |  | 
 PEMS.Domain/Entities/DisciplineTask.cs | clean | c2909a69bc |  | 
 PEMS.Domain/Entities/Document.cs | clean | efa77279a1 |  | 
-PEMS.Domain/Entities/DocumentAttachment.cs | clean | 5f80123fa4 |  | 
+PEMS.Domain/Entities/DocumentAttachment.cs | clean | 384576c574 |  | 
 PEMS.Domain/Entities/DocumentIdcReferral.cs | clean | 93088189e4 |  | 
 PEMS.Domain/Entities/DocumentRevision.cs | clean | 44789f8850 |  | 
 PEMS.Domain/Entities/DocumentTagLink.cs | clean | 4b86dbc1a9 |  | 
@@ -78,6 +78,7 @@ PEMS.Domain/Entities/GasTestStatusHistory.cs | clean | a737b86390 |  |
 PEMS.Domain/Entities/GasTestValidityRule.cs | clean | 7db1ae7eda |  | 
 PEMS.Domain/Entities/GridSavedView.cs | clean | 299cbafba6 |  | 
 PEMS.Domain/Entities/IOPoint.cs | clean | 9b107071a8 |  | 
+PEMS.Domain/Entities/IStoredFile.cs | ok | 0a813b03c7 |  | SCRUM-1387
 PEMS.Domain/Entities/ITPLineItem.cs | clean | 8b6e59d8e6 |  | 
 PEMS.Domain/Entities/InspectionChecklist.cs | clean | 2d3d4120ef |  | 
 PEMS.Domain/Entities/InspectionRecord.cs | clean | 342e06373a |  | 
@@ -142,7 +143,7 @@ PEMS.Domain/Entities/MrsImportBatch.cs | clean | 0de064c345 |  |
 PEMS.Domain/Entities/MrsImportRow.cs | clean | 7b6743d7ed |  | 
 PEMS.Domain/Entities/MrsImportRowMetadata.cs | clean | 2092465a93 |  | 
 PEMS.Domain/Entities/NavigationMenuItem.cs | clean | 22962f86bb |  | 
-PEMS.Domain/Entities/NavigationVisibilityOverride.cs | clean | 8ebfba9e72 |  | 
+PEMS.Domain/Entities/NavigationVisibilityOverride.cs | clean | 1bebde30a8 |  | 
 PEMS.Domain/Entities/NonConformanceReport.cs | clean | e946913ca7 |  | 
 PEMS.Domain/Entities/Notification.cs | clean | 6b999fcda5 |  | 
 PEMS.Domain/Entities/NumberingScheme.cs | clean | a0eba0c850 |  | 

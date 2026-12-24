@@ -1299,7 +1299,6 @@
             "format": "xlsx",
             "fileName": "VDR",
             "get": true,
-            "maxRows": 20000,
             "columns": [
               {
                 "field": "documentNumber",
@@ -1477,12 +1476,13 @@
                     "on-hold": false
                   },
                   "missing": {
-                    "fa": "این مدرک VDR در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
-                    "en": "This VDR item is on hold - release the hold first."
+                    "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
+                    "en": "This VDR item {number} is on hold - release the hold first."
                   }
                 },
                 "values": {
-                  "id": "field:vdrItemId"
+                  "id": "field:vdrItemId",
+                  "number": "step:active.document-number"
                 }
               },
               {
@@ -1554,12 +1554,13 @@
                     "on-hold": false
                   },
                   "missing": {
-                    "fa": "این مدرک VDR در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
-                    "en": "This VDR item is on hold - release the hold first."
+                    "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
+                    "en": "This VDR item {number} is on hold - release the hold first."
                   }
                 },
                 "values": {
-                  "id": "field:vdrItemId"
+                  "id": "field:vdrItemId",
+                  "number": "step:active.document-number"
                 }
               },
               {
@@ -1631,12 +1632,13 @@
                     "on-hold": false
                   },
                   "missing": {
-                    "fa": "این مدرک VDR در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
-                    "en": "This VDR item is on hold - release the hold first."
+                    "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
+                    "en": "This VDR item {number} is on hold - release the hold first."
                   }
                 },
                 "values": {
-                  "id": "field:vdrItemId"
+                  "id": "field:vdrItemId",
+                  "number": "step:active.document-number"
                 }
               },
               {
@@ -1708,12 +1710,13 @@
                     "on-hold": false
                   },
                   "missing": {
-                    "fa": "این مدرک VDR در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
-                    "en": "This VDR item is on hold - release the hold first."
+                    "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
+                    "en": "This VDR item {number} is on hold - release the hold first."
                   }
                 },
                 "values": {
-                  "id": "field:vdrItemId"
+                  "id": "field:vdrItemId",
+                  "number": "step:active.document-number"
                 }
               },
               {
@@ -1785,12 +1788,13 @@
                     "on-hold": false
                   },
                   "missing": {
-                    "fa": "این مدرک VDR در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
-                    "en": "This VDR item is on hold - release the hold first."
+                    "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
+                    "en": "This VDR item {number} is on hold - release the hold first."
                   }
                 },
                 "values": {
-                  "id": "field:vdrItemId"
+                  "id": "field:vdrItemId",
+                  "number": "step:active.document-number"
                 }
               },
               {
@@ -1850,22 +1854,22 @@
                     {
                       "when": "row.frozen == true",
                       "message": {
-                        "fa": "مدرک منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست.",
-                        "en": "The document is frozen: a hold on a frozen document means nothing."
+                        "fa": "مدرک {document-number} منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست.",
+                        "en": "The document {document-number} is frozen: a hold on a frozen document means nothing."
                       }
                     },
                     {
                       "when": "row.status == 'Issued'",
                       "message": {
-                        "fa": "مدرک صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold.",
-                        "en": "The document is issued: create a new revision to correct it, not a hold."
+                        "fa": "مدرک {document-number} صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold.",
+                        "en": "The document {document-number} is issued: create a new revision to correct it, not a hold."
                       }
                     },
                     {
                       "when": "row['on-hold'] == true",
                       "message": {
-                        "fa": "مدرک از قبل در وضعیت Hold است.",
-                        "en": "The document is already on hold."
+                        "fa": "مدرک {document-number} از قبل در وضعیت Hold است.",
+                        "en": "The document {document-number} is already on hold."
                       }
                     }
                   ]
@@ -1938,8 +1942,8 @@
                     {
                       "when": "row['on-hold'] != true",
                       "message": {
-                        "fa": "مدرک در وضعیت Hold نیست.",
-                        "en": "The document is not on hold."
+                        "fa": "مدرک {document-number} در وضعیت Hold نیست.",
+                        "en": "The document {document-number} is not on hold."
                       }
                     }
                   ]

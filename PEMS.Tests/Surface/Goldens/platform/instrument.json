@@ -1,23 +1,22 @@
 {
   "addresses": {
     "/a/instrument-add-alarm": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "instrument-add-alarm",
       "kind": "action",
       "parameters": {
-        "action": "AddAlarm",
-        "args": {
-          "action": "field:action",
-          "alarmTag": "field:alarmTag",
-          "alarmType": "field:alarmType",
-          "description": "field:description",
-          "instrumentId": "field:instrumentId",
-          "priority": "field:priority",
-          "setPoint": "field:setPoint",
-          "unit": "field:unit"
+        "map": {
+          "action": "action",
+          "alarmTag": "alarm-tag",
+          "alarmType": "alarm-type",
+          "description": "description",
+          "instrumentId": "instrument",
+          "priority": "priority",
+          "setPoint": "set-point",
+          "unit": "unit"
         },
-        "model": "Instrument"
+        "recordType": "assets.alarm"
       },
       "redirect": "/p/instrument-passport?id={instrumentId}",
       "success": {
@@ -26,25 +25,77 @@
       }
     },
     "/a/instrument-add-calibration": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "instrument-add-calibration",
       "kind": "action",
       "parameters": {
-        "action": "AddCalibration",
-        "args": {
-          "asFound": "field:asFound",
-          "asLeft": "field:asLeft",
-          "calibrationDate": "field:calibrationDate",
-          "calibrationType": "field:calibrationType",
-          "certificateNo": "field:certificateNo",
-          "instrumentId": "field:instrumentId",
-          "remarks": "field:remarks",
-          "result": "field:result",
-          "standardReference": "field:standardReference",
-          "technicianEmployeeId": "field:technicianEmployeeId"
-        },
-        "model": "Instrument"
+        "steps": [
+          {
+            "as": "inst",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "assets.instrument"
+            },
+            "values": {
+              "id": "field:instrumentId"
+            }
+          },
+          {
+            "as": "due",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "nextDue": "isEmpty(values.interval) ? '' : addDays(values.calibrationDate, number(values.interval))"
+              }
+            },
+            "values": {
+              "interval": "step:inst.calibration-interval"
+            }
+          },
+          {
+            "as": "cal",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "calibration-type": "Routine",
+                "result": "Pass"
+              },
+              "map": {
+                "asFound": "as-found",
+                "asLeft": "as-left",
+                "calibrationDate": "calibration-date",
+                "calibrationType": "calibration-type",
+                "certificateNo": "certificate-no",
+                "instrumentId": "instrument",
+                "nextDue": "next-due",
+                "remarks": "remarks",
+                "result": "result",
+                "standardReference": "standard-reference",
+                "technicianEmployeeId": "technician-employee"
+              },
+              "recordType": "assets.calibration"
+            },
+            "values": {
+              "nextDue": "step:due.nextDue"
+            }
+          },
+          {
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "lastCalibrationDate": "last-calibration-date",
+                "nextCalibrationDue": "next-calibration-due"
+              },
+              "recordType": "assets.instrument"
+            },
+            "values": {
+              "id": "field:instrumentId",
+              "lastCalibrationDate": "field:calibrationDate",
+              "nextCalibrationDue": "step:due.nextDue"
+            }
+          }
+        ]
       },
       "redirect": "/p/instrument-passport?id={instrumentId}",
       "success": {
@@ -53,21 +104,20 @@
       }
     },
     "/a/instrument-add-cause-effect": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "instrument-add-cause-effect",
       "kind": "action",
       "parameters": {
-        "action": "AddCauseEffect",
-        "args": {
-          "actionType": "field:actionType",
-          "alarmId": "field:alarmId",
-          "cause": "field:cause",
-          "description": "field:description",
-          "effect": "field:effect",
-          "tripSignal": "field:tripSignal"
+        "map": {
+          "actionType": "action-type",
+          "alarmId": "alarm",
+          "cause": "cause",
+          "description": "description",
+          "effect": "effect",
+          "tripSignal": "trip-signal"
         },
-        "model": "Instrument"
+        "recordType": "assets.cause-effect"
       },
       "redirect": "/p/instruments",
       "success": {
@@ -76,21 +126,23 @@
       }
     },
     "/a/instrument-assign-control-loop": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "instrument-assign-control-loop",
       "kind": "action",
       "parameters": {
-        "action": "AssignControlLoop",
-        "args": {
-          "controllerSystem": "field:controllerSystem",
-          "controllerType": "field:controllerType",
-          "description": "field:description",
-          "instrumentId": "field:instrumentId",
-          "loopNumber": "field:loopNumber",
-          "processArea": "field:processArea"
+        "map": {
+          "controllerSystem": "controller-system",
+          "controllerType": "controller-type",
+          "description": "description",
+          "instrumentId": "instrument",
+          "loopNumber": "loop-number",
+          "processArea": "process-area"
         },
-        "model": "Instrument"
+        "recordType": "assets.control-loop",
+        "required": [
+          "instrument"
+        ]
       },
       "redirect": "/p/instrument-passport?id={instrumentId}",
       "success": {
@@ -99,38 +151,37 @@
       }
     },
     "/a/instrument-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "instrument-create",
       "kind": "action",
       "parameters": {
         "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
+          "current-status": "InService"
         },
-        "entity": "Instrument",
         "map": {
-          "accuracy": "Accuracy",
-          "calibrationInterval": "CalibrationInterval",
-          "equipmentId": "EquipmentId",
-          "instrumentType": "InstrumentType",
-          "loopNumber": "LoopNumber",
-          "processVariable": "ProcessVariable",
-          "rangeMax": "RangeMax",
-          "rangeMin": "RangeMin",
-          "signalClass": "SignalClass",
-          "signalType": "SignalType",
-          "system": "System",
-          "unit": "Unit"
+          "accuracy": "accuracy",
+          "calibrationInterval": "calibration-interval",
+          "equipmentId": "equipment",
+          "instrumentType": "instrument-type",
+          "loopNumber": "loop-number",
+          "processVariable": "process-variable",
+          "rangeMax": "range-max",
+          "rangeMin": "range-min",
+          "signalClass": "signal-class",
+          "signalType": "signal-type",
+          "system": "system",
+          "unit": "unit"
         },
+        "recordType": "assets.instrument",
         "required": [
-          "EquipmentId",
-          "InstrumentType"
+          "equipment",
+          "instrument-type"
         ],
         "unique": [
           {
             "fields": [
-              "EquipmentId"
+              "equipment"
             ],
             "message": {
               "en": "This equipment already has an instrument profile.",
@@ -146,51 +197,50 @@
       }
     },
     "/a/instrument-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "instrument-edit",
       "kind": "action",
       "parameters": {
-        "entity": "Instrument",
         "map": {
-          "accuracy": "Accuracy",
-          "alarmSetpoint": "AlarmSetpoint",
-          "barrierRelay": "BarrierRelay",
-          "cableNumber": "CableNumber",
-          "calibrationInterval": "CalibrationInterval",
-          "communication": "Communication",
-          "currentStatus": "CurrentStatus",
-          "electricalConnection": "ElectricalConnection",
-          "exProtection": "ExProtection",
-          "failAction": "FailAction",
-          "gasGroup": "GasGroup",
-          "hazardousArea": "HazardousArea",
-          "instrumentType": "InstrumentType",
-          "ioCardChannel": "IOCardChannel",
-          "ipRating": "IPRating",
-          "junctionBox": "JunctionBox",
-          "loopNumber": "LoopNumber",
-          "marshallingCabinet": "MarshallingCabinet",
-          "outputSignal": "OutputSignal",
-          "powerSupply": "PowerSupply",
-          "processConnection": "ProcessConnection",
-          "processVariable": "ProcessVariable",
-          "rangeMax": "RangeMax",
-          "rangeMin": "RangeMin",
-          "signalClass": "SignalClass",
-          "signalType": "SignalType",
-          "sil": "SIL",
-          "system": "System",
-          "systemCabinet": "SystemCabinet",
-          "tempClass": "TempClass",
-          "tripSetpoint": "TripSetpoint",
-          "unit": "Unit",
-          "zone": "Zone"
+          "accuracy": "accuracy",
+          "alarmSetpoint": "alarm-setpoint",
+          "barrierRelay": "barrier-relay",
+          "cableNumber": "cable-number",
+          "calibrationInterval": "calibration-interval",
+          "communication": "communication",
+          "currentStatus": "current-status",
+          "electricalConnection": "electrical-connection",
+          "exProtection": "ex-protection",
+          "failAction": "fail-action",
+          "gasGroup": "gas-group",
+          "hazardousArea": "hazardous-area",
+          "instrumentType": "instrument-type",
+          "ioCardChannel": "io-card-channel",
+          "ipRating": "ip-rating",
+          "junctionBox": "junction-box",
+          "loopNumber": "loop-number",
+          "marshallingCabinet": "marshalling-cabinet",
+          "outputSignal": "output-signal",
+          "powerSupply": "power-supply",
+          "processConnection": "process-connection",
+          "processVariable": "process-variable",
+          "rangeMax": "range-max",
+          "rangeMin": "range-min",
+          "signalClass": "signal-class",
+          "signalType": "signal-type",
+          "sil": "sil",
+          "system": "system",
+          "systemCabinet": "system-cabinet",
+          "tempClass": "temp-class",
+          "tripSetpoint": "trip-setpoint",
+          "unit": "unit",
+          "zone": "zone"
         },
+        "recordType": "assets.instrument",
         "required": [
-          "InstrumentType"
-        ],
-        "unique": []
+          "instrument-type"
+        ]
       },
       "redirect": "/p/instrument-passport?id={id}",
       "success": {
@@ -275,16 +325,97 @@
       }
     },
     "/a/instrument-generate-calibration-work-order": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "instrument-generate-calibration-work-order",
       "kind": "action",
       "parameters": {
-        "action": "GenerateCalibrationWorkOrder",
-        "args": {
-          "instrumentId": "field:instrumentId"
-        },
-        "model": "Instrument"
+        "steps": [
+          {
+            "as": "instrument",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "instrument"
+              },
+              "missing": {
+                "en": "Instrument not found.",
+                "fa": "ابزار یافت نشد."
+              },
+              "recordType": "assets.instrument"
+            },
+            "values": {
+              "instrument": "field:instrumentId"
+            }
+          },
+          {
+            "as": "equipment",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "equipment"
+              },
+              "optional": true,
+              "recordType": "assets.equipment"
+            },
+            "values": {
+              "equipment": "step:instrument.equipment"
+            }
+          },
+          {
+            "as": "creator",
+            "handler": "person.read",
+            "values": {
+              "employee": "context:employeeId"
+            }
+          },
+          {
+            "as": "text",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "description": "'Calibration due for instrument ' + coalesce(values.tag, '')"
+              }
+            },
+            "values": {
+              "tag": "step:equipment.tag-number"
+            }
+          },
+          {
+            "as": "order",
+            "handler": "record.create",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Your organization domain / discipline is not defined; the originating discipline cannot be recorded.",
+                    "fa": "دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ دیسیپلین مبدأ ثبت نمی‌شود."
+                  },
+                  "when": "coalesce(values.organization, '') == '' or coalesce(values.discipline, '') == ''"
+                }
+              ],
+              "map": {
+                "description": "description",
+                "discipline": "originating-discipline",
+                "equipment": "equipment",
+                "organization": "originating-organization",
+                "priority": "priority",
+                "requestedBy": "originating-requested-by",
+                "type": "work-order-type"
+              },
+              "recordType": "work.work-order"
+            },
+            "values": {
+              "description": "step:text.description",
+              "discipline": "step:creator.discipline",
+              "equipment": "step:instrument.equipment",
+              "organization": "step:creator.domain",
+              "priority": "literal:Medium",
+              "requestedBy": "step:creator.employee",
+              "type": "literal:Preventive"
+            }
+          }
+        ]
       },
       "redirect": "/p/instrument-passport?id={instrumentId}",
       "success": {
@@ -293,21 +424,32 @@
       }
     },
     "/a/instrument-import": {
-      "handler": "operation.invoke",
+      "handler": "record.import",
       "handlerGate": true,
       "key": "instrument-import",
       "kind": "action",
       "parameters": {
-        "action": "ImportInstruments",
-        "args": {
-          "file": "file:file",
-          "userRoles": "context:roles"
+        "columns": [
+          "equipment",
+          "instrument-type",
+          "loop-number",
+          "system",
+          "-",
+          "-",
+          "calibration-interval"
+        ],
+        "existing": "fill",
+        "file": "file",
+        "gate": "import",
+        "key": "equipment",
+        "lookups": {
+          "equipment": {
+            "name": "TagNumber"
+          }
         },
-        "model": "ImportCenter",
-        "upload": {
-          "maxFileMb": 20,
-          "profile": "spreadsheet"
-        }
+        "maxFileMb": 20,
+        "maxRows": 100000,
+        "recordType": "assets.instrument"
       },
       "redirect": "/p/import-center",
       "success": {
@@ -316,16 +458,97 @@
       }
     },
     "/a/instrument-raise-work-request": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "instrument-raise-work-request",
       "kind": "action",
       "parameters": {
-        "action": "RaiseWorkRequest",
-        "args": {
-          "causeEffectId": "field:id"
-        },
-        "model": "Instrument"
+        "steps": [
+          {
+            "as": "ce",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "assets.cause-effect"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "alarm",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "assets.alarm"
+            },
+            "values": {
+              "id": "step:ce.alarm"
+            }
+          },
+          {
+            "as": "inst",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "assets.instrument"
+            },
+            "values": {
+              "id": "step:alarm.instrument"
+            }
+          },
+          {
+            "as": "text",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "No employee is linked to this user.",
+                    "fa": "کارمند مرتبط با این کاربر پیدا نشد."
+                  },
+                  "when": "isEmpty(values.employee)"
+                }
+              ],
+              "values": {
+                "condition": "'آلارم ' + values.alarmTag + ' (' + values.alarmType + '): علت «' + values.cause + '» → نتیجه «' + values.effect + '»' + (isEmpty(values.actionType) ? '' : (' - اقدام: ' + values.actionType)) + (isEmpty(values.tripSignal) ? '' : (' (سیگنال: ' + values.tripSignal + ')')) + '.'",
+                "priority": "(values.alarmPriority == 'Critical' or values.alarmPriority == 'High') ? values.alarmPriority : 'High'",
+                "title": "'I&C Alarm/Trip - ' + values.alarmTag + ' - Equipment #' + values.equipment"
+              }
+            },
+            "values": {
+              "actionType": "step:ce.action-type",
+              "alarmPriority": "step:alarm.priority",
+              "alarmTag": "step:alarm.alarm-tag",
+              "alarmType": "step:alarm.alarm-type",
+              "cause": "step:ce.cause",
+              "effect": "step:ce.effect",
+              "employee": "context:employeeId",
+              "equipment": "step:inst.equipment",
+              "tripSignal": "step:ce.trip-signal"
+            }
+          },
+          {
+            "as": "request",
+            "handler": "record.create",
+            "parameters": {
+              "map": {
+                "description": "description",
+                "equipmentId": "equipment",
+                "reportedCondition": "reported-condition",
+                "requestedBy": "requested-by",
+                "requestedPriority": "requested-priority",
+                "title": "title"
+              },
+              "recordType": "work.work-request"
+            },
+            "values": {
+              "description": "step:text.condition",
+              "equipmentId": "step:inst.equipment",
+              "reportedCondition": "step:text.condition",
+              "requestedBy": "context:employeeId",
+              "requestedPriority": "step:text.priority",
+              "title": "step:text.title"
+            }
+          }
+        ]
       },
       "redirect": "/p/instruments",
       "success": {
@@ -334,13 +557,12 @@
       }
     },
     "/a/instrument-toggle-active": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "instrument-toggle-active",
       "kind": "action",
       "parameters": {
-        "entity": "Instrument",
-        "property": "IsActive"
+        "recordType": "assets.instrument"
       },
       "redirect": "/p/instruments",
       "success": {
@@ -385,13 +607,44 @@
       "key": "instrument-calibrations",
       "kind": "data-source",
       "parameters": {
-        "action": "Calibrations",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "asFound": "as-found",
+          "asLeft": "as-left",
+          "calibrationDate": "calibration-date",
+          "calibrationType": "calibration-type",
+          "certificateNo": "certificate-no",
+          "nextDue": "next-due",
+          "standardReference": "standard-reference"
         },
-        "model": "Instrument"
+        "fields": [
+          "id",
+          "calibration-date",
+          "calibration-type",
+          "standard-reference",
+          "as-found",
+          "as-left",
+          "result",
+          "technician-employee",
+          "certificate-no",
+          "next-due",
+          "remarks"
+        ],
+        "lookups": [
+          {
+            "field": "technician-employee",
+            "label": "{FirstName} {LastName}",
+            "name": "technician"
+          }
+        ],
+        "recordType": "assets.calibration",
+        "sort": [
+          "-calibration-date"
+        ],
+        "where": {
+          "instrument": "param:id"
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -399,13 +652,33 @@
       "key": "instrument-cause-effects",
       "kind": "data-source",
       "parameters": {
-        "action": "CauseEffects",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "actionType": "action-type",
+          "tripSignal": "trip-signal"
         },
-        "model": "Instrument"
+        "fields": [
+          "id",
+          "alarm",
+          "cause",
+          "effect",
+          "action-type",
+          "trip-signal"
+        ],
+        "lookups": [
+          {
+            "field": "alarm",
+            "label": "{alarm-tag}",
+            "name": "alarmTag"
+          }
+        ],
+        "recordType": "assets.cause-effect",
+        "where": {
+          "alarm.instrument": "param:id",
+          "alarm.is-active": true,
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -440,10 +713,44 @@
       "key": "instrument-counts",
       "kind": "data-source",
       "parameters": {
-        "action": "Counts",
-        "model": "Instrument"
+        "measures": [
+          {
+            "fn": "count",
+            "name": "total"
+          },
+          {
+            "fn": "count",
+            "name": "overdue",
+            "where": {
+              "next-calibration-due": {
+                "lt": "$today"
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "dueSoon",
+            "where": {
+              "$expr": "row['next-calibration-due'] != null && row['next-calibration-due'] >= today() && row['next-calibration-due'] < addDays(today(), 31)"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "unknown",
+            "where": {}
+          },
+          {
+            "expr": "max(0, measures.total - measures.overdue - measures.dueSoon - measures.unknown)",
+            "fn": "expr",
+            "name": "ok"
+          }
+        ],
+        "recordType": "assets.instrument",
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -451,10 +758,54 @@
       "key": "instrument-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "List",
-        "model": "Instrument"
+        "as": {
+          "equipmentId": "equipment",
+          "instrumentType": "instrument-type",
+          "lastCalibrationDate": "last-calibration-date",
+          "loopNumber": "loop-number",
+          "nextCalibrationDue": "next-calibration-due"
+        },
+        "computed": [
+          {
+            "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), 31), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))",
+            "name": "calibrationStatus"
+          }
+        ],
+        "fields": [
+          "id",
+          "equipment",
+          "instrument-type",
+          "loop-number",
+          "system",
+          "last-calibration-date",
+          "next-calibration-due"
+        ],
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "name": "equipmentTag"
+          },
+          {
+            "field": "equipment",
+            "label": "Manufacturer",
+            "name": "manufacturer"
+          },
+          {
+            "field": "equipment",
+            "label": "Model",
+            "name": "model"
+          }
+        ],
+        "recordType": "assets.instrument",
+        "sort": [
+          "equipment.TagNumber"
+        ],
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -462,13 +813,158 @@
       "key": "instrument-head",
       "kind": "data-source",
       "parameters": {
-        "action": "Head",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "barrierRelay": "barrier-relay",
+          "cableNumber": "cable-number",
+          "calibrationInterval": "calibration-interval",
+          "currentStatus": "current-status",
+          "electricalConnection": "electrical-connection",
+          "equipmentId": "equipment",
+          "exProtection": "ex-protection",
+          "failAction": "fail-action",
+          "gasGroup": "gas-group",
+          "hazardousArea": "hazardous-area",
+          "instrumentType": "instrument-type",
+          "ioCardChannel": "io-card-channel",
+          "ipRating": "ip-rating",
+          "isActive": "is-active",
+          "junctionBox": "junction-box",
+          "lastCalibrationDate": "last-calibration-date",
+          "loopNumber": "loop-number",
+          "marshallingCabinet": "marshalling-cabinet",
+          "nextCalibrationDue": "next-calibration-due",
+          "outputSignal": "output-signal",
+          "powerSupply": "power-supply",
+          "processConnection": "process-connection",
+          "processVariable": "process-variable",
+          "signalClass": "signal-class",
+          "signalType": "signal-type",
+          "systemCabinet": "system-cabinet",
+          "tempClass": "temp-class"
         },
-        "model": "Instrument"
+        "computed": [
+          {
+            "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), 31), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))",
+            "name": "calibrationStatus"
+          },
+          {
+            "expression": "(isEmpty(row['range-min']) and isEmpty(row['range-max'])) ? '' : (text(row['range-min']) + ' - ' + text(row['range-max']))",
+            "name": "range"
+          },
+          {
+            "expression": "(isEmpty(row['alarm-setpoint']) and isEmpty(row['trip-setpoint'])) ? '' : (text(row['alarm-setpoint']) + ' / ' + text(row['trip-setpoint']))",
+            "name": "setpoints"
+          },
+          {
+            "expression": "isEmpty(row.latestAction) ? row.latestDescription : row.latestAction",
+            "name": "latestMaintenance"
+          }
+        ],
+        "counts": [
+          {
+            "everyRow": true,
+            "field": "execution-date",
+            "measure": "latest",
+            "name": "latestMaintenanceDate",
+            "on": "equipment",
+            "order": "execution-date",
+            "parent": "equipment",
+            "recordType": "work.maintenance-history"
+          },
+          {
+            "everyRow": true,
+            "field": "action-taken",
+            "measure": "latest",
+            "name": "latestAction",
+            "on": "equipment",
+            "order": "execution-date",
+            "parent": "equipment",
+            "recordType": "work.maintenance-history"
+          },
+          {
+            "everyRow": true,
+            "field": "description",
+            "measure": "latest",
+            "name": "latestDescription",
+            "on": "equipment",
+            "order": "execution-date",
+            "parent": "equipment",
+            "recordType": "work.maintenance-history"
+          }
+        ],
+        "fields": [
+          "id",
+          "equipment",
+          "instrument-type",
+          "loop-number",
+          "system",
+          "signal-class",
+          "process-variable",
+          "range-min",
+          "range-max",
+          "unit",
+          "signal-type",
+          "accuracy",
+          "current-status",
+          "calibration-interval",
+          "last-calibration-date",
+          "next-calibration-due",
+          "is-active",
+          "output-signal",
+          "power-supply",
+          "communication",
+          "ip-rating",
+          "process-connection",
+          "electrical-connection",
+          "hazardous-area",
+          "ex-protection",
+          "zone",
+          "gas-group",
+          "temp-class",
+          "fail-action",
+          "alarm-setpoint",
+          "trip-setpoint",
+          "sil",
+          "junction-box",
+          "marshalling-cabinet",
+          "cable-number",
+          "barrier-relay",
+          "io-card-channel",
+          "system-cabinet"
+        ],
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "name": "equipmentTag"
+          },
+          {
+            "field": "equipment",
+            "label": "Name",
+            "name": "equipmentName"
+          },
+          {
+            "field": "equipment",
+            "label": "Manufacturer",
+            "name": "manufacturer"
+          },
+          {
+            "field": "equipment",
+            "label": "Model",
+            "name": "model"
+          },
+          {
+            "field": "equipment",
+            "label": "Description",
+            "name": "description"
+          }
+        ],
+        "recordType": "assets.instrument",
+        "where": {
+          "id": "param:id"
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -538,6 +1034,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "alarmTag": {
@@ -562,6 +1059,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "alarmType": {
@@ -615,6 +1113,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -639,6 +1138,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "instrumentId": {
@@ -662,6 +1162,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -715,6 +1216,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "setPoint": {
@@ -738,6 +1240,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "unit": {
@@ -762,6 +1265,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -808,6 +1312,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "alarmTag": {
@@ -832,6 +1337,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "alarmType": {
@@ -885,6 +1391,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -909,6 +1416,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "instrumentId": {
@@ -932,6 +1440,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -985,6 +1494,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "setPoint": {
@@ -1008,6 +1518,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "unit": {
@@ -1032,6 +1543,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1080,6 +1592,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "asLeft": {
@@ -1104,6 +1617,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "calibrationDate": {
@@ -1127,6 +1641,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "calibrationType": {
@@ -1173,6 +1688,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "certificateNo": {
@@ -1197,6 +1713,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "instrumentId": {
@@ -1220,6 +1737,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "remarks": {
@@ -1244,6 +1762,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "result": {
@@ -1290,6 +1809,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "standardReference": {
@@ -1314,6 +1834,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "technicianEmployeeId": {
@@ -1338,6 +1859,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -1386,6 +1908,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "asLeft": {
@@ -1410,6 +1933,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "calibrationDate": {
@@ -1433,6 +1957,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "calibrationType": {
@@ -1479,6 +2004,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "certificateNo": {
@@ -1503,6 +2029,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "instrumentId": {
@@ -1526,6 +2053,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "remarks": {
@@ -1550,6 +2078,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "result": {
@@ -1596,6 +2125,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "standardReference": {
@@ -1620,6 +2150,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "technicianEmployeeId": {
@@ -1644,6 +2175,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -1724,6 +2256,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "alarmId": {
@@ -1747,6 +2280,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "cause": {
@@ -1771,6 +2305,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -1795,6 +2330,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "effect": {
@@ -1819,6 +2355,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "tripSignal": {
@@ -1843,6 +2380,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1923,6 +2461,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "alarmId": {
@@ -1946,6 +2485,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "cause": {
@@ -1970,6 +2510,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -1994,6 +2535,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "effect": {
@@ -2018,6 +2560,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "tripSignal": {
@@ -2042,6 +2585,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2086,6 +2630,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "controllerType": {
@@ -2110,6 +2655,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -2134,6 +2680,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "instrumentId": {
@@ -2157,6 +2704,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "loopNumber": {
@@ -2181,6 +2729,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "processArea": {
@@ -2205,6 +2754,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2249,6 +2799,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "controllerType": {
@@ -2273,6 +2824,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -2297,6 +2849,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "instrumentId": {
@@ -2320,6 +2873,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "loopNumber": {
@@ -2344,6 +2898,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "processArea": {
@@ -2368,6 +2923,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2418,6 +2974,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "calibrationInterval": {
@@ -2441,6 +2998,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -2465,6 +3023,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "instrumentType": {
@@ -2489,6 +3048,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "loopNumber": {
@@ -2513,6 +3073,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "processVariable": {
@@ -2537,6 +3098,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rangeMax": {
@@ -2560,6 +3122,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rangeMin": {
@@ -2583,6 +3146,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "signalClass": {
@@ -2607,6 +3171,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "signalType": {
@@ -2631,6 +3196,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "system": {
@@ -2655,6 +3221,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "unit": {
@@ -2679,6 +3246,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2729,6 +3297,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "calibrationInterval": {
@@ -2752,6 +3321,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -2776,6 +3346,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "instrumentType": {
@@ -2800,6 +3371,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "loopNumber": {
@@ -2824,6 +3396,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "processVariable": {
@@ -2848,6 +3421,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rangeMax": {
@@ -2871,6 +3445,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rangeMin": {
@@ -2894,6 +3469,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "signalClass": {
@@ -2918,6 +3494,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "signalType": {
@@ -2942,6 +3519,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "system": {
@@ -2966,6 +3544,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "unit": {
@@ -2990,6 +3569,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3061,6 +3641,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "alarmSetpoint": {
@@ -3084,6 +3665,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "barrierRelay": {
@@ -3108,6 +3690,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "cableNumber": {
@@ -3132,6 +3715,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "calibrationInterval": {
@@ -3155,6 +3739,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "communication": {
@@ -3179,6 +3764,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "currentStatus": {
@@ -3239,6 +3825,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "electricalConnection": {
@@ -3263,6 +3850,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "exProtection": {
@@ -3287,6 +3875,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "failAction": {
@@ -3311,6 +3900,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "gasGroup": {
@@ -3335,6 +3925,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "hazardousArea": {
@@ -3359,6 +3950,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "instrumentType": {
@@ -3383,6 +3975,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "ioCardChannel": {
@@ -3407,6 +4000,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "ipRating": {
@@ -3431,6 +4025,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "junctionBox": {
@@ -3455,6 +4050,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "loopNumber": {
@@ -3479,6 +4075,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "marshallingCabinet": {
@@ -3503,6 +4100,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "outputSignal": {
@@ -3527,6 +4125,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "powerSupply": {
@@ -3551,6 +4150,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "processConnection": {
@@ -3575,6 +4175,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "processVariable": {
@@ -3599,6 +4200,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rangeMax": {
@@ -3622,6 +4224,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rangeMin": {
@@ -3645,6 +4248,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "signalClass": {
@@ -3669,6 +4273,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "signalType": {
@@ -3693,6 +4298,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sil": {
@@ -3717,6 +4323,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "system": {
@@ -3741,6 +4348,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "systemCabinet": {
@@ -3765,6 +4373,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "tempClass": {
@@ -3789,6 +4398,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "tripSetpoint": {
@@ -3812,6 +4422,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "unit": {
@@ -3836,6 +4447,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "zone": {
@@ -3860,6 +4472,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3931,6 +4544,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "alarmSetpoint": {
@@ -3954,6 +4568,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "barrierRelay": {
@@ -3978,6 +4593,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "cableNumber": {
@@ -4002,6 +4618,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "calibrationInterval": {
@@ -4025,6 +4642,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "communication": {
@@ -4049,6 +4667,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "currentStatus": {
@@ -4109,6 +4728,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "electricalConnection": {
@@ -4133,6 +4753,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "exProtection": {
@@ -4157,6 +4778,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "failAction": {
@@ -4181,6 +4803,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "gasGroup": {
@@ -4205,6 +4828,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "hazardousArea": {
@@ -4229,6 +4853,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "instrumentType": {
@@ -4253,6 +4878,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "ioCardChannel": {
@@ -4277,6 +4903,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "ipRating": {
@@ -4301,6 +4928,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "junctionBox": {
@@ -4325,6 +4953,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "loopNumber": {
@@ -4349,6 +4978,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "marshallingCabinet": {
@@ -4373,6 +5003,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "outputSignal": {
@@ -4397,6 +5028,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "powerSupply": {
@@ -4421,6 +5053,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "processConnection": {
@@ -4445,6 +5078,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "processVariable": {
@@ -4469,6 +5103,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rangeMax": {
@@ -4492,6 +5127,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rangeMin": {
@@ -4515,6 +5151,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "signalClass": {
@@ -4539,6 +5176,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "signalType": {
@@ -4563,6 +5201,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sil": {
@@ -4587,6 +5226,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "system": {
@@ -4611,6 +5251,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "systemCabinet": {
@@ -4635,6 +5276,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "tempClass": {
@@ -4659,6 +5301,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "tripSetpoint": {
@@ -4682,6 +5325,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "unit": {
@@ -4706,6 +5350,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "zone": {
@@ -4730,6 +5375,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4768,6 +5414,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4806,6 +5453,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4844,6 +5492,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -4882,6 +5531,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },

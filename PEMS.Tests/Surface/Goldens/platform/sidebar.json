@@ -1,0 +1,17 @@
+{
+  "addresses": {},
+  "appliers": {},
+  "definitions": {
+    "menu": [
+      "sidebar-menu"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/sidebar",
+  "menus": {},
+  "roles": {},
+  "workflows": {}
+}

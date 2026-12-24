@@ -700,6 +700,7 @@
               },
               "kind": "select",
               "optionsFrom": "letter-compose-parties-opts",
+              "searched": true,
               "visible": "values.letterType == 'Outgoing'",
               "helpText": {
                 "en": "Choose a registered party to keep its correspondence together.",
@@ -898,6 +899,7 @@
               },
               "kind": "select",
               "optionsFrom": "letter-compose-documents-opts",
+              "searched": true,
               "span": 2
             },
             {
@@ -908,6 +910,7 @@
               },
               "kind": "select",
               "optionsFrom": "letter-compose-requisitions-opts",
+              "searched": true,
               "span": 2
             },
             {
@@ -918,6 +921,7 @@
               },
               "kind": "select",
               "optionsFrom": "letter-compose-contracts-opts",
+              "searched": true,
               "span": 2
             },
             {
@@ -1172,8 +1176,7 @@
             "entity": "Contract",
             "value": "ContractId",
             "label": "ContractNo",
-            "orderBy": "-ContractId",
-            "limit": 200
+            "orderBy": "-ContractId"
           }
         }
       },

@@ -54,7 +54,7 @@ public class NavigationMenuService : INavigationMenuService
                 .ToListAsync(ct))
             .Select(Map).ToList();
 
-    public async Task<int> SyncDefaultsAsync(IReadOnlyList<NavigationMenuItemDefinition> definitions, CancellationToken ct = default, IReadOnlyCollection<string>? retiredKeys = null)
+    public async Task<int> SyncDefaultsAsync(IReadOnlyList<NavigationMenuItemDefinition> definitions, CancellationToken ct = default, bool whole = false)
     {
         var existing = await _ctx.NavigationMenuItems.ToDictionaryAsync(x => x.Key, StringComparer.OrdinalIgnoreCase, ct);
         var changed = 0;
@@ -100,18 +100,16 @@ public class NavigationMenuService : INavigationMenuService
                 if (!ordered.Contains(d.ParentKey ?? "") && !ordered.Contains(row.ParentKey ?? "")) Set(row.SortOrder, d.SortOrder, v => row.SortOrder = v);
                 Set(row.ParentKey, d.ParentKey, v => row.ParentKey = v);
                 Set(row.Icon, d.Icon, v => row.Icon = v);
-                Set(row.TitleEn, d.TitleEn, v => row.TitleEn = v);
-                Set(row.TitleFa, d.TitleFa, v => row.TitleFa = v);
             }
+            // SCRUM-1387: a title an administrator left empty is the definition's
+            if (row.ModifiedDate is null || row.TitleEn is null) Set(row.TitleEn, d.TitleEn, v => row.TitleEn = v);
+            if (row.ModifiedDate is null || row.TitleFa is null) Set(row.TitleFa, d.TitleFa, v => row.TitleFa = v);
             if (dirty) changed++;   // no ModifiedDate: the sync is not an administrator
         }
 
-        // کلیدهای بازنشسته: ردیف سیستمیِ قدیمی غیرفعال می‌شود (حذف نه)
-        foreach (var key in retiredKeys ?? Array.Empty<string>())
-            if (existing.TryGetValue(key, out var old) && old.IsSystem && old.IsActive)
-            {
-                old.IsActive = false; changed++;
-            }
+        // SCRUM-1387: a system row no definition names any more has no rule, so nobody sees it; the row and what an administrator changed on it stay
+        var named = definitions.Select(d => d.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var old in existing.Values.Where(x => whole && x.IsSystem && x.VisibilityRule.Length > 0 && !named.Contains(x.Key))) { old.VisibilityRule = ""; changed++; }
 
         if (changed > 0)
         {
@@ -287,18 +285,4 @@ public class NavigationMenuService : INavigationMenuService
         BadgeKey = x.BadgeKey, IsActive = x.IsActive, IsSystem = x.IsSystem,
         RowVersion = x.RowVersion is { Length: > 0 } ? Convert.ToBase64String(x.RowVersion) : null
     };
-}
-
-public class NavigationCountService : INavigationCountService
-{
-    private static readonly string[] ClosedWorkOrderStatuses = { "Closed", "Cancelled", "Rejected" };
-    private readonly PEMSDbContext _ctx;
-
-    public NavigationCountService(PEMSDbContext ctx) => _ctx = ctx;
-
-    public Task<int> CountOpenWorkOrdersAsync(CancellationToken ct = default)
-        => _ctx.WorkOrders.AsNoTracking().CountAsync(x => x.IsActive && !ClosedWorkOrderStatuses.Contains(x.Status), ct);
-
-    public Task<int> CountStoreRequisitionsAwaitingApprovalAsync(CancellationToken ct = default)
-        => _ctx.StoreRequisitions.AsNoTracking().CountAsync(x => x.IsActive && x.Status == StoreRequisitionStatuses.Submitted, ct);
 }

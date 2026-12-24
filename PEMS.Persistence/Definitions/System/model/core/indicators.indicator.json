@@ -74,6 +74,39 @@
         ]
       }
     },
+    "menu": {
+      "links": [
+        {
+          "in": "erm",
+          "order": 52,
+          "key": "erm-indicators-link",
+          "title": {
+            "en": "Indicators",
+            "fa": "شاخص‌ها"
+          },
+          "icon": "bi-graph-up"
+        },
+        {
+          "in": "indicators",
+          "order": 1,
+          "key": "indicators-bank",
+          "title": {
+            "en": "Indicators",
+            "fa": "شاخص‌ها"
+          }
+        },
+        {
+          "in": "km",
+          "order": 190,
+          "key": "km-indicators",
+          "title": {
+            "en": "Indicators",
+            "fa": "شاخص‌ها"
+          },
+          "icon": "bi-graph-up"
+        }
+      ]
+    },
     "fields": [
       {
         "slug": "code",

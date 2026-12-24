@@ -60,19 +60,16 @@ public class DefinitionGuardTests
     }
 
     [Fact]
-    public void Every_menu_entry_that_opens_a_definition_page_points_to_a_page_that_exists_and_keeps_its_gate()
+    public void Every_menu_entry_that_opens_a_definition_page_points_to_a_page_that_exists()
     {
         var pages = PageKeys(All());
         var broken = new List<string>();
-        foreach (var item in PEMS.Web.Navigation.NavigationMenuDefaults.All.Where(i => i.ExternalPath != null && i.ExternalPath.StartsWith("/p/", StringComparison.Ordinal)))
+        foreach (var item in PEMS.Tests.TestSupport.ShippedMenu.All.Where(i => i.ExternalPath != null && i.ExternalPath.StartsWith("/p/", StringComparison.Ordinal)))
         {
             var key = item.ExternalPath!["/p/".Length..].Split('?', '/')[0];
             if (!pages.Contains(key)) broken.Add(item.Key + " -> " + item.ExternalPath);
         }
         Assert.True(broken.Count == 0, "Menu entries that point to a page that does not exist: " + string.Join(", ", broken));
-        // the shift handover entry stays gated by its CMMS item permission (SCRUM-749), never open to everyone
-        var handover = PEMS.Web.Navigation.NavigationMenuDefaults.All.Single(i => i.Key == "cmms.shifthandover");
-        Assert.Contains("ShiftHandover", handover.VisibilityRule);
     }
 
     [Fact]

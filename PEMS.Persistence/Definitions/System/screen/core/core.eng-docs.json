@@ -20,6 +20,7 @@
         "key": "eng-docs"
       }
     },
+    "menu": { "in": "sec.eng", "order": 30, "key": "eng.documents", "title": {"en": "Engineering Documents", "fa": "مدارک مهندسی"}, "icon": "bi-file-earmark-text" },
     "pages": {
       "eng-docs": {
         "version": 1,
@@ -341,7 +342,8 @@
                       "header": {
                         "en": "Project",
                         "fa": "پروژه"
-                      }
+                      },
+                      "formerKey": "project"
                     },
                     {
                       "key": "area",
@@ -358,7 +360,8 @@
                       "header": {
                         "en": "Type",
                         "fa": "نوع"
-                      }
+                      },
+                      "formerKey": "type"
                     },
                     {
                       "key": "disciplineName",
@@ -366,7 +369,8 @@
                       "header": {
                         "en": "Discipline",
                         "fa": "دیسیپلین"
-                      }
+                      },
+                      "formerKey": "discipline"
                     },
                     {
                       "key": "revision",
@@ -383,7 +387,8 @@
                       "header": {
                         "en": "Status",
                         "fa": "وضعیت"
-                      }
+                      },
+                      "formerKey": "status"
                     },
                     {
                       "key": "frozen",
@@ -641,7 +646,8 @@
                 "fa": "قرارداد مرتبط (اختیاری)"
               },
               "kind": "select",
-              "optionsFrom": "eng-doc-form-contracts-opts"
+              "optionsFrom": "eng-doc-form-contracts-opts",
+              "searched": true
             }
           ]
         }
@@ -702,8 +708,7 @@
             "recordType": "supply.contract",
             "permission": "EngineeringDocuments.View",
             "label": "contract-no",
-            "activeOnly": false,
-            "maxRows": 20000
+            "activeOnly": false
           }
         }
       },
@@ -795,8 +800,7 @@
             "recordType": "supply.material-requisition",
             "permission": "EngineeringDocuments.View",
             "label": "mr-number",
-            "activeOnly": false,
-            "maxRows": 20000
+            "activeOnly": false
           }
         }
       }

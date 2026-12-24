@@ -74,107 +74,7 @@
         "supply.routes"
       ]
     },
-    "menu": {
-      "rule": "Perm:Supply.View",
-      "order": 760,
-      "title": {
-        "fa": "تأمین و تدارکات",
-        "en": "Procurement and supply"
-      },
-      "icon": "bi-truck",
-      "menuTitle": {
-        "fa": "منوی تأمین و تدارکات",
-        "en": "Procurement and supply menu"
-      },
-      "hidden": true,
-      "linkSuffix": "",
-      "items": [
-        {
-          "order": 1,
-          "page": "supply-dashboard",
-          "title": {
-            "fa": "داشبورد",
-            "en": "Dashboard"
-          }
-        },
-        {
-          "order": 2,
-          "page": "supply-routes"
-        },
-        {
-          "order": 3,
-          "page": "supply-openings"
-        },
-        {
-          "order": 4,
-          "page": "supply-opened-offers"
-        },
-        {
-          "order": 5,
-          "page": "supply-awards"
-        },
-        {
-          "order": 6,
-          "page": "supply-guarantees"
-        },
-        {
-          "order": 7,
-          "page": "supply-expediting"
-        },
-        {
-          "order": 8,
-          "page": "supply-evaluations"
-        },
-        {
-          "order": 9,
-          "page": "supply-supplier-levels"
-        },
-        {
-          "order": 10,
-          "page": "supply-blocked-suppliers"
-        },
-        {
-          "order": 11,
-          "page": "supply-audits"
-        },
-        {
-          "order": 12,
-          "page": "supply-audit-findings"
-        },
-        {
-          "order": 13,
-          "page": "supply-annual-plans"
-        },
-        {
-          "order": 14,
-          "page": "supply-plan-packages"
-        },
-        {
-          "order": 15,
-          "page": "supply-demand"
-        },
-        {
-          "order": 16,
-          "page": "supply-deal-levels",
-          "rule": "Perm:Supply.Admin"
-        },
-        {
-          "order": 17,
-          "page": "supply-purchase-models",
-          "rule": "Perm:Supply.Admin"
-        },
-        {
-          "order": 18,
-          "page": "supply-progress-steps",
-          "rule": "Perm:Supply.Admin"
-        },
-        {
-          "order": 19,
-          "page": "supply-codes",
-          "rule": "Perm:Supply.Admin"
-        }
-      ]
-    },
+    "menu": { "title": {"en": "Procurement and supply", "fa": "تأمین و تدارکات"}, "icon": "bi-truck", "order": 760, "hidden": true },
     "permissions": {
       "supply-access": {
         "version": 1,
@@ -2254,7 +2154,8 @@
                 "fa": "فروشنده"
               },
               "kind": "select",
-              "optionsFrom": "material-item-vendors"
+              "optionsFrom": "material-item-vendors",
+              "searched": true
             },
             {
               "name": "manufacturer",

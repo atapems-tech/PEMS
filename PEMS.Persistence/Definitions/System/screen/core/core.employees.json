@@ -20,6 +20,7 @@
         "key": "employees"
       }
     },
+    "menu": { "in": "admin.sub.org", "order": 20, "key": "admin.employees", "title": {"en": "Employees", "fa": "کارمندان"}, "icon": "bi-people" },
     "pages": {
       "employees": {
         "version": 1,

@@ -86,8 +86,13 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         catch (UnauthorizedAccessException) { return Forbid(); }
         foreach (var (name, v) in Request.Query) if (values.ContainsKey(name)) values[name] = v.ToString();   // a link may pre-fill a field
         foreach (var f in loaded.Form.Fields) if (!string.IsNullOrEmpty(f.Default) && values.TryGetValue(f.Name, out var current0) && string.IsNullOrEmpty(current0)) values[f.Name] = f.Default;   // SCRUM-835: the starting value of a field nothing else filled
-        return await Show(key, loaded, values, new Dictionary<string, TranslatableText>(), []);
+        return await Show(key, await ChosenAsync(loaded, values, ct), values, new Dictionary<string, TranslatableText>(), []);
     }
+
+    /// <summary>SCRUM-1384: a searched field knows the options of its chosen values only.</summary>
+    private async Task<Loaded> ChosenAsync(Loaded loaded, IReadOnlyDictionary<string, string?> values, CancellationToken ct)
+        => loaded.Form!.Fields.Where(f => f.Searched).ToList() is { Count: > 0 } searched
+            ? loaded with { Options = await HttpContext.RequestServices.GetRequiredService<FormOptionsHydrator>().ChosenAsync(loaded.Form.Id, searched, loaded.Request!, loaded.Options, values, ct) } : loaded;
 
     /// <summary>A loaded value as the text of a field: a date field takes the date only; a text field keeps the time of a date and time.</summary>
     private static string? ShowLoaded(object? v, FieldKind kind) => v switch
@@ -112,6 +117,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         // the choices a Select accepts are the ones the data source gave this user, so the post is checked against the form as it was shown
         foreach (var fileField in form.Fields.Where(f => f.Kind == FieldKind.File))
             if (Request.HasFormContentType && Request.Form.Files.GetFile(fileField.Name) is { } uploaded) posted[fileField.Name] = uploaded.FileName;   // SCRUM-596: a chosen file is the value of its field (required, rules)
+        loaded = await ChosenAsync(loaded, posted, ct);
         var shown = FormEngine.Effective(form, FormEngine.Evaluate(form, posted, loaded.Context), loaded.Options);
         var validation = FormEngine.Validate(shown, posted, loaded.Context);
         if (!validation.IsValid) return await Show(key, loaded, posted, validation.Errors, validation.FormErrors);
@@ -121,10 +127,12 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         var actionKey = chosen ?? form.ActionKey;
         if (string.IsNullOrEmpty(actionKey)) return await Show(key, loaded, posted, validation.Errors, [TranslatableText.Of(("en", "This form has no action."), ("fa", "این فرم کنشی ندارد."))]);
         var actionValues = FormEngine.ActionValues(form, validation.Values);   // SCRUM-845 (F-g): a template picker only reopens the form
-        var result = await actions.RunAsync(actionKey, new ActionInvocation(id is null ? actionValues : new Dictionary<string, string?>(actionValues) { ["id"] = id }, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, loaded.Context.Roles, loaded.Context.UserName, null, HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString(), HostFiles.From(Request)), "core", ct);
+        var result = await actions.RunAsync(actionKey, ActionHostController.Invocation(Request, id is null ? actionValues : new Dictionary<string, string?>(actionValues) { ["id"] = id }, loaded.Context.Roles, loaded.Context.UserName), "core", ct);
         switch (result.Status)
         {
-            case ActionStatus.Forbidden: return Forbid();
+            case ActionStatus.Forbidden:
+                TempData["Error"] = result.Outcome?.Reason?.Resolve(CultureInfo.CurrentUICulture);   // SCRUM-1383: the page that says "no access" shows which right is missing
+                return Forbid();
             case ActionStatus.NotFound: log.LogWarning("Form definition {Key}: the action \"{Action}\" does not exist.", key, actionKey); return NotFound();
             case ActionStatus.StepUpRequired:
                 // SCRUM-817: the same form comes back with the marker; pems-form-stepup.js runs the security-key ceremony and posts the form again with the answer
@@ -145,7 +153,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         return target is not null && Url.IsLocalUrl(target) ? LocalRedirect(target) : RedirectToAction(nameof(Index), new { key, id });
     }
 
-    private sealed record Loaded(IActionResult? Early, FormDefinition? Form, FormRequestContext Context, IReadOnlyDictionary<string, IReadOnlyList<FieldOption>> Options, string? Title);
+    private sealed record Loaded(IActionResult? Early, FormDefinition? Form, FormRequestContext Context, IReadOnlyDictionary<string, IReadOnlyList<FieldOption>> Options, string? Title, PipelineRequest? Request = null);
 
     private async Task<Loaded> LoadAsync(string key, string? id, CancellationToken ct)
     {
@@ -167,7 +175,9 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
             foreach (var problem in problems) log.LogWarning("Form definition {Key}: {Problem}", key, problem);
         // SCRUM-1225: a form with modes has one title per mode (the payload's, after the mode was applied); the definition's own title names the form in the store
         var title = result.Resolved.Hydrated.ContainsKey(FormModes.Property) ? (form.PageTitle ?? form.Title).Resolve(CultureInfo.CurrentUICulture) : PageRenderer.TitleOf(result.Resolved.Source.TitleJson, CultureInfo.CurrentUICulture);
-        return new Loaded(null, form with { Id = key, Action = Url.Action(nameof(Submit), new { key, id })! + Request.QueryString.Value }, context, options, title);
+        var query = id is null ? Request.QueryString : Request.QueryString.Add("id", id);
+        var fields = form.Fields.Select(f => f.Searched ? f with { SearchUrl = Url.Content($"~/f/{key}/options/{f.Name}") + query } : f).ToList();
+        return new Loaded(null, form with { Id = key, Action = Url.Action(nameof(Submit), new { key, id })! + Request.QueryString.Value, Fields = fields }, context, options, title, request);
     }
 
     private async Task<IActionResult> Show(string key, Loaded loaded, IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, TranslatableText> errors, IReadOnlyList<TranslatableText> formErrors, bool stepUp = false)
@@ -241,8 +251,7 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
         // the values of the download: the address's, except a name (the name decides the type served, so only the definition or the stored key gives it)
         var values = Request.Query.Where(q => q.Key != "fileName").ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal);
         var roles = User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
-        var result = await actions.RunAsync(key, new ActionInvocation(values, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, roles, currentUser.UserName, null,
-            HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString()), "core", ct);
+        var result = await actions.RunAsync(key, Invocation(Request, values, roles, currentUser.UserName), "core", ct);
         switch (result.Status)
         {
             case ActionStatus.Forbidden:
@@ -250,16 +259,20 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
                 return Forbid();
             case ActionStatus.Ok when result.Outcome?.File is { Inline: true } file:
                 PEMS.Web.Security.Uploads.SafeFileHeaders.Apply(Response, file.ContentType, file.FileName, inline: RecordFiles.ShownInline(file.FileName));
-                return File(file.Bytes, file.ContentType);
+                return File(file.Content, file.ContentType);
             case ActionStatus.Ok when download && result.Outcome?.File is { } produced:   // SCRUM-1324 (G-DL): saved under its name, or shown when the function says so
                 Response.Headers.CacheControl = "no-store";
-                if (!produced.Inline) return File(produced.Bytes, produced.ContentType, produced.FileName);
+                if (!produced.Inline) return File(produced.Content, produced.ContentType, produced.FileName);
                 PEMS.Web.Security.Uploads.SafeFileHeaders.Apply(Response, produced.ContentType, produced.FileName, inline: RecordFiles.ShownInline(produced.FileName));
-                return File(produced.Bytes, produced.ContentType);
+                return File(produced.Content, produced.ContentType);
             default:
                 return NotFound();
         }
     }
+
+    internal static ActionInvocation Invocation(HttpRequest request, IReadOnlyDictionary<string, string?> values, IReadOnlyCollection<string> roles, string? userName)
+        => new(values, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, roles, userName, null, request.HttpContext.Connection.RemoteIpAddress?.ToString(), request.Headers.UserAgent.ToString(),
+            HostFiles.From(request));
 
     [HttpPost("")]
     [PEMS.Web.Security.Uploads.DefinitionUploadPolicy]   // SCRUM-596: files of an action are checked by file.upload with the profile the definition names
@@ -272,29 +285,31 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
             ? ActionValues.FromJson(await ReadJsonAsync(ct))
             : FormValues(Request.Form);
         var roles = User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
-        var result = await actions.RunAsync(key, new ActionInvocation(values, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, roles, currentUser.UserName, null, HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString(), HostFiles.From(Request)), "core", ct);
-        if (result.Status == ActionStatus.Ok && result.Outcome?.File is { } produced) return File(produced.Bytes, produced.ContentType, produced.FileName);   // SCRUM-615: an export or a download
+        var result = await actions.RunAsync(key, Invocation(Request, values, roles, currentUser.UserName), "core", ct);
+        if (result.Status == ActionStatus.Ok && result.Outcome?.File is { } produced) return File(produced.Content, produced.ContentType, produced.FileName);   // SCRUM-615: an export or a download
         if (Request.Headers.Accept.ToString().Contains("application/json", StringComparison.OrdinalIgnoreCase))
         {
             // A grid row action asks for JSON. Preserve the action contract: the client follows a declared
             // local redirect (refreshing sibling panels), and otherwise refreshes only its own grid.
-            var text = (result.Status == ActionStatus.Ok ? result.Message : result.Outcome?.FormError ?? result.Outcome?.FieldErrors?.Values.FirstOrDefault())?.Resolve(CultureInfo.CurrentUICulture);
+            var text = (result.Status == ActionStatus.Ok ? result.Message : result.Outcome?.Reason)?.Resolve(CultureInfo.CurrentUICulture);
             return result.Status switch
             {
                 ActionStatus.Ok => Json(new { ok = true, message = text, result = result.Outcome?.Returned?.GetValueOrDefault("result"), redirect = result.Redirect }),
                 ActionStatus.Refused => BadRequest(new { ok = false, error = text, errors = ErrorShape.FromOutcome(result.Outcome!, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) }),   // SCRUM-380: the same field-error shape as the API (error stays for the scripts that read it)
                 ActionStatus.StepUpRequired => StatusCode(428, new { ok = false, stepUp = true, options = result.StepUpOptionsJson, error = text }),   // SCRUM-595: run the security-key ceremony with these options, then post again with the answer
-                ActionStatus.Forbidden => StatusCode(403, new { ok = false, error = (string?)null }),
+                ActionStatus.Forbidden => StatusCode(403, new { ok = false, error = text }),
                 _ => NotFound(new { ok = false, error = (string?)null })
             };
         }
         switch (result.Status)
         {
             case ActionStatus.NotFound: return NotFound();
-            case ActionStatus.Forbidden: return Forbid();
+            case ActionStatus.Forbidden:
+                TempData["Error"] = result.Outcome?.Reason?.Resolve(CultureInfo.CurrentUICulture);   // SCRUM-1383: the page that says "no access" shows which right is missing
+                return Forbid();
             case ActionStatus.StepUpRequired:
             case ActionStatus.Refused:
-                TempData["Error"] = (result.Outcome!.FormError ?? result.Outcome.FieldErrors?.Values.FirstOrDefault())?.Resolve(CultureInfo.CurrentUICulture);
+                TempData["Error"] = result.Outcome!.Reason?.Resolve(CultureInfo.CurrentUICulture);
                 break;
             default:
                 if (result.Message is { IsEmpty: false } m) TempData["Message"] = m.Resolve(CultureInfo.CurrentUICulture);

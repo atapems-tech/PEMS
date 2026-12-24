@@ -4,12 +4,15 @@
       "key": "teams-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "List",
-        "args": {},
-        "model": "Team"
+        "sort": [
+          "name"
+        ],
+        "sources": [
+          "team-list-base"
+        ]
       },
-      "provider": "operation",
-      "providerGate": true,
+      "permission": "Team.View",
+      "provider": "rows-union",
       "serves": "grid"
     },
     "/p/teams": {
@@ -235,7 +238,11 @@
       "kind": "Link",
       "order": 90,
       "parent": "sec.cmms",
-      "rule": "CmmsItem:Team",
+      "rule": "Always",
+      "title": {
+        "en": "Teams",
+        "fa": "تیم‌ها"
+      },
       "titleKey": "Teams",
       "url": "/p/teams"
     }
@@ -246,7 +253,9 @@
         "/d/teams-grid": true,
         "/p/teams": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.team": true
+      },
       "shows": {
         "/p/teams": {
           "add": true,
@@ -334,7 +343,9 @@
         "/d/teams-grid": true,
         "/p/teams": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.team": true
+      },
       "shows": {
         "/p/teams": {
           "add": true,

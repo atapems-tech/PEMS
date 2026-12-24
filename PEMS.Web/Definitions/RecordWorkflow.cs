@@ -162,7 +162,7 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHa
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var row = await RecordFields.RowAsync(db, type, recordId, ct);
         if (row is null || !await RecordRowAccess.CanSeeAsync(db, type, recordId, invocation.Roles, invocation.UserName, ct))   // SCRUM-1005
-            return ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
+            return type.NotFound();
         var runtime = scope.ServiceProvider.GetRequiredService<IWorkflowRuntime>();
         var objectType = ObjectTypeOf(invocation.Parameters, type.Key);
         var projectId = EntityJson.Str(invocation.Parameters?[Project]) is { } projectField && type.Field(projectField) is not null ? RecordLookups.Id(row.GetValueOrDefault(projectField)) : null;

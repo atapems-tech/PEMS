@@ -16,6 +16,7 @@
         "key": "supply-guarantees"
       }
     },
+    "menu": { "in": "supply", "order": 6 },
     "pages": {
       "supply-guarantees": {
         "version": 1,
@@ -200,6 +201,7 @@
               },
               "kind": "select",
               "optionsFrom": "po-vendors",
+              "searched": true,
               "required": true
             },
             {
@@ -209,7 +211,8 @@
                 "en": "Purchase order"
               },
               "kind": "select",
-              "optionsFrom": "irn-purchase-orders"
+              "optionsFrom": "irn-purchase-orders",
+              "searched": true
             },
             {
               "name": "routeId",

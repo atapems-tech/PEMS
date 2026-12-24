@@ -123,24 +123,27 @@
       }
     },
     "/a/job-plan-create": {
-      "handler": "operation.invoke",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "job-plan-create",
       "kind": "action",
       "parameters": {
-        "action": "Create",
-        "args": {
-          "currentUserName": "context:userName",
-          "equipmentClassId": "field:equipmentClassId",
-          "estimatedDurationHours": "field:estimatedDurationHours",
-          "lotoRequired": "field:lotoRequired",
-          "permitRequired": "field:permitRequired",
-          "safetyRequirements": "field:safetyRequirements",
-          "scope": "field:scope",
-          "title": "field:title"
+        "gate": "create",
+        "map": {
+          "equipmentClassId": "equipment-class",
+          "estimatedDurationHours": "estimated-duration-hours",
+          "lotoRequired": "loto-required",
+          "permitRequired": "permit-required",
+          "safetyRequirements": "safety-requirements",
+          "scope": "scope",
+          "title": "title"
         },
-        "model": "JobPlan"
+        "recordType": "work.job-plan",
+        "required": [
+          "title"
+        ]
       },
+      "permission": "JobPlan.Create",
       "redirect": "/p/job-plans",
       "success": {
         "en": "The job plan was created.",
@@ -148,25 +151,38 @@
       }
     },
     "/a/job-plan-edit": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "job-plan-edit",
       "kind": "action",
       "parameters": {
-        "action": "Update",
-        "args": {
-          "currentUserName": "context:userName",
-          "equipmentClassId": "field:equipmentClassId",
-          "estimatedDurationHours": "field:estimatedDurationHours",
-          "jobPlanId": "field:jobPlanId",
-          "lotoRequired": "field:lotoRequired",
-          "permitRequired": "field:permitRequired",
-          "safetyRequirements": "field:safetyRequirements",
-          "scope": "field:scope",
-          "title": "field:title"
-        },
-        "model": "JobPlan"
+        "steps": [
+          {
+            "as": "plan",
+            "handler": "record.update",
+            "parameters": {
+              "gate": "edit",
+              "map": {
+                "equipmentClassId": "equipment-class",
+                "estimatedDurationHours": "estimated-duration-hours",
+                "lotoRequired": "loto-required",
+                "permitRequired": "permit-required",
+                "safetyRequirements": "safety-requirements",
+                "scope": "scope",
+                "title": "title"
+              },
+              "recordType": "work.job-plan",
+              "required": [
+                "title"
+              ]
+            },
+            "values": {
+              "id": "field:jobPlanId"
+            }
+          }
+        ]
       },
+      "permission": "JobPlan.Edit",
       "redirect": "/JobPlan/Details/{jobPlanId}",
       "success": {
         "en": "The job plan was updated.",
@@ -226,6 +242,37 @@
       "provider": "entity-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/d/job-plan-form": {
+      "key": "job-plan-form",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "equipmentClassId": "equipment-class",
+          "estimatedDurationHours": "estimated-duration-hours",
+          "lotoRequired": "loto-required",
+          "permitRequired": "permit-required",
+          "safetyRequirements": "safety-requirements"
+        },
+        "asStored": true,
+        "fields": [
+          "title",
+          "scope",
+          "estimated-duration-hours",
+          "safety-requirements",
+          "equipment-class",
+          "permit-required",
+          "loto-required"
+        ],
+        "recordType": "work.job-plan",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "JobPlan.Edit",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/d/job-plan-head": {
       "key": "job-plan-head",
@@ -446,6 +493,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "estimatedDurationHours": {
@@ -469,6 +517,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "lotoRequired": {
@@ -492,6 +541,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitRequired": {
@@ -515,6 +565,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "safetyRequirements": {
@@ -539,6 +590,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "scope": {
@@ -563,6 +615,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -587,6 +640,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -627,6 +681,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "materialItemId": {
@@ -651,6 +706,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "requiredQuantity": {
@@ -674,6 +730,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -714,6 +771,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "materialItemId": {
@@ -738,6 +796,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "requiredQuantity": {
@@ -761,6 +820,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -802,6 +862,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "minimumProficiencyLevel": {
@@ -826,6 +887,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "plannedHours": {
@@ -849,6 +911,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "skillId": {
@@ -873,6 +936,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -914,6 +978,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "minimumProficiencyLevel": {
@@ -938,6 +1003,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "plannedHours": {
@@ -961,6 +1027,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "skillId": {
@@ -985,6 +1052,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1028,6 +1096,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "estimatedDurationMinutes": {
@@ -1051,6 +1120,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "jobPlanId": {
@@ -1074,6 +1144,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "taskNumber": {
@@ -1097,6 +1168,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -1121,6 +1193,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1164,6 +1237,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "estimatedDurationMinutes": {
@@ -1187,6 +1261,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "jobPlanId": {
@@ -1210,6 +1285,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "taskNumber": {
@@ -1233,6 +1309,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -1257,6 +1334,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1303,6 +1381,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "estimatedDurationHours": {
@@ -1326,6 +1405,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "jobPlanId": {
@@ -1349,6 +1429,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "lotoRequired": {
@@ -1372,6 +1453,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitRequired": {
@@ -1395,6 +1477,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "safetyRequirements": {
@@ -1419,6 +1502,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "scope": {
@@ -1443,6 +1527,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -1467,6 +1552,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2498,6 +2584,7 @@
     ],
     "data-source": [
       "job-plan-equipment-classes",
+      "job-plan-form",
       "job-plan-head",
       "job-plan-list",
       "job-plan-materials",
@@ -2527,7 +2614,11 @@
       "kind": "Link",
       "order": 50,
       "parent": "sec.cmms",
-      "rule": "CmmsItem:JobPlan",
+      "rule": "Always",
+      "title": {
+        "en": "Job Plans",
+        "fa": "برنامه‌های کار"
+      },
       "titleKey": "Job Plans",
       "url": "/p/job-plans"
     }
@@ -2756,6 +2847,7 @@
         "/a/job-plan-remove-skill": true,
         "/a/job-plan-remove-task": true,
         "/d/job-plan-equipment-classes": true,
+        "/d/job-plan-form": true,
         "/d/job-plan-head": true,
         "/d/job-plan-list": true,
         "/d/job-plan-materials": true,
@@ -2822,6 +2914,7 @@
         "/a/job-plan-remove-skill": true,
         "/a/job-plan-remove-task": true,
         "/d/job-plan-equipment-classes": true,
+        "/d/job-plan-form": true,
         "/d/job-plan-head": true,
         "/d/job-plan-list": true,
         "/d/job-plan-materials": true,
@@ -3250,6 +3343,7 @@
         "/a/job-plan-remove-skill": true,
         "/a/job-plan-remove-task": true,
         "/d/job-plan-equipment-classes": true,
+        "/d/job-plan-form": true,
         "/d/job-plan-head": true,
         "/d/job-plan-list": true,
         "/d/job-plan-materials": true,
@@ -3477,7 +3571,6 @@
     },
     "QAManager": {
       "may": {
-        "/d/job-plan-materials": true,
         "/f/job-plan": true,
         "/f/job-plan-add-material": true,
         "/f/job-plan-add-material/{id}": true,
@@ -3823,6 +3916,7 @@
         "/a/job-plan-remove-skill": true,
         "/a/job-plan-remove-task": true,
         "/d/job-plan-equipment-classes": true,
+        "/d/job-plan-form": true,
         "/d/job-plan-head": true,
         "/d/job-plan-list": true,
         "/d/job-plan-materials": true,
@@ -3899,7 +3993,9 @@
         "/p/job-plan-details": true,
         "/p/job-plans": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.jobplan": true
+      },
       "shows": {
         "/p/job-plan-details": {
           "actions": true,

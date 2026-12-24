@@ -113,11 +113,7 @@ public sealed partial class InMemoryRecordSteps
     private static ActionOutcome? Checked(PEMSDbContext db, Model model, JsonObject p, Dictionary<string, object?> row, Dictionary<string, object?>? stored)
     {
         if ((string?)p["rules"] is { } set && Broken(db, model, set, row, stored) is { } broken)
-        {
-            var message = RecordRules.MessageOf(broken);
-            string Fill(string culture) => row.Aggregate(message.Resolve(CultureInfo.GetCultureInfo(culture)), (t, v) => t.Replace("{" + v.Key + "}", Word(v.Value) ?? ""));
-            return ActionOutcome.Refused(TranslatableText.Of(("en", Fill("en")), ("fa", Fill("fa"))));
-        }
+            return ActionOutcome.Refused(RecordRules.MessageOf(broken));
         foreach (var unique in p["unique"] as JsonArray ?? [])
             if (unique!["where"] is JsonObject where && model.Rows(db).Select(model.Row).Any(r => (stored is null || !Same(r["id"], stored["id"]))
                 && unique["fields"]!.AsArray().All(f => Same(r[(string)f!], row[(string)f!])) && Fits(db, r, where, _ => null)))
@@ -128,7 +124,7 @@ public sealed partial class InMemoryRecordSteps
     /// <summary>record.create-rows from the lines of a text or a shipped record source: its fixed where with the args, the labels of its lookups, then the engine's own <see cref="RecordCreateRowsAction.Records"/>.</summary>
     private static async Task<ActionOutcome> CreateRowsAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        var rows = p["lines"] is JsonObject lines ? RowsOfLines.Read(lines, invocation.Values, RecordCreateRowsAction.DefaultRows)
+        var rows = p["lines"] is JsonObject lines ? RowsOfLines.Read(lines, invocation.Values)
             : RowsPipelineProvider.Filters(p["args"] as JsonObject, invocation.Values) is { } filters ? Rows(db, (string)p["source"]!, filters.ToDictionary(f => f.Key[2..], f => f.Value, StringComparer.OrdinalIgnoreCase)) : [];
         var made = new Model(db, (string)p["recordType"]!);
         var (records, problem) = RecordCreateRowsAction.Records(made.Kind, p, rows, invocation.Values, invocation.UserName, DateTime.Now);

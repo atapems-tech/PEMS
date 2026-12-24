@@ -24,6 +24,16 @@
     try { PERSIAN_DATE_FMT = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) { }
 
     function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
+    // SCRUM-1385: a saved layout or view with the present keys of the columns: a column names the key it had before (formerKey)
+    function presentKeys(view, columns) {
+        var now = {};
+        columns.forEach(function (c) { if (c.formerKey) now[c.formerKey] = c.key; });
+        columns.forEach(function (c) { delete now[c.key]; });   // the key is a column of its own now
+        var renamed = function (s) { return now[s.key] ? Object.assign({}, s, { key: now[s.key] }) : s; };
+        var filters = {};
+        Object.keys(view.filters || {}).forEach(function (k) { filters[now[k] || k] = view.filters[k]; });
+        return Object.assign({}, view, { cols: (view.cols || []).map(renamed), sort: (view.sort || []).map(renamed), filters: filters });
+    }
     // SCRUM-904: a docked toolbar link keeps no text (only its icon); its label is in aria-label / title
     function linkLabel(a) { return a ? ((a.textContent || '').trim() || a.getAttribute('aria-label') || a.getAttribute('title') || '') : ''; }
     // the dialog is named by its heading, so assistive technology announces what it opens
@@ -422,6 +432,7 @@
             return { cols: cols.map(function (c) { return { key: c.key, visible: c.visible, pinned: c.pinned, width: c.width }; }), sort: state.sort, filters: state.filters, search: state.search, density: state.density };
         }
         function applyView(v, quiet) {
+            v = presentKeys(v, cfg.columns);
             if (Array.isArray(v.cols) && v.cols.length) {
                 var byKey = {};
                 cols.forEach(function (c) { byKey[c.key] = c; });
@@ -1048,18 +1059,16 @@
             if (!expr || !window.PemsExpr) return true;
             try { return window.PemsExpr.compile(expr, ['row']).condition({ row: item }); } catch (e) { return true; }
         }
-        // SCRUM-845: the values an action posts besides the id; {id} and {raw.field} are plain values of the row (a text, a number or a bool)
+        // SCRUM-845: the values an action posts besides the id (SCRUM-1385: a value named id takes its place, for a row that is no record itself); {id} and {raw.field} are plain values of the row (a text, a number or a bool)
         function postedValues(a, id, item) {
-            var body = 'id=' + encodeURIComponent(id);
-            if (!a.values || !item) return body;
-            Object.keys(a.values).forEach(function (name) {
+            if (!a.values || !item) return 'id=' + encodeURIComponent(id);
+            return Object.keys(a.values).reduce(function (body, name) {
                 var v = String(a.values[name]).split('{id}').join(id).replace(/\{raw\.([A-Za-z_][A-Za-z0-9_]*)\}/g, function (m, p) {
                     var x = item[p];
                     return x === null || x === undefined || typeof x === 'object' ? '' : String(x);
                 });
-                body += '&' + encodeURIComponent(name) + '=' + encodeURIComponent(v);
-            });
-            return body;
+                return body + (body ? '&' : '') + encodeURIComponent(name) + '=' + encodeURIComponent(v);
+            }, 'id' in a.values ? '' : 'id=' + encodeURIComponent(id));
         }
         function runRowAction(a, url, id, item) {
             var go = function () {

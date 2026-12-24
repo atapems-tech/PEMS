@@ -20,6 +20,18 @@
         "key": "assets"
       }
     },
+    "menu": {
+      "in": "sec.cmms",
+      "order": 30,
+      "key": "cmms.asset",
+      "icon": "bi-diagram-2",
+      "roles": [
+        "SystemAdmin",
+        "EngineeringManager",
+        "EngineeringSupervisor",
+        "MaintenanceEngineer"
+      ]
+    },
     "pages": {
       "assets": {
         "version": 1,

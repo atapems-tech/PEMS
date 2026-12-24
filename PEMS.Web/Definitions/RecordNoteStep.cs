@@ -60,7 +60,7 @@ public sealed class RecordNoteStep(IServiceScopeFactory scopes) : IActionHandler
         if (gate.Refusal is { } refused) return refused;
         var type = await RecordRowAccess.BindAsync(services, gated!, invocation.Roles, ct);
         var db = services.GetRequiredService<PEMSDbContext>();
-        var notFound = ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
+        var notFound = type.NotFound();
         if (!int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0) return notFound;
         if (await RecordFields.RowAsync(db, type, id, ct) is null || !await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return notFound;
         var max = p["max"] is JsonValue mv && mv.TryGetValue<int>(out var n) ? n : 1000;

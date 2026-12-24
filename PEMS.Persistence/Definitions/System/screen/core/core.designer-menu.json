@@ -20,6 +20,17 @@
         "key": "designer-menu"
       }
     },
+    "menu": {
+      "in": "definition-studio",
+      "order": 40,
+      "key": "definition-studio.sidebar",
+      "url": "/p/designer-menu?ref=core:menu:sidebar-menu",
+      "title": {
+        "en": "Sidebar menu designer",
+        "fa": "طراح منوی کناری"
+      },
+      "icon": "bi-menu-button-wide"
+    },
     "pages": {
       "designer-menu": {
         "version": 1,

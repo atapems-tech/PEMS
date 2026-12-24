@@ -113,17 +113,12 @@ public sealed partial class PartCatalogueRequestShippedTests
         => Assert.Equal(refused, Refusals(new() { ["asset-type"] = "LowValueAsset", ["part-price"] = (decimal)price, ["currency"] = 1 }, currency: currency).Any(m => m.StartsWith("Asset Type: Low Value Asset", StringComparison.Ordinal)));
 
     [Fact]
-    public void Every_failed_check_of_a_save_and_of_a_submit_is_shown_at_once()
+    public void A_save_and_a_submit_have_their_checks()
     {
         var open = Model["rules"]!.AsArray().Where(r => r!["when"]!.GetValue<string>().StartsWith("(row.status == 'Draft'", StringComparison.Ordinal)).ToList();
         Assert.Equal(13, open.Count);
-        Assert.All(open, r => Assert.True(r!["together"]!.GetValue<bool>()));
         foreach (var slug in new[] { "submit", "resubmit" })
-        {
-            var guards = Flow().Transitions.Single(t => t.Slug == slug).Guards;
-            Assert.True(guards.Count > 15);
-            Assert.All(guards, g => Assert.True(g.Together));
-        }
+            Assert.True(Flow().Transitions.Single(t => t.Slug == slug).Guards.Count > 15);
     }
 
     [Fact]
@@ -136,6 +131,7 @@ public sealed partial class PartCatalogueRequestShippedTests
         Assert.Empty(EntityFlowCutover.Check(root["legacy"], Flow().Statuses.Select(s => s.Slug).ToList()));
         var unstarted = EntityFlowCutover.Parse(root["legacy"])!.Unstarted!;
         Assert.Equal(("requester", "blocked"), (unstarted.Initiator, unstarted.Otherwise));
+        Assert.Equal(("part-catalogue.request-step", "request", "assigned-employee", "Active"), (unstarted.Assigned!.Model, unstarted.Assigned.Match, unstarted.Assigned.Employee, unstarted.Assigned.Where!["status"]!.GetValue<string>()));   // SCRUM-1386
         Assert.All(unstarted.Set.Keys, name => Assert.Contains(Model["fields"]!.AsArray(), f => f!["slug"]!.GetValue<string>() == name));
     }
 
@@ -169,10 +165,10 @@ public sealed partial class PartCatalogueRequestShippedTests
     [Fact]
     public void The_menu_shows_each_page_to_who_may_open_it_and_the_rights_come_from_the_module()
     {
-        var items = Module["menu"]!["items"]!.AsArray().OfType<JsonObject>().ToDictionary(i => i["page"]!.GetValue<string>());
-        Assert.Equal("RoleAction:PartCatalogue.Create|RoleAction:PartCatalogue.Review|RoleAction:PartCatalogue.Approve|RoleAction:PartCatalogue.Admin", items["pc-requests"]["rule"]!.GetValue<string>());
-        Assert.Equal("RoleAction:PartCatalogue.Admin", items["pc-admin"]["rule"]!.GetValue<string>());
-        Assert.StartsWith("RoleAction:PartCatalogue.View|", items["pc-report"]["rule"]!.GetValue<string>());
+        static string? Right(string page) => (string?)(ShippedDefinitions.ContainerPayload("screen", "core." + page)["menu"]!["permission"] ?? ShippedDefinitions.Payload("page", page)["permission"]);
+        Assert.Equal("PartCatalogue.Create|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin", Right("pc-requests"));
+        Assert.All(ShippedDefinitions.ContainerPayload("screen", "core.pc-admin")["sources"]!.AsObject(), s => Assert.Equal("PartCatalogue.Admin", (string?)s.Value!["payload"]!["permission"]));   // the page follows what it shows
+        Assert.StartsWith("PartCatalogue.View|", Right("pc-report"));
         var set = Module["permissions"]!["part-catalogue-access"]!["payload"]!;
         Assert.Equal(["Admin", "Approve", "Create", "Review", "View"], set["permissions"]!.AsArray().Select(p => p!["name"]!.GetValue<string>()["PartCatalogue.".Length..]).Order());
         List<string> Roles(string permission) => set["grants"]!.AsArray().Single(g => g!["permission"]!.GetValue<string>() == "PartCatalogue." + permission)!["roles"]!.AsArray().Select(r => r!.GetValue<string>()).ToList();

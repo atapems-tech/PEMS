@@ -16,6 +16,7 @@
         "key": "supply-blocked-suppliers"
       }
     },
+    "menu": { "in": "supply", "order": 10 },
     "pages": {
       "supply-blocked-suppliers": {
         "version": 1,
@@ -136,6 +137,7 @@
               },
               "kind": "select",
               "optionsFrom": "po-vendors",
+              "searched": true,
               "required": true
             },
             {

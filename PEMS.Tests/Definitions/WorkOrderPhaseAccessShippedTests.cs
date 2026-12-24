@@ -913,7 +913,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         var noPerm = await StepAsync(id, "reopen", Executor, "need to fix");
         Assert.False(noPerm.Success); Assert.Contains("WorkOrder.Reopen", noPerm.Error);
         Assert.Equal("Closed", (await Wo(id)).Status);
-        Assert.Contains(await Ctx.WorkOrderChangeLogs.AsNoTracking().ToListAsync(), l => l.WorkOrderId == id && l.Section == "WorkOrder" && l.Outcome == "Denied" && l.IsSecurityEvent);
+        Assert.Contains(await Ctx.WorkOrderChangeLogs.AsNoTracking().ToListAsync(), l => l.WorkOrderId == id && l.Section == "WorkOrder" && l.Action == "Reopen" && l.Outcome == "Denied" && l.IsSecurityEvent);
 
         // with the right but without a reason (blanks are none): refused
         foreach (var blank in new string?[] { null, "", "   " })
@@ -931,6 +931,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
             h => h.FromStatus == "Closed" && h.ToStatus == "Completed" && h.Reason == "Reopened: wrong spare part quantity");
         var log = await Ctx.WorkOrderChangeLogs.AsNoTracking().SingleAsync(l => l.Section == "WorkOrder" && l.Outcome == "Allowed");
         Assert.Equal("Closed", log.BeforeValue); Assert.Contains("Completed", log.AfterValue); Assert.Equal("wrong spare part quantity", log.Reason);
+        Assert.Equal(("Reopen", "Closed"), (log.Action, log.WorkOrderStatus)); Assert.Contains(" @ ", log.AfterValue);   // SCRUM-1385: its own word, the status it left and the stage it went to
         Assert.Equal(Manager.EmployeeId, log.ChangedByEmployeeId);
 
         // not again before it is closed again

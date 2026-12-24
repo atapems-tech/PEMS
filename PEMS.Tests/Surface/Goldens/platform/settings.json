@@ -64,7 +64,11 @@
       "kind": "Link",
       "order": 10,
       "parent": "sec.admin",
-      "rule": "Module:Administration",
+      "rule": "Role:SystemAdmin",
+      "title": {
+        "en": "Settings",
+        "fa": "تنظیمات"
+      },
       "titleKey": "Settings",
       "url": "/p/settings"
     }

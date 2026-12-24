@@ -16,6 +16,7 @@
         "key": "supply-evaluations"
       }
     },
+    "menu": { "in": "supply", "order": 8 },
     "pages": {
       "supply-evaluations": {
         "version": 1,
@@ -232,6 +233,7 @@
               },
               "kind": "select",
               "optionsFrom": "po-vendors",
+              "searched": true,
               "required": true
             },
             {
@@ -241,7 +243,8 @@
                 "en": "Purchase order"
               },
               "kind": "select",
-              "optionsFrom": "irn-purchase-orders"
+              "optionsFrom": "irn-purchase-orders",
+              "searched": true
             },
             {
               "name": "kindId",

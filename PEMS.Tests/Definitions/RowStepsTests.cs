@@ -19,7 +19,7 @@ public sealed class RowStepsTests
         => RowsPipelineStages.Run((JsonArray)JsonNode.Parse(stages)!, rows, joined.ToDictionary(j => j.At, j => j.Rows), new Dictionary<string, object?>(), Now);
 
     private static List<Dictionary<string, object?>> Lines(string? text, int limit, string more = "")
-        => RowsOfLines.Read(Obj($$"""{ "of": "t", "limit": {{limit}} {{more}} }"""), new Dictionary<string, string?> { ["t"] = text }, 100);
+        => RowsOfLines.Read(Obj($$"""{ "of": "t", "limit": {{limit}} {{more}} }"""), new Dictionary<string, string?> { ["t"] = text });
 
     [Fact]
     public void The_cells_of_a_line_are_the_columns_of_its_row()
@@ -156,5 +156,8 @@ public sealed class RowStepsTests
         Assert.InRange(Convert.ToDouble(rows[0]["up"]), 85, 95);   // about 88.6 h of work for 10 h of repair
         Assert.InRange(Convert.ToDouble(rows[0]["stops"]), 90, 115);
         Assert.Null(rows[2]["up"]);
+        var many = Unit(2d, 5);
+        many["n"] = RowsPipelineSeries.MaxRuns + 1;
+        Assert.Throws<PEMS.Application.Grids.GridQueryException>(() => Run(stages, [many]));   // SCRUM-1384: refused, never fewer runs than asked
     }
 }

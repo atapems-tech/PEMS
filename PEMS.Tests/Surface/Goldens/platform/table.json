@@ -1,78 +1,354 @@
 {
   "addresses": {
     "/a/table-extraction-bulk-confirm": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
+      "handler": "record.bulk",
       "key": "table-extraction-bulk-confirm",
       "kind": "action",
       "parameters": {
-        "action": "BulkConfirm",
+        "action": "table-extraction-confirm-match",
         "args": {
-          "employeeId": "context:employeeId",
-          "selectedRowIds": "field:ids"
+          "ids": "param:ids"
         },
-        "model": "TableExtraction"
+        "label": {
+          "column": "label"
+        },
+        "maxRows": 500,
+        "partial": {
+          "en": "{done} rows were confirmed. {failed} rows were not: {reasons}",
+          "fa": "{done} ردیف تأیید شد. {failed} ردیف انجام نشد: {reasons}"
+        },
+        "result": {
+          "en": "{done} rows were confirmed and linked to their instrument.",
+          "fa": "{done} ردیف تأیید و به ابزار دقیق وصل شد."
+        },
+        "source": "table-extraction-chosen"
       },
+      "permission": "TableExtraction.Approve",
       "redirect": "/p/table-extraction-review?batchId={batchId}",
       "success": {
         "en": "Done.",
         "fa": "انجام شد."
       }
     },
+    "/a/table-extraction-confirm-match": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "table-extraction-confirm-match",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "as": "r",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "The row was not found.",
+                "fa": "ردیف پیدا نشد."
+              },
+              "permission": "TableExtraction.Approve",
+              "recordType": "ai.table-row"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The row has no matched equipment.",
+                    "fa": "ردیف تجهیز تطبیق‌یافته ندارد."
+                  },
+                  "when": "isEmpty(values.equipment)"
+                }
+              ]
+            },
+            "values": {
+              "equipment": "step:r.equipment"
+            }
+          },
+          {
+            "handler": "action.run",
+            "parameters": {
+              "action": "table-extraction-confirm-row"
+            },
+            "values": {
+              "equipmentId": "step:r.equipment",
+              "rowId": "field:id"
+            }
+          }
+        ]
+      },
+      "permission": "TableExtraction.Approve",
+      "success": {
+        "en": "Confirmed and linked to the instrument.",
+        "fa": "تأیید شد و به ابزار دقیق وصل شد."
+      }
+    },
     "/a/table-extraction-confirm-row": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "table-extraction-confirm-row",
       "kind": "action",
       "parameters": {
-        "action": "ConfirmRow",
-        "args": {
-          "employeeId": "context:employeeId",
-          "equipmentId": "field:equipmentId",
-          "rowId": "field:rowId"
-        },
-        "model": "TableExtraction"
+        "steps": [
+          {
+            "as": "r",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "The row was not found.",
+                "fa": "ردیف پیدا نشد."
+              },
+              "permission": "TableExtraction.Approve",
+              "recordType": "ai.table-row"
+            },
+            "values": {
+              "id": "field:rowId"
+            }
+          },
+          {
+            "as": "v",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "This row was already confirmed.",
+                    "fa": "این ردیف قبلاً تأیید شده است."
+                  },
+                  "when": "values.status == 'Confirmed'"
+                }
+              ],
+              "values": {
+                "type": "isEmpty(values.signalClass) ? 'Unspecified' : values.signalClass"
+              }
+            },
+            "values": {
+              "signalClass": "step:r.signal-class",
+              "status": "step:r.match-status"
+            }
+          },
+          {
+            "as": "e",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "The selected equipment was not found.",
+                "fa": "تجهیز انتخاب‌شده پیدا نشد."
+              },
+              "permission": "TableExtraction.Approve",
+              "recordType": "assets.equipment"
+            },
+            "values": {
+              "id": "field:equipmentId"
+            }
+          },
+          {
+            "as": "i",
+            "handler": "record.save",
+            "parameters": {
+              "key": [
+                "equipment"
+              ],
+              "map": {
+                "equipment": "equipment",
+                "type": "instrument-type"
+              },
+              "onExisting": "keep",
+              "recordType": "assets.instrument"
+            },
+            "values": {
+              "equipment": "field:equipmentId",
+              "type": "step:v.type"
+            }
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "permission": "TableExtraction.Approve",
+              "recordType": "assets.instrument",
+              "set": {
+                "cable-number": "coalesce(row['cable-number'], values.cable)",
+                "junction-box": "coalesce(row['junction-box'], values.junctionBox)",
+                "loop-number": "coalesce(row['loop-number'], values.loop)",
+                "marshalling-cabinet": "coalesce(row['marshalling-cabinet'], values.marshallingCabinet)",
+                "signal-class": "coalesce(row['signal-class'], values.signalClass)",
+                "system": "coalesce(row['system'], values.system)",
+                "system-cabinet": "coalesce(row['system-cabinet'], values.systemCabinet)"
+              },
+              "where": {
+                "id": "param:id"
+              }
+            },
+            "values": {
+              "cable": "step:r.cable-no",
+              "id": "step:i.id",
+              "junctionBox": "step:r.junction-box",
+              "loop": "step:r.loop-no",
+              "marshallingCabinet": "step:r.marshalling-cabinet",
+              "signalClass": "step:r.signal-class",
+              "system": "step:r.system",
+              "systemCabinet": "step:r.system-cabinet"
+            }
+          },
+          {
+            "handler": "record.create",
+            "parameters": {
+              "map": {
+                "address": "address",
+                "channel": "channel",
+                "description": "description",
+                "instrument": "instrument",
+                "tag": "tag-number",
+                "type": "io-type"
+              },
+              "recordType": "assets.io-point"
+            },
+            "values": {
+              "address": "step:r.io-address",
+              "channel": "step:r.io-channel",
+              "description": "step:r.description",
+              "instrument": "step:i.id",
+              "tag": "step:r.tag-number",
+              "type": "step:r.signal-class"
+            },
+            "when": "not isEmpty(steps.r['tag-number'])"
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "permission": "TableExtraction.Approve",
+              "recordType": "ai.table-row",
+              "set": {
+                "instrument": "values.instrument",
+                "match-status": "'Confirmed'",
+                "reviewed-at": "now()",
+                "reviewed-by": "values.actor"
+              },
+              "where": {
+                "id": "param:id"
+              }
+            },
+            "values": {
+              "actor": "context:employeeId",
+              "id": "field:rowId",
+              "instrument": "step:i.id"
+            }
+          }
+        ]
       },
+      "permission": "TableExtraction.Approve",
       "redirect": "/p/table-extraction-review?batchId={batchId}",
       "success": {
-        "en": "Done.",
-        "fa": "انجام شد."
+        "en": "Confirmed and linked to the instrument.",
+        "fa": "تأیید شد و به ابزار دقیق وصل شد."
       }
     },
     "/a/table-extraction-confirm-row-manual": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "table-extraction-confirm-row-manual",
       "kind": "action",
       "parameters": {
-        "action": "ConfirmRowManual",
-        "args": {
-          "employeeId": "context:employeeId",
-          "equipmentTagNumber": "field:equipmentTagNumber",
-          "rowId": "field:rowId"
-        },
-        "model": "TableExtraction"
+        "steps": [
+          {
+            "as": "e",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "tag-number": "tag"
+              },
+              "missing": {
+                "en": "No equipment has this tag.",
+                "fa": "هیچ تجهیزی با این تگ پیدا نشد."
+              },
+              "permission": "TableExtraction.Approve",
+              "recordType": "assets.equipment"
+            },
+            "values": {
+              "tag": "field:equipmentTagNumber"
+            }
+          },
+          {
+            "handler": "action.run",
+            "parameters": {
+              "action": "table-extraction-confirm-row"
+            },
+            "values": {
+              "equipmentId": "step:e.id",
+              "rowId": "field:rowId"
+            }
+          }
+        ]
       },
+      "permission": "TableExtraction.Approve",
       "redirect": "/p/table-extraction-review?batchId={batchId}",
       "success": {
-        "en": "Done.",
-        "fa": "انجام شد."
+        "en": "Confirmed and linked to the instrument.",
+        "fa": "تأیید شد و به ابزار دقیق وصل شد."
       }
     },
     "/a/table-extraction-reject-row": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "table-extraction-reject-row",
       "kind": "action",
       "parameters": {
-        "action": "RejectRow",
-        "args": {
-          "comment": "field:comment",
-          "employeeId": "context:employeeId",
-          "rowId": "field:rowId"
-        },
-        "model": "TableExtraction"
+        "steps": [
+          {
+            "as": "r",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "The row was not found.",
+                "fa": "ردیف پیدا نشد."
+              },
+              "permission": "TableExtraction.Create",
+              "recordType": "ai.table-row"
+            },
+            "values": {
+              "id": "field:rowId"
+            }
+          },
+          {
+            "handler": "record.update-where",
+            "parameters": {
+              "permission": "TableExtraction.Create",
+              "recordType": "ai.table-row",
+              "set": {
+                "match-status": "'Rejected'",
+                "review-comment": "values.comment",
+                "reviewed-at": "now()",
+                "reviewed-by": "values.actor"
+              },
+              "where": {
+                "id": "param:id"
+              }
+            },
+            "values": {
+              "actor": "context:employeeId",
+              "comment": "field:comment",
+              "id": "field:rowId"
+            }
+          }
+        ]
       },
+      "permission": "TableExtraction.Create",
       "redirect": "/p/table-extraction-review?batchId={batchId}",
       "success": {
         "en": "Done.",
@@ -80,19 +356,129 @@
       }
     },
     "/a/table-extraction-stage": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "table-extraction-stage",
       "kind": "action",
       "parameters": {
-        "action": "StageForReview",
-        "args": {
-          "attachmentId": "field:attachmentId",
-          "employeeId": "context:employeeId"
-        },
-        "model": "TableExtraction"
+        "steps": [
+          {
+            "as": "f",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "id"
+              },
+              "missing": {
+                "en": "The file was not found.",
+                "fa": "فایل پیدا نشد."
+              },
+              "permission": "TableExtraction.Create",
+              "recordType": "ai.file"
+            },
+            "values": {
+              "id": "field:attachmentId"
+            }
+          },
+          {
+            "as": "h",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "id": "param:id",
+                "mode": "param:mode"
+              },
+              "first": {
+                "error": "error",
+                "rows": "rowsCount",
+                "success": "success"
+              },
+              "source": "table-extraction-read-head"
+            },
+            "values": {
+              "id": "field:attachmentId",
+              "mode": "literal:nai"
+            }
+          },
+          {
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The table could not be read: {error}",
+                    "fa": "جدول خوانده نشد: {error}"
+                  },
+                  "when": "lower(values.success) != 'true'"
+                }
+              ]
+            },
+            "values": {
+              "error": "step:h.error",
+              "success": "step:h.success"
+            }
+          },
+          {
+            "as": "b",
+            "handler": "record.create",
+            "parameters": {
+              "map": {
+                "file": "file",
+                "name": "file-name",
+                "rows": "total-rows"
+              },
+              "recordType": "ai.table-batch"
+            },
+            "values": {
+              "file": "field:attachmentId",
+              "name": "step:f.file-name",
+              "rows": "step:h.rows"
+            }
+          },
+          {
+            "handler": "record.create-rows",
+            "parameters": {
+              "args": {
+                "id": "param:id",
+                "mode": "param:mode"
+              },
+              "maxRows": 5000,
+              "recordType": "ai.table-row",
+              "source": "table-extraction-staged-rows",
+              "values": {
+                "batch": "number(values.batch)",
+                "cable-no": "row.cableNo",
+                "dcs-tag-no": "row.dcsTagNo",
+                "description": "row.description",
+                "equipment": "row.equipment",
+                "io-address": "row.ioAddress",
+                "io-card": "row.ioCard",
+                "io-channel": "row.ioChannel",
+                "junction-box": "row.junctionBox",
+                "loop-no": "row.loopNo",
+                "marshalling-cabinet": "row.marshallingCabinet",
+                "marshalling-terminal": "row.marshallingTerminal",
+                "match-status": "row.status",
+                "raw-extra": "row.rawExtra",
+                "remarks": "row.remarks",
+                "signal-class": "row.signalClass",
+                "spare": "row.spareOrHotSpare",
+                "system": "row.system",
+                "system-cabinet": "row.systemCabinet",
+                "tag-number": "row.tagNumber",
+                "terminal": "row.terminal"
+              }
+            },
+            "values": {
+              "batch": "step:b.id",
+              "id": "field:attachmentId",
+              "mode": "literal:nai"
+            }
+          }
+        ]
       },
-      "redirect": "/p/table-extraction-review?batchId={result}",
+      "permission": "TableExtraction.Create",
+      "redirect": "/p/table-extraction-review?batchId={b.id}",
       "success": {
         "en": "Done.",
         "fa": "انجام شد."
@@ -102,15 +488,60 @@
       "key": "table-extraction-analysis",
       "kind": "data-source",
       "parameters": {
-        "action": "Analysis",
         "args": {
-          "attachmentId": "param:attachmentId",
-          "hint": "param:hint",
-          "mode": "param:mode"
+          "hint": "param:hint?",
+          "id": "param:attachmentId",
+          "mode": "param:mode?"
         },
-        "model": "TablePage"
+        "permission": "TableExtraction.View",
+        "source": "table-extraction-read-head",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "id": "param:attachmentId"
+              },
+              "columns": {
+                "file": "file-name",
+                "fileId": "id"
+              },
+              "source": "table-extraction-file"
+            }
+          },
+          {
+            "compute": {
+              "canStage": "row.success and row.rowsCount > 0",
+              "ocr": "row.usedOcr ? 'Yes' : 'No'",
+              "place": "row.described ? (isEmpty(row.area) ? 'N/A' : row.area) + ' / ' + (isEmpty(row.unit) ? 'N/A' : row.unit) : ''",
+              "shown": "text(round(coalesce(row.confidence, 0) * 100, 0)) + ' %'"
+            }
+          },
+          {
+            "select": {
+              "areaUnit": "place",
+              "canStage": "canStage",
+              "confidence": "shown",
+              "discipline": "discipline",
+              "documentNo": "documentNo",
+              "error": "error",
+              "file": "file",
+              "id": "fileId",
+              "revision": "revisionNo",
+              "rows": "rowsCount",
+              "success": "success",
+              "summary": "summary",
+              "system": "system",
+              "title": "title",
+              "type": "documentType",
+              "usedOcr": "ocr",
+              "vendor": "vendorName",
+              "warnings": "warningCount"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "TableExtraction.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -118,35 +549,43 @@
       "key": "table-extraction-attachments",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "aiStatus": "ai-status",
+          "attachmentId": "id",
+          "fileExtension": "file-extension",
+          "fileName": "file-name",
+          "uploadDate": "created-at"
+        },
         "computed": [
           {
-            "expression": "lower(FileExtension) == '.pdf'",
+            "expression": "lower(row['file-extension']) == '.pdf'",
             "name": "canNoAi"
           }
         ],
-        "entity": "DocumentAttachment",
         "fields": [
-          "AttachmentId",
-          "FileName",
-          "FileExtension",
-          "UploadDate",
-          "AIStatus"
+          "id",
+          "file-name",
+          "file-extension",
+          "created-at",
+          "ai-status"
         ],
-        "limit": 2000,
+        "permission": "TableExtraction.View",
+        "recordType": "ai.file",
         "search": [
-          "FileName",
-          "FileExtension",
-          "AIStatus"
+          "file-name",
+          "file-extension",
+          "ai-status"
         ],
         "sort": [
-          "-UploadDate",
-          "-AttachmentId"
+          "-created-at",
+          "-id"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "permission": "TableExtraction.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -154,58 +593,72 @@
       "key": "table-extraction-batch",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "createdDate": "created-at",
+          "extractionMethod": "method",
+          "sourceFileName": "file-name",
+          "tableExtractionBatchId": "id",
+          "totalRows": "total-rows"
+        },
         "counts": [
           {
-            "entity": "TableExtractionRow",
-            "foreignKey": "TableExtractionBatchId",
             "name": "unmatched",
+            "parent": "batch",
+            "permission": "TableExtraction.View",
+            "recordType": "ai.table-row",
             "where": {
-              "MatchStatus": "Unmatched"
+              "match-status": "Unmatched"
             }
           },
           {
-            "entity": "TableExtractionRow",
-            "foreignKey": "TableExtractionBatchId",
             "name": "matchedNoInstrument",
+            "parent": "batch",
+            "permission": "TableExtraction.View",
+            "recordType": "ai.table-row",
             "where": {
-              "MatchStatus": "MatchedNoInstrument"
+              "match-status": "MatchedNoInstrument"
             }
           },
           {
-            "entity": "TableExtractionRow",
-            "foreignKey": "TableExtractionBatchId",
             "name": "matchedHasInstrument",
+            "parent": "batch",
+            "permission": "TableExtraction.View",
+            "recordType": "ai.table-row",
             "where": {
-              "MatchStatus": "MatchedHasInstrument"
+              "match-status": "MatchedHasInstrument"
             }
           },
           {
-            "entity": "TableExtractionRow",
-            "foreignKey": "TableExtractionBatchId",
             "name": "confirmed",
+            "parent": "batch",
+            "permission": "TableExtraction.View",
+            "recordType": "ai.table-row",
             "where": {
-              "MatchStatus": "Confirmed"
+              "match-status": "Confirmed"
             }
           },
           {
-            "entity": "TableExtractionRow",
-            "foreignKey": "TableExtractionBatchId",
             "name": "rejected",
+            "parent": "batch",
+            "permission": "TableExtraction.View",
+            "recordType": "ai.table-row",
             "where": {
-              "MatchStatus": "Rejected"
+              "match-status": "Rejected"
             }
           }
         ],
-        "entity": "TableExtractionBatch",
         "fields": [
-          "SourceFileName",
-          "ExtractionMethod",
-          "TotalRows",
-          "CreatedDate"
+          "id",
+          "file-name",
+          "method",
+          "total-rows",
+          "created-at"
         ],
-        "search": []
+        "permission": "TableExtraction.View",
+        "recordType": "ai.table-batch"
       },
-      "provider": "entity",
+      "permission": "TableExtraction.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -213,65 +666,384 @@
       "key": "table-extraction-batch-rows",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "cableNo": "cable-no",
+          "dcsTagNo": "dcs-tag-no",
+          "equipment": "equipmentTag",
+          "instrument": "instrumentNo",
+          "junctionBox": "junction-box",
+          "matchStatus": "match-status",
+          "matchedEquipmentId": "equipment",
+          "resultInstrumentId": "instrument",
+          "tableExtractionRowId": "id",
+          "tag": "tag-number"
+        },
         "computed": [
           {
-            "expression": "coalesce(TagNumber, '-')",
-            "name": "tag",
-            "sortable": true
+            "expression": "row['match-status'] == 'Confirmed' or row['match-status'] == 'Rejected'",
+            "name": "reviewed"
           },
           {
-            "expression": "MatchStatus == 'Confirmed' or MatchStatus == 'Rejected'",
-            "name": "reviewed",
-            "sortable": true
+            "expression": "isEmpty(row.instrument) ? '' : '#' + text(row.instrument)",
+            "name": "instrumentNo"
           },
           {
-            "expression": "if(ResultInstrumentId == null, '', '#' + text(ResultInstrumentId))",
-            "name": "instrument"
-          },
-          {
-            "expression": "MatchStatus == 'MatchedNoInstrument' or MatchStatus == 'MatchedHasInstrument'",
+            "expression": "row['match-status'] == 'MatchedNoInstrument' or row['match-status'] == 'MatchedHasInstrument'",
             "name": "canConfirm"
           },
           {
-            "expression": "MatchStatus == 'Unmatched'",
+            "expression": "row['match-status'] == 'Unmatched'",
             "name": "canLink"
           }
         ],
-        "entity": "TableExtractionRow",
         "fields": [
-          "TagNumber",
-          "Description",
-          "JunctionBox",
-          "CableNo",
-          "DcsTagNo",
-          "MatchStatus",
-          "MatchedEquipmentId",
-          "ResultInstrumentId"
+          "id",
+          "tag-number",
+          "description",
+          "junction-box",
+          "cable-no",
+          "dcs-tag-no",
+          "match-status",
+          "equipment",
+          "instrument"
         ],
         "lookups": [
           {
-            "entity": "Equipment",
-            "foreignKey": "MatchedEquipmentId",
+            "field": "equipment",
             "label": "TagNumber",
-            "name": "equipment"
+            "labelAccess": "grid",
+            "name": "equipmentTag"
           }
         ],
+        "orderBy": [
+          {
+            "expression": "row['match-status'] == 'Confirmed' or row['match-status'] == 'Rejected'"
+          }
+        ],
+        "permission": "TableExtraction.View",
+        "recordType": "ai.table-row",
         "search": [
-          "TagNumber",
-          "Description",
-          "JunctionBox",
-          "CableNo",
-          "DcsTagNo"
+          "tag-number",
+          "description",
+          "junction-box",
+          "cable-no",
+          "dcs-tag-no"
         ],
         "sort": [
-          "reviewed",
-          "tag"
+          "tag-number"
         ],
         "where": {
-          "TableExtractionBatchId": "param:batchId"
+          "batch": "param:batchId"
         }
       },
-      "provider": "entity",
+      "permission": "TableExtraction.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/table-extraction-chosen": {
+      "key": "table-extraction-chosen",
+      "kind": "data-source",
+      "parameters": {
+        "computed": [
+          {
+            "expression": "coalesce(row['tag-number'], '#' + text(row.id))",
+            "name": "label"
+          }
+        ],
+        "fields": [
+          "id",
+          "tag-number"
+        ],
+        "permission": "TableExtraction.Approve",
+        "recordType": "ai.table-row",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "id": {
+            "in": "param:ids"
+          }
+        }
+      },
+      "permission": "TableExtraction.Approve",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/table-extraction-equipment": {
+      "key": "table-extraction-equipment",
+      "kind": "data-source",
+      "parameters": {
+        "counts": [
+          {
+            "everyRow": true,
+            "name": "instruments",
+            "parent": "equipment",
+            "permission": "TableExtraction.View",
+            "recordType": "assets.instrument"
+          }
+        ],
+        "fields": [
+          "id",
+          "tag-number"
+        ],
+        "permission": "TableExtraction.View",
+        "recordType": "assets.equipment",
+        "sort": [
+          "id"
+        ]
+      },
+      "permission": "TableExtraction.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/table-extraction-equipment-keys": {
+      "key": "table-extraction-equipment-keys",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "permission": "TableExtraction.View",
+        "source": "table-extraction-equipment",
+        "stages": [
+          {
+            "compute": {
+              "key": "upper(alphanumeric(coalesce(row['tag-number'], '')))"
+            }
+          }
+        ]
+      },
+      "permission": "TableExtraction.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/table-extraction-file": {
+      "key": "table-extraction-file",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id",
+          "file-name",
+          "file-path"
+        ],
+        "permission": "TableExtraction.View",
+        "recordType": "ai.file",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "TableExtraction.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/table-extraction-read-head": {
+      "key": "table-extraction-read-head",
+      "kind": "data-source",
+      "parameters": {
+        "answer": {
+          "about": {
+            "fields": {
+              "area": "string or null",
+              "discipline": "one of [\"Instrumentation\", \"Electrical\", \"Process\", \"Other\"] or null",
+              "documentNo": "string or null",
+              "documentType": "one of [\"Wiring Diagram\", \"Instrument Index\", \"I/O List\", \"Marshalling List\", \"Loop Drawing\", \"Other\"] or null",
+              "revisionNo": "string or null",
+              "system": "string or null",
+              "title": "string or null",
+              "unit": "string or null",
+              "vendorName": "string or null"
+            },
+            "name": "documentInfo"
+          },
+          "lists": {
+            "rows": {
+              "fields": {
+                "cableNo": "string or null",
+                "dcsTagNo": "string or null",
+                "description": "string or null",
+                "instrumentType": "string or null",
+                "ioAddress": "string or null",
+                "ioCard": "string or null",
+                "ioChannel": "string or null",
+                "junctionBox": "string or null",
+                "location": "string or null",
+                "loopNo": "string or null",
+                "marshallingCabinet": "string or null",
+                "marshallingTerminal": "string or null",
+                "rawExtra": "{ \"anyOtherColumnName\": \"value\" }",
+                "remarks": "string or null",
+                "service": "string or null",
+                "signalClass": "one of [\"AI\", \"AO\", \"DI\", \"DO\", \"Pulse\", \"Communication\", \"Other\"] or null",
+                "signalType": "string or null",
+                "spareOrHotSpare": "boolean or null",
+                "system": "one of [\"DCS\", \"ESD\", \"F&G\", \"PLC\", \"Other\"] or null",
+                "systemCabinet": "string or null",
+                "tagNumber": "string or null",
+                "terminal": "string or null"
+              },
+              "key": "tagNumber",
+              "needs": [
+                "tagNumber",
+                "description",
+                "dcsTagNo",
+                "loopNo",
+                "cableNo",
+                "remarks"
+              ],
+              "rest": "rawExtra"
+            }
+          }
+        },
+        "args": {
+          "id": "param:id"
+        },
+        "ask": {
+          "chars": 12000,
+          "pieces": true,
+          "prompt": "You are an expert instrumentation engineer extracting structured data from industrial engineering tables\n(Wiring Connection Diagrams, Instrument Index, Marshalling Lists, I/O Lists, Loop Drawings).\n\nYour job is to read the table text below and return ONLY one valid JSON object.\nNo markdown, no code fences, no explanation before or after the JSON.\n\nRules:\n1. Extract EVERY instrument/tag row you can find. Do not skip rows.\n2. Prefer exact tag numbers as written (e.g. 80-ZX-33700, 80-TT-100101, ESD-3001).\n3. If a column value is missing or unreadable, use null. Never invent values.\n4. Normalize empty cells to null.\n5. One row in the source table = one object in \"rows\".\n6. If a row has no tag number and is only a continuation of the previous row's text (e.g. a wrapped\n   description line), do NOT invent a tag number for it - either merge its text into the previous row's\n   \"remarks\"/\"description\", or omit the row entirely. Never fabricate a tagNumber to satisfy the schema.\n7. If the text is only a partial page/chunk, still extract all complete rows visible in this chunk, and\n   add a note to \"warnings\" if the chunk appears to be cut off mid-table.\n8. Keep original spelling of cabinets, cables, terminals (e.g. 80-EM-001, 80-EM-003).\n\nTarget JSON shape:\n\n{shape}\n\nMapping guidance (common column headers → fields):\n- Instrument Tag No / Tag No / Tag → tagNumber\n- Description / Service / Function → description or service\n- Signal Type / Signal → signalType\n- AI/AO/DI/DO → signalClass\n- Junction Box / JB → junctionBox\n- Terminal / TB → terminal\n- Cable No / Cable → cableNo\n- Marshalling Cabinet / Marshaling / MC → marshallingCabinet\n- System Cabinet / System Cab → systemCabinet\n- I/O Card / Module / Slot → ioCard\n- Channel / Ch → ioChannel\n- Address → ioAddress\n- DCS Tag / System Tag → dcsTagNo\n- Loop No / Loop → loopNo\n- HOT SPARE / Spare → spareOrHotSpare = true\n\nDocument context (use as hint, do not invent data): {hint}\n\nTable / document text:\n---START---\n{text}\n---END---\n\nReturn only the JSON object now.\n"
+        },
+        "file": "file-path",
+        "head": {
+          "confidence": "row.read == 'table' ? 1 : round(0.4 + (row.rowsCount > 0 ? 0.3 : 0) + (row.usedOcr ? 0 : 0.1) + (row.warningCount == 0 ? 0.1 : 0), 1)",
+          "summary": {
+            "en": "(isEmpty(row.title) ? '' : row.title + ' - ') + text(row.rowsCount) + ' rows read from ' + text(row.understood) + ' of ' + text(row.pieces) + (row.read == 'table' ? ' pages, without AI' : ' parts')",
+            "fa": "(isEmpty(row.title) ? '' : row.title + ' - ') + text(row.rowsCount) + ' ردیف از ' + text(row.understood) + ' تا از ' + text(row.pieces) + (row.read == 'table' ? ' صفحه، بدون هوش مصنوعی' : ' بخش سند')"
+          }
+        },
+        "hint": "hint",
+        "name": "file-name",
+        "part": "head",
+        "permission": "TableExtraction.View",
+        "read": "ask",
+        "readWhen": {
+          "table": "param.mode == 'nai'"
+        },
+        "source": "table-extraction-file",
+        "table": {
+          "about": {
+            "documentNo": [
+              "Doc. No.:",
+              "Doc No:"
+            ],
+            "revisionNo": [
+              "Rev :",
+              "Rev:"
+            ]
+          },
+          "anchor": "tagNumber",
+          "columns": {
+            "cableNo": "cable",
+            "dcsTagNo": "dcs.*tag|tag.*dcs",
+            "description": "description|service",
+            "ioAddress": "address",
+            "ioCard": "i/?o.*(card|base|module)|(card|base|module).*i/?o",
+            "ioChannel": "channel",
+            "junctionBox": "junction",
+            "loopNo": "loop",
+            "marshallingCabinet": "marshalling",
+            "marshallingTerminal": "marshalling.*terminal|terminal.*marshalling",
+            "remarks": "note|remark",
+            "signalClass": "signal.*(class|type)|(class|type).*signal",
+            "system": "system",
+            "systemCabinet": "system.*cabinet|cabinet.*system",
+            "tagNumber": "tag",
+            "terminal": "terminal"
+          },
+          "flags": {
+            "spareOrHotSpare": "SPARE"
+          },
+          "heading": {
+            "counting": [
+              "no",
+              "no.",
+              "sno",
+              "s.no",
+              "s.no.",
+              "sl.no",
+              "sl.no.",
+              "item",
+              "item no",
+              "item no.",
+              "#"
+            ],
+            "least": 3,
+            "words": [
+              "tag",
+              "no",
+              "description",
+              "service",
+              "junction",
+              "box",
+              "cable",
+              "terminal",
+              "marshalling",
+              "cabinet",
+              "equipment",
+              "type",
+              "channel",
+              "address",
+              "dcs",
+              "loop",
+              "system",
+              "signal",
+              "note",
+              "remark",
+              "spare",
+              "position",
+              "module",
+              "base",
+              "field",
+              "instrument"
+            ]
+          },
+          "list": "rows",
+          "moves": [
+            {
+              "from": [
+                "junctionBox",
+                "cableNo",
+                "marshallingCabinet"
+              ],
+              "pattern": "\\b\\d+\\s*\\([+-]\\)",
+              "to": "terminal"
+            }
+          ],
+          "overlap": {
+            "tagNumber": "description"
+          }
+        }
+      },
+      "permission": "TableExtraction.View",
+      "provider": "file-analysis",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/table-extraction-read-rows": {
+      "key": "table-extraction-read-rows",
+      "kind": "data-source",
+      "parameters": {
+        "part": "rows",
+        "permission": "TableExtraction.View",
+        "setup": "table-extraction-read-head"
+      },
+      "permission": "TableExtraction.View",
+      "provider": "file-analysis",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/table-extraction-read-warnings": {
+      "key": "table-extraction-read-warnings",
+      "kind": "data-source",
+      "parameters": {
+        "part": "warnings",
+        "permission": "TableExtraction.View",
+        "setup": "table-extraction-read-head"
+      },
+      "permission": "TableExtraction.View",
+      "provider": "file-analysis",
       "providerGate": true,
       "serves": "grid"
     },
@@ -279,15 +1051,93 @@
       "key": "table-extraction-rows",
       "kind": "data-source",
       "parameters": {
-        "action": "AnalysisRows",
         "args": {
-          "attachmentId": "param:attachmentId",
-          "hint": "param:hint",
-          "mode": "param:mode"
+          "hint": "param:hint?",
+          "id": "param:attachmentId",
+          "mode": "param:mode?"
         },
-        "model": "TablePage"
+        "permission": "TableExtraction.View",
+        "source": "table-extraction-read-rows",
+        "stages": [
+          {
+            "compute": {
+              "about": "isEmpty(row.description) ? (isEmpty(row.service) ? '-' : row.service) : row.description",
+              "box": "(isEmpty(row.junctionBox) ? '-' : row.junctionBox) + ' / ' + (isEmpty(row.terminal) ? '-' : row.terminal)",
+              "cabinet": "(isEmpty(row.marshallingCabinet) ? '-' : row.marshallingCabinet) + ' / ' + (isEmpty(row.marshallingTerminal) ? '-' : row.marshallingTerminal)",
+              "cable": "(isEmpty(row.cableNo) ? '-' : row.cableNo)",
+              "card": "(isEmpty(row.ioCard) ? '-' : row.ioCard) + ' / ' + (isEmpty(row.ioChannel) ? '-' : row.ioChannel)",
+              "extra": "(isEmpty(row.rawExtraText) ? '-' : row.rawExtraText)",
+              "loop": "(isEmpty(row.loopNo) ? '-' : row.loopNo)",
+              "note": "(isEmpty(row.remarks) ? '-' : row.remarks)",
+              "signal": "trim((isEmpty(row.signalType) ? '-' : row.signalType) + (isEmpty(row.signalClass) ? '' : ' (' + row.signalClass + ')'))",
+              "spare": "row.spareOrHotSpare == true ? 'Yes' : '-'",
+              "sys": "(isEmpty(row.system) ? '-' : row.system)",
+              "tag": "(isEmpty(row.tagNumber) ? '-' : row.tagNumber)"
+            }
+          },
+          {
+            "select": {
+              "cable": "cable",
+              "description": "about",
+              "id": "id",
+              "ioCard": "card",
+              "junctionBoxTerminal": "box",
+              "loop": "loop",
+              "marshalling": "cabinet",
+              "rawExtra": "extra",
+              "remarks": "note",
+              "signal": "signal",
+              "spare": "spare",
+              "system": "sys",
+              "tag": "tag"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "TableExtraction.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/table-extraction-staged-rows": {
+      "key": "table-extraction-staged-rows",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "hint": "param:hint?",
+          "id": "param:id",
+          "mode": "param:mode?"
+        },
+        "maxRows": 50000,
+        "permission": "TableExtraction.View",
+        "source": "table-extraction-read-rows",
+        "stages": [
+          {
+            "compute": {
+              "key": "upper(alphanumeric(coalesce(row['tagNumber'], '')))"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "equipment": "id",
+                "instruments": "instruments"
+              },
+              "match": {
+                "key": "key"
+              },
+              "source": "table-extraction-equipment-keys"
+            }
+          },
+          {
+            "compute": {
+              "status": "isEmpty(row.equipment) ? 'Unmatched' : (row.instruments > 0 ? 'MatchedHasInstrument' : 'MatchedNoInstrument')"
+            }
+          }
+        ]
+      },
+      "permission": "TableExtraction.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -295,15 +1145,24 @@
       "key": "table-extraction-warnings",
       "kind": "data-source",
       "parameters": {
-        "action": "AnalysisWarnings",
         "args": {
-          "attachmentId": "param:attachmentId",
-          "hint": "param:hint",
-          "mode": "param:mode"
+          "hint": "param:hint?",
+          "id": "param:attachmentId",
+          "mode": "param:mode?"
         },
-        "model": "TablePage"
+        "permission": "TableExtraction.View",
+        "source": "table-extraction-read-warnings",
+        "stages": [
+          {
+            "select": {
+              "id": "id",
+              "warning": "text"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "TableExtraction.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -334,6 +1193,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "ids": {
@@ -357,6 +1217,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -396,6 +1257,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "ids": {
@@ -419,6 +1281,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -459,6 +1322,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -482,6 +1346,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rowId": {
@@ -505,6 +1370,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -545,6 +1411,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentTagNumber": {
@@ -568,6 +1435,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rowId": {
@@ -591,6 +1459,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -631,6 +1500,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentTagNumber": {
@@ -654,6 +1524,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rowId": {
@@ -677,6 +1548,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -717,6 +1589,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -740,6 +1613,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rowId": {
@@ -763,6 +1637,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -803,6 +1678,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "comment": {
@@ -826,6 +1702,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rowId": {
@@ -849,6 +1726,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -889,6 +1767,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "comment": {
@@ -912,6 +1791,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "rowId": {
@@ -935,6 +1815,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2582,6 +3463,7 @@
   "definitions": {
     "action": [
       "table-extraction-bulk-confirm",
+      "table-extraction-confirm-match",
       "table-extraction-confirm-row",
       "table-extraction-confirm-row-manual",
       "table-extraction-reject-row",
@@ -2592,7 +3474,15 @@
       "table-extraction-attachments",
       "table-extraction-batch",
       "table-extraction-batch-rows",
+      "table-extraction-chosen",
+      "table-extraction-equipment",
+      "table-extraction-equipment-keys",
+      "table-extraction-file",
+      "table-extraction-read-head",
+      "table-extraction-read-rows",
+      "table-extraction-read-warnings",
       "table-extraction-rows",
+      "table-extraction-staged-rows",
       "table-extraction-warnings"
     ],
     "form": [
@@ -2617,7 +3507,11 @@
       "kind": "Link",
       "order": 40,
       "parent": "admin.sub.ai",
-      "rule": "Module:Administration&Perm:TableExtraction.View",
+      "rule": "Always",
+      "title": {
+        "en": "Table Extraction",
+        "fa": "استخراج جدول"
+      },
       "titleKey": "Table Extraction",
       "url": "/p/table-extraction"
     }
@@ -2808,6 +3702,7 @@
     "DisciplineEngineer": {
       "may": {
         "/a/table-extraction-bulk-confirm": true,
+        "/a/table-extraction-confirm-match": true,
         "/a/table-extraction-confirm-row": true,
         "/a/table-extraction-confirm-row-manual": true,
         "/a/table-extraction-reject-row": true,
@@ -2816,7 +3711,15 @@
         "/d/table-extraction-attachments": true,
         "/d/table-extraction-batch": true,
         "/d/table-extraction-batch-rows": true,
+        "/d/table-extraction-chosen": true,
+        "/d/table-extraction-equipment": true,
+        "/d/table-extraction-equipment-keys": true,
+        "/d/table-extraction-file": true,
+        "/d/table-extraction-read-head": true,
+        "/d/table-extraction-read-rows": true,
+        "/d/table-extraction-read-warnings": true,
         "/d/table-extraction-rows": true,
+        "/d/table-extraction-staged-rows": true,
         "/d/table-extraction-warnings": true,
         "/f/table-extraction-bulk-confirm": true,
         "/f/table-extraction-bulk-confirm/{id}": true,
@@ -2830,7 +3733,9 @@
         "/p/table-extraction-result": true,
         "/p/table-extraction-review": true
       },
-      "menu": {},
+      "menu": {
+        "admin.tables": true
+      },
       "shows": {
         "/p/table-extraction": {
           "intro": true,
@@ -2876,7 +3781,6 @@
     },
     "DocumentController": {
       "may": {
-        "/d/table-extraction-attachments": true,
         "/f/table-extraction-bulk-confirm": true,
         "/f/table-extraction-bulk-confirm/{id}": true,
         "/f/table-extraction-confirm-row": true,
@@ -2892,6 +3796,7 @@
     "EngineeringManager": {
       "may": {
         "/a/table-extraction-bulk-confirm": true,
+        "/a/table-extraction-confirm-match": true,
         "/a/table-extraction-confirm-row": true,
         "/a/table-extraction-confirm-row-manual": true,
         "/a/table-extraction-reject-row": true,
@@ -2900,7 +3805,15 @@
         "/d/table-extraction-attachments": true,
         "/d/table-extraction-batch": true,
         "/d/table-extraction-batch-rows": true,
+        "/d/table-extraction-chosen": true,
+        "/d/table-extraction-equipment": true,
+        "/d/table-extraction-equipment-keys": true,
+        "/d/table-extraction-file": true,
+        "/d/table-extraction-read-head": true,
+        "/d/table-extraction-read-rows": true,
+        "/d/table-extraction-read-warnings": true,
         "/d/table-extraction-rows": true,
+        "/d/table-extraction-staged-rows": true,
         "/d/table-extraction-warnings": true,
         "/f/table-extraction-bulk-confirm": true,
         "/f/table-extraction-bulk-confirm/{id}": true,
@@ -2914,7 +3827,9 @@
         "/p/table-extraction-result": true,
         "/p/table-extraction-review": true
       },
-      "menu": {},
+      "menu": {
+        "admin.tables": true
+      },
       "shows": {
         "/p/table-extraction": {
           "intro": true,
@@ -2961,6 +3876,7 @@
     "EngineeringSupervisor": {
       "may": {
         "/a/table-extraction-bulk-confirm": true,
+        "/a/table-extraction-confirm-match": true,
         "/a/table-extraction-confirm-row": true,
         "/a/table-extraction-confirm-row-manual": true,
         "/a/table-extraction-reject-row": true,
@@ -2969,7 +3885,15 @@
         "/d/table-extraction-attachments": true,
         "/d/table-extraction-batch": true,
         "/d/table-extraction-batch-rows": true,
+        "/d/table-extraction-chosen": true,
+        "/d/table-extraction-equipment": true,
+        "/d/table-extraction-equipment-keys": true,
+        "/d/table-extraction-file": true,
+        "/d/table-extraction-read-head": true,
+        "/d/table-extraction-read-rows": true,
+        "/d/table-extraction-read-warnings": true,
         "/d/table-extraction-rows": true,
+        "/d/table-extraction-staged-rows": true,
         "/d/table-extraction-warnings": true,
         "/f/table-extraction-bulk-confirm": true,
         "/f/table-extraction-bulk-confirm/{id}": true,
@@ -2983,7 +3907,9 @@
         "/p/table-extraction-result": true,
         "/p/table-extraction-review": true
       },
-      "menu": {},
+      "menu": {
+        "admin.tables": true
+      },
       "shows": {
         "/p/table-extraction": {
           "intro": true,
@@ -3380,6 +4306,7 @@
     "MaintenanceEngineer": {
       "may": {
         "/a/table-extraction-bulk-confirm": true,
+        "/a/table-extraction-confirm-match": true,
         "/a/table-extraction-confirm-row": true,
         "/a/table-extraction-confirm-row-manual": true,
         "/a/table-extraction-reject-row": true,
@@ -3388,7 +4315,15 @@
         "/d/table-extraction-attachments": true,
         "/d/table-extraction-batch": true,
         "/d/table-extraction-batch-rows": true,
+        "/d/table-extraction-chosen": true,
+        "/d/table-extraction-equipment": true,
+        "/d/table-extraction-equipment-keys": true,
+        "/d/table-extraction-file": true,
+        "/d/table-extraction-read-head": true,
+        "/d/table-extraction-read-rows": true,
+        "/d/table-extraction-read-warnings": true,
         "/d/table-extraction-rows": true,
+        "/d/table-extraction-staged-rows": true,
         "/d/table-extraction-warnings": true,
         "/f/table-extraction-bulk-confirm": true,
         "/f/table-extraction-bulk-confirm/{id}": true,
@@ -3402,7 +4337,9 @@
         "/p/table-extraction-result": true,
         "/p/table-extraction-review": true
       },
-      "menu": {},
+      "menu": {
+        "admin.tables": true
+      },
       "shows": {
         "/p/table-extraction": {
           "intro": true,
@@ -3953,6 +4890,7 @@
     "SystemAdmin": {
       "may": {
         "/a/table-extraction-bulk-confirm": true,
+        "/a/table-extraction-confirm-match": true,
         "/a/table-extraction-confirm-row": true,
         "/a/table-extraction-confirm-row-manual": true,
         "/a/table-extraction-reject-row": true,
@@ -3961,7 +4899,15 @@
         "/d/table-extraction-attachments": true,
         "/d/table-extraction-batch": true,
         "/d/table-extraction-batch-rows": true,
+        "/d/table-extraction-chosen": true,
+        "/d/table-extraction-equipment": true,
+        "/d/table-extraction-equipment-keys": true,
+        "/d/table-extraction-file": true,
+        "/d/table-extraction-read-head": true,
+        "/d/table-extraction-read-rows": true,
+        "/d/table-extraction-read-warnings": true,
         "/d/table-extraction-rows": true,
+        "/d/table-extraction-staged-rows": true,
         "/d/table-extraction-warnings": true,
         "/f/table-extraction-bulk-confirm": true,
         "/f/table-extraction-bulk-confirm/{id}": true,
@@ -4027,7 +4973,14 @@
         "/d/table-extraction-attachments": true,
         "/d/table-extraction-batch": true,
         "/d/table-extraction-batch-rows": true,
+        "/d/table-extraction-equipment": true,
+        "/d/table-extraction-equipment-keys": true,
+        "/d/table-extraction-file": true,
+        "/d/table-extraction-read-head": true,
+        "/d/table-extraction-read-rows": true,
+        "/d/table-extraction-read-warnings": true,
         "/d/table-extraction-rows": true,
+        "/d/table-extraction-staged-rows": true,
         "/d/table-extraction-warnings": true,
         "/f/table-extraction-bulk-confirm": true,
         "/f/table-extraction-bulk-confirm/{id}": true,
@@ -4041,7 +4994,9 @@
         "/p/table-extraction-result": true,
         "/p/table-extraction-review": true
       },
-      "menu": {},
+      "menu": {
+        "admin.tables": true
+      },
       "shows": {
         "/p/table-extraction": {
           "intro": true,

@@ -1,153 +1,330 @@
 {
   "addresses": {
     "/a/reading-import-commit": {
-      "handler": "operation.invoke",
+      "handler": "record.import.commit",
       "handlerGate": true,
       "key": "reading-import-commit",
       "kind": "action",
       "parameters": {
-        "action": "Commit",
-        "args": {
-          "batchId": "field:batchId"
-        },
-        "model": "ConditionReadingImport"
-      },
-      "redirect": "/p/reading-import-review?batchId={batchId}",
-      "success": {
-        "en": "The import was committed; the batch shows the counts.",
-        "fa": "ورود داده تأیید شد؛ شمارش‌ها در دسته دیده می‌شود."
+        "batchField": "id",
+        "profile": "reading-import-stage",
+        "recordType": "reliability.condition-reading",
+        "redirect": "/p/staged-import-review?batchId={id}&import=reading-import"
       }
     },
     "/a/reading-import-discard": {
-      "handler": "entity.delete",
+      "handler": "record.import.discard",
       "handlerGate": true,
       "key": "reading-import-discard",
       "kind": "action",
       "parameters": {
-        "entity": "ConditionReadingImportBatch"
-      },
-      "redirect": "/p/reading-import",
-      "success": {
-        "en": "The batch was discarded.",
-        "fa": "دسته دور ریخته شد."
+        "batchField": "id",
+        "profile": "reading-import-stage",
+        "recordType": "reliability.condition-reading",
+        "redirect": "/p/reading-import"
       }
     },
-    "/a/reading-import-toggle-row": {
-      "handler": "entity.update",
+    "/a/reading-import-errors": {
+      "handler": "record.import.errors",
       "handlerGate": true,
-      "key": "reading-import-toggle-row",
+      "key": "reading-import-errors",
       "kind": "action",
       "parameters": {
-        "deny": [
-          {
-            "message": {
-              "en": "A row with an unresolved point, a conflicting point or a validation error cannot be included.",
-              "fa": "ردیفی که نقطه‌ی نامشخص، نقطه‌ی متعارض یا خطای اعتبارسنجی دارد، شامل نمی‌شود."
-            },
-            "when": "values.include == 'true' and row.Status in ['UnresolvedPoint', 'ConflictPoint', 'ValidationError']"
-          }
-        ],
-        "entity": "ConditionReadingImportRow",
+        "batchField": "id",
+        "get": true,
+        "profile": "reading-import-stage",
+        "recordType": "reliability.condition-reading"
+      }
+    },
+    "/a/reading-import-reject": {
+      "handler": "record.import.reject",
+      "handlerGate": true,
+      "key": "reading-import-reject",
+      "kind": "action",
+      "parameters": {
+        "batchField": "id",
+        "profile": "reading-import-stage",
+        "recordType": "reliability.condition-reading",
+        "redirect": "/p/reading-import"
+      }
+    },
+    "/a/reading-import-row-exclude": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "reading-import-row-exclude",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "decision": "Exclude"
+        },
         "map": {
-          "include": "IncludeInCommit"
-        }
+          "decision": "decision"
+        },
+        "recordType": "staged-import-row"
       },
-      "redirect": "/p/reading-import-review?batchId={batchId}",
       "success": {
-        "en": "The row was updated.",
-        "fa": "ردیف به‌روز شد."
+        "en": "Row excluded from commit.",
+        "fa": "ردیف از ثبت نهایی کنار گذاشته شد."
       }
     },
-    "/a/reading-import-upload": {
-      "handler": "operation.invoke",
+    "/a/reading-import-row-include": {
+      "handler": "record.update",
       "handlerGate": true,
-      "key": "reading-import-upload",
+      "key": "reading-import-row-include",
       "kind": "action",
       "parameters": {
-        "action": "Upload",
-        "args": {
-          "employeeId": "context:employeeId",
-          "file": "file:file",
-          "fileName": "field:fileName"
+        "defaults": {
+          "decision": "Include"
         },
-        "model": "ConditionReadingImport",
-        "upload": {
-          "maxFileMb": 20,
-          "profile": "spreadsheet"
-        }
+        "map": {
+          "decision": "decision"
+        },
+        "recordType": "staged-import-row"
       },
-      "redirect": "/p/reading-import",
       "success": {
-        "en": "The file was staged; open the new batch to review it.",
-        "fa": "فایل مرحله‌بندی شد؛ دسته‌ی جدید را برای بررسی باز کنید."
+        "en": "Row included for commit.",
+        "fa": "ردیف برای ثبت نهایی انتخاب شد."
       }
     },
-    "/d/reading-import-batch": {
-      "key": "reading-import-batch",
-      "kind": "data-source",
+    "/a/reading-import-stage": {
+      "handler": "record.import.stage",
+      "handlerGate": true,
+      "key": "reading-import-stage",
+      "kind": "action",
       "parameters": {
-        "action": "Batch",
-        "args": {
-          "batchId": "param:batchId"
+        "columns": {
+          "equipment-tag": [
+            "equipmenttag",
+            "tag",
+            "tagnumber",
+            "equipment"
+          ],
+          "notes": [
+            "notes",
+            "remarks",
+            "description"
+          ],
+          "point": [
+            "pointtag",
+            "point",
+            "monitoringpoint",
+            "cmpoint"
+          ],
+          "reading-date": [
+            "readingdate",
+            "date",
+            "measurementdate"
+          ],
+          "source": [
+            "source"
+          ],
+          "value": [
+            "value",
+            "reading",
+            "measurementvalue"
+          ]
         },
-        "model": "ConditionReadingImport"
-      },
-      "provider": "operation",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/reading-import-batches": {
-      "key": "reading-import-batches",
-      "kind": "data-source",
-      "parameters": {
-        "action": "Batches",
-        "model": "ConditionReadingImport"
-      },
-      "provider": "operation",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/reading-import-rows": {
-      "key": "reading-import-rows",
-      "kind": "data-source",
-      "parameters": {
-        "action": "Rows",
-        "args": {
-          "batchId": "param:batchId",
-          "status": "param:status"
+        "file": "file",
+        "fill": {
+          "read": [
+            {
+              "as": "point",
+              "entity": "ConditionMonitoringPoint",
+              "id": "values.point"
+            },
+            {
+              "as": "profile",
+              "entity": "EvaluationProfile",
+              "id": "point.EvaluationProfileId"
+            },
+            {
+              "as": "limit",
+              "band": {
+                "by": "Status",
+                "high": "HighValue",
+                "highInclusive": "HighInclusive",
+                "low": "LowValue",
+                "lowInclusive": "LowInclusive",
+                "order": [
+                  "Critical",
+                  "Alarm",
+                  "Warning",
+                  "Normal"
+                ],
+                "value": "values.value"
+              },
+              "entity": "EvaluationLimit",
+              "where": {
+                "EvaluationProfileId": "profile.EvaluationProfileId",
+                "IsActive": true
+              }
+            }
+          ],
+          "set": {
+            "evaluation-profile": "profile.EvaluationProfileId",
+            "evaluation-profile-version": "profile.Version",
+            "evaluation-status": "coalesce(limit.Status, 'NotEvaluated')",
+            "is-alarm": "values.value < point.AlarmThresholdLow or values.value > point.AlarmThresholdHigh"
+          }
         },
-        "model": "ConditionReadingImport"
+        "folder": "reliability/reading-imports",
+        "header": {
+          "detect": {
+            "keys": [
+              "tag",
+              "date",
+              "value",
+              "point"
+            ],
+            "match": "contains",
+            "scan": 6
+          }
+        },
+        "identityKey": [
+          "point",
+          "reading-date"
+        ],
+        "inFileDuplicate": "warn",
+        "invalidFirst": true,
+        "lookups": {
+          "point": {
+            "code": "Tag",
+            "match": [
+              "code"
+            ],
+            "name": "Tag",
+            "parent": "EquipmentId",
+            "parentCode": {
+              "code": "TagNumber",
+              "entity": "Equipment",
+              "source": "equipment-tag"
+            }
+          }
+        },
+        "mappingVersion": "condition-reading-v1",
+        "maxRows": 5000,
+        "normalizers": {
+          "notes": "trim",
+          "source": "trim",
+          "value": "number"
+        },
+        "permissions": {
+          "commit": "ConditionReadingImport.Approve",
+          "discard": "ConditionReadingImport.Delete",
+          "read": "ConditionReadingImport.View",
+          "reject": "ConditionReadingImport.Approve",
+          "stage": "ConditionReadingImport.Create"
+        },
+        "profile": "reading-import-stage",
+        "recordType": "reliability.condition-reading",
+        "redirect": "/p/staged-import-review?batchId={id}&import=reading-import",
+        "required": [
+          "equipment-tag",
+          "point",
+          "reading-date",
+          "value"
+        ],
+        "sheets": {
+          "mode": "first"
+        },
+        "skipRowWhen": {
+          "allBlank": [
+            "equipment-tag",
+            "point",
+            "reading-date"
+          ]
+        },
+        "statuses": {
+          "ambiguous": "ConflictPoint",
+          "duplicateExisting": "Duplicate",
+          "duplicateInFile": "Duplicate",
+          "invalid": "ValidationError",
+          "new": "New",
+          "unresolved": "UnresolvedPoint"
+        },
+        "transient": [
+          "equipment-tag"
+        ]
       },
-      "provider": "operation",
+      "success": {
+        "en": "The workbook was staged for review.",
+        "fa": "فایل برای بازبینی مرحله‌بندی شد."
+      }
+    },
+    "/a/reading-import-template": {
+      "handler": "record.import.template",
+      "handlerGate": true,
+      "key": "reading-import-template",
+      "kind": "action",
+      "parameters": {
+        "get": true,
+        "profile": "reading-import-stage",
+        "recordType": "reliability.condition-reading"
+      }
+    },
+    "/d/reading-import-batches-grid": {
+      "key": "reading-import-batches-grid",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "mappingVersion",
+          "parentRecordId",
+          "fileName",
+          "fileSha256",
+          "status",
+          "totalRows",
+          "validRows",
+          "invalidRows",
+          "duplicateRows",
+          "committedRows",
+          "committedBy",
+          "committedAt",
+          "createdAtUtc"
+        ],
+        "recordType": "staged-import-batch",
+        "search": [
+          "fileName",
+          "mappingVersion",
+          "fileSha256"
+        ],
+        "sort": [
+          "-createdAtUtc"
+        ],
+        "where": {
+          "targetRecordType": "reliability.condition-reading"
+        }
+      },
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
     "/f/reading-import-commit": {
       "fieldOrder": [
-        "batchId"
+        "id"
       ],
       "fields": {
-        "batchId": {
+        "id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی دسته"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "batchId",
+          "name": "id",
           "ordered": false,
           "owner": "application",
-          "readOnly": false,
+          "readOnly": true,
           "reload": false,
           "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -156,36 +333,37 @@
       "mode": "create",
       "submits": "/a/reading-import-commit",
       "title": {
-        "en": "Commit the batch (inserts real records)",
-        "fa": "تأیید دسته (رکورد واقعی درج می‌کند)"
+        "en": "Commit condition reading import batch",
+        "fa": "ثبت نهایی دسته‌ی ورود قرائت‌های وضعیت"
       }
     },
     "/f/reading-import-commit/{id}": {
       "fieldOrder": [
-        "batchId"
+        "id"
       ],
       "fields": {
-        "batchId": {
+        "id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی دسته"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "batchId",
+          "name": "id",
           "ordered": false,
           "owner": "application",
-          "readOnly": false,
+          "readOnly": true,
           "reload": false,
           "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -194,8 +372,8 @@
       "mode": "edit",
       "submits": "/a/reading-import-commit",
       "title": {
-        "en": "Commit the batch (inserts real records)",
-        "fa": "تأیید دسته (رکورد واقعی درج می‌کند)"
+        "en": "Commit condition reading import batch",
+        "fa": "ثبت نهایی دسته‌ی ورود قرائت‌های وضعیت"
       }
     },
     "/f/reading-import-discard": {
@@ -209,21 +387,22 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی دسته"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
           "owner": "application",
-          "readOnly": false,
+          "readOnly": true,
           "reload": false,
           "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -232,8 +411,8 @@
       "mode": "create",
       "submits": "/a/reading-import-discard",
       "title": {
-        "en": "Discard the batch",
-        "fa": "دور ریختن دسته"
+        "en": "Discard condition reading import batch",
+        "fa": "لغو دسته‌ی ورود قرائت‌های وضعیت"
       }
     },
     "/f/reading-import-discard/{id}": {
@@ -247,21 +426,22 @@
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی دسته"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
           "owner": "application",
-          "readOnly": false,
+          "readOnly": true,
           "reload": false,
           "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -270,75 +450,54 @@
       "mode": "edit",
       "submits": "/a/reading-import-discard",
       "title": {
-        "en": "Discard the batch",
-        "fa": "دور ریختن دسته"
+        "en": "Discard condition reading import batch",
+        "fa": "لغو دسته‌ی ورود قرائت‌های وضعیت"
       }
     },
-    "/f/reading-import-toggle-row": {
+    "/f/reading-import-reject": {
       "fieldOrder": [
         "id",
-        "batchId",
-        "include"
+        "rows",
+        "status"
       ],
       "fields": {
-        "batchId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی دسته"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "batchId",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
         "id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Row id",
-            "fa": "شناسه‌ی ردیف"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
           "owner": "application",
-          "readOnly": false,
+          "readOnly": true,
           "reload": false,
           "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
-        "include": {
+        "rows": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "checkbox",
+          "kind": "text",
           "label": {
-            "en": "Include in the commit",
-            "fa": "شامل در تأیید"
+            "en": "Row ids to reject (separated by commas)",
+            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
-          "name": "include",
+          "name": "rows",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -348,83 +507,88 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Or the status of the rows",
+            "fa": "یا وضعیت ردیف‌ها"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "status",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
-      "key": "reading-import-toggle-row",
+      "key": "reading-import-reject",
       "kind": "form",
       "mode": "create",
-      "submits": "/a/reading-import-toggle-row",
+      "submits": "/a/reading-import-reject",
       "title": {
-        "en": "Include or exclude a row",
-        "fa": "شمول یا حذف ردیف"
+        "en": "Reject condition reading import rows",
+        "fa": "رد ردیف‌های ورود قرائت‌های وضعیت"
       }
     },
-    "/f/reading-import-toggle-row/{id}": {
+    "/f/reading-import-reject/{id}": {
       "fieldOrder": [
         "id",
-        "batchId",
-        "include"
+        "rows",
+        "status"
       ],
       "fields": {
-        "batchId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Batch id",
-            "fa": "شناسه‌ی دسته"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "batchId",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
         "id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
           "kind": "number",
           "label": {
-            "en": "Row id",
-            "fa": "شناسه‌ی ردیف"
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
           "owner": "application",
-          "readOnly": false,
+          "readOnly": true,
           "reload": false,
           "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
-        "include": {
+        "rows": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "checkbox",
+          "kind": "text",
           "label": {
-            "en": "Include in the commit",
-            "fa": "شامل در تأیید"
+            "en": "Row ids to reject (separated by commas)",
+            "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
-          "name": "include",
+          "name": "rows",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -434,22 +598,47 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Or the status of the rows",
+            "fa": "یا وضعیت ردیف‌ها"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "status",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
-      "key": "reading-import-toggle-row",
+      "key": "reading-import-reject",
       "kind": "form",
       "mode": "edit",
-      "submits": "/a/reading-import-toggle-row",
+      "submits": "/a/reading-import-reject",
       "title": {
-        "en": "Include or exclude a row",
-        "fa": "شمول یا حذف ردیف"
+        "en": "Reject condition reading import rows",
+        "fa": "رد ردیف‌های ورود قرائت‌های وضعیت"
       }
     },
     "/f/reading-import-upload": {
       "fieldOrder": [
-        "file",
-        "fileName"
+        "file"
       ],
       "fields": {
         "file": {
@@ -473,46 +662,22 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false
-        },
-        "fileName": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "File name (with extension)",
-            "fa": "نام فایل (با پسوند)"
-          },
-          "labelHidden": false,
-          "maxLength": 200,
-          "multiple": false,
-          "name": "fileName",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
       "key": "reading-import-upload",
       "kind": "form",
       "mode": "create",
-      "submits": "/a/reading-import-upload",
+      "submits": "/a/reading-import-stage",
       "title": {
-        "en": "Upload a workbook",
-        "fa": "بارگذاری فایل"
+        "en": "Upload a condition reading workbook",
+        "fa": "بارگذاری فایل قرائت‌های وضعیت"
       }
     },
     "/f/reading-import-upload/{id}": {
       "fieldOrder": [
-        "file",
-        "fileName"
+        "file"
       ],
       "fields": {
         "file": {
@@ -536,77 +701,53 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false
-        },
-        "fileName": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "File name (with extension)",
-            "fa": "نام فایل (با پسوند)"
-          },
-          "labelHidden": false,
-          "maxLength": 200,
-          "multiple": false,
-          "name": "fileName",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
       "key": "reading-import-upload",
       "kind": "form",
       "mode": "edit",
-      "submits": "/a/reading-import-upload",
+      "submits": "/a/reading-import-stage",
       "title": {
-        "en": "Upload a workbook",
-        "fa": "بارگذاری فایل"
+        "en": "Upload a condition reading workbook",
+        "fa": "بارگذاری فایل قرائت‌های وضعیت"
       }
     },
     "/p/reading-import": {
       "key": "reading-import",
       "kind": "page",
-      "layout": "detail-page",
+      "layout": "list-page",
       "partOrder": [
-        "new",
+        "links",
+        "h-batches",
         "batches"
       ],
       "parts": {
         "batches": {
           "columnOrder": [
             "fileName",
-            "importDate",
             "status",
-            "importedBy",
             "totalRows",
-            "newCount",
-            "duplicateCount",
-            "unresolvedCount",
-            "conflictCount",
-            "validationErrorCount",
+            "validRows",
+            "invalidRows",
+            "duplicateRows",
+            "committedRows",
+            "createdAtUtc",
             "_actions"
           ],
           "columns": {
             "_actions": {
               "actions": [
                 {
-                  "key": "open",
+                  "key": "review",
                   "label": {
                     "en": "Review",
-                    "fa": "بررسی"
+                    "fa": "بازبینی"
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/p/reading-import-review?batchId={id}",
+                  "url": "/p/staged-import-review?batchId={id}&import=reading-import",
                   "values": {}
                 }
               ],
@@ -625,24 +766,41 @@
               "type": "actions",
               "width": 120
             },
-            "conflictCount": {
+            "committedRows": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Conflict",
-                "fa": "متعارض"
+                "en": "Committed",
+                "fa": "ثبت‌شده"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "conflictCount",
+              "key": "committedRows",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 90
+              "width": 100
             },
-            "duplicateCount": {
+            "createdAtUtc": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Import date",
+                "fa": "تاریخ ورود"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdAtUtc",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 150
+            },
+            "duplicateRows": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -652,12 +810,12 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "duplicateCount",
+              "key": "duplicateRows",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 90
+              "width": 100
             },
             "fileName": {
               "actions": [],
@@ -674,53 +832,19 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 260
+              "width": 240
             },
-            "importDate": {
+            "invalidRows": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Imported",
-                "fa": "تاریخ"
+                "en": "Error",
+                "fa": "خطا"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "importDate",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "date",
-              "width": 140
-            },
-            "importedBy": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "By",
-                "fa": "توسط"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "importedBy",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 160
-            },
-            "newCount": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "New",
-                "fa": "جدید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "newCount",
+              "key": "invalidRows",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -748,8 +872,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Rows",
-                "fa": "ردیف"
+                "en": "Total",
+                "fa": "جمع"
               },
               "hidden": false,
               "hideZero": false,
@@ -761,34 +885,17 @@
               "type": "number",
               "width": 80
             },
-            "unresolvedCount": {
+            "validRows": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Unresolved",
-                "fa": "نامشخص"
+                "en": "Valid",
+                "fa": "معتبر"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "unresolvedCount",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 100
-            },
-            "validationErrorCount": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Errors",
-                "fa": "خطا"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "validationErrorCount",
+              "key": "validRows",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -798,13 +905,17 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/reading-import-batches"
+            "url": "/d/reading-import-batches-grid"
           }
         },
-        "new": {
+        "h-batches": {
+          "component": "content-blocks"
+        },
+        "links": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/reading-import-upload"
+            "blocks[1].href": "/f/reading-import-upload",
+            "blocks[2].href": "/p/import-center"
           }
         }
       },
@@ -813,518 +924,6 @@
       "title": {
         "en": "Condition Reading Import",
         "fa": "ورود قرائت‌های وضعیت"
-      }
-    },
-    "/p/reading-import-review": {
-      "key": "reading-import-review",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "filters",
-        "actions",
-        "batch",
-        "rows"
-      ],
-      "parts": {
-        "actions": {
-          "component": "content-blocks",
-          "links": {
-            "blocks[0].href": "/f/reading-import-commit?batchId={{params.batchId}}",
-            "blocks[1].href": "/f/reading-import-discard?id={{params.batchId}}",
-            "blocks[2].href": "/p/reading-import"
-          }
-        },
-        "batch": {
-          "columnOrder": [
-            "fileName",
-            "importDate",
-            "status",
-            "importedBy",
-            "totalRows",
-            "newCount",
-            "duplicateCount",
-            "unresolvedCount",
-            "conflictCount",
-            "validationErrorCount"
-          ],
-          "columns": {
-            "conflictCount": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Conflict",
-                "fa": "متعارض"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "conflictCount",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 90
-            },
-            "duplicateCount": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Duplicate",
-                "fa": "تکراری"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "duplicateCount",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 90
-            },
-            "fileName": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "File",
-                "fa": "فایل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "fileName",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 260
-            },
-            "importDate": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Imported",
-                "fa": "تاریخ"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "importDate",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "date",
-              "width": 140
-            },
-            "importedBy": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "By",
-                "fa": "توسط"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "importedBy",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 160
-            },
-            "newCount": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "New",
-                "fa": "جدید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "newCount",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 80
-            },
-            "status": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Status",
-                "fa": "وضعیت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "status",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 110
-            },
-            "totalRows": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Rows",
-                "fa": "ردیف"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "totalRows",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 80
-            },
-            "unresolvedCount": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Unresolved",
-                "fa": "نامشخص"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "unresolvedCount",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 100
-            },
-            "validationErrorCount": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Errors",
-                "fa": "خطا"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "validationErrorCount",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 80
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/reading-import-batch?f.batchId={{params.batchId}}"
-          }
-        },
-        "filters": {
-          "component": "page-filters",
-          "fieldOrder": [
-            "status"
-          ],
-          "fields": {
-            "status": {
-              "kind": "select",
-              "label": {
-                "en": "Row status",
-                "fa": "وضعیت ردیف"
-              },
-              "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "New",
-                    "fa": "جدید"
-                  },
-                  "value": "New"
-                },
-                {
-                  "label": {
-                    "en": "Duplicate",
-                    "fa": "تکراری"
-                  },
-                  "value": "Duplicate"
-                },
-                {
-                  "label": {
-                    "en": "UnresolvedPoint",
-                    "fa": "نقطه‌ی نامشخص"
-                  },
-                  "value": "UnresolvedPoint"
-                },
-                {
-                  "label": {
-                    "en": "ConflictPoint",
-                    "fa": "نقطه‌ی متعارض"
-                  },
-                  "value": "ConflictPoint"
-                },
-                {
-                  "label": {
-                    "en": "ValidationError",
-                    "fa": "خطای اعتبارسنجی"
-                  },
-                  "value": "ValidationError"
-                }
-              ],
-              "value": "{{params.status}}"
-            }
-          },
-          "links": {
-            "resetUrl": "/p/reading-import-review?batchId={{params.batchId}}"
-          }
-        },
-        "rows": {
-          "columnOrder": [
-            "rowNumber",
-            "equipmentTag",
-            "pointTag",
-            "variableType",
-            "readingDate",
-            "value",
-            "source",
-            "includeInCommit",
-            "status",
-            "validationStatus",
-            "validationMessage",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "key": "toggle",
-                  "label": {
-                    "en": "Include / exclude",
-                    "fa": "شمول / حذف"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/f/reading-import-toggle-row?id={id}&batchId={{params.batchId}}&include={raw.includeInCommit}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 160
-            },
-            "equipmentTag": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Equipment",
-                "fa": "تجهیز"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "equipmentTag",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "includeInCommit": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Included",
-                "fa": "شامل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "includeInCommit",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "bool",
-              "width": 90
-            },
-            "pointTag": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Point",
-                "fa": "نقطه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "pointTag",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "readingDate": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Reading date",
-                "fa": "تاریخ قرائت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "readingDate",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "date",
-              "width": 130
-            },
-            "rowNumber": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Row",
-                "fa": "ردیف"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "rowNumber",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 70
-            },
-            "source": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Source",
-                "fa": "منبع"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "source",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 120
-            },
-            "status": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Status",
-                "fa": "وضعیت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "status",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 130
-            },
-            "validationMessage": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Message",
-                "fa": "پیام"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "validationMessage",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 280
-            },
-            "validationStatus": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Validation",
-                "fa": "اعتبارسنجی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "validationStatus",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 110
-            },
-            "value": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Value",
-                "fa": "مقدار"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "value",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 90
-            },
-            "variableType": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Variable",
-                "fa": "متغیر"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "variableType",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 120
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/reading-import-rows?f.batchId={{params.batchId}}&f.status={{params.status|url}}"
-          }
-        }
-      },
-      "permission": "ConditionReadingImport.View",
-      "route": "reading-import-review",
-      "title": {
-        "en": "Review: Condition Reading Import",
-        "fa": "بررسی: ورود قرائت‌های وضعیت"
       }
     },
     "redirect /ConditionReadingImport": {
@@ -1341,26 +940,12 @@
       "kind": "redirect",
       "sample": "/ConditionReadingImport/Index"
     },
-    "redirect /ConditionReadingImport/Review": {
-      "declared": "/p/reading-import-review",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/reading-import-review",
-      "kind": "redirect",
-      "sample": "/ConditionReadingImport/Review"
-    },
     "redirect /reading-import": {
       "declared": "/p/reading-import",
       "definition": "reading-import",
       "goesTo": "/p/reading-import",
       "kind": "redirect",
       "sample": "/reading-import"
-    },
-    "redirect /reading-import-review": {
-      "declared": "/p/reading-import-review",
-      "definition": "reading-import-review",
-      "goesTo": "/p/reading-import-review",
-      "kind": "redirect",
-      "sample": "/reading-import-review"
     }
   },
   "appliers": {},
@@ -1368,23 +953,24 @@
     "action": [
       "reading-import-commit",
       "reading-import-discard",
-      "reading-import-toggle-row",
-      "reading-import-upload"
+      "reading-import-errors",
+      "reading-import-reject",
+      "reading-import-row-exclude",
+      "reading-import-row-include",
+      "reading-import-stage",
+      "reading-import-template"
     ],
     "data-source": [
-      "reading-import-batch",
-      "reading-import-batches",
-      "reading-import-rows"
+      "reading-import-batches-grid"
     ],
     "form": [
       "reading-import-commit",
       "reading-import-discard",
-      "reading-import-toggle-row",
+      "reading-import-reject",
       "reading-import-upload"
     ],
     "page": [
-      "reading-import",
-      "reading-import-review"
+      "reading-import"
     ]
   },
   "facts": {
@@ -1396,12 +982,14 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1410,12 +998,14 @@
     },
     "Admin": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1424,12 +1014,15 @@
     },
     "Avl.Manager": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
+        "/d/reading-import-batches-grid": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1438,12 +1031,15 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
+        "/d/reading-import-batches-grid": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1452,12 +1048,15 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
+        "/d/reading-import-batches-grid": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1466,12 +1065,14 @@
     },
     "ContractManager": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1480,12 +1081,14 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1494,12 +1097,14 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1508,12 +1113,14 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1522,12 +1129,14 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1536,12 +1145,14 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1550,12 +1161,14 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1564,12 +1177,14 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1578,12 +1193,15 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
+        "/d/reading-import-batches-grid": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1592,12 +1210,15 @@
     },
     "DocumentController": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
+        "/d/reading-import-batches-grid": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1606,12 +1227,15 @@
     },
     "EngineeringManager": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
+        "/d/reading-import-batches-grid": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1620,12 +1244,15 @@
     },
     "EngineeringSupervisor": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
+        "/d/reading-import-batches-grid": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1634,12 +1261,14 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1648,12 +1277,14 @@
     },
     "Erm.Committee": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1662,12 +1293,14 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1676,12 +1309,14 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1690,12 +1325,14 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1704,12 +1341,14 @@
     },
     "Finance": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1718,12 +1357,14 @@
     },
     "HSE": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1732,12 +1373,14 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1746,12 +1389,14 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1760,12 +1405,14 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1774,12 +1421,14 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1788,12 +1437,14 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1802,12 +1453,14 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1816,12 +1469,14 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1830,12 +1485,14 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1844,12 +1501,14 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1858,12 +1517,14 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1872,12 +1533,14 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1886,12 +1549,14 @@
     },
     "Legal": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1900,12 +1565,14 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1914,12 +1581,14 @@
     },
     "MNT.Expert": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1928,12 +1597,14 @@
     },
     "MNT.Manager": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1942,12 +1613,14 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1956,12 +1629,14 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1970,12 +1645,14 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1984,12 +1661,15 @@
     },
     "MaintenanceEngineer": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
+        "/d/reading-import-batches-grid": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -1998,12 +1678,14 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2012,12 +1694,14 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2026,12 +1710,14 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2040,12 +1726,14 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2054,12 +1742,14 @@
     },
     "PRC.Manager": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2068,12 +1758,14 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2082,12 +1774,14 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2096,12 +1790,14 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2110,12 +1806,14 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2124,12 +1822,14 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2138,12 +1838,14 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2152,12 +1854,14 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2166,12 +1870,14 @@
     },
     "QAManager": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2180,12 +1886,14 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2194,12 +1902,14 @@
     },
     "Services.Analyst": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2208,12 +1918,14 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2222,12 +1934,14 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2236,12 +1950,14 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2250,12 +1966,14 @@
     },
     "Services.Manager": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2264,12 +1982,14 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2278,12 +1998,14 @@
     },
     "Services.Requester": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2292,12 +2014,14 @@
     },
     "Services.Security": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2306,12 +2030,14 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2320,12 +2046,14 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2334,12 +2062,14 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2348,12 +2078,14 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2362,12 +2094,14 @@
     },
     "Supply.Committee": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2376,12 +2110,14 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2390,12 +2126,14 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2404,12 +2142,14 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2418,12 +2158,14 @@
     },
     "Supply.Manager": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2432,12 +2174,14 @@
     },
     "Supply.Planner": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2446,12 +2190,14 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2460,12 +2206,14 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2474,12 +2222,14 @@
     },
     "Survey.Manager": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2488,12 +2238,14 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2504,48 +2256,45 @@
       "may": {
         "/a/reading-import-commit": true,
         "/a/reading-import-discard": true,
-        "/a/reading-import-toggle-row": true,
-        "/a/reading-import-upload": true,
-        "/d/reading-import-batch": true,
-        "/d/reading-import-batches": true,
-        "/d/reading-import-rows": true,
+        "/a/reading-import-errors": true,
+        "/a/reading-import-reject": true,
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
+        "/a/reading-import-stage": true,
+        "/a/reading-import-template": true,
+        "/d/reading-import-batches-grid": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true,
-        "/p/reading-import": true,
-        "/p/reading-import-review": true
+        "/p/reading-import": true
       },
       "menu": {},
       "shows": {
         "/p/reading-import": {
           "batches": {
-            "open": true
+            "review": true
           },
-          "new": true
-        },
-        "/p/reading-import-review": {
-          "actions": true,
-          "batch": true,
-          "filters": true,
-          "rows": {
-            "toggle": true
-          }
+          "h-batches": true,
+          "links": true
         }
       }
     },
     "Viewer": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
+        "/d/reading-import-batches-grid": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2554,12 +2303,14 @@
     },
     "WH.Manager": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },
@@ -2568,12 +2319,14 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/a/reading-import-row-exclude": true,
+        "/a/reading-import-row-include": true,
         "/f/reading-import-commit": true,
         "/f/reading-import-commit/{id}": true,
         "/f/reading-import-discard": true,
         "/f/reading-import-discard/{id}": true,
-        "/f/reading-import-toggle-row": true,
-        "/f/reading-import-toggle-row/{id}": true,
+        "/f/reading-import-reject": true,
+        "/f/reading-import-reject/{id}": true,
         "/f/reading-import-upload": true,
         "/f/reading-import-upload/{id}": true
       },

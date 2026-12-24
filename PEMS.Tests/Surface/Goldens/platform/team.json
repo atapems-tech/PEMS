@@ -1,23 +1,72 @@
 {
   "addresses": {
     "/a/team-create": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "team-create",
       "kind": "action",
       "parameters": {
-        "action": "CreateTeam",
-        "args": {
-          "code": "field:code",
-          "maintenanceGroupId": "field:maintenanceGroupId",
-          "name": "field:name",
-          "shift": "field:shift",
-          "supervisorEmployeeId": "field:supervisorEmployeeId",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "steps": [
+          {
+            "as": "group",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "scope",
+              "recordType": "organization.maintenance-group"
+            },
+            "values": {
+              "id": "field:maintenanceGroupId"
+            }
+          },
+          {
+            "as": "team",
+            "handler": "record.create",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Team code and name are required.",
+                    "fa": "کد و نام تیم الزامی هستند."
+                  },
+                  "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))"
+                }
+              ],
+              "map": {
+                "code": "code",
+                "maintenanceGroupId": "maintenance-group",
+                "name": "name",
+                "shift": "shift",
+                "supervisorEmployeeId": "supervisor"
+              },
+              "recordType": "organization.team",
+              "unique": [
+                {
+                  "fields": [
+                    "code"
+                  ],
+                  "message": {
+                    "en": "A team with the same code or name already exists.",
+                    "fa": "تیمی با همین کد یا نام از قبل وجود دارد."
+                  }
+                },
+                {
+                  "fields": [
+                    "name"
+                  ],
+                  "message": {
+                    "en": "A team with the same code or name already exists.",
+                    "fa": "تیمی با همین کد یا نام از قبل وجود دارد."
+                  }
+                }
+              ]
+            },
+            "values": {
+              "id": "literal:"
+            }
+          }
+        ]
       },
+      "permission": "Team.Create",
       "redirect": "/p/teams",
       "success": {
         "en": "Team created.",
@@ -25,21 +74,129 @@
       }
     },
     "/a/team-member-add": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "team-member-add",
       "kind": "action",
       "parameters": {
-        "action": "AddMember",
-        "args": {
-          "employeeId": "field:employeeId",
-          "roleId": "field:roleId",
-          "teamId": "field:teamId",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "steps": [
+          {
+            "as": "team",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "scope",
+              "recordType": "organization.team"
+            },
+            "values": {
+              "id": "field:teamId"
+            }
+          },
+          {
+            "as": "person",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "organization.employee"
+            },
+            "values": {
+              "id": "field:employeeId"
+            }
+          },
+          {
+            "as": "m",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "active",
+                  "recordType": "organization.team-member",
+                  "where": {
+                    "employee": "param:employeeId",
+                    "is-active": true,
+                    "team": "param:teamId"
+                  }
+                }
+              ]
+            },
+            "values": {
+              "employeeId": "field:employeeId",
+              "teamId": "field:teamId"
+            }
+          },
+          {
+            "as": "member",
+            "handler": "record.save",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This team is inactive and cannot take a new member.",
+                    "fa": "این تیم غیرفعال است و نمی‌تواند عضو جدید بگیرد."
+                  },
+                  "when": "values.teamActive == 'false'"
+                },
+                {
+                  "message": {
+                    "en": "This employee is inactive and cannot be added to a new team.",
+                    "fa": "این کارمند غیرفعال است و نمی‌تواند به تیم جدید اضافه شود."
+                  },
+                  "when": "values.personActive == 'false'"
+                },
+                {
+                  "message": {
+                    "en": "This employee is already an active member of this team.",
+                    "fa": "این کارمند از قبل عضو فعال این تیم است."
+                  },
+                  "when": "number(values.active) > 0"
+                }
+              ],
+              "key": [
+                "team",
+                "employee"
+              ],
+              "map": {
+                "employeeId": "employee",
+                "isActive": "is-active",
+                "roleId": "role",
+                "teamId": "team"
+              },
+              "onExisting": "update",
+              "recordType": "organization.team-member"
+            },
+            "values": {
+              "active": "step:m.active",
+              "employeeId": "field:employeeId",
+              "id": "literal:",
+              "isActive": "literal:true",
+              "personActive": "step:person.is-active",
+              "roleId": "field:roleId",
+              "teamActive": "step:team.is-active",
+              "teamId": "field:teamId"
+            }
+          },
+          {
+            "as": "joined",
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "organization.team-member",
+              "set": {
+                "joined-date": "now()",
+                "left-date": "null"
+              },
+              "where": {
+                "employee": "param:employeeId",
+                "is-active": true,
+                "team": "param:teamId"
+              }
+            },
+            "values": {
+              "employeeId": "field:employeeId",
+              "teamId": "field:teamId"
+            }
+          }
+        ],
+        "transaction": false
       },
+      "permission": "Team.Edit",
       "redirect": "/p/team-details?teamId={teamId}",
       "success": {
         "en": "Member added.",
@@ -47,22 +204,160 @@
       }
     },
     "/a/team-member-move": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "team-member-move",
       "kind": "action",
       "parameters": {
-        "action": "MoveMember",
-        "args": {
-          "employeeId": "field:employeeId",
-          "fromTeamId": "field:fromTeamId",
-          "roleId": "field:roleId",
-          "toTeamId": "field:toTeamId",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "steps": [
+          {
+            "as": "from",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "scope",
+              "recordType": "organization.team"
+            },
+            "values": {
+              "id": "field:fromTeamId"
+            }
+          },
+          {
+            "as": "team",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "scope",
+              "recordType": "organization.team"
+            },
+            "values": {
+              "id": "field:toTeamId"
+            }
+          },
+          {
+            "as": "person",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "organization.employee"
+            },
+            "values": {
+              "id": "field:employeeId"
+            }
+          },
+          {
+            "as": "left",
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "organization.team-member",
+              "set": {
+                "is-active": "false",
+                "left-date": "now()"
+              },
+              "where": {
+                "employee": "param:employeeId",
+                "is-active": true,
+                "team": "param:fromTeamId"
+              }
+            },
+            "values": {
+              "employeeId": "field:employeeId",
+              "fromTeamId": "field:fromTeamId"
+            }
+          },
+          {
+            "as": "m",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "active",
+                  "recordType": "organization.team-member",
+                  "where": {
+                    "employee": "param:employeeId",
+                    "is-active": true,
+                    "team": "param:teamId"
+                  }
+                }
+              ]
+            },
+            "values": {
+              "employeeId": "field:employeeId",
+              "teamId": "field:toTeamId"
+            }
+          },
+          {
+            "as": "member",
+            "handler": "record.save",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This team is inactive and cannot take a new member.",
+                    "fa": "این تیم غیرفعال است و نمی‌تواند عضو جدید بگیرد."
+                  },
+                  "when": "values.teamActive == 'false'"
+                },
+                {
+                  "message": {
+                    "en": "This employee is inactive and cannot be added to a new team.",
+                    "fa": "این کارمند غیرفعال است و نمی‌تواند به تیم جدید اضافه شود."
+                  },
+                  "when": "values.personActive == 'false'"
+                },
+                {
+                  "message": {
+                    "en": "This employee is already an active member of this team.",
+                    "fa": "این کارمند از قبل عضو فعال این تیم است."
+                  },
+                  "when": "number(values.active) > 0"
+                }
+              ],
+              "key": [
+                "team",
+                "employee"
+              ],
+              "map": {
+                "employeeId": "employee",
+                "isActive": "is-active",
+                "roleId": "role",
+                "teamId": "team"
+              },
+              "onExisting": "update",
+              "recordType": "organization.team-member"
+            },
+            "values": {
+              "active": "step:m.active",
+              "employeeId": "field:employeeId",
+              "id": "literal:",
+              "isActive": "literal:true",
+              "personActive": "step:person.is-active",
+              "roleId": "field:roleId",
+              "teamActive": "step:team.is-active",
+              "teamId": "field:toTeamId"
+            }
+          },
+          {
+            "as": "joined",
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "organization.team-member",
+              "set": {
+                "joined-date": "now()",
+                "left-date": "null"
+              },
+              "where": {
+                "employee": "param:employeeId",
+                "is-active": true,
+                "team": "param:teamId"
+              }
+            },
+            "values": {
+              "employeeId": "field:employeeId",
+              "teamId": "field:toTeamId"
+            }
+          }
+        ],
+        "transaction": false
       },
+      "permission": "Team.Edit",
       "redirect": "/p/team-details?teamId={toTeamId}",
       "success": {
         "en": "Member moved.",
@@ -70,59 +365,172 @@
       }
     },
     "/a/team-member-remove": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "team-member-remove",
       "kind": "action",
       "parameters": {
-        "action": "RemoveMember",
-        "args": {
-          "teamMemberId": "field:id",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "steps": [
+          {
+            "as": "member",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "organization.team-member"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "team",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "scope",
+              "recordType": "organization.team"
+            },
+            "values": {
+              "id": "step:member.team"
+            }
+          },
+          {
+            "as": "left",
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "organization.team-member",
+              "set": {
+                "is-active": "false",
+                "left-date": "now()"
+              },
+              "where": {
+                "id": "param:memberId"
+              }
+            },
+            "values": {
+              "memberId": "field:id"
+            }
+          }
+        ],
+        "transaction": false
       },
+      "permission": "Team.Edit",
       "success": {
         "en": "Member removed.",
         "fa": "عضو از تیم خارج شد."
       }
     },
     "/a/team-node-deactivate": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "team-node-deactivate",
       "kind": "action",
       "parameters": {
-        "action": "DeactivateTeamNode",
-        "args": {
-          "teamId": "field:id",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "steps": [
+          {
+            "as": "off",
+            "handler": "record.update",
+            "parameters": {
+              "gate": "scope",
+              "map": {
+                "isActive": "is-active"
+              },
+              "recordType": "organization.team"
+            },
+            "values": {
+              "isActive": "literal:false"
+            }
+          }
+        ]
       },
+      "permission": "Team.Edit",
       "success": {
         "en": "Deactivated.",
         "fa": "غیرفعال شد."
       }
     },
     "/a/team-node-move": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "team-node-move",
       "kind": "action",
       "parameters": {
-        "action": "MoveTeamNode",
-        "args": {
-          "newMaintenanceGroupId": "field:newMaintenanceGroupId",
-          "newParentTeamId": "field:newParentTeamId",
-          "teamId": "field:teamId",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "steps": [
+          {
+            "as": "team",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "scope",
+              "recordType": "organization.team"
+            },
+            "values": {
+              "id": "field:teamId"
+            }
+          },
+          {
+            "as": "parent",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "scope",
+              "recordType": "organization.team"
+            },
+            "values": {
+              "id": "field:newParentTeamId"
+            },
+            "when": "!isEmpty(values.newParentTeamId)"
+          },
+          {
+            "as": "group",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "scope",
+              "recordType": "organization.maintenance-group"
+            },
+            "values": {
+              "id": "field:newMaintenanceGroupId"
+            },
+            "when": "!isEmpty(values.newMaintenanceGroupId)"
+          },
+          {
+            "as": "to",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The maintenance group is not the group of the new parent team.",
+                    "fa": "گروه تعمیراتی داده‌شده با گروه تیم والد جدید سازگار نیست."
+                  },
+                  "when": "!isEmpty(values.newParentTeamId) and !isEmpty(values.newMaintenanceGroupId) and values.parentGroup != values.newMaintenanceGroupId"
+                }
+              ],
+              "values": {
+                "group": "!isEmpty(values.parentGroup) ? values.parentGroup : !isEmpty(values.newMaintenanceGroupId) ? values.newMaintenanceGroupId : values.currentGroup"
+              }
+            },
+            "values": {
+              "currentGroup": "step:team.maintenance-group",
+              "parentGroup": "step:parent.maintenance-group"
+            }
+          },
+          {
+            "as": "moved",
+            "handler": "record.update",
+            "parameters": {
+              "gate": "scope",
+              "map": {
+                "group": "maintenance-group",
+                "newParentTeamId": "parent-team"
+              },
+              "recordType": "organization.team"
+            },
+            "values": {
+              "group": "step:to.group",
+              "id": "field:teamId",
+              "newParentTeamId": "field:newParentTeamId"
+            }
+          }
+        ]
       },
+      "permission": "Team.Edit",
       "redirect": "/p/team-details?teamId={teamId}",
       "success": {
         "en": "Moved.",
@@ -130,21 +538,125 @@
       }
     },
     "/a/team-position-assign": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "team-position-assign",
       "kind": "action",
       "parameters": {
-        "action": "AssignEmployee",
-        "args": {
-          "employeeId": "field:employeeId",
-          "notes": "field:notes",
-          "positionId": "field:positionId",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "steps": [
+          {
+            "as": "to",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "scope",
+              "recordType": "organization.position"
+            },
+            "values": {
+              "id": "field:positionId"
+            }
+          },
+          {
+            "as": "person",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "organization.employee"
+            },
+            "values": {
+              "id": "field:employeeId"
+            }
+          },
+          {
+            "as": "m",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "holders",
+                  "recordType": "organization.assignment",
+                  "where": {
+                    "is-active": true,
+                    "position": "param:toPosition"
+                  }
+                },
+                {
+                  "name": "primaries",
+                  "recordType": "organization.assignment",
+                  "where": {
+                    "employee": "param:toEmployee",
+                    "is-active": true,
+                    "is-primary": true
+                  }
+                }
+              ]
+            },
+            "values": {
+              "toEmployee": "field:employeeId",
+              "toPosition": "field:positionId"
+            }
+          },
+          {
+            "as": "kind",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "primary": "number(values.primaries) == 0",
+                "type": "number(values.primaries) == 0 ? 'Primary' : 'Secondary'"
+              }
+            },
+            "values": {
+              "primaries": "step:m.primaries"
+            }
+          },
+          {
+            "as": "assignment",
+            "handler": "record.create",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This position is inactive and cannot take a new assignment.",
+                    "fa": "این سمت غیرفعال است و نمی‌تواند تخصیص جدید بگیرد."
+                  },
+                  "when": "values.positionActive == 'false'"
+                },
+                {
+                  "message": {
+                    "en": "This employee is inactive and cannot be assigned to a position.",
+                    "fa": "این کارمند غیرفعال است و نمی‌تواند به سمتی تخصیص یابد."
+                  },
+                  "when": "values.personActive == 'false'"
+                },
+                {
+                  "message": {
+                    "en": "This position is occupied; end its assignment first or use the move.",
+                    "fa": "این سمت هم‌اکنون اشغال شده است؛ ابتدا تخصیص فعلی را پایان دهید یا از جابه‌جایی استفاده کنید."
+                  },
+                  "when": "number(values.holders) > 0"
+                }
+              ],
+              "map": {
+                "notes": "notes",
+                "primary": "is-primary",
+                "toEmployee": "employee",
+                "toPosition": "position",
+                "type": "assignment-type"
+              },
+              "recordType": "organization.assignment"
+            },
+            "values": {
+              "holders": "step:m.holders",
+              "id": "literal:",
+              "personActive": "step:person.is-active",
+              "positionActive": "step:to.is-active",
+              "primary": "step:kind.primary",
+              "toEmployee": "field:employeeId",
+              "toPosition": "field:positionId",
+              "type": "step:kind.type"
+            }
+          }
+        ]
       },
+      "permission": "Team.Edit",
       "redirect": "/p/team-details?teamId={returnTeamId}",
       "success": {
         "en": "Employee assigned.",
@@ -152,22 +664,51 @@
       }
     },
     "/a/team-position-create": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "team-position-create",
       "kind": "action",
       "parameters": {
-        "action": "CreatePosition",
-        "args": {
-          "description": "field:description",
-          "sortOrder": "field:sortOrder",
-          "teamId": "field:teamId",
-          "title": "field:title",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "steps": [
+          {
+            "as": "team",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "scope",
+              "recordType": "organization.team"
+            },
+            "values": {
+              "id": "field:teamId"
+            }
+          },
+          {
+            "as": "position",
+            "handler": "record.create",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Position title is required.",
+                    "fa": "عنوان سمت الزامی است."
+                  },
+                  "when": "isEmpty(trim(values.title))"
+                }
+              ],
+              "map": {
+                "description": "description",
+                "sortOrder": "sort-order",
+                "teamId": "team",
+                "title": "title"
+              },
+              "recordType": "organization.position"
+            },
+            "values": {
+              "id": "literal:"
+            }
+          }
+        ]
       },
+      "permission": "Team.Edit",
       "redirect": "/p/team-details?teamId={teamId}",
       "success": {
         "en": "Position created.",
@@ -175,39 +716,110 @@
       }
     },
     "/a/team-position-deactivate": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "team-position-deactivate",
       "kind": "action",
       "parameters": {
-        "action": "DeactivatePosition",
-        "args": {
-          "positionId": "field:id",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "steps": [
+          {
+            "as": "post",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "scope",
+              "recordType": "organization.position"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "ended",
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "organization.assignment",
+              "set": {
+                "end-date": "now()",
+                "is-active": "false"
+              },
+              "where": {
+                "is-active": true,
+                "position": "param:heldPosition"
+              }
+            },
+            "values": {
+              "heldPosition": "field:id"
+            }
+          },
+          {
+            "as": "off",
+            "handler": "record.update",
+            "parameters": {
+              "gate": "scope",
+              "map": {
+                "isActive": "is-active"
+              },
+              "recordType": "organization.position"
+            },
+            "values": {
+              "id": "field:id",
+              "isActive": "literal:false"
+            }
+          }
+        ]
       },
+      "permission": "Team.Edit",
       "success": {
         "en": "Position deactivated.",
         "fa": "سمت غیرفعال شد."
       }
     },
     "/a/team-position-move": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "team-position-move",
       "kind": "action",
       "parameters": {
-        "action": "MovePosition",
-        "args": {
-          "newTeamId": "field:newTeamId",
-          "positionId": "field:positionId",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "steps": [
+          {
+            "as": "post",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "scope",
+              "recordType": "organization.position"
+            },
+            "values": {
+              "id": "field:positionId"
+            }
+          },
+          {
+            "as": "team",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "scope",
+              "recordType": "organization.team"
+            },
+            "values": {
+              "id": "field:newTeamId"
+            }
+          },
+          {
+            "as": "position",
+            "handler": "record.update",
+            "parameters": {
+              "gate": "scope",
+              "map": {
+                "newTeamId": "team"
+              },
+              "recordType": "organization.position"
+            },
+            "values": {
+              "id": "field:positionId"
+            }
+          }
+        ]
       },
+      "permission": "Team.Edit",
       "redirect": "/p/team-details?teamId={returnTeamId}",
       "success": {
         "en": "Position moved.",
@@ -215,21 +827,175 @@
       }
     },
     "/a/team-position-move-employee": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "team-position-move-employee",
       "kind": "action",
       "parameters": {
-        "action": "MoveEmployee",
-        "args": {
-          "fromPositionId": "field:fromPositionId",
-          "notes": "field:notes",
-          "toPositionId": "field:toPositionId",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "steps": [
+          {
+            "as": "post",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "scope",
+              "recordType": "organization.position"
+            },
+            "values": {
+              "id": "field:fromPositionId"
+            }
+          },
+          {
+            "as": "current",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "position": "heldPosition"
+              },
+              "missing": {
+                "en": "The first position is vacant, so nobody can be moved.",
+                "fa": "سمت مبدأ هم‌اکنون خالی است؛ جابه‌جایی ممکن نیست."
+              },
+              "recordType": "organization.assignment",
+              "where": {
+                "is-active": true
+              }
+            },
+            "values": {
+              "heldPosition": "field:fromPositionId"
+            }
+          },
+          {
+            "as": "ended",
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "organization.assignment",
+              "set": {
+                "end-date": "now()",
+                "is-active": "false",
+                "notes": "isEmpty(values.notes) ? row.notes : values.notes"
+              },
+              "where": {
+                "is-active": true,
+                "position": "param:heldPosition"
+              }
+            },
+            "values": {
+              "heldPosition": "field:fromPositionId"
+            }
+          },
+          {
+            "as": "to",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "scope",
+              "recordType": "organization.position"
+            },
+            "values": {
+              "id": "field:toPositionId"
+            }
+          },
+          {
+            "as": "person",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "organization.employee"
+            },
+            "values": {
+              "id": "step:current.employee"
+            }
+          },
+          {
+            "as": "m",
+            "handler": "record.measure",
+            "parameters": {
+              "measures": [
+                {
+                  "name": "holders",
+                  "recordType": "organization.assignment",
+                  "where": {
+                    "is-active": true,
+                    "position": "param:toPosition"
+                  }
+                },
+                {
+                  "name": "primaries",
+                  "recordType": "organization.assignment",
+                  "where": {
+                    "employee": "param:toEmployee",
+                    "is-active": true,
+                    "is-primary": true
+                  }
+                }
+              ]
+            },
+            "values": {
+              "toEmployee": "step:current.employee",
+              "toPosition": "field:toPositionId"
+            }
+          },
+          {
+            "as": "kind",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "primary": "number(values.primaries) == 0",
+                "type": "number(values.primaries) == 0 ? 'Primary' : 'Secondary'"
+              }
+            },
+            "values": {
+              "primaries": "step:m.primaries"
+            }
+          },
+          {
+            "as": "assignment",
+            "handler": "record.create",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This position is inactive and cannot take a new assignment.",
+                    "fa": "این سمت غیرفعال است و نمی‌تواند تخصیص جدید بگیرد."
+                  },
+                  "when": "values.positionActive == 'false'"
+                },
+                {
+                  "message": {
+                    "en": "This employee is inactive and cannot be assigned to a position.",
+                    "fa": "این کارمند غیرفعال است و نمی‌تواند به سمتی تخصیص یابد."
+                  },
+                  "when": "values.personActive == 'false'"
+                },
+                {
+                  "message": {
+                    "en": "This position is occupied; end its assignment first or use the move.",
+                    "fa": "این سمت هم‌اکنون اشغال شده است؛ ابتدا تخصیص فعلی را پایان دهید یا از جابه‌جایی استفاده کنید."
+                  },
+                  "when": "number(values.holders) > 0"
+                }
+              ],
+              "map": {
+                "notes": "notes",
+                "primary": "is-primary",
+                "toEmployee": "employee",
+                "toPosition": "position",
+                "type": "assignment-type"
+              },
+              "recordType": "organization.assignment"
+            },
+            "values": {
+              "holders": "step:m.holders",
+              "id": "literal:",
+              "personActive": "step:person.is-active",
+              "positionActive": "step:to.is-active",
+              "primary": "step:kind.primary",
+              "toEmployee": "step:current.employee",
+              "toPosition": "field:toPositionId",
+              "type": "step:kind.type"
+            }
+          }
+        ]
       },
+      "permission": "Team.Edit",
       "redirect": "/p/team-details?teamId={returnTeamId}",
       "success": {
         "en": "Employee moved.",
@@ -237,22 +1003,40 @@
       }
     },
     "/a/team-position-update": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "team-position-update",
       "kind": "action",
       "parameters": {
-        "action": "UpdatePosition",
-        "args": {
-          "description": "field:description",
-          "positionId": "field:positionId",
-          "sortOrder": "field:sortOrder",
-          "title": "field:title",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "steps": [
+          {
+            "as": "position",
+            "handler": "record.update",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Position title is required.",
+                    "fa": "عنوان سمت الزامی است."
+                  },
+                  "when": "isEmpty(trim(values.title))"
+                }
+              ],
+              "gate": "scope",
+              "map": {
+                "description": "description",
+                "sortOrder": "sort-order",
+                "title": "title"
+              },
+              "recordType": "organization.position"
+            },
+            "values": {
+              "id": "field:positionId"
+            }
+          }
+        ]
       },
+      "permission": "Team.Edit",
       "redirect": "/p/team-details?teamId={returnTeamId}",
       "success": {
         "en": "Position updated.",
@@ -260,43 +1044,156 @@
       }
     },
     "/a/team-position-vacate": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "team-position-vacate",
       "kind": "action",
       "parameters": {
-        "action": "RemoveAssignment",
-        "args": {
-          "positionId": "field:id",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "steps": [
+          {
+            "as": "post",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "scope",
+              "recordType": "organization.position"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "current",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "position": "heldPosition"
+              },
+              "missing": {
+                "en": "This position is already vacant.",
+                "fa": "این سمت هم‌اکنون خالی (Vacant) است."
+              },
+              "recordType": "organization.assignment",
+              "where": {
+                "is-active": true
+              }
+            },
+            "values": {
+              "heldPosition": "field:id"
+            }
+          },
+          {
+            "as": "ended",
+            "handler": "record.update-where",
+            "parameters": {
+              "recordType": "organization.assignment",
+              "set": {
+                "end-date": "now()",
+                "is-active": "false"
+              },
+              "where": {
+                "is-active": true,
+                "position": "param:heldPosition"
+              }
+            },
+            "values": {
+              "heldPosition": "field:id"
+            }
+          }
+        ]
       },
+      "permission": "Team.Edit",
       "success": {
         "en": "Position is vacant.",
         "fa": "سمت خالی شد."
       }
     },
     "/a/team-sub-create": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "team-sub-create",
       "kind": "action",
       "parameters": {
-        "action": "CreateSubTeam",
-        "args": {
-          "code": "field:code",
-          "maintenanceGroupId": "field:maintenanceGroupId",
-          "name": "field:name",
-          "nodeKind": "field:nodeKind",
-          "parentTeamId": "field:parentTeamId",
-          "supervisorEmployeeId": "field:supervisorEmployeeId",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "steps": [
+          {
+            "as": "group",
+            "handler": "record.read",
+            "parameters": {
+              "gate": "scope",
+              "recordType": "organization.maintenance-group"
+            },
+            "values": {
+              "id": "field:maintenanceGroupId"
+            }
+          },
+          {
+            "as": "parent",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "organization.team"
+            },
+            "values": {
+              "id": "field:parentTeamId"
+            },
+            "when": "!isEmpty(values.parentTeamId)"
+          },
+          {
+            "as": "team",
+            "handler": "record.create",
+            "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Team code and name are required.",
+                    "fa": "کد و نام تیم الزامی هستند."
+                  },
+                  "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))"
+                },
+                {
+                  "message": {
+                    "en": "The parent team belongs to another maintenance group.",
+                    "fa": "تیم والد متعلق به گروه تعمیراتی دیگری است."
+                  },
+                  "when": "!isEmpty(values.parentTeamId) and values.parentGroup != values.maintenanceGroupId"
+                }
+              ],
+              "map": {
+                "code": "code",
+                "maintenanceGroupId": "maintenance-group",
+                "name": "name",
+                "nodeKind": "node-kind",
+                "parentTeamId": "parent-team",
+                "supervisorEmployeeId": "supervisor"
+              },
+              "recordType": "organization.team",
+              "unique": [
+                {
+                  "fields": [
+                    "code"
+                  ],
+                  "message": {
+                    "en": "A team with the same code or name already exists.",
+                    "fa": "تیمی با همین کد یا نام از قبل وجود دارد."
+                  }
+                },
+                {
+                  "fields": [
+                    "name"
+                  ],
+                  "message": {
+                    "en": "A team with the same code or name already exists.",
+                    "fa": "تیمی با همین کد یا نام از قبل وجود دارد."
+                  }
+                }
+              ]
+            },
+            "values": {
+              "id": "literal:",
+              "parentGroup": "step:parent.maintenance-group"
+            }
+          }
+        ]
       },
+      "permission": "Team.Create",
       "redirect": "/p/team-details?teamId={parentTeamId}",
       "success": {
         "en": "Created.",
@@ -307,15 +1204,121 @@
       "key": "team-assignment-history",
       "kind": "data-source",
       "parameters": {
-        "action": "AssignmentHistory",
-        "args": {
-          "teamId": "param:teamId",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "pass": [
+          "teamId"
+        ],
+        "sort": [
+          "-started"
+        ],
+        "sources": [
+          "team-assignment-history-base"
+        ]
       },
-      "provider": "operation",
+      "permission": "Team.View",
+      "provider": "rows-union",
+      "serves": "grid"
+    },
+    "/d/team-assignment-history-base": {
+      "key": "team-assignment-history-base",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "employee": "employeeName",
+          "position": "positionTitle"
+        },
+        "computed": [
+          {
+            "expression": "left(text(row['start-date']), 10)",
+            "name": "started"
+          },
+          {
+            "expression": "row['end-date'] == null ? '' : left(text(row['end-date']), 10)",
+            "name": "ended"
+          }
+        ],
+        "fields": [
+          "position",
+          "employee",
+          "start-date",
+          "end-date",
+          "notes"
+        ],
+        "lookups": [
+          {
+            "field": "position",
+            "label": "title",
+            "name": "positionTitle"
+          },
+          {
+            "field": "employee",
+            "label": "{FirstName} {LastName}",
+            "name": "employeeName"
+          }
+        ],
+        "recordType": "organization.assignment",
+        "sort": [
+          "-start-date"
+        ],
+        "where": {
+          "position.team": "param:teamId"
+        }
+      },
+      "permission": "Team.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/team-chart-discipline-list": {
+      "key": "team-chart-discipline-list",
+      "kind": "data-source",
+      "parameters": {
+        "distinct": "value",
+        "sort": [
+          "label"
+        ],
+        "sources": [
+          "team-chart-discipline-rows"
+        ]
+      },
+      "permission": "Team.View",
+      "provider": "rows-union",
+      "serves": "grid"
+    },
+    "/d/team-chart-discipline-rows": {
+      "key": "team-chart-discipline-rows",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "value": "discipline"
+        },
+        "fields": [
+          "discipline"
+        ],
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "label"
+          }
+        ],
+        "recordType": "organization.maintenance-group",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "exists": {
+            "entity": "Discipline",
+            "match": {
+              "DisciplineId": "discipline"
+            },
+            "where": {
+              "IsActive": true
+            }
+          }
+        }
+      },
+      "permission": "Team.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -323,12 +1326,162 @@
       "key": "team-chart-disciplines",
       "kind": "data-source",
       "parameters": {
-        "action": "ChartDisciplines",
-        "disposition": "inline",
-        "model": "Team"
+        "source": "team-chart-discipline-list"
       },
-      "provider": "operation-file",
+      "permission": "Team.View",
+      "provider": "rows-tree",
       "serves": "provider"
+    },
+    "/d/team-chart-groups": {
+      "key": "team-chart-groups",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "disciplineId": "discipline",
+          "isActive": "is-active",
+          "maintenanceGroupId": "id",
+          "parentGroupId": "parent-group"
+        },
+        "fields": [
+          "code",
+          "name",
+          "discipline",
+          "parent-group",
+          "is-active"
+        ],
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "disciplineName"
+          }
+        ],
+        "recordType": "organization.maintenance-group",
+        "sort": [
+          "name"
+        ],
+        "where": {
+          "discipline": "param:disciplineId?"
+        }
+      },
+      "permission": "Team.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/team-chart-positions": {
+      "key": "team-chart-positions",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "isActive": "is-active",
+          "positionId": "id",
+          "teamId": "team"
+        },
+        "computed": [
+          {
+            "expression": "row.holderCount == 0",
+            "name": "isVacant"
+          }
+        ],
+        "counts": [
+          {
+            "everyRow": true,
+            "name": "holderCount",
+            "parent": "position",
+            "recordType": "organization.assignment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "measure": "list",
+            "name": "employeeName",
+            "parent": "position",
+            "recordType": "organization.assignment",
+            "text": "{employee.FirstName} {employee.LastName}",
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "title",
+          "team",
+          "sort-order",
+          "is-active"
+        ],
+        "recordType": "organization.position",
+        "sort": [
+          "sort-order",
+          "title"
+        ],
+        "where": {
+          "team": {
+            "null": false
+          }
+        }
+      },
+      "permission": "Team.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/team-chart-teams": {
+      "key": "team-chart-teams",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "groupId": "maintenance-group",
+          "isActive": "is-active",
+          "nodeKind": "node-kind",
+          "parentTeamId": "parent-team",
+          "teamId": "id"
+        },
+        "counts": [
+          {
+            "everyRow": true,
+            "name": "positionCount",
+            "parent": "team",
+            "recordType": "organization.position"
+          },
+          {
+            "everyRow": true,
+            "name": "memberCount",
+            "parent": "team",
+            "recordType": "organization.team-member",
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "code",
+          "name",
+          "node-kind",
+          "maintenance-group",
+          "parent-team",
+          "supervisor",
+          "is-active"
+        ],
+        "lookups": [
+          {
+            "field": "supervisor",
+            "label": "{FirstName} {LastName}",
+            "name": "supervisorName"
+          }
+        ],
+        "recordType": "organization.team",
+        "sort": [
+          "name"
+        ],
+        "where": {}
+      },
+      "permission": "Team.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/d/team-employees": {
       "key": "team-employees",
@@ -363,6 +1516,63 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/team-list-base": {
+      "key": "team-list-base",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "supervisor": "supervisorName",
+          "teamId": "id"
+        },
+        "counts": [
+          {
+            "everyRow": true,
+            "name": "members",
+            "parent": "team",
+            "recordType": "organization.team-member",
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "code",
+          "name",
+          "maintenance-group",
+          "shift",
+          "supervisor"
+        ],
+        "lookups": [
+          {
+            "field": "maintenance-group",
+            "label": "name",
+            "name": "group"
+          },
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "discipline",
+            "via": "maintenance-group"
+          },
+          {
+            "field": "supervisor",
+            "label": "{FirstName} {LastName}",
+            "name": "supervisorName"
+          }
+        ],
+        "recordType": "organization.team",
+        "sort": [
+          "name"
+        ],
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "Team.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/team-maintenance-roles": {
       "key": "team-maintenance-roles",
       "kind": "data-source",
@@ -379,19 +1589,83 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/team-member-choices": {
+      "key": "team-member-choices",
+      "kind": "data-source",
+      "parameters": {
+        "allRows": true,
+        "as": {
+          "employeeId": "employee",
+          "role": "roleName"
+        },
+        "fields": [
+          "employee",
+          "role"
+        ],
+        "lookups": [
+          {
+            "field": "employee",
+            "label": "{FirstName} {LastName}",
+            "name": "name"
+          },
+          {
+            "field": "role",
+            "label": "Name",
+            "name": "roleName"
+          }
+        ],
+        "recordType": "organization.team-member",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "is-active": true,
+          "team": "param:teamId"
+        }
+      },
+      "permission": "Team.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/team-members": {
       "key": "team-members",
       "kind": "data-source",
       "parameters": {
-        "action": "Members",
-        "args": {
-          "teamId": "param:teamId",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "computed": [
+          {
+            "expression": "left(text(row['joined-date']), 10)",
+            "name": "joined"
+          }
+        ],
+        "fields": [
+          "employee",
+          "role",
+          "joined-date"
+        ],
+        "lookups": [
+          {
+            "field": "employee",
+            "label": "{FirstName} {LastName}",
+            "name": "employeeName"
+          },
+          {
+            "field": "role",
+            "label": "Name",
+            "name": "roleName"
+          }
+        ],
+        "recordType": "organization.team-member",
+        "sort": [
+          "employee.FirstName"
+        ],
+        "where": {
+          "is-active": true,
+          "team": "param:teamId"
+        }
       },
-      "provider": "operation",
+      "permission": "Team.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -399,43 +1673,132 @@
       "key": "team-members-of",
       "kind": "data-source",
       "parameters": {
-        "action": "MembersOf",
-        "args": {
-          "teamId": "param:teamId"
-        },
-        "disposition": "inline",
-        "model": "Team"
+        "pass": [
+          "teamId"
+        ],
+        "source": "team-member-choices"
       },
-      "provider": "operation-file",
+      "permission": "Team.View",
+      "provider": "rows-tree",
       "serves": "provider"
     },
     "/d/team-organization-tree": {
       "key": "team-organization-tree",
       "kind": "data-source",
       "parameters": {
-        "action": "OrganizationTree",
-        "args": {
-          "disciplineId": "param:disciplineId"
+        "id": "maintenanceGroupId",
+        "lists": {
+          "teams": {
+            "id": "teamId",
+            "lists": {
+              "positions": {
+                "on": "teamId",
+                "source": "team-chart-positions"
+              }
+            },
+            "on": "groupId",
+            "parent": "parentTeamId",
+            "source": "team-chart-teams"
+          }
         },
-        "disposition": "inline",
-        "model": "Team"
+        "parent": "parentGroupId",
+        "pass": [
+          "disciplineId"
+        ],
+        "source": "team-chart-groups"
       },
-      "provider": "operation-file",
+      "permission": "Team.View",
+      "provider": "rows-tree",
       "serves": "provider"
     },
     "/d/team-positions": {
       "key": "team-positions",
       "kind": "data-source",
       "parameters": {
-        "action": "Positions",
-        "args": {
-          "teamId": "param:teamId",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "pass": [
+          "teamId"
+        ],
+        "sort": [
+          "sortOrder",
+          "title"
+        ],
+        "sources": [
+          "team-positions-base"
+        ]
       },
-      "provider": "operation",
+      "permission": "Team.View",
+      "provider": "rows-union",
+      "serves": "grid"
+    },
+    "/d/team-positions-base": {
+      "key": "team-positions-base",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "positionId": "id",
+          "sortOrder": "sort-order"
+        },
+        "computed": [
+          {
+            "expression": "row.holderCount == 0 ? 'Vacant' : 'Occupied'",
+            "name": "status"
+          },
+          {
+            "expression": "row.heldFrom == null ? '' : left(text(row.heldFrom), 10)",
+            "name": "since"
+          }
+        ],
+        "counts": [
+          {
+            "everyRow": true,
+            "name": "holderCount",
+            "parent": "position",
+            "recordType": "organization.assignment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "measure": "list",
+            "name": "occupant",
+            "parent": "position",
+            "recordType": "organization.assignment",
+            "text": "{employee.FirstName} {employee.LastName}",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "start-date",
+            "measure": "min",
+            "name": "heldFrom",
+            "parent": "position",
+            "recordType": "organization.assignment",
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "title",
+          "description",
+          "sort-order"
+        ],
+        "gate": "scope",
+        "recordType": "organization.position",
+        "sort": [
+          "sort-order",
+          "title"
+        ],
+        "where": {
+          "is-active": true,
+          "team": "param:teamId"
+        }
+      },
+      "permission": "Team.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -443,15 +1806,74 @@
       "key": "team-profile",
       "kind": "data-source",
       "parameters": {
-        "action": "Profile",
-        "args": {
-          "teamId": "param:teamId",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
+        "as": {
+          "kind": "node-kind",
+          "supervisor": "supervisorName"
         },
-        "model": "Team"
+        "counts": [
+          {
+            "everyRow": true,
+            "name": "members",
+            "parent": "team",
+            "recordType": "organization.team-member",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "name": "positions",
+            "parent": "team",
+            "recordType": "organization.position"
+          },
+          {
+            "everyRow": true,
+            "name": "vacantPositions",
+            "parent": "team",
+            "recordType": "organization.position",
+            "where": {
+              "is-active": true,
+              "notExists": {
+                "match": {
+                  "position": "id"
+                },
+                "model": "organization.assignment",
+                "where": {
+                  "is-active": true
+                }
+              }
+            }
+          }
+        ],
+        "fields": [
+          "code",
+          "name",
+          "node-kind",
+          "maintenance-group",
+          "supervisor"
+        ],
+        "gate": "scope",
+        "limit": 1,
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "discipline",
+            "via": "maintenance-group"
+          },
+          {
+            "field": "supervisor",
+            "label": "{FirstName} {LastName}",
+            "name": "supervisorName"
+          }
+        ],
+        "recordType": "organization.team",
+        "where": {
+          "id": "param:teamId"
+        }
       },
-      "provider": "operation",
+      "permission": "Team.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -459,15 +1881,88 @@
       "key": "team-sub-nodes",
       "kind": "data-source",
       "parameters": {
-        "action": "SubNodes",
-        "args": {
-          "teamId": "param:teamId",
-          "userName": "context:userName",
-          "userRoles": "context:roles"
-        },
-        "model": "Team"
+        "pass": [
+          "teamId"
+        ],
+        "sort": [
+          "name"
+        ],
+        "sources": [
+          "team-sub-nodes-base"
+        ]
       },
-      "provider": "operation",
+      "permission": "Team.View",
+      "provider": "rows-union",
+      "serves": "grid"
+    },
+    "/d/team-sub-nodes-base": {
+      "key": "team-sub-nodes-base",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "kind": "node-kind",
+          "supervisor": "supervisorName",
+          "teamId": "id"
+        },
+        "counts": [
+          {
+            "everyRow": true,
+            "name": "members",
+            "parent": "team",
+            "recordType": "organization.team-member",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "name": "positions",
+            "parent": "team",
+            "recordType": "organization.position"
+          },
+          {
+            "everyRow": true,
+            "name": "vacantPositions",
+            "parent": "team",
+            "recordType": "organization.position",
+            "where": {
+              "is-active": true,
+              "notExists": {
+                "match": {
+                  "position": "id"
+                },
+                "model": "organization.assignment",
+                "where": {
+                  "is-active": true
+                }
+              }
+            }
+          }
+        ],
+        "fields": [
+          "code",
+          "name",
+          "node-kind",
+          "supervisor"
+        ],
+        "gate": "scope",
+        "lookups": [
+          {
+            "field": "supervisor",
+            "label": "{FirstName} {LastName}",
+            "name": "supervisorName"
+          }
+        ],
+        "recordType": "organization.team",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "parent-team": "param:teamId"
+        }
+      },
+      "permission": "Team.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -487,16 +1982,55 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/team-vacant-position-rows": {
+      "key": "team-vacant-position-rows",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "title",
+          "team"
+        ],
+        "lookups": [
+          {
+            "field": "team",
+            "label": "name",
+            "name": "teamName"
+          }
+        ],
+        "recordType": "organization.position",
+        "sort": [
+          "team.name",
+          "title"
+        ],
+        "where": {
+          "is-active": true,
+          "notExists": {
+            "match": {
+              "position": "id"
+            },
+            "model": "organization.assignment",
+            "where": {
+              "is-active": true
+            }
+          },
+          "team.is-active": true
+        }
+      },
+      "permission": "Team.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/team-vacant-positions": {
       "key": "team-vacant-positions",
       "kind": "data-source",
       "parameters": {
-        "action": "VacantPositions",
-        "label": "label",
-        "model": "Team",
-        "value": "value"
+        "label": "{teamName} — {title}",
+        "source": "team-vacant-position-rows",
+        "value": "id"
       },
-      "provider": "operation-options",
+      "permission": "Team.View",
+      "provider": "rows-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -537,6 +2071,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "maintenanceGroupId": {
@@ -567,6 +2102,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -597,6 +2133,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "shift": {
@@ -621,6 +2158,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "supervisorEmployeeId": {
@@ -645,6 +2183,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false,
           "span": 2
         }
@@ -695,6 +2234,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "maintenanceGroupId": {
@@ -725,6 +2265,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -755,6 +2296,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "shift": {
@@ -779,6 +2321,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "supervisorEmployeeId": {
@@ -803,6 +2346,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false,
           "span": 2
         }
@@ -851,6 +2395,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "roleId": {
@@ -881,6 +2426,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "teamId": {
@@ -910,6 +2456,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -957,6 +2504,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "roleId": {
@@ -987,6 +2535,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "teamId": {
@@ -1016,6 +2565,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1063,6 +2613,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fromTeamId": {
@@ -1092,6 +2643,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "roleId": {
@@ -1122,6 +2674,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "toTeamId": {
@@ -1152,6 +2705,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1199,6 +2753,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "fromTeamId": {
@@ -1228,6 +2783,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "roleId": {
@@ -1258,6 +2814,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "toTeamId": {
@@ -1288,6 +2845,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1329,6 +2887,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "newParentTeamId": {
@@ -1353,6 +2912,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "teamId": {
@@ -1382,6 +2942,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1423,6 +2984,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "newParentTeamId": {
@@ -1447,6 +3009,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "teamId": {
@@ -1476,6 +3039,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1524,6 +3088,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "notes": {
@@ -1548,6 +3113,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1578,6 +3144,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "returnTeamId": {
@@ -1607,6 +3174,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1655,6 +3223,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "notes": {
@@ -1679,6 +3248,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1709,6 +3279,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "returnTeamId": {
@@ -1738,6 +3309,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1780,6 +3352,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1810,6 +3383,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "teamId": {
@@ -1839,6 +3413,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -1869,6 +3444,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1911,6 +3487,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1941,6 +3518,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "teamId": {
@@ -1970,6 +3548,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -2000,6 +3579,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2047,6 +3627,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "positionId": {
@@ -2076,6 +3657,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "returnTeamId": {
@@ -2105,6 +3687,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2152,6 +3735,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "notes": {
@@ -2176,6 +3760,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2206,6 +3791,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "toPositionId": {
@@ -2236,6 +3822,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2283,6 +3870,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "notes": {
@@ -2307,6 +3895,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2337,6 +3926,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "toPositionId": {
@@ -2367,6 +3957,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2414,6 +4005,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "positionId": {
@@ -2443,6 +4035,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "returnTeamId": {
@@ -2472,6 +4065,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2515,6 +4109,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2545,6 +4140,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "returnTeamId": {
@@ -2574,6 +4170,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sortOrder": {
@@ -2603,6 +4200,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -2633,6 +4231,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2676,6 +4275,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2706,6 +4306,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "returnTeamId": {
@@ -2735,6 +4336,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "sortOrder": {
@@ -2764,6 +4366,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -2794,6 +4397,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2844,6 +4448,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "maintenanceGroupId": {
@@ -2874,6 +4479,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -2904,6 +4510,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nodeKind": {
@@ -2956,6 +4563,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "parentTeamId": {
@@ -2985,6 +4593,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "supervisorEmployeeId": {
@@ -3009,6 +4618,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -3059,6 +4669,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "maintenanceGroupId": {
@@ -3089,6 +4700,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -3119,6 +4731,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "nodeKind": {
@@ -3171,6 +4784,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "parentTeamId": {
@@ -3200,6 +4814,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "supervisorEmployeeId": {
@@ -3224,6 +4839,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         }
       },
@@ -3408,8 +5024,8 @@
         },
         "members": {
           "columnOrder": [
-            "employee",
-            "role",
+            "employeeName",
+            "roleName",
             "joined",
             "_actions"
           ],
@@ -3424,7 +5040,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/team-member-move?employeeId={raw.employeeId}&fromTeamId={{params.teamId|url}}",
+                  "url": "/f/team-member-move?employeeId={raw.employee}&fromTeamId={{params.teamId|url}}",
                   "values": {}
                 },
                 {
@@ -3458,7 +5074,7 @@
               "type": "actions",
               "width": 240
             },
-            "employee": {
+            "employeeName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3468,7 +5084,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "employee",
+              "key": "employeeName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3492,7 +5108,7 @@
               "type": "text",
               "width": 120
             },
-            "role": {
+            "roleName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3502,7 +5118,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "role",
+              "key": "roleName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4059,17 +5675,28 @@
     ],
     "data-source": [
       "team-assignment-history",
+      "team-assignment-history-base",
+      "team-chart-discipline-list",
+      "team-chart-discipline-rows",
       "team-chart-disciplines",
+      "team-chart-groups",
+      "team-chart-positions",
+      "team-chart-teams",
       "team-employees",
       "team-groups",
+      "team-list-base",
       "team-maintenance-roles",
+      "team-member-choices",
       "team-members",
       "team-members-of",
       "team-organization-tree",
       "team-positions",
+      "team-positions-base",
       "team-profile",
       "team-sub-nodes",
+      "team-sub-nodes-base",
       "team-team-nodes",
+      "team-vacant-position-rows",
       "team-vacant-positions"
     ],
     "form": [
@@ -4098,9 +5725,6 @@
   "roles": {
     "(nothing)": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4127,9 +5751,6 @@
     },
     "Admin": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4156,9 +5777,6 @@
     },
     "Avl.Manager": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4185,9 +5803,6 @@
     },
     "Avl.Specialist": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4214,9 +5829,6 @@
     },
     "Avl.Viewer": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4243,10 +5855,7 @@
     },
     "ContractManager": {
       "may": {
-        "/d/team-chart-disciplines": true,
         "/d/team-employees": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4273,9 +5882,6 @@
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4302,9 +5908,6 @@
     },
     "CorpStrategy.Council": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4331,9 +5934,6 @@
     },
     "CorpStrategy.Office": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4360,9 +5960,6 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4389,9 +5986,6 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4418,9 +6012,6 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4447,9 +6038,6 @@
     },
     "Definitions.Editor": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4477,17 +6065,28 @@
     "DisciplineEngineer": {
       "may": {
         "/d/team-assignment-history": true,
+        "/d/team-assignment-history-base": true,
+        "/d/team-chart-discipline-list": true,
+        "/d/team-chart-discipline-rows": true,
         "/d/team-chart-disciplines": true,
+        "/d/team-chart-groups": true,
+        "/d/team-chart-positions": true,
+        "/d/team-chart-teams": true,
         "/d/team-employees": true,
         "/d/team-groups": true,
+        "/d/team-list-base": true,
         "/d/team-maintenance-roles": true,
+        "/d/team-member-choices": true,
         "/d/team-members": true,
         "/d/team-members-of": true,
         "/d/team-organization-tree": true,
         "/d/team-positions": true,
+        "/d/team-positions-base": true,
         "/d/team-profile": true,
         "/d/team-sub-nodes": true,
+        "/d/team-sub-nodes-base": true,
         "/d/team-team-nodes": true,
+        "/d/team-vacant-position-rows": true,
         "/d/team-vacant-positions": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
@@ -4558,10 +6157,7 @@
     },
     "DocumentController": {
       "may": {
-        "/d/team-chart-disciplines": true,
         "/d/team-employees": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4603,17 +6199,28 @@
         "/a/team-position-vacate": true,
         "/a/team-sub-create": true,
         "/d/team-assignment-history": true,
+        "/d/team-assignment-history-base": true,
+        "/d/team-chart-discipline-list": true,
+        "/d/team-chart-discipline-rows": true,
         "/d/team-chart-disciplines": true,
+        "/d/team-chart-groups": true,
+        "/d/team-chart-positions": true,
+        "/d/team-chart-teams": true,
         "/d/team-employees": true,
         "/d/team-groups": true,
+        "/d/team-list-base": true,
         "/d/team-maintenance-roles": true,
+        "/d/team-member-choices": true,
         "/d/team-members": true,
         "/d/team-members-of": true,
         "/d/team-organization-tree": true,
         "/d/team-positions": true,
+        "/d/team-positions-base": true,
         "/d/team-profile": true,
         "/d/team-sub-nodes": true,
+        "/d/team-sub-nodes-base": true,
         "/d/team-team-nodes": true,
+        "/d/team-vacant-position-rows": true,
         "/d/team-vacant-positions": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
@@ -4699,17 +6306,28 @@
         "/a/team-position-vacate": true,
         "/a/team-sub-create": true,
         "/d/team-assignment-history": true,
+        "/d/team-assignment-history-base": true,
+        "/d/team-chart-discipline-list": true,
+        "/d/team-chart-discipline-rows": true,
         "/d/team-chart-disciplines": true,
+        "/d/team-chart-groups": true,
+        "/d/team-chart-positions": true,
+        "/d/team-chart-teams": true,
         "/d/team-employees": true,
         "/d/team-groups": true,
+        "/d/team-list-base": true,
         "/d/team-maintenance-roles": true,
+        "/d/team-member-choices": true,
         "/d/team-members": true,
         "/d/team-members-of": true,
         "/d/team-organization-tree": true,
         "/d/team-positions": true,
+        "/d/team-positions-base": true,
         "/d/team-profile": true,
         "/d/team-sub-nodes": true,
+        "/d/team-sub-nodes-base": true,
         "/d/team-team-nodes": true,
+        "/d/team-vacant-position-rows": true,
         "/d/team-vacant-positions": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
@@ -4780,9 +6398,6 @@
     },
     "Erm.Auditor": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4809,9 +6424,6 @@
     },
     "Erm.Committee": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4838,9 +6450,6 @@
     },
     "Erm.RiskExpert": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4867,9 +6476,6 @@
     },
     "Erm.RiskManager": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4896,9 +6502,6 @@
     },
     "Erm.RiskOwner": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4925,9 +6528,6 @@
     },
     "Finance": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4954,9 +6554,6 @@
     },
     "HSE": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -4983,9 +6580,6 @@
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5012,9 +6606,6 @@
     },
     "Indicators.Owner": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5041,9 +6632,6 @@
     },
     "Knowledge.Committee": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5070,9 +6658,6 @@
     },
     "Knowledge.Contributor": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5099,9 +6684,6 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5128,9 +6710,6 @@
     },
     "Knowledge.Hr": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5157,9 +6736,6 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5186,9 +6762,6 @@
     },
     "Knowledge.Specialist": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5215,9 +6788,6 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5244,9 +6814,6 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5273,9 +6840,6 @@
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5302,9 +6866,6 @@
     },
     "Legal": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5331,10 +6892,7 @@
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/d/team-chart-disciplines": true,
         "/d/team-employees": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5361,10 +6919,7 @@
     },
     "MNT.Expert": {
       "may": {
-        "/d/team-chart-disciplines": true,
         "/d/team-employees": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5391,10 +6946,7 @@
     },
     "MNT.Manager": {
       "may": {
-        "/d/team-chart-disciplines": true,
         "/d/team-employees": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5421,10 +6973,7 @@
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/d/team-chart-disciplines": true,
         "/d/team-employees": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5451,10 +7000,7 @@
     },
     "MNT.PlanningHead": {
       "may": {
-        "/d/team-chart-disciplines": true,
         "/d/team-employees": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5481,10 +7027,7 @@
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/d/team-chart-disciplines": true,
         "/d/team-employees": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5526,17 +7069,28 @@
         "/a/team-position-vacate": true,
         "/a/team-sub-create": true,
         "/d/team-assignment-history": true,
+        "/d/team-assignment-history-base": true,
+        "/d/team-chart-discipline-list": true,
+        "/d/team-chart-discipline-rows": true,
         "/d/team-chart-disciplines": true,
+        "/d/team-chart-groups": true,
+        "/d/team-chart-positions": true,
+        "/d/team-chart-teams": true,
         "/d/team-employees": true,
         "/d/team-groups": true,
+        "/d/team-list-base": true,
         "/d/team-maintenance-roles": true,
+        "/d/team-member-choices": true,
         "/d/team-members": true,
         "/d/team-members-of": true,
         "/d/team-organization-tree": true,
         "/d/team-positions": true,
+        "/d/team-positions-base": true,
         "/d/team-profile": true,
         "/d/team-sub-nodes": true,
+        "/d/team-sub-nodes-base": true,
         "/d/team-team-nodes": true,
+        "/d/team-vacant-position-rows": true,
         "/d/team-vacant-positions": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
@@ -5607,9 +7161,6 @@
     },
     "Maturity.Assessor": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5636,9 +7187,6 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5665,10 +7213,7 @@
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/d/team-chart-disciplines": true,
         "/d/team-employees": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5695,10 +7240,7 @@
     },
     "PRC.Buyer": {
       "may": {
-        "/d/team-chart-disciplines": true,
         "/d/team-employees": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5725,9 +7267,6 @@
     },
     "PRC.Manager": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5754,9 +7293,6 @@
     },
     "Productivity.Assessor": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5783,9 +7319,6 @@
     },
     "Productivity.Committee": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5812,9 +7345,6 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5841,9 +7371,6 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5870,9 +7397,6 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5899,9 +7423,6 @@
     },
     "Productivity.Specialist": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5928,9 +7449,6 @@
     },
     "Productivity.UnitManager": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5957,10 +7475,7 @@
     },
     "QAManager": {
       "may": {
-        "/d/team-chart-disciplines": true,
         "/d/team-employees": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5987,9 +7502,6 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6016,9 +7528,6 @@
     },
     "Services.Analyst": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6045,9 +7554,6 @@
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6074,9 +7580,6 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6103,9 +7606,6 @@
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6132,9 +7632,6 @@
     },
     "Services.Manager": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6161,9 +7658,6 @@
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6190,9 +7684,6 @@
     },
     "Services.Requester": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6219,9 +7710,6 @@
     },
     "Services.Security": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6248,9 +7736,6 @@
     },
     "Services.SportOfficer": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6277,9 +7762,6 @@
     },
     "Services.TravelOfficer": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6306,9 +7788,6 @@
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6335,9 +7814,6 @@
     },
     "Supply.Buyer": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6364,9 +7840,6 @@
     },
     "Supply.Committee": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6393,9 +7866,6 @@
     },
     "Supply.Evaluator": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6422,9 +7892,6 @@
     },
     "Supply.Expeditor": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6451,9 +7918,6 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6480,9 +7944,6 @@
     },
     "Supply.Manager": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6509,9 +7970,6 @@
     },
     "Supply.Planner": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6538,9 +7996,6 @@
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6567,9 +8022,6 @@
     },
     "Survey.Analyst": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6596,9 +8048,6 @@
     },
     "Survey.Manager": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6625,9 +8074,6 @@
     },
     "Survey.Respondent": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6669,17 +8115,28 @@
         "/a/team-position-vacate": true,
         "/a/team-sub-create": true,
         "/d/team-assignment-history": true,
+        "/d/team-assignment-history-base": true,
+        "/d/team-chart-discipline-list": true,
+        "/d/team-chart-discipline-rows": true,
         "/d/team-chart-disciplines": true,
+        "/d/team-chart-groups": true,
+        "/d/team-chart-positions": true,
+        "/d/team-chart-teams": true,
         "/d/team-employees": true,
         "/d/team-groups": true,
+        "/d/team-list-base": true,
         "/d/team-maintenance-roles": true,
+        "/d/team-member-choices": true,
         "/d/team-members": true,
         "/d/team-members-of": true,
         "/d/team-organization-tree": true,
         "/d/team-positions": true,
+        "/d/team-positions-base": true,
         "/d/team-profile": true,
         "/d/team-sub-nodes": true,
+        "/d/team-sub-nodes-base": true,
         "/d/team-team-nodes": true,
+        "/d/team-vacant-position-rows": true,
         "/d/team-vacant-positions": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
@@ -6751,17 +8208,28 @@
     "Viewer": {
       "may": {
         "/d/team-assignment-history": true,
+        "/d/team-assignment-history-base": true,
+        "/d/team-chart-discipline-list": true,
+        "/d/team-chart-discipline-rows": true,
         "/d/team-chart-disciplines": true,
+        "/d/team-chart-groups": true,
+        "/d/team-chart-positions": true,
+        "/d/team-chart-teams": true,
         "/d/team-employees": true,
         "/d/team-groups": true,
+        "/d/team-list-base": true,
         "/d/team-maintenance-roles": true,
+        "/d/team-member-choices": true,
         "/d/team-members": true,
         "/d/team-members-of": true,
         "/d/team-organization-tree": true,
         "/d/team-positions": true,
+        "/d/team-positions-base": true,
         "/d/team-profile": true,
         "/d/team-sub-nodes": true,
+        "/d/team-sub-nodes-base": true,
         "/d/team-team-nodes": true,
+        "/d/team-vacant-position-rows": true,
         "/d/team-vacant-positions": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
@@ -6832,10 +8300,7 @@
     },
     "WH.Manager": {
       "may": {
-        "/d/team-chart-disciplines": true,
         "/d/team-employees": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6862,9 +8327,6 @@
     },
     "WH.Storekeeper": {
       "may": {
-        "/d/team-chart-disciplines": true,
-        "/d/team-members-of": true,
-        "/d/team-organization-tree": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,

@@ -382,6 +382,7 @@
               },
               "kind": "select",
               "optionsFrom": "irn-vendors",
+              "searched": true,
               "required": true,
               "messages": {
                 "required": {
@@ -1369,8 +1370,8 @@
                     {
                       "when": "row.decision != 'Pending'",
                       "message": {
-                        "en": "This discipline has already recorded its decision.",
-                        "fa": "این رشته قبلاً تصمیم خود را ثبت کرده است."
+                        "en": "This discipline has already recorded its decision ({row.decision}).",
+                        "fa": "این رشته قبلاً تصمیم خود را ثبت کرده است ({row.decision})."
                       }
                     },
                     {
@@ -1666,22 +1667,31 @@
                   "recordType": "supply.contract",
                   "match": {
                     "id": "contractId"
-                  },
-                  "where": {
-                    "state": {
-                      "in": [
-                        "signed",
-                        "effective"
-                      ]
-                    }
-                  },
-                  "missing": {
-                    "en": "A value change is only allowed for a signed or effective contract.",
-                    "fa": "تغییر ارزش قرارداد فقط برای قرارداد امضاشده/فعال مجاز است."
                   }
                 },
                 "values": {
                   "contractId": "field:contractId"
+                }
+              },
+              {
+                "as": "state",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "!(values.state in ['signed', 'effective'])",
+                      "message": {
+                        "en": "A value change is only allowed for a signed or effective contract (current status: {state}).",
+                        "fa": "تغییر ارزش قرارداد فقط برای قرارداد امضاشده/فعال مجاز است (وضعیت فعلی: {state})."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "ok": "'true'"
+                  }
+                },
+                "values": {
+                  "state": "step:c.state"
                 }
               },
               {
@@ -1802,8 +1812,8 @@
                     {
                       "when": "row.status != 'Pending'",
                       "message": {
-                        "en": "This change has already been decided.",
-                        "fa": "این تغییر قبلاً تصمیم‌گیری شده است."
+                        "en": "This change has already been decided ({row.status}).",
+                        "fa": "این تغییر قبلاً تصمیم‌گیری شده است ({row.status})."
                       }
                     }
                   ]
@@ -1861,22 +1871,31 @@
                   "recordType": "supply.contract",
                   "match": {
                     "id": "contractId"
-                  },
-                  "where": {
-                    "state": {
-                      "in": [
-                        "signed",
-                        "effective"
-                      ]
-                    }
-                  },
-                  "missing": {
-                    "en": "An NTP is only issued after the contract is signed or effective.",
-                    "fa": "صدور NTP فقط پس از امضا (Signed) یا اثربخشی (Effective) قرارداد مجاز است."
                   }
                 },
                 "values": {
                   "contractId": "field:contractId"
+                }
+              },
+              {
+                "as": "state",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "!(values.state in ['signed', 'effective'])",
+                      "message": {
+                        "en": "An NTP is only issued after the contract is signed or effective (current status: {state}).",
+                        "fa": "صدور NTP فقط پس از امضا (Signed) یا اثربخشی (Effective) قرارداد مجاز است (وضعیت فعلی: {state})."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "ok": "'true'"
+                  }
+                },
+                "values": {
+                  "state": "step:c.state"
                 }
               },
               {
@@ -1976,8 +1995,8 @@
             "contract-no"
           ],
           "message": {
-            "en": "A contract with this number already exists.",
-            "fa": "قراردادی با این شماره از قبل وجود دارد."
+            "en": "A contract with the number {contract-no} already exists.",
+            "fa": "قراردادی با شماره‌ی {contract-no} از قبل وجود دارد."
           }
         }
       ]

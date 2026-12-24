@@ -1097,7 +1097,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
 
         // SCRUM-1250 (ERP round 1): the posting of a committed line (profile post): record = the written or used record, posted = the staged values, the batch and the staged line
         async Task<TranslatableText?> PostAsync(JsonObject payload, int recordId, IReadOnlyDictionary<string, object?> record, int stagedId)
-            => postSpec is not null && await RecordPosting.RunAsync(services, db, postSpec, recordId, record, invocation with { Values = StagedImportUse.Posted(payload, batchId, stagedId) }, ct) is { } refused
+            => postSpec is not null && await RecordPosting.RunAsync(services, db, postSpec, target, recordId, record, invocation with { Values = StagedImportUse.Posted(payload, batchId, stagedId) }, ct) is { } refused
                 ? ReasonOf(refused) : null;
 
         Task MarkAsync(int stagedId, int targetId)
@@ -1666,6 +1666,7 @@ public static class StagedImportProfile
                 if (plain ? gs["links"] is not JsonArray { Count: > 0 } : string.IsNullOrWhiteSpace(EntityJson.Str(gs["link"]))) errors.Add(new(gat + (plain ? "/links" : "/link"), "required", "Def_Err_Required", plain ? "A group without a record type names the links that write its blocks." : "A group names the field of the child that points to its row (link)."));
                 if (gs["derive"] is { } gderive && (gderive is not JsonArray gd || gd.Any(x => x is not JsonObject r || string.IsNullOrWhiteSpace(EntityJson.Str(r["field"]))))) Bad(gat + "/derive", "derive is a list of { field, cases | join | copy | set }.");
                 if (gs["replace"] is { } replace && !Bool(replace)) Bad(gat + "/replace", "replace is true or false.");
+                if (gs["fromRepeat"] is { } fromRepeat && !Bool(fromRepeat)) Bad(gat + "/fromRepeat", "fromRepeat is true or false.");
                 if (gs["lookups"] is { } glookups && glookups is not JsonObject) Bad(gat + "/lookups", "lookups maps a field of the child to its lookup rules.");
                 if (gs["links"] is { } links && (links is not JsonArray la || la.Any(x => x is not JsonObject lo || string.IsNullOrWhiteSpace(EntityJson.Str(lo["entity"])) || lo["values"] is not JsonObject))) Bad(gat + "/links", "links is a list of { entity, name, only, ifMade, when, unique, values, chain }.");
                 if (gs["lenient"] is { } glenient) Names(glenient, gat + "/lenient");

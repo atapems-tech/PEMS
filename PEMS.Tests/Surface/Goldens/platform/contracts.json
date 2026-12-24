@@ -522,7 +522,11 @@
       "kind": "Link",
       "order": 10,
       "parent": "proc.sub.contracts",
-      "rule": "Module:ContractManagement&Perm:Contracts.View",
+      "rule": "Always",
+      "title": {
+        "en": "Contracts",
+        "fa": "قراردادها"
+      },
       "titleKey": "Contracts",
       "url": "/p/contracts"
     }
@@ -570,7 +574,9 @@
       "may": {
         "/p/contracts": true
       },
-      "menu": {},
+      "menu": {
+        "proc.contracts": true
+      },
       "shows": {
         "/p/contracts": {
           "contracts": {
@@ -587,7 +593,9 @@
       "may": {
         "/p/contracts": true
       },
-      "menu": {},
+      "menu": {
+        "proc.contracts": true
+      },
       "shows": {
         "/p/contracts": {
           "contracts": {
@@ -604,7 +612,9 @@
       "may": {
         "/p/contracts": true
       },
-      "menu": {},
+      "menu": {
+        "proc.contracts": true
+      },
       "shows": {
         "/p/contracts": {
           "contracts": {
@@ -621,7 +631,9 @@
       "may": {
         "/p/contracts": true
       },
-      "menu": {},
+      "menu": {
+        "proc.contracts": true
+      },
       "shows": {
         "/p/contracts": {
           "contracts": {

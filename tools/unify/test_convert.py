@@ -316,6 +316,18 @@ class ConvertTests(unittest.TestCase):
         for text in ("menu.colour is not", "menu.items[0].badge2 is not", "menu.items[3] has no title", "menu.items[4] uses the key shop-orders-link twice"):
             self.assertTrue(any(text in p for p in problems), text)
 
+    def test_the_check_reads_the_place_of_a_model_or_a_screen(self):
+        # SCRUM-1387: a place names a submenu a module has, a page a container holds and a key of its own
+        _, _, out = self.run_world()
+        path = next(p for p in out if p.startswith("screen/") and len(out[p]["payload"].get("pages") or {}) == 1)
+        place = {"in": "shop", "order": 5}
+        out[path]["payload"]["menu"] = place
+        self.assertEqual(cv.check_containers(self.files_of(out)), [])
+        out[path]["payload"]["menu"] = {"links": [dict(place, colour="red"), {"in": "nowhere", "order": "x", "page": "gone"}, dict(place)]}
+        found = "\n".join(cv.check_containers(self.files_of(out)))
+        for text in ("links[0].colour is not", "no module has the submenu nowhere", "order is a whole number", "no container holds the page gone", "is already in"):
+            self.assertIn(text, found)
+
     def test_flow_timers_and_model_singleton_reminders_and_search_have_their_sections_and_come_back(self):
         # SCRUM-1250 (N4): the rows of HEAD_MAP for them (and of DefinitionSections.Heads and chapter 14)
         docs = world()

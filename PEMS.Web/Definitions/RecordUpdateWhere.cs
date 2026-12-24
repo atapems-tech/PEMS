@@ -14,7 +14,7 @@ namespace PEMS.Web.Definitions;
 //                     "set": { "valid-to": "addDays(values.from, -1)" }, "first": { "order": "valid-from", "desc": true } } }
 // where is the record where (P8: operators, $now, $today, exists / notExists, paths); "param:name" is a value the step was given (values) or the post; a required parameter that is missing
 // fits no row. set is a field (or the active flag) to an expression over values (the step's values, texts) and row (the matched row as stored). first keeps one row, the first in that
-// order. The user needs the edit right of the record type and changes only rows the row access shows. No row is a success (count 0); more than MaxRows refuses; a refusal of any row is
+// order. The user needs the edit right of the record type and changes only rows the row access shows. No row is a success (count 0); more than maxRows (500 when left out) refuses, "all": true changes every one (RowsInBatches.cs); a refusal of any row is
 // the refusal of the step. It returns count, so a later step reads step:{as}.count.
 // SCRUM-1350 (ERP round 1): "delete": true in place of set removes the matched rows (a new cycle that starts from nothing), each as record.delete removes one: the delete right of the record
 // type, its rules "on": "delete", its log of changes and the roll-ups; a row another record still points to refuses the step.
@@ -59,6 +59,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         if (parameters["first"] is { } first && (first is not JsonObject f || !RecordSql.IsName(EntityJson.Str(f["order"])) || f.Any(x => !CatalogInputs.Of("action:record.update-where.first").Contains(x.Key)) || (f["desc"] is { } d && !(d is JsonValue dv && dv.TryGetValue<bool>(out _)))))
             errors.Add(new("/first", "wrong-type", "Def_Err_Type", "first is { order: field, desc: true or false }: only the first matched row in that order changes."));
         RecordRowFind.Check(parameters, errors);
+        RowsInBatches.Check(parameters, errors);
         if (parameters["maxRows"] is { } asked && !IsRows(asked, out _)) errors.Add(new("/maxRows", "out-of-range", "Def_Err_Range", $"maxRows is a whole number from 1 to {MostRows}."));   // SCRUM-1350
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
         return errors;
@@ -152,10 +153,11 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         var (top, order) = FirstOrder(type, p);
         var count = Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {table}{filter.Sql};", parameters, ct), CultureInfo.InvariantCulture);
         var most = IsRows(p["maxRows"], out var asked) ? asked : MaxRows;   // SCRUM-1350
-        if (top.Length == 0 && count > most)
+        if (!RowsInBatches.Asked(p) && top.Length == 0 && count > most)
             return ActionOutcome.Refused(Msg($"This step would change {count} records, more than {most}; it is refused.", $"این گام {count} رکورد را تغییر می‌داد، بیش از {most}؛ پذیرفته نشد."));
         var ids = (await RecordDb.RowsAsync(db, $"SELECT {top}{id} FROM {table}{filter.Sql} ORDER BY {order};", parameters, ["id"], ct)).Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).ToList();
         var changed = 0;
+        var unread = p[RecordRowFind.Refuse] is null ? null : await RefusalTexts.HiddenAsync(services, type, ct);
         foreach (var matched in ids)
         {
             if (await RecordFields.RowAsync(db, type, matched, ct) is not { } current) continue;
@@ -163,10 +165,10 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
             var posted = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal);
             var shown = current.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal);
             if (await RecordRowFind.FoundAsync(services, p, posted, shown, invocation, ct) is not { } found) return NotSetUp();
-            if (RecordRowFind.Refused(p, posted, shown, found, DateTime.Now) is { } refusal) return ActionOutcome.Refused(refusal);
+            if (RecordRowFind.Refused(p, posted, shown, found, DateTime.Now, unread) is { } refusal) return ActionOutcome.Refused(refusal);
             if (Deletes(p))
             {
-                if (await RecordRules.CheckAsync(services, db, type, current, matched, invocation.UserName, ct, current, deleting: true) is { } kept) return ActionOutcome.Refused(RecordRules.MessageOf(kept));
+                if (RecordWrites.Refusal(null, await RecordRules.CheckAsync(services, db, type, current, matched, invocation.UserName, ct, current, deleting: true)) is { } kept) return kept;
                 if (await RecordDeleteAction.RemoveAsync(services, db, type, matched, current, invocation.UserName, ct) is { } inUse) return inUse;
                 changed++;
                 continue;

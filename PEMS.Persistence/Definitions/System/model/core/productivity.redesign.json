@@ -49,6 +49,7 @@
         ]
       }
     },
+    "menu": { "in": "productivity", "order": 15, "key": "productivity-redesign", "title": {"en": "Redesign priority", "fa": "اولویت بازطراحی"} },
     "fields": [
       {
         "slug": "process-name",

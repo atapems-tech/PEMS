@@ -49,6 +49,9 @@ public sealed class TreeRulesTests
         Assert.Equal(4, parent.TreeDepth);
         var refusal = RecordTrees.Rule(parent, TreeProblem.TooDeep);
         Assert.Equal("parent", refusal.Field);
+        string Told(RecordRule rule) => RecordRules.MessageOf(rule).Texts["en"];   // SCRUM-1383: itself and a loop are told apart
+        Assert.Equal("A record cannot be its own parent.", Told(RecordTrees.Rule(parent, TreeProblem.Cycle, own: true)));
+        Assert.Contains("makes a loop", Told(RecordTrees.Rule(parent, TreeProblem.Cycle)));
         Assert.Contains("4", RecordRules.MessageOf(refusal).Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")), StringComparison.Ordinal);
     }
 

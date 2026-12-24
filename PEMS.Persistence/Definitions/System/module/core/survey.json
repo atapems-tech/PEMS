@@ -51,66 +51,7 @@
         "survey.results"
       ]
     },
-    "menu": {
-      "rule": "Perm:survey.response.read",
-      "order": 960,
-      "title": {
-        "fa": "نظرسنجی",
-        "en": "Surveys"
-      },
-      "icon": "bi-ui-checks",
-      "menuTitle": {
-        "fa": "منوی نظرسنجی",
-        "en": "Surveys menu"
-      },
-      "hidden": false,
-      "linkSuffix": "",
-      "items": [
-        {
-          "order": 10,
-          "key": "survey-response",
-          "icon": "bi-pencil-square",
-          "url": "/survey/response",
-          "title": {
-            "fa": "پاسخ‌های من به نظرسنجی",
-            "en": "My survey answers"
-          }
-        },
-        {
-          "order": 20,
-          "key": "survey-campaign",
-          "icon": "bi-calendar-range",
-          "rule": "Perm:survey.results.read",
-          "url": "/survey/campaign",
-          "title": {
-            "fa": "دوره‌های نظرسنجی",
-            "en": "Survey campaigns"
-          }
-        },
-        {
-          "order": 30,
-          "key": "survey-results",
-          "icon": "bi-bar-chart",
-          "rule": "Perm:survey.results.read",
-          "url": "/survey/results",
-          "title": {
-            "fa": "نتایج نظرسنجی",
-            "en": "Survey results"
-          }
-        },
-        {
-          "order": 40,
-          "key": "survey-questionnaire",
-          "icon": "bi-list-check",
-          "rule": "Perm:survey.questionnaire.write",
-          "url": "/survey/questionnaire",
-          "title": {
-            "fa": "پرسشنامه‌ها",
-            "en": "Questionnaires"
-          }
-        }
-      ]
-    },
+    "menu": { "title": {"en": "Surveys", "fa": "نظرسنجی"}, "icon": "bi-ui-checks", "order": 960 },
     "permissions": {
       "survey-access": {
         "version": 1,

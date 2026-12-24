@@ -20,6 +20,7 @@
         "key": "functional-locations"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 230, "key": "cmms.fl", "title": {"en": "Functional Locations", "fa": "محل‌های عملکردی"}, "icon": "bi-diagram-3" },
     "pages": {
       "functional-locations": {
         "version": 1,
@@ -182,7 +183,8 @@
                 "fa": "والد"
               },
               "kind": "select",
-              "optionsFrom": "asset-location-options"
+              "optionsFrom": "asset-location-options",
+              "searched": true
             },
             {
               "name": "plant",

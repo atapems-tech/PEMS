@@ -881,6 +881,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -907,6 +908,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -948,6 +950,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -974,6 +977,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1021,6 +1025,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "close-date": {
@@ -1044,6 +1049,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "note": {
@@ -1068,6 +1074,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1092,6 +1099,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "period": {
@@ -1116,6 +1124,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "questionnaire": {
@@ -1140,6 +1149,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1165,6 +1175,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title-fa": {
@@ -1189,6 +1200,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1248,6 +1260,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "close-date": {
@@ -1271,6 +1284,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "note": {
@@ -1295,6 +1309,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1319,6 +1334,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "period": {
@@ -1343,6 +1359,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "questionnaire": {
@@ -1367,6 +1384,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1392,6 +1410,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title-fa": {
@@ -1416,6 +1435,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1462,6 +1482,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "close-date": {
@@ -1485,6 +1506,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "note": {
@@ -1509,6 +1531,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1533,6 +1556,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "period": {
@@ -1557,6 +1581,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -1581,6 +1606,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title-fa": {
@@ -1605,6 +1631,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1651,6 +1678,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "close-date": {
@@ -1674,6 +1702,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "note": {
@@ -1698,6 +1727,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -1722,6 +1752,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "period": {
@@ -1746,6 +1777,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -1770,6 +1802,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title-fa": {
@@ -1794,6 +1827,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1842,6 +1876,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "group-name-fa": {
@@ -1866,6 +1901,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "item-order": {
@@ -1889,6 +1925,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "kind": {
@@ -1928,6 +1965,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "questionnaire": {
@@ -1951,6 +1989,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "scale-max": {
@@ -1986,6 +2025,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2011,6 +2051,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2070,6 +2111,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "group-name-fa": {
@@ -2094,6 +2136,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "item-order": {
@@ -2117,6 +2160,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "kind": {
@@ -2156,6 +2200,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "questionnaire": {
@@ -2179,6 +2224,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "scale-max": {
@@ -2214,6 +2260,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2239,6 +2286,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2297,6 +2345,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "group-name-fa": {
@@ -2321,6 +2370,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "item-order": {
@@ -2344,6 +2394,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "kind": {
@@ -2383,6 +2434,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "scale-max": {
@@ -2418,6 +2470,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2443,6 +2496,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2501,6 +2555,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "group-name-fa": {
@@ -2525,6 +2580,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "item-order": {
@@ -2548,6 +2604,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "kind": {
@@ -2587,6 +2644,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "scale-max": {
@@ -2622,6 +2680,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2647,6 +2706,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2701,6 +2761,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description-fa": {
@@ -2725,6 +2786,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -2749,6 +2811,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title-fa": {
@@ -2773,6 +2836,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2816,6 +2880,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description-fa": {
@@ -2840,6 +2905,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -2864,6 +2930,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title-fa": {
@@ -2888,6 +2955,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2931,6 +2999,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description-fa": {
@@ -2955,6 +3024,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -2979,6 +3049,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title-fa": {
@@ -3003,6 +3074,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3046,6 +3118,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description-fa": {
@@ -3070,6 +3143,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -3094,6 +3168,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title-fa": {
@@ -3118,6 +3193,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3159,6 +3235,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -3184,6 +3261,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         }
@@ -3226,6 +3304,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -3251,6 +3330,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         }
@@ -10383,7 +10463,11 @@
       "survey.response.by-campaign"
     ],
     "menu": [
-      "survey-menu"
+      "survey-menu",
+      "survey.campaign-model-menu",
+      "survey.questionnaire-model-menu",
+      "survey.response-model-menu",
+      "survey.results-screen-menu"
     ],
     "model": [
       "survey.answer",
@@ -10485,6 +10569,7 @@
               "fa": "امتیاز از مقیاس پرسش بیشتر است."
             },
             "missing": false,
+            "show": {},
             "when": "values.rating != null && values.rating > coalesce(values['scale-max'], 5)"
           },
           {
@@ -10497,6 +10582,7 @@
               "fa": "این پرسش با متن پاسخ داده می‌شود، بدون امتیاز."
             },
             "missing": false,
+            "show": {},
             "when": "values.rating != null && values.kind == 'text'"
           },
           {
@@ -10511,6 +10597,7 @@
               "fa": "دوره‌ی نظرسنجی امروز باز نیست."
             },
             "missing": false,
+            "show": {},
             "when": "diffDays(today(), lookups.campaign['open-date']) < 0 || diffDays(lookups.campaign['close-date'], today()) < 0"
           }
         ],
@@ -10546,6 +10633,7 @@
               "fa": "تاریخ پایان دوره پیش از شروع آن است."
             },
             "missing": false,
+            "show": {},
             "when": "diffDays(values['close-date'], values['open-date']) < 0"
           }
         ],
@@ -10678,6 +10766,7 @@
               "fa": "دوره‌ی نظرسنجی امروز باز نیست."
             },
             "missing": false,
+            "show": {},
             "when": "diffDays(today(), lookups.campaign['open-date']) < 0 || diffDays(lookups.campaign['close-date'], today()) < 0"
           },
           {
@@ -10699,6 +10788,7 @@
               "fa": "به این دوره پاسخ داده‌اید؛ پاسخ خود را از فهرست باز کنید."
             },
             "missing": false,
+            "show": {},
             "when": "counts.mine >= 1"
           }
         ],
@@ -10715,7 +10805,7 @@
     "survey": {
       "kind": "Section",
       "order": 960,
-      "rule": "Perm:survey.response.read",
+      "rule": "Always",
       "title": {
         "en": "Surveys",
         "fa": "نظرسنجی"
@@ -10726,7 +10816,7 @@
       "kind": "Link",
       "order": 20,
       "parent": "survey",
-      "rule": "Perm:survey.results.read",
+      "rule": "Always",
       "title": {
         "en": "Survey campaigns",
         "fa": "دوره‌های نظرسنجی"
@@ -10738,7 +10828,7 @@
       "kind": "Link",
       "order": 40,
       "parent": "survey",
-      "rule": "Perm:survey.questionnaire.write",
+      "rule": "Always",
       "title": {
         "en": "Questionnaires",
         "fa": "پرسشنامه‌ها"
@@ -10750,7 +10840,7 @@
       "kind": "Link",
       "order": 10,
       "parent": "survey",
-      "rule": "Perm:survey.response.read",
+      "rule": "Always",
       "title": {
         "en": "My survey answers",
         "fa": "پاسخ‌های من به نظرسنجی"
@@ -10762,7 +10852,7 @@
       "kind": "Link",
       "order": 30,
       "parent": "survey",
-      "rule": "Perm:survey.results.read",
+      "rule": "Always",
       "title": {
         "en": "Survey results",
         "fa": "نتایج نظرسنجی"
@@ -10857,6 +10947,7 @@
       "menu": {
         "survey": true,
         "survey-campaign": true,
+        "survey-questionnaire": true,
         "survey-response": true,
         "survey-results": true
       },
@@ -11389,6 +11480,8 @@
       },
       "menu": {
         "survey": true,
+        "survey-campaign": true,
+        "survey-questionnaire": true,
         "survey-response": true
       },
       "shows": {

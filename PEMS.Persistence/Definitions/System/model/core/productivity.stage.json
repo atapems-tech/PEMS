@@ -39,6 +39,7 @@
         ]
       }
     },
+    "menu": { "in": "productivity", "order": 16, "key": "productivity-stages", "title": {"en": "Project stages", "fa": "مراحل پروژه"} },
     "fields": [
       {
         "slug": "code",

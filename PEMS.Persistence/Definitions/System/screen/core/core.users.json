@@ -20,6 +20,7 @@
         "key": "users"
       }
     },
+    "menu": { "in": "admin.sub.access", "order": 10, "key": "admin.users", "icon": "bi-people" },
     "pages": {
       "users": {
         "version": 1,
@@ -1260,7 +1261,8 @@
                 "fa": "کارمند موجود"
               },
               "kind": "select",
-              "optionsFrom": "organization-employees"
+              "optionsFrom": "organization-employees",
+              "searched": true
             },
             {
               "name": "departmentId",
@@ -1287,7 +1289,8 @@
                 "fa": "سمت (برای ساخت کارمند)"
               },
               "kind": "select",
-              "optionsFrom": "organization-positions-options"
+              "optionsFrom": "organization-positions-options",
+              "searched": true
             }
           ],
           "modes": {

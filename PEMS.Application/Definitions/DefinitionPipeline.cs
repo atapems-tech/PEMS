@@ -166,19 +166,26 @@ public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess
         return true;
     }
 
-    public async Task<PipelineResult> RunAsync(PipelineRequest request, CancellationToken ct = default)
-    {
-        var timings = new Dictionary<string, TimeSpan>(StringComparer.Ordinal);
-        var clock = Stopwatch.StartNew();
+    /// <summary>
+    /// SCRUM-1387: whether these roles may open the definition at its address: it is published and offered in the asked mode, its permission with its grants and every
+    /// <see cref="IDefinitionOpenGate"/> let them in. The one check of the address and of the side menu.
+    /// </summary>
+    public async Task<bool> MayOpenAsync(PipelineRequest request, CancellationToken ct = default) => (await OpenAsync(request, null, ct)).Status == PipelineStatus.Ok;
 
+    private sealed record Opened(PipelineStatus Status, PublishedDefinition? Published = null, JsonNode? Payload = null, string? Mode = null);
+
+    /// <summary>Resolve and authorize, with the time of both when <paramref name="timings"/> is given.</summary>
+    private async Task<Opened> OpenAsync(PipelineRequest request, Dictionary<string, TimeSpan>? timings, CancellationToken ct)
+    {
+        var clock = Stopwatch.StartNew();
         var published = await store.GetPublishedAsync(request.Kind, request.Key, request.AppKey, ct);
         string? forcedMode = null;
         // SCRUM-1225: an old {base}-create / {base}-edit form key that is no longer stored opens the merged form {base} in that mode (links, bookmarks, customer definitions)
         if (published is null && request.Kind == "form" && FormModes.TryOldKey(request.Key, out var mergedKey, out var oldMode)
             && await store.GetPublishedAsync(request.Kind, mergedKey, request.AppKey, ct) is { } merged && FormModes.HasModes(JsonNode.Parse(merged.PayloadJson)))
         { published = merged; forcedMode = oldMode; }
-        timings["resolve"] = clock.Elapsed;
-        if (published is null) return new PipelineResult(PipelineStatus.NotFound, null, timings, new Dictionary<string, int> { ["definitions"] = 0 });
+        if (timings is not null) timings["resolve"] = clock.Elapsed;
+        if (published is null) return new(PipelineStatus.NotFound);
 
         var payload = plans?.Get(published)?.Instantiate() ?? JsonNode.Parse(published.PayloadJson)!;   // a private copy for this request (SCRUM-576: from the compiled plan, parsed once per content hash)
         string? mode = null;
@@ -186,19 +193,27 @@ public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess
         {
             mode = FormModes.ModeOf(request.Parameters, forcedMode);
             // SCRUM-1270: a mode the form does not offer ("create": false) is no form at that address
-            if (!FormModes.Offers(payload, mode)) return new PipelineResult(PipelineStatus.NotFound, null, timings, new Dictionary<string, int> { ["definitions"] = 1 });
+            if (!FormModes.Offers(payload, mode)) return new(PipelineStatus.NotFound, published);
             payload = FormModes.Apply(payload, mode);   // SCRUM-1225: the form as it is in this mode, before authorize and hydrate
         }
         clock.Restart();
         var permission = payload is JsonObject o && o["permission"] is JsonValue pv && pv.TryGetValue<string>(out var p) ? p : null;
         var allowed = await access.CanOpenAsync(request.Kind, published.Key, permission, request.Roles, ct);   // SCRUM-1225: the grants of the definition found (the merged form for an old key)
         if (allowed) allowed = await GatesAllowAsync(request.Kind, published.Key, payload, request.Roles, ct);   // SCRUM-1312
-        timings["authorize"] = clock.Elapsed;
-        if (!allowed) return new PipelineResult(PipelineStatus.Forbidden, null, timings, new Dictionary<string, int> { ["definitions"] = 1 });
+        if (timings is not null) timings["authorize"] = clock.Elapsed;
+        return new(allowed ? PipelineStatus.Ok : PipelineStatus.Forbidden, published, payload, mode);
+    }
 
-        clock.Restart();
+    public async Task<PipelineResult> RunAsync(PipelineRequest request, CancellationToken ct = default)
+    {
+        var timings = new Dictionary<string, TimeSpan>(StringComparer.Ordinal);
+        var opened = await OpenAsync(request, timings, ct);
+        if (opened is not { Status: PipelineStatus.Ok, Published: { } published, Payload: { } payload })
+            return new PipelineResult(opened.Status, null, timings, new Dictionary<string, int> { ["definitions"] = opened.Published is null ? 0 : 1 });
+
+        var clock = Stopwatch.StartNew();
         var resolved = new ResolvedDefinition(published, payload);
-        if (mode is not null) resolved.Hydrated[FormModes.Property] = mode;   // SCRUM-1225: the host takes the title of the mode
+        if (opened.Mode is not null) resolved.Hydrated[FormModes.Property] = opened.Mode;   // SCRUM-1225: the host takes the title of the mode
         foreach (var hydrator in _hydrators) await hydrator.HydrateAsync(resolved, request, ct);
         timings["hydrate"] = clock.Elapsed;
         var counts = new Dictionary<string, int>(resolved.Counts, StringComparer.Ordinal) { ["definitions"] = 1, ["hydrators"] = _hydrators.Count, ["payloadBytes"] = published.PayloadJson.Length };

@@ -815,44 +815,6 @@ public static class ModelDefaults
             },
         };
     }
-
-    /// <summary>
-    /// The menu entries of the modules with models (design §3.2): one section per published module (key <c>m-module</c>, title the module's, order its <c>order</c>) and one link per model to <c>/m/x</c>,
-    /// shown to who may read the model (<c>Perm:m.x.read</c>). The definition key is <c>m.menu</c>; a stored menu of that key wins.
-    /// </summary>
-    public static IReadOnlyList<PublishedDefinition> Menus(IReadOnlyList<PublishedDefinition> modules, IReadOnlyList<ModelInfo> models, ISet<string> stored)
-    {
-        var result = new List<PublishedDefinition>();
-        foreach (var group in models.GroupBy(m => m.Module, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
-        {
-            var key = group.Key + ".menu";
-            if (stored.Contains(key) || group.Key == Slug.AdminModule) continue;   // the admin module has its own pages
-            var module = modules.FirstOrDefault(m => m.Key == group.Key);
-            if (module is null) continue;   // a model whose module is not published (or is switched off) has no menu
-            JsonObject? payload = null;
-            try { payload = JsonNode.Parse(module.PayloadJson) as JsonObject; } catch (JsonException) { }
-            var order = payload?["order"] is JsonValue o && o.TryGetValue<int>(out var n) ? Math.Clamp(n, 0, 100000) : 500;
-            var sectionKey = group.Key + "-module";   // a model key always has a dot, so the section never meets one
-            var section = new JsonObject
-            {
-                ["key"] = sectionKey, ["kind"] = "section", ["order"] = order,
-                ["title"] = ModelTexts.Text(group.Key, ModelTexts.Parse(module.TitleJson), group.Key, null),
-                ["rule"] = "Always",
-            };
-            var items = new JsonArray { section };
-            var i = 0;
-            foreach (var model in group.OrderBy(m => m.Slug, StringComparer.Ordinal))
-                items.Add(new JsonObject
-                {
-                    ["key"] = model.Key, ["parent"] = sectionKey, ["kind"] = "link", ["order"] = ++i * 10,
-                    ["title"] = model.Title.DeepClone(), ["rule"] = "Perm:" + ModelRecords.Permission(model.Module, model.Slug, "read"), ["url"] = model.Address,
-                });
-            var json = new JsonObject { ["items"] = items }.ToJsonString();
-            var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("derived-menu:" + key + ":" + json))).ToLowerInvariant();
-            result.Add(new PublishedDefinition("menu", key, "core", 1, json, hash, module.TitleJson));
-        }
-        return result;
-    }
 }
 
 /// <summary>

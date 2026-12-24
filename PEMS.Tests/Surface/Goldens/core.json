@@ -216,6 +216,22 @@
       "kind": "slug",
       "target": "/f/core.procurement-settings/{id}"
     },
+    "/core/project": {
+      "kind": "slug",
+      "target": "/p/core.project"
+    },
+    "/core/project/new": {
+      "kind": "slug",
+      "target": "/f/core.project"
+    },
+    "/core/project/{id}": {
+      "kind": "slug",
+      "target": "/p/core.project._detail?id={id}"
+    },
+    "/core/project/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.project/{id}"
+    },
     "/core/purchase-order": {
       "kind": "slug",
       "target": "/p/core.purchase-order"
@@ -1335,6 +1351,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1374,6 +1391,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1386,6 +1404,14 @@
         "en": "Edit Procurement settings",
         "fa": "ویرایش تنظیمات تدارکات"
       }
+    },
+    "/f/core.project": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.project/{id}": {
+      "found": false,
+      "kind": "form"
     },
     "/f/core.purchase-order": {
       "found": false,
@@ -4728,6 +4754,14 @@
         "fa": "تنظیمات تدارکات"
       }
     },
+    "/p/core.project": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.project._detail": {
+      "found": false,
+      "kind": "page"
+    },
     "/p/core.purchase-order": {
       "key": "core.purchase-order",
       "kind": "page",
@@ -7260,6 +7294,117 @@
   },
   "appliers": {},
   "definitions": {
+    "menu": [
+      "core.ai-extraction-screen-menu",
+      "core.ai-insights-screen-menu",
+      "core.ai-search-screen-menu",
+      "core.assets-screen-menu",
+      "core.audit-log-screen-menu",
+      "core.authorization-audit-screen-menu",
+      "core.avl-imports-screen-menu",
+      "core.avl-screen-menu",
+      "core.avl-versions-screen-menu",
+      "core.barcodes-screen-menu",
+      "core.change-set-queue-screen-menu",
+      "core.change-sets-screen-menu",
+      "core.chat-assistant-screen-menu",
+      "core.classification-dashboard-screen-menu",
+      "core.cmms-operations-screen-menu",
+      "core.cmms-readiness-screen-menu",
+      "core.component-catalog-screen-menu",
+      "core.contract-approval-authority-screen-menu",
+      "core.contracts-screen-menu",
+      "core.crews-screen-menu",
+      "core.criticality-assessment-dashboard-screen-menu",
+      "core.database-update-screen-menu",
+      "core.dcc-screen-menu",
+      "core.definition-kinds-screen-menu",
+      "core.definition-studio-screen-menu",
+      "core.definition-workbench-screen-menu",
+      "core.departments-screen-menu",
+      "core.designer-menu-screen-menu",
+      "core.designer-modules-screen-menu",
+      "core.discipline-workspaces-screen-menu",
+      "core.disciplines-screen-menu",
+      "core.document-register-screen-menu",
+      "core.document-revisions-screen-menu",
+      "core.document-workflow-screen-menu",
+      "core.employees-screen-menu",
+      "core.eng-docs-screen-menu",
+      "core.eng-intel-screen-menu",
+      "core.engineering-dashboard-screen-menu",
+      "core.equipment-criticalities-screen-menu",
+      "core.equipments-screen-menu",
+      "core.executive-dashboard-screen-menu",
+      "core.functional-locations-screen-menu",
+      "core.home-screen-menu",
+      "core.import-center-screen-menu",
+      "core.inspections-screen-menu",
+      "core.instruments-screen-menu",
+      "core.intake-screen-menu",
+      "core.inventory-ledger-screen-menu",
+      "core.inventory-master-data-screen-menu",
+      "core.inventory-screen-menu",
+      "core.irn-receipts-screen-menu",
+      "core.job-plans-screen-menu",
+      "core.knowledge-base-screen-menu",
+      "core.kpi-screen-menu",
+      "core.letter-my-referrals-screen-menu",
+      "core.letters-screen-menu",
+      "core.license-screen-menu",
+      "core.maintenance-backlog-screen-menu",
+      "core.maintenance-calendar-screen-menu",
+      "core.maintenance-master-data-screen-menu",
+      "core.maintenance-plans-screen-menu",
+      "core.material-items-screen-menu",
+      "core.material-requisitions-screen-menu",
+      "core.meetings-screen-menu",
+      "core.migrator-history-screen-menu",
+      "core.my-work-screen-menu",
+      "core.navigation-menu-screen-menu",
+      "core.numbering-screen-menu",
+      "core.ocr-processing-screen-menu",
+      "core.organization-chart-screen-menu",
+      "core.organization-positions-screen-menu",
+      "core.pc-admin-screen-menu",
+      "core.pc-report-screen-menu",
+      "core.pc-requests-screen-menu",
+      "core.performance-screen-menu",
+      "core.permits-screen-menu",
+      "core.po-authority-rule-model-menu",
+      "core.pre-procurement-screen-menu",
+      "core.procurement-packages-screen-menu",
+      "core.production-dashboard-screen-menu",
+      "core.production-orders-screen-menu",
+      "core.projects-screen-menu",
+      "core.purchase-orders-screen-menu",
+      "core.qc-screen-menu",
+      "core.quick-setup-screen-menu",
+      "core.rcm-fmea-screen-menu",
+      "core.relationship-explorer-screen-menu",
+      "core.reliability-dashboard-screen-menu",
+      "core.replenishment-screen-menu",
+      "core.report-correspondence-screen-menu",
+      "core.roles-screen-menu",
+      "core.routing-confidence-screen-menu",
+      "core.routing-rules-screen-menu",
+      "core.settings-screen-menu",
+      "core.shared-platform-screen-menu",
+      "core.shift-handovers-screen-menu",
+      "core.spare-parts-screen-menu",
+      "core.store-requisitions-screen-menu",
+      "core.strategy-list-screen-menu",
+      "core.table-extraction-screen-menu",
+      "core.task-actions-screen-menu",
+      "core.teams-screen-menu",
+      "core.tenders-screen-menu",
+      "core.users-screen-menu",
+      "core.vdr-screen-menu",
+      "core.vendors-screen-menu",
+      "core.work-orders-screen-menu",
+      "core.work-requests-screen-menu",
+      "core.workflow-management-screen-menu"
+    ],
     "model": [
       "core.bid",
       "core.bid-evaluation",
@@ -7271,6 +7416,7 @@
       "core.procurement-communication-response",
       "core.procurement-package",
       "core.procurement-settings",
+      "core.project",
       "core.purchase-order",
       "core.tender",
       "core.tender-invitation-dispatch",
@@ -7280,6 +7426,9 @@
     ],
     "module": [
       "core"
+    ],
+    "permission-set": [
+      "core-entities"
     ],
     "workflow": [
       "core.purchase-order"
@@ -7509,6 +7658,7 @@
               "fa": "ارز و نقش تأییدکننده را وارد کنید."
             },
             "missing": false,
+            "show": {},
             "when": "isEmpty(values['approver-role']) or isEmpty(values.currency)"
           },
           {
@@ -7521,6 +7671,7 @@
               "fa": "مبالغ نامعتبر است (از مبلغ باید صفر یا بیشتر و از «تا مبلغ» بیشتر نباشد)."
             },
             "missing": false,
+            "show": {},
             "when": "values['min-amount'] < 0 or (not isEmpty(values['max-amount']) and values['max-amount'] < values['min-amount'])"
           },
           {
@@ -7538,6 +7689,7 @@
               "fa": "نقش تأییدکننده وجود ندارد."
             },
             "missing": false,
+            "show": {},
             "when": "not holds.known"
           },
           {
@@ -7556,6 +7708,7 @@
               "fa": "این نقش مجوز تأیید سفارش خرید ندارد و سفارشی را که به آن ارجاع شود نمی‌تواند باز یا تأیید کند."
             },
             "missing": false,
+            "show": {},
             "when": "values['is-active'] == true and not holds.approver"
           },
           {
@@ -7590,6 +7743,7 @@
               "fa": "بازه‌ی مبلغ با یک سطح فعال همین ارز هم‌پوشانی دارد. آن سطح را ویرایش کنید یا بازه‌ی دیگری انتخاب کنید."
             },
             "missing": false,
+            "show": {},
             "when": "values['is-active'] == true and counts.clash > 0"
           }
         ],
@@ -7779,6 +7933,7 @@
             },
             "missing": false,
             "on": "update",
+            "show": {},
             "when": "values['package-status'] == 'Closed' and row['package-status'] != 'Closed' and values['requires-inspection'] == true and counts.plans == 0"
           },
           {
@@ -7811,6 +7966,7 @@
             },
             "missing": false,
             "on": "update",
+            "show": {},
             "when": "values['package-status'] == 'Closed' and row['package-status'] != 'Closed' and values['requires-inspection'] == true and counts.plans > counts.closed"
           }
         ],
@@ -7855,6 +8011,7 @@
               "fa": "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید."
             },
             "missing": false,
+            "show": {},
             "when": "counts.active > 0"
           }
         ],
@@ -7862,6 +8019,56 @@
           "create": "core.procurement-settings.write",
           "delete": "core.procurement-settings.delete",
           "edit": "core.procurement-settings.write"
+        }
+      },
+      "core.project": {
+        "fields": {
+          "client-name": {},
+          "project-code": {},
+          "project-name": {},
+          "status": {}
+        },
+        "read": {},
+        "search": {
+          "fields": [
+            "project-code",
+            "project-name",
+            "client-name"
+          ],
+          "icon": "bi-kanban",
+          "label": "project-code",
+          "subLabel": "project-name",
+          "subLabels": [
+            "project-name",
+            "client-name",
+            "status"
+          ],
+          "title": {
+            "en": "Projects",
+            "fa": "پروژه‌ها"
+          },
+          "typed": {
+            "codes": [],
+            "near": true,
+            "order": [],
+            "palette": true,
+            "pick": false,
+            "type": "Project",
+            "urls": [
+              "/p/projects-details?id={id}"
+            ]
+          },
+          "url": "/p/projects-details?id={id}",
+          "weights": [
+            1,
+            0.9,
+            0.5
+          ]
+        },
+        "write": {
+          "create": "core.project.write",
+          "delete": "core.project.delete",
+          "edit": "core.project.write"
         }
       },
       "core.purchase-order": {
@@ -7915,6 +8122,7 @@
               "fa": "مبلغ سفارش خرید نمی‌تواند منفی باشد."
             },
             "missing": false,
+            "show": {},
             "when": "values.value != null && values.value < 0"
           }
         ],
@@ -7990,6 +8198,7 @@
             },
             "missing": false,
             "on": "update",
+            "show": {},
             "when": "values['tender-status'] == 'Open' and row['tender-status'] != 'Open' and counts.invited == 0"
           },
           {
@@ -8008,6 +8217,7 @@
             },
             "missing": false,
             "on": "update",
+            "show": {},
             "when": "values['tender-status'] == 'Closed' and row['tender-status'] != 'Closed' and counts.bids == 0"
           }
         ],
@@ -8127,6 +8337,41 @@
             "roles": []
           }
         ],
+        "search": {
+          "fields": [
+            "name",
+            "country",
+            "contact-name"
+          ],
+          "icon": "bi-building",
+          "label": "name",
+          "subLabel": "country",
+          "subLabels": [
+            "country",
+            "risk-level"
+          ],
+          "title": {
+            "en": "Vendors",
+            "fa": "تأمین‌کنندگان"
+          },
+          "typed": {
+            "codes": [],
+            "near": true,
+            "order": [],
+            "palette": true,
+            "pick": false,
+            "type": "Vendor",
+            "urls": [
+              "/Vendor/Details/{id}"
+            ]
+          },
+          "url": "/Vendor/Details/{id}",
+          "weights": [
+            1,
+            0.5,
+            0.5
+          ]
+        },
         "write": {
           "delete": "core.vendor.delete"
         }
@@ -8161,210 +8406,7 @@
     }
   },
   "group": "core",
-  "menus": {
-    "core-module": {
-      "kind": "Section",
-      "order": 500,
-      "rule": "Always",
-      "title": {
-        "en": "Core platform",
-        "fa": "هسته‌ی سامانه"
-      },
-      "titleKey": "Core platform"
-    },
-    "core.bid": {
-      "kind": "Link",
-      "order": 10,
-      "parent": "core-module",
-      "rule": "Perm:core.bid.read",
-      "title": {
-        "en": "Bid",
-        "fa": "پیشنهاد"
-      },
-      "titleKey": "Bid",
-      "url": "/core/bid"
-    },
-    "core.bid-evaluation": {
-      "kind": "Link",
-      "order": 20,
-      "parent": "core-module",
-      "rule": "Perm:core.bid-evaluation.read",
-      "title": {
-        "en": "Bid evaluation",
-        "fa": "ارزیابی پیشنهاد"
-      },
-      "titleKey": "Bid evaluation",
-      "url": "/core/bid-evaluation"
-    },
-    "core.bid-negotiation": {
-      "kind": "Link",
-      "order": 30,
-      "parent": "core-module",
-      "rule": "Perm:core.bid-negotiation.read",
-      "title": {
-        "en": "Bid negotiation",
-        "fa": "مذاکره‌ی پیشنهاد"
-      },
-      "titleKey": "Bid negotiation",
-      "url": "/core/bid-negotiation"
-    },
-    "core.po-authority-rule": {
-      "kind": "Link",
-      "order": 40,
-      "parent": "core-module",
-      "rule": "Perm:core.po-authority-rule.read",
-      "title": {
-        "en": "PO authority level",
-        "fa": "سطح اختیار سفارش خرید"
-      },
-      "titleKey": "PO authority level",
-      "url": "/core/po-authority-rule"
-    },
-    "core.po-line": {
-      "kind": "Link",
-      "order": 50,
-      "parent": "core-module",
-      "rule": "Perm:core.po-line.read",
-      "title": {
-        "en": "Purchase order line",
-        "fa": "ردیف سفارش خرید"
-      },
-      "titleKey": "Purchase order line",
-      "url": "/core/po-line"
-    },
-    "core.procurement-approval": {
-      "kind": "Link",
-      "order": 60,
-      "parent": "core-module",
-      "rule": "Perm:core.procurement-approval.read",
-      "title": {
-        "en": "Package approval decision",
-        "fa": "تصمیم تأیید بسته"
-      },
-      "titleKey": "Package approval decision",
-      "url": "/core/procurement-approval"
-    },
-    "core.procurement-communication": {
-      "kind": "Link",
-      "order": 70,
-      "parent": "core-module",
-      "rule": "Perm:core.procurement-communication.read",
-      "title": {
-        "en": "Procurement clarification",
-        "fa": "شفاف‌سازی و مکاتبه‌ی تدارکات"
-      },
-      "titleKey": "Procurement clarification",
-      "url": "/core/procurement-communication"
-    },
-    "core.procurement-communication-response": {
-      "kind": "Link",
-      "order": 80,
-      "parent": "core-module",
-      "rule": "Perm:core.procurement-communication-response.read",
-      "title": {
-        "en": "Clarification response",
-        "fa": "پاسخ شفاف‌سازی"
-      },
-      "titleKey": "Clarification response",
-      "url": "/core/procurement-communication-response"
-    },
-    "core.procurement-package": {
-      "kind": "Link",
-      "order": 90,
-      "parent": "core-module",
-      "rule": "Perm:core.procurement-package.read",
-      "title": {
-        "en": "Procurement package",
-        "fa": "بسته‌ی تدارکات"
-      },
-      "titleKey": "Procurement package",
-      "url": "/core/procurement-package"
-    },
-    "core.procurement-settings": {
-      "kind": "Link",
-      "order": 100,
-      "parent": "core-module",
-      "rule": "Perm:core.procurement-settings.read",
-      "title": {
-        "en": "Procurement settings",
-        "fa": "تنظیمات تدارکات"
-      },
-      "titleKey": "Procurement settings",
-      "url": "/core/procurement-settings"
-    },
-    "core.purchase-order": {
-      "kind": "Link",
-      "order": 110,
-      "parent": "core-module",
-      "rule": "Perm:core.purchase-order.read",
-      "title": {
-        "en": "Purchase order",
-        "fa": "سفارش خرید"
-      },
-      "titleKey": "Purchase order",
-      "url": "/core/purchase-order"
-    },
-    "core.tender": {
-      "kind": "Link",
-      "order": 120,
-      "parent": "core-module",
-      "rule": "Perm:core.tender.read",
-      "title": {
-        "en": "Tender",
-        "fa": "مناقصه"
-      },
-      "titleKey": "Tender",
-      "url": "/core/tender"
-    },
-    "core.tender-invitation-dispatch": {
-      "kind": "Link",
-      "order": 130,
-      "parent": "core-module",
-      "rule": "Perm:core.tender-invitation-dispatch.read",
-      "title": {
-        "en": "Tender invitation email",
-        "fa": "ایمیل دعوت مناقصه"
-      },
-      "titleKey": "Tender invitation email",
-      "url": "/core/tender-invitation-dispatch"
-    },
-    "core.tender-invited-vendor": {
-      "kind": "Link",
-      "order": 140,
-      "parent": "core-module",
-      "rule": "Perm:core.tender-invited-vendor.read",
-      "title": {
-        "en": "Invited vendor",
-        "fa": "فروشنده‌ی دعوت‌شده"
-      },
-      "titleKey": "Invited vendor",
-      "url": "/core/tender-invited-vendor"
-    },
-    "core.vendor": {
-      "kind": "Link",
-      "order": 150,
-      "parent": "core-module",
-      "rule": "Perm:core.vendor.read",
-      "title": {
-        "en": "Vendor",
-        "fa": "فروشنده"
-      },
-      "titleKey": "Vendor",
-      "url": "/core/vendor"
-    },
-    "core.vendor-qualification": {
-      "kind": "Link",
-      "order": 160,
-      "parent": "core-module",
-      "rule": "Perm:core.vendor-qualification.read",
-      "title": {
-        "en": "Vendor qualification history",
-        "fa": "تاریخچه‌ی صلاحیت فروشنده"
-      },
-      "titleKey": "Vendor qualification history",
-      "url": "/core/vendor-qualification"
-    }
-  },
+  "menus": {},
   "roles": {
     "(nothing)": {
       "may": {
@@ -28733,25 +28775,7 @@
         "POST /api/core/procurement-settings": true,
         "PUT /api/core/procurement-settings/{id}": true
       },
-      "menu": {
-        "core-module": true,
-        "core.bid": true,
-        "core.bid-evaluation": true,
-        "core.bid-negotiation": true,
-        "core.po-authority-rule": true,
-        "core.po-line": true,
-        "core.procurement-approval": true,
-        "core.procurement-communication": true,
-        "core.procurement-communication-response": true,
-        "core.procurement-package": true,
-        "core.procurement-settings": true,
-        "core.purchase-order": true,
-        "core.tender": true,
-        "core.tender-invitation-dispatch": true,
-        "core.tender-invited-vendor": true,
-        "core.vendor": true,
-        "core.vendor-qualification": true
-      },
+      "menu": {},
       "shows": {
         "/p/core.bid": {
           "grid": {

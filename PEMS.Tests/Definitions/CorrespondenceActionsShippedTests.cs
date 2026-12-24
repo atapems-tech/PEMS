@@ -201,6 +201,13 @@ public sealed class CorrespondenceActionsShippedTests
         var action = ShippedDefinitions.Payload("action", "letter-send-reminders");
         Assert.Equal(RemindersRunAction.HandlerKey, (string?)action["handler"]);
         Assert.Equal(["SystemAdmin"], action["roles"]!.AsArray().Select(r => (string?)r));
+        // SCRUM-1385: the message tells the two kinds apart, and both run at the old time of day
+        Assert.Contains("{referrals} referral, {responses} response", (string?)action["success"]!["en"]);
+        var run = new RemindersRunAction(null!);
+        Assert.Empty(run.ValidateParameters(action["parameters"]!.AsObject()));
+        Assert.Equal(["sent", "referrals", "responses"], run.ReturnedKeys(action["parameters"]!.AsObject())!);
+        foreach (var model in action["parameters"]!["recordTypes"]!.AsObject().Select(p => (string)p.Value!))
+            Assert.All(RecordReminders.Parse(ShippedDefinitions.ContainerPayload("model", model)["reminders"], "/")!, r => Assert.Equal(new TimeSpan(7, 30, 0), r.Time));
     }
 
     [Fact]

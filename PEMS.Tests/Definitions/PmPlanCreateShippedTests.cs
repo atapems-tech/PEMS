@@ -292,7 +292,7 @@ public sealed class PmPlanCreateShippedTests
         Assert.Equal(new[] { "Preventive", "Predictive", "CBM", "FailureFinding" }, where["strategy.strategy-type"]!["in"]!.AsArray().Select(s => (string)s!));
         Assert.Equal("param:equipmentId?", (string?)where["equipment"]);
         Assert.Equal("param:strategyId?", (string?)where["strategy"]);
-        Assert.Equal(500, (int)list["limit"]!);
+        Assert.Null(list["limit"]);   // SCRUM-1384: every row, paged
 
         // the failure mode and the equipment class are two rows away: the chained lookups read the key an earlier lookup gave
         var lookups = list["lookups"]!.AsArray().OfType<JsonObject>().ToDictionary(l => (string)l["name"]!);

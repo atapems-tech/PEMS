@@ -68,6 +68,7 @@
         ]
       }
     },
+    "menu": { "in": "productivity", "order": 2, "key": "productivity-findings", "title": {"en": "Strengths and opportunities", "fa": "قوت‌ها و فرصت‌ها"} },
     "fields": [
       {
         "slug": "code",

@@ -209,7 +209,6 @@
               "line-no",
               "id"
             ],
-            "limit": 2000,
             "lookups": [
               {
                 "name": "material",
@@ -401,7 +400,6 @@
               "line-no",
               "id"
             ],
-            "limit": 2000,
             "lookups": [
               {
                 "name": "material",

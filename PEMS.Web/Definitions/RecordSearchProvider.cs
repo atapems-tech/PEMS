@@ -17,6 +17,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
 {
     /// <summary>The most rows read of one typed search, the rows under which near matches are looked for, the entries asked of the knowledge base and how alike they must be.</summary>
     private const int MaxTypedRows = 500, FewRows = 5, MaxMeant = 15, MaxSubLabel = 120;
+    private const string Mark = "mark";
     private const double Alike = 0.55;
 
     private (string Term, Task<List<KnowledgeBaseSearchResultDto>> Found)? _meant;
@@ -68,7 +69,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     }
 
     /// <summary>The columns one search reads: the names of the select list with their SQL, and which of them are searched, weighed, shown and part of the address.</summary>
-    private sealed record Columns(string Label, IReadOnlyList<(string Field, string Sql)> Subs, IReadOnlyList<(string Field, double Weight, string Sql)> Searched, IReadOnlyList<(string Field, string Sql)> Address);
+    private sealed record Columns(string Label, IReadOnlyList<(string Field, string Sql)> Subs, IReadOnlyList<(string Field, double Weight, string Sql)> Searched, IReadOnlyList<(string Field, string Sql)> Address, string? Mark);
 
     private async Task<List<GlobalSearchResultItemDto>> FindAsync(RecordType type, RecordSearchSpec spec, string term, int? projectId, bool pick, CancellationToken ct)
     {
@@ -132,7 +133,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         foreach (var name in spec.SubLabels ?? [spec.SubLabelIn(Language) ?? ""]) subs.Add((name, await ShownAsync(name.Length == 0 ? null : name)));
         var address = new List<(string, string)>();
         foreach (var name in Urls(spec).SelectMany(RecordSearch.UrlFields).Distinct(StringComparer.Ordinal)) address.Add((name, await ShownAsync(name)));
-        return new Columns(label, subs, searched, address);
+        return new Columns(label, subs, searched, address, spec.Typed?.Mark is { } mark ? RecordOrderBy.Value(type, mark.When, hidden) : null);
     }
 
     private static IReadOnlyList<string> Urls(RecordSearchSpec spec) => spec.Typed is { Urls.Count: > 0 } typed ? typed.Urls : spec.Url.Length == 0 ? [] : [spec.Url];
@@ -168,6 +169,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         select.AddRange(columns.Subs.Select((c, i) => ("sub" + i.ToString(CultureInfo.InvariantCulture), c.Sql)));
         select.AddRange(columns.Searched.Select((c, i) => ("text" + i.ToString(CultureInfo.InvariantCulture), c.Sql)));
         select.AddRange(columns.Address.Select((c, i) => ("url" + i.ToString(CultureInfo.InvariantCulture), c.Sql)));
+        if (columns.Mark is { } mark) select.Add((Mark, mark));
         var order = spec.Typed is not { } typed ? [] : typed.Order.Count > 0 ? typed.Order.Select(f => RecordSql.Column(type, f.TrimStart('-')) + (f.StartsWith('-') ? " DESC" : " ASC")).ToList()
             : columns.Label == "NULL" ? [] : new List<string> { columns.Label + " ASC" };
         order.Add(id + " DESC");
@@ -192,6 +194,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         var id = IdOf(row);
         var label = EntityJson.Show(row["label"]);
         var sub = titles is null ? Text("sub", 0) : RecordSearch.SubLabelText(columns.Subs.Select(s => s.Field).ToList(), columns.Subs.Select((s, i) => Short(spec, row["sub" + i.ToString(CultureInfo.InvariantCulture)])).ToList(), titles);
+        var mark = columns.Mark is not null && Convert.ToInt32(row[Mark], CultureInfo.InvariantCulture) == 1 ? AccessSteps.Text(spec.Typed!.Mark!.Value.Text)?.Resolve(CultureInfo.CurrentUICulture) : null;
         // SCRUM-1250: with weights the score counts where the text was found, else the label and the sub-label do
         var score = spec.Weights is null && spec.Typed is null ? SearchScoring.ComputeWeightedScore(term, (label, 1.0), (sub, 0.6))
             : SearchScoring.ComputeWeightedScore(term, columns.Searched.Select((c, i) => ((string?)Text("text", i), c.Weight)).ToArray());
@@ -210,7 +213,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
             Id = id,
             Label = label,
             HighlightedLabel = SearchScoring.Highlight(label, term),
-            SubLabel = string.Join(" · ", new[] { group, sub }.Where(s => !string.IsNullOrWhiteSpace(s))),
+            SubLabel = string.Join(" · ", new[] { group, sub, mark }.Where(s => !string.IsNullOrWhiteSpace(s))),
             Url = RecordSearchTyped.AddressOf(Urls(spec), id, values),
             Icon = spec.Icon,
             Score = score,

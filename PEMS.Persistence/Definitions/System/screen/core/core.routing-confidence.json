@@ -20,6 +20,7 @@
         "key": "routing-confidence"
       }
     },
+    "menu": { "in": "admin.sub.ai", "order": 61, "key": "admin.routingconfidence", "title": {"en": "Confidence Gates", "fa": "آستانه‌های اطمینان"}, "icon": "bi-speedometer2" },
     "pages": {
       "routing-confidence": {
         "version": 1,

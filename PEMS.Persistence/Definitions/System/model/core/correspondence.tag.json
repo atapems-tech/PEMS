@@ -111,7 +111,8 @@
               "en": "Black"
             }
           }
-        ]
+        ],
+        "defaultInsteadOfRefuse": true
       },
       {
         "slug": "parent",

@@ -3,7 +3,7 @@ PEMS.UI.Abstractions/BkChartSpec.cs | clean | d9fe7996d0 |  |
 PEMS.UI.Abstractions/ColumnDescriptor.cs | clean | b052da0707 |  | 
 PEMS.UI.Abstractions/ComponentSettings.cs | clean | 4ac992061f |  | 
 PEMS.UI.Abstractions/DefaultTexts.cs | clean | fa8c828044 |  | 
-PEMS.UI.Abstractions/FieldDescriptor.cs | clean | 53ead4124f |  | 
+PEMS.UI.Abstractions/FieldDescriptor.cs | clean | 7a156c3ea0 |  | 
 PEMS.UI.Abstractions/FieldMask.cs | clean | c14e18990c |  | 
 PEMS.UI.Abstractions/FormDefinition.cs | clean | 55cf67b61b |  | 
 PEMS.UI.Abstractions/IPemsLocale.cs | clean | 07d442c074 |  | 

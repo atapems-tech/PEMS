@@ -1281,7 +1281,6 @@
             "format": "xlsx",
             "fileName": "Correspondence",
             "dateSeparator": "_",
-            "maxRows": 5000,
             "get": true,
             "columns": [
               {
@@ -1399,7 +1398,8 @@
                 },
                 "format": "yyyy-MM-dd"
               }
-            ]
+            ],
+            "dateFormat": "yyyyMMdd_HHmm"
           }
         }
       },
@@ -1422,7 +1422,6 @@
             "format": "csv",
             "fileName": "Correspondence",
             "dateSeparator": "_",
-            "maxRows": 5000,
             "get": true,
             "columns": [
               {
@@ -1540,7 +1539,8 @@
                 },
                 "format": "yyyy-MM-dd"
               }
-            ]
+            ],
+            "dateFormat": "yyyyMMdd_HHmm"
           }
         }
       },
@@ -1870,8 +1870,8 @@
                     {
                       "when": "not (row.status in ['Draft', 'ReturnedForRevision'])",
                       "message": {
-                        "fa": "محتوای رسمی این نامه در وضعیت فعلی غیرقابل‌ویرایش است.",
-                        "en": "The content of this letter cannot be edited in its current status."
+                        "fa": "محتوای رسمی این نامه در وضعیت فعلی غیرقابل‌ویرایش است (وضعیت فعلی: {state}).",
+                        "en": "The content of this letter cannot be edited in its current status (current status: {state})."
                       }
                     }
                   ]
@@ -1927,8 +1927,8 @@
                     {
                       "when": "row.status != 'ReturnedForRevision'",
                       "message": {
-                        "fa": "«ارسال مجدد» فقط از وضعیت «برگشت برای اصلاح» ممکن است.",
-                        "en": "A letter can be resubmitted only after it was returned for revision."
+                        "fa": "«ارسال مجدد» فقط از وضعیت «برگشت برای اصلاح» ممکن است (وضعیت فعلی: {state}).",
+                        "en": "A letter can be resubmitted only after it was returned for revision (current status: {state})."
                       }
                     }
                   ]
@@ -2036,8 +2036,8 @@
                     {
                       "when": "row.status in ['Closed', 'Rejected']",
                       "message": {
-                        "fa": "پاسخ‌خواهی نامه‌ی بسته یا ردشده قابل تغییر نیست.",
-                        "en": "The response requirement of a closed or rejected letter cannot be changed."
+                        "fa": "پاسخ‌خواهی نامه‌ی بسته یا ردشده قابل تغییر نیست (وضعیت فعلی: {state}).",
+                        "en": "The response requirement of a closed or rejected letter cannot be changed (current status: {state})."
                       }
                     },
                     {
@@ -2077,8 +2077,8 @@
                     {
                       "when": "row.status in ['Closed', 'Rejected']",
                       "message": {
-                        "fa": "پاسخ‌خواهی نامه‌ی بسته یا ردشده قابل تغییر نیست.",
-                        "en": "The response requirement of a closed or rejected letter cannot be changed."
+                        "fa": "پاسخ‌خواهی نامه‌ی بسته یا ردشده قابل تغییر نیست (وضعیت فعلی: {state}).",
+                        "en": "The response requirement of a closed or rejected letter cannot be changed (current status: {state})."
                       }
                     }
                   ]
@@ -2131,8 +2131,8 @@
                     {
                       "when": "row.status != 'Draft'",
                       "message": {
-                        "fa": "فقط پیش‌نویس (Draft) قابل دور انداختن است.",
-                        "en": "Only a draft can be discarded."
+                        "fa": "فقط پیش‌نویس (Draft) قابل دور انداختن است (وضعیت فعلی: {state}).",
+                        "en": "Only a draft can be discarded (current status: {state})."
                       }
                     }
                   ],
@@ -11043,7 +11043,8 @@
           "fa": "{letter-number} - {subject}: {days} day(s) overdue since {response-due-date}",
           "en": "{letter-number} - {subject}: {days} day(s) overdue since {response-due-date}"
         },
-        "url": "/p/letter-details?id={id}"
+        "url": "/p/letter-details?id={id}",
+        "time": "07:30"
       }
     ],
     "search": {

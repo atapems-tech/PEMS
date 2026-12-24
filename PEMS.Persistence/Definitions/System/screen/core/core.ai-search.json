@@ -20,6 +20,17 @@
         "key": "ai-search"
       }
     },
+    "menu": {
+      "in": "sec.ai",
+      "order": 30,
+      "key": "ai.search",
+      "title": {
+        "en": "AI Search",
+        "fa": "جستجوی هوشمند"
+      },
+      "icon": "bi-search-heart",
+      "permission": "EngineeringDocuments.View"
+    },
     "pages": {
       "ai-search": {
         "version": 1,
@@ -503,7 +514,8 @@
           "provider": "record",
           "permission": "EngineeringDocuments.View",
           "parameters": {
-            "recordType": "documents.attachment",
+            "recordType": "ai.file",
+            "permission": "EngineeringDocuments.View",
             "fields": [
               "id",
               "document",

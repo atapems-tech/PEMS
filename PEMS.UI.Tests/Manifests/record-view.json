@@ -325,6 +325,12 @@
                     "string",
                     "null"
                   ]
+                },
+                "permission": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [

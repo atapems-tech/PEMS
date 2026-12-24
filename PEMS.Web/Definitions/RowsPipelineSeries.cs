@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
@@ -42,13 +43,15 @@ public static class RowsPipelineSeries
         {
             double Value(string name) => RowsPipelineStages.Number(row.GetValueOrDefault(EntityJson.Str(stage[name]) ?? "")) ?? 0;
             var seed = EntityJson.Str(stage["seed"]) is null ? 0 : (int)Math.Clamp(Value("seed"), int.MinValue, int.MaxValue);
-            var found = Runs(Value("shape"), Value("scale"), Value("repairMean"), Value("horizon"), (int)Math.Clamp(Value("runs"), 0, MaxRuns), seed);
+            var found = Runs(Value("shape"), Value("scale"), Value("repairMean"), Value("horizon"), Value("runs") <= MaxRuns ? (int)Math.Max(Value("runs"), 0) : throw TooLong(), seed);
             foreach (var (name, measure) in columns) row[name] = found?.GetValueOrDefault(measure);
         }
         return rows;
     }
 
-    /// <summary>The means over the runs, and the tenth and ninetieth percentile of the availability; null when an input is not positive, or the horizon holds more stops than can be worked out.</summary>
+    private static GridQueryException TooLong() => new($"The simulation takes at most {MaxRuns} runs and {MaxSteps} stops in all; use fewer runs or a shorter time.");
+
+    /// <summary>The means over the runs, and the tenth and ninetieth percentile of the availability; null when an input is not positive. More work than one request may take is refused, never cut (SCRUM-1384).</summary>
     public static IReadOnlyDictionary<string, double>? Runs(double shape, double scale, double repairMean, double horizon, int runs, int seed)
     {
         if (!(shape > 0 && scale > 0 && repairMean > 0 && horizon > 0 && runs > 0)) return null;
@@ -60,7 +63,7 @@ public static class RowsPipelineSeries
             double clock = 0, down = 0;
             while (true)
             {
-                if (++steps > MaxSteps) return null;
+                if (++steps > MaxSteps) throw TooLong();
                 clock += scale * Math.Pow(-Math.Log(1 - Draw()), 1 / shape);
                 if (clock >= horizon) break;
                 stops++;

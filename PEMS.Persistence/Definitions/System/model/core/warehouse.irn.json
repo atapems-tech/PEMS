@@ -427,6 +427,36 @@
           "parameters": {
             "steps": [
               {
+                "when": "!isEmpty(values.lines)",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "!matches(replace(values.lines, ' ', ''), '(\\\\d+(:\\\\d+(\\\\.\\\\d+)?){3}(;|$))+')",
+                      "message": {
+                        "en": "Write each line as line:accepted:rejected:hold, separated by semicolons.",
+                        "fa": "هر قلم را به شکل شناسه:پذیرفته:ردشده:معلق و با نقطه‌ویرگول بنویسید."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "lines": "field:lines"
+                }
+              },
+              {
+                "when": "!isEmpty(values.lines)",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "warehouse.irn"
+                },
+                "values": {
+                  "id": "field:id",
+                  "transition": "literal:disposition-given",
+                  "lines": "field:lines"
+                }
+              },
+              {
                 "as": "move",
                 "handler": "workflow.transition",
                 "parameters": {
@@ -652,7 +682,6 @@
               "-receiving-date",
               "-id"
             ],
-            "limit": 2000,
             "lookups": [
               {
                 "name": "vendorName",
@@ -838,8 +867,7 @@
             "where": {
               "Status": "Issued"
             },
-            "orderBy": "-PoId",
-            "limit": 500
+            "orderBy": "-PoId"
           }
         }
       },
@@ -865,8 +893,7 @@
             "where": {
               "IsStockItem": true
             },
-            "orderBy": "MaterialCode",
-            "limit": 5000
+            "orderBy": "MaterialCode"
           }
         }
       }

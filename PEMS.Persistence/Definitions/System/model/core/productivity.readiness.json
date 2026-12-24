@@ -43,6 +43,7 @@
         ]
       }
     },
+    "menu": { "in": "productivity", "order": 13, "key": "productivity-readiness", "title": {"en": "Readiness assessments", "fa": "ارزیابی‌های آمادگی"} },
     "fields": [
       {
         "slug": "code",

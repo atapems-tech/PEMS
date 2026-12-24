@@ -20,6 +20,7 @@
         "key": "erm-event"
       }
     },
+    "menu": { "in": "erm", "order": 12, "key": "erm-event-link" },
     "pages": {
       "erm-event": {
         "version": 1,

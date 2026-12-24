@@ -703,12 +703,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
     /// <summary>The sidebar items the product's sidebar builder shows these roles (the rules, the overrides and the sections without a visible link left out).</summary>
     private async Task<IReadOnlyList<string>> VisibleMenuAsync(IReadOnlyCollection<string> roles)
     {
-        var s = world.Services;
-        var accessControl = s.GetRequiredService<PEMS.Application.Interfaces.IAccessControlService>();
-        var builder = new PEMS.Web.Navigation.DynamicSidebarBuilder(s.GetRequiredService<PEMS.Application.Interfaces.INavigationMenuService>(),
-            new PEMS.Web.Security.NavigationVisibilityResolver(new PEMS.Persistence.Services.NavigationVisibilityOverrideService(world.Db), accessControl),
-            s.GetRequiredService<PEMS.Application.Interfaces.IPermissionService>(), s.GetRequiredService<PEMS.Application.Interfaces.IRoleModuleActionService>(),
-            null, world.Modules);
+        var builder = new PEMS.Web.Navigation.DynamicSidebarBuilder(world.Services.GetRequiredService<PEMS.Application.Interfaces.INavigationMenuService>(), world.MenuVisibility, null, world.Modules);
         var user = new ClaimsPrincipal(new ClaimsIdentity(roles.Select(r => new Claim(ClaimTypes.Role, r)).Append(new Claim(ClaimTypes.Name, SurfaceWorld.Probe)), "surface"));
         var nodes = await builder.BuildAsync(user, roles.ToList(), new PEMS.Web.Navigation.SidebarRouteContext(null, "", ""), i => i.ExternalPath, k => k);
         return nodes.SelectMany(n => new[] { n }.Concat(n.Descendants())).Select(n => n.Key).Distinct().Order(StringComparer.Ordinal).ToList();

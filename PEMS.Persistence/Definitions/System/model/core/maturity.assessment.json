@@ -40,6 +40,31 @@
         ]
       }
     },
+    "menu": {
+      "links": [
+        {
+          "in": "erm",
+          "order": 50,
+          "key": "erm-maturity-link",
+          "icon": "bi-bar-chart-steps"
+        },
+        {
+          "in": "km",
+          "order": 180,
+          "key": "km-maturity",
+          "icon": "bi-bar-chart-steps"
+        },
+        {
+          "in": "maturity",
+          "order": 1,
+          "key": "maturity-assessments",
+          "title": {
+            "en": "Maturity assessments",
+            "fa": "ارزیابی‌های بلوغ"
+          }
+        }
+      ]
+    },
     "fields": [
       {
         "slug": "code",

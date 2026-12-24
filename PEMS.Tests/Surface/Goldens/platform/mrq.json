@@ -31,7 +31,6 @@
             "name": "created-at"
           }
         ],
-        "limit": 2000,
         "lookups": [
           {
             "field": "requisition",

@@ -47,6 +47,7 @@
         ]
       }
     },
+    "menu": { "in": "services", "order": 13, "key": "services-taxi-request" },
     "fields": [
       {
         "slug": "number",

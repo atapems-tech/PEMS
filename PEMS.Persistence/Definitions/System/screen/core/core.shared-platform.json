@@ -16,6 +16,17 @@
       "module": "core",
       "slug": "shared-platform"
     },
+    "menu": {
+      "in": "definition-studio",
+      "order": 60,
+      "key": "definition-studio.import",
+      "form": "definition-import",
+      "title": {
+        "en": "Import a definition",
+        "fa": "ورود یک تعریف"
+      },
+      "icon": "bi-upload"
+    },
     "forms": {
       "definition-import": {
         "version": 1,

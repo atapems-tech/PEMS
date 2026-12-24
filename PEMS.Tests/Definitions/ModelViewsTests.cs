@@ -471,7 +471,7 @@ public sealed class ModelViewsTests
             return Task.FromResult(new PhaseDecision(false, "phase", new PhaseText("Scheduling is not allowed in this phase.", "زمان‌بندی در این مرحله مجاز نیست."), "Execution", 409));
         }
 
-        public Task RecordChangeAsync(string recordType, int recordId, string part, string action, PhaseCaller caller, string? recordRef, string? reason, string? before, string? after) => Task.CompletedTask;
+        public Task RecordChangeAsync(string recordType, int recordId, string part, string action, PhaseCaller caller, string? recordRef, string? reason, string? before, string? after, string? status = null) => Task.CompletedTask;
         public Task<PhasePage?> PageAsync(string recordType, int recordId, IReadOnlyCollection<string> roles) => Task.FromResult<PhasePage?>(null);
     }
 

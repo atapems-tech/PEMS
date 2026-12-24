@@ -20,6 +20,7 @@
         "key": "change-sets"
       }
     },
+    "menu": { "in": "definition-studio", "order": 72, "key": "definition-studio.change-sets", "icon": "bi-stack" },
     "pages": {
       "change-sets": {
         "version": 1,

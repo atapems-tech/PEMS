@@ -56,6 +56,7 @@
         ]
       }
     },
+    "menu": { "in": "services", "order": 55, "key": "services-grounds-log" },
     "fields": [
       {
         "slug": "log-date",

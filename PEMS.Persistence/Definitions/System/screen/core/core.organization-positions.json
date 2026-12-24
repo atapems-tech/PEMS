@@ -20,6 +20,7 @@
         "key": "organization-positions"
       }
     },
+    "menu": { "in": "admin.sub.org", "order": 40, "key": "admin.positions", "title": {"en": "Positions", "fa": "سمت‌های سازمانی"}, "icon": "bi-person-badge" },
     "pages": {
       "organization-positions": {
         "version": 1,

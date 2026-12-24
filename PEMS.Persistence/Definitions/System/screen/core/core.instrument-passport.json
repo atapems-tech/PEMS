@@ -1116,7 +1116,8 @@
                 "fa": "تکنسین"
               },
               "kind": "select",
-              "optionsFrom": "team-employees"
+              "optionsFrom": "team-employees",
+              "searched": true
             },
             {
               "name": "certificateNo",

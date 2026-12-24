@@ -20,6 +20,7 @@
         "key": "settings"
       }
     },
+    "menu": { "in": "sec.admin", "order": 10, "key": "admin.settings", "icon": "bi-gear", "roles": ["SystemAdmin"] },
     "pages": {
       "settings": {
         "version": 1,

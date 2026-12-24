@@ -307,7 +307,6 @@
           "completion-note",
           "is-active"
         ],
-        "limit": 500,
         "lookups": [
           {
             "field": "assigned-to",
@@ -1583,7 +1582,6 @@
           "completion-note",
           "is-active"
         ],
-        "limit": 500,
         "lookups": [
           {
             "field": "assigned-to",
@@ -2460,6 +2458,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "description": {
@@ -2484,6 +2483,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2508,6 +2508,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -2562,6 +2563,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -2586,6 +2588,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         }
@@ -2630,6 +2633,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "description": {
@@ -2654,6 +2658,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2678,6 +2683,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -2732,6 +2738,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -2756,6 +2763,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         }
@@ -2798,6 +2806,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2852,6 +2861,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "taskItemId": {
@@ -2875,6 +2885,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2916,6 +2927,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false,
           "span": 2
         },
@@ -2970,6 +2982,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "taskItemId": {
@@ -2993,6 +3006,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -8480,15 +8494,23 @@
       "kind": "Link",
       "order": 15,
       "parent": "sec.projctrl",
-      "rule": "Perm:Task.View",
-      "titleKey": "Nav_TaskManager",
+      "rule": "Always",
+      "title": {
+        "en": "Task Manager",
+        "fa": "مدیریت وظایف"
+      },
+      "titleKey": "Task Manager",
       "url": "/p/task-manager"
     },
     "proj.tasks": {
       "kind": "Link",
       "order": 10,
       "parent": "sec.projctrl",
-      "rule": "Perm:Task.View",
+      "rule": "Always",
+      "title": {
+        "en": "Tasks",
+        "fa": "وظایف"
+      },
       "titleKey": "Tasks",
       "url": "/p/task-actions"
     }
@@ -8918,7 +8940,10 @@
         "/p/task-followup": true,
         "/p/task-manager": true
       },
-      "menu": {},
+      "menu": {
+        "proj.taskmanager": true,
+        "proj.tasks": true
+      },
       "shows": {
         "/p/task-actions": {
           "links": true,
@@ -9131,7 +9156,10 @@
         "/p/task-followup": true,
         "/p/task-manager": true
       },
-      "menu": {},
+      "menu": {
+        "proj.taskmanager": true,
+        "proj.tasks": true
+      },
       "shows": {
         "/p/task-actions": {
           "links": true,
@@ -9560,7 +9588,10 @@
         "/p/task-followup": true,
         "/p/task-manager": true
       },
-      "menu": {},
+      "menu": {
+        "proj.taskmanager": true,
+        "proj.tasks": true
+      },
       "shows": {
         "/p/task-actions": {
           "links": true,
@@ -10123,7 +10154,10 @@
         "/p/task-followup": true,
         "/p/task-manager": true
       },
-      "menu": {},
+      "menu": {
+        "proj.taskmanager": true,
+        "proj.tasks": true
+      },
       "shows": {
         "/p/task-actions": {
           "links": true,
@@ -10504,7 +10538,10 @@
         "/p/task-followup": true,
         "/p/task-manager": true
       },
-      "menu": {},
+      "menu": {
+        "proj.taskmanager": true,
+        "proj.tasks": true
+      },
       "shows": {
         "/p/task-actions": {
           "links": true,
@@ -11261,7 +11298,10 @@
         "/p/task-followup": true,
         "/p/task-manager": true
       },
-      "menu": {},
+      "menu": {
+        "proj.taskmanager": true,
+        "proj.tasks": true
+      },
       "shows": {
         "/p/task-actions": {
           "links": true,

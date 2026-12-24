@@ -30,6 +30,7 @@
         ]
       }
     },
+    "menu": { "in": "corp-strategy", "order": 35, "key": "corp-strategy-unit-importance-link" },
     "fields": [
       {
         "name": "objectiveId",

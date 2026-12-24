@@ -1,40 +1,27 @@
 {
   "addresses": {
     "/a/functional-location-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "functional-location-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "FunctionalLocation",
         "map": {
-          "area": "Area",
-          "code": "Code",
-          "description": "Description",
-          "name": "Name",
-          "parentId": "ParentId",
-          "plant": "Plant",
-          "unit": "Unit"
+          "area": "area",
+          "code": "code",
+          "description": "description",
+          "name": "name",
+          "parentId": "parent",
+          "plant": "plant",
+          "unit": "unit"
         },
+        "recordType": "assets.functional-location",
         "required": [
-          "Code",
-          "Name"
-        ],
-        "unique": [],
-        "validate": {
-          "action": "Validate",
-          "args": {
-            "code": "field:code",
-            "id": "field:id",
-            "parentId": "field:parentId"
-          },
-          "model": "FunctionalLocation"
-        }
+          "code",
+          "name"
+        ]
       },
+      "permission": "FunctionalLocation.Create",
       "redirect": "/p/functional-locations",
       "success": {
         "en": "Functional location created.",
@@ -42,36 +29,27 @@
       }
     },
     "/a/functional-location-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "functional-location-edit",
       "kind": "action",
       "parameters": {
-        "entity": "FunctionalLocation",
         "map": {
-          "area": "Area",
-          "code": "Code",
-          "description": "Description",
-          "name": "Name",
-          "parentId": "ParentId",
-          "plant": "Plant",
-          "unit": "Unit"
+          "area": "area",
+          "code": "code",
+          "description": "description",
+          "name": "name",
+          "parentId": "parent",
+          "plant": "plant",
+          "unit": "unit"
         },
+        "recordType": "assets.functional-location",
         "required": [
-          "Code",
-          "Name"
-        ],
-        "unique": [],
-        "validate": {
-          "action": "Validate",
-          "args": {
-            "code": "field:code",
-            "id": "field:id",
-            "parentId": "field:parentId"
-          },
-          "model": "FunctionalLocation"
-        }
+          "code",
+          "name"
+        ]
       },
+      "permission": "FunctionalLocation.Edit",
       "redirect": "/p/functional-locations",
       "success": {
         "en": "Functional location updated.",
@@ -82,28 +60,62 @@
       "key": "functional-location-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "List",
-        "model": "FunctionalLocation"
+        "as": {
+          "isActive": "is-active"
+        },
+        "counts": [
+          {
+            "name": "equipmentCount",
+            "parent": "functional-location",
+            "recordType": "assets.equipment",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "name": "assetCount",
+            "parent": "functional-location",
+            "recordType": "assets.asset",
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "code",
+          "name",
+          "plant",
+          "area",
+          "unit",
+          "parent",
+          "is-active"
+        ],
+        "lookups": [
+          {
+            "field": "parent",
+            "label": "code",
+            "name": "parentCode"
+          },
+          {
+            "field": "id",
+            "label": "code",
+            "name": "path",
+            "path": true
+          }
+        ],
+        "recordType": "assets.functional-location",
+        "sort": [
+          "path"
+        ],
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "FunctionalLocation.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
-    },
-    "/d/functional-location-tree-nodes": {
-      "key": "functional-location-tree-nodes",
-      "kind": "data-source",
-      "parameters": {
-        "action": "TreeNodes",
-        "args": {
-          "page": "param:page",
-          "parentId": "param:parentId",
-          "q": "param:q"
-        },
-        "disposition": "inline",
-        "model": "FunctionalLocation"
-      },
-      "provider": "operation-file",
-      "serves": "provider"
     },
     "/f/functional-location": {
       "fieldOrder": [
@@ -138,6 +150,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "code": {
@@ -162,6 +175,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -186,6 +200,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -210,6 +225,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "parentId": {
@@ -234,6 +250,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "plant": {
@@ -258,6 +275,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "unit": {
@@ -282,6 +300,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -327,6 +346,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "code": {
@@ -351,6 +371,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -375,6 +396,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "name": {
@@ -399,6 +421,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "parentId": {
@@ -423,6 +446,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "plant": {
@@ -447,6 +471,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "unit": {
@@ -471,6 +496,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -499,7 +525,7 @@
             "plant",
             "area",
             "unit",
-            "parent",
+            "parentCode",
             "path",
             "equipmentCount",
             "assetCount",
@@ -638,7 +664,7 @@
               "type": "text",
               "width": 220
             },
-            "parent": {
+            "parentCode": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -648,7 +674,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "parent",
+              "key": "parentCode",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -746,8 +772,7 @@
       "functional-location-edit"
     ],
     "data-source": [
-      "functional-location-grid",
-      "functional-location-tree-nodes"
+      "functional-location-grid"
     ],
     "form": [
       "functional-location"
@@ -766,7 +791,11 @@
       "kind": "Link",
       "order": 230,
       "parent": "sec.cmms",
-      "rule": "CmmsItem:FunctionalLocation",
+      "rule": "Always",
+      "title": {
+        "en": "Functional Locations",
+        "fa": "محل‌های عملکردی"
+      },
       "titleKey": "Functional Locations",
       "url": "/p/functional-locations"
     }
@@ -774,7 +803,6 @@
   "roles": {
     "(nothing)": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -783,7 +811,6 @@
     },
     "Admin": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -792,7 +819,6 @@
     },
     "Avl.Manager": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -801,7 +827,6 @@
     },
     "Avl.Specialist": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -810,7 +835,6 @@
     },
     "Avl.Viewer": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -819,7 +843,6 @@
     },
     "ContractManager": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -828,7 +851,6 @@
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -837,7 +859,6 @@
     },
     "CorpStrategy.Council": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -846,7 +867,6 @@
     },
     "CorpStrategy.Office": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -855,7 +875,6 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -864,7 +883,6 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -873,7 +891,6 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -882,7 +899,6 @@
     },
     "Definitions.Editor": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -892,12 +908,13 @@
     "DisciplineEngineer": {
       "may": {
         "/d/functional-location-grid": true,
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true,
         "/p/functional-locations": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.fl": true
+      },
       "shows": {
         "/p/functional-locations": {
           "grid": {
@@ -909,7 +926,6 @@
     },
     "DocumentController": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -921,7 +937,6 @@
         "/a/functional-location-create": true,
         "/a/functional-location-edit": true,
         "/d/functional-location-grid": true,
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true,
         "/p/functional-locations": true
@@ -943,7 +958,6 @@
         "/a/functional-location-create": true,
         "/a/functional-location-edit": true,
         "/d/functional-location-grid": true,
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true,
         "/p/functional-locations": true
@@ -962,7 +976,6 @@
     },
     "Erm.Auditor": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -971,7 +984,6 @@
     },
     "Erm.Committee": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -980,7 +992,6 @@
     },
     "Erm.RiskExpert": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -989,7 +1000,6 @@
     },
     "Erm.RiskManager": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -998,7 +1008,6 @@
     },
     "Erm.RiskOwner": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1007,7 +1016,6 @@
     },
     "Finance": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1016,7 +1024,6 @@
     },
     "HSE": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1025,7 +1032,6 @@
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1034,7 +1040,6 @@
     },
     "Indicators.Owner": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1043,7 +1048,6 @@
     },
     "Knowledge.Committee": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1052,7 +1056,6 @@
     },
     "Knowledge.Contributor": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1061,7 +1064,6 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1070,7 +1072,6 @@
     },
     "Knowledge.Hr": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1079,7 +1080,6 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1088,7 +1088,6 @@
     },
     "Knowledge.Specialist": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1097,7 +1096,6 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1106,7 +1104,6 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1115,7 +1112,6 @@
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1124,7 +1120,6 @@
     },
     "Legal": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1133,7 +1128,6 @@
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1142,7 +1136,6 @@
     },
     "MNT.Expert": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1151,7 +1144,6 @@
     },
     "MNT.Manager": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1160,7 +1152,6 @@
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1169,7 +1160,6 @@
     },
     "MNT.PlanningHead": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1178,7 +1168,6 @@
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1190,7 +1179,6 @@
         "/a/functional-location-create": true,
         "/a/functional-location-edit": true,
         "/d/functional-location-grid": true,
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true,
         "/p/functional-locations": true
@@ -1209,7 +1197,6 @@
     },
     "Maturity.Assessor": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1218,7 +1205,6 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1227,7 +1213,6 @@
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1236,7 +1221,6 @@
     },
     "PRC.Buyer": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1245,7 +1229,6 @@
     },
     "PRC.Manager": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1254,7 +1237,6 @@
     },
     "Productivity.Assessor": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1263,7 +1245,6 @@
     },
     "Productivity.Committee": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1272,7 +1253,6 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1281,7 +1261,6 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1290,7 +1269,6 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1299,7 +1277,6 @@
     },
     "Productivity.Specialist": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1308,7 +1285,6 @@
     },
     "Productivity.UnitManager": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1317,7 +1293,6 @@
     },
     "QAManager": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1326,7 +1301,6 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1335,7 +1309,6 @@
     },
     "Services.Analyst": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1344,7 +1317,6 @@
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1353,7 +1325,6 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1362,7 +1333,6 @@
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1371,7 +1341,6 @@
     },
     "Services.Manager": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1380,7 +1349,6 @@
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1389,7 +1357,6 @@
     },
     "Services.Requester": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1398,7 +1365,6 @@
     },
     "Services.Security": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1407,7 +1373,6 @@
     },
     "Services.SportOfficer": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1416,7 +1381,6 @@
     },
     "Services.TravelOfficer": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1425,7 +1389,6 @@
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1434,7 +1397,6 @@
     },
     "Supply.Buyer": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1443,7 +1405,6 @@
     },
     "Supply.Committee": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1452,7 +1413,6 @@
     },
     "Supply.Evaluator": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1461,7 +1421,6 @@
     },
     "Supply.Expeditor": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1470,7 +1429,6 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1479,7 +1437,6 @@
     },
     "Supply.Manager": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1488,7 +1445,6 @@
     },
     "Supply.Planner": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1497,7 +1453,6 @@
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1506,7 +1461,6 @@
     },
     "Survey.Analyst": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1515,7 +1469,6 @@
     },
     "Survey.Manager": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1524,7 +1477,6 @@
     },
     "Survey.Respondent": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1536,7 +1488,6 @@
         "/a/functional-location-create": true,
         "/a/functional-location-edit": true,
         "/d/functional-location-grid": true,
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true,
         "/p/functional-locations": true
@@ -1556,12 +1507,13 @@
     "Viewer": {
       "may": {
         "/d/functional-location-grid": true,
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true,
         "/p/functional-locations": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.fl": true
+      },
       "shows": {
         "/p/functional-locations": {
           "grid": {
@@ -1573,7 +1525,6 @@
     },
     "WH.Manager": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },
@@ -1582,7 +1533,6 @@
     },
     "WH.Storekeeper": {
       "may": {
-        "/d/functional-location-tree-nodes": true,
         "/f/functional-location": true,
         "/f/functional-location/{id}": true
       },

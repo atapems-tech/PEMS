@@ -267,7 +267,6 @@
             "sort": [
               "-issue-date"
             ],
-            "limit": 5000,
             "lookups": [
               {
                 "name": "certificationName",

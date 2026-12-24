@@ -85,6 +85,7 @@
         ]
       }
     },
+    "menu": { "in": "productivity", "order": 10, "key": "productivity-savings", "title": {"en": "Saving estimates", "fa": "برآوردهای صرفه"} },
     "fields": [
       {
         "slug": "code",

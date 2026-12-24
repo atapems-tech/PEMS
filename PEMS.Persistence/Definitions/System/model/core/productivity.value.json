@@ -40,6 +40,7 @@
         ]
       }
     },
+    "menu": { "in": "productivity", "order": 14, "key": "productivity-values", "title": {"en": "Values and behaviour codes", "fa": "ارزش‌ها و کدهای رفتاری"} },
     "fields": [
       {
         "slug": "code",

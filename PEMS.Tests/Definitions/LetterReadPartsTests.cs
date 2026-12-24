@@ -140,7 +140,8 @@ public sealed class LetterReadPartsTests
         foreach (var format in new[] { "xlsx", "csv" })
         {
             var export = ShippedDefinitions.Payload("action", "letter-export-" + format)["parameters"]!;
-            Assert.Equal(("letter-list", format, 5000), ((string?)export["dataSource"], (string?)export["format"], (int)export["maxRows"]!));
+            Assert.Equal(("letter-list", format), ((string?)export["dataSource"], (string?)export["format"]));
+            Assert.Null(export["maxRows"]);   // SCRUM-1384: every letter the filter finds
             Assert.Equal(16, export["columns"]!.AsArray().Count);
         }
     }

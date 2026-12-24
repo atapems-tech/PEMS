@@ -382,7 +382,7 @@ public static partial class ExpressionCompiler
         {
             ["isEmpty"] = (1, 1), ["len"] = (1, 1), ["contains"] = (2, 2), ["startsWith"] = (2, 2), ["endsWith"] = (2, 2), ["isLetter"] = (1, 1),
             ["lower"] = (1, 1), ["upper"] = (1, 1), ["trim"] = (1, 1), ["normalize"] = (1, 1), ["number"] = (1, 1), ["text"] = (1, 1),
-            ["round"] = (1, 2), ["abs"] = (1, 1), ["min"] = (1, int.MaxValue), ["max"] = (1, int.MaxValue), ["sum"] = (1, 1),
+            ["round"] = (1, 2), ["roundEven"] = (1, 2), ["abs"] = (1, 1), ["min"] = (1, int.MaxValue), ["max"] = (1, int.MaxValue), ["sum"] = (1, 1),
             ["coalesce"] = (1, int.MaxValue), ["if"] = (3, 3),
             ["today"] = (0, 0), ["year"] = (1, 1), ["month"] = (1, 1), ["day"] = (1, 1), ["addDays"] = (2, 2), ["diffDays"] = (2, 2),
             ["jalaliYear"] = (1, 1), ["jalaliMonth"] = (1, 1), ["jalaliDay"] = (1, 1),
@@ -390,7 +390,7 @@ public static partial class ExpressionCompiler
             ["fillTokens"] = (3, int.MaxValue), ["fillTokensHtml"] = (3, int.MaxValue),   // SCRUM-1080
             // SCRUM-1250 (wave 2, P10)
             ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["alphanumeric"] = (1, 1), ["collapse"] = (1, 1), ["plainText"] = (1, 1),
-            ["before"] = (2, 2), ["after"] = (2, 2), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1),
+            ["before"] = (2, 2), ["after"] = (2, 2), ["without"] = (3, 3), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1),
             ["diffHours"] = (2, 2),   // SCRUM-1373: the hours from the second date-time to the first
             ["addHours"] = (2, 2),   // SCRUM-1250 (wave 3): a date-time plus hours
             ["localTime"] = (1, 1),   // SCRUM-1133: a universal date-time in the time of the server
@@ -606,11 +606,12 @@ public static partial class ExpressionCompiler
                     }
                     return null;
                 case "text": return args[0] switch { null => "", bool tb => tb ? "true" : "false", double td => NumberText(td), string ts => ts, _ => throw new ExpressionException("type", $"text cannot show {Kind(args[0])}.") };
-                case "round":
+                case "round" or "roundEven":   // an exact half goes away from zero; roundEven (SCRUM-1385): to the even neighbour
                     if (args[0] is null) return null;
-                    var digits = args.Count > 1 ? (int)Num(args[1], "round") : 0;
-                    if (digits is < 0 or > 6) throw new ExpressionException("type", "round takes 0 to 6 digits.");
-                    var f = Math.Pow(10, digits); var x = Num(args[0], "round");
+                    var digits = args.Count > 1 ? (int)Num(args[1], c.Name) : 0;
+                    if (digits is < 0 or > 6) throw new ExpressionException("type", $"{c.Name} takes 0 to 6 digits.");
+                    var f = Math.Pow(10, digits); var x = Num(args[0], c.Name);
+                    if (c.Name == "roundEven") return Math.Round(x * f, MidpointRounding.ToEven) / f;
                     return Math.Sign(x) * Math.Floor(Math.Abs(x) * f + 0.5) / f;
                 case "grouped":   // SCRUM-1364: 1234567.5 -> "1,234,568"; the second argument is the number of decimals (0 to 6, none when left out), rounded as round does
                 {
@@ -703,6 +704,20 @@ public static partial class ExpressionCompiler
                         : c.Name == "fillTokens" ? fill : fill.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;").Replace("'", "&#39;"));
                 }
                 case "plainText": return args[0] is null ? null : HtmlText(Str(args[0], "plainText"));   // SCRUM-1082: the words of a rich text, without its tags
+                case "without":   // SCRUM-1385: the text without every part from a start mark to its end mark (a part inside a part belongs to it), each replaced by a space
+                {
+                    if (args[0] is null) return null;
+                    var whole = Str(args[0], c.Name); var from = Str(args[1], c.Name); var to = Str(args[2], c.Name);
+                    if (from.Length == 0 || to.Length == 0) return whole;
+                    var kept = new System.Text.StringBuilder();
+                    for (int i = 0, depth = 0; i < whole.Length;)
+                    {
+                        if (string.CompareOrdinal(whole, i, from, 0, from.Length) == 0) { if (depth++ == 0) kept.Append(' '); i += from.Length; }
+                        else if (depth > 0 && string.CompareOrdinal(whole, i, to, 0, to.Length) == 0) { depth--; i += to.Length; }
+                        else { if (depth == 0) kept.Append(whole[i]); i++; }
+                    }
+                    return kept.ToString();
+                }
                 case "before" or "after":
                 {
                     // the text before, or after, the first separator; a text without it is all "before" and has no "after"
@@ -943,7 +958,7 @@ public static partial class ExpressionCompiler
 }
 
 /// <summary>A checked expression, ready to run against a context any number of times.</summary>
-public sealed class CompiledExpression
+public sealed partial class CompiledExpression
 {
     private readonly ExpressionCompiler.Node _root;
     private readonly ExpressionLimits _limits;

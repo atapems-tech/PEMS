@@ -20,6 +20,7 @@
         "key": "engineering-dashboard"
       }
     },
+    "menu": { "in": "sec.eng", "order": 10, "key": "eng.dashboard", "icon": "bi-speedometer2", "permission": "EngineeringDocuments.View" },
     "pages": {
       "engineering-dashboard": {
         "version": 1,
@@ -931,7 +932,7 @@
               {
                 "compute": {
                   "averageRevisions": "grouped(row.revisions / row.documents, 1)",
-                  "riskScore": "min(100, max(0, round(row.rejected / row.documents * 55 + row.revisions / row.documents * 10)))"
+                  "riskScore": "min(100, max(0, roundEven(row.rejected / row.documents * 55 + row.revisions / row.documents * 10)))"
                 }
               },
               {
@@ -1016,6 +1017,7 @@
                   }
                 },
                 {
+                  "with": "EngineeringDocuments.ViewAllDisciplines",
                   "param": "disciplineId",
                   "given": true,
                   "where": {
@@ -1025,6 +1027,32 @@
                       },
                       {
                         "discipline": null
+                      }
+                    ]
+                  }
+                },
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "param": "disciplineId",
+                  "given": true,
+                  "where": {
+                    "$or": [
+                      {
+                        "discipline": "param:disciplineId"
+                      },
+                      {
+                        "discipline": null
+                      },
+                      {
+                        "exists": {
+                          "entity": "Employee",
+                          "employee": "EmployeeId",
+                          "where": {
+                            "EmployeeId": {
+                              "ne": 0
+                            }
+                          }
+                        }
                       }
                     ]
                   }
@@ -1301,7 +1329,7 @@
               {
                 "compute": {
                   "approvedShare": "row.approved / max(row.total, 1)",
-                  "healthScore": "min(100, max(0, round((row.approvedShare * 0.45 + (1 - row.pending / max(row.total, 1)) * 0.2 + (1 - row.overdue / max(row.total, 1)) * 0.2 + (1 - row.atRisk / max(row.documents, 1)) * 0.15) * 100)))",
+                  "healthScore": "min(100, max(0, roundEven((row.approvedShare * 0.45 + (1 - row.pending / max(row.total, 1)) * 0.2 + (1 - row.overdue / max(row.total, 1)) * 0.2 + (1 - row.atRisk / max(row.documents, 1)) * 0.15) * 100)))",
                   "firstPassRate": "if(row.known == 0, 'N/A', text(round(row.passed * 100 / max(row.known, 1))) + ' %')",
                   "approvedRate": "grouped(row.approvedShare * 100, 1) + '%'"
                 }

@@ -1,0 +1,173 @@
+{
+  "addresses": {
+    "/d/pm-work-orders": {
+      "key": "pm-work-orders",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "WorkOrder",
+        "fields": [
+          "EquipmentId",
+          "Status",
+          "DueDate",
+          "CompletionDate"
+        ],
+        "lookups": [
+          {
+            "entity": "Equipment",
+            "foreignKey": "EquipmentId",
+            "label": "EquipmentClassId",
+            "labelAccess": "grid",
+            "name": "equipmentClassId"
+          }
+        ],
+        "permission": "Reliability.View",
+        "where": {
+          "MaintenancePlanId": {
+            "null": false
+          }
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/pm-work-states": {
+      "key": "pm-work-states",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "pm-work-orders",
+        "stages": [
+          {
+            "compute": {
+              "state": "if(isEmpty(row.dueDate), 'none', if(row.status in ['Cancelled', 'Rejected'], 'cancelled', if(row.status in ['Completed', 'Closed'], if(isEmpty(row.completionDate), 'none', if(left(row.completionDate, 10) <= left(row.dueDate, 10), 'compliant', 'late')), if(left(row.dueDate, 10) < today(), 'overdue', 'notDue'))))"
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "pm-work-orders",
+      "pm-work-states"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/pm",
+  "menus": {},
+  "roles": {
+    "DisciplineEngineer": {
+      "may": {
+        "/d/pm-work-orders": true,
+        "/d/pm-work-states": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/pm-work-orders": true,
+        "/d/pm-work-states": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/pm-work-orders": true,
+        "/d/pm-work-states": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/pm-work-orders": true,
+        "/d/pm-work-states": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/pm-work-orders": true,
+        "/d/pm-work-states": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/pm-work-orders": true,
+        "/d/pm-work-states": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/pm-work-orders": true,
+        "/d/pm-work-states": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/pm-work-orders": true,
+        "/d/pm-work-states": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/pm-work-orders": true,
+        "/d/pm-work-states": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/pm-work-orders": true,
+        "/d/pm-work-states": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/pm-work-orders": true,
+        "/d/pm-work-states": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/pm-work-orders": true,
+        "/d/pm-work-states": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/d/pm-work-orders": true,
+        "/d/pm-work-states": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

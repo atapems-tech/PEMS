@@ -20,6 +20,7 @@
         "key": "disciplines"
       }
     },
+    "menu": { "in": "admin.sub.org", "order": 30, "key": "admin.disciplines", "title": {"en": "Discipline Master Data", "fa": "داده‌ی پایه‌ی دیسیپلین"}, "icon": "bi-sliders" },
     "pages": {
       "disciplines": {
         "version": 1,

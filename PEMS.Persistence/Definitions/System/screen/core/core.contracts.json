@@ -20,6 +20,7 @@
         "key": "contracts"
       }
     },
+    "menu": { "in": "proc.sub.contracts", "order": 10, "key": "proc.contracts", "icon": "bi-file-earmark-ruled" },
     "pages": {
       "contracts": {
         "version": 1,
@@ -200,7 +201,6 @@
             "sort": [
               "-CreatedDate"
             ],
-            "limit": 500,
             "lookups": [
               {
                 "name": "project",

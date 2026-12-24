@@ -20,6 +20,7 @@
         "key": "store-requisitions"
       }
     },
+    "menu": { "in": "proc.sub.warehouse", "order": 50, "key": "proc.wh.sr", "icon": "bi-clipboard-check", "badge": "source:store-requisition-awaiting-count:danger" },
     "pages": {
       "store-requisitions": {
         "version": 1,
@@ -297,6 +298,29 @@
               "span": 2
             }
           ]
+        }
+      }
+    },
+    "sources": {
+      "store-requisition-awaiting-count": {
+        "version": 1,
+        "title": {
+          "en": "Store requisitions awaiting approval",
+          "fa": "درخواست‌های انبار در انتظار تأیید"
+        },
+        "description": {
+          "en": "The number of submitted store requisitions, for whoever approves them (the badge of the side menu).",
+          "fa": "تعداد درخواست‌های انبار ارسال‌شده، برای تأییدکننده (شمارنده‌ی منوی کناری)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "StoreRequisition.Approve",
+          "parameters": {
+            "recordType": "warehouse.store-requisition",
+            "where": { "is-active": true, "state": "submitted" },
+            "measures": [{ "name": "count", "fn": "count" }]
+          }
         }
       }
     }

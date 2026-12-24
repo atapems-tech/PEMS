@@ -88,9 +88,9 @@ else
                     <span class="pems-field__required" aria-hidden="true">*</span>
                 }
             </legend>
-            @if (!string.IsNullOrEmpty(Descriptor.SearchSource))
+            @if (!string.IsNullOrEmpty(Descriptor.SearchSource) || Descriptor.Searched)
             {
-                <select id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" multiple data-pems-select data-pems-select-source="@Descriptor.SearchSource"
+                <select id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" multiple data-pems-select data-pems-select-source="@Descriptor.SearchSource" data-pems-select-url="@Descriptor.SearchUrl"
                         required="@Descriptor.Required" disabled="@Descriptor.ReadOnly" aria-label="@label" aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">
                     @foreach (var selected in ChosenValues().Where(value => (Descriptor.Options ?? []).All(option => option.Value != value)))
                     {
@@ -202,7 +202,7 @@ else
                 <PemsTreeSelect Options="@TreeOptions(state, placeholderAttr)" />
                 break;
             case FieldKind.Select:
-                <select id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" required="@Descriptor.Required" data-pems-select-source="@Descriptor.SearchSource" data-pems-select="@(!string.IsNullOrEmpty(Descriptor.DependsOn) ? "off" : Descriptor.Searchable ? "" : null)" data-pems-depends-on="@Descriptor.DependsOn" data-pems-depends-source="@Descriptor.DependsSource" data-pems-depends-arg="@Descriptor.DependsArg" data-pems-reload="@(Descriptor.Reload ? "" : null)" data-pems-watch="@watchAttr"
+                <select id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" required="@Descriptor.Required" data-pems-select-source="@Descriptor.SearchSource" data-pems-select-url="@Descriptor.SearchUrl" data-pems-select="@(!string.IsNullOrEmpty(Descriptor.DependsOn) ? "off" : Descriptor.Searchable ? "" : null)" data-pems-depends-on="@Descriptor.DependsOn" data-pems-depends-source="@Descriptor.DependsSource" data-pems-depends-arg="@Descriptor.DependsArg" data-pems-reload="@(Descriptor.Reload ? "" : null)" data-pems-watch="@watchAttr"
                         autocomplete="@Descriptor.AutoComplete" autofocus="@Descriptor.AutoFocus"
                         disabled="@Descriptor.ReadOnly" aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">
                     @if (!Descriptor.Required && (Descriptor.Options ?? []).All(x => !string.IsNullOrEmpty(x.Value)))
@@ -210,7 +210,7 @@ else
                         <option value="" selected="@string.IsNullOrEmpty(Value)">@(placeholderAttr ?? "—")</option>
                     }
                     @* SCRUM-1270: a value the record holds that is not among the options (a choice removed later, or carried from a value list) stays chosen, shown as it is, so a save does not change it *@
-                    @if (!string.IsNullOrEmpty(Value) && (Descriptor.Options ?? []).All(x => x.Value != Value) && (!string.IsNullOrEmpty(Descriptor.SearchSource) || (Descriptor.Options ?? []).Any()))
+                    @if (!string.IsNullOrEmpty(Value) && (Descriptor.Options ?? []).All(x => x.Value != Value) && (!string.IsNullOrEmpty(Descriptor.SearchSource) || Descriptor.Searched || (Descriptor.Options ?? []).Any()))
                     {
                         <option value="@Value" selected>@Value</option>
                     }

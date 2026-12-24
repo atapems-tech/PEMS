@@ -239,6 +239,7 @@ public sealed class PageDefinitionKind : IDefinitionKind
                     }
                     else errors.Add(new(at + "/visible", "wrong-type", "Def_Err_Type", "visible is an expression (text)."));
                 }
+                PageBlocks.Check(inst["inputs"], at + "/inputs/blocks", errors);   // SCRUM-1385
 
                 // SCRUM-944: the layout grid (col, row) and the card frame of a part
                 if (inst["col"] is { } col)
@@ -323,15 +324,15 @@ public sealed class PageDefinitionKind : IDefinitionKind
                             }
                             if (bname == "filterOptions")
                             {
-                                if (bnode is not JsonArray fltList || fltList.Count == 0 || fltList.Count > 10) { errors.Add(new(at + "/bindings/filterOptions", "wrong-type", "Def_Err_Type", "filterOptions is a list of 1 to 10 { field, source, valueField, labelField }.")); continue; }
+                                if (bnode is not JsonArray fltList || fltList.Count == 0 || fltList.Count > 10) { errors.Add(new(at + "/bindings/filterOptions", "wrong-type", "Def_Err_Type", "filterOptions is a list of 1 to 10 { field, source, valueField, labelField, searched }.")); continue; }
                                 for (var fltIndex = 0; fltIndex < fltList.Count; fltIndex++)
                                 {
                                     var fltAt = at + "/bindings/filterOptions/" + fltIndex;
                                     if (fltList[fltIndex] is not JsonObject fltItem) { errors.Add(new(fltAt, "wrong-type", "Def_Err_Type", "A filter choice binding is an object.")); continue; }
                                     var fltSrc = fltItem["source"] is JsonValue fltSv && fltSv.GetValueKind() == JsonValueKind.String ? (string?)fltSv : null;
                                     if (fltSrc is null || !System.Text.RegularExpressions.Regex.IsMatch(fltSrc, "^/d/[a-z0-9][a-z0-9._-]*$")) errors.Add(new(fltAt + "/source", "invalid", "Def_Err_Binding", "source is /d/{key} of a grid data source."));
-                                    foreach (var fltNeed in new[] { "field", "valueField" })
-                                        if (!(fltItem[fltNeed] is JsonValue fltNv && fltNv.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)fltNv))) errors.Add(new(fltAt + "/" + fltNeed, "required", "Def_Err_Required", fltNeed + " is required."));
+                                    if (fltItem["searched"] is { } fltSearched && !(fltSearched is JsonValue fltFlag && fltFlag.TryGetValue<bool>(out _))) errors.Add(new(fltAt + "/searched", "wrong-type", "Def_Err_Type", "searched is true or false."));
+                                    foreach (var fltNeed in new[] { "field", "valueField" }.Where(n => string.IsNullOrWhiteSpace(KindChecks.Str(fltItem[n])))) errors.Add(new(fltAt + "/" + fltNeed, "required", "Def_Err_Required", fltNeed + " is required."));
                                 }
                                 continue;
                             }

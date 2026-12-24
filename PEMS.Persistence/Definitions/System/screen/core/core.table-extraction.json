@@ -20,6 +20,7 @@
         "key": "table-extraction"
       }
     },
+    "menu": { "in": "admin.sub.ai", "order": 40, "key": "admin.tables", "title": {"en": "Table Extraction", "fa": "استخراج جدول"}, "icon": "bi-table" },
     "pages": {
       "table-extraction": {
         "version": 1,
@@ -172,7 +173,6 @@
               "-created-at",
               "-id"
             ],
-            "limit": 2000,
             "computed": [
               {
                 "name": "canNoAi",

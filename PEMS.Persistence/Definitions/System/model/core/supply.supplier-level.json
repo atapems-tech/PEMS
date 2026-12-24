@@ -27,6 +27,7 @@
         ]
       }
     },
+    "menu": { "in": "supply", "order": 9 },
     "fields": [
       {
         "name": "vendorId",
@@ -238,6 +239,7 @@
               },
               "kind": "select",
               "optionsFrom": "po-vendors",
+              "searched": true,
               "required": true
             },
             {

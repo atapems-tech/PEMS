@@ -380,7 +380,6 @@
             "sort": [
               "-id"
             ],
-            "limit": 5000,
             "fields": [
               "id",
               "revision-no",
@@ -579,7 +578,6 @@
               "-revision-date",
               "-id"
             ],
-            "limit": 5000,
             "lookups": [
               {
                 "name": "documentNo",
@@ -691,8 +689,8 @@
                     {
                       "when": "values.frozen == 'true'",
                       "message": {
-                        "en": "The document is frozen and cannot get a new revision.",
-                        "fa": "مدرک منجمد (Frozen) است و رویژن جدید نمی‌تواند بگیرد."
+                        "en": "The document {number} is frozen and cannot get a new revision.",
+                        "fa": "مدرک {number} منجمد (Frozen) است و رویژن جدید نمی‌تواند بگیرد."
                       }
                     }
                   ]
@@ -700,7 +698,8 @@
                 "values": {
                   "high": "step:high.revision-no",
                   "frozen": "step:d.frozen",
-                  "vendorComment": "field:vendorComment"
+                  "vendorComment": "field:vendorComment",
+                  "number": "step:d.document-no"
                 }
               },
               {

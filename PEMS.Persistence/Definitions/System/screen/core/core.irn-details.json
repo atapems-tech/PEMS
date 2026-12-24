@@ -612,7 +612,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "irn-stock-materials"
+              "optionsFrom": "irn-stock-materials",
+              "searched": true
             },
             {
               "name": "receivedQuantity",
@@ -919,6 +920,15 @@
               },
               "kind": "number",
               "required": true
+            },
+            {
+              "name": "lines",
+              "label": {
+                "en": "Lines: lineId:accepted:rejected:hold, separated by semicolons (every line of the receipt; empty: as recorded per line)",
+                "fa": "اقلام: شناسه:پذیرفته:ردشده:معلق، با نقطه‌ویرگول (همه‌ی اقلام رسید؛ خالی: همان ثبت‌شده‌ی هر قلم)"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
             },
             {
               "name": "notes",

@@ -13,6 +13,7 @@ namespace PEMS.Web.Definitions;
 //   "sanitize": "rich-text"                         P16: the text is cleaned by the rich-text sanitizer on every write, whatever the form
 //   "codec": "node-edge-lines"                      P15: the user edits a text, a named codec stores another form of it (FieldCodecs)
 //   "clampInsteadOfRefuse": true                    P13: a number outside min and max is stored as the nearest limit
+//   "defaultInsteadOfRefuse": true                  SCRUM-1385: a posted value that does not fit (no choice of the field, outside min and max) is stored as the field's default
 //   "default": { "next": { "scope": ["parent"] } }  P13: the next order number among the rows with the same scope values (1 when there is none)
 //   "numberingScope": ["vdr-item"]                  the {seq:N} of the field's "numbering" counts only among the rows with the same values in these fields (up to 4): C-001 for each document
 
@@ -67,6 +68,8 @@ public static class FieldNormalize
             errors.Add(new(at + "/derived", "wrong-type", "Def_Err_Type", "derived is true or false: false leaves the field out of the model's derived pages, forms and exports."));
         if (f["clampInsteadOfRefuse"] is { } clamp && (type is not ("number" or "decimal") || clamp is not JsonValue cv || !cv.TryGetValue<bool>(out _) || f["min"] is null && f["max"] is null))
             errors.Add(new(at + "/clampInsteadOfRefuse", "wrong-type", "Def_Err_Type", "clampInsteadOfRefuse is true or false, on a number or decimal field with min or max."));
+        if (f["defaultInsteadOfRefuse"] is { } fallback && (fallback is not JsonValue fv || !fv.TryGetValue<bool>(out _) || f["default"] is not JsonValue || f["clampInsteadOfRefuse"] is not null))
+            errors.Add(new(at + "/defaultInsteadOfRefuse", "wrong-type", "Def_Err_Type", "defaultInsteadOfRefuse is true or false, on a field with a default and without clampInsteadOfRefuse."));
         if (f["numberingWhen"] is { } cases && (type != "text" || f["numbering"] is null || NumberingCases(cases) is not { } read || read.Any(c => c.When.Keys.Any(k => !fields.OfType<JsonObject>().Any(o => EntityJson.Str(o["slug"]) == k))
             || RecordNumbers.Problem(c.Numbering, n => EntityJson.Str(fields.OfType<JsonObject>().FirstOrDefault(o => EntityJson.Str(o["slug"]) == n)?["type"]), withId: false) is not null)))   // SCRUM-1130
             errors.Add(new(at + "/numberingWhen", "wrong-type", "Def_Err_Type", "numberingWhen is a list of 1 to 5 { when: { field: value }, numbering } on a numbered text field; a numbering there is a composed pattern over fields of the model."));

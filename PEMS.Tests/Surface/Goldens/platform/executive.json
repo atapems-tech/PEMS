@@ -1,18 +1,1583 @@
 {
   "addresses": {
+    "/d/executive-bids": {
+      "key": "executive-bids",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "bids"
+          }
+        ],
+        "recordType": "core.bid",
+        "where": {
+          "tender": {
+            "inRows": {
+              "model": "core.tender",
+              "where": {
+                "package": {
+                  "inRows": {
+                    "model": "core.procurement-package",
+                    "where": {
+                      "is-active": true,
+                      "project": "param:projectId?"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-completeness": {
+      "key": "executive-completeness",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "total"
+          },
+          {
+            "fn": "count",
+            "name": "withDiscipline",
+            "where": {
+              "discipline": {
+                "null": false
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "withPlanned",
+            "where": {
+              "planned-date": {
+                "null": false
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "withResponse",
+            "where": {
+              "comment-status": {
+                "ne": "",
+                "null": false
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "withIssued",
+            "where": {
+              "exists": {
+                "expr": "not isEmpty(row['issued-date'])",
+                "match": {
+                  "document": "id"
+                },
+                "model": "documents.revision"
+              }
+            }
+          },
+          {
+            "expr": "if(measures.total > 0, round(measures.withDiscipline * 100 / measures.total, 0), 0)",
+            "fn": "expr",
+            "name": "withDisciplinePercent"
+          },
+          {
+            "expr": "if(measures.total > 0, round(measures.withPlanned * 100 / measures.total, 0), 0)",
+            "fn": "expr",
+            "name": "withPlannedDatePercent"
+          },
+          {
+            "expr": "if(measures.total > 0, round(measures.withResponse * 100 / measures.total, 0), 0)",
+            "fn": "expr",
+            "name": "withClientResponsePercent"
+          },
+          {
+            "expr": "if(measures.total > 0, round(measures.withIssued * 100 / measures.total, 0), 0)",
+            "fn": "expr",
+            "name": "withIssuedRevisionPercent"
+          }
+        ],
+        "recordType": "documents.item",
+        "where": {
+          "$when": [
+            {
+              "where": {
+                "$or": [
+                  {
+                    "discipline": "$userDisciplines"
+                  },
+                  {}
+                ]
+              },
+              "without": "EngineeringDocuments.ViewAllDisciplines"
+            }
+          ],
+          "is-active": true,
+          "project": "param:projectId?"
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-contracts": {
+      "key": "executive-contracts",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "contracts"
+          }
+        ],
+        "recordType": "supply.contract",
+        "where": {
+          "id": {
+            "inRows": {
+              "model": "core.tender",
+              "take": "contract",
+              "where": {
+                "package": {
+                  "inRows": {
+                    "model": "core.procurement-package",
+                    "where": {
+                      "is-active": true,
+                      "project": "param:projectId?"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/executive-dashboard-data": {
       "key": "executive-dashboard-data",
       "kind": "data-source",
       "parameters": {
-        "action": "Data",
-        "args": {
-          "projectId": "param:projectId"
-        },
-        "disposition": "inline",
-        "model": "ExecutiveDashboard"
+        "failed": "failedSections",
+        "object": {
+          "attention": {
+            "list": [
+              {
+                "columns": {
+                  "count": "figures.engineering.rejectedTrue",
+                  "key": "'EngRejected'",
+                  "module": "'Engineering'",
+                  "rank": "0",
+                  "severity": "'High'"
+                },
+                "when": "figures.engineering.rejectedTrue > 0"
+              },
+              {
+                "columns": {
+                  "count": "figures.engineering.overdue",
+                  "key": "'EngOverdue'",
+                  "module": "'Engineering'",
+                  "rank": "0",
+                  "severity": "'High'"
+                },
+                "when": "figures.engineering.overdue > 0"
+              },
+              {
+                "columns": {
+                  "count": "figures.engineering.returnedWithComments",
+                  "key": "'EngReturned'",
+                  "module": "'Engineering'",
+                  "rank": "1",
+                  "severity": "'Medium'"
+                },
+                "when": "figures.engineering.returnedWithComments > 0"
+              },
+              {
+                "columns": {
+                  "count": "figures.engineering.inReview",
+                  "key": "'EngInReview'",
+                  "module": "'Engineering'",
+                  "rank": "2",
+                  "severity": "'Info'"
+                },
+                "when": "figures.engineering.inReview > 0"
+              },
+              {
+                "columns": {
+                  "count": "figures.correspondence.overdueResponses",
+                  "key": "'LetterResponseOverdue'",
+                  "module": "'Correspondence'",
+                  "rank": "0",
+                  "severity": "'High'"
+                },
+                "when": "figures.correspondence.overdueResponses > 0"
+              },
+              {
+                "columns": {
+                  "count": "figures.correspondence.overdueReferrals",
+                  "key": "'ReferralOverdue'",
+                  "module": "'Correspondence'",
+                  "rank": "0",
+                  "severity": "'High'"
+                },
+                "when": "figures.correspondence.overdueReferrals > 0"
+              },
+              {
+                "columns": {
+                  "count": "figures.operations.criticalWorkOrders",
+                  "key": "'CriticalWorkOrders'",
+                  "module": "'Cmms'",
+                  "rank": "0",
+                  "severity": "'High'"
+                },
+                "when": "figures.operations.criticalWorkOrders > 0"
+              },
+              {
+                "columns": {
+                  "count": "figures.procurement.draftRequisitions",
+                  "key": "'MrDraft'",
+                  "module": "'Procurement'",
+                  "rank": "2",
+                  "severity": "'Info'"
+                },
+                "when": "figures.procurement.draftRequisitions > 0"
+              }
+            ],
+            "sort": [
+              "rank",
+              "-count"
+            ]
+          },
+          "correspondence": {
+            "from": [
+              {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "source": "executive-letters"
+              },
+              {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "source": "executive-referrals"
+              }
+            ],
+            "name": "Correspondence",
+            "object": {
+              "internal": "figures.total - figures.incoming - figures.outgoing"
+            },
+            "permission": "Correspondence.View"
+          },
+          "engineering": {
+            "from": [
+              {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "source": "executive-documents"
+              },
+              {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "source": "executive-revisions"
+              }
+            ],
+            "name": "Engineering",
+            "object": {
+              "buckets": {
+                "list": [
+                  {
+                    "columns": {
+                      "key": "'Approved'",
+                      "value": "figures.approved"
+                    },
+                    "when": "figures.approved > 0"
+                  },
+                  {
+                    "columns": {
+                      "key": "'InReview'",
+                      "value": "figures.inReview"
+                    },
+                    "when": "figures.inReview > 0"
+                  },
+                  {
+                    "columns": {
+                      "key": "'Returned'",
+                      "value": "figures.returned"
+                    },
+                    "when": "figures.returned > 0"
+                  },
+                  {
+                    "columns": {
+                      "key": "'Draft'",
+                      "value": "figures.draft"
+                    },
+                    "when": "figures.draft > 0"
+                  },
+                  {
+                    "columns": {
+                      "key": "'Other'",
+                      "value": "figures.other"
+                    },
+                    "when": "figures.other > 0"
+                  }
+                ]
+              },
+              "clientResponses": {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "columns": {
+                  "label": "row['comment-status']",
+                  "value": "row.number"
+                },
+                "rows": "executive-responses"
+              },
+              "completeness": {
+                "from": [
+                  {
+                    "args": {
+                      "projectId": "param:projectId?"
+                    },
+                    "source": "executive-completeness"
+                  }
+                ],
+                "object": {
+                  "documents": "figures.total"
+                }
+              },
+              "disciplines": {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "columns": {
+                  "approved": "row.approved",
+                  "approvedPercent": "row.approvedPercent",
+                  "draft": "row.draft",
+                  "inReview": "row.inReview",
+                  "name": "coalesce(row.name, '')",
+                  "returned": "row.returned",
+                  "total": "row.total"
+                },
+                "rows": "executive-disciplines"
+              },
+              "issuance": {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "columns": {
+                  "cumulative": "row.cumulative",
+                  "date": "row['issued-date'] + '-01T00:00:00'",
+                  "issued": "row.number"
+                },
+                "maxRows": 500,
+                "rows": "executive-issuance"
+              },
+              "projects": {
+                "columns": {
+                  "approved": "row.approved",
+                  "approvedPercent": "row.approvedPercent",
+                  "name": "row.label",
+                  "othersCount": "row.othersCount",
+                  "projectId": "row.key",
+                  "total": "row.total"
+                },
+                "rows": "executive-top-projects",
+                "when": "isEmpty(param.projectId)"
+              },
+              "revisionPressure": {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "columns": {
+                  "documentId": "row.document",
+                  "documentNo": "row['number-text']",
+                  "revisions": "row.number",
+                  "status": "row.state",
+                  "title": "row.title"
+                },
+                "rows": "executive-pressure"
+              },
+              "revisionsPerDocument": "if(figures.total > 0, round(figures.totalRevisions / figures.total, 2), 0)"
+            },
+            "permission": "EngineeringDocuments.View"
+          },
+          "generatedAt": "site.now",
+          "operations": {
+            "from": [
+              {
+                "source": "executive-work-orders"
+              },
+              {
+                "source": "executive-equipment"
+              }
+            ],
+            "name": "Operations",
+            "object": {
+              "byPriority": {
+                "columns": {
+                  "label": "row.priority",
+                  "value": "row.number"
+                },
+                "rows": "executive-work-order-priorities"
+              }
+            },
+            "permission": "WorkOrder.View"
+          },
+          "procurement": {
+            "from": [
+              {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "source": "executive-packages"
+              },
+              {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "source": "executive-tenders"
+              },
+              {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "source": "executive-bids"
+              },
+              {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "source": "executive-contracts"
+              },
+              {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "source": "executive-ntps"
+              },
+              {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "source": "executive-orders"
+              },
+              {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "source": "executive-requisitions"
+              }
+            ],
+            "name": "Procurement",
+            "object": {
+              "mrByStatus": {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "columns": {
+                  "label": "row.state",
+                  "value": "row.number"
+                },
+                "rows": "executive-requisition-states"
+              },
+              "purchaseOrderValue": {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "columns": {
+                  "count": "row.number",
+                  "currency": "coalesce(row.currency, '')",
+                  "value": "coalesce(row.amount, 0)"
+                },
+                "rows": "executive-order-value"
+              }
+            },
+            "permission": [
+              "MaterialRequisition.View",
+              "ProcurementPackage.View"
+            ]
+          },
+          "projectId": "if(isEmpty(param.projectId), null, number(param.projectId))",
+          "projects": {
+            "columns": {
+              "code": "row.code",
+              "documents": "row.total",
+              "id": "row.project",
+              "name": "coalesce(row.name, '#' + text(row.project))"
+            },
+            "name": "Engineering",
+            "permission": "EngineeringDocuments.View",
+            "rows": "executive-projects"
+          },
+          "transmittals": {
+            "from": [
+              {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "source": "executive-transmittals"
+              }
+            ],
+            "name": "Transmittals",
+            "object": {
+              "byMonth": {
+                "args": {
+                  "projectId": "param:projectId?"
+                },
+                "columns": {
+                  "cumulative": "row.cumulative",
+                  "date": "row['transmittal-date'] + '-01T00:00:00'",
+                  "issued": "row.number"
+                },
+                "maxRows": 500,
+                "rows": "executive-transmittal-series"
+              }
+            },
+            "permission": [
+              "MaterialRequisition.View",
+              "ProcurementPackage.View"
+            ]
+          }
+        }
       },
-      "provider": "operation-file",
+      "provider": "object-json",
       "serves": "provider"
+    },
+    "/d/executive-disciplines": {
+      "key": "executive-disciplines",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "discipline",
+        "limit": 10,
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "name"
+          }
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "total"
+          },
+          {
+            "fn": "count",
+            "name": "approved",
+            "where": {
+              "status": {
+                "in": [
+                  "Approved",
+                  "Issued",
+                  "Client Approved"
+                ]
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "inReview",
+            "where": {
+              "status": {
+                "in": [
+                  "Submitted",
+                  "Checked",
+                  "IDC Review"
+                ]
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "returned",
+            "where": {
+              "status": "Rejected"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "draft",
+            "where": {
+              "status": "Draft"
+            }
+          },
+          {
+            "expr": "if(measures.total > 0, round(measures.approved * 100 / measures.total, 0), 0)",
+            "fn": "expr",
+            "name": "approvedPercent"
+          }
+        ],
+        "recordType": "documents.item",
+        "sort": [
+          "-total"
+        ],
+        "where": {
+          "$when": [
+            {
+              "where": {
+                "$or": [
+                  {
+                    "discipline": "$userDisciplines"
+                  },
+                  {}
+                ]
+              },
+              "without": "EngineeringDocuments.ViewAllDisciplines"
+            }
+          ],
+          "is-active": true,
+          "project": "param:projectId?"
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-documents": {
+      "key": "executive-documents",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "total"
+          },
+          {
+            "fn": "count",
+            "name": "approved",
+            "where": {
+              "status": {
+                "in": [
+                  "Approved",
+                  "Issued",
+                  "Client Approved"
+                ]
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "inReview",
+            "where": {
+              "status": {
+                "in": [
+                  "Submitted",
+                  "Checked",
+                  "IDC Review"
+                ]
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "returned",
+            "where": {
+              "status": "Rejected"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "draft",
+            "where": {
+              "status": "Draft"
+            }
+          },
+          {
+            "expr": "measures.total - measures.approved - measures.inReview - measures.returned - measures.draft",
+            "fn": "expr",
+            "name": "other"
+          },
+          {
+            "expr": "if(measures.total > 0, round(measures.approved * 100 / measures.total, 0), 0)",
+            "fn": "expr",
+            "name": "approvedPercent"
+          },
+          {
+            "field": "project",
+            "fn": "countDistinct",
+            "name": "projectCount"
+          },
+          {
+            "fn": "count",
+            "name": "rejectedTrue",
+            "where": {
+              "$or": [
+                {},
+                {
+                  "comment-status": {
+                    "in": [
+                      "",
+                      "RE"
+                    ]
+                  }
+                }
+              ],
+              "status": "Rejected"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "returnedWithComments",
+            "where": {
+              "comment-status": {
+                "in": [
+                  "CO",
+                  "AC"
+                ]
+              },
+              "status": "Rejected"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "overdue",
+            "where": {
+              "planned-date": {
+                "lt": "$now",
+                "null": false
+              }
+            }
+          }
+        ],
+        "recordType": "documents.item",
+        "where": {
+          "$when": [
+            {
+              "where": {
+                "$or": [
+                  {
+                    "discipline": "$userDisciplines"
+                  },
+                  {}
+                ]
+              },
+              "without": "EngineeringDocuments.ViewAllDisciplines"
+            }
+          ],
+          "is-active": true,
+          "project": "param:projectId?"
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-equipment": {
+      "key": "executive-equipment",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Equipment",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "equipment"
+          }
+        ],
+        "openCounts": true
+      },
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-issuance": {
+      "key": "executive-issuance",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "projectId": "param:projectId?"
+        },
+        "source": "executive-issued",
+        "stages": [
+          {
+            "window": {
+              "columns": {
+                "cumulative": {
+                  "calc": "runningSum",
+                  "of": "number"
+                }
+              },
+              "order": [
+                "issued-date"
+              ]
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-issued": {
+      "key": "executive-issued",
+      "kind": "data-source",
+      "parameters": {
+        "bucket": "month",
+        "emptyMonths": true,
+        "groupBy": "issued-date",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "recordType": "documents.revision",
+        "where": {
+          "$when": [
+            {
+              "where": {
+                "$or": [
+                  {
+                    "document.discipline": "$userDisciplines"
+                  },
+                  {}
+                ]
+              },
+              "without": "EngineeringDocuments.ViewAllDisciplines"
+            }
+          ],
+          "document.is-active": true,
+          "document.project": "param:projectId?",
+          "is-active": true,
+          "issued-date": {
+            "null": false
+          }
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-letters": {
+      "key": "executive-letters",
+      "kind": "data-source",
+      "parameters": {
+        "allRows": true,
+        "measures": [
+          {
+            "fn": "count",
+            "name": "total"
+          },
+          {
+            "fn": "count",
+            "name": "incoming",
+            "where": {
+              "letter-type": "Incoming"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "outgoing",
+            "where": {
+              "letter-type": "Outgoing"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "overdueResponses",
+            "where": {
+              "notExists": {
+                "expr": "row['is-active'] == true and (row.status == 'Issued' or row.status == 'Sent' or row.status == 'Acknowledged' or row.status == 'Closed' or row.status == 'Registered' or row.status == 'UnderReview' or row.status == 'Referred')",
+                "match": {
+                  "parent-letter": "id"
+                },
+                "model": "correspondence.letter"
+              },
+              "response-due-date": {
+                "lt": "$today",
+                "null": false
+              },
+              "response-required": true,
+              "status": {
+                "notIn": [
+                  "Closed",
+                  "Rejected"
+                ]
+              }
+            }
+          }
+        ],
+        "recordType": "correspondence.letter",
+        "where": {
+          "is-active": true,
+          "project": "param:projectId?"
+        }
+      },
+      "permission": "Correspondence.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-ntps": {
+      "key": "executive-ntps",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "ntpsIssued"
+          }
+        ],
+        "recordType": "supply.contract-ntp",
+        "where": {
+          "contract": {
+            "inRows": {
+              "model": "core.tender",
+              "take": "contract",
+              "where": {
+                "package": {
+                  "inRows": {
+                    "model": "core.procurement-package",
+                    "where": {
+                      "is-active": true,
+                      "project": "param:projectId?"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-order-value": {
+      "key": "executive-order-value",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "currency",
+        "measures": [
+          {
+            "field": "value",
+            "fn": "sum",
+            "name": "amount"
+          },
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "recordType": "core.purchase-order",
+        "sort": [
+          "-amount"
+        ],
+        "where": {
+          "is-active": true,
+          "project-id": "param:projectId?",
+          "state": {
+            "notIn": [
+              "draft",
+              "cancelled"
+            ]
+          }
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-orders": {
+      "key": "executive-orders",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "purchaseOrders"
+          }
+        ],
+        "recordType": "core.purchase-order",
+        "where": {
+          "is-active": true,
+          "project-id": "param:projectId?",
+          "state": {
+            "notIn": [
+              "draft",
+              "cancelled"
+            ]
+          }
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-packages": {
+      "key": "executive-packages",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "packages"
+          }
+        ],
+        "recordType": "core.procurement-package",
+        "where": {
+          "is-active": true,
+          "project": "param:projectId?"
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-pressure": {
+      "key": "executive-pressure",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "document",
+        "limit": 8,
+        "lookups": [
+          {
+            "field": "document",
+            "label": "document-no",
+            "name": "number-text"
+          },
+          {
+            "field": "document",
+            "label": "title",
+            "name": "title"
+          },
+          {
+            "field": "document",
+            "label": "status",
+            "name": "state"
+          }
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "recordType": "documents.revision",
+        "sort": [
+          "-number",
+          "document"
+        ],
+        "where": {
+          "$when": [
+            {
+              "where": {
+                "$or": [
+                  {
+                    "document.discipline": "$userDisciplines"
+                  },
+                  {}
+                ]
+              },
+              "without": "EngineeringDocuments.ViewAllDisciplines"
+            }
+          ],
+          "document.is-active": true,
+          "document.project": "param:projectId?",
+          "is-active": true
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-projects": {
+      "key": "executive-projects",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "project",
+        "lookups": [
+          {
+            "field": "project",
+            "label": "ProjectName",
+            "name": "name"
+          },
+          {
+            "field": "project",
+            "label": "ProjectCode",
+            "name": "code"
+          }
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "total"
+          },
+          {
+            "fn": "count",
+            "name": "approved",
+            "where": {
+              "status": {
+                "in": [
+                  "Approved",
+                  "Issued",
+                  "Client Approved"
+                ]
+              }
+            }
+          }
+        ],
+        "recordType": "documents.item",
+        "sort": [
+          "-total"
+        ],
+        "where": {
+          "$when": [
+            {
+              "where": {
+                "$or": [
+                  {
+                    "discipline": "$userDisciplines"
+                  },
+                  {}
+                ]
+              },
+              "without": "EngineeringDocuments.ViewAllDisciplines"
+            }
+          ],
+          "is-active": true,
+          "project": "param:projectId?"
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-referrals": {
+      "key": "executive-referrals",
+      "kind": "data-source",
+      "parameters": {
+        "allRows": true,
+        "measures": [
+          {
+            "fn": "count",
+            "name": "overdueReferrals"
+          }
+        ],
+        "recordType": "correspondence.letter-referral",
+        "where": {
+          "due-date": {
+            "lt": "$now",
+            "null": false
+          },
+          "letter.is-active": true,
+          "letter.project": "param:projectId?",
+          "status": {
+            "ne": "Completed"
+          }
+        }
+      },
+      "permission": "Correspondence.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-requisition-states": {
+      "key": "executive-requisition-states",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "state",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "recordType": "supply.material-requisition",
+        "sort": [
+          "-number"
+        ],
+        "where": {
+          "is-active": true,
+          "project-id": "param:projectId?"
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-requisitions": {
+      "key": "executive-requisitions",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "materialRequisitions"
+          },
+          {
+            "fn": "count",
+            "name": "openMaterialRequisitions",
+            "where": {
+              "state": {
+                "notIn": [
+                  "closed",
+                  "cancelled"
+                ]
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "draftRequisitions",
+            "where": {
+              "state": "draft"
+            }
+          }
+        ],
+        "recordType": "supply.material-requisition",
+        "where": {
+          "is-active": true,
+          "project-id": "param:projectId?"
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-responses": {
+      "key": "executive-responses",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "comment-status",
+        "limit": 8,
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "recordType": "documents.item",
+        "sort": [
+          "-number"
+        ],
+        "where": {
+          "$when": [
+            {
+              "where": {
+                "$or": [
+                  {
+                    "discipline": "$userDisciplines"
+                  },
+                  {}
+                ]
+              },
+              "without": "EngineeringDocuments.ViewAllDisciplines"
+            }
+          ],
+          "comment-status": {
+            "ne": "",
+            "null": false
+          },
+          "is-active": true,
+          "project": "param:projectId?"
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-revisions": {
+      "key": "executive-revisions",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "totalRevisions"
+          },
+          {
+            "fn": "count",
+            "name": "issuedRevisions",
+            "where": {
+              "issued-date": {
+                "null": false
+              }
+            }
+          }
+        ],
+        "recordType": "documents.revision",
+        "where": {
+          "$when": [
+            {
+              "where": {
+                "$or": [
+                  {
+                    "document.discipline": "$userDisciplines"
+                  },
+                  {}
+                ]
+              },
+              "without": "EngineeringDocuments.ViewAllDisciplines"
+            }
+          ],
+          "document.is-active": true,
+          "document.project": "param:projectId?",
+          "is-active": true
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-tenders": {
+      "key": "executive-tenders",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "tenders"
+          }
+        ],
+        "recordType": "core.tender",
+        "where": {
+          "package": {
+            "inRows": {
+              "model": "core.procurement-package",
+              "where": {
+                "is-active": true,
+                "project": "param:projectId?"
+              }
+            }
+          }
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-top-projects": {
+      "key": "executive-top-projects",
+      "kind": "data-source",
+      "parameters": {
+        "source": "executive-projects",
+        "stages": [
+          {
+            "window": {
+              "columns": {
+                "all": {
+                  "calc": "sum",
+                  "of": "total"
+                },
+                "place": {
+                  "calc": "rank"
+                }
+              },
+              "order": [
+                "-total"
+              ]
+            }
+          },
+          {
+            "compute": {
+              "key": "if(row.place == 1 or (row.place <= 5 and row.total * 100 >= row.all), row.project, 0)"
+            }
+          },
+          {
+            "compute": {
+              "label": "if(row.key == 0, '', coalesce(row.name, '#' + text(row.project)))",
+              "rest": "if(row.key == 0, 1, 0)"
+            }
+          },
+          {
+            "group": {
+              "by": [
+                "key",
+                "label",
+                "rest"
+              ],
+              "measures": {
+                "approved": {
+                  "calc": "sum",
+                  "of": "approved"
+                },
+                "projects": {
+                  "calc": "count"
+                },
+                "total": {
+                  "calc": "sum",
+                  "of": "total"
+                }
+              }
+            }
+          },
+          {
+            "sort": [
+              "rest",
+              "-total"
+            ]
+          },
+          {
+            "compute": {
+              "approvedPercent": "round(row.approved * 100 / row.total, 0)",
+              "othersCount": "if(row.key == 0, row.projects, 0)"
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-transmittal-months": {
+      "key": "executive-transmittal-months",
+      "kind": "data-source",
+      "parameters": {
+        "bucket": "month",
+        "emptyMonths": true,
+        "groupBy": "transmittal-date",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "recordType": "documents.transmittal",
+        "where": {
+          "is-active": true,
+          "project-id": "param:projectId?"
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-transmittal-series": {
+      "key": "executive-transmittal-series",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "projectId": "param:projectId?"
+        },
+        "source": "executive-transmittal-months",
+        "stages": [
+          {
+            "window": {
+              "columns": {
+                "cumulative": {
+                  "calc": "runningSum",
+                  "of": "number"
+                }
+              },
+              "order": [
+                "transmittal-date"
+              ]
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-transmittals": {
+      "key": "executive-transmittals",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "total"
+          },
+          {
+            "fn": "count",
+            "name": "sent",
+            "where": {
+              "state": "sent"
+            }
+          }
+        ],
+        "recordType": "documents.transmittal",
+        "where": {
+          "is-active": true,
+          "project-id": "param:projectId?"
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-work-order-priorities": {
+      "key": "executive-work-order-priorities",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "priority",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "recordType": "work.work-order",
+        "sort": [
+          "-number"
+        ],
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/executive-work-orders": {
+      "key": "executive-work-orders",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "totalWorkOrders"
+          },
+          {
+            "fn": "count",
+            "name": "openWorkOrders",
+            "where": {
+              "status": {
+                "in": [
+                  "Open",
+                  "InProgress",
+                  "Assigned"
+                ]
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "criticalWorkOrders",
+            "where": {
+              "priority": "Critical"
+            }
+          },
+          {
+            "days": {
+              "from": "created-at",
+              "to": "completion-date"
+            },
+            "fn": "avg",
+            "name": "avgCompletionDays"
+          }
+        ],
+        "recordType": "work.work-order",
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/p/executive-dashboard": {
       "key": "executive-dashboard",
@@ -60,7 +1625,34 @@
   "appliers": {},
   "definitions": {
     "data-source": [
-      "executive-dashboard-data"
+      "executive-bids",
+      "executive-completeness",
+      "executive-contracts",
+      "executive-dashboard-data",
+      "executive-disciplines",
+      "executive-documents",
+      "executive-equipment",
+      "executive-issuance",
+      "executive-issued",
+      "executive-letters",
+      "executive-ntps",
+      "executive-order-value",
+      "executive-orders",
+      "executive-packages",
+      "executive-pressure",
+      "executive-projects",
+      "executive-referrals",
+      "executive-requisition-states",
+      "executive-requisitions",
+      "executive-responses",
+      "executive-revisions",
+      "executive-tenders",
+      "executive-top-projects",
+      "executive-transmittal-months",
+      "executive-transmittal-series",
+      "executive-transmittals",
+      "executive-work-order-priorities",
+      "executive-work-orders"
     ],
     "page": [
       "executive-dashboard"
@@ -75,106 +1667,464 @@
     "exec.dashboard": {
       "kind": "Link",
       "order": 15,
-      "rule": "Perm:EngineeringDocuments.View",
-      "titleKey": "Exec_NavTitle",
+      "rule": "Always",
+      "title": {
+        "en": "Executive Dashboard",
+        "fa": "داشبورد مدیریتی"
+      },
+      "titleKey": "Executive Dashboard",
       "url": "/p/executive-dashboard"
     }
   },
   "roles": {
     "(nothing)": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Admin": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Avl.Manager": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Avl.Specialist": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Avl.Viewer": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "ContractManager": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-letters": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-referrals": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.Council": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.Office": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Definitions.Editor": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "DisciplineEngineer": {
       "may": {
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
         "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-letters": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-referrals": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true,
         "/p/executive-dashboard": true
       },
       "menu": {
@@ -188,7 +2138,34 @@
     },
     "DocumentController": {
       "may": {
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
         "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-letters": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-referrals": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true,
         "/p/executive-dashboard": true
       },
       "menu": {
@@ -202,7 +2179,34 @@
     },
     "EngineeringManager": {
       "may": {
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
         "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-letters": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-referrals": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true,
         "/p/executive-dashboard": true
       },
       "menu": {
@@ -216,7 +2220,34 @@
     },
     "EngineeringSupervisor": {
       "may": {
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
         "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-letters": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-referrals": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true,
         "/p/executive-dashboard": true
       },
       "menu": {
@@ -230,441 +2261,2018 @@
     },
     "Erm.Auditor": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.Committee": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.RiskExpert": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.RiskManager": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Erm.RiskOwner": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Finance": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "HSE": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Indicators.Owner": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.Committee": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.Contributor": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.Hr": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.Specialist": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Legal": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.Expert": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.Manager": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.PlanningHead": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "MaintenanceEngineer": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Maturity.Assessor": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "PRC.Buyer": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "PRC.Manager": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.Assessor": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.Committee": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.Specialist": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Productivity.UnitManager": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "QAManager": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.Analyst": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.Manager": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.Requester": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.Security": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.SportOfficer": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.TravelOfficer": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Buyer": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Committee": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Evaluator": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Expeditor": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Manager": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.Planner": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Survey.Analyst": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Survey.Manager": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "Survey.Respondent": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "SystemAdmin": {
       "may": {
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
         "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-letters": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-referrals": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true,
         "/p/executive-dashboard": true
       },
       "menu": {
@@ -678,7 +4286,32 @@
     },
     "Viewer": {
       "may": {
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
         "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true,
         "/p/executive-dashboard": true
       },
       "menu": {
@@ -692,14 +4325,64 @@
     },
     "WH.Manager": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}
     },
     "WH.Storekeeper": {
       "may": {
-        "/d/executive-dashboard-data": true
+        "/d/executive-bids": true,
+        "/d/executive-completeness": true,
+        "/d/executive-contracts": true,
+        "/d/executive-dashboard-data": true,
+        "/d/executive-disciplines": true,
+        "/d/executive-documents": true,
+        "/d/executive-equipment": true,
+        "/d/executive-issuance": true,
+        "/d/executive-issued": true,
+        "/d/executive-ntps": true,
+        "/d/executive-order-value": true,
+        "/d/executive-orders": true,
+        "/d/executive-packages": true,
+        "/d/executive-pressure": true,
+        "/d/executive-projects": true,
+        "/d/executive-requisition-states": true,
+        "/d/executive-requisitions": true,
+        "/d/executive-responses": true,
+        "/d/executive-revisions": true,
+        "/d/executive-tenders": true,
+        "/d/executive-top-projects": true,
+        "/d/executive-transmittal-months": true,
+        "/d/executive-transmittal-series": true,
+        "/d/executive-transmittals": true,
+        "/d/executive-work-order-priorities": true,
+        "/d/executive-work-orders": true
       },
       "menu": {},
       "shows": {}

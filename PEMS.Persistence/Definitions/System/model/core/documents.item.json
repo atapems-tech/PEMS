@@ -1255,7 +1255,10 @@
               "area",
               "comment-status",
               "frozen",
-              "revision-no",
+              {
+                "name": "revision-no",
+                "hidden": true
+              },
               "created-at",
               {
                 "name": "project",
@@ -1355,6 +1358,10 @@
             ],
             "computed": [
               {
+                "name": "revision",
+                "expression": "coalesce(row['revision-no'], '00')"
+              },
+              {
                 "name": "statusText",
                 "expression": "coalesce(row['status'], 'Draft')",
                 "texts": {
@@ -1406,7 +1413,7 @@
               },
               {
                 "name": "delayDays",
-                "expression": "row['planned-date'] == null || (row['actual-date'] == null && row['planned-date'] >= now()) ? null : (diffDays(coalesce(row['actual-date'], now()), row['planned-date']) < 1 ? null : number(before(text(round(diffDays(coalesce(row['actual-date'], now()), row['planned-date']), 6)), '.')))"
+                "expression": "diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1 ? diffDays(coalesce(row['actual-date'], now()), row['planned-date']) : null"
               },
               {
                 "name": "frozenText",
@@ -1428,8 +1435,7 @@
               "documentNo": "document-no",
               "documentType": "document-type",
               "commentStatus": "comment-status",
-              "created": "created-at",
-              "revision": "revision-no"
+              "created": "created-at"
             }
           }
         }
@@ -1460,7 +1466,10 @@
               "comment-status",
               "frozen",
               "issue-purpose",
-              "revision-no",
+              {
+                "name": "revision-no",
+                "hidden": true
+              },
               "created-at",
               {
                 "name": "project",
@@ -1552,6 +1561,10 @@
             ],
             "computed": [
               {
+                "name": "revision",
+                "expression": "coalesce(row['revision-no'], '00')"
+              },
+              {
                 "name": "statusText",
                 "expression": "coalesce(row['status'], 'Draft')",
                 "texts": {
@@ -1613,7 +1626,7 @@
               },
               {
                 "name": "delayDays",
-                "expression": "row['planned-date'] == null || (row['actual-date'] == null && row['planned-date'] >= now()) ? null : (diffDays(coalesce(row['actual-date'], now()), row['planned-date']) < 1 ? null : number(before(text(round(diffDays(coalesce(row['actual-date'], now()), row['planned-date']), 6)), '.')))"
+                "expression": "diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1 ? diffDays(coalesce(row['actual-date'], now()), row['planned-date']) : null"
               }
             ],
             "searchParam": "search",
@@ -1621,8 +1634,7 @@
               "documentNo": "document-no",
               "documentType": "document-type",
               "commentStatus": "comment-status",
-              "created": "created-at",
-              "revision": "revision-no"
+              "created": "created-at"
             }
           }
         }
@@ -1653,7 +1665,10 @@
               "comment-status",
               "frozen",
               "issue-purpose",
-              "revision-no",
+              {
+                "name": "revision-no",
+                "hidden": true
+              },
               "created-at",
               {
                 "name": "project",
@@ -1730,6 +1745,10 @@
             ],
             "computed": [
               {
+                "name": "revision",
+                "expression": "coalesce(row['revision-no'], '00')"
+              },
+              {
                 "name": "statusText",
                 "expression": "coalesce(row['status'], 'Draft')",
                 "texts": {
@@ -1794,8 +1813,7 @@
               "documentNo": "document-no",
               "documentType": "document-type",
               "commentStatus": "comment-status",
-              "created": "created-at",
-              "revision": "revision-no"
+              "created": "created-at"
             }
           }
         }
@@ -2295,8 +2313,7 @@
             "permission": "EngineeringDocuments.View",
             "label": "{document-no} - {title}",
             "order": "document-no",
-            "activeOnly": false,
-            "maxRows": 20000
+            "activeOnly": false
           }
         }
       },
@@ -2328,7 +2345,10 @@
               "issue-purpose",
               "prepared-by-name",
               "comment-status",
-              "revision-no",
+              {
+                "name": "revision-no",
+                "hidden": true
+              },
               "frozen",
               "on-hold",
               "status",
@@ -2492,6 +2512,10 @@
             ],
             "computed": [
               {
+                "name": "revision",
+                "expression": "coalesce(row['revision-no'], '00')"
+              },
+              {
                 "name": "statusText",
                 "expression": "coalesce(row.status, 'Draft')",
                 "texts": {
@@ -2645,7 +2669,6 @@
               "issuePurpose": "issue-purpose",
               "preparedBy": "prepared-by-name",
               "commentStatus": "comment-status",
-              "revision": "revision-no",
               "onHold": "on-hold",
               "clientStatus": "client-status",
               "equipmentId": "equipment",
@@ -2859,6 +2882,71 @@
         },
         "payload": {
           "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "EngineeringDocuments.View",
+          "parameters": {
+            "source": "eng-doc-history-steps",
+            "args": {
+              "id": "param:id"
+            },
+            "stages": [
+              {
+                "compute": {
+                  "key": "'step-' + text(row.id)"
+                }
+              },
+              {
+                "select": {
+                  "id": "key",
+                  "when": "when",
+                  "title": "title",
+                  "from": "from",
+                  "to": "to",
+                  "by": "by",
+                  "comment": "comment",
+                  "decision": "decision",
+                  "tone": "tone"
+                }
+              },
+              {
+                "union": {
+                  "source": "eng-doc-history-answers",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "columns": {
+                    "id": "id",
+                    "when": "answeredAt",
+                    "title": "title",
+                    "detail": "answer",
+                    "by": "who",
+                    "comment": "comment",
+                    "decision": "answer",
+                    "tone": "tone"
+                  }
+                }
+              },
+              {
+                "sort": [
+                  "-when"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "eng-doc-history-steps": {
+        "version": 1,
+        "title": {
+          "en": "The steps of the document workflow",
+          "fa": "گام‌های گردش‌کار مدرک"
+        },
+        "description": {
+          "en": "The steps of the document workflow",
+          "fa": "گام‌های گردش‌کار مدرک"
+        },
+        "payload": {
+          "kind": "grid",
           "provider": "record",
           "permission": "EngineeringDocuments.View",
           "parameters": {
@@ -2968,7 +3056,6 @@
               "-created-at",
               "-id"
             ],
-            "limit": 500,
             "lookups": [
               {
                 "name": "employeeName",
@@ -3184,6 +3271,171 @@
               {
                 "name": "tone",
                 "expression": "row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject' ? 'danger' : row['to-status'] in ['approved', 'issued', 'client-approved'] ? 'success' : 'info'"
+              },
+              {
+                "name": "decision",
+                "expression": "row.legacy == true ? row.action : row.transition in ['check', 'approve', 'client-approve'] ? 'Approve' : row.transition in ['reject-check', 'reject-final'] ? 'Reject' : row.transition in ['revise-check', 'revise-final', 'client-return'] ? 'Return' : null",
+                "texts": {
+                  "Approve": {
+                    "en": "Approved",
+                    "fa": "تأیید"
+                  },
+                  "Comment": {
+                    "en": "Commented",
+                    "fa": "نظر"
+                  },
+                  "Reject": {
+                    "en": "Rejected",
+                    "fa": "رد"
+                  },
+                  "Return": {
+                    "en": "Returned",
+                    "fa": "بازگشت"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "eng-doc-history-answers": {
+        "version": 1,
+        "title": {
+          "en": "The answers of the disciplines in every round",
+          "fa": "پاسخ دیسیپلین‌ها در همه‌ی دورها"
+        },
+        "description": {
+          "en": "The answers of the disciplines in every round",
+          "fa": "پاسخ دیسیپلین‌ها در همه‌ی دورها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "EngineeringDocuments.View",
+          "parameters": {
+            "recordType": "admin.workflow-vote",
+            "permission": "EngineeringDocuments.View",
+            "fields": [
+              "id",
+              "comment",
+              "who",
+              {
+                "name": "record",
+                "hidden": true
+              },
+              {
+                "name": "decision",
+                "hidden": true
+              },
+              {
+                "name": "when",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "module": "documents",
+              "model": "item",
+              "record": "param:id",
+              "decision": {
+                "ne": "Pending"
+              },
+              "exists": {
+                "model": "documents.item",
+                "match": {
+                  "id": "record"
+                },
+                "where": {
+                  "is-active": true
+                }
+              },
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      {
+                        "exists": {
+                          "model": "documents.item",
+                          "match": {
+                            "id": "record"
+                          },
+                          "where": {
+                            "discipline": "$userDisciplines"
+                          }
+                        }
+                      },
+                      {
+                        "exists": {
+                          "model": "documents.item",
+                          "match": {
+                            "id": "record"
+                          },
+                          "where": {
+                            "discipline": null
+                          }
+                        }
+                      },
+                      {
+                        "notExists": {
+                          "entity": "Employee",
+                          "employee": "EmployeeId",
+                          "where": {
+                            "EmployeeId": {
+                              "ne": 0
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "sort": [
+              "-when",
+              "-id"
+            ],
+            "limit": 500,
+            "computed": [
+              {
+                "name": "answeredAt",
+                "expression": "localTime(row['when'])"
+              },
+              {
+                "name": "title",
+                "expression": "'answer'",
+                "texts": {
+                  "answer": {
+                    "en": "IDC answer",
+                    "fa": "پاسخ IDC"
+                  }
+                }
+              },
+              {
+                "name": "answer",
+                "expression": "row.decision",
+                "texts": {
+                  "Approve": {
+                    "en": "Approved",
+                    "fa": "تأیید"
+                  },
+                  "Comment": {
+                    "en": "Commented",
+                    "fa": "نظر"
+                  },
+                  "Reject": {
+                    "en": "Rejected",
+                    "fa": "رد"
+                  },
+                  "Return": {
+                    "en": "Returned",
+                    "fa": "بازگشت"
+                  }
+                }
+              },
+              {
+                "name": "tone",
+                "expression": "row.decision == 'Reject' ? 'danger' : row.decision == 'Comment' ? 'warning' : 'success'"
               }
             ]
           }
@@ -3300,7 +3552,6 @@
               "updated-at",
               "id"
             ],
-            "limit": 2000,
             "lookups": [
               {
                 "name": "projectName",
@@ -4043,8 +4294,8 @@
                     {
                       "when": "row.frozen == true",
                       "message": {
-                        "en": "The document is frozen and cannot be edited.",
-                        "fa": "مدرک منجمد (Frozen) است و قابل ویرایش نیست."
+                        "en": "The document {document-no} is frozen and cannot be edited.",
+                        "fa": "مدرک {document-no} منجمد (Frozen) است و قابل ویرایش نیست."
                       }
                     }
                   ]
@@ -4187,8 +4438,8 @@
                     {
                       "when": "row.frozen == true",
                       "message": {
-                        "en": "The document is already frozen.",
-                        "fa": "مدرک از قبل منجمد است."
+                        "en": "The document {document-no} is already frozen.",
+                        "fa": "مدرک {document-no} از قبل منجمد است."
                       }
                     }
                   ]
@@ -4261,8 +4512,8 @@
                     {
                       "when": "row.frozen != true",
                       "message": {
-                        "en": "The document is not frozen.",
-                        "fa": "مدرک منجمد نیست."
+                        "en": "The document {document-no} is not frozen.",
+                        "fa": "مدرک {document-no} منجمد نیست."
                       }
                     }
                   ]
@@ -4318,7 +4569,6 @@
             "fileName": "EngineeringDocuments",
             "dateSeparator": "_",
             "get": true,
-            "maxRows": 20000,
             "columns": [
               {
                 "field": "documentNo",
@@ -4429,7 +4679,6 @@
             "fileName": "DocumentRegister",
             "dateSeparator": "_",
             "get": true,
-            "maxRows": 20000,
             "columns": [
               {
                 "field": "documentNo",
@@ -4495,7 +4744,8 @@
                 },
                 "format": "yyyy-MM-dd"
               }
-            ]
+            ],
+            "dateFormat": "yyyyMMdd_HHmm"
           }
         }
       },
@@ -4519,7 +4769,6 @@
             "fileName": "DocumentRegister_Selected",
             "dateSeparator": "_",
             "get": true,
-            "maxRows": 20000,
             "columns": [
               {
                 "field": "documentNo",
@@ -4585,7 +4834,8 @@
                 },
                 "format": "yyyy-MM-dd"
               }
-            ]
+            ],
+            "dateFormat": "yyyyMMdd_HHmm"
           }
         }
       },
@@ -4622,8 +4872,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Submitted'])",
                       "message": {
-                        "fa": "فقط مدرک ارسال‌شده قابل بررسی است.",
-                        "en": "Only submitted documents can be checked"
+                        "fa": "فقط مدرک ارسال‌شده قابل بررسی است (وضعیت فعلی: {row.status}).",
+                        "en": "Only submitted documents can be checked (current status: {row.status})"
                       }
                     }
                   ]
@@ -4689,8 +4939,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Checked'])",
                       "message": {
-                        "fa": "فقط مدرک بررسی‌شده قابل تأیید است.",
-                        "en": "Only checked documents can be approved"
+                        "fa": "فقط مدرک بررسی‌شده قابل تأیید است (وضعیت فعلی: {row.status}).",
+                        "en": "Only checked documents can be approved (current status: {row.status})"
                       }
                     }
                   ]
@@ -4735,8 +4985,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])",
                       "message": {
-                        "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده قابل رد است.",
-                        "en": "Only submitted or checked documents can be rejected"
+                        "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده قابل رد است (وضعیت فعلی: {row.status}).",
+                        "en": "Only submitted or checked documents can be rejected (current status: {row.status})"
                       }
                     }
                   ]
@@ -4789,8 +5039,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Submitted'])",
                       "message": {
-                        "fa": "فقط مدرک ارسال‌شده قابل بررسی است.",
-                        "en": "Only submitted documents can be checked"
+                        "fa": "فقط مدرک ارسال‌شده قابل بررسی است (وضعیت فعلی: {row.status}).",
+                        "en": "Only submitted documents can be checked (current status: {row.status})"
                       }
                     }
                   ]
@@ -4856,8 +5106,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Checked'])",
                       "message": {
-                        "fa": "فقط مدرک بررسی‌شده قابل تأیید است.",
-                        "en": "Only checked documents can be approved"
+                        "fa": "فقط مدرک بررسی‌شده قابل تأیید است (وضعیت فعلی: {row.status}).",
+                        "en": "Only checked documents can be approved (current status: {row.status})"
                       }
                     }
                   ]
@@ -4902,8 +5152,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])",
                       "message": {
-                        "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده قابل رد است.",
-                        "en": "Only submitted or checked documents can be rejected"
+                        "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده قابل رد است (وضعیت فعلی: {row.status}).",
+                        "en": "Only submitted or checked documents can be rejected (current status: {row.status})"
                       }
                     }
                   ]
@@ -4961,8 +5211,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Draft', 'Rejected', 'Revise & Resubmit'])",
                       "message": {
-                        "fa": "این مدرک در وضعیت فعلی قابل ارسال نیست.",
-                        "en": "Document cannot be submitted in current status"
+                        "fa": "این مدرک در وضعیت فعلی قابل ارسال نیست (وضعیت فعلی: {row.status}).",
+                        "en": "Document cannot be submitted in current status (current status: {row.status})"
                       }
                     }
                   ]
@@ -5006,8 +5256,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])",
                       "message": {
-                        "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده برای اصلاح بازگردانده می‌شود.",
-                        "en": "Only submitted or checked documents can be returned for revision"
+                        "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده برای اصلاح بازگردانده می‌شود (وضعیت فعلی: {row.status}).",
+                        "en": "Only submitted or checked documents can be returned for revision (current status: {row.status})"
                       }
                     }
                   ]
@@ -5101,8 +5351,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['IDC Review'])",
                       "message": {
-                        "fa": "این مدرک در مرحله‌ی بازبینی IDC نیست.",
-                        "en": "This document is not in the IDC review"
+                        "fa": "این مدرک در مرحله‌ی بازبینی IDC نیست (وضعیت فعلی: {row.status}).",
+                        "en": "This document is not in the IDC review (current status: {row.status})"
                       }
                     }
                   ]
@@ -5190,8 +5440,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Approved'])",
                       "message": {
-                        "fa": "فقط مدرک تأییدشده قابل صدور است.",
-                        "en": "Only approved documents can be issued"
+                        "fa": "فقط مدرک تأییدشده قابل صدور است (وضعیت فعلی: {row.status}).",
+                        "en": "Only approved documents can be issued (current status: {row.status})"
                       }
                     }
                   ]
@@ -5386,8 +5636,8 @@
                     {
                       "when": "!(coalesce(row.status, 'Draft') in ['Issued'])",
                       "message": {
-                        "fa": "پاسخ کارفرما فقط برای مدرک صادرشده ثبت می‌شود.",
-                        "en": "Client response can only be recorded on issued documents"
+                        "fa": "پاسخ کارفرما فقط برای مدرک صادرشده ثبت می‌شود (وضعیت فعلی: {row.status}).",
+                        "en": "Client response can only be recorded on issued documents (current status: {row.status})"
                       }
                     }
                   ]

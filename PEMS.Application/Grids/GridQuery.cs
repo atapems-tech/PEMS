@@ -91,6 +91,8 @@ public sealed class GridFields<T>
 
 public static class GridQueryExtensions
 {
+    private const int MaxListed = 1000;   // of an "in" filter
+
     /// <summary>The rows that match the filters and the quick search (no order, no paging): count this for the total.</summary>
     public static IQueryable<T> ApplyGridFilters<T>(this IQueryable<T> query, GridRequest request, GridFields<T> fields)
     {
@@ -143,9 +145,11 @@ public static class GridQueryExtensions
         Expression body;
         if (f.Op == "in")
         {
-            var parts = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(100).ToList();
-            if (parts.Count == 0) return Expression.Lambda<Func<T, bool>>(Expression.Constant(false), param);
-            body = parts.Select(p => (Expression)Expression.Equal(member, Const(p))).Aggregate(Expression.OrElse);
+            var parts = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (parts.Length > MaxListed) throw new GridQueryException($"in takes at most {MaxListed} values.");   // SCRUM-1384: a longer list is refused, never cut
+            var values = Array.CreateInstance(type, parts.Length);
+            for (var i = 0; i < parts.Length; i++) values.SetValue(Parse(parts[i], under, f.Field), i);
+            body = Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [type], Expression.Constant(values), member);
         }
         else if (under == typeof(string) && f.Op is "contains" or "startsWith" or "endsWith")
         {

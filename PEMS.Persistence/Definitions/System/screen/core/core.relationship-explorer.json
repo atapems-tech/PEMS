@@ -20,6 +20,7 @@
         "key": "relationship-explorer"
       }
     },
+    "menu": { "in": "admin.sub.ai", "order": 50, "key": "admin.relationship", "title": {"en": "Relationship Explorer", "fa": "کاوشگر روابط"}, "icon": "bi-diagram-3" },
     "pages": {
       "relationship-explorer": {
         "version": 1,
@@ -3768,6 +3769,9 @@
             "maxRows": 50000,
             "stages": [
               {
+                "where": "row.shown != true"
+              },
+              {
                 "where": "if((param.kind in ['equipment', 'document', 'vendor', 'package', 'contract'] and not isEmpty(param.id)), param.kind == 'equipment' and text(row.equipmentId) == param.id, not isEmpty(param.q) and contains(upper(text(param.q)), upper(row.equipmentTag)))"
               },
               {
@@ -4487,7 +4491,8 @@
           "parameters": {
             "entity": "MaterialRequisition",
             "fields": [
-              "MRNumber"
+              "MRNumber",
+              "EquipmentTagNumber"
             ]
           }
         }
@@ -4656,7 +4661,8 @@
                   },
                   "columns": {
                     "targetId": "id",
-                    "label": "mRNumber"
+                    "label": "mRNumber",
+                    "writtenTag": "equipmentTagNumber"
                   }
                 }
               },
@@ -4670,7 +4676,8 @@
                   "nodeType": "'MR'",
                   "rawValue": "row.mRNumberRaw",
                   "subLabel": "'طبق شماره‌ی خام «' + text(row.mRNumberRaw) + '» - نیاز به تایید'",
-                  "id": "row.equipmentId * 2"
+                  "id": "row.equipmentId * 2",
+                  "shown": "lower(trim(coalesce(row.writtenTag, ''))) == lower(trim(row.tagNumber))"
                 }
               },
               {
@@ -4682,7 +4689,8 @@
                   "targetId": "targetId",
                   "label": "label",
                   "rawValue": "rawValue",
-                  "subLabel": "subLabel"
+                  "subLabel": "subLabel",
+                  "shown": "shown"
                 }
               }
             ]
@@ -6553,12 +6561,87 @@
                 }
               },
               {
+                "as": "ref",
+                "handler": "values.compute",
+                "when": "steps.found.count == '0'",
+                "parameters": {
+                  "values": {
+                    "unit": "matches(text(values.id), '[13579]$') ? (number(values.id) - 1) / 2 : number(values.id) / 2",
+                    "document": "matches(text(values.id), '[13579]$')"
+                  }
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "unit",
+                "handler": "record.read",
+                "when": "steps.found.count == '0'",
+                "parameters": {
+                  "recordType": "assets.equipment",
+                  "match": {
+                    "id": "id"
+                  },
+                  "optional": true,
+                  "permission": "Relationship.Approve"
+                },
+                "values": {
+                  "id": "step:ref.unit"
+                }
+              },
+              {
+                "as": "mr",
+                "handler": "entity.read",
+                "when": "steps.found.count == '0' and not isEmpty(steps.unit['related-mr'])",
+                "parameters": {
+                  "entity": "MaterialRequisition",
+                  "optional": true,
+                  "permission": "Relationship.Approve"
+                },
+                "values": {
+                  "id": "step:unit.related-mr"
+                }
+              },
+              {
+                "as": "vdr",
+                "handler": "record.read",
+                "when": "steps.found.count == '0'",
+                "parameters": {
+                  "recordType": "vdr.item",
+                  "match": {
+                    "equipment": "id"
+                  },
+                  "order": "id",
+                  "desc": true,
+                  "optional": true,
+                  "permission": "Relationship.Approve"
+                },
+                "values": {
+                  "id": "step:ref.unit"
+                }
+              },
+              {
                 "handler": "values.compute",
                 "parameters": {
                   "values": {
                     "suggested": "values.found"
                   },
                   "refuse": [
+                    {
+                      "when": "values.found == '0' and values.document == 'false' and not isEmpty(values.requisition)",
+                      "message": {
+                        "en": "Equipment {tag} is already linked to MR «{requisition}».",
+                        "fa": "تجهیز {tag} از قبل به MR «{requisition}» وصل است."
+                      }
+                    },
+                    {
+                      "when": "values.found == '0' and values.document == 'true' and not isEmpty(values.number)",
+                      "message": {
+                        "en": "The VDR item {number} is already linked to equipment «{tag}».",
+                        "fa": "مدرک VDR {number} از قبل به تجهیز «{tag}» وصل است."
+                      }
+                    },
                     {
                       "when": "values.found == '0' or isEmpty(values.found)",
                       "message": {
@@ -6569,7 +6652,11 @@
                   ]
                 },
                 "values": {
-                  "found": "step:found.count"
+                  "found": "step:found.count",
+                  "document": "step:ref.document",
+                  "tag": "step:unit.tag-number",
+                  "requisition": "step:mr.MRNumber",
+                  "number": "step:vdr.document-number"
                 }
               },
               {

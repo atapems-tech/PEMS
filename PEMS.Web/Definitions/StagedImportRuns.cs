@@ -80,6 +80,7 @@ public static class StagedImportRuns
                     if (spec["by"] is not JsonArray { Count: > 0 and <= MaxWays } ways || ways.Any(w => !Names(w))) Bad(at + "/by", $"by lists 1 to {MaxWays} ways, each a map of a column of the file to a column of the source.");
                     if (spec["value"] is { } value && string.IsNullOrWhiteSpace(EntityJson.Str(value))) Bad(at + "/value", "value names a column of the source.");
                     if (spec["messages"] is { } messages && (messages is not JsonObject texts || texts.Any(t => !FoundTexts.Contains(t.Key) || !IsText(t.Value)))) Bad(at + "/messages", "messages is { blank, none, many }, each { fa, en }.");
+                    else foreach (var text in spec["messages"] as JsonObject ?? []) RefusalTexts.Check(text.Value, at + "/messages/" + text.Key, ["values"], errors);
                 }
         }
         if (p[Check] is { } check)
@@ -125,7 +126,9 @@ public static class StagedImportRuns
     /// </summary>
     public static (string? Value, TranslatableText? Problem) Found(JsonObject spec, Func<string, string> cell, IReadOnlyList<Dictionary<string, object?>> rows)
     {
-        TranslatableText? Said(string which) => TextOf((spec["messages"] as JsonObject)?[which]);
+        var asks = (spec["by"] as JsonArray ?? []).OfType<JsonObject>().SelectMany(w => w.Select(c => c.Key)).Distinct(StringComparer.Ordinal);
+        TranslatableText? Said(string which)   // SCRUM-1383: with the cells of the line
+            => TextOf((spec["messages"] as JsonObject)?[which]) is { } text ? RefusalTexts.Fill(text, asks.ToDictionary(c => c, c => (object?)cell(c), StringComparer.Ordinal)) : null;
         foreach (var way in (spec["by"] as JsonArray ?? []).OfType<JsonObject>())
         {
             var asked = way.Select(w => (Column: EntityJson.Str(w.Value) ?? "", Text: Key(cell(w.Key)))).ToList();
@@ -200,18 +203,18 @@ public static class StagedImportRuns
     private static TranslatableText? Filled(TranslatableText? text, IReadOnlyDictionary<string, object?> row)
         => text is null ? null : TranslatableText.From(text.Texts.Select(t => KeyValuePair.Create(t.Key, (string?)RowsReadStep.Fill(t.Value, new Dictionary<string, object?>(row, StringComparer.Ordinal)))));
 
-    /// <summary>What the checks and the rule set of the profile refuse of the rows that would be committed, by the 1-based position of the row; at most one problem for each row.</summary>
+    /// <summary>What the checks and the rule set of the profile refuse of the rows that would be committed, by the 1-based position of the row; every problem of a row (SCRUM-1383): one for each check, then each broken rule at its field.</summary>
     internal static async Task<(IReadOnlyList<ImportStepError> Errors, TranslatableText? Refusal)> ProblemsAsync(IServiceProvider services, PEMSDbContext db, RecordType target, JsonObject p,
         IReadOnlyList<StagedImportClassifier.ClassifiedRow> rows, ActionInvocation invocation, CancellationToken ct)
     {
-        var errors = new Dictionary<int, ImportStepError>();
+        var errors = new List<ImportStepError>();
         foreach (var check in (p[Check] as JsonArray ?? []).OfType<JsonObject>())
         {
             var match = (check["match"] as JsonObject ?? []).Select(m => (Column: m.Key, Field: EntityJson.Str(m.Value) ?? "")).ToList();
             var read = new Dictionary<string, Dictionary<string, Dictionary<string, object?>>>(StringComparer.Ordinal);   // the args, then the match values, to the row
             for (var i = 0; i < rows.Count; i++)
             {
-                if (!rows[i].Include || errors.ContainsKey(i)) continue;
+                if (!rows[i].Include) continue;
                 var values = rows[i].Values;
                 var given = values.ToDictionary(v => v.Key, v => v.Value is null ? null : EntityJson.Show(RecordValues.Shown(v.Value)), StringComparer.Ordinal);
                 if (RowsPipelineProvider.Filters(check["args"] as JsonObject, given) is not { } filters) continue;   // a required value is empty: nothing to ask
@@ -224,18 +227,18 @@ public static class StagedImportRuns
                     foreach (var one in all) found.TryAdd(string.Join('\n', match.Select(m => Key(one.GetValueOrDefault(m.Column)))), one);
                 }
                 var row = found.GetValueOrDefault(string.Join('\n', match.Select(m => Key(values.GetValueOrDefault(m.Field))))) ?? new Dictionary<string, object?>(StringComparer.Ordinal);
-                if (Refused(check, row, values) is { } refusal) errors[i] = Error(i + 1, rows[i].SourceRowNumber, null, refusal);
+                if (Refused(check, row, values) is { } refusal) errors.Add(Error(i + 1, rows[i].SourceRowNumber, null, refusal));
             }
         }
         if (EntityJson.Str(p[RecordRules.SetParameter]) is { } set)
             for (var i = 0; i < rows.Count; i++)
             {
-                if (rows[i].Outcome != StagedImportClassifier.Outcomes.New || !rows[i].Include || errors.ContainsKey(i)) continue;
+                if (rows[i].Outcome != StagedImportClassifier.Outcomes.New || !rows[i].Include) continue;
                 var row = target.Fields.ToDictionary(f => f.Name, f => rows[i].Values.GetValueOrDefault(f.Name), StringComparer.Ordinal);   // a column the file does not have is empty, as on a form
-                if (await RecordRules.CheckAsync(services, db, target, row, null, invocation.UserName, ct, set: set) is { } broken)
-                    errors[i] = Error(i + 1, rows[i].SourceRowNumber, broken.Field, RecordWrites.Fill(RecordRules.MessageOf(broken), row));
+                foreach (var broken in await RecordRules.CheckAsync(services, db, target, row, null, invocation.UserName, ct, set: set))
+                    errors.Add(Error(i + 1, rows[i].SourceRowNumber, broken.Field, RecordRules.MessageOf(broken)));
             }
-        return ([.. errors.OrderBy(e => e.Key).Select(e => e.Value)], null);
+        return ([.. errors.OrderBy(e => e.StagedRowId)], null);
     }
 
     /// <summary>The rule set of the profile as the commit's own write takes it, or null.</summary>
@@ -267,15 +270,14 @@ public static class StagedImportRuns
         using var joined = ActionScope.Join(services);
         var result = await services.GetRequiredService<ActionExecutor>().RunAsync(run.Key, invocation with { Values = Posted(run, rows.Select(r => r.Payload).ToList()), Parameters = null, Files = null }, "core", ct);
         if (result.Status != ActionStatus.Ok)
-            return (0, 0, result.Outcome is { } outcome ? Reason(outcome) : result.Status == ActionStatus.Forbidden ? Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.") : Msg("The action is not available.", "کنش در دسترس نیست."));
+            return (0, 0, result.Outcome is { } outcome ? Reason(outcome) : Msg("The action is not available.", "کنش در دسترس نیست."));
         int? Returned(string? name) => name is not null && int.TryParse(result.Outcome?.Returned?.GetValueOrDefault(name), NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : null;
         var id = Returned(run.Id) ?? (groupBy is not null && int.TryParse(rows[0].Payload[groupBy]?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var grouped) ? grouped : 0);
         return (id, Math.Clamp(Returned(run.Done) ?? rows.Count, 0, rows.Count), null);
     }
 
-    /// <summary>The reason of a refused write: its form error, else its first field error with the field.</summary>
+    /// <summary>The reason of a refused write: its form error, then its field errors, each with its field.</summary>
     internal static TranslatableText Reason(ActionOutcome refused)
-        => refused.FormError ?? (refused.FieldErrors is { Count: > 0 } fields && fields.First() is var first
-            ? Msg(first.Key + ": " + first.Value.Resolve(CultureInfo.GetCultureInfo("en")), first.Key + ": " + first.Value.Resolve(CultureInfo.GetCultureInfo("fa")))
-            : Msg("The row was not written.", "ردیف ثبت نشد."));
+        => RefusalTexts.Join([refused.FormError, .. (refused.FieldErrors ?? new Dictionary<string, TranslatableText>())
+            .Select(e => Msg(e.Key + ": " + e.Value.Resolve(CultureInfo.GetCultureInfo("en")), e.Key + ": " + e.Value.Resolve(CultureInfo.GetCultureInfo("fa"))))]) ?? Msg("The row was not written.", "ردیف ثبت نشد.");
 }

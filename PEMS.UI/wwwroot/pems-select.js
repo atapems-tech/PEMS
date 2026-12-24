@@ -46,18 +46,19 @@
     function urlOptions(select) {
         var url = select.getAttribute('data-pems-select-url');
         function pageUrl(q, page) { return url + (url.indexOf('?') < 0 ? '?' : '&') + 'q=' + encodeURIComponent(q) + (page > 1 ? '&page=' + page : ''); }
-        return pagedOptions(1, pageUrl, function (data) { return (data.items || []); }, function (q) { return q.length >= 2; });
+        return pagedOptions(1, pageUrl, function (data) { return (data.items || []); }, function () { return true; }, 'focus');
     }
 
     // SCRUM-513: results beyond the first page. Tom Select's virtual_scroll plugin asks for the next page when the list is scrolled to its end; the page
     // endpoint says hasMore (the SearchApi and a page endpoint that sends { items, hasMore } both do), so a list of 200,000 rows is read 20 at a time.
-    function pagedOptions(startPage, pageUrl, toItems, shouldLoad) {
+    // preload 'focus' shows the first page when the list opens, before a letter is typed.
+    function pagedOptions(startPage, pageUrl, toItems, shouldLoad, preload) {
         return {
             plugins: ['virtual_scroll'],
             valueField: 'value',
             labelField: 'text',
             searchField: [],                 // the server ranks; Tom Select must not filter the page again
-            preload: false,
+            preload: preload || false,
             loadThrottle: 300,
             shouldLoad: shouldLoad,
             firstUrl: function (q) { return pageUrl(q, startPage); },

@@ -17,25 +17,25 @@ A user can see each of these. **Improvement**: better or safer than before. **Li
 | S4 | Improvement | A buyer without the stage role got an unhandled error | a clear refusal text | - |
 | S5 | Improvement | Tender invitations also went to a switched-off vendor | they do not | - |
 | S6 | Improvement | Tender refusals were partly in one language | all in fa and en | - |
-| S11 | Limitation | Buyer's queue: Open first, then all decided together, newest first | Open, Dismissed, Converted, Accepted, each newest first | accept? |
-| S12 | Limitation | The accepted, rejected and held quantities were sent in one form | recorded per line, then sent: one more step | accept? |
-| S13 | Limitation | Refusals named the status, line or quantity | the general text of the engine | accept? |
-| S14 | Limitation | Sorting the buyer's queue by requisition sorted by the number | it sorts by the requisition record (oldest or newest first) | accept? |
+| S11 | Limitation | Buyer's queue: Open first, then all decided together, newest first | Open, Dismissed, Converted, Accepted, each newest first | removed in 7159224f (train 8): `orderBy` by an expression also with `limit` |
+| S12 | Limitation | The accepted, rejected and held quantities were sent in one form | recorded per line, then sent: one more step | removed in ffbc4d49 (train 8): definition only: the form takes all lines at once again (line:accepted:rejected:hold); per line stays possible |
+| S13 | Limitation | Refusals named the status, line or quantity | the general text of the engine | removed in 9f271528 + 6f1ced56 (train 8): slots in refusal texts and the count `measure: "list"`; the order, contract and receipt texts name the status, the lines and the quantities again. A stock balance is empty in the text for a user who may not read the stock |
+| S14 | Limitation | Sorting the buyer's queue by requisition sorted by the number | it sorts by the requisition record (oldest or newest first) | removed in 7159224f (train 8): an expression in `orderBy` over the number of the requisition |
 
 ## Warehouse (B1: SCRUM-1059, 1060, 1066)
 | Id | Type | Before | Now | Next |
 |---|---|---|---|---|
 | W3 | Improvement | Finishing an intake did not check the Complete action | it checks it | - |
-| W4 | Limitation | A calculation without new input left the revision of a recommendation as it was | the first run after the upgrade raises the revision of each live recommendation once, with a history row; status and dismissals stay | accept? |
+| W4 | Limitation | A calculation without new input left the revision of a recommendation as it was | the first run after the upgrade raises the revision of each live recommendation once, with a history row; status and dismissals stay | reason: one more revision number and history row per live recommendation, once; no figure, status or dismissal changes. The text that marks an unchanged calculation has a new form, and an old one cannot be told from a new one; a second form only for that day would stay in the definition for good (SCRUM-1386) |
 
 ## Item master (B2: SCRUM-1067, 1069, 1070)
 | Id | Type | Before | Now | Next |
 |---|---|---|---|---|
 | P1 | Improvement | The section filter of the report compared the wrong field | it works | - |
-| P4 | Limitation | A list of the report above 50,000 rows was cut with a note | the report is refused with the text to narrow it | accept? |
+| P4 | Limitation | A list of the report above 50,000 rows was cut with a note | the report is refused with the text to narrow it | removed in 14b4cec6, 03ce5157: a pipeline and an export read their source page by page (only the rows of the asked period count). Stays for one case: a list that must be held whole (sorted or grouped after the read) above 50,000 rows is refused with a text, because it is held in the memory of the server |
 | P8 | Improvement | Generating a number was refused when someone had changed the request since the page was opened | it works: only the number is written | - |
-| P9 | Limitation | A new try of the route that was still blocked also updated the reason kept on the request page | the new reason is in the refusal text; the page keeps the first reason | accept? |
-| P10 | Limitation | A first-version request in approval was open for the assigned person or the approvers of its step | it is open for the people the rule of that step finds today; only when nobody holds the step it is blocked | accept? |
+| P9 | Limitation | A new try of the route that was still blocked also updated the reason kept on the request page | the new reason is in the refusal text; the page keeps the first reason | stays: a refused try is undone as a whole, so nothing half done is left; to keep its reason a refused action would have to write. The new reason is in the refusal |
+| P10 | Limitation | A first-version request in approval was open for the assigned person or the approvers of its step | it is open for the people the rule of that step finds today; only when nobody holds the step it is blocked | removed in 7d817411 (train 8): `legacy.unstarted.assigned`; the assigned person keeps the step beside those the rule finds, and alone when it finds nobody |
 | P11 | Improvement | A user without a part catalogue right could open the empty report page | the page is refused | - |
 
 ## Assets and organization (B3: SCRUM-1086, 1106, 1108, 1111)
@@ -46,29 +46,29 @@ A user can see each of these. **Improvement**: better or safer than before. **Li
 | A3 | Improvement | An employee was saved although the position was refused | nothing is saved, one transaction | - |
 | A4 | Improvement | An organization file without the parent column cleared the parents | it keeps them | - |
 | A5 | Improvement | An unreviewed tag scan was lost | it stays as a batch | - |
-| A11 | Limitation | Old uploads of the equipment, location and assignment imports stayed as history, and an upload waiting for review could be reviewed | the update removes the old import tables: a waiting upload is kept as a discarded batch with the note to upload the file again, and the history of finished old uploads is gone; the imported equipment and locations stay | accept? |
+| A11 | Limitation | Old uploads of the equipment, location and assignment imports stayed as history, and an upload waiting for review could be reviewed | the update removes the old import tables: a waiting upload is kept as a discarded batch with the note to upload the file again, and the history of finished old uploads is gone; the imported equipment and locations stay | removed in 663349a3 (train 8) for a database that is not updated yet: the migration `Scrum1386OldUploads` keeps the finished uploads (file, person, date, rows) and makes the batch table, so a waiting one is kept too. Reason for the rest: a waiting upload is uploaded again, its file was never stored. A database that already ran the December migrations has lost the history; only a backup brings it back |
 | A12 | Improvement | The requisition list of the equipment page always showed 0 quotations | it shows their number (0 for a reader without the requisition right) | - |
 | A13 | Improvement | The changes list of the equipment page showed risk and status as stored English codes | their names in the reader's language | - |
-| A15 | Limitation | A PDF tag scan was reviewed on its own page and listed with the equipment imports | it is reviewed on the general import page: tags start unchosen, the discipline is chosen at upload, and it is not in the equipment imports list | accept? |
-| A17 | Limitation | The list of tag patterns without a class (equipment classification) had a group for equipment with a blank tag and read letters of any alphabet in the second part of a tag | blank tags are left out; only the letters A to Z count as a pattern | accept? |
-| A18 | Limitation | A location whose parents form a loop, or an invalid parent, was refused with its own text for each case | one general text for each engine rule; the tree is at most 20 levels deep | accept? |
-| A19 | Limitation | A list could be sorted or filtered by a worked-out column (for example overdue) at any size | up to 5,000 rows; above that the list asks for another filter first | accept? |
-| A20 | Limitation | In the organization import a position code could be repeated when the rows agreed | the repeat is left out with a warning; if the first line has no holder and a later repeat has one, that is an error | accept? |
+| A15 | Limitation | A PDF tag scan was reviewed on its own page and listed with the equipment imports | it is reviewed on the general import page: tags start unchosen, the discipline is chosen at upload, and it is not in the equipment imports list | removed in 663349a3 (train 8): new tags start chosen, and the scans are in the list of equipment imports. Left: reviewed on the general import page and the discipline is chosen at upload (the same answer, asked earlier) |
+| A17 | Limitation | The list of tag patterns without a class (equipment classification) had a group for equipment with a blank tag and read letters of any alphabet in the second part of a tag | blank tags are left out; only the letters A to Z count as a pattern | removed in 44222de1 (train 8): definition only: letters of any alphabet; blank tags were left out before too (no difference) |
+| A18 | Limitation | A location whose parents form a loop, or an invalid parent, was refused with its own text for each case | one general text for each engine rule; the tree is at most 20 levels deep | removed in 8d807024 (train 8): own texts for "its own parent", for a loop, for a parent that is not found and for an inactive one. The depth of 20 stays: the engine reads one level at a time for the check and the path, so a tree has a limit; the old path also stopped at 20 |
+| A19 | Limitation | A list could be sorted or filtered by a worked-out column (for example overdue) at any size | up to 5,000 rows; above that the list asks for another filter first | removed in e68ac79b: filter and sort by a worked-out column or a composed label run in the database. The 5,000 stays only where a column needs a gate, a page parameter or a relation, which SQL cannot work out |
+| A20 | Limitation | In the organization import a position code could be repeated when the rows agreed | the repeat is left out with a warning; if the first line has no holder and a later repeat has one, that is an error | removed in 44222de1 (train 8): import group input `fromRepeat` |
 
 ## Correspondence, part 1 (B4: SCRUM-1080, 1082, 1130; PR 1357)
 | Id | Type | Before | Now | Next |
 |---|---|---|---|---|
 | C1 | Improvement | Only administrators could register incoming letters (fault since the conversion) | everyone with the create right | - |
 | C4 | Improvement | 200 members for employees and parties together | 200 for each list | - |
-| C5 | Limitation | Reminders up to two calendar years ahead | 730 days | accept? |
-| C7 | Limitation | An unknown colour became grey | it is refused | accept? |
+| C5 | Limitation | Reminders up to two calendar years ahead | 730 days | removed in bbe42f38 (train 8): definition only: the rule counts two calendar years |
+| C7 | Limitation | An unknown colour became grey | it is refused | removed in bbe42f38 (train 8): field input `defaultInsteadOfRefuse` |
 
 ## Correspondence, part 2 (B4: SCRUM-1080, 1082; cartable settings, personal rules, lists of the letter page)
 | Id | Type | Before | Now | Next |
 |---|---|---|---|---|
 | C8 | Improvement | Lists sorted by their number column failed with a database error (ten lists: transmittals, IRN, stock, store requisitions, item imports) | they open; no lost right or row | - |
 | C9 | Improvement | The compact row height of the letter list was shown in the settings but not kept | it is kept | - |
-| C10 | Limitation | A page size outside 20-100 became 50 | it becomes the nearest limit | accept? |
+| C10 | Limitation | A page size outside 20-100 became 50 | it becomes the nearest limit | removed in bbe42f38 (train 8): field input `defaultInsteadOfRefuse` |
 
 ## Correspondence, part 3 (B4: SCRUM-1080, 1082, 1130; letters, compose, register, reminders)
 | Id | Type | Before | Now | Next |
@@ -80,12 +80,12 @@ A user can see each of these. **Improvement**: better or safer than before. **Li
 | C15 | Improvement | "Awaiting approval" on the dashboard and its list could differ | both read the same rows | - |
 | C16 | Improvement | A refused submit left a half-saved draft behind | nothing is saved; the form keeps what you typed | - |
 | C17 | Improvement | The conversation showed no receiver for an outgoing letter | it shows the receiver | - |
-| C18 | Limitation | An export above 5,000 letters was cut without a word | it is refused; narrow the filters | accept? |
-| C19 | Limitation | An old bookmark /Letter/Export kept its filters | it exports without them | accept? |
-| C20 | Limitation | The text below several quotes of a referral letter was found | below one quote only | accept? |
-| C22 | Limitation | "Send reminders" counted referrals and answers apart | one total | accept? |
-| C23 | Limitation | With reminders switched on: sent at 07:30 | sent at the time of all reminders (07:00) | accept? |
-| C24 | Limitation | A refused status change of a letter had a sentence per case | the general text of the engine | accept? |
+| C18 | Limitation | An export above 5,000 letters was cut without a word | it is refused; narrow the filters | removed in 03ce5157: a csv or xlsx is written page by page and has every row (xlsx: the 1,048,575 rows of a sheet) |
+| C19 | Limitation | An old bookmark /Letter/Export kept its filters | it exports without them | removed in 5581545a (train 8): route input `filters` |
+| C20 | Limitation | The text below several quotes of a referral letter was found | below one quote only | removed in bbd1c466 (train 8): expression `without(text, start, end)` |
+| C22 | Limitation | "Send reminders" counted referrals and answers apart | one total | removed in bbd1c466 (train 8): `recordTypes` of reminders.run as names: a number for each |
+| C23 | Limitation | With reminders switched on: sent at 07:30 | sent at the time of all reminders (07:00) | removed in bbd1c466 (train 8): reminder input `time` ("07:30") |
+| C24 | Limitation | A refused status change of a letter had a sentence per case | the general text of the engine | removed in 9f271528 + 6f1ced56 (train 8): the flow names the status and where the step is taken from; the letter texts end with the current status |
 
 ## Production and quality (SCRUM-1363): the job noted no visible difference; not checked line by line.
 
@@ -95,16 +95,16 @@ Checked against the code of main on 2026-12-24. R3 is gone: the refusals of the 
 |---|---|---|---|---|
 | R1 | Improvement | The intelligence parts of the equipment page asked for no permission | Equipment.View | - |
 | R2 | Improvement | Suggested links were visible to whoever opened the equipment page | Relationship.View | - |
-| R4 | Limitation | The trend of a point showed its first 2,000 readings of the range, whatever the total | the same, but a point with more than 50,000 readings in all is refused | accept? |
-| R5 | Limitation | Simulation took any number of runs | at most 100,000 runs and 5 million steps; other numbers for the same input than before, repeatable as before | accept? |
-| R6 | Limitation | A refused link named the requisition or equipment that is linked already | one text for every reason, fa and en | accept? |
+| R4 | Limitation | The trend of a point showed its first 2,000 readings of the range, whatever the total | the same, but a point with more than 50,000 readings in all is refused | removed in 14b4cec6: the trend reads its points directly, without a number for all readings |
+| R5 | Limitation | Simulation took any number of runs | at most 100,000 runs and 5 million steps; other numbers for the same input than before, repeatable as before | stays: the numbers are worked out inside one request and held in memory; more is now refused with a text (before: cut without a word) |
+| R6 | Limitation | A refused link named the requisition or equipment that is linked already | one text for every reason, fa and en | removed in 53d1c438 (train 8): definition only; the text names the requisition or the equipment that is linked. The extra reads run only when a link exists |
 | R7 | Improvement | The next due date of condition monitoring on the equipment page came from one strategy, not always the first due | the earliest date of all its condition strategies | - |
 | R8 | Improvement | Two people assessing one equipment at the same moment: the second got a refusal in Persian only | a refusal in fa and en; any other action that loses such a race is refused the same way instead of failing | - |
-| R9 | Limitation | A requisition the page already showed for another reason was not suggested again | it is suggested too when its number is written on the equipment | accept? |
+| R9 | Limitation | A requisition the page already showed for another reason was not suggested again | it is suggested too when its number is written on the equipment | removed in b072c16d (train 8): definition only: a requisition that is already shown is not suggested |
 | R10 | Improvement | A criticality recorded by the quick assessment had no "created by" | it is filled | - |
 | R11 | Improvement | The detail text of a nonconformity or a change request in the relationship explorer was in one language | in the language of the reader, as on the equipment page | - |
 | R12 | Improvement | The box of the start record in the relationship explorer always said "not found" | it shows the record the lists start from | - |
-| R13 | Limitation | The chat assistant told any user the records linked to the equipment, document or vendor a question names | only users who may open the relationship explorer (Relationship.View); the others get the general answer | accept? |
+| R13 | Limitation | The chat assistant told any user the records linked to the equipment, document or vendor a question names | only users who may open the relationship explorer (Relationship.View); the others get the general answer | closes a gap: the linked records are shown only in the relationship explorer, which asks Relationship.View; no other right shows them |
 
 ## Work orders, maintenance, strategy (SCRUM-1350)
 | Id | Type | Before | Now | Next |
@@ -113,73 +113,73 @@ Checked against the code of main on 2026-12-24. R3 is gone: the refusals of the 
 | M2 | Improvement | Separation of duties could be switched off by configuration | always on, an override is logged | - |
 | M3 | Improvement | "Changed by" of a conversion was empty | it is filled | - |
 | M4 | Improvement | An old duplicate that does not run blocked planning | it does not | - |
-| M6 | Limitation | A location choice read "C A / B / C", any number of them | it reads "A / B / C", at most 20,000 choices | accept? |
-| M9 | Limitation | Submit was one click | it goes through the step form | accept? |
+| M6 | Limitation | The request showed the full location path; a location choice read "C A / B / C", any number of them | the path is shown again; a choice reads "A / B / C", at most 20,000 choices | path removed in d0f2f2d4 (train 3); the rest removed in 9dea5eca: form field `searched`; the choice is searched on the server by the code of the place and shows its path |
+| M9 | Limitation | Submit was one click | it goes through the step form | removed in 93681097 (train 8): the row action posts `values.id`: one click |
 | M13 | Improvement | The equipment and team columns of the work order lists offered a sort that was refused | they sort and filter | - |
 | M14 | Improvement | A plan generation could leave a work order without its workflow; one failing plan stopped the others | order and workflow start are one transaction; the others go on and the answer names the failed plan | - |
-| M15 | Limitation | A generation run took any number of due plans | more than 20,000 due plans in one run are refused | accept? |
+| M15 | Limitation | A generation run took any number of due plans | more than 20,000 due plans in one run are refused | removed in beb3fe6f: `all` of record.bulk |
 | M16 | Improvement | The right to create a work order from a request was missing for roles that had it (regression of an earlier conversion) | repaired | - |
 | M17 | Improvement | A discipline review with one reviewer could not be answered with a note | it can; an objection asks for an explanation | - |
 | M18 | Improvement | A blocked step of a work order said why only after the click | the reason stands at the step before the click | - |
 | M19 | Improvement | The refusals of the release (permit, isolation, gas test) were partly in English on the Persian page | in the language of the reader | - |
-| M20 | Limitation | The completion form hid the failure fields for preventive work | they are always shown, marked for corrective and emergency work | accept? |
-| M21 | Limitation | The planned window of a work order was one line "from - to"; the head showed a line of workflow warnings | two fields; no warnings line | accept? |
-| M22 | Limitation | The change log named a reopening with a word of its own | it stands under the part "Work order" | accept? |
-| M23 | Limitation | Several origin warehouses at a return, or no stock: longer texts with the list of places | shorter texts that say what to do | accept? |
-| M24 | Limitation | A user account without an employee saw an explanation in "my work orders" | the list is empty | accept? |
+| M20 | Limitation | The completion form hid the failure fields for preventive work | they are always shown, marked for corrective and emergency work | removed in 93681097 (train 8): definition only: the failure fields show for corrective and emergency work |
+| M21 | Limitation | The planned window of a work order was one line "from - to"; the head showed a line of workflow warnings | two fields; no warnings line | removed in 93681097 (train 8): `warnings` of the flow instance row; the window is one line |
+| M22 | Limitation | The change log named a reopening with a word of its own | it stands under the part "Work order" | removed in 93681097 (train 8): `logAs` of the phase log |
+| M23 | Limitation | Several origin warehouses at a return, or no stock: longer texts with the list of places | shorter texts that say what to do | removed in c407b231 (train 8): `{rows.field}` in the text of `agree`; the warehouses and locations are named (by id, as before) |
+| M24 | Limitation | A user account without an employee saw an explanation in "my work orders" | the list is empty | removed in 9fa34def (train 8): a notice over the list (`record-view` with `notices`) |
 | M25 | Improvement | My Work listed steps the user has no permission for | only steps the user may take | - |
 | M26 | Improvement | The refusals of a labour entry were in Persian only | they are in the language of the user | - |
-| M27 | Limitation | A labour entry named an unknown and an inactive employee with two messages; the right was checked first | one message for both; the right is checked last, so a user without it may see another refusal first | accept? |
-| M28 | Limitation | The failure modes of the completion form with the same place in the order came by name | they come by code | accept? |
+| M27 | Limitation | A labour entry named an unknown and an inactive employee with two messages; the right was checked first | one message for both; the right is checked last, so a user without it may see another refusal first | removed in c407b231 (train 8): two texts, and the right is asked first |
+| M28 | Limitation | The failure modes of the completion form with the same place in the order came by name | they come by code | removed in 7159224f (train 8): `order` of an option list takes up to three fields |
 | M29 | Improvement | The same discipline sent twice in a review request made two requests | it is refused | - |
-| M30 | Limitation | A reopening was written in the change log as "Reopen", status "Closed", with the stage it went to | it is written as "Edit", status "Completed", value "Completed" | accept? |
-| M31 | Limitation | A work order that was started on the first version of its workflow and is still running could be issued and started in one action | it takes the steps issue and start one by one | accept? |
-| M32 | Limitation | Stages an administrator had added to the work order workflow on the administration page were used | they are not; the stages are in the definition of the flow | accept? |
-| M33 | Limitation | A user without the right to release or complete saw only "not allowed" | the page shows the open conditions first and refuses the step at the click | accept? |
-| M34 | Limitation | When a permit type had several active rules, the first one decided whether a gas test is needed | one rule that asks for it is enough | accept? |
+| M30 | Limitation | A reopening was written in the change log as "Reopen", status "Closed", with the stage it went to | it is written as "Edit", status "Completed", value "Completed" | removed in 93681097 (train 8): `logAs` and `status` of the phase log |
+| M31 | Limitation | A work order that was started on the first version of its workflow and is still running could be issued and started in one action | it takes the steps issue and start one by one | closes a gap: the second version of the workflow parted the issue by Operations from the start by Maintenance, each with its own right; a running order loses no step |
+| M32 | Limitation | Stages an administrator had added to the work order workflow on the administration page were used | they are not; the stages are in the definition of the flow | reduced in 7d817411 (train 8): `LegacyStages`; a running order on an added stage goes on from the step before it and no longer holds back the carry-over of all orders; the start log names the added stage. Question for the owner: does an installation use stages of its own? They are then added to the flow in the definition editor, because a stage needs its rights and checks |
+| M33 | Limitation | A user without the right to release or complete saw only "not allowed" | the page shows the open conditions first and refuses the step at the click | removed in c407b231 (train 8): release and completion refuse a user without the right first, with only that text. The page still shows the open conditions to everyone who may open the order |
+| M34 | Limitation | When a permit type had several active rules, the first one decided whether a gas test is needed | one rule that asks for it is enough | closes a gap: with several rules the old answer was the row the database gave first; now a needed gas test is never left out |
 | M35 | Improvement | Completing an order of the old kind did not write the failure effect; cancelling one left its review open | the effect is written, the open review is cancelled | - |
 | M36 | Improvement | Old broad rights of the work order stages stayed in the workflow tables | they are removed once, at the first start | - |
-| M37 | Limitation | A refused release listed its reasons on separate lines | one text with bullets | accept? |
-| M38 | Limitation | A refused material request said why for each line; an accepted one wrote one line in the audit log | "nothing to request" as one text; one audit line per demand; all or nothing | accept? |
-| M39 | Limitation | Opening or changing a deleted row named the kind of the row | one general text: the record no longer exists | accept? |
+| M37 | Limitation | A refused release listed its reasons on separate lines | one text with bullets | removed in c407b231 (train 8): line breaks of a text are kept in forms and messages; one line per reason |
+| M38 | Limitation | A refused material request said why for each line; an accepted one wrote one line in the audit log | "nothing to request" as one text; one audit line per demand; all or nothing | removed in c407b231 (train 8): the refusal lists each line with supplied / required, and an accepted request writes one audit line on the order (`record.note`). All or nothing stays: a half-sent request would leave lines nobody follows |
+| M39 | Limitation | Opening or changing a deleted row named the kind of the row | one general text: the record no longer exists | removed in 9f271528 (train 8): the refusal of a gone record names its model |
 
 ## Maintenance strategy (SCRUM-1350, e13)
 
 | Id | Type | Before | Now | Next |
 |---|---|---|---|---|
-| T1 | Limitation | A refused strategy form listed every broken rule in one line | It shows the first broken rule, at its field; the next one after that is put right | accept? |
+| T1 | Limitation | A refused strategy form listed every broken rule in one line | It shows the first broken rule, at its field; the next one after that is put right | removed in 9f271528 (train 8): every broken rule is told, each at its field; the input `together` is gone |
 | T2 | Improvement | A number or date the form could not read was saved as empty | It is refused with a message | - |
 | T3 | Improvement | Saving the edit form cleared the condition monitoring point of the strategy | It is kept, also on a new version | - |
 | T4 | Improvement | The history listed changes that were none (2.50 and 2.5, date formats) | Only real changes, dates as 2026-12-24 | - |
-| T5 | Limitation | Moving assignments at activation had no limit | Refused above 2,000 tags | accept? |
-| T6 | Limitation | The bulk assignment page searched a tag register of any size | It is refused when there are more than 50,000 active tags | accept? |
-| T7 | Limitation | An assignment that could not be saved said that it was rolled back | It is rolled back the same way, with the general message of a failed save | accept? |
+| T5 | Limitation | Moving assignments at activation had no limit | Refused above 2,000 tags | removed in beb3fe6f: `all` of record.create-rows and record.update-where |
+| T6 | Limitation | The bulk assignment page searched a tag register of any size | It is refused when there are more than 50,000 active tags | removed in 14b4cec6, beb3fe6f: join argument `rows:column` |
+| T7 | Limitation | An assignment that could not be saved said that it was rolled back | It is rolled back the same way, with the general message of a failed save | removed in 8d807024 (train 8): `failure` of `action.steps` |
 | T8 | Improvement | The tags left out were named in no order | Missing tags first, then by tag number | - |
 | T9 | Improvement | A strategy or tag workbook was checked and written in one form; the check was lost after some minutes | It is staged: the rows are reviewed, left out or kept, and committed later; the file is kept, and a list shows the recent imports | - |
-| T10 | Limitation | The error list of an import named every broken rule of a row | It names the first broken rule of a row; the next one after that is put right | accept? |
+| T10 | Limitation | The error list of an import named every broken rule of a row | It names the first broken rule of a row; the next one after that is put right | removed in 9f271528 (train 8): the error of a row holds every broken rule |
 | T11 | Improvement | At the commit of a tag workbook, tags that could not receive the strategy were counted as accepted | They are refused in the review, or counted as left out | - |
-| T12 | Limitation | An import read a workbook of any number of rows up to 5 MB | At most 20,000 rows; a strategy still takes 2,000 tags in one go | accept? |
-| T13 | Limitation | A StrategyId that is no number had its own message | It gets the message for a strategy that is not approved or active | accept? |
-| T14 | Limitation | The downloaded templates were named rcm-strategies-template and rcm-assignments-template | strategy-import-template and strategy-assignment-import-template | accept? |
+| T12 | Limitation | An import read a workbook of any number of rows up to 5 MB | At most 20,000 rows; a strategy still takes 2,000 tags in one go | stays: an import compares the whole file in memory (duplicates and references inside the file), several copies of its rows; more than 20,000 rows are refused with a text, split the file. The 2,000 tags of one assignment are the old business rule with its own message |
+| T13 | Limitation | A StrategyId that is no number had its own message | It gets the message for a strategy that is not approved or active | removed in 8d807024 (train 8): `messages` of `find` in a staged import may show and test the cells |
+| T14 | Limitation | The downloaded templates were named rcm-strategies-template and rcm-assignments-template | strategy-import-template and strategy-assignment-import-template | removed in b072c16d (train 8): import input `templateName` |
 | T15 | Improvement | The coverage page listed any 100 critical tags without a strategy, and its figures could be 10 seconds old | The first 100 by tag number, figures of the moment; the file name of the CSV carries the date | - |
-| T16 | Limitation | The coverage page read a tag register of any size | It is refused when there are more than 50,000 active tags | accept? |
+| T16 | Limitation | The coverage page read a tag register of any size | It is refused when there are more than 50,000 active tags | removed in 14b4cec6: join argument `rows:column`, source read in pages |
 
 ## Workspace, home and reports (B6: SCRUM-1087, 1092, 1094, 1101, 1102, 1103, 1117)
 
 | Id | Type | Before | Now | Next |
 |---|---|---|---|---|
-| H1 | Limitation | The figures of the engineering, work order and operations reports were shown to every signed-in user | they ask for the View right of the module (EngineeringDocuments, WorkOrder, Production), as the VDR report does | accept? |
-| H2 | Limitation | A custom range without both days gave an error text on the operations report | the tiles show zero | accept? |
+| H1 | Limitation | The figures of the engineering, work order and operations reports were shown to every signed-in user | they ask for the View right of the module (EngineeringDocuments, WorkOrder, Production), as the VDR report does | closes a gap. Question for the owner: should Finance, HSE, Legal, ContractManager or QAManager see these reports? An administrator can give them the View right; no role gets it by itself |
+| H2 | Limitation | A custom range without both days gave an error text on the operations report | the tiles show zero | removed in 9fa34def (train 8): a notice on the page, also for an end before the start |
 | H3 | Improvement | The procurement pipeline showed one purchase order of a contract, and stopped at 5,000 tenders | it lists all purchase orders of the contract | - |
 | H4 | Improvement | The contract status of the pipeline was an English code | it is shown in the language of the user | - |
 | H5 | Improvement | The home widget "Recently created documents" showed document names to every signed-in user | it shows them only to users with the view right of documents | - |
 | H6 | Improvement | The quick setup page was partly English and had no link for some steps | it is Persian and English; equipment, materials, documents and maintenance master data have links | - |
-| H7 | Limitation | The home table of disciplines showed discipline names to every signed-in user | the names need the right to read them; the counts stay for all | accept? |
+| H7 | Limitation | The home table of disciplines showed discipline names to every signed-in user | the names need the right to read them; the counts stay for all | no difference: the name comes with the count (`labelWith` of the discipline of a document), so every signed-in user reads it as before; read in the code and kept by a test (78f812ec) |
 | H8 | Improvement | The statuses of the requisitions on the executive dashboard were partly English codes | they are shown in the language of the user | - |
-| H11 | Limitation | The search showed a letter that was public or internal, or referred to the user, in every state, drafts too | it shows the letters the user may open | accept? |
-| H12 | Limitation | The search showed documents and revisions of the own discipline to every signed-in user | the view right of documents is needed; form pickers are as before | accept? |
-| H13 | Limitation | A person could be found in a form by e-mail address, and the hit showed the job title | only for users with the right to read these fields | accept? |
-| H14 | Limitation | The search showed inactive contracts and requisitions, and marked spare parts with low stock | inactive ones are not found; the mark is not shown | accept? |
+| H11 | Limitation | The search showed a letter that was public or internal, or referred to the user, in every state, drafts too | it shows the letters the user may open | closes a gap: only who may open the letter finds it; 0b580c2c (train 8) closes the same gap for the files of a letter |
+| H12 | Limitation | The search showed documents and revisions of the own discipline to every signed-in user | the view right of documents is needed; form pickers are as before | closes a gap: only who may open the document finds it; 0b580c2c (train 8) closes the same gap for the files of a document |
+| H13 | Limitation | A person could be found in a form by e-mail address, and the hit showed the job title | only for users with the right to read these fields | closes a gap: e-mail and job title have a read right of their own on the field, and the search follows it; giving them back would show them to who may not read them |
+| H14 | Limitation | The search showed inactive contracts and requisitions, and marked spare parts with low stock | inactive ones are not found; the mark is not shown | removed in b072c16d (train 8): search input `mark` ("Low stock"). The inactive contracts and requisitions stay out, no general solution: inactive is how a removed row is kept, every list shows active rows only, and the hit would open a record its own list does not have |
 
 ## Permits (B7: SCRUM-1120, 1122, 1123, 1124)
 
@@ -210,33 +210,33 @@ Checked against the code of main on 2026-12-24. R3 is gone: the refusals of the 
 | IN2 | Improvement | A target typed with Persian digits was refused | It is accepted | - |
 | IN3 | Improvement | A percentage exactly between two values was rounded to the even one | It is rounded up, as everywhere else | - |
 | IN4 | Improvement | The equipment without a functional location stood under "Unassigned" in English only | The name follows the language | - |
-| IN5 | Limitation | With the reliability module switched off, the KPI pages left only the reliability figures empty | The KPI pages show no figures at all, because the targets and the fleet figures are in that module | Decide only if an installation runs without reliability |
-| IN6 | Limitation | A target written as "5." or "+5" was accepted | "Enter numbers only." is shown; 5, 5.0 and .5 are accepted | accept? |
+| IN5 | Limitation | With the reliability module switched off, the KPI pages left only the reliability figures empty | The KPI pages show no figures at all, because the targets and the fleet figures are in that module | question for the owner: does an installation run without the reliability module? Both pages ask its right Reliability.View. If yes, a join to a source that may be missing solves it |
+| IN6 | Limitation | A target written as "5." or "+5" was accepted | "Enter numbers only." is shown; 5, 5.0 and .5 are accepted | removed in bbe42f38 (train 8): definition only: "5." and "+5" are numbers |
 | IM1 | Improvement | The result of the employee and instrument import gave only counts | It also names the first five lines with a problem and why | - |
 | IM2 | Improvement | A calibration interval that is not a number was silently left empty | The line is named as a problem | - |
 | IM3 | Improvement | The role matrix showed the import center as hidden for some roles that did see it | It shows the same as the menu | - |
-| IM4 | Limitation | An instrument row without a type was created with an empty type | The line is refused, as on the instrument form | accept? |
-| IM5 | Limitation | A tag that stands on two active equipment took the first one | The line is refused: nothing is guessed | accept? |
-| IM6 | Limitation | The page Import preview and its two actions | Nothing opened it any more; imports with a review use the staged import | accept? |
+| IM4 | Limitation | An instrument row without a type was created with an empty type | The line is refused, as on the instrument form | stays: the type is required by the model and its form, so an instrument without one could not be saved again; one rule for every way in |
+| IM5 | Limitation | A tag that stands on two active equipment took the first one | The line is refused: nothing is guessed | stays: with two active equipment of one tag the first one is a guess, and the instrument could be written to the wrong equipment |
+| IM6 | Removed | The page Import preview and its two actions | Nothing opened it any more; imports with a review use the staged import | - |
 | BA1 | Improvement | Scanning a disabled, revoked or replaced code | The answer says that the code is disabled or revoked; before it gave only the error code | - |
 | BA2 | Improvement | Bulk barcodes when every chosen equipment has one | The page says so; before it led to an empty label file | - |
-| BA3 | Limitation | Print count of a bulk run | A new code counts its first print when it is made; opening the label sheet again no longer adds a print | accept? |
-| BA4 | Improvement | Filter "discipline" of the bulk page | It lists the disciplines that have active equipment, not every discipline | - |
-| BA5 | Limitation | Bulk barcodes | At most 1000 equipment in one run (the page itself shows 200) | accept? |
+| BA3 | Changed | Print count of a bulk run | A new code counts its first print when it is made; opening the label sheet again no longer adds a print | - |
+| BA4 | Changed | Filter "discipline" of the bulk page | It lists the disciplines that have active equipment, not every discipline | - |
+| BA5 | Limit | Bulk barcodes | At most 1000 equipment in one run (the page itself shows 200) | - |
 | AI1 | Improvement | Of an approved or rejected AI tag or specification only the time was stored | Who decided is stored too | - |
 | AI2 | Improvement | The AI intake queue got only the 100 newest files | It shows up to 5000 files and sorts and filters on every column | - |
-| AI3 | Limitation (closes a gap) | Any signed-in user could open the AI details of any stored file by its number on the intake review page | Only a file of the intake queue opens there | accept? |
+| AI3 | Limitation (closes a gap) | Any signed-in user could open the AI details of any stored file by its number on the intake review page | Only a file of the intake queue opens there | - |
 | AI4 | Improvement | The refusals of the table review were in Persian only | They follow the language | - |
 | AI5 | Improvement | The AI looked for uploaded files in the public web folder, but they are kept in the protected storage, so the analysis failed with "file not found" | It reads them from the protected storage | - |
 | AI6 | Improvement | The links proposed after routing could name records the user may not see | Only records the user may see are proposed | - |
-| AI7 | Limitation | A failed AI analysis was tried again by the background service | The failure and its reason are noted at once; the file waits for a person | The person starts it again on the OCR queue page |
+| AI7 | Limitation | A failed AI analysis was tried again by the background service | The failure and its reason are noted at once; the file waits for a person | removed in 663349a3 (train 8): `tries` of `action.queue`; a run that broke starts again after 5 and 10 minutes. An AI engine that does not answer, or a text that cannot be read, is noted at once, as before |
 | AI8 | Improvement | A file that already had a record could be routed again and got a second record | The second routing is refused | - |
 | AI9 | Improvement | The table staged for review was read by the AI a second time | The rows shown are the rows staged (one reading is kept for ten minutes) | - |
 | AI10 | Improvement | The insights page asked the AI model for each of its parts, also for the plain figures | The figures come at once; only the summary waits for the model | - |
-| AI11 | Limitation (closes a gap) | The AI search, the delay insights and the assistant showed documents to any signed-in user | They use only the documents the user may see (engineering documents, vendor documents) | accept? |
-| AI12 | Limitation | The assistant got every linked record of an equipment or document as text | It gets the first 1000 characters of each list | accept? |
+| AI11 | Limitation (closes a gap) | The AI search, the delay insights and the assistant showed documents to any signed-in user | They use only the documents the user may see (engineering documents, vendor documents) | - |
+| AI12 | Limitation | The assistant got every linked record of an equipment or document as text | It gets the first 1000 characters of each list | removed in 923ae6c2: the lists go to the assistant whole; above 200 records of one kind the text says how many more there are |
 | AI13 | Improvement | The suggestion of an NCR pattern and the errors of the assistant were in Persian only | They follow the language | - |
-| AI14 | Limitation | The suggestion of an NCR pattern repeated the number of NCRs | The number stands in its own column only | accept? |
+| AI14 | Limitation | The suggestion of an NCR pattern repeated the number of NCRs | The number stands in its own column only | removed in bbe42f38 (train 8): `{column}` in the texts of a rows-pipeline |
 | AI15 | Limitation (closes a gap) | The type and status filters of the AI search listed the values of all documents | They list the values of the documents the user may see | accept? |
 | AI16 | Limitation (closes a gap) | The knowledge base, the similar documents and the assistant found the text of every indexed record for any signed-in user, also of a confidential letter | They find only records the user may open: letters by their confidentiality, documents by the view right and the discipline. Hidden records are not counted and take no place in the list | SCRUM-1342 |
 | AI17 | Limitation (closes a gap) | Every signed-in user could open the pages Knowledge base, AI search and Engineering copilot and saw their menu links | Knowledge base needs EngineeringDocuments.View or Correspondence.View (by default no longer: Finance, HSE, Legal, MaintenanceEngineer, QAManager). AI search needs EngineeringDocuments.View (no longer: the same five and ContractManager). Engineering copilot needs EngineeringDocuments.View, VDR.View or Inspection.View (no longer: ContractManager, Finance, HSE, Legal). The assistant stays open to everyone | An administrator can give a role the right |
@@ -255,33 +255,33 @@ Checked against the code of main on 2026-12-24. R3 is gone: the refusals of the 
 | TQ3 | Improvement | A query stayed saved without its workflow when the workflow could not start | Both or neither | - |
 | TQ4 | Improvement | A file added without a typed name was stored as "attachment.bin" | It keeps its own name | - |
 | TR1 | Improvement | Two refusals of a new transmittal (no document, no recipient) were shown in English to a Persian user | They are shown in the language of the user | - |
-| TR2 | Limitation | A new transmittal took any number of documents and recipients | Up to 1,000 of each; the To text shows the first 1,000 letters of the names | accept? |
-| MDB1 | Limitation | The vendor, equipment and purchase order lists of a new data book held every row | They hold the first 5,000 in the order of the name or number | accept? |
+| TR2 | Limitation | A new transmittal took any number of documents and recipients | Up to 1,000 of each; the To text shows the first 1,000 letters of the names | removed in beb3fe6f: `all` of rows.read and record.create-rows; every document and recipient is saved. The To text keeps 1,000 characters because its field has that length; it now ends with … when names were left out |
+| MDB1 | Limitation | The vendor, equipment and purchase order lists of a new data book held every row | They hold the first 5,000 in the order of the name or number | removed in 9dea5eca: form field `searched` |
 | DW1 | Improvement | The workspace of a switched-off discipline showed 0 in every total | It shows its real totals | - |
 | OCR1 | Improvement | The OCR queue showed the newest 2,000 files | It shows all of them, page by page | - |
 | ENG1 | Limitation (closes a gap) | The engineering dashboard showed its figures and document numbers to any signed-in user | It asks the right to view engineering documents. With that right it shows the same figures as before | accept? |
-| ENG2 | Limitation | A user held to one discipline who chose another one still saw the own one | The lists then hold only the documents without a discipline | accept? |
-| ENG3 | Limitation | The health and risk scores rounded an exact half to the even number (52.5 to 52) | They round it up (53) | accept? |
+| ENG2 | Limitation | A user held to one discipline who chose another one still saw the own one | The lists then hold only the documents without a discipline | removed in ffbc4d49 (train 8): `with` in `$when`: a condition for who holds a right |
+| ENG3 | Limitation | The health and risk scores rounded an exact half to the even number (52.5 to 52) | They round it up (53) | removed in bbe42f38 (train 8): expression `roundEven` |
 
 ## Engineering documents (B8a: SCRUM-1132, 1133, 1135)
 
 | Id | Type | Before | Now | Next |
 |---|---|---|---|---|
 | ED1 | Improvement | The status links and filters Frozen and Overdue found nothing in the document list | They find the frozen and the late documents | - |
-| ED2 | Limitation (closes a gap) | The revisions page showed the revisions of every document to any signed-in user | It asks the right to view engineering documents. With that right it shows the same rows as before | accept? |
-| ED3 | Limitation (closes a gap) | A file of any document could be deleted by naming its number, with the edit right | The file must belong to the named document | accept? |
-| ED4 | Limitation | The refusals of a frozen document named its number | They say that the document is frozen, without the number | accept? |
-| ED5 | Limitation | The list and register could be sorted and filtered on status, delay and discipline for any number of rows | On these worked-out columns up to 5,000 rows | accept? |
-| ED6 | Limitation | Saved column views of the list and the register | They must be saved again: some columns have new names | accept? |
+| ED2 | Limitation (closes a gap) | The revisions page showed the revisions of every document to any signed-in user | It asks the right to view engineering documents. With that right it shows the same rows as before | - |
+| ED3 | Limitation (closes a gap) | A file of any document could be deleted by naming its number, with the edit right | The file must belong to the named document | - |
+| ED4 | Limitation | The refusals of a frozen document named its number | They say that the document is frozen, without the number | removed in 6f1ced56 (train 8): `{number}` in the text of the rule |
+| ED5 | Limitation | The list and register could be sorted and filtered on status, delay and discipline for any number of rows | On these worked-out columns up to 5,000 rows | removed in e68ac79b: status text, delay and discipline are compared in the database |
+| ED6 | Limitation | Saved column views of the list and the register | They must be saved again: some columns have new names | removed in 5581545a (train 8): column input `formerKey`: a saved view keeps its columns |
 | ED7 | Improvement | The exports held the stored English status | They hold the status text in the language of the user | - |
-| ED8 | Limitation | The name of an export file held the date and the time | It holds the date | accept? |
-| ED9 | Limitation | A blank revision number was shown as 00 | It is shown blank | accept? |
-| ED10 | Limitation (closes a gap) | The approval page showed the waiting documents and the last steps to any signed-in user | It asks the right to view engineering documents | accept? |
-| ED11 | Limitation (closes a gap) | The approval page let an engineering manager approve a document of another discipline | It asks the own discipline, as the page of the document does, unless the user may approve all disciplines | accept? |
+| ED8 | Limitation | The name of an export file held the date and the time | It holds the date | removed in 5581545a (train 8): file.export input `dateFormat` |
+| ED9 | Limitation | A blank revision number was shown as 00 | It is shown blank | removed in bbe42f38 (train 8): definition only: a blank revision is shown as 00 |
+| ED10 | Limitation (closes a gap) | The approval page showed the waiting documents and the last steps to any signed-in user | It asks the right to view engineering documents | - |
+| ED11 | Limitation (closes a gap) | The approval page let an engineering manager approve a document of another discipline | It asks the own discipline, as the page of the document does, unless the user may approve all disciplines | - |
 | ED12 | Improvement | A document that was returned with Revise & Resubmit could not be sent again | It can be sent again. Sending a document asks the right to view engineering documents | - |
-| ED13 | Limitation | The refusals of a document on hold named its number | They say that the document is on hold, without the number | accept? |
+| ED13 | Limitation | The refusals of a document on hold named its number | They say that the document is on hold, without the number | removed in 6f1ced56 (train 8): `{number}` in the text of the rule; a transmittal lists the documents on hold |
 | ED14 | Improvement | The letters of a rejection and of an issue kept the employee number as the writer, which could point to another user | They keep the user who took the step | - |
-| ED15 | Limitation | The history had a line for each answer of a discipline and a column for the decision | The answers stand in the IDC table; the history shows the steps of the document | accept? |
+| ED15 | Limitation | The history had a line for each answer of a discipline and a column for the decision | The answers stand in the IDC table; the history shows the steps of the document | removed in 44222de1 (train 8): definition only: a line for each IDC answer and the column Decision |
 | ED16 | Improvement | The review pages: approving a proposal that no longer exists did nothing without a word | It is refused with a message | - |
 | ED17 | Improvement | The pages of the document intelligence showed the English stage name only | They show the stage in the language of the user | - |
 
@@ -293,13 +293,37 @@ Checked against the code of main on 2026-12-24. R3 is gone: the refusals of the 
 | QR2 | Improvement | Any signed-in user could create a plan, a line or a report, notify a hold point, record an inspection and a disposition | Only holders of Inspection.Create. Viewer reads only | accept? |
 | QR3 | Improvement | Any signed-in user could approve a plan and close a report | Inspection.Approve or the role QAManager. MaintenanceEngineer can no longer do either | accept? |
 | QR4 | Improvement | A new disposition on a closed report, which reopens it, was open to any signed-in user | It asks what closing asks: Inspection.Approve or QAManager | accept? |
-| QR5 | Limitation | The relationship explorer offered Open on a plan or report to all its readers | Open shows only with Inspection.View; the lists stay | accept? |
-| QR6 | Limitation | A reader of a contract could open "New ITP" from the contract page | The link still shows, but the form refuses who lacks Inspection.Create | accept? |
-| QR7 | Limitation | The links of the plan and report pages stood in one list | They stand in groups, each shown to who may use it | accept? |
+| QR5 | Limitation | The relationship explorer offered Open on a plan or report to all its readers | Open shows only with Inspection.View; the lists stay | closes a gap: the page behind Open asks Inspection.View itself, so the button led to a refusal |
+| QR6 | Limitation | A reader of a contract could open "New ITP" from the contract page | The link still shows, but the form refuses who lacks Inspection.Create | removed in b072c16d (train 8): block input `permission`: the link shows only to who may use it |
+| QR7 | Limitation | The links of the plan and report pages stood in one list | They stand in groups, each shown to who may use it | removed in b072c16d (train 8): block inputs `permission` and `showWhen`: one list again |
 
 ## Engine catalog and default access (SCRUM-1348, 1377)
 
 | Id | Type | Before | Now | Next |
 |---|---|---|---|---|
-| EC1 | Limitation | Sending a replenishment demand wrote an audit row named "Raise" | The record engine writes its own row for the created demand | accept? |
+| EC1 | Limitation | Sending a replenishment demand wrote an audit row named "Raise" | The record engine writes its own row for the created demand | stays, no loss of facts: the audit row of the created demand holds who, when, source, description and quantity; a second row "Raise" would say the same again |
 | EC2 | Improvement | A shipped list row whose required code did not exist was skipped without a word | It is still skipped, and the publish report names it | - |
+
+## Side menu from definitions (SCRUM-1387, SCRUM-1382; train 8)
+
+Entries, places, order, titles fa and en, icons and targets are the same (316 before and after). 55 roles see the same links. No right was changed: every link that is new was already open to the role by its address.
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| MN1 | Improvement | Pages a role had the right to had no link, the menu asked for the module. Viewer 42, DisciplineEngineer 16, QAManager 11, Definitions.Editor 10, EngineeringSupervisor 10, MaintenanceEngineer 8, EngineeringManager 7, DocumentController 6, PRC.Buyer 6, PRC.Manager 5 links | They have a link in the same place of the menu | - |
+| MN2 | Improvement | The same with one to three pages: Avl roles (lists, imports, versions), ContractManager, WH.Manager, WH.Storekeeper, Finance, HSE, Legal, Survey.Analyst, Survey.Respondent, the maintenance roles and OPS.IssueAuthority (employees) | They have a link | - |
+| MN3 | Improvement | Links that led to a refusal: document control (ContractManager, DocumentController, EngineeringManager, EngineeringSupervisor), document register and MDB (DisciplineEngineer, DocumentController, EngineeringManager, EngineeringSupervisor, Viewer) | The link is not shown; the page refuses as before | accept? (should one of these roles have the page: give it the right) |
+| MN4 | Improvement | SystemAdmin saw a second section "core" with 16 raw links to records | It is gone; every page has its one place | - |
+| MN5 | Improvement | The page Navigation Visibility listed 12 modules and 26 pages | It lists every entry of the menu, each can be shown or hidden per role; what was set is taken over | - |
+| MN6 | Improvement | The open entry was not marked on forms, on record pages of some modules and on the short addresses | It is marked by its page | - |
+| MN7 | Improvement | Saving an entry on the Navigation Menu page lost its badge when the badge was not in the list; an emptied title showed a technical key | The badge stays; an emptied title is the one of the page again | - |
+| MN8 | Limitation | The Navigation Menu page offered the "my work" badges of work orders, work requests, contracts and IRN for any entry | Offered only while an entry uses it, because no engine names a module any more; the total and overdue badges are always offered | accept? |
+| MN9 | Limitation | An administrator who had saved the shipped menu definition itself (sidebar-menu, not the Navigation Menu page) kept its rules by module name | Links to a plain address with such a rule are hidden (a rule by module name says nothing any more); links to pages follow the page | accept? |
+| MN10 | Limitation | "Show" for a role on Navigation Visibility showed a link also when the page refuses | It lifts only the own condition of the entry; the page decides | accept? |
+
+## What is left of the freed limits (SCRUM-1384, SCRUM-1385; train 8)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| FL1 | Limitation | A list sorted by a column the database cannot work out read every row | With more than 5,000 rows it asks for a filter first; up to 5,000 it sorts as before | accept? |
+| FL2 | Limitation | The document history showed the full name of who answered | It shows the user name | accept? |

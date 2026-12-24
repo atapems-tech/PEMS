@@ -20,6 +20,21 @@
         "key": "report-correspondence"
       }
     },
+    "menu": {
+      "in": "sec.projctrl",
+      "order": 30,
+      "key": "proj.reports",
+      "title": {
+        "en": "Reports",
+        "fa": "گزارش‌ها"
+      },
+      "icon": "bi-graph-up",
+      "roles": [
+        "SystemAdmin",
+        "EngineeringManager",
+        "ContractManager"
+      ]
+    },
     "pages": {
       "report-correspondence": {
         "version": 1,

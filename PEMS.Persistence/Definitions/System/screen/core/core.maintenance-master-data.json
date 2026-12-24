@@ -20,6 +20,7 @@
         "key": "maintenance-master-data"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 120, "key": "cmms.masterdata", "title": {"en": "Maintenance Master Data", "fa": "داده‌های پایه نگهداری"}, "icon": "bi-collection" },
     "pages": {
       "maintenance-master-data": {
         "version": 1,

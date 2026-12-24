@@ -429,6 +429,9 @@
               {
                 "join": {
                   "source": "strategy-places",
+                  "args": {
+                    "functionalLocationId": "rows:functionalLocationId"
+                  },
                   "match": {
                     "functionalLocationId": "functionalLocationId"
                   },

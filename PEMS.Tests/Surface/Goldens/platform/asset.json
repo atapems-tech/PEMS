@@ -116,13 +116,43 @@
       "key": "asset-failures",
       "kind": "data-source",
       "parameters": {
-        "action": "Failures",
-        "args": {
-          "id": "param:id"
+        "allRows": true,
+        "as": {
+          "failureCause": "cause-text",
+          "failureDate": "failure-date",
+          "failureMode": "mode-text"
         },
-        "model": "Asset"
+        "computed": [
+          {
+            "expression": "isEmpty(row['downtime-hours']) ? '' : (contains(text(round(number(row['downtime-hours']), 1)), '.') ? text(round(number(row['downtime-hours']), 1)) : text(round(number(row['downtime-hours']), 1)) + '.0')",
+            "name": "downtimeHours"
+          }
+        ],
+        "fields": [
+          "id",
+          "failure-date",
+          "mode-text",
+          "cause-text",
+          "downtime-hours"
+        ],
+        "recordType": "reliability.failure-record",
+        "sort": [
+          "-failure-date"
+        ],
+        "where": {
+          "exists": {
+            "match": {
+              "equipment": "equipment"
+            },
+            "model": "assets.asset",
+            "where": {
+              "id": "param:id"
+            }
+          },
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -130,10 +160,85 @@
       "key": "asset-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "List",
-        "model": "Asset"
+        "as": {
+          "assetNumber": "asset-number",
+          "commissioningDate": "commissioning-date",
+          "maintenanceClass": "maintenance-class"
+        },
+        "counts": [
+          {
+            "everyRow": true,
+            "field": "criticality-class",
+            "measure": "latest",
+            "name": "criticalityClass",
+            "on": "equipment",
+            "parent": "equipment",
+            "recordType": "assets.equipment-criticality",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "name": "openWorkOrderCount",
+            "on": "equipment",
+            "parent": "equipment",
+            "recordType": "work.work-order",
+            "where": {
+              "is-active": true,
+              "status": {
+                "notIn": [
+                  "Completed",
+                  "Closed"
+                ]
+              }
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "asset-number",
+          "equipment",
+          "maintenance-class",
+          "status",
+          "commissioning-date",
+          "functional-location"
+        ],
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "tag-number",
+            "name": "equipmentTag"
+          },
+          {
+            "field": "equipment",
+            "label": "name",
+            "name": "equipmentName"
+          },
+          {
+            "field": "functional-location",
+            "label": "code",
+            "name": "functionalLocation",
+            "path": true
+          }
+        ],
+        "recordType": "assets.asset",
+        "search": [
+          "asset-number",
+          "maintenance-class",
+          "status",
+          "equipment.tag-number",
+          "equipment.name"
+        ],
+        "sort": [
+          "asset-number",
+          "id"
+        ],
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -141,13 +246,191 @@
       "key": "asset-head",
       "kind": "data-source",
       "parameters": {
-        "action": "Head",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "assetNumber": "asset-number",
+          "commissioningDate": "commissioning-date",
+          "functionalLocationText": "location-text",
+          "isActive": "is-active",
+          "maintenanceClass": "maintenance-class"
         },
-        "model": "Asset"
+        "computed": [
+          {
+            "expression": "text(row.manufacturer) + ' / ' + text(row.model)",
+            "name": "manufacturerModel"
+          },
+          {
+            "expression": "number(row.laborCost) + number(row.spareCost)",
+            "name": "totalCost"
+          },
+          {
+            "expression": "isEmpty(row.latestHours) ? '' : (contains(text(round(number(row.latestHours), 1)), '.') ? text(round(number(row.latestHours), 1)) : text(round(number(row.latestHours), 1)) + '.0')",
+            "name": "latestDuration"
+          }
+        ],
+        "counts": [
+          {
+            "everyRow": true,
+            "field": "criticality-class",
+            "measure": "latest",
+            "name": "criticalityClass",
+            "on": "equipment",
+            "parent": "equipment",
+            "recordType": "assets.equipment-criticality",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "risk-level",
+            "measure": "latest",
+            "name": "riskLevel",
+            "on": "equipment",
+            "parent": "equipment",
+            "recordType": "assets.equipment-criticality",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "name": "openWorkOrders",
+            "on": "equipment",
+            "parent": "equipment",
+            "recordType": "work.work-order",
+            "where": {
+              "status": {
+                "notIn": [
+                  "Completed",
+                  "Closed"
+                ]
+              }
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "labor-cost",
+            "measure": "sum",
+            "name": "laborCost",
+            "on": "equipment",
+            "parent": "work-order.equipment",
+            "recordType": "work.work-order-labor",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "total-cost",
+            "measure": "sum",
+            "name": "spareCost",
+            "on": "equipment",
+            "parent": "work-order.equipment",
+            "recordType": "work.spare-usage",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "execution-date",
+            "measure": "latest",
+            "name": "latestMaintenanceDate",
+            "on": "equipment",
+            "order": "execution-date",
+            "parent": "equipment",
+            "recordType": "work.maintenance-history",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "action-taken",
+            "measure": "latest",
+            "name": "latestAction",
+            "on": "equipment",
+            "order": "execution-date",
+            "parent": "equipment",
+            "recordType": "work.maintenance-history",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "technician",
+            "measure": "latest",
+            "name": "latestTechnician",
+            "on": "equipment",
+            "order": "execution-date",
+            "parent": "equipment",
+            "recordType": "work.maintenance-history",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "field": "duration-hours",
+            "measure": "latest",
+            "name": "latestHours",
+            "on": "equipment",
+            "order": "execution-date",
+            "parent": "equipment",
+            "recordType": "work.maintenance-history",
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "asset-number",
+          "equipment",
+          "location-text",
+          "functional-location",
+          "maintenance-class",
+          "commissioning-date",
+          "status",
+          "is-active",
+          "description"
+        ],
+        "limit": 1,
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "tag-number",
+            "name": "equipmentTag"
+          },
+          {
+            "field": "equipment",
+            "label": "name",
+            "name": "equipmentName"
+          },
+          {
+            "field": "equipment",
+            "label": "manufacturer",
+            "name": "manufacturer"
+          },
+          {
+            "field": "equipment",
+            "label": "model",
+            "name": "model"
+          },
+          {
+            "field": "functional-location",
+            "label": "code",
+            "name": "functionalLocation",
+            "path": true
+          }
+        ],
+        "recordType": "assets.asset",
+        "where": {
+          "id": "param:id"
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -155,13 +438,36 @@
       "key": "asset-inspections",
       "kind": "data-source",
       "parameters": {
-        "action": "Inspections",
-        "args": {
-          "id": "param:id"
+        "allRows": true,
+        "as": {
+          "inspectionDate": "inspection-date",
+          "inspectionType": "inspection-type"
         },
-        "model": "Asset"
+        "fields": [
+          "id",
+          "inspection-type",
+          "inspection-date",
+          "inspector",
+          "result"
+        ],
+        "recordType": "assets.inspection",
+        "sort": [
+          "-inspection-date"
+        ],
+        "where": {
+          "exists": {
+            "match": {
+              "equipment": "equipment"
+            },
+            "model": "assets.asset",
+            "where": {
+              "id": "param:id"
+            }
+          },
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -169,12 +475,12 @@
       "key": "asset-location-options",
       "kind": "data-source",
       "parameters": {
-        "action": "LocationOptions",
-        "label": "label",
-        "model": "Asset",
-        "value": "value"
+        "label": "code",
+        "path": true,
+        "recordType": "assets.functional-location",
+        "value": "id"
       },
-      "provider": "operation-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -182,13 +488,35 @@
       "key": "asset-work-orders",
       "kind": "data-source",
       "parameters": {
-        "action": "WorkOrders",
-        "args": {
-          "id": "param:id"
+        "allRows": true,
+        "as": {
+          "createdDate": "created-at",
+          "workOrderNo": "work-order-number"
         },
-        "model": "Asset"
+        "fields": [
+          "id",
+          "work-order-number",
+          "description",
+          "status",
+          "created-at"
+        ],
+        "recordType": "work.work-order",
+        "sort": [
+          "-created-at"
+        ],
+        "where": {
+          "exists": {
+            "match": {
+              "equipment": "equipment"
+            },
+            "model": "assets.asset",
+            "where": {
+              "id": "param:id"
+            }
+          }
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -226,6 +554,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "commissioningDate": {
@@ -249,6 +578,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -273,6 +603,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -297,6 +628,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "functionalLocation": {
@@ -321,6 +653,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "functionalLocationId": {
@@ -345,6 +678,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "maintenanceClass": {
@@ -369,6 +703,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "status": {
@@ -415,6 +750,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -460,6 +796,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "commissioningDate": {
@@ -483,6 +820,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "description": {
@@ -507,6 +845,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "functionalLocation": {
@@ -531,6 +870,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "functionalLocationId": {
@@ -555,6 +895,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "maintenanceClass": {
@@ -579,6 +920,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "status": {
@@ -625,6 +967,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -672,7 +1015,7 @@
           "columns": {
             "downtimeHours": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Downtime (h)",
                 "fa": "توقف (ساعت)"
@@ -683,7 +1026,7 @@
               "key": "downtimeHours",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
+              "sortable": false,
               "type": "text",
               "width": 120
             },
@@ -758,7 +1101,7 @@
           "columns": {
             "downtimeHours": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Downtime (h)",
                 "fa": "توقف (ساعت)"
@@ -769,7 +1112,7 @@
               "key": "downtimeHours",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
+              "sortable": false,
               "type": "text",
               "width": 120
             },

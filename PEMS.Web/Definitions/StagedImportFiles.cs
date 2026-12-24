@@ -265,7 +265,8 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : IA
         var (target, profile, refusal, may) = await StagedImportFileActions.OpenAsync(scope.ServiceProvider, invocation, ct);
         if (refusal is not null) return ActionOutcome.Refused(refusal);
         if (!may) return ActionOutcome.Refused(StagedImportFileActions.Msg("You do not have permission to import into this register.", "اجازه‌ی ایمپورت در این فهرست را ندارید."));
-        return Download(p!, profile!, target!.Key, await StagedImportRelations.ReferencesAsync(scope.ServiceProvider, profile!, invocation, ct));
+        var (references, refused) = await StagedImportRelations.ReferencesAsync(scope.ServiceProvider, profile!, invocation, ct);
+        return refused is not null ? ActionOutcome.Refused(refused) : Download(p!, profile!, target!.Key, references);
     }
 
     private static ActionOutcome Download(JsonObject p, JsonObject profile, string? targetKey, IReadOnlyList<StagedImportRelations.Sheet>? references = null)

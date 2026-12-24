@@ -378,12 +378,8 @@ public static class RecordReadColumns
             foreach (var c in relations) foreach (var row in rows) row[EntityJson.Str(c["name"])!] = Relation(RecordLookups.Id(row.GetValueOrDefault(EntityJson.Str(c["relation"])!)), me, chart?.ManagerEmployeeIds, chart?.SubordinateIds);
         }
         computed = new JsonArray(computed.OfType<JsonObject>().Where(c => c["param"] is null && c["relation"] is null).Select(c => c.DeepClone()).ToArray());
-        var expressions = computed.OfType<JsonObject>().Select(c => EntityJson.Str(c["expression"])).OfType<string>().ToList();
-        var asked = expressions.SelectMany(x => ExpressionCompiler.TryCompile(x, out var e, out _, Roots) ? e!.Permissions : []).Distinct(StringComparer.Ordinal).ToList();
-        var access = asked.Count == 0 ? null : services.GetRequiredService<IDefinitionAccess>();
-        var permissions = new List<string>();
-        foreach (var permission in asked) if (await access!.CanOpenAsync(permission, roles, ct)) permissions.Add(permission);
-        FillComputed(rows, computed, await UserAsync(db, userName, roles, expressions, ct), permissions, DateTime.Now, CultureInfo.CurrentUICulture.Name, SiteOf(services));
+        var context = await RecordComputedSql.ContextAsync(services, db, computed.OfType<JsonObject>(), roles, userName, ct);
+        FillComputed(rows, computed, (IReadOnlyDictionary<string, object?>)context.Roots["user"]!, context.Permissions!, context.Now, CultureInfo.CurrentUICulture.Name, (IReadOnlyDictionary<string, object?>)context.Roots["site"]!);
     }
 
     /// <summary>SCRUM-1364: the <c>site</c> root of a computed column, from the settings and the mail sender of the server.</summary>

@@ -20,6 +20,7 @@
         "key": "maintenance-calendar"
       }
     },
+    "menu": { "in": "cmms.sub.planning", "order": 40, "key": "cmms.calendar", "title": {"en": "Maintenance Calendar", "fa": "تقویم تعمیرونگهداری"}, "icon": "bi-calendar3-week" },
     "pages": {
       "maintenance-calendar": {
         "version": 1,
@@ -788,7 +789,6 @@
               "-criticalFirst",
               "CreatedDate"
             ],
-            "limit": 100,
             "lookups": [
               {
                 "name": "equipment",

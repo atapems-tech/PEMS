@@ -43,43 +43,7 @@
         "maturity.row.list"
       ]
     },
-    "menu": {
-      "rule": "Perm:maturity.assessment.read",
-      "order": 650,
-      "title": {
-        "en": "Process maturity",
-        "fa": "بلوغ فرآیند"
-      },
-      "icon": "bi-bar-chart-steps",
-      "menuTitle": {
-        "en": "Process maturity: menu",
-        "fa": "بلوغ فرآیند: منو"
-      },
-      "hidden": true,
-      "linkSuffix": "",
-      "items": [
-        {
-          "order": 1,
-          "key": "maturity-assessments",
-          "url": "/maturity/assessment",
-          "rule": "Perm:maturity.assessment.read",
-          "title": {
-            "en": "Maturity assessments",
-            "fa": "ارزیابی‌های بلوغ"
-          }
-        },
-        {
-          "order": 2,
-          "key": "maturity-criteria",
-          "url": "/maturity/criterion",
-          "rule": "Perm:maturity.criterion.read",
-          "title": {
-            "en": "Maturity criteria",
-            "fa": "معیارهای بلوغ"
-          }
-        }
-      ]
-    },
+    "menu": { "title": {"en": "Process maturity", "fa": "بلوغ فرآیند"}, "icon": "bi-bar-chart-steps", "order": 650, "hidden": true },
     "permissions": {
       "maturity-access": {
         "version": 1,

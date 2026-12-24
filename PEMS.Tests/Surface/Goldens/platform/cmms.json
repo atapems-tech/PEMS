@@ -4,21 +4,97 @@
       "key": "cmms-ops-pm",
       "kind": "data-source",
       "parameters": {
-        "action": "PmCompliance",
-        "model": "CmmsOperations"
+        "entity": "WorkOrder",
+        "maxRows": 200000,
+        "measures": [
+          {
+            "fn": "count",
+            "name": "total"
+          },
+          {
+            "fn": "count",
+            "name": "compliantCount",
+            "where": {
+              "$expr": "CompletionDate <= DueDate",
+              "Status": {
+                "in": [
+                  "Completed",
+                  "Closed"
+                ]
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "completedLateCount",
+            "where": {
+              "$expr": "CompletionDate > DueDate",
+              "Status": {
+                "in": [
+                  "Completed",
+                  "Closed"
+                ]
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "overdueCount",
+            "where": {
+              "$expr": "DueDate < today()",
+              "Status": {
+                "notIn": [
+                  "Cancelled",
+                  "Rejected",
+                  "Completed",
+                  "Closed"
+                ]
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "notYetDueCount",
+            "where": {
+              "$expr": "DueDate >= today()",
+              "Status": {
+                "notIn": [
+                  "Cancelled",
+                  "Rejected",
+                  "Completed",
+                  "Closed"
+                ]
+              }
+            }
+          },
+          {
+            "expr": "measures.compliantCount + measures.completedLateCount + measures.overdueCount",
+            "fn": "expr",
+            "name": "determined"
+          },
+          {
+            "expr": "measures.determined == 0 ? null : round(measures.compliantCount * 100 / measures.determined, 1)",
+            "fn": "expr",
+            "name": "percent"
+          },
+          {
+            "expr": "measures.total == 0 ? 'NOT_READY' : (measures.determined == 0 ? 'INSUFFICIENT_DATA' : (measures.determined < 5 ? 'PARTIAL' : 'READY'))",
+            "fn": "expr",
+            "name": "dataStatus"
+          },
+          {
+            "expr": "isEmpty(measures.percent) ? 'N/A' : text(measures.percent) + (measures.percent == round(measures.percent, 0) ? '.0' : '') + '%'",
+            "fn": "expr",
+            "name": "compliancePercent"
+          }
+        ],
+        "where": {
+          "MaintenancePlanId": {
+            "null": false
+          }
+        }
       },
-      "provider": "operation",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/cmms-ops-totals": {
-      "key": "cmms-ops-totals",
-      "kind": "data-source",
-      "parameters": {
-        "action": "Totals",
-        "model": "CmmsOperations"
-      },
-      "provider": "operation",
+      "provider": "entity-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -26,10 +102,38 @@
       "key": "cmms-ops-type-summary",
       "kind": "data-source",
       "parameters": {
-        "action": "TypeSummary",
-        "model": "CmmsOperations"
+        "entity": "WorkOrder",
+        "maxRows": 200000,
+        "measures": [
+          {
+            "fn": "count",
+            "name": "total"
+          },
+          {
+            "fn": "count",
+            "name": "emergency",
+            "where": {
+              "WorkOrderType": "Emergency"
+            }
+          },
+          {
+            "expr": "measures.total == 0 ? null : round(measures.emergency * 100 / measures.total, 1)",
+            "fn": "expr",
+            "name": "percent"
+          },
+          {
+            "expr": "measures.total == 0 ? 'NOT_READY' : 'READY'",
+            "fn": "expr",
+            "name": "dataStatus"
+          },
+          {
+            "expr": "isEmpty(measures.percent) ? 'N/A' : text(measures.percent) + (measures.percent == round(measures.percent, 0) ? '.0' : '') + '%'",
+            "fn": "expr",
+            "name": "emergencyWorkRatio"
+          }
+        ]
       },
-      "provider": "operation",
+      "provider": "entity-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -37,10 +141,74 @@
       "key": "cmms-ops-types",
       "kind": "data-source",
       "parameters": {
-        "action": "TypeBreakdown",
-        "model": "CmmsOperations"
+        "entity": "WorkOrder",
+        "maxRows": 200000,
+        "measureRows": {
+          "label": "name",
+          "largestFirst": true,
+          "skipZero": true,
+          "value": "count"
+        },
+        "measures": [
+          {
+            "fn": "count",
+            "label": "Preventive",
+            "name": "preventive",
+            "where": {
+              "WorkOrderType": "Preventive"
+            }
+          },
+          {
+            "fn": "count",
+            "label": "Corrective",
+            "name": "corrective",
+            "where": {
+              "WorkOrderType": "Corrective"
+            }
+          },
+          {
+            "fn": "count",
+            "label": "Emergency",
+            "name": "emergency",
+            "where": {
+              "WorkOrderType": "Emergency"
+            }
+          },
+          {
+            "fn": "count",
+            "label": "Predictive",
+            "name": "predictive",
+            "where": {
+              "WorkOrderType": "Predictive"
+            }
+          },
+          {
+            "fn": "count",
+            "label": "Inspection",
+            "name": "inspection",
+            "where": {
+              "WorkOrderType": "Inspection"
+            }
+          },
+          {
+            "fn": "count",
+            "label": "Other",
+            "name": "other",
+            "where": {
+              "WorkOrderType": {
+                "notIn": [
+                  "Preventive",
+                  "Corrective",
+                  "Emergency",
+                  "Predictive",
+                  "Inspection"
+                ]
+              }
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "provider": "entity-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -48,13 +216,160 @@
       "key": "cmms-ops-wo-status",
       "kind": "data-source",
       "parameters": {
-        "action": "WorkOrdersByStatus",
-        "args": {
-          "culture": "context:culture"
+        "entity": "WorkOrder",
+        "maxRows": 200000,
+        "measureRows": {
+          "label": "name",
+          "value": "count"
         },
-        "model": "CmmsOperations"
+        "measures": [
+          {
+            "fn": "count",
+            "label": {
+              "en": "Open",
+              "fa": "باز"
+            },
+            "name": "open",
+            "where": {
+              "Status": "Open"
+            }
+          },
+          {
+            "fn": "count",
+            "label": {
+              "en": "Assigned",
+              "fa": "واگذارشده"
+            },
+            "name": "assigned",
+            "where": {
+              "Status": "Assigned"
+            }
+          },
+          {
+            "fn": "count",
+            "label": {
+              "en": "In Progress",
+              "fa": "در حال انجام"
+            },
+            "name": "inProgress",
+            "where": {
+              "Status": "InProgress"
+            }
+          },
+          {
+            "fn": "count",
+            "label": {
+              "en": "On Hold",
+              "fa": "معلق"
+            },
+            "name": "onHold",
+            "where": {
+              "Status": "OnHold"
+            }
+          },
+          {
+            "fn": "count",
+            "label": {
+              "en": "Completed",
+              "fa": "تکمیل‌شده"
+            },
+            "name": "completed",
+            "where": {
+              "Status": "Completed"
+            }
+          },
+          {
+            "fn": "count",
+            "label": {
+              "en": "Closed",
+              "fa": "بسته‌شده"
+            },
+            "name": "closed",
+            "where": {
+              "Status": "Closed"
+            }
+          },
+          {
+            "fn": "count",
+            "label": {
+              "en": "Cancelled",
+              "fa": "لغوشده"
+            },
+            "name": "cancelled",
+            "where": {
+              "Status": "Cancelled"
+            }
+          },
+          {
+            "fn": "count",
+            "label": {
+              "en": "Rejected",
+              "fa": "ردشده"
+            },
+            "name": "rejected",
+            "where": {
+              "Status": "Rejected"
+            }
+          },
+          {
+            "fn": "count",
+            "label": "Critical & Open",
+            "name": "criticalOpen",
+            "where": {
+              "Priority": "Critical",
+              "Status": {
+                "in": [
+                  "Open",
+                  "Assigned",
+                  "InProgress",
+                  "OnHold"
+                ]
+              }
+            }
+          }
+        ],
+        "where": {
+          "IsActive": true
+        }
       },
-      "provider": "operation",
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cmms-ops-wo-totals": {
+      "key": "cmms-ops-wo-totals",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "WorkOrder",
+        "maxRows": 200000,
+        "measures": [
+          {
+            "fn": "count",
+            "name": "workOrderTotal"
+          },
+          {
+            "fn": "count",
+            "name": "workOrderOverdue",
+            "where": {
+              "DueDate": {
+                "lt": "$now"
+              },
+              "Status": {
+                "in": [
+                  "Open",
+                  "Assigned",
+                  "InProgress",
+                  "OnHold"
+                ]
+              }
+            }
+          }
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -62,13 +377,140 @@
       "key": "cmms-ops-wr-status",
       "kind": "data-source",
       "parameters": {
-        "action": "WorkRequestsByStatus",
-        "args": {
-          "culture": "context:culture"
+        "entity": "WorkRequest",
+        "maxRows": 200000,
+        "measureRows": {
+          "label": "name",
+          "value": "count"
         },
-        "model": "CmmsOperations"
+        "measures": [
+          {
+            "fn": "count",
+            "label": {
+              "en": "Draft",
+              "fa": "پیش‌نویس"
+            },
+            "name": "draft",
+            "where": {
+              "Status": "Draft"
+            }
+          },
+          {
+            "fn": "count",
+            "label": {
+              "en": "Submitted",
+              "fa": "ارسال‌شده"
+            },
+            "name": "submitted",
+            "where": {
+              "Status": "Submitted"
+            }
+          },
+          {
+            "fn": "count",
+            "label": {
+              "en": "Under Review",
+              "fa": "در حال بازبینی"
+            },
+            "name": "underReview",
+            "where": {
+              "Status": "UnderReview"
+            }
+          },
+          {
+            "fn": "count",
+            "label": {
+              "en": "Approved",
+              "fa": "تاییدشده"
+            },
+            "name": "approved",
+            "where": {
+              "Status": "Approved"
+            }
+          },
+          {
+            "fn": "count",
+            "label": {
+              "en": "Planned",
+              "fa": "زمان‌بندی‌شده"
+            },
+            "name": "planned",
+            "where": {
+              "Status": "Planned"
+            }
+          },
+          {
+            "fn": "count",
+            "label": {
+              "en": "Converted",
+              "fa": "تبدیل‌شده"
+            },
+            "name": "converted",
+            "where": {
+              "Status": "Converted"
+            }
+          },
+          {
+            "fn": "count",
+            "label": {
+              "en": "Rejected",
+              "fa": "ردشده"
+            },
+            "name": "rejected",
+            "where": {
+              "Status": "Rejected"
+            }
+          },
+          {
+            "fn": "count",
+            "label": {
+              "en": "Cancelled",
+              "fa": "لغوشده"
+            },
+            "name": "cancelled",
+            "where": {
+              "Status": "Cancelled"
+            }
+          }
+        ],
+        "where": {
+          "IsActive": true
+        }
       },
-      "provider": "operation",
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cmms-ops-wr-totals": {
+      "key": "cmms-ops-wr-totals",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "WorkRequest",
+        "maxRows": 200000,
+        "measures": [
+          {
+            "fn": "count",
+            "name": "workRequestTotal"
+          },
+          {
+            "fn": "count",
+            "name": "workRequestPendingAction",
+            "where": {
+              "Status": {
+                "in": [
+                  "Submitted",
+                  "UnderReview",
+                  "Approved"
+                ]
+              }
+            }
+          }
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -76,10 +518,60 @@
       "key": "cmms-readiness-classes",
       "kind": "data-source",
       "parameters": {
-        "action": "ClassBacklog",
-        "model": "CmmsReadiness"
+        "maxRows": 50000,
+        "permission": "MaintenanceMasterData.View",
+        "source": "class-coverage",
+        "stages": [
+          {
+            "where": "row.equipmentCount > 0"
+          },
+          {
+            "join": {
+              "columns": {
+                "criticalityReadyCount": "criticalityReadyCount",
+                "executionReadyCount": "executionReadyCount",
+                "pmPlanReadyCount": "pmPlanReadyCount",
+                "strategyReadyCount": "strategyReadyCount"
+              },
+              "default": 0,
+              "match": {
+                "id": "equipmentClassId"
+              },
+              "source": "class-readiness"
+            }
+          },
+          {
+            "compute": {
+              "basis": "if(row.pmTemplates > 0 or row.failureModes > 0, 1, 0)",
+              "equipmentClassId": "row.id",
+              "missing": "if(len(row.missingList) > 2, left(row.missingList, len(row.missingList) - 2), '')",
+              "missingList": "if(row.criticalityReadyCount == 0, 'CRITICALITY ASSESSMENT REQUIRED; ', '') + if(row.basis == 0, 'No defensible basis yet (no PM Template or Failure Mode defined for this class); ', '') + if(row.strategyReadyCount == 0 and row.basis == 1, 'STRATEGY_REQUIRED - defensible basis exists but no MaintenanceStrategy created yet; ', '') + if(row.jobPlans == 0, 'JOB_PLAN_REQUIRED; ', '')"
+            }
+          },
+          {
+            "sort": [
+              "-basis",
+              "-equipmentCount",
+              "name"
+            ]
+          },
+          {
+            "select": {
+              "code": "code",
+              "criticalityReadyCount": "criticalityReadyCount",
+              "equipmentClassId": "equipmentClassId",
+              "equipmentCount": "equipmentCount",
+              "executionReadyCount": "executionReadyCount",
+              "missing": "missing",
+              "name": "name",
+              "pmPlanReadyCount": "pmPlanReadyCount",
+              "strategyReadyCount": "strategyReadyCount"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "MaintenanceMasterData.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -87,10 +579,46 @@
       "key": "cmms-readiness-equipment-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "Equipment",
-        "model": "CmmsReadiness"
+        "maxRows": 50000,
+        "permission": "MaintenanceMasterData.View",
+        "source": "equipment-readiness",
+        "stages": [
+          {
+            "compute": {
+              "classification": "if(row.classified, 'READY', 'NOT_READY')",
+              "criticality": "if(row.assessed, 'READY', 'NOT_READY')",
+              "equipmentClassName": "if(isEmpty(row.equipmentClassName), '', row.equipmentClassName)",
+              "equipmentId": "row.id",
+              "jobPlan": "if(row.plans == 0, 'NOT_APPLICABLE', if(row.plansWithJob > 0, 'READY', 'MISSING_MASTER_DATA'))",
+              "pmPlan": "if(row.plans > 0, 'READY', 'NOT_READY')",
+              "safety": "if(row.plans == 0, 'NOT_APPLICABLE', if(row.plansWithJob > 0, 'READY', 'BLOCKED_BY_SAFETY'))",
+              "strategy": "if(row.planned, 'READY', 'NOT_READY')"
+            }
+          },
+          {
+            "sort": [
+              "tagNumber"
+            ]
+          },
+          {
+            "select": {
+              "classification": "classification",
+              "criticality": "criticality",
+              "equipmentClassId": "equipmentClassId",
+              "equipmentClassName": "equipmentClassName",
+              "equipmentId": "equipmentId",
+              "executionReady": "executionReady",
+              "jobPlan": "jobPlan",
+              "pmPlan": "pmPlan",
+              "safety": "safety",
+              "strategy": "strategy",
+              "tagNumber": "tagNumber"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "MaintenanceMasterData.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -98,10 +626,58 @@
       "key": "cmms-readiness-totals",
       "kind": "data-source",
       "parameters": {
-        "action": "Totals",
-        "model": "CmmsReadiness"
+        "maxRows": 50000,
+        "permission": "MaintenanceMasterData.View",
+        "source": "equipment-readiness",
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "classifiedEquipment": {
+                  "calc": "count",
+                  "when": "row.classified"
+                },
+                "criticalityReadyEquipment": {
+                  "calc": "count",
+                  "when": "row.assessed"
+                },
+                "executionReadyEquipment": {
+                  "calc": "count",
+                  "when": "row.executionReady"
+                },
+                "jobPlanReadyEquipment": {
+                  "calc": "count",
+                  "when": "row.plansWithJob > 0"
+                },
+                "pmPlanReadyEquipment": {
+                  "calc": "count",
+                  "when": "row.plans > 0"
+                },
+                "strategyReadyEquipment": {
+                  "calc": "count",
+                  "when": "row.planned"
+                },
+                "totalActiveEquipment": {
+                  "calc": "count"
+                },
+                "unclassifiedEquipment": {
+                  "calc": "count",
+                  "when": "not row.classified"
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "id": "1",
+              "safetyReadyEquipment": "row.jobPlanReadyEquipment"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "MaintenanceMasterData.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -899,11 +1475,12 @@
   "definitions": {
     "data-source": [
       "cmms-ops-pm",
-      "cmms-ops-totals",
       "cmms-ops-type-summary",
       "cmms-ops-types",
       "cmms-ops-wo-status",
+      "cmms-ops-wo-totals",
       "cmms-ops-wr-status",
+      "cmms-ops-wr-totals",
       "cmms-readiness-classes",
       "cmms-readiness-equipment-grid",
       "cmms-readiness-totals"
@@ -924,7 +1501,11 @@
       "kind": "Link",
       "order": 150,
       "parent": "sec.cmms",
-      "rule": "CmmsItem:CmmsOperations",
+      "rule": "Always",
+      "title": {
+        "en": "CMMS Operations",
+        "fa": "عملیات CMMS"
+      },
       "titleKey": "CMMS Operations",
       "url": "/p/cmms-operations"
     },
@@ -932,7 +1513,11 @@
       "kind": "Link",
       "order": 140,
       "parent": "sec.cmms",
-      "rule": "CmmsItem:CmmsReadiness",
+      "rule": "Always",
+      "title": {
+        "en": "CMMS Readiness",
+        "fa": "آمادگی CMMS"
+      },
       "titleKey": "CMMS Readiness",
       "url": "/p/cmms-readiness"
     },
@@ -941,6 +1526,10 @@
       "order": 40,
       "parent": "sec.cmms",
       "rule": "Always",
+      "title": {
+        "en": "Maintenance Planning",
+        "fa": "برنامه‌ریزی تعمیرات"
+      },
       "titleKey": "Maintenance Planning"
     }
   },
@@ -948,14 +1537,18 @@
     "DisciplineEngineer": {
       "may": {
         "/d/cmms-ops-pm": true,
-        "/d/cmms-ops-totals": true,
         "/d/cmms-ops-type-summary": true,
         "/d/cmms-ops-types": true,
         "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
+        "/d/cmms-ops-wr-totals": true,
         "/p/cmms-operations": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.operations": true,
+        "cmms.sub.planning": true
+      },
       "shows": {
         "/p/cmms-operations": {
           "links": true,
@@ -975,14 +1568,24 @@
         }
       }
     },
+    "DocumentController": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true
+      },
+      "menu": {},
+      "shows": {}
+    },
     "EngineeringManager": {
       "may": {
         "/d/cmms-ops-pm": true,
-        "/d/cmms-ops-totals": true,
         "/d/cmms-ops-type-summary": true,
         "/d/cmms-ops-types": true,
         "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
+        "/d/cmms-ops-wr-totals": true,
         "/d/cmms-readiness-classes": true,
         "/d/cmms-readiness-equipment-grid": true,
         "/d/cmms-readiness-totals": true,
@@ -1034,11 +1637,12 @@
     "EngineeringSupervisor": {
       "may": {
         "/d/cmms-ops-pm": true,
-        "/d/cmms-ops-totals": true,
         "/d/cmms-ops-type-summary": true,
         "/d/cmms-ops-types": true,
         "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
+        "/d/cmms-ops-wr-totals": true,
         "/d/cmms-readiness-classes": true,
         "/d/cmms-readiness-equipment-grid": true,
         "/d/cmms-readiness-totals": true,
@@ -1090,11 +1694,12 @@
     "MNT.DisciplineHead": {
       "may": {
         "/d/cmms-ops-pm": true,
-        "/d/cmms-ops-totals": true,
         "/d/cmms-ops-type-summary": true,
         "/d/cmms-ops-types": true,
         "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
+        "/d/cmms-ops-wr-totals": true,
         "/p/cmms-operations": true
       },
       "menu": {
@@ -1123,11 +1728,12 @@
     "MNT.Expert": {
       "may": {
         "/d/cmms-ops-pm": true,
-        "/d/cmms-ops-totals": true,
         "/d/cmms-ops-type-summary": true,
         "/d/cmms-ops-types": true,
         "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
+        "/d/cmms-ops-wr-totals": true,
         "/p/cmms-operations": true
       },
       "menu": {
@@ -1156,11 +1762,12 @@
     "MNT.Manager": {
       "may": {
         "/d/cmms-ops-pm": true,
-        "/d/cmms-ops-totals": true,
         "/d/cmms-ops-type-summary": true,
         "/d/cmms-ops-types": true,
         "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
+        "/d/cmms-ops-wr-totals": true,
         "/p/cmms-operations": true
       },
       "menu": {
@@ -1189,11 +1796,12 @@
     "MNT.PlanningExpert": {
       "may": {
         "/d/cmms-ops-pm": true,
-        "/d/cmms-ops-totals": true,
         "/d/cmms-ops-type-summary": true,
         "/d/cmms-ops-types": true,
         "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
+        "/d/cmms-ops-wr-totals": true,
         "/p/cmms-operations": true
       },
       "menu": {
@@ -1222,11 +1830,12 @@
     "MNT.PlanningHead": {
       "may": {
         "/d/cmms-ops-pm": true,
-        "/d/cmms-ops-totals": true,
         "/d/cmms-ops-type-summary": true,
         "/d/cmms-ops-types": true,
         "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
+        "/d/cmms-ops-wr-totals": true,
         "/p/cmms-operations": true
       },
       "menu": {
@@ -1255,11 +1864,12 @@
     "MNT.SeniorExpert": {
       "may": {
         "/d/cmms-ops-pm": true,
-        "/d/cmms-ops-totals": true,
         "/d/cmms-ops-type-summary": true,
         "/d/cmms-ops-types": true,
         "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
+        "/d/cmms-ops-wr-totals": true,
         "/p/cmms-operations": true
       },
       "menu": {
@@ -1288,11 +1898,12 @@
     "MaintenanceEngineer": {
       "may": {
         "/d/cmms-ops-pm": true,
-        "/d/cmms-ops-totals": true,
         "/d/cmms-ops-type-summary": true,
         "/d/cmms-ops-types": true,
         "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
+        "/d/cmms-ops-wr-totals": true,
         "/d/cmms-readiness-classes": true,
         "/d/cmms-readiness-equipment-grid": true,
         "/d/cmms-readiness-totals": true,
@@ -1344,11 +1955,12 @@
     "OPS.IssueAuthority": {
       "may": {
         "/d/cmms-ops-pm": true,
-        "/d/cmms-ops-totals": true,
         "/d/cmms-ops-type-summary": true,
         "/d/cmms-ops-types": true,
         "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
+        "/d/cmms-ops-wr-totals": true,
         "/p/cmms-operations": true
       },
       "menu": {
@@ -1377,11 +1989,12 @@
     "SystemAdmin": {
       "may": {
         "/d/cmms-ops-pm": true,
-        "/d/cmms-ops-totals": true,
         "/d/cmms-ops-type-summary": true,
         "/d/cmms-ops-types": true,
         "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
+        "/d/cmms-ops-wr-totals": true,
         "/d/cmms-readiness-classes": true,
         "/d/cmms-readiness-equipment-grid": true,
         "/d/cmms-readiness-totals": true,
@@ -1433,11 +2046,12 @@
     "Viewer": {
       "may": {
         "/d/cmms-ops-pm": true,
-        "/d/cmms-ops-totals": true,
         "/d/cmms-ops-type-summary": true,
         "/d/cmms-ops-types": true,
         "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wo-totals": true,
         "/d/cmms-ops-wr-status": true,
+        "/d/cmms-ops-wr-totals": true,
         "/d/cmms-readiness-classes": true,
         "/d/cmms-readiness-equipment-grid": true,
         "/d/cmms-readiness-totals": true,
@@ -1445,7 +2059,11 @@
         "/p/cmms-readiness": true,
         "/p/cmms-readiness-equipment": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.operations": true,
+        "cmms.readiness": true,
+        "cmms.sub.planning": true
+      },
       "shows": {
         "/p/cmms-operations": {
           "links": true,

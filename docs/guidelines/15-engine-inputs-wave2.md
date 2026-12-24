@@ -1270,7 +1270,6 @@ Use these instead of a new C# calculation over several models.
 - **`file.upload` answers `hash`** (`FileActions.cs`; SHA-256 of the stored file) and the expression function **`alphanumeric(text)`** (only the letters and digits of a text).
 - **`values.compute`** (`ValuesComputeStep.cs`) - `{name}` in a refusal message shows a value of the step.
 - **Menu and rights of a module that had its own flags**: the `menu` items use `RoleAction:Module.Action` atoms joined by `|`, and the default roles are `grants` of the module's permission set; no flag in the sidebar builder and no seed in C#.
-- **Rule input `together`** (save rules and flow guards): when the first rule that holds has it, the texts of every other rule with it that holds are shown in the same refusal, each once, joined by ` | `. Without it the first broken rule answers alone, as before. The `match` of a rule's count compares the value in the normalized form of the counted field. Used by the save rules of `part-catalogue.request` and the guards of its submit.
 - **`record.number` input `scheme`**: the document type of an administrator's numbering scheme. While one is active it gives the number (one already taken in the field is passed over), otherwise `pattern` does. Used by `pc-request-generate-number`.
 - **`permission` with several rights** (pages, forms, sources, actions): `A.View|A.Review`, any one is enough, as in a menu rule. Used by the report and the reads of a part catalogue request.
 - **`legacy.unstarted`** of an entity flow (`{ initiator, otherwise, set }`): a row on a status with a responsible that has no running instance enters that status at the cut-over as a move does; when nobody can take the step it gets the status `otherwise` and the values of `set`. Used by the flow `part-catalogue.request`.
@@ -1570,7 +1569,7 @@ Used by the intake, the files of the documents and the table extraction (module 
 
 - **Source `file-analysis`** (`FileAnalysisSource.cs`): reads the stored file a row of another source names, by the words of the definition. Its inputs are in the last section of this guideline.
   - Who may read the file is the right of the named source: give it a `gate`, `roles` or a `permission`.
-- **Step `action.queue`** (`ActionQueueStep.cs`): `{ "action": "scan-read", "pass": ["id"], "failed": "scan-failed" }` runs another action after the commit, in the background, as the same user. A refusal or an error runs `failed` with the same values and `reason`. It is not tried again. Set the state in the action that queues and check it in the action that runs, so no lock is held during a long reading.
+- **Step `action.queue`** (`ActionQueueStep.cs`): `{ "action": "scan-read", "pass": ["id"], "failed": "scan-failed" }` runs another action after the commit, in the background, as the same user. A refusal or an error runs `failed` with the same values and `reason`. It is not tried again unless `tries` says so. Set the state in the action that queues and check it in the action that runs, so no lock is held during a long reading.
 - **Step `file.upload-each`** (`FileUploadEach.cs`): stores every file of a field and runs `steps` once per file; a step reads `field:key`, `fileName`, `size`, `contentType`, `extension`, `hash`. A `key` that was posted is never used.
 - **`action.run` with `askWhenRun: true`**: the right of the other action is asked when the step runs, not beforehand: for a step with a `when` whose right most users do not need.
 - **Model `index.when`**: an expression over `row`; only a record it holds for is found by the semantic search. It says which rows are worth finding; who may find them is the read right and the row access of the model.
@@ -1638,3 +1637,88 @@ Used by the global search, the semantic search, the assistant (`ai.file`) and th
 - **Default access rows of a `permission-set`** (`PermissionDefaults`): a `matrix` row takes `only`: `new-module` (no role has a row of the module yet) or `new-role` (the role is made by this start; for the roles of `RoleCatalog`). `actions` gives the named actions of a module while it has none: `{ "module": "Permit", "roles": ["Viewer"], "actions": ["View"] }`, or `flag` in place of `roles` (every role whose matrix row has that flag). `viewWithAny` lists modules where a role with any right may also view. The rows are added after every set is read; nothing stored is changed.
 - **No default access in C#**: `PermissionService`, `RoleModuleActionService` and `RoleCatalog` hold no module names. `PEMS.Tests/Definitions/DefaultAccessTests.cs` lists every role and right as before; change it together with a definition. A test that needs the default rows calls `ShippedPermissionSets.ApplyDefaultsAsync`.
 - **Entities of a `permission-set`** (`entities`, read by `EntityCatalogDefaults`): what a source, lookup or action may use of a platform entity that has no model access of its own. One entry per entity: `key`, `permissions` (read, create, edit, delete), `roles` (read, write), `fields` (name to `read`, `write` or `read-write`), `grants` (a few fields for another `permission` or `roles`) and `rows` (`any` of `owner`, `member`, `where`, `all`, with `bypass` permissions). There is no C# list any more: a new field or grant is a line in the module's `<module>-entities` set; a table a model adopts still needs none. The entries are read from the shipped package at start, never from a stored definition, so a change in the studio opens no data. `EntityCatalogShippedTests` holds the access per entity as before; change it together with the definition.
+
+## Rights and upgrade (SCRUM-1386): what a search finds, and records that ran in an old workflow
+
+- **`index.parents` holds for the global search too** (`RecordFindable`; spec tests `RecordFindableTests`, `RecordFindableSqlTests`): a model with parents gives a row only with the record it belongs to, in the semantic search and in the global search. Write the parents once, and no rule about the letter or document on the file. A picker is not narrowed.
+- **`legacy.unstarted.assigned`** of an entity flow (`EntityUnstarted`; spec tests `EntityFlowCutoverTests`, `EntityFlowCutoverSqlTests`): `{ "model": "shop.order-step", "match": "order", "employee": "assigned-to", "where": { "status": "Active" } }` names where the person of the open step stands: the field with the record, the field with the employee, and which row is the open step. That person, when active, may take the step beside the people its rule finds, and alone when it finds nobody. Left out: only the rule decides.
+- **`tries`** of the step `action.queue` (`ActionQueueStep`; spec tests `FileAnalysisTests`): `3` starts a run that broke again, after 5 and 10 minutes, before `failed` is run. 1 to 5; left out: once. A refusal is an answer and is not tried again.
+- **A stage an administrator added** (`LegacyStages`; no input): a running record on a stage that is not in the flow goes on from the last known stage it left, the people of that step are found by its rule, and the start log names the added stage. It no longer holds back the carry-over of the other records. To keep such a stage, add it to the flow in the definition editor.
+
+## The place in the side menu (SCRUM-1387)
+
+Read by `MenuSection.cs`, `MenuDefinitions.cs`, `MenuVisibility.cs`; spec tests `MenuDefinitionsTests.cs`, `MenuVisibilityTests.cs`, `MenuByRoleTests.cs`.
+
+- **Module `menu`**: its submenus, each once: `{ "order": 10, "title": { "en": "Shop", "fa": "..." }, "icon": "bi-cart", "items": [ { "kind": "subheading", "key": "shop-stock", "order": 20, "title": { ... } } ] }`.
+- **Model or screen `menu`**: `{ "in": "shop-stock", "order": 1, "icon": "bi-box" }`. The link opens the only page of the container, else its slug address; title and key come from what it opens. `title`, `key`, `icon`, `badge`, `newTab`, `hidden` and another target (`page`, `form`, `model`, `screen`, `url`) only when they differ. Several places: `{ "links": [ ... ] }`. No `menu`: no link.
+- **Who sees it is never written**: the menu asks `DefinitionPipeline.MayOpenAsync`, the check that guards the address, and hides a page that is open to everyone but reads guarded sources only the reader may not read. A submenu without a visible link does not show.
+- `permission` (`Stock.View`, several with `|`) or `roles` only for what the page cannot know: an own condition of the entry, on top of the check. When a page only needs a right, give the page the right, not the entry.
+- What an administrator moved, renamed, added or hid stays. *Show* for a role lifts the own condition of an entry, never the check of its page.
+- **Badge `source:<slug>`**: the count of a data source the reader may read; `source:<slug>:danger` in the warning colour. The badge is written in the place, no C# per badge.
+- **File table by a flag** (SCRUM-1382): the entity that holds the files of records implements `IStoredFile`; `ModelAttachments.cs` finds it by that.
+
+## Lists and forms as before their conversion (SCRUM-1385, batch 2)
+
+**Order and columns of a list**
+- `orderBy` of a record list now also works with `limit`: the order by an expression is made in the database before the rows are cut. An option list takes `order`: one to three fields, `-` for descending.
+- Grid column `formerKey: "revisionNo"`: the name the column had before; a view a user saved with it keeps its place, width and filter.
+- A route row with `filters: true` hands the filters of an old address (`?type=In`) on to the target as `f.type=In`.
+- `path: { separator, own: true }` of a lookup or option list: the own code before the path (`P-101 (Unit 1 / Area 2)`).
+
+**Links that follow a right**
+- A block of `content-blocks` and an action of the `hero` of `record-view` take `permission`; a block also takes `showWhen`. So one list of links stays one list, and each link shows only to who may open it.
+- `$when` of a where takes `with: "Module.Action"` (narrows who holds the right) beside `without`; both may stand with a `param`. Used by `eng-dash-documents`: a chosen discipline narrows only who is not held to the own one.
+
+**Values and texts**
+- Field input `defaultInsteadOfRefuse: true`: a posted value that does not fit (no choice of the field, outside `min` and `max`) is stored as the field's `default`. Not together with `clampInsteadOfRefuse`.
+- `roundEven(x, digits?)`: an exact half goes to the even neighbour. `without(text, start, end)`: the text without every part between the two marks, also a part inside a part. Both are in the server and the browser engine.
+- `texts` of `rows-pipeline`: `{column}` in a text is the value of the row.
+- Search `mark: { when, text }`: a short word behind the subtitle of a hit while the condition over the row holds ("Low stock").
+
+**Flows and reminders**
+- `phase.check`, `phase.record` and `phaseGuard` take `logAs` (the word of the log) and return `status`; the flow instance row has `warnings`; a row action may post `values.id`.
+- A reminder takes `time: "07:30"`, the time of day of its daily run; without it the time of the setting.
+- `reminders.run` takes `recordTypes` as names too: `{ "referrals": "correspondence.letter-referral" }` returns the number of each name for the message (`{referrals}`), beside `{sent}`.
+
+**Files and imports**
+- `file.export` takes `dateFormat` for `{date}` in the file name (server local time); `import.{key}.templateName` is the file name of the template.
+- `groups.<name>.fromRepeat: true` of a staged import: the line that is written takes the child a later line with the same key names; another child on a third line is still an error.
+
+## Sizes: no number where the data stops (SCRUM-1384)
+
+- **`record-aggregate` and `entity-aggregate` group in the database** (`RecordAggregateSql.cs`, `EntityGroups.cs`): a total is over every row the reader may see. `maxRows` is the most groups; more groups are refused, never cut. Do not raise it for a table that grows. Texts are grouped as the database compares them (case does not count).
+- **A filter or a sort by a computed column or a composed label runs in the database** (`RecordComputedSql.cs`, `ExpressionSqlValue.cs`; no input): fields, lookups, counts, earlier columns, the user and the texts of the column. The list is still read into memory (at most 5,000 rows) for a gate, a parameter or a relation column, a source with `limit`, a count of another source, the texts of a number, and the functions without a SQL form (`matches`, `replace`, `localTime`, the text of a number with a fraction). Write a column a user sorts by without them.
+- **A `rows-pipeline` reads its source page by page** (`RowsPipelineBatches.cs`): the first `where`, `compute`, `select`, `texts`, `split`, `unpivot` and `join` stages run on every page, and only what they leave is held; `maxRows` counts the rows held. A `group` right after them with `count`, `sum`, `min`, `max`, `first` and `last` is folded page by page; a `limit` right after them ends the read. So put a `where` first, and do not sort what the source already sorts. A pipeline of only one-to-one stages gives its page from the same page of its source.
+- **`rows:column` in the `args` of a `join`** (with `match`): the source is asked for the values of all the rows together, 500 at a time (`"args": { "equipmentId": "rows:equipmentId" }`). Use it for a joined source as large as the rows; a joined pipeline takes the filter with `pass`. Used by `strategy-coverage-rows`, `strategy-tag-fit`, `strategy-candidates`.
+- An `in` filter takes up to 1,000 values in every list; more is refused (it was cut after 50 or 100).
+- **`file.export` writes a csv or xlsx page by page** to a file on disk (`ExportFiles.cs`): leave `maxRows` out and every row the reader may see is in the file (a worksheet holds 1,048,575 rows). `maxRows` stays for a `pdf` (5,000 when left out), whose pages are laid out together.
+- A dataset of a `workbook` or `pdf` source holds at most 50,000 rows, and `simulate` takes at most 100,000 runs and 5,000,000 stops: more is refused with a text, never cut.
+- **`"all": true`** of `record.create-rows`, `record.update-where`, `record.bulk` with a `source` and `rows.read` (`RowsInBatches.cs`), in place of `maxRows`: every row, however many. Only the ids are held; the rows are read again 500 at a time, so a row an earlier one took out of the source is left out. No argument of the source may be called `id`; a pipeline source takes `"pass": ["id"]`. Use it where the condition is narrow and the count is not known (the children of one record, what is due); without it a step refuses more than its number, which stops a condition that is too wide. Used by `strategy-activate`, `maintenance-plan-generate-due`, `transmittal-create`.
+- `lines` without a `limit` gives every line. A list of a request (`"in": "param:ids"`) may have any length: above 1,000 values it is one parameter the database reads.
+- **Form field `"searched": true`** (`OptionSearch.cs`, `FormOptionsController.cs`): a `select` or `multiSelect` with `optionsFrom` (or `optionsSource`) whose choices come 20 at a time while the user types or scrolls, from the same source, permission and row access (`GET /f/{form}/options/{field}?q=&page=`, only for who may open the form). The form reads the options of the chosen values only, which label the field and check the post. Every typed word must be in the label; a list of places with `path` is searched by the label of the place itself and shows its path. Use it for every choice out of a table that grows, in place of a `limit` or `maxRows`; `searchSource` stays for a choice over the global search. `record-options` and `entity-options` search in the database; another provider, and a source with `first`, `exclude`, `keepCurrent` or a composed `value`, is searched in its list as read. Used by the forms of data books, vendor documents, engineering documents, work requests, work orders and receipts.
+- **Page filter `"searched": true`** (`bindings.filterOptions` of `page-filters`, `PageFilterChoices.cs`): the select of a filter whose `source` is a list of options asks it 20 at a time while the user types (`GET /p/{page}/options/{field}?q=&page=`, only for who may open the page and read the source); the page holds the chosen value only. Use it for every filter over a table that grows, and leave `maxRows` and `limit` out of the source. Not for a grid source: its rows are all read (it was cut after 200), so give the filter a list of options when the table grows. In a component definition used inside a page the list is read whole.
+- A reference sheet of an import template (`template.references`) holds every row of its source; one that does not fit on a sheet (1,048,575 rows) or cannot be read is refused with a text.
+- No `limit` on a `record` or `entity` source a grid shows: the grid pages in the database, and the number is taken before the reader's own filters, so a row beyond it can never be found. It stays for a list that says it is the latest few.
+
+## SCRUM-1383: a refusal says what is wrong, with the values, and all of it
+
+`RefusalTexts.cs` fills every refusal text of a definition the same way: rules, guards, `unique`, `deny`, `refuse` of postings, `values.compute`, `record.read` (`agree`) and staged imports. Tests: `RefusalTextsTests.cs`.
+
+```json
+{ "when": "counts.open > 0", "counts": { "open": { "recordType": "shop.line", "parent": "order", "where": { "done": false } },
+    "lines": { "recordType": "shop.line", "parent": "order", "where": { "done": false }, "measure": "list", "of": "line-no" } },
+  "message": { "en": "Order {number} is {status}: {counts.open} open line(s), numbers {counts.lines}.", "fa": "سفارش {number} در وضعیت {status} است: {counts.open} سطر باز، شماره‌های {counts.lines}." } }
+```
+
+- **`{name}`** a field of the record, **`{root.name}`** a value of a root the condition reads (`row`, `values`, `counts`, `lookups`, `user`, `line`, `balance`), **`{= expression}`** worked out over them. A status and a choice show their title in the language of the text. A wrong root or expression is refused when the definition is loaded.
+- **What the reader may not read is empty in the text**: a field of other roles, a model or a row they do not see. The condition still reads it. Without a known reader only fields without a read role are shown. So write the text so that it also reads well with an empty value.
+- **`measure: "list"`** of a count: the different values of a field (at most 20, then "..."), for the text only.
+- **Every broken rule is told**, each at its field; `together` is gone. `deny` and `refuse` stay a list where the first that holds stops: put the one that explains the others first.
+- The `match` of a rule's count compares the value in the normalized form of the counted field.
+- **`agree` of `record.read`**: `{rows.field}` in its message shows the different values of the rows found.
+- **`messages` of `find` in a staged import** may show the cells the ways ask for: `{column}`, or `{= matches(values['number'], '^[0-9]+$') ? '...' : '...'}`.
+- **`failure` of `action.steps`**, `{ fa, en }`: the refusal when the database could not save the steps; all of them are rolled back. Without it the error goes on as before.
+- A list in a text goes on lines of its own with `\n`: the form and the message of a page keep the line breaks. The lines come from `texts` of `rows.read`.
+- The right is asked first with `not hasPermission('A.B')` as the first `refuse` of the first `values.compute`, when later refusals would tell more than the user should see.
+- A page that has nothing to show says why: a `record-view` without fields whose `notices` have `when`, over a `user-row` or `steps-row` source.
+- Nothing to write for: a step that is not available (names the status and where the step is taken from), a record that is gone (names the model), an action without the right (names the right).

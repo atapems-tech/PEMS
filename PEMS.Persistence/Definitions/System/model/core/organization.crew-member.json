@@ -236,7 +236,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "crew-employees"
+              "optionsFrom": "crew-employees",
+              "searched": true
             },
             {
               "name": "roleId",
@@ -316,7 +317,6 @@
             "sort": [
               "crew.name"
             ],
-            "limit": 5000,
             "lookups": [
               {
                 "name": "crewName",

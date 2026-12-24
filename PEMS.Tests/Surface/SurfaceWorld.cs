@@ -92,7 +92,8 @@ internal sealed class SurfaceWorld : IDisposable
             .AddSingleton<PEMS.Application.Interfaces.IPermissionService>(permissions)
             .AddSingleton<PEMS.Application.Interfaces.IRoleModuleActionService>(new RoleModuleActionService(Db, accessControl))
             .AddSingleton<PEMS.Application.Interfaces.INavigationMenuService>(new NavigationMenuService(Db, new MemoryCache(new MemoryCacheOptions())))
-            .AddSingleton(_ => new DataSourceExecutor(Store, Access, GridProviders!));
+            .AddSingleton(_ => new DataSourceExecutor(Store, Access, GridProviders!))
+            .AddSingleton(_ => Actions());   // action.queue asks the action it queues
         foreach (var rowGrant in ShippedKinds.RowGrantSources()) services.AddSingleton(rowGrant);   // SCRUM-1310: the row grants of the app (staged import batches and rows)
         foreach (var function in ShippedKinds.ModuleFunctions()) services.AddSingleton(function);   // train 7: the named functions of the home, so function.call decides with their permission as Program.cs does
         _scope = services.BuildServiceProvider();
@@ -185,6 +186,10 @@ internal sealed class SurfaceWorld : IDisposable
     /// <summary>The pipeline of the world: with the product's access and its open gates (SCRUM-1312: a page that names a row grant), or open (every definition, to read its parts).</summary>
     public DefinitionPipeline Pipeline(bool open = false)
         => new(Store, open ? Open : Access, [], Plans, open ? null : new IDefinitionOpenGate[] { new RowGrantOpenGate(_scope.GetRequiredService<IServiceScopeFactory>()) });
+
+    /// <summary>SCRUM-1387: what decides about the entries of the side menu, over the pipeline and the data sources of the world.</summary>
+    public PEMS.Web.Navigation.MenuVisibility MenuVisibility
+        => new(Pipeline(), _scope.GetRequiredService<DataSourceExecutor>(), Store, Access, new NavigationVisibilityOverrideService(Db), Db, _scope);
 
     public PageRenderer Renderer(bool open = false)
         => new(_ui.GetRequiredService<IPemsComponentRenderer>(), _ui.GetRequiredService<ComponentManifestCatalog>(), Store, data: null, access: open ? Open : Access);

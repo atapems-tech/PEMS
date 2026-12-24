@@ -19,6 +19,40 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/dw-document-counts": {
+      "key": "dw-document-counts",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "EngineeringDocument",
+        "groupBy": "DisciplineId",
+        "maxRows": 200000,
+        "measures": [
+          {
+            "fn": "count",
+            "name": "documents"
+          },
+          {
+            "fn": "count",
+            "name": "pending",
+            "where": {
+              "Status": {
+                "in": [
+                  "Submitted",
+                  "Checked"
+                ]
+              }
+            }
+          }
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "permission": "DisciplineWorkspace.View",
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/dw-documents": {
       "key": "dw-documents",
       "kind": "data-source",
@@ -30,7 +64,6 @@
           "Status",
           "CreatedDate"
         ],
-        "limit": 50,
         "sort": [
           "-CreatedDate"
         ],
@@ -66,6 +99,28 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/dw-equipment-counts": {
+      "key": "dw-equipment-counts",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Equipment",
+        "groupBy": "DisciplineId",
+        "maxRows": 200000,
+        "measures": [
+          {
+            "fn": "count",
+            "name": "equipment"
+          }
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "permission": "DisciplineWorkspace.View",
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/dw-mrs": {
       "key": "dw-mrs",
       "kind": "data-source",
@@ -75,7 +130,6 @@
           "MRNumber",
           "Status"
         ],
-        "limit": 50,
         "where": {
           "DisciplineId": "param:disciplineId",
           "ProjectId": "param:projectId?"
@@ -104,18 +158,92 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/dw-rows": {
+      "key": "dw-rows",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "active": "is-active",
+          "disciplineId": "id"
+        },
+        "fields": [
+          "id",
+          "code",
+          "name",
+          "is-active"
+        ],
+        "recordType": "organization.discipline",
+        "sort": [
+          "name"
+        ],
+        "where": {
+          "id": "param:id?"
+        }
+      },
+      "permission": "DisciplineWorkspace.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/dw-summary": {
       "key": "dw-summary",
       "kind": "data-source",
       "parameters": {
         "args": {
-          "id": "param:id?",
-          "projectId": "param:projectId?"
+          "id": "param:id"
         },
-        "filterRows": true,
-        "query": "documents.discipline-workspace-summary"
+        "permission": "DisciplineWorkspace.View",
+        "source": "dw-totals",
+        "stages": [
+          {
+            "compute": {
+              "documents": "row.documentsCount",
+              "equipment": "row.equipmentCount",
+              "openTasks": "row.openTasksCount",
+              "overdueTasks": "row.overdueTasksCount",
+              "pending": "row.pendingDocumentsCount",
+              "title": "row.code + ' - ' + row.name",
+              "vdrItems": "row.vDRItemsCount"
+            }
+          }
+        ]
       },
-      "provider": "computed",
+      "permission": "DisciplineWorkspace.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/dw-task-counts": {
+      "key": "dw-task-counts",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "DisciplineTask",
+        "groupBy": "DisciplineId",
+        "maxRows": 200000,
+        "measures": [
+          {
+            "fn": "count",
+            "name": "open"
+          },
+          {
+            "fn": "count",
+            "name": "overdue",
+            "where": {
+              "DueDate": {
+                "lt": "$now"
+              }
+            }
+          }
+        ],
+        "where": {
+          "IsActive": true,
+          "Status": {
+            "ne": "Completed"
+          }
+        }
+      },
+      "permission": "DisciplineWorkspace.View",
+      "provider": "entity-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -164,18 +292,200 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/dw-totals": {
+      "key": "dw-totals",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "id": "param:id?"
+        },
+        "permission": "DisciplineWorkspace.View",
+        "source": "dw-rows",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "documentsCount": "documents",
+                "pendingDocumentsCount": "pending"
+              },
+              "default": 0,
+              "match": {
+                "disciplineId": "disciplineId"
+              },
+              "source": "dw-document-counts"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "equipmentCount": "equipment"
+              },
+              "default": 0,
+              "match": {
+                "disciplineId": "disciplineId"
+              },
+              "source": "dw-equipment-counts"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "openTasksCount": "open",
+                "overdueTasksCount": "overdue"
+              },
+              "default": 0,
+              "match": {
+                "disciplineId": "disciplineId"
+              },
+              "source": "dw-task-counts"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "vdrById": "items"
+              },
+              "default": 0,
+              "match": {
+                "disciplineId": "discipline"
+              },
+              "source": "dw-vdr-counts"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "vdrByCode": "items"
+              },
+              "default": 0,
+              "match": {
+                "code": "discipline-code"
+              },
+              "source": "dw-vdr-code-counts"
+            }
+          },
+          {
+            "compute": {
+              "vDRItemsCount": "row.vdrById + row.vdrByCode"
+            }
+          }
+        ]
+      },
+      "permission": "DisciplineWorkspace.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/dw-vdr-code-counts": {
+      "key": "dw-vdr-code-counts",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "discipline-code",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "items"
+          }
+        ],
+        "permission": "DisciplineWorkspace.View",
+        "recordType": "vdr.item",
+        "where": {
+          "discipline-code": {
+            "null": false
+          },
+          "notExists": {
+            "match": {
+              "code": "discipline-code",
+              "id": "discipline"
+            },
+            "model": "organization.discipline"
+          }
+        }
+      },
+      "permission": "DisciplineWorkspace.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/dw-vdr-counts": {
+      "key": "dw-vdr-counts",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "discipline",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "items"
+          }
+        ],
+        "permission": "DisciplineWorkspace.View",
+        "recordType": "vdr.item",
+        "where": {
+          "discipline": {
+            "null": false
+          }
+        }
+      },
+      "permission": "DisciplineWorkspace.View",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/dw-vdr-items": {
       "key": "dw-vdr-items",
       "kind": "data-source",
       "parameters": {
-        "args": {
-          "id": "param:id?",
-          "projectId": "param:projectId?"
+        "as": {
+          "documentNumber": "document-number",
+          "status": "workflow-status",
+          "vdrItemId": "id",
+          "vendor": "vendorName"
         },
-        "filterRows": true,
-        "query": "documents.discipline-workspace-vdr-items"
+        "fields": [
+          "id",
+          "document-number",
+          "workflow-status",
+          {
+            "hidden": true,
+            "name": "vendor"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "vendor",
+            "label": "Name",
+            "labelAccess": "grid",
+            "name": "vendorName"
+          }
+        ],
+        "permission": "DisciplineWorkspace.View",
+        "recordType": "vdr.item",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "$or": [
+            {
+              "discipline": "param:id"
+            },
+            {
+              "exists": {
+                "match": {
+                  "code": "discipline-code"
+                },
+                "model": "organization.discipline",
+                "where": {
+                  "id": "param:id"
+                }
+              }
+            }
+          ],
+          "is-active": true,
+          "project": "param:projectId?"
+        }
       },
-      "provider": "computed",
+      "permission": "DisciplineWorkspace.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     }
@@ -184,12 +494,19 @@
   "definitions": {
     "data-source": [
       "dw-disciplines",
+      "dw-document-counts",
       "dw-documents",
       "dw-equipment",
+      "dw-equipment-counts",
       "dw-mrs",
       "dw-projects",
+      "dw-rows",
       "dw-summary",
+      "dw-task-counts",
       "dw-tasks",
+      "dw-totals",
+      "dw-vdr-code-counts",
+      "dw-vdr-counts",
       "dw-vdr-items"
     ]
   },
@@ -295,12 +612,19 @@
     "DisciplineEngineer": {
       "may": {
         "/d/dw-disciplines": true,
+        "/d/dw-document-counts": true,
         "/d/dw-documents": true,
         "/d/dw-equipment": true,
+        "/d/dw-equipment-counts": true,
         "/d/dw-mrs": true,
         "/d/dw-projects": true,
+        "/d/dw-rows": true,
         "/d/dw-summary": true,
+        "/d/dw-task-counts": true,
         "/d/dw-tasks": true,
+        "/d/dw-totals": true,
+        "/d/dw-vdr-code-counts": true,
+        "/d/dw-vdr-counts": true,
         "/d/dw-vdr-items": true
       },
       "menu": {},
@@ -309,12 +633,19 @@
     "DocumentController": {
       "may": {
         "/d/dw-disciplines": true,
+        "/d/dw-document-counts": true,
         "/d/dw-documents": true,
         "/d/dw-equipment": true,
+        "/d/dw-equipment-counts": true,
         "/d/dw-mrs": true,
         "/d/dw-projects": true,
+        "/d/dw-rows": true,
         "/d/dw-summary": true,
+        "/d/dw-task-counts": true,
         "/d/dw-tasks": true,
+        "/d/dw-totals": true,
+        "/d/dw-vdr-code-counts": true,
+        "/d/dw-vdr-counts": true,
         "/d/dw-vdr-items": true
       },
       "menu": {},
@@ -323,12 +654,19 @@
     "EngineeringManager": {
       "may": {
         "/d/dw-disciplines": true,
+        "/d/dw-document-counts": true,
         "/d/dw-documents": true,
         "/d/dw-equipment": true,
+        "/d/dw-equipment-counts": true,
         "/d/dw-mrs": true,
         "/d/dw-projects": true,
+        "/d/dw-rows": true,
         "/d/dw-summary": true,
+        "/d/dw-task-counts": true,
         "/d/dw-tasks": true,
+        "/d/dw-totals": true,
+        "/d/dw-vdr-code-counts": true,
+        "/d/dw-vdr-counts": true,
         "/d/dw-vdr-items": true
       },
       "menu": {},
@@ -337,12 +675,19 @@
     "EngineeringSupervisor": {
       "may": {
         "/d/dw-disciplines": true,
+        "/d/dw-document-counts": true,
         "/d/dw-documents": true,
         "/d/dw-equipment": true,
+        "/d/dw-equipment-counts": true,
         "/d/dw-mrs": true,
         "/d/dw-projects": true,
+        "/d/dw-rows": true,
         "/d/dw-summary": true,
+        "/d/dw-task-counts": true,
         "/d/dw-tasks": true,
+        "/d/dw-totals": true,
+        "/d/dw-vdr-code-counts": true,
+        "/d/dw-vdr-counts": true,
         "/d/dw-vdr-items": true
       },
       "menu": {},
@@ -798,12 +1143,19 @@
     "SystemAdmin": {
       "may": {
         "/d/dw-disciplines": true,
+        "/d/dw-document-counts": true,
         "/d/dw-documents": true,
         "/d/dw-equipment": true,
+        "/d/dw-equipment-counts": true,
         "/d/dw-mrs": true,
         "/d/dw-projects": true,
+        "/d/dw-rows": true,
         "/d/dw-summary": true,
+        "/d/dw-task-counts": true,
         "/d/dw-tasks": true,
+        "/d/dw-totals": true,
+        "/d/dw-vdr-code-counts": true,
+        "/d/dw-vdr-counts": true,
         "/d/dw-vdr-items": true
       },
       "menu": {},
@@ -812,12 +1164,19 @@
     "Viewer": {
       "may": {
         "/d/dw-disciplines": true,
+        "/d/dw-document-counts": true,
         "/d/dw-documents": true,
         "/d/dw-equipment": true,
+        "/d/dw-equipment-counts": true,
         "/d/dw-mrs": true,
         "/d/dw-projects": true,
+        "/d/dw-rows": true,
         "/d/dw-summary": true,
+        "/d/dw-task-counts": true,
         "/d/dw-tasks": true,
+        "/d/dw-totals": true,
+        "/d/dw-vdr-code-counts": true,
+        "/d/dw-vdr-counts": true,
         "/d/dw-vdr-items": true
       },
       "menu": {},

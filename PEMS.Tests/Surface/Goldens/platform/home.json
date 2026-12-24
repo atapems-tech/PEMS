@@ -1,17 +1,187 @@
 {
   "addresses": {
+    "/d/home-attachments": {
+      "key": "home-attachments",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "DocumentAttachment",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "failed",
+            "where": {
+              "AIStatus": "Failed"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "intake",
+            "where": {
+              "IntakeStage": {
+                "notIn": [
+                  "Routed",
+                  "Rejected"
+                ],
+                "null": false
+              }
+            }
+          }
+        ],
+        "openCounts": true
+      },
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/home-attention": {
       "key": "home-attention",
       "kind": "data-source",
       "parameters": {
-        "action": "Attention",
-        "args": {
-          "userName": "context:userName",
-          "userRoles": "context:roles"
+        "figures": {
+          "done": {
+            "column": "done",
+            "source": "setup-state"
+          },
+          "employee": {
+            "column": "employee",
+            "source": "home-me"
+          },
+          "other": {
+            "column": "other",
+            "else": 0,
+            "source": "my-work-counts"
+          },
+          "percent": {
+            "column": "percent",
+            "source": "setup-state"
+          },
+          "permits": {
+            "column": "permits",
+            "else": 0,
+            "source": "my-work-counts"
+          },
+          "referrals": {
+            "column": "mine",
+            "else": 0,
+            "source": "home-referrals"
+          },
+          "reviews": {
+            "column": "number",
+            "else": 0,
+            "source": "home-reviews"
+          },
+          "total": {
+            "column": "total",
+            "source": "setup-state"
+          },
+          "waiting": {
+            "column": "activePending",
+            "else": 0,
+            "source": "home-documents"
+          },
+          "workOrders": {
+            "column": "mine",
+            "else": 0,
+            "source": "home-work-orders"
+          }
         },
-        "model": "Home"
+        "rows": [
+          {
+            "columns": {
+              "count": "figures.permits",
+              "name": {
+                "en": "Permit approvals waiting for you",
+                "fa": "مجوزهای کار در انتظار تأیید شما"
+              },
+              "url": "'/p/permits?pendingMyApproval=true'"
+            },
+            "when": "figures.employee == 'yes' and (hasPermission('Permit.Approve') or hasPermission('Permit.Reject'))"
+          },
+          {
+            "columns": {
+              "count": "figures.workOrders",
+              "name": {
+                "en": "Work orders assigned to you",
+                "fa": "دستورکارهای واگذارشده به شما"
+              },
+              "url": "'/p/work-orders-mine'"
+            },
+            "when": "figures.employee == 'yes' and hasPermission('WorkOrder.View')"
+          },
+          {
+            "columns": {
+              "count": "figures.referrals",
+              "name": {
+                "en": "Referrals requiring your action",
+                "fa": "ارجاعات نیازمند اقدام شما"
+              },
+              "url": "'/p/letter-my-referrals'"
+            },
+            "when": "figures.employee == 'yes'"
+          },
+          {
+            "columns": {
+              "count": "if(hasPermission('EngineeringDocuments.ViewAllDisciplines'), figures.waiting, figures.reviews)",
+              "name": {
+                "en": "Documents awaiting your review",
+                "fa": "مدارک در انتظار بازبینی شما"
+              },
+              "url": "'/p/eng-docs'"
+            },
+            "when": "figures.employee == 'yes'"
+          },
+          {
+            "columns": {
+              "count": "figures.other",
+              "name": {
+                "en": "Other approvals",
+                "fa": "سایر تأییدها"
+              },
+              "url": "'/p/my-work'"
+            },
+            "when": "figures.employee == 'yes' and figures.other > 0"
+          },
+          {
+            "columns": {
+              "count": {
+                "en": "{percent}%",
+                "fa": "{percent}٪"
+              },
+              "name": {
+                "en": "System Setup: {done} of {total} setup areas ready",
+                "fa": "راه‌اندازی سامانه: {done} از {total} بخش راه‌اندازی آماده است"
+              },
+              "url": "'/p/quick-setup'"
+            },
+            "when": "hasPermission('Setup.View') and !isEmpty(figures.total) and figures.done < figures.total"
+          }
+        ]
       },
-      "provider": "operation",
+      "provider": "figures",
+      "serves": "grid"
+    },
+    "/d/home-contracts": {
+      "key": "home-contracts",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "recordType": "supply.contract",
+        "where": {
+          "state": {
+            "in": [
+              "effective",
+              "active"
+            ]
+          }
+        }
+      },
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -19,11 +189,151 @@
       "key": "home-disciplines",
       "kind": "data-source",
       "parameters": {
-        "action": "Disciplines",
-        "args": {},
-        "model": "Home"
+        "groupBy": "discipline",
+        "limit": 8,
+        "lookups": [
+          {
+            "field": "discipline",
+            "label": "Name",
+            "name": "name"
+          }
+        ],
+        "measures": [
+          {
+            "fn": "count",
+            "name": "total"
+          },
+          {
+            "fn": "count",
+            "name": "approved",
+            "where": {
+              "status": "Approved"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "pending",
+            "where": {
+              "status": {
+                "in": [
+                  "Submitted",
+                  "Checked"
+                ]
+              }
+            }
+          },
+          {
+            "expr": "round(measures.approved * 100 / measures.total, 0)",
+            "fn": "expr",
+            "name": "approvedPercent"
+          }
+        ],
+        "openCounts": true,
+        "recordType": "documents.item",
+        "sort": [
+          "-total"
+        ],
+        "where": {
+          "discipline": {
+            "null": false
+          }
+        }
       },
-      "provider": "operation",
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/home-documents": {
+      "key": "home-documents",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "documents"
+          },
+          {
+            "fn": "count",
+            "name": "pendingApproval",
+            "where": {
+              "status": {
+                "in": [
+                  "Submitted",
+                  "Checked"
+                ]
+              }
+            }
+          },
+          {
+            "fn": "count",
+            "name": "rejected",
+            "where": {
+              "$or": [
+                {},
+                {
+                  "comment-status": {
+                    "in": [
+                      "",
+                      "RE"
+                    ]
+                  }
+                }
+              ],
+              "status": "Rejected"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "returnedWithComments",
+            "where": {
+              "comment-status": {
+                "in": [
+                  "CO",
+                  "AC"
+                ]
+              },
+              "status": "Rejected"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "activePending",
+            "where": {
+              "is-active": true,
+              "status": {
+                "in": [
+                  "Submitted",
+                  "Checked"
+                ]
+              }
+            }
+          }
+        ],
+        "openCounts": true,
+        "recordType": "documents.item"
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/home-documents-by-state": {
+      "key": "home-documents-by-state",
+      "kind": "data-source",
+      "parameters": {
+        "groupBy": "status",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "recordType": "documents.item",
+        "sort": [
+          "-number"
+        ]
+      },
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -31,11 +341,76 @@
       "key": "home-documents-by-status",
       "kind": "data-source",
       "parameters": {
-        "action": "DocumentsByStatus",
-        "args": {},
-        "model": "Home"
+        "source": "home-documents-by-state",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "label": "name"
+              },
+              "match": {
+                "status": "status"
+              },
+              "source": "home-status-names"
+            }
+          },
+          {
+            "compute": {
+              "name": "coalesce(row.label, row.status)"
+            }
+          },
+          {
+            "select": {
+              "name": "name",
+              "number": "number"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/home-documents-newest": {
+      "key": "home-documents-newest",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id",
+          "document-no",
+          "title",
+          {
+            "hidden": true,
+            "name": "created-at"
+          }
+        ],
+        "limit": 5,
+        "recordType": "documents.item",
+        "sort": [
+          "-created-at"
+        ],
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/home-equipment": {
+      "key": "home-equipment",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Equipment",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true
+      },
+      "provider": "entity-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -43,25 +418,531 @@
       "key": "home-kpis",
       "kind": "data-source",
       "parameters": {
-        "action": "Kpis",
-        "args": {},
-        "model": "Home"
+        "figures": {
+          "activeContracts": {
+            "column": "number",
+            "else": 0,
+            "source": "home-contracts"
+          },
+          "aiAlerts": {
+            "column": "failed",
+            "else": 0,
+            "source": "home-attachments"
+          },
+          "documents": {
+            "column": "documents",
+            "else": 0,
+            "source": "home-documents"
+          },
+          "equipment": {
+            "column": "number",
+            "else": 0,
+            "source": "home-equipment"
+          },
+          "openMr": {
+            "column": "number",
+            "else": 0,
+            "source": "home-requisitions"
+          },
+          "openRevisions": {
+            "column": "number",
+            "else": 0,
+            "source": "home-revisions"
+          },
+          "openWorkOrders": {
+            "column": "number",
+            "else": 0,
+            "source": "home-work-orders"
+          },
+          "pendingApproval": {
+            "column": "pendingApproval",
+            "else": 0,
+            "source": "home-documents"
+          },
+          "projects": {
+            "column": "number",
+            "else": 0,
+            "source": "home-projects"
+          },
+          "rejected": {
+            "column": "rejected",
+            "else": 0,
+            "source": "home-documents"
+          },
+          "returnedWithComments": {
+            "column": "returnedWithComments",
+            "else": 0,
+            "source": "home-documents"
+          },
+          "transmittals": {
+            "column": "number",
+            "else": 0,
+            "source": "home-transmittals"
+          }
+        }
       },
-      "provider": "operation",
+      "provider": "figures",
+      "serves": "grid"
+    },
+    "/d/home-me": {
+      "key": "home-me",
+      "kind": "data-source",
+      "parameters": {
+        "computed": [
+          {
+            "expression": "if(user.employee == null, 'no', 'yes')",
+            "name": "employee"
+          }
+        ]
+      },
+      "provider": "user-row",
+      "serves": "grid"
+    },
+    "/d/home-newest-documents": {
+      "key": "home-newest-documents",
+      "kind": "data-source",
+      "parameters": {
+        "source": "home-documents-newest",
+        "stages": [
+          {
+            "compute": {
+              "text": "row['document-no'] + ' - ' + row.title"
+            }
+          },
+          {
+            "limit": 5
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
       "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/home-projects": {
+      "key": "home-projects",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Project",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/home-referrals": {
+      "key": "home-referrals",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "mine",
+            "where": {
+              "employee": "$userEmployee"
+            }
+          },
+          {
+            "fn": "count",
+            "name": "overdue",
+            "where": {
+              "due-date": {
+                "lt": "$now"
+              }
+            }
+          }
+        ],
+        "openCounts": true,
+        "recordType": "correspondence.letter-referral",
+        "where": {
+          "status": {
+            "ne": "Completed"
+          }
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/home-requisitions": {
+      "key": "home-requisitions",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "recordType": "supply.material-requisition",
+        "where": {
+          "is-active": true,
+          "state": {
+            "notIn": [
+              "closed",
+              "cancelled"
+            ]
+          }
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/home-reviews": {
+      "key": "home-reviews",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "recordType": "documents.item",
+        "where": {
+          "$or": [
+            {
+              "discipline": "$userDisciplines"
+            },
+            {}
+          ],
+          "is-active": true,
+          "status": "IDC Review"
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/home-revisions": {
+      "key": "home-revisions",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "recordType": "documents.revision",
+        "where": {
+          "is-active": true,
+          "status": {
+            "ne": "Approved"
+          }
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/home-status-names": {
+      "key": "home-status-names",
+      "kind": "data-source",
+      "parameters": {
+        "rows": [
+          {
+            "columns": {
+              "name": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "status": "'Draft'"
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Submitted",
+                "fa": "ارسال‌شده"
+              },
+              "status": "'Submitted'"
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Checked",
+                "fa": "بررسی‌شده"
+              },
+              "status": "'Checked'"
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Approved",
+                "fa": "تأییدشده"
+              },
+              "status": "'Approved'"
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Rejected",
+                "fa": "ردشده"
+              },
+              "status": "'Rejected'"
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Issued",
+                "fa": "صادرشده"
+              },
+              "status": "'Issued'"
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "IDC Review",
+                "fa": "بازبینی بین دیسیپلینی (IDC)"
+              },
+              "status": "'IDC Review'"
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Client Approved",
+                "fa": "تأیید کارفرما"
+              },
+              "status": "'Client Approved'"
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Archived",
+                "fa": "بایگانی‌شده"
+              },
+              "status": "'Archived'"
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Under Review",
+                "fa": "در حال بازبینی"
+              },
+              "status": "'Under Review'"
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Closed",
+                "fa": "بسته‌شده"
+              },
+              "status": "'Closed'"
+            }
+          },
+          {
+            "columns": {
+              "name": {
+                "en": "Cancelled",
+                "fa": "لغوشده"
+              },
+              "status": "'Cancelled'"
+            }
+          }
+        ]
+      },
+      "provider": "figures",
+      "serves": "grid"
+    },
+    "/d/home-transmittals": {
+      "key": "home-transmittals",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          }
+        ],
+        "openCounts": true,
+        "recordType": "documents.transmittal",
+        "where": {
+          "is-active": true
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/home-widget-values": {
+      "key": "home-widget-values",
+      "kind": "data-source",
+      "parameters": {
+        "figures": {
+          "intake": {
+            "column": "intake",
+            "else": 0,
+            "source": "home-attachments"
+          },
+          "mine": {
+            "column": "mine",
+            "else": 0,
+            "source": "home-referrals"
+          },
+          "newest": {
+            "column": "text",
+            "join": " | ",
+            "source": "home-newest-documents"
+          },
+          "overdue": {
+            "column": "overdue",
+            "else": 0,
+            "source": "home-referrals"
+          },
+          "pending": {
+            "column": "activePending",
+            "else": 0,
+            "source": "home-documents"
+          },
+          "vendor": {
+            "column": "count",
+            "else": 0,
+            "source": "widget-vdrsummary"
+          }
+        },
+        "rows": [
+          {
+            "columns": {
+              "value": "figures.pending",
+              "widgetKey": "'PendingDocuments'"
+            }
+          },
+          {
+            "columns": {
+              "value": "figures.mine",
+              "widgetKey": "'MyReferrals'"
+            }
+          },
+          {
+            "columns": {
+              "value": "figures.overdue",
+              "widgetKey": "'OverdueLetters'"
+            }
+          },
+          {
+            "columns": {
+              "value": "figures.newest",
+              "widgetKey": "'RecentDocuments'"
+            },
+            "when": "!isEmpty(figures.newest)"
+          },
+          {
+            "columns": {
+              "value": {
+                "en": "Nothing to show",
+                "fa": "موردی برای نمایش وجود ندارد"
+              },
+              "widgetKey": "'RecentDocuments'"
+            },
+            "when": "isEmpty(figures.newest)"
+          },
+          {
+            "columns": {
+              "value": "figures.vendor",
+              "widgetKey": "'VDRSummary'"
+            }
+          },
+          {
+            "columns": {
+              "value": "figures.intake",
+              "widgetKey": "'IntakeSummary'"
+            }
+          }
+        ]
+      },
+      "provider": "figures",
       "serves": "grid"
     },
     "/d/home-widgets": {
       "key": "home-widgets",
       "kind": "data-source",
       "parameters": {
-        "action": "Widgets",
-        "args": {
-          "userName": "context:userName"
-        },
-        "model": "Home"
+        "source": "dashboard-layout-grid",
+        "stages": [
+          {
+            "where": "row.isVisible"
+          },
+          {
+            "join": {
+              "columns": {
+                "value": "value"
+              },
+              "default": 0,
+              "match": {
+                "widgetKey": "widgetKey"
+              },
+              "source": "home-widget-values"
+            }
+          },
+          {
+            "sort": [
+              "displayOrder"
+            ]
+          },
+          {
+            "select": {
+              "title": "name",
+              "value": "value"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/home-work-orders": {
+      "key": "home-work-orders",
+      "kind": "data-source",
+      "parameters": {
+        "measures": [
+          {
+            "fn": "count",
+            "name": "number"
+          },
+          {
+            "fn": "count",
+            "name": "mine",
+            "where": {
+              "assigned-employee": "$userEmployee"
+            }
+          }
+        ],
+        "openCounts": true,
+        "recordType": "work.work-order",
+        "where": {
+          "is-active": true,
+          "status": {
+            "notIn": [
+              "Closed",
+              "Completed"
+            ]
+          }
+        }
+      },
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -195,7 +1076,7 @@
         },
         "disciplines": {
           "columnOrder": [
-            "discipline",
+            "name",
             "total",
             "approved",
             "pending",
@@ -236,7 +1117,7 @@
               "type": "number",
               "width": 120
             },
-            "discipline": {
+            "name": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -246,7 +1127,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "discipline",
+              "key": "name",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -468,11 +1349,28 @@
   "appliers": {},
   "definitions": {
     "data-source": [
+      "home-attachments",
       "home-attention",
+      "home-contracts",
       "home-disciplines",
+      "home-documents",
+      "home-documents-by-state",
       "home-documents-by-status",
+      "home-documents-newest",
+      "home-equipment",
       "home-kpis",
-      "home-widgets"
+      "home-me",
+      "home-newest-documents",
+      "home-projects",
+      "home-referrals",
+      "home-requisitions",
+      "home-reviews",
+      "home-revisions",
+      "home-status-names",
+      "home-transmittals",
+      "home-widget-values",
+      "home-widgets",
+      "home-work-orders"
     ],
     "page": [
       "home"
@@ -488,6 +1386,10 @@
       "kind": "Link",
       "order": 10,
       "rule": "Always",
+      "title": {
+        "en": "Dashboard",
+        "fa": "داشبورد"
+      },
       "titleKey": "Dashboard",
       "url": "/p/home"
     }
@@ -495,11 +1397,28 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -537,11 +1456,28 @@
     },
     "Admin": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -579,11 +1515,28 @@
     },
     "Avl.Manager": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -621,11 +1574,28 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -663,11 +1633,28 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -705,11 +1692,28 @@
     },
     "ContractManager": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -747,11 +1751,28 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -789,11 +1810,28 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -831,11 +1869,28 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -873,11 +1928,28 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -915,11 +1987,28 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -957,11 +2046,28 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -999,11 +2105,28 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1041,11 +2164,28 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1083,11 +2223,28 @@
     },
     "DocumentController": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1125,11 +2282,28 @@
     },
     "EngineeringManager": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1167,11 +2341,28 @@
     },
     "EngineeringSupervisor": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1209,11 +2400,28 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1251,11 +2459,28 @@
     },
     "Erm.Committee": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1293,11 +2518,28 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1335,11 +2577,28 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1377,11 +2636,28 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1419,11 +2695,28 @@
     },
     "Finance": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1461,11 +2754,28 @@
     },
     "HSE": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1503,11 +2813,28 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1545,11 +2872,28 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1587,11 +2931,28 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1629,11 +2990,28 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1671,11 +3049,28 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1713,11 +3108,28 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1755,11 +3167,28 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1797,11 +3226,28 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1839,11 +3285,28 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1881,11 +3344,28 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1923,11 +3403,28 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -1965,11 +3462,28 @@
     },
     "Legal": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2007,11 +3521,28 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2049,11 +3580,28 @@
     },
     "MNT.Expert": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2091,11 +3639,28 @@
     },
     "MNT.Manager": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2133,11 +3698,28 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2175,11 +3757,28 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2217,11 +3816,28 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2259,11 +3875,28 @@
     },
     "MaintenanceEngineer": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2301,11 +3934,28 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2343,11 +3993,28 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2385,11 +4052,28 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2427,11 +4111,28 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2469,11 +4170,28 @@
     },
     "PRC.Manager": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2511,11 +4229,28 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2553,11 +4288,28 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2595,11 +4347,28 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2637,11 +4406,28 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2679,11 +4465,28 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2721,11 +4524,28 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2763,11 +4583,28 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2805,11 +4642,28 @@
     },
     "QAManager": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2847,11 +4701,28 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2889,11 +4760,28 @@
     },
     "Services.Analyst": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2931,11 +4819,28 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -2973,11 +4878,28 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3015,11 +4937,28 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3057,11 +4996,28 @@
     },
     "Services.Manager": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3099,11 +5055,28 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3141,11 +5114,28 @@
     },
     "Services.Requester": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3183,11 +5173,28 @@
     },
     "Services.Security": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3225,11 +5232,28 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3267,11 +5291,28 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3309,11 +5350,28 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3351,11 +5409,28 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3393,11 +5468,28 @@
     },
     "Supply.Committee": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3435,11 +5527,28 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3477,11 +5586,28 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3519,11 +5645,28 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3561,11 +5704,28 @@
     },
     "Supply.Manager": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3603,11 +5763,28 @@
     },
     "Supply.Planner": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3645,11 +5822,28 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3687,11 +5881,28 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3729,11 +5940,28 @@
     },
     "Survey.Manager": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3771,11 +5999,28 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3813,11 +6058,28 @@
     },
     "SystemAdmin": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3855,11 +6117,28 @@
     },
     "Viewer": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3897,11 +6176,28 @@
     },
     "WH.Manager": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {
@@ -3939,11 +6235,28 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/d/home-attachments": true,
         "/d/home-attention": true,
+        "/d/home-contracts": true,
         "/d/home-disciplines": true,
+        "/d/home-documents": true,
+        "/d/home-documents-by-state": true,
         "/d/home-documents-by-status": true,
+        "/d/home-documents-newest": true,
+        "/d/home-equipment": true,
         "/d/home-kpis": true,
+        "/d/home-me": true,
+        "/d/home-newest-documents": true,
+        "/d/home-projects": true,
+        "/d/home-referrals": true,
+        "/d/home-requisitions": true,
+        "/d/home-reviews": true,
+        "/d/home-revisions": true,
+        "/d/home-status-names": true,
+        "/d/home-transmittals": true,
+        "/d/home-widget-values": true,
         "/d/home-widgets": true,
+        "/d/home-work-orders": true,
         "/p/home": true
       },
       "menu": {

@@ -4,8 +4,8 @@ namespace PEMS.Domain.Entities;
 /// طبق سند «PEMS Phase 6 — User Module & Navigation Visibility Architecture»: Visibility یک
 /// لایه‌ی کاملاً جدا از Authorization است (مالک Permission: AccessControlService، مالک Scope: ABAC
 /// موجود، مالک Visibility: همین Entity) - این جدول فقط استثنای دستیِ ادمین را ذخیره می‌کند، نه
-/// خودِ منبع مجوز را. عمداً سبک و additive: صفر ردیف = صفر تغییر رفتار (Fallback به پیش‌فرض
-/// مجوزمحور و در نهایت MenuAccess موجود). دقیقاً هم‌الگو با RolePermissionGrant
+/// خودِ منبع مجوز را. عمداً سبک و additive: صفر ردیف = صفر تغییر رفتار (Fallback به پیش‌فرض:
+/// حق صفحه‌ی پیوند، MenuVisibility). دقیقاً هم‌الگو با RolePermissionGrant
 /// (RoleId ساده به‌جای Navigation Property به ApplicationRole - پیوند واقعی در EF Configuration).
 ///
 /// «Hidden ≠ Unauthorized»: این جدول هرگز مصرف‌کننده‌ی تصمیم Authorize/Forbid نیست - فقط سایدبار
@@ -19,7 +19,7 @@ public class NavigationVisibilityOverride
     // FK به ApplicationRole.Id (AspNetRoles) - پیوند واقعی در EF Configuration (لایه‌ی Persistence)
     public int RoleId { get; set; }
 
-    // کلید پایدار ماژول (مثلاً "CmmsIntegration") - از NavigationCatalog، نه رشته‌ی آزاد
+    // کلید پایدار ورودی منو (مثلاً "cmms.workorder" یا "sec.cmms")، همان کلید تعریف‌ها
     public string ModuleKey { get; set; } = string.Empty;
 
     // در سطح ماژول Null است؛ برای استثنای یک آیتم مشخص درون ماژول (مثلاً "CmmsIntegration.WorkOrder") پر می‌شود

@@ -20,6 +20,7 @@
         "key": "corp-strategy-objective"
       }
     },
+    "menu": { "in": "corp-strategy", "order": 31, "key": "corp-strategy-objective-link" },
     "pages": {
       "corp-strategy-objective": {
         "version": 1,

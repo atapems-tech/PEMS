@@ -20,6 +20,7 @@
         "key": "erm-kri"
       }
     },
+    "menu": { "in": "erm", "order": 10, "key": "erm-kri-link" },
     "pages": {
       "erm-kri": {
         "version": 1,

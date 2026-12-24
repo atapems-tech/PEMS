@@ -266,6 +266,7 @@
               "kind": "select",
               "required": true,
               "optionsFrom": "rcm-failure-mode-options",
+              "searched": true,
               "optionsArgs": {
                 "equipmentClassId": "equipmentClassId"
               }

@@ -1,29 +1,425 @@
 {
   "addresses": {
     "/a/gas-test-create": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "gas-test-create",
       "kind": "action",
       "parameters": {
-        "action": "Create",
-        "args": {
-          "co": "field:co",
-          "employeeId": "context:employeeId",
-          "equipmentId": "field:equipmentId",
-          "functionalLocationId": "field:functionalLocationId",
-          "h2s": "field:h2s",
-          "instrumentCalibrationDueDate": "field:instrumentCalibrationDueDate",
-          "instrumentTag": "field:instrumentTag",
-          "lel": "field:lel",
-          "location": "field:location",
-          "o2": "field:o2",
-          "otherUnit": "field:otherUnit",
-          "otherValue": "field:otherValue",
-          "permitId": "field:permitId",
-          "testedAt": "field:testedAt"
-        },
-        "model": "GasTest"
+        "steps": [
+          {
+            "as": "permit",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "rowId"
+              },
+              "missing": {
+                "en": "The permit was not found.",
+                "fa": "Permit پیدا نشد."
+              },
+              "permission": "GasTest.Create",
+              "recordType": "permits.permit",
+              "where": {
+                "is-active": true
+              }
+            },
+            "values": {
+              "rowId": "field:permitId"
+            }
+          },
+          {
+            "as": "given",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "No employee belongs to this user.",
+                    "fa": "کارمند مرتبط با این کاربر پیدا نشد."
+                  },
+                  "when": "isEmpty(values.employee)"
+                },
+                {
+                  "message": {
+                    "en": "The place of the test is required.",
+                    "fa": "محل انجام تست الزامی است."
+                  },
+                  "when": "isEmpty(trim(coalesce(values.location, '')))"
+                },
+                {
+                  "message": {
+                    "en": "At least one gas reading is required.",
+                    "fa": "حداقل یک قرائت گاز الزامی است."
+                  },
+                  "when": "isEmpty(values.o2) && isEmpty(values.lel) && isEmpty(values.h2s) && isEmpty(values.co) && isEmpty(values.other)"
+                }
+              ],
+              "values": {
+                "location": "trim(values.location)",
+                "missing": "after((isEmpty(values.o2) ? ', O2' : '') + (isEmpty(values.lel) ? ', LEL' : '') + (isEmpty(values.h2s) ? ', H2S' : '') + (isEmpty(values.co) ? ', CO' : ''), ', ')"
+              }
+            },
+            "values": {
+              "co": "field:co",
+              "employee": "context:employeeId",
+              "h2s": "field:h2s",
+              "lel": "field:lel",
+              "location": "field:location",
+              "o2": "field:o2",
+              "other": "field:otherValue"
+            }
+          },
+          {
+            "as": "rule",
+            "handler": "record.read",
+            "parameters": {
+              "desc": true,
+              "match": {
+                "is-active": "active"
+              },
+              "optional": true,
+              "order": "permit-type",
+              "permission": "GasTest.Create",
+              "recordType": "permits.gas-validity",
+              "where": {
+                "$or": [
+                  {
+                    "permit-type": "param:type"
+                  },
+                  {
+                    "permit-type": {
+                      "null": true
+                    }
+                  }
+                ]
+              }
+            },
+            "values": {
+              "active": "literal:true",
+              "type": "step:permit.permit-type"
+            }
+          },
+          {
+            "as": "valid",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Required parameters are missing: {missing}.",
+                    "fa": "پارامترهای الزامی ثبت نشده‌اند: {missing}."
+                  },
+                  "when": "!isEmpty(values.missing)"
+                },
+                {
+                  "message": {
+                    "en": "The validity period of gas tests is not set for this permit type: contact the administrator.",
+                    "fa": "دوره‌ی اعتبار تست گاز برای این نوع Permit پیکربندی نشده - با مدیر سیستم تماس بگیرید."
+                  },
+                  "when": "values.found != 'true'"
+                },
+                {
+                  "message": {
+                    "en": "The time of the test is not valid.",
+                    "fa": "زمان تست نامعتبره."
+                  },
+                  "when": "isEmpty(addHours(replace(coalesce(values.tested, ''), ' ', 'T'), 0))"
+                }
+              ],
+              "values": {
+                "until": "addHours(replace(values.tested, ' ', 'T'), number(values.minutes) / 60)"
+              }
+            },
+            "values": {
+              "found": "step:rule.found",
+              "minutes": "step:rule.validity-minutes",
+              "missing": "step:given.missing",
+              "tested": "field:testedAt"
+            }
+          },
+          {
+            "as": "o2",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "parameter": "param:parameter",
+                "type": "param:type",
+                "value": "param:value"
+              },
+              "first": {
+                "result": "result"
+              },
+              "source": "gas-reading-result"
+            },
+            "values": {
+              "parameter": "literal:O2",
+              "type": "step:permit.permit-type",
+              "value": "field:o2"
+            }
+          },
+          {
+            "as": "lel",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "parameter": "param:parameter",
+                "type": "param:type",
+                "value": "param:value"
+              },
+              "first": {
+                "result": "result"
+              },
+              "source": "gas-reading-result"
+            },
+            "values": {
+              "parameter": "literal:LEL",
+              "type": "step:permit.permit-type",
+              "value": "field:lel"
+            }
+          },
+          {
+            "as": "h2s",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "parameter": "param:parameter",
+                "type": "param:type",
+                "value": "param:value"
+              },
+              "first": {
+                "result": "result"
+              },
+              "source": "gas-reading-result"
+            },
+            "values": {
+              "parameter": "literal:H2S",
+              "type": "step:permit.permit-type",
+              "value": "field:h2s"
+            }
+          },
+          {
+            "as": "co",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "parameter": "param:parameter",
+                "type": "param:type",
+                "value": "param:value"
+              },
+              "first": {
+                "result": "result"
+              },
+              "source": "gas-reading-result"
+            },
+            "values": {
+              "parameter": "literal:CO",
+              "type": "step:permit.permit-type",
+              "value": "field:co"
+            }
+          },
+          {
+            "as": "otherValue",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "parameter": "param:parameter",
+                "type": "param:type",
+                "value": "param:value"
+              },
+              "first": {
+                "result": "result"
+              },
+              "source": "gas-reading-result"
+            },
+            "values": {
+              "parameter": "literal:Other",
+              "type": "step:permit.permit-type",
+              "value": "field:otherValue"
+            },
+            "when": "!isEmpty(values.otherValue) && !isEmpty(values.otherUnit)"
+          },
+          {
+            "as": "made",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "create",
+              "map": {
+                "calibrationDue": "instrument-calibration-due",
+                "equipmentId": "equipment",
+                "functionalLocationId": "functional-location",
+                "instrumentTag": "instrument-tag",
+                "location": "location",
+                "permitId": "permit",
+                "testedAt": "tested-at",
+                "validUntil": "valid-until"
+              },
+              "recordType": "permits.gas-test"
+            },
+            "values": {
+              "calibrationDue": "field:instrumentCalibrationDueDate",
+              "equipmentId": "field:equipmentId",
+              "functionalLocationId": "field:functionalLocationId",
+              "instrumentTag": "field:instrumentTag",
+              "location": "step:given.location",
+              "permitId": "field:permitId",
+              "testedAt": "field:testedAt",
+              "validUntil": "step:valid.until"
+            }
+          },
+          {
+            "as": "o2Reading",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "result": "Unknown"
+              },
+              "gate": "create",
+              "map": {
+                "parameter": "parameter",
+                "result": "result",
+                "testId": "gas-test",
+                "unit": "unit",
+                "value": "value"
+              },
+              "recordType": "permits.gas-reading"
+            },
+            "values": {
+              "parameter": "literal:O2",
+              "result": "step:o2.result",
+              "testId": "step:made.id",
+              "unit": "literal:%VOL",
+              "value": "field:o2"
+            }
+          },
+          {
+            "as": "lelReading",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "result": "Unknown"
+              },
+              "gate": "create",
+              "map": {
+                "parameter": "parameter",
+                "result": "result",
+                "testId": "gas-test",
+                "unit": "unit",
+                "value": "value"
+              },
+              "recordType": "permits.gas-reading"
+            },
+            "values": {
+              "parameter": "literal:LEL",
+              "result": "step:lel.result",
+              "testId": "step:made.id",
+              "unit": "literal:%LEL",
+              "value": "field:lel"
+            }
+          },
+          {
+            "as": "h2sReading",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "result": "Unknown"
+              },
+              "gate": "create",
+              "map": {
+                "parameter": "parameter",
+                "result": "result",
+                "testId": "gas-test",
+                "unit": "unit",
+                "value": "value"
+              },
+              "recordType": "permits.gas-reading"
+            },
+            "values": {
+              "parameter": "literal:H2S",
+              "result": "step:h2s.result",
+              "testId": "step:made.id",
+              "unit": "literal:PPM",
+              "value": "field:h2s"
+            }
+          },
+          {
+            "as": "coReading",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "result": "Unknown"
+              },
+              "gate": "create",
+              "map": {
+                "parameter": "parameter",
+                "result": "result",
+                "testId": "gas-test",
+                "unit": "unit",
+                "value": "value"
+              },
+              "recordType": "permits.gas-reading"
+            },
+            "values": {
+              "parameter": "literal:CO",
+              "result": "step:co.result",
+              "testId": "step:made.id",
+              "unit": "literal:PPM",
+              "value": "field:co"
+            }
+          },
+          {
+            "as": "otherValueReading",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "result": "Unknown"
+              },
+              "gate": "create",
+              "map": {
+                "parameter": "parameter",
+                "result": "result",
+                "testId": "gas-test",
+                "unit": "unit",
+                "value": "value"
+              },
+              "recordType": "permits.gas-reading"
+            },
+            "values": {
+              "parameter": "literal:Other",
+              "result": "step:otherValue.result",
+              "testId": "step:made.id",
+              "unit": "field:otherUnit",
+              "value": "field:otherValue"
+            },
+            "when": "!isEmpty(values.otherValue) && !isEmpty(values.otherUnit)"
+          },
+          {
+            "as": "pass",
+            "handler": "workflow.transition",
+            "parameters": {
+              "permission": "GasTest.Create",
+              "recordType": "permits.gas-test"
+            },
+            "values": {
+              "id": "step:made.id",
+              "transition": "literal:pass"
+            },
+            "when": "steps.o2.result == 'Pass' && steps.lel.result == 'Pass' && steps.h2s.result == 'Pass' && steps.co.result == 'Pass' && (isEmpty(values.otherValue) || isEmpty(values.otherUnit) || steps.otherValue.result == 'Pass')"
+          },
+          {
+            "as": "fail",
+            "handler": "workflow.transition",
+            "parameters": {
+              "permission": "GasTest.Create",
+              "recordType": "permits.gas-test"
+            },
+            "values": {
+              "id": "step:made.id",
+              "transition": "literal:fail"
+            },
+            "when": "not (steps.o2.result == 'Pass' && steps.lel.result == 'Pass' && steps.h2s.result == 'Pass' && steps.co.result == 'Pass' && (isEmpty(values.otherValue) || isEmpty(values.otherUnit) || steps.otherValue.result == 'Pass'))"
+          }
+        ]
       },
       "permission": "GasTest.Create",
       "redirect": "/Permit/Details/{permitId}",
@@ -33,19 +429,87 @@
       }
     },
     "/a/gas-test-invalidate": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "gas-test-invalidate",
       "kind": "action",
       "parameters": {
-        "action": "Invalidate",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "gasTestId": "field:id",
-          "permitId": "field:permitId",
-          "reason": "field:reason"
-        },
-        "model": "GasTest"
+        "steps": [
+          {
+            "as": "given",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The reason of the invalidation is required.",
+                    "fa": "دلیل ابطال الزامی است."
+                  },
+                  "when": "isEmpty(trim(coalesce(values.reason, '')))"
+                }
+              ],
+              "values": {
+                "ok": "true"
+              }
+            },
+            "values": {
+              "reason": "field:reason"
+            }
+          },
+          {
+            "as": "test",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "rowId"
+              },
+              "missing": {
+                "en": "The gas test was not found.",
+                "fa": "تست گاز پیدا نشد."
+              },
+              "permission": "GasTest.Invalidate",
+              "recordType": "permits.gas-test"
+            },
+            "values": {
+              "rowId": "field:id"
+            }
+          },
+          {
+            "as": "own",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "This gas test does not belong to this permit.",
+                    "fa": "این تست گاز متعلق به این Permit نیست."
+                  },
+                  "when": "number(values.permit) != number(values.posted)"
+                }
+              ],
+              "values": {
+                "ok": "true"
+              }
+            },
+            "values": {
+              "permit": "step:test.permit",
+              "posted": "field:permitId"
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "permission": "GasTest.Invalidate",
+              "recordType": "permits.gas-test"
+            },
+            "values": {
+              "id": "field:id",
+              "reason": "field:reason",
+              "transition": "literal:invalidate"
+            }
+          }
+        ]
       },
       "permission": "GasTest.Invalidate",
       "redirect": "/Permit/Details/{permitId}",
@@ -53,6 +517,77 @@
         "en": "The gas test was invalidated.",
         "fa": "تست گاز باطل شد."
       }
+    },
+    "/d/gas-limit-of": {
+      "key": "gas-limit-of",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "max": "max-value",
+          "min": "min-value"
+        },
+        "fields": [
+          "id",
+          "min-value",
+          "max-value",
+          {
+            "hidden": true,
+            "name": "permit-type"
+          }
+        ],
+        "limit": 1,
+        "permission": "GasTest.Create",
+        "recordType": "permits.gas-limit",
+        "sort": [
+          "-permit-type"
+        ],
+        "where": {
+          "$or": [
+            {
+              "permit-type": "param:type"
+            },
+            {
+              "permit-type": {
+                "null": true
+              }
+            }
+          ],
+          "is-active": true,
+          "parameter": "param:parameter"
+        }
+      },
+      "permission": "GasTest.Create",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/gas-reading-result": {
+      "key": "gas-reading-result",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "parameter": "param:parameter",
+          "type": "param:type"
+        },
+        "source": "gas-limit-of",
+        "stages": [
+          {
+            "compute": {
+              "result": "number(param.value) != null && (row.min == null || number(param.value) >= row.min) && (row.max == null || number(param.value) <= row.max) ? 'Pass' : 'Fail'"
+            }
+          },
+          {
+            "select": {
+              "id": "id",
+              "result": "result"
+            }
+          }
+        ]
+      },
+      "permission": "GasTest.Create",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/f/gas-test-create": {
       "fieldOrder": [
@@ -90,6 +625,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "h2s": {
@@ -113,6 +649,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "instrumentCalibrationDueDate": {
@@ -136,6 +673,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "instrumentTag": {
@@ -160,6 +698,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "lel": {
@@ -183,6 +722,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "location": {
@@ -207,6 +747,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "o2": {
@@ -230,6 +771,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "otherUnit": {
@@ -254,6 +796,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "otherValue": {
@@ -277,6 +820,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -300,6 +844,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "testedAt": {
@@ -324,6 +869,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -372,6 +918,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "h2s": {
@@ -395,6 +942,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "instrumentCalibrationDueDate": {
@@ -418,6 +966,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "instrumentTag": {
@@ -442,6 +991,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "lel": {
@@ -465,6 +1015,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "location": {
@@ -489,6 +1040,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "o2": {
@@ -512,6 +1064,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "otherUnit": {
@@ -536,6 +1089,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "otherValue": {
@@ -559,6 +1113,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -582,6 +1137,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "testedAt": {
@@ -606,6 +1162,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -646,6 +1203,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -669,6 +1227,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -693,6 +1252,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -733,6 +1293,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitId": {
@@ -756,6 +1317,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -780,6 +1342,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -798,6 +1361,10 @@
     "action": [
       "gas-test-create",
       "gas-test-invalidate"
+    ],
+    "data-source": [
+      "gas-limit-of",
+      "gas-reading-result"
     ],
     "form": [
       "gas-test-create",
@@ -965,6 +1532,8 @@
       "may": {
         "/a/gas-test-create": true,
         "/a/gas-test-invalidate": true,
+        "/d/gas-limit-of": true,
+        "/d/gas-reading-result": true,
         "/f/gas-test-create": true,
         "/f/gas-test-create/{id}": true,
         "/f/gas-test-invalidate": true,
@@ -977,6 +1546,8 @@
       "may": {
         "/a/gas-test-create": true,
         "/a/gas-test-invalidate": true,
+        "/d/gas-limit-of": true,
+        "/d/gas-reading-result": true,
         "/f/gas-test-create": true,
         "/f/gas-test-create/{id}": true,
         "/f/gas-test-invalidate": true,
@@ -1238,6 +1809,8 @@
     "MaintenanceEngineer": {
       "may": {
         "/a/gas-test-create": true,
+        "/d/gas-limit-of": true,
+        "/d/gas-reading-result": true,
         "/f/gas-test-create": true,
         "/f/gas-test-create/{id}": true,
         "/f/gas-test-invalidate": true,
@@ -1610,6 +2183,8 @@
       "may": {
         "/a/gas-test-create": true,
         "/a/gas-test-invalidate": true,
+        "/d/gas-limit-of": true,
+        "/d/gas-reading-result": true,
         "/f/gas-test-create": true,
         "/f/gas-test-create/{id}": true,
         "/f/gas-test-invalidate": true,

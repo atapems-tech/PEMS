@@ -20,6 +20,7 @@
         "key": "home"
       }
     },
+    "menu": { "order": 10, "icon": "bi-speedometer2" },
     "pages": {
       "home": {
         "version": 1,

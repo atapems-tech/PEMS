@@ -232,7 +232,7 @@ public sealed class MaintenanceCalendarShippedTests
         Assert.Equal(["WO-11", "WO-12", "WO-10"], rows.Select(r => (string?)r["workOrderNumber"]));
         Assert.Equal(("P-101", "Mech"), ((string?)rows[1]["equipment"], (string?)rows[1]["team"]));
         Assert.Equal(["WO-12"], (await RowsAsync(scopes, "maintenance-calendar-unscheduled", ("teamId", "3"))).Select(r => (string?)r["workOrderNumber"]));
-        Assert.Equal(100, (int)Source("maintenance-calendar-unscheduled")["limit"]!);
+        Assert.Null(Source("maintenance-calendar-unscheduled")["limit"]);   // SCRUM-1384: every row, paged
     }
 
     [Fact]

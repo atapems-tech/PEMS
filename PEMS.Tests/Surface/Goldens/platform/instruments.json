@@ -545,7 +545,11 @@
       "kind": "Link",
       "order": 20,
       "parent": "sec.cmms",
-      "rule": "CmmsItem:Instrument",
+      "rule": "Role:SystemAdmin|Role:EngineeringManager|Role:EngineeringSupervisor|Role:MaintenanceEngineer",
+      "title": {
+        "en": "Instrument Passport",
+        "fa": "شناسنامه ابزار دقیق"
+      },
       "titleKey": "Instrument Passport",
       "url": "/p/instruments"
     }

@@ -347,6 +347,38 @@
         }
       ]
     },
+    "search": {
+      "type": "Attachment",
+      "title": {
+        "en": "Attachments",
+        "fa": "پیوست‌ها"
+      },
+      "icon": "bi-paperclip",
+      "fields": [
+        "file-name",
+        "ai-keywords",
+        "ai-tags",
+        "ai-summary"
+      ],
+      "weights": [
+        1,
+        0.6,
+        0.6,
+        0.4
+      ],
+      "label": "file-name",
+      "subLabel": [
+        "ai-summary"
+      ],
+      "url": [
+        "/EngineeringDocuments/Details/{document}",
+        "/Letter/Details/{letter}"
+      ],
+      "project": "project",
+      "order": [
+        "-created-at"
+      ]
+    },
     "sources": {
       "eng-doc-files": {
         "version": 1,
@@ -399,7 +431,6 @@
             "sort": [
               "id"
             ],
-            "limit": 5000,
             "fields": [
               "id",
               "file-name",

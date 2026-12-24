@@ -20,6 +20,7 @@
         "key": "criticality-assessment-dashboard"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 180, "key": "cmms.assessment", "title": {"en": "Criticality Assessment", "fa": "ارزیابی بحرانیت"}, "icon": "bi-clipboard2-check" },
     "pages": {
       "criticality-assessment-dashboard": {
         "version": 1,

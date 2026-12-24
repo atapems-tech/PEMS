@@ -37,6 +37,7 @@
         ]
       }
     },
+    "menu": { "in": "services", "order": 42, "key": "services-accommodation-inspection" },
     "fields": [
       {
         "slug": "inspection-date",

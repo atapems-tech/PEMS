@@ -1,0 +1,2429 @@
+{
+  "addresses": {
+    "/d/workspace.dashboard-widget": {
+      "key": "workspace.dashboard-widget",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "owner",
+          "widget-key",
+          "display-order",
+          "size",
+          "shown",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "workspace.dashboard-widget",
+        "search": [
+          "widget-key",
+          "size"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/workspace.dashboard-widget.options": {
+      "key": "workspace.dashboard-widget.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "workspace.dashboard-widget"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/f/workspace.dashboard-widget": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/workspace.dashboard-widget/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/workspace.notification": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/workspace.notification/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/p/workspace.dashboard-widget": {
+      "key": "workspace.dashboard-widget",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "owner",
+            "widget-key",
+            "display-order",
+            "size",
+            "shown",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/workspace/dashboard-widget/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "display-order": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "display-order",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "owner": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "User",
+                "fa": "کاربر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "owner",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "shown": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Shown",
+                "fa": "نمایش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "shown",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 140
+            },
+            "size": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Size",
+                "fa": "اندازه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "size",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "widget-key": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Widget",
+                "fa": "ابزارک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "widget-key",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/workspace.dashboard-widget"
+          }
+        }
+      },
+      "template": "entity-list",
+      "title": {
+        "en": "Dashboard widget of a user",
+        "fa": "ابزارک داشبورد کاربر"
+      }
+    },
+    "/p/workspace.dashboard-widget._detail": {
+      "key": "workspace.dashboard-widget._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/workspace/dashboard-widget"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "owner",
+            "widget-key",
+            "display-order",
+            "size",
+            "shown"
+          ],
+          "fields": {
+            "display-order": {
+              "key": "display-order",
+              "label": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "type": "number"
+            },
+            "owner": {
+              "key": "owner",
+              "label": {
+                "en": "User",
+                "fa": "کاربر"
+              },
+              "type": "number"
+            },
+            "shown": {
+              "key": "shown",
+              "label": {
+                "en": "Shown",
+                "fa": "نمایش"
+              },
+              "type": "bool"
+            },
+            "size": {
+              "key": "size",
+              "label": {
+                "en": "Size",
+                "fa": "اندازه"
+              },
+              "type": "text"
+            },
+            "widget-key": {
+              "key": "widget-key",
+              "label": {
+                "en": "Widget",
+                "fa": "ابزارک"
+              },
+              "type": "text"
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Dashboard widget of a user",
+        "fa": "ابزارک داشبورد کاربر"
+      }
+    },
+    "/p/workspace.notification": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/workspace.notification._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/workspace/dashboard-widget": {
+      "kind": "slug",
+      "target": "/p/workspace.dashboard-widget"
+    },
+    "/workspace/dashboard-widget/new": {
+      "kind": "slug",
+      "target": "/f/workspace.dashboard-widget"
+    },
+    "/workspace/dashboard-widget/{id}": {
+      "kind": "slug",
+      "target": "/p/workspace.dashboard-widget._detail?id={id}"
+    },
+    "/workspace/dashboard-widget/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/workspace.dashboard-widget/{id}"
+    },
+    "/workspace/notification": {
+      "kind": "slug",
+      "target": "/p/workspace.notification"
+    },
+    "/workspace/notification/new": {
+      "kind": "slug",
+      "target": "/f/workspace.notification"
+    },
+    "/workspace/notification/{id}": {
+      "kind": "slug",
+      "target": "/p/workspace.notification._detail?id={id}"
+    },
+    "/workspace/notification/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/workspace.notification/{id}"
+    },
+    "GET /api/workspace/dashboard-widget": {
+      "kind": "api",
+      "runs": "/d/workspace.dashboard-widget"
+    },
+    "GET /api/workspace/dashboard-widget/{id}": {
+      "kind": "api",
+      "runs": "/d/workspace.dashboard-widget"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "model": [
+      "workspace.dashboard-widget",
+      "workspace.notification"
+    ],
+    "module": [
+      "workspace"
+    ],
+    "permission-set": [
+      "workspace-entities"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {
+      "workspace.dashboard-widget": {
+        "fields": {
+          "display-order": {
+            "default": 0
+          },
+          "owner": {},
+          "shown": {
+            "default": true
+          },
+          "size": {
+            "default": "Medium"
+          },
+          "widget-key": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "everyone": true,
+            "roles": [],
+            "where": {
+              "owner": "$userId"
+            }
+          }
+        ],
+        "write": {}
+      },
+      "workspace.notification": {
+        "fields": {
+          "link": {},
+          "message": {},
+          "title": {},
+          "user": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "everyone": true,
+            "roles": [],
+            "where": {
+              "user": "$userId"
+            }
+          }
+        ],
+        "search": {
+          "fields": [
+            "title",
+            "message"
+          ],
+          "icon": "bi-bell",
+          "label": "title",
+          "subLabel": "message",
+          "subLabels": [
+            "message"
+          ],
+          "title": {
+            "en": "Notifications",
+            "fa": "اعلان‌ها"
+          },
+          "typed": {
+            "codes": [],
+            "near": false,
+            "order": [
+              "-created-at"
+            ],
+            "palette": true,
+            "pick": false,
+            "type": "Notification",
+            "urls": [
+              "{link}"
+            ]
+          },
+          "url": "{link}",
+          "weights": [
+            1,
+            0.6
+          ]
+        },
+        "write": {
+          "create": "workspace.notification.write",
+          "delete": "workspace.notification.delete",
+          "edit": "workspace.notification.write"
+        }
+      }
+    }
+  },
+  "group": "workspace",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/workspace.dashboard-widget": true,
+        "/d/workspace.dashboard-widget.options": true,
+        "/p/workspace.dashboard-widget": true,
+        "/p/workspace.dashboard-widget._detail": true,
+        "/workspace/dashboard-widget": true,
+        "/workspace/dashboard-widget/{id}": true,
+        "GET /api/workspace/dashboard-widget": true,
+        "GET /api/workspace/dashboard-widget/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/workspace.dashboard-widget": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/workspace.dashboard-widget._detail": {
+          "back": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

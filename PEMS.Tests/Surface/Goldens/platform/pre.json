@@ -583,17 +583,107 @@
       }
     },
     "/a/pre-procurement-send-recommendation": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "pre-procurement-send-recommendation",
       "kind": "action",
       "parameters": {
-        "action": "SendRecommendation",
-        "args": {
-          "recommendationId": "field:recommendationId"
-        },
-        "model": "PreProcurement"
+        "steps": [
+          {
+            "as": "line",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "id": "param:id"
+              },
+              "first": {
+                "refusal": "refusal"
+              },
+              "source": "replenishment-demand-line"
+            },
+            "values": {
+              "id": "field:recommendationId"
+            }
+          },
+          {
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "Item not found.",
+                    "fa": "مورد پیدا نشد."
+                  },
+                  "when": "number(values.count) == 0"
+                },
+                {
+                  "message": {
+                    "en": "Only an open, definitive recommendation can be sent to procurement.",
+                    "fa": "فقط پیشنهاد تأمینِ باز و قطعی را می‌توان به تدارکات فرستاد."
+                  },
+                  "when": "values.refusal == 'not-open'"
+                },
+                {
+                  "message": {
+                    "en": "This is already in the procurement cartable.",
+                    "fa": "این مورد از قبل در کارتابل تدارکات است."
+                  },
+                  "when": "values.refusal == 'raised'"
+                }
+              ]
+            },
+            "values": {
+              "count": "step:line.count",
+              "refusal": "step:line.refusal"
+            }
+          },
+          {
+            "handler": "record.create-rows",
+            "parameters": {
+              "args": {
+                "id": "param:id"
+              },
+              "recordType": "supply.demand",
+              "source": "replenishment-demand-line",
+              "start": {
+                "objectType": "ProcurementDemand",
+                "permission": "ReplenishmentRecommendation.Edit",
+                "project": "project",
+                "workflow": "supply-pre-procurement"
+              },
+              "values": {
+                "description": "row.description",
+                "material-item": "row.item",
+                "quantity": "row.quantity",
+                "raised-at": "now()",
+                "raised-by-employee": "values.employee",
+                "raised-by-user": "values.user",
+                "source-row": "row.id",
+                "source-type": "'Replenishment'",
+                "status": "'Open'",
+                "uom-id": "row.unit",
+                "warehouse-id": "row.warehouse"
+              }
+            },
+            "values": {
+              "employee": "context:employeeId",
+              "id": "field:recommendationId",
+              "user": "context:userName"
+            }
+          },
+          {
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "warehouse.replenishment"
+            },
+            "values": {
+              "id": "field:recommendationId",
+              "transition": "literal:send"
+            }
+          }
+        ]
       },
+      "permission": "ReplenishmentRecommendation.Edit",
       "redirect": "/p/replenishment-details?id={recommendationId}",
       "success": {
         "en": "The shortage was sent to procurement.",
@@ -751,7 +841,6 @@
       "parameters": {
         "entity": "MaterialRequisition",
         "label": "{MRNumber} - {Description}",
-        "limit": 200,
         "orderBy": [
           "-MRId"
         ],
@@ -834,7 +923,6 @@
             "name": "work-order"
           }
         ],
-        "limit": 500,
         "lookups": [
           {
             "field": "material-item",
@@ -867,9 +955,14 @@
             "permission": "PreProcurement.View"
           }
         ],
+        "orderBy": [
+          {
+            "desc": true,
+            "expression": "row.status == 'Open'"
+          }
+        ],
         "recordType": "supply.demand",
         "sort": [
-          "-status",
           "-raised-at",
           "-id"
         ]
@@ -905,6 +998,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -943,6 +1037,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -983,6 +1078,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "id": {
@@ -1006,6 +1102,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1046,6 +1143,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "id": {
@@ -1069,6 +1167,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1113,6 +1212,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -1137,6 +1237,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "id": {
@@ -1160,6 +1261,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mrNumber": {
@@ -1184,6 +1286,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -1208,6 +1311,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requiredDate": {
@@ -1231,6 +1335,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1275,6 +1380,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "disciplineId": {
@@ -1299,6 +1405,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "id": {
@@ -1322,6 +1429,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "mrNumber": {
@@ -1346,6 +1454,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "projectId": {
@@ -1370,6 +1479,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "requiredDate": {
@@ -1393,6 +1503,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1432,6 +1543,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1456,6 +1568,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1495,6 +1608,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1519,6 +1633,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1557,6 +1672,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1595,6 +1711,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -2362,15 +2479,18 @@
       "kind": "Link",
       "order": 5,
       "parent": "proc.sub.purchasing",
-      "rule": "Perm:PreProcurement.View",
-      "titleKey": "Ppr_Title",
+      "rule": "Always",
+      "title": {
+        "en": "Procurement cartable",
+        "fa": "کارتابل تدارکات"
+      },
+      "titleKey": "Procurement cartable",
       "url": "/p/pre-procurement"
     }
   },
   "roles": {
     "(nothing)": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2387,7 +2507,6 @@
     },
     "Admin": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2404,7 +2523,6 @@
     },
     "Avl.Manager": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2421,7 +2539,6 @@
     },
     "Avl.Specialist": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2438,7 +2555,6 @@
     },
     "Avl.Viewer": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2455,7 +2571,6 @@
     },
     "ContractManager": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2472,7 +2587,6 @@
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2489,7 +2603,6 @@
     },
     "CorpStrategy.Council": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2506,7 +2619,6 @@
     },
     "CorpStrategy.Office": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2523,7 +2635,6 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2540,7 +2651,6 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2557,7 +2667,6 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2574,7 +2683,6 @@
     },
     "Definitions.Editor": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2591,7 +2699,6 @@
     },
     "DisciplineEngineer": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2608,7 +2715,6 @@
     },
     "DocumentController": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2625,7 +2731,6 @@
     },
     "EngineeringManager": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2642,7 +2747,6 @@
     },
     "EngineeringSupervisor": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2659,7 +2763,6 @@
     },
     "Erm.Auditor": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2676,7 +2779,6 @@
     },
     "Erm.Committee": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2693,7 +2795,6 @@
     },
     "Erm.RiskExpert": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2710,7 +2811,6 @@
     },
     "Erm.RiskManager": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2727,7 +2827,6 @@
     },
     "Erm.RiskOwner": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2744,7 +2843,6 @@
     },
     "Finance": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2761,7 +2859,6 @@
     },
     "HSE": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2778,7 +2875,6 @@
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2795,7 +2891,6 @@
     },
     "Indicators.Owner": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2812,7 +2907,6 @@
     },
     "Knowledge.Committee": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2829,7 +2923,6 @@
     },
     "Knowledge.Contributor": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2846,7 +2939,6 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2863,7 +2955,6 @@
     },
     "Knowledge.Hr": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2880,7 +2971,6 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2897,7 +2987,6 @@
     },
     "Knowledge.Specialist": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2914,7 +3003,6 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2931,7 +3019,6 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2948,7 +3035,6 @@
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2965,7 +3051,6 @@
     },
     "Legal": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2982,7 +3067,6 @@
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -2999,7 +3083,6 @@
     },
     "MNT.Expert": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3016,7 +3099,6 @@
     },
     "MNT.Manager": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3033,7 +3115,6 @@
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3050,7 +3131,6 @@
     },
     "MNT.PlanningHead": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3067,7 +3147,6 @@
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3084,7 +3163,6 @@
     },
     "MaintenanceEngineer": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3101,7 +3179,6 @@
     },
     "Maturity.Assessor": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3118,7 +3195,6 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3135,7 +3211,6 @@
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3156,7 +3231,6 @@
         "/a/pre-procurement-convert-existing": true,
         "/a/pre-procurement-convert-new": true,
         "/a/pre-procurement-dismiss": true,
-        "/a/pre-procurement-send-recommendation": true,
         "/d/pre-procurement-detail": true,
         "/d/pre-procurement-disciplines": true,
         "/d/pre-procurement-draft-requisitions": true,
@@ -3175,7 +3249,9 @@
         "/p/pre-procurement": true,
         "/p/pre-procurement-details": true
       },
-      "menu": {},
+      "menu": {
+        "proc.preprocurement": true
+      },
       "shows": {
         "/p/pre-procurement": {
           "filters": true,
@@ -3196,7 +3272,6 @@
         "/a/pre-procurement-accept": true,
         "/a/pre-procurement-convert-existing": true,
         "/a/pre-procurement-dismiss": true,
-        "/a/pre-procurement-send-recommendation": true,
         "/d/pre-procurement-detail": true,
         "/d/pre-procurement-disciplines": true,
         "/d/pre-procurement-draft-requisitions": true,
@@ -3215,7 +3290,9 @@
         "/p/pre-procurement": true,
         "/p/pre-procurement-details": true
       },
-      "menu": {},
+      "menu": {
+        "proc.preprocurement": true
+      },
       "shows": {
         "/p/pre-procurement": {
           "filters": true,
@@ -3233,7 +3310,6 @@
     },
     "Productivity.Assessor": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3250,7 +3326,6 @@
     },
     "Productivity.Committee": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3267,7 +3342,6 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3284,7 +3358,6 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3301,7 +3374,6 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3318,7 +3390,6 @@
     },
     "Productivity.Specialist": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3335,7 +3406,6 @@
     },
     "Productivity.UnitManager": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3352,7 +3422,6 @@
     },
     "QAManager": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3369,7 +3438,6 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3386,7 +3454,6 @@
     },
     "Services.Analyst": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3403,7 +3470,6 @@
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3420,7 +3486,6 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3437,7 +3502,6 @@
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3454,7 +3518,6 @@
     },
     "Services.Manager": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3471,7 +3534,6 @@
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3488,7 +3550,6 @@
     },
     "Services.Requester": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3505,7 +3566,6 @@
     },
     "Services.Security": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3522,7 +3582,6 @@
     },
     "Services.SportOfficer": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3539,7 +3598,6 @@
     },
     "Services.TravelOfficer": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3556,7 +3614,6 @@
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3573,7 +3630,6 @@
     },
     "Supply.Buyer": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3590,7 +3646,6 @@
     },
     "Supply.Committee": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3607,7 +3662,6 @@
     },
     "Supply.Evaluator": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3624,7 +3678,6 @@
     },
     "Supply.Expeditor": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3641,7 +3694,6 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3658,7 +3710,6 @@
     },
     "Supply.Manager": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3675,7 +3726,6 @@
     },
     "Supply.Planner": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3692,7 +3742,6 @@
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3709,7 +3758,6 @@
     },
     "Survey.Analyst": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3726,7 +3774,6 @@
     },
     "Survey.Manager": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3743,7 +3790,6 @@
     },
     "Survey.Respondent": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3803,7 +3849,6 @@
     },
     "Viewer": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,
@@ -3837,7 +3882,6 @@
     },
     "WH.Storekeeper": {
       "may": {
-        "/a/pre-procurement-send-recommendation": true,
         "/f/pre-procurement-accept": true,
         "/f/pre-procurement-accept/{id}": true,
         "/f/pre-procurement-convert-existing": true,

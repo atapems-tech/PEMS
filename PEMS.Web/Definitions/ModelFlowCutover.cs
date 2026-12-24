@@ -52,6 +52,8 @@ public sealed class CutoverReport(string model)
     public int Tasks { get; set; }
     public int Closed { get; set; }
     public List<string> Unknown { get; } = [];
+    /// <summary>SCRUM-1386: the running records that stood on a stage an administrator added (<see cref="LegacyStages"/>).</summary>
+    public List<string> Added { get; } = [];
     public bool Complete => Unknown.Count == 0;
 
     public string Summary() => string.Create(CultureInfo.InvariantCulture,
@@ -78,6 +80,9 @@ public interface ICutoverTarget
 
     /// <summary>Ruling 1: starts a never-started record as record.create does (start row, entry into the initial status) by <paramref name="userName"/>; a refusal undoes only this record.</summary>
     Task<ActionOutcome?> StartAsync(Dictionary<string, object?> row, string userName, CancellationToken ct);
+
+    /// <summary>SCRUM-1386: a running record enters <paramref name="status"/> as a move does: its task and the people who may take it; a refusal (nobody can take it) undoes only this entry.</summary>
+    Task<ActionOutcome?> EnterAsync(Dictionary<string, object?> row, string status, int? initiator, CancellationToken ct);
 
     Task LedgerAsync(CutoverReport report, CancellationToken ct);
 }
@@ -179,7 +184,8 @@ public static class ModelFlowCutover
             var mine = instances.Where(i => i.BusinessObjectId == id).OrderByDescending(i => i.StartDate).ThenByDescending(i => i.WorkflowInstanceId).ToList();
             var newest = mine.FirstOrDefault();
             var stored = row.GetValueOrDefault(statusField.Name);
-            if (StatusOf(newest, stageKeys, stored, map, legacy, flow) is not { } status)
+            var before = newest is null ? null : LegacyStages.Before(newest, stageKeys, history, stageRows);   // SCRUM-1386
+            if ((before is null ? StatusOf(newest, stageKeys, stored, map, legacy, flow) : legacy.Stages.GetValueOrDefault(before)) is not { } status)
             {
                 report.Unknown.Add(newest is null ? $"record {id}: the stored status '{stored}'" : $"record {id}: instance {newest.WorkflowInstanceId} ({newest.Status})");
                 continue;
@@ -220,7 +226,7 @@ public static class ModelFlowCutover
             foreach (var instance in mine.Where(i => i.Status == "Running"))
             {
                 var open = pending.Where(s => s.WorkflowInstanceId == instance.WorkflowInstanceId).ToList();
-                if (instance == newest && open.Count > 0)
+                if (instance == newest && before is null && open.Count > 0)
                 {
                     var current = open.FirstOrDefault(s => s.WorkflowStageId == instance.CurrentStageId) ?? open[0];
                     var task = await target.OpenTaskAsync(id, status, DateTime.SpecifyKind(open.Min(s => s.AssignedDate), DateTimeKind.Local).ToUniversalTime(), current.ResolutionState,
@@ -238,6 +244,10 @@ public static class ModelFlowCutover
                 instance.Status = "Migrated";
                 report.Closed++;
             }
+            if (before is null) continue;
+            report.Added.Add(LegacyStages.Line(id, newest!, stageRows, before));
+            row[statusField.Name] = status;
+            if (await target.EnterAsync(row, status, newest!.InitiatedById, ct) is not null) report.Unknown.Add($"record {id}: nobody can take the step '{status}'");
         }
         await db.SaveChangesAsync(ct);
         await target.LedgerAsync(report, ct);
@@ -323,12 +333,19 @@ public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db
     public Task AddCandidateAsync(int task, FlowCandidate candidate, CancellationToken ct)
         => RecordDb.ExecuteAsync(db, ModelFlowActors.CandidateInsert, [task, candidate.Employee, candidate.Selected, candidate.Reason, Actor], ct);
 
-    public async Task<ActionOutcome?> StartAsync(Dictionary<string, object?> row, string userName, CancellationToken ct)
+    public Task<ActionOutcome?> StartAsync(Dictionary<string, object?> row, string userName, CancellationToken ct)
+        => OrUndoneAsync(row, userName, call => ModelFlows.StartedAsync(services, db, flow, type, row, call, ct), ct);
+
+    public Task<ActionOutcome?> EnterAsync(Dictionary<string, object?> row, string status, int? initiator, CancellationToken ct)
+        => OrUndoneAsync(row, Actor, call => ModelFlows.EnterAsync(services, db, flow, type, row, null, status, initiator, call, ct), ct);
+
+    /// <summary>Runs <paramref name="step"/> for one record; a refusal undoes what it wrote and nothing else.</summary>
+    private async Task<ActionOutcome?> OrUndoneAsync(Dictionary<string, object?> row, string userName, Func<ActionInvocation, Task<ActionOutcome?>> step, CancellationToken ct)
     {
         var transaction = db.Database.CurrentTransaction!;
         var savepoint = "cutover" + Convert.ToString(row["id"], CultureInfo.InvariantCulture);
         await transaction.CreateSavepointAsync(savepoint, ct);
-        var refused = await ModelFlows.StartedAsync(services, db, flow, type, row, new ActionInvocation(new Dictionary<string, string?>(), "en", [], userName), ct);
+        var refused = await step(new ActionInvocation(new Dictionary<string, string?>(), "en", [], userName));
         if (refused is not null) await transaction.RollbackToSavepointAsync(savepoint, ct);
         return refused;
     }
@@ -367,7 +384,7 @@ public sealed class ModelFlowCutoverStep(IServiceScopeFactory scopes, ILogger<Mo
             {
                 var report = await RecordTransaction.RunAsync(db, () => ModelFlowCutover.RunAsync(db, type, flow, legacy, old, new SqlCutoverTarget(services, db, type, flow, legacy), cancellationToken),
                     _ => true, cancellationToken);
-                if (!report.AlreadyDone) logger.Log(report.Complete ? LogLevel.Information : LogLevel.Warning, "Cut-over {Summary}. Unknown: {Unknown}", report.Summary(), string.Join("; ", report.Unknown));
+                if (!report.AlreadyDone) logger.Log(report.Complete && report.Added.Count == 0 ? LogLevel.Information : LogLevel.Warning, "Cut-over {Summary}. Unknown: {Unknown}", report.Summary(), string.Join("; ", report.Unknown.Concat(report.Added)));
             }
             catch (Exception e) when (e is DbException or DbUpdateException or InvalidOperationException)
             {

@@ -325,6 +325,7 @@
               },
               "kind": "select",
               "optionsFrom": "rcm-pm-template-options",
+              "searched": true,
               "optionsArgs": {
                 "equipmentClassId": "equipmentClassId"
               }
@@ -475,6 +476,7 @@
               "kind": "select",
               "required": true,
               "optionsFrom": "rcm-equipment-options",
+              "searched": true,
               "optionsArgs": {
                 "equipmentClassId": "equipmentClassId"
               }

@@ -20,7 +20,7 @@ namespace PEMS.Web.Definitions;
 // The file is read through the row its source gives, with the rights and the row access of that source; permission is the right a base source of it is read under. No row: no rows. A file that
 // cannot be read is a head with success false and the reason. One reading serves every part: it is kept for ten minutes for its reader (a failure for one), and inside an action
 // for that action only, so an action that runs again reads the file again.
-public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCache? cache = null) : IGridDataProvider, IReadsUnderPermission
+public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCache? cache = null) : IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
 {
     public const string ProviderKey = "file-analysis";
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:file-analysis");
@@ -66,6 +66,14 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
     {
         if (!Ways.Contains(way)) errors.Add(new(at, "invalid", "Def_Err_Type", $"read is one of: {string.Join(", ", Ways)}."));
         else if (!shared && parameters[way] is null) errors.Add(new("/" + way, "required", "Def_Err_Required", $"The way {way} needs the input {way}."));
+    }
+
+    /// <summary>Whether the caller may read the source that names the file.</summary>
+    public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        return await ShapeAsync(scope.ServiceProvider, request.Parameters, ct) is not { } p || await scope.ServiceProvider.GetRequiredService<DataSourceExecutor>()
+            .AccessAsync(EntityJson.Str(p["source"])!, request.Culture, request.Roles, request.UserName, "core", ct, EntityJson.Str(p[RecordAccess.Permission])) != DataStatus.Forbidden;
     }
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)

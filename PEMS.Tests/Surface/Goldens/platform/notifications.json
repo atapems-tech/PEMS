@@ -3,16 +3,7 @@
     "/d/notifications-grid": {
       "key": "notifications-grid",
       "kind": "data-source",
-      "parameters": {
-        "action": "Inbox",
-        "args": {
-          "filter": "param:filter",
-          "userName": "context:userName"
-        },
-        "model": "Notification"
-      },
-      "provider": "operation",
-      "providerGate": true,
+      "provider": "notifications",
       "serves": "grid"
     },
     "/p/notifications": {

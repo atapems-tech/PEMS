@@ -449,8 +449,7 @@
             "sort": [
               "-created-at",
               "-id"
-            ],
-            "limit": 500
+            ]
           }
         }
       },
@@ -2420,7 +2419,9 @@
             "recordType": "assets.functional-location",
             "value": "id",
             "label": "code",
-            "path": true,
+            "path": {
+              "own": true
+            },
             "permission": "Permit.Create"
           }
         }
@@ -2598,7 +2599,8 @@
                 "fa": "مکان عملکردی"
               },
               "kind": "select",
-              "optionsFrom": "permit-locations"
+              "optionsFrom": "permit-locations",
+              "searched": true
             },
             {
               "name": "workOrderId",

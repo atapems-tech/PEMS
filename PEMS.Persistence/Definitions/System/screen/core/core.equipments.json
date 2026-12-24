@@ -20,6 +20,7 @@
         "key": "equipments"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 10, "key": "cmms.equipment", "icon": "bi-gear" },
     "pages": {
       "equipments": {
         "version": 1,

@@ -155,7 +155,18 @@
                         {
                           "key": "review",
                           "url": "/p/staged-import-review?batchId={id}&import=equipment-import",
-                          "method": "get"
+                          "method": "get",
+                          "showWhen": "row.profileKey == 'equipment-import-stage'"
+                        },
+                        {
+                          "key": "review-scan",
+                          "label": {
+                            "en": "Review",
+                            "fa": "بررسی"
+                          },
+                          "url": "/p/staged-import-review?batchId={id}&import=equipment-scan",
+                          "method": "get",
+                          "showWhen": "row.profileKey == 'equipment-scan-stage'"
                         }
                       ]
                     }
@@ -552,6 +563,7 @@
           "parameters": {
             "recordType": "staged-import-batch",
             "fields": [
+              "profileKey",
               "mappingVersion",
               "parentRecordId",
               "fileName",
@@ -574,7 +586,12 @@
               "-createdAtUtc"
             ],
             "where": {
-              "profileKey": "equipment-import-stage"
+              "profileKey": {
+                "in": [
+                  "equipment-import-stage",
+                  "equipment-scan-stage"
+                ]
+              }
             }
           }
         }

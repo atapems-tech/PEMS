@@ -1,19 +1,84 @@
 {
   "addresses": {
     "/a/permit-advance": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "permit-advance",
       "kind": "action",
       "parameters": {
-        "action": "AdvanceStatus",
-        "args": {
-          "employeeId": "context:employeeId",
-          "id": "field:id",
-          "reason": "field:reason",
-          "userRoles": "context:roles"
-        },
-        "model": "PermitPage"
+        "steps": [
+          {
+            "as": "permit",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "rowId"
+              },
+              "missing": {
+                "en": "The permit was not found.",
+                "fa": "Permit پیدا نشد."
+              },
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "rowId": "field:id"
+            }
+          },
+          {
+            "as": "next",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The step to Active is taken by the execution gate (Start Work).",
+                    "fa": "گذار به Active باید از طریق Execution Gate (Start Work) انجام شود."
+                  },
+                  "when": "values.state in ['issued', 'suspended']"
+                },
+                {
+                  "message": {
+                    "en": "This permit is in a final status.",
+                    "fa": "این Permit در وضعیت نهایی است."
+                  },
+                  "when": "!(values.state in ['draft', 'approved'])"
+                }
+              ],
+              "values": {
+                "ok": "true"
+              }
+            },
+            "values": {
+              "state": "step:permit.state"
+            }
+          },
+          {
+            "as": "submit",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "id": "field:id",
+              "reason": "field:reason",
+              "transition": "literal:submit"
+            },
+            "when": "steps.permit.state == 'draft'"
+          },
+          {
+            "as": "issue",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "id": "field:id",
+              "reason": "field:reason",
+              "transition": "literal:issue"
+            },
+            "when": "steps.permit.state == 'approved'"
+          }
+        ]
       },
       "redirect": "/Permit/Details/{id}",
       "success": {
@@ -22,19 +87,26 @@
       }
     },
     "/a/permit-cancel": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "permit-cancel",
       "kind": "action",
       "parameters": {
-        "action": "AdvanceStatus",
-        "args": {
-          "changedByEmployeeId": "context:employeeId",
-          "nextStatus": "literal:Cancelled",
-          "permitId": "field:id",
-          "reason": "field:reason"
-        },
-        "model": "Permit"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "permission": "Permit.Cancel",
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "id": "field:id",
+              "reason": "field:reason",
+              "transition": "literal:cancel"
+            }
+          }
+        ]
       },
       "permission": "Permit.Cancel",
       "redirect": "/Permit/Details/{id}",
@@ -44,20 +116,74 @@
       }
     },
     "/a/permit-close": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "permit-close",
       "kind": "action",
       "parameters": {
-        "action": "Close",
-        "args": {
-          "employeeId": "context:employeeId",
-          "id": "field:id",
-          "reason": "field:reason",
-          "userId": "context:userId",
-          "userRoles": "context:roles"
-        },
-        "model": "PermitPage"
+        "steps": [
+          {
+            "as": "authority",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "case": "param:case",
+                "id": "param:id"
+              },
+              "first": {
+                "failed": "failed",
+                "text": "text"
+              },
+              "source": "permit-authority-check"
+            },
+            "values": {
+              "case": "literal:close",
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "allowed",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The permit authority rules do not allow this action.",
+                    "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد."
+                  },
+                  "when": "isEmpty(values.failed)"
+                },
+                {
+                  "message": {
+                    "en": "{text}",
+                    "fa": "{text}"
+                  },
+                  "when": "values.failed != '0'"
+                }
+              ],
+              "values": {
+                "ok": "true"
+              }
+            },
+            "values": {
+              "failed": "step:authority.failed",
+              "text": "step:authority.text"
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "permission": "Permit.Close",
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "id": "field:id",
+              "reason": "field:reason",
+              "transition": "literal:close"
+            }
+          }
+        ]
       },
       "permission": "Permit.Close",
       "redirect": "/Permit/Details/{id}",
@@ -68,27 +194,127 @@
       }
     },
     "/a/permit-create": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "permit-create",
       "kind": "action",
       "parameters": {
-        "action": "Create",
-        "args": {
-          "description": "field:description",
-          "employeeId": "context:employeeId",
-          "equipmentId": "field:equipmentId",
-          "functionalLocationId": "field:functionalLocationId",
-          "permitReceiverEmployeeId": "field:permitReceiverEmployeeId",
-          "permitType": "field:permitType",
-          "priority": "field:priority",
-          "title": "field:title",
-          "validFrom": "field:validFrom",
-          "validTo": "field:validTo",
-          "workOrderId": "field:workOrderId"
-        },
-        "model": "PermitPage"
+        "steps": [
+          {
+            "as": "input",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "No employee belongs to this user.",
+                    "fa": "کارمند مرتبط با این کاربر پیدا نشد."
+                  },
+                  "when": "isEmpty(values.employee)"
+                },
+                {
+                  "message": {
+                    "en": "The title of the permit is required.",
+                    "fa": "عنوان Permit الزامی است."
+                  },
+                  "when": "isEmpty(trim(coalesce(values.title, '')))"
+                },
+                {
+                  "message": {
+                    "en": "The permit type is not valid.",
+                    "fa": "نوع Permit نامعتبره."
+                  },
+                  "when": "!(coalesce(values.type, '') in ['Cold Work', 'Hot Work', 'Confined Space', 'Electrical', 'Excavation', 'Working at Height', 'Radiography', 'Line Breaking', 'Other'])"
+                }
+              ],
+              "values": {
+                "title": "trim(values.title)"
+              }
+            },
+            "values": {
+              "employee": "context:employeeId",
+              "title": "field:title",
+              "type": "field:permitType"
+            }
+          },
+          {
+            "as": "requester",
+            "handler": "entity.read",
+            "parameters": {
+              "entity": "Employee",
+              "match": {
+                "EmployeeId": "employee"
+              },
+              "missing": {
+                "en": "The requesting employee is not valid.",
+                "fa": "کارمند درخواست‌دهنده نامعتبره."
+              },
+              "permission": "Permit.Create",
+              "where": {
+                "IsActive": true
+              }
+            },
+            "values": {
+              "employee": "context:employeeId"
+            }
+          },
+          {
+            "as": "period",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The end of the validity cannot be before its start.",
+                    "fa": "تاریخ پایان اعتبار نمی‌تواند قبل از تاریخ شروع باشد."
+                  },
+                  "when": "!isEmpty(values.from) && !isEmpty(values.to) && replace(values.to, 'T', ' ') < replace(values.from, 'T', ' ')"
+                }
+              ],
+              "values": {
+                "ok": "true"
+              }
+            },
+            "values": {
+              "from": "field:validFrom",
+              "to": "field:validTo"
+            }
+          },
+          {
+            "as": "made",
+            "handler": "record.create",
+            "parameters": {
+              "gate": "create",
+              "map": {
+                "description": "description",
+                "equipmentId": "equipment",
+                "functionalLocationId": "functional-location",
+                "permitType": "permit-type",
+                "priority": "priority",
+                "receiverId": "receiver",
+                "title": "title",
+                "validFrom": "valid-from",
+                "validTo": "valid-to",
+                "workOrderId": "work-order"
+              },
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "description": "field:description",
+              "equipmentId": "field:equipmentId",
+              "functionalLocationId": "field:functionalLocationId",
+              "permitType": "field:permitType",
+              "priority": "field:priority",
+              "receiverId": "field:permitReceiverEmployeeId",
+              "title": "step:input.title",
+              "validFrom": "field:validFrom",
+              "validTo": "field:validTo",
+              "workOrderId": "field:workOrderId"
+            }
+          }
+        ]
       },
+      "permission": "Permit.Create",
       "redirect": "/p/permits",
       "success": {
         "en": "The permit was created.",
@@ -96,23 +322,203 @@
       }
     },
     "/a/permit-respond-approval": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "permit-respond-approval",
       "kind": "action",
       "parameters": {
-        "action": "RespondApproval",
-        "args": {
-          "comment": "field:comment",
-          "decision": "field:decision",
-          "employeeId": "context:employeeId",
-          "id": "field:id",
-          "ip": "context:ip",
-          "userAgent": "context:userAgent",
-          "userId": "context:userId",
-          "userRoles": "context:roles"
-        },
-        "model": "PermitPage"
+        "steps": [
+          {
+            "as": "decision",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The decision is not valid.",
+                    "fa": "تصمیم نامعتبره."
+                  },
+                  "when": "!(values.decision in ['Approve', 'Reject'])"
+                }
+              ],
+              "values": {
+                "case": "lower(values.decision)",
+                "comment": "values.decision == 'Reject' && isEmpty(trim(coalesce(values.comment, ''))) ? 'Rejected' : coalesce(values.comment, '')"
+              }
+            },
+            "values": {
+              "comment": "field:comment",
+              "decision": "field:decision"
+            }
+          },
+          {
+            "as": "authority",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "case": "param:case",
+                "id": "param:id"
+              },
+              "first": {
+                "failed": "failed",
+                "text": "text"
+              },
+              "source": "permit-authority-check"
+            },
+            "values": {
+              "case": "step:decision.case",
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "allowed",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The permit authority rules do not allow this action.",
+                    "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد."
+                  },
+                  "when": "isEmpty(values.failed)"
+                },
+                {
+                  "message": {
+                    "en": "{text}",
+                    "fa": "{text}"
+                  },
+                  "when": "values.failed != '0'"
+                }
+              ],
+              "values": {
+                "ok": "true"
+              }
+            },
+            "values": {
+              "failed": "step:authority.failed",
+              "text": "step:authority.text"
+            }
+          },
+          {
+            "as": "permit",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "rowId"
+              },
+              "missing": {
+                "en": "The permit was not found.",
+                "fa": "Permit پیدا نشد."
+              },
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "rowId": "field:id"
+            }
+          },
+          {
+            "as": "chain",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "id": "param:id"
+              },
+              "first": {
+                "status": "status"
+              },
+              "source": "permit-approval"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "review",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "This permit is not in \"UnderReview\" (now: \"{status}\").",
+                    "fa": "این Permit در وضعیت «UnderReview» نیست (وضعیت فعلی: «{status}»)."
+                  },
+                  "when": "values.state != 'under-review'"
+                },
+                {
+                  "message": {
+                    "en": "No running approval chain was found for this permit.",
+                    "fa": "زنجیره‌ی تایید فعالی برای این Permit یافت نشد."
+                  },
+                  "when": "values.chain != 'Running'"
+                }
+              ],
+              "values": {
+                "ok": "true"
+              }
+            },
+            "values": {
+              "chain": "step:chain.status",
+              "state": "step:permit.state",
+              "status": "step:permit.state.stored"
+            }
+          },
+          {
+            "as": "answer",
+            "handler": "workflow.execute",
+            "parameters": {
+              "objectType": "Permit",
+              "objectTypes": [
+                "Permit"
+              ]
+            },
+            "values": {
+              "actionType": "field:decision",
+              "comment": "step:decision.comment",
+              "recordId": "field:id"
+            }
+          },
+          {
+            "as": "after",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "id": "param:id"
+              },
+              "first": {
+                "status": "status"
+              },
+              "source": "permit-approval"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "approve",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "id": "field:id",
+              "transition": "literal:approve"
+            },
+            "when": "steps.after.status == 'Completed'"
+          },
+          {
+            "as": "reject",
+            "handler": "workflow.transition",
+            "parameters": {
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "comment": "field:comment",
+              "id": "field:id",
+              "transition": "literal:reject"
+            },
+            "when": "steps.after.status == 'Rejected'"
+          }
+        ]
       },
       "redirect": "/Permit/Details/{id}",
       "stepUp": true,
@@ -122,22 +528,118 @@
       }
     },
     "/a/permit-return-for-rework": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "permit-return-for-rework",
       "kind": "action",
       "parameters": {
-        "action": "ReturnForRework",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "actorRoles": "context:roles",
-          "comment": "field:comment",
-          "ipAddress": "context:ip",
-          "permitId": "field:id",
-          "userAgent": "context:userAgent"
-        },
-        "model": "Permit"
+        "steps": [
+          {
+            "as": "note",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "comment": "isEmpty(trim(coalesce(values.comment, ''))) ? 'بازگشت برای اصلاح.' : values.comment"
+              }
+            },
+            "values": {
+              "comment": "field:comment"
+            }
+          },
+          {
+            "as": "permit",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "rowId"
+              },
+              "missing": {
+                "en": "The permit was not found.",
+                "fa": "Permit پیدا نشد."
+              },
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "rowId": "field:id"
+            }
+          },
+          {
+            "as": "chain",
+            "handler": "rows.read",
+            "parameters": {
+              "args": {
+                "id": "param:id"
+              },
+              "first": {
+                "status": "status"
+              },
+              "source": "permit-approval"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "review",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "This permit is not in \"UnderReview\" (now: \"{status}\").",
+                    "fa": "این Permit در وضعیت «UnderReview» نیست (وضعیت فعلی: «{status}»)."
+                  },
+                  "when": "values.state != 'under-review'"
+                },
+                {
+                  "message": {
+                    "en": "No running approval chain was found for this permit.",
+                    "fa": "زنجیره‌ی تایید فعالی برای این Permit یافت نشد."
+                  },
+                  "when": "values.chain != 'Running'"
+                }
+              ],
+              "values": {
+                "ok": "true"
+              }
+            },
+            "values": {
+              "chain": "step:chain.status",
+              "state": "step:permit.state",
+              "status": "step:permit.state.stored"
+            }
+          },
+          {
+            "as": "answer",
+            "handler": "workflow.execute",
+            "parameters": {
+              "objectType": "Permit",
+              "objectTypes": [
+                "Permit"
+              ]
+            },
+            "values": {
+              "actionType": "literal:Reject",
+              "comment": "step:note.comment",
+              "recordId": "field:id"
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "permission": "Permit.Reject",
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "comment": "field:comment",
+              "id": "field:id",
+              "transition": "literal:rework"
+            }
+          }
+        ]
       },
+      "permission": "Permit.Reject",
       "redirect": "/Permit/Details/{id}",
       "success": {
         "en": "The permit was returned for rework.",
@@ -145,19 +647,26 @@
       }
     },
     "/a/permit-revoke": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "permit-revoke",
       "kind": "action",
       "parameters": {
-        "action": "AdvanceStatus",
-        "args": {
-          "changedByEmployeeId": "context:employeeId",
-          "nextStatus": "literal:Revoked",
-          "permitId": "field:id",
-          "reason": "field:reason"
-        },
-        "model": "Permit"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "permission": "Permit.Revoke",
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "id": "field:id",
+              "reason": "field:reason",
+              "transition": "literal:revoke"
+            }
+          }
+        ]
       },
       "permission": "Permit.Revoke",
       "redirect": "/Permit/Details/{id}",
@@ -167,18 +676,80 @@
       }
     },
     "/a/permit-submit-for-approval": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "permit-submit-for-approval",
       "kind": "action",
       "parameters": {
-        "action": "SubmitForApproval",
-        "args": {
-          "actorEmployeeId": "context:employeeId",
-          "permitId": "field:id"
-        },
-        "model": "Permit"
+        "steps": [
+          {
+            "as": "permit",
+            "handler": "record.read",
+            "parameters": {
+              "match": {
+                "id": "rowId"
+              },
+              "missing": {
+                "en": "The permit was not found.",
+                "fa": "Permit پیدا نشد."
+              },
+              "permission": "Permit.Submit",
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "rowId": "field:id"
+            }
+          },
+          {
+            "as": "ready",
+            "handler": "values.compute",
+            "parameters": {
+              "refuse": [
+                {
+                  "message": {
+                    "en": "The approval chain starts only from \"Submitted\" (now: \"{status}\").",
+                    "fa": "فقط از وضعیت «Submitted» می‌توان زنجیره‌ی تایید را شروع کرد (وضعیت فعلی: «{status}»)."
+                  },
+                  "when": "values.state != 'submitted'"
+                }
+              ],
+              "values": {
+                "ok": "true"
+              }
+            },
+            "values": {
+              "state": "step:permit.state",
+              "status": "step:permit.state.stored"
+            }
+          },
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "permission": "Permit.Submit",
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "id": "field:id",
+              "transition": "literal:send-for-approval"
+            }
+          },
+          {
+            "as": "chain",
+            "handler": "workflow.start",
+            "parameters": {
+              "objectType": "Permit",
+              "permission": "Permit.Submit",
+              "recordType": "permits.permit",
+              "workflow": "permits-permit-approval"
+            },
+            "values": {
+              "recordId": "field:id"
+            }
+          }
+        ]
       },
+      "permission": "Permit.Submit",
       "redirect": "/Permit/Details/{id}",
       "success": {
         "en": "The approval chain was started.",
@@ -186,19 +757,26 @@
       }
     },
     "/a/permit-suspend": {
-      "handler": "operation.invoke",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "permit-suspend",
       "kind": "action",
       "parameters": {
-        "action": "AdvanceStatus",
-        "args": {
-          "changedByEmployeeId": "context:employeeId",
-          "nextStatus": "literal:Suspended",
-          "permitId": "field:id",
-          "reason": "field:reason"
-        },
-        "model": "Permit"
+        "steps": [
+          {
+            "as": "move",
+            "handler": "workflow.transition",
+            "parameters": {
+              "permission": "Permit.Suspend",
+              "recordType": "permits.permit"
+            },
+            "values": {
+              "id": "field:id",
+              "reason": "field:reason",
+              "transition": "literal:suspend"
+            }
+          }
+        ]
       },
       "permission": "Permit.Suspend",
       "redirect": "/Permit/Details/{id}",
@@ -211,13 +789,12 @@
       "key": "permit-approval",
       "kind": "data-source",
       "parameters": {
-        "action": "Approval",
-        "args": {
-          "id": "param:id"
-        },
-        "model": "PermitDetails"
+        "objectType": "Permit",
+        "recordType": "permits.permit",
+        "rows": "instance"
       },
-      "provider": "operation",
+      "permission": "Permit.View",
+      "provider": "workflow-rows",
       "providerGate": true,
       "serves": "grid"
     },
@@ -225,13 +802,368 @@
       "key": "permit-approval-history",
       "kind": "data-source",
       "parameters": {
-        "action": "ApprovalHistory",
-        "args": {
-          "id": "param:id"
-        },
-        "model": "PermitDetails"
+        "objectType": "Permit",
+        "recordType": "permits.permit",
+        "rows": "history"
       },
-      "provider": "operation",
+      "permission": "Permit.View",
+      "provider": "workflow-rows",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/permit-authority": {
+      "key": "permit-authority",
+      "kind": "data-source",
+      "parameters": {
+        "cases": [
+          {
+            "key": "approve",
+            "permission": "Permit.Approve",
+            "title": {
+              "en": "Approve",
+              "fa": "Approve"
+            },
+            "values": {
+              "action": "Approve",
+              "module": "Permit"
+            },
+            "when": "facts.approval != null && facts.approval['mine'] == true"
+          },
+          {
+            "key": "reject",
+            "permission": "Permit.Reject",
+            "title": {
+              "en": "Reject",
+              "fa": "Reject"
+            },
+            "values": {
+              "action": "Reject",
+              "module": "Permit"
+            },
+            "when": "facts.approval != null && facts.approval['mine'] == true"
+          },
+          {
+            "key": "close",
+            "permission": "Permit.Close",
+            "title": {
+              "en": "Close",
+              "fa": "Close"
+            },
+            "values": {
+              "action": "Close",
+              "module": "Permit"
+            },
+            "when": "record.state == 'active'"
+          },
+          {
+            "key": "verify",
+            "permission": "LOTO.Verify",
+            "title": {
+              "en": "LOTO verify",
+              "fa": "LOTO verify"
+            },
+            "values": {
+              "action": "Verify",
+              "module": "LOTO"
+            },
+            "when": "facts.isolated > 0"
+          },
+          {
+            "key": "confirm",
+            "permission": "Simops.Confirm",
+            "title": {
+              "en": "SIMOPS Confirm",
+              "fa": "SIMOPS Confirm"
+            },
+            "values": {
+              "action": "Confirm",
+              "module": "Simops"
+            },
+            "when": "facts.potential > 0"
+          },
+          {
+            "key": "resolve",
+            "permission": "Simops.Resolve",
+            "title": {
+              "en": "SIMOPS Resolve",
+              "fa": "SIMOPS Resolve"
+            },
+            "values": {
+              "action": "Resolve",
+              "module": "Simops"
+            },
+            "when": "facts.confirmed > 0"
+          },
+          {
+            "key": "accept",
+            "permission": "Simops.AcceptRisk",
+            "title": {
+              "en": "SIMOPS accept risk",
+              "fa": "SIMOPS accept risk"
+            },
+            "values": {
+              "action": "AcceptRisk",
+              "module": "Simops"
+            },
+            "when": "facts.potential > 0 || facts.confirmed > 0"
+          },
+          {
+            "key": "start",
+            "permission": "ExecutionGate.StartWork",
+            "title": {
+              "en": "Start work",
+              "fa": "Start work"
+            },
+            "values": {
+              "action": "StartWork",
+              "module": "ExecutionGate"
+            },
+            "when": "false"
+          },
+          {
+            "key": "override",
+            "permission": "ExecutionGate.EmergencyOverride",
+            "title": {
+              "en": "Emergency override",
+              "fa": "Emergency override"
+            },
+            "values": {
+              "action": "EmergencyOverride",
+              "module": "ExecutionGate"
+            },
+            "when": "false"
+          }
+        ],
+        "checks": [
+          {
+            "category": "Required",
+            "failed": [
+              {
+                "text": {
+                  "en": "The user was not found.",
+                  "fa": "کاربر پیدا نشد."
+                },
+                "when": "user.found != true"
+              },
+              {
+                "text": {
+                  "en": "The account is switched off.",
+                  "fa": "حساب کاربری غیرفعال است."
+                }
+              }
+            ],
+            "name": {
+              "en": "User Identity / Active Account",
+              "fa": "User Identity / Active Account"
+            },
+            "pass": "user.active == true",
+            "passed": {
+              "en": "The account is active.",
+              "fa": "حساب فعال است."
+            }
+          },
+          {
+            "category": "Required",
+            "failed": {
+              "en": "The role of the user does not allow \"{= case.action}\" on the module \"{= case.module}\".",
+              "fa": "نقش کاربر اجازه‌ی «{= case.action}» روی ماژول «{= case.module}» را ندارد."
+            },
+            "name": {
+              "en": "Assigned Role / Permit Role Authority",
+              "fa": "Assigned Role / Permit Role Authority"
+            },
+            "pass": "case.holds == true",
+            "passed": {
+              "en": "The role of the user allows the action.",
+              "fa": "نقش کاربر برای این اقدام مجاز است."
+            }
+          },
+          {
+            "category": "Required",
+            "failed": {
+              "en": "The permit was not found.",
+              "fa": "Permit پیدا نشد."
+            },
+            "name": {
+              "en": "Permit",
+              "fa": "Permit"
+            },
+            "pass": "false",
+            "when": "record['is-active'] != true"
+          },
+          {
+            "category": "Conditional",
+            "failed": [
+              {
+                "text": {
+                  "en": "No employee belongs to this user, so the competency cannot be judged.",
+                  "fa": "کارمند مرتبط با این کاربر پیدا نشد - ارزیابی Competency ممکن نیست."
+                },
+                "when": "user.employee == null"
+              },
+              {
+                "text": {
+                  "en": "The required certification \"{= facts.requirement['certificationName']}\" is missing or has expired.",
+                  "fa": "گواهینامه‌ی الزامی «{= facts.requirement['certificationName']}» یافت نشد یا منقضی شده."
+                },
+                "when": "facts.requirement['certification'] != null"
+              },
+              {
+                "text": {
+                  "en": "The required qualification \"{= facts.requirement['qualificationName']}\" is missing or has expired.",
+                  "fa": "صلاحیت الزامی «{= facts.requirement['qualificationName']}» یافت نشد یا منقضی شده."
+                }
+              }
+            ],
+            "name": {
+              "en": "Required Competency / Certification Validity",
+              "fa": "Required Competency / Certification Validity"
+            },
+            "pass": "user.employee != null && (facts.requirement['certification'] != null ? facts.certifications > 0 : facts.requirement['qualification'] != null ? facts.qualifications > 0 : true)",
+            "passed": {
+              "en": "The required competency is valid.",
+              "fa": "صلاحیت لازم معتبر است."
+            },
+            "when": "record['is-active'] == true && facts.requirement != null"
+          }
+        ],
+        "facts": [
+          {
+            "as": "requirement",
+            "lookups": [
+              {
+                "field": "certification",
+                "label": "Name",
+                "labelAccess": "grid",
+                "name": "certificationName"
+              },
+              {
+                "field": "qualification",
+                "label": "Name",
+                "labelAccess": "grid",
+                "name": "qualificationName"
+              }
+            ],
+            "recordType": "permits.competency-requirement",
+            "where": {
+              "action": "param:case.action",
+              "is-active": true,
+              "permit-type": "param:record.permit-type"
+            }
+          },
+          {
+            "as": "certifications",
+            "count": true,
+            "recordType": "organization.employee-certification",
+            "where": {
+              "$or": [
+                {
+                  "expiry-date": {
+                    "null": true
+                  }
+                },
+                {
+                  "expiry-date": {
+                    "gt": "$today"
+                  }
+                }
+              ],
+              "certification": "param:facts.requirement.certification",
+              "employee": "param:user.employee",
+              "is-active": true
+            }
+          },
+          {
+            "as": "qualifications",
+            "count": true,
+            "recordType": "organization.employee-qualification",
+            "where": {
+              "$or": [
+                {
+                  "expiry-date": {
+                    "null": true
+                  }
+                },
+                {
+                  "expiry-date": {
+                    "gt": "$today"
+                  }
+                }
+              ],
+              "employee": "param:user.employee",
+              "is-active": true,
+              "qualification": "param:facts.requirement.qualification"
+            }
+          },
+          {
+            "args": {
+              "id": "param:id"
+            },
+            "as": "approval",
+            "source": "permit-approval"
+          },
+          {
+            "as": "isolated",
+            "count": true,
+            "recordType": "permits.isolation-point",
+            "where": {
+              "is-active": true,
+              "permit": "param:id",
+              "state": "isolated"
+            }
+          },
+          {
+            "as": "potential",
+            "count": true,
+            "recordType": "permits.simops-conflict",
+            "where": {
+              "$or": [
+                {
+                  "permit-a": "param:id"
+                },
+                {
+                  "permit-b": "param:id"
+                }
+              ],
+              "is-active": true,
+              "state": "potential"
+            }
+          },
+          {
+            "as": "confirmed",
+            "count": true,
+            "recordType": "permits.simops-conflict",
+            "where": {
+              "$or": [
+                {
+                  "permit-a": "param:id"
+                },
+                {
+                  "permit-b": "param:id"
+                }
+              ],
+              "is-active": true,
+              "state": "confirmed"
+            }
+          }
+        ],
+        "recordType": "permits.permit"
+      },
+      "provider": "record-checks",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/permit-authority-check": {
+      "key": "permit-authority-check",
+      "kind": "data-source",
+      "parameters": {
+        "list": "permit-authority",
+        "summary": {
+          "check": "{name}: {detail}",
+          "join": " | "
+        }
+      },
+      "provider": "record-checks",
       "providerGate": true,
       "serves": "grid"
     },
@@ -239,13 +1171,174 @@
       "key": "permit-candidate-work-orders",
       "kind": "data-source",
       "parameters": {
-        "action": "CandidateWorkOrders",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "completionDate": "completion-date",
+          "equipment": "equipmentTag",
+          "startDate": "start-date",
+          "workOrderNumber": "work-order-number"
         },
-        "model": "PermitDetails"
+        "fields": [
+          "id",
+          "work-order-number",
+          "start-date",
+          "completion-date",
+          {
+            "hidden": true,
+            "name": "equipment"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "labelAccess": "grid",
+            "name": "equipmentTag"
+          }
+        ],
+        "permission": "Permit.View",
+        "recordType": "work.work-order",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "exists": {
+            "match": {
+              "equipment": "equipment"
+            },
+            "model": "permits.permit",
+            "where": {
+              "id": "param:id",
+              "is-active": true
+            }
+          },
+          "notExists": {
+            "match": {
+              "work-order": "id"
+            },
+            "model": "permits.permit",
+            "where": {
+              "is-active": true
+            }
+          },
+          "status": {
+            "notIn": [
+              "Completed",
+              "Closed"
+            ]
+          }
+        }
       },
-      "provider": "operation",
+      "permission": "Permit.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/permit-conflict-rows": {
+      "key": "permit-conflict-rows",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "permitA": "permit-a",
+          "permitB": "permit-b",
+          "raisedBy": "raisedByName",
+          "status": "statusText"
+        },
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "statusText",
+            "texts": {
+              "accepted-risk": {
+                "en": "AcceptedRisk",
+                "fa": "AcceptedRisk"
+              },
+              "confirmed": {
+                "en": "Confirmed",
+                "fa": "Confirmed"
+              },
+              "potential": {
+                "en": "Potential",
+                "fa": "Potential"
+              },
+              "resolved": {
+                "en": "Resolved",
+                "fa": "Resolved"
+              }
+            }
+          },
+          {
+            "expression": "row.state == 'resolved' ? coalesce(row['resolution-notes'], '') : row['accepted-date'] != null ? coalesce(row['acceptance-justification'], '') : ''",
+            "name": "notes"
+          }
+        ],
+        "fields": [
+          "id",
+          "basis",
+          "severity",
+          "permit-a",
+          "permit-b",
+          {
+            "hidden": true,
+            "name": "state"
+          },
+          {
+            "hidden": true,
+            "name": "raised-by"
+          },
+          {
+            "hidden": true,
+            "name": "resolution-notes"
+          },
+          {
+            "hidden": true,
+            "name": "accepted-date"
+          },
+          {
+            "hidden": true,
+            "name": "acceptance-justification"
+          },
+          {
+            "hidden": true,
+            "name": "created-at"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "permit-a",
+            "label": "permit-number",
+            "name": "numberA"
+          },
+          {
+            "field": "permit-b",
+            "label": "permit-number",
+            "name": "numberB"
+          },
+          {
+            "field": "raised-by",
+            "label": "{FirstName} {LastName}",
+            "labelAccess": "grid",
+            "name": "raisedByName"
+          }
+        ],
+        "recordType": "permits.simops-conflict",
+        "sort": [
+          "-created-at",
+          "-id"
+        ],
+        "where": {
+          "$or": [
+            {
+              "permit-a": "param:id"
+            },
+            {
+              "permit-b": "param:id"
+            }
+          ],
+          "is-active": true
+        }
+      },
+      "permission": "Permit.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -253,13 +1346,121 @@
       "key": "permit-gas-tests",
       "kind": "data-source",
       "parameters": {
-        "action": "GasTests",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "instrument": "instrument-tag",
+          "invalidationReason": "invalidation-reason",
+          "permitId": "permit",
+          "status": "statusText",
+          "testedAt": "tested-at",
+          "tester": "testerName",
+          "validUntil": "valid-until"
         },
-        "model": "PermitDetails"
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "statusText",
+            "texts": {
+              "failed": {
+                "en": "Failed",
+                "fa": "Failed"
+              },
+              "invalidated": {
+                "en": "Invalidated",
+                "fa": "Invalidated"
+              },
+              "passed": {
+                "en": "Passed",
+                "fa": "Passed"
+              },
+              "recorded": {
+                "en": "Recorded",
+                "fa": "Recorded"
+              }
+            }
+          },
+          {
+            "expression": "row['instrument-calibration-due'] == null ? 'Unknown' : row['instrument-calibration-due'] < now() ? 'Overdue' : row['instrument-calibration-due'] < addHours(now(), 720) ? 'DueSoon' : 'OK'",
+            "name": "calibrationStatus"
+          },
+          {
+            "expression": "row.state in ['passed', 'failed'] && row['valid-until'] != null && row['valid-until'] < now()",
+            "name": "isExpired"
+          },
+          {
+            "expression": "row.state != 'invalidated'",
+            "name": "canInvalidate"
+          }
+        ],
+        "counts": [
+          {
+            "measure": "list",
+            "name": "readings",
+            "order": "id",
+            "parent": "gas-test",
+            "recordType": "permits.gas-reading",
+            "separator": "; ",
+            "text": "{parameter} {value} {unit} ({result})",
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "permit",
+          "location",
+          "tested-at",
+          "instrument-tag",
+          "valid-until",
+          "invalidation-reason",
+          {
+            "hidden": true,
+            "name": "state"
+          },
+          {
+            "hidden": true,
+            "name": "tester"
+          },
+          {
+            "hidden": true,
+            "name": "instrument-calibration-due"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "tester",
+            "label": "{FirstName} {LastName}",
+            "labelAccess": "grid",
+            "name": "testerName"
+          }
+        ],
+        "recordType": "permits.gas-test",
+        "sort": [
+          "-tested-at",
+          "-id"
+        ],
+        "where": {
+          "is-active": true,
+          "permit": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "Permit.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/permit-gate-answer": {
+      "key": "permit-gate-answer",
+      "kind": "data-source",
+      "parameters": {
+        "list": "permit-gate-checks",
+        "summary": {
+          "join": "؛ "
+        },
+        "when": "true"
+      },
+      "permission": "Permit.View",
+      "provider": "record-checks",
       "providerGate": true,
       "serves": "grid"
     },
@@ -267,13 +1468,249 @@
       "key": "permit-gate-checks",
       "kind": "data-source",
       "parameters": {
-        "action": "GateChecks",
-        "args": {
-          "id": "param:id"
-        },
-        "model": "PermitDetails"
+        "checks": [
+          {
+            "category": "Required",
+            "failed": {
+              "en": "The permit was not found.",
+              "fa": "Permit پیدا نشد."
+            },
+            "name": {
+              "en": "Permit",
+              "fa": "Permit"
+            },
+            "pass": "false",
+            "when": "record['is-active'] != true"
+          },
+          {
+            "category": "Required",
+            "failed": {
+              "en": "The status \"{= record['state.stored']}\" does not allow the work: it must be Issued or Suspended.",
+              "fa": "وضعیت «{= record['state.stored']}» برای اجرا مناسب نیست - باید Issued یا Suspended باشد."
+            },
+            "name": {
+              "en": "Permit Status",
+              "fa": "Permit Status"
+            },
+            "pass": "record.state in ['issued', 'suspended']",
+            "passed": {
+              "en": "Status: {= record['state.stored']}",
+              "fa": "وضعیت: {= record['state.stored']}"
+            }
+          },
+          {
+            "category": "Required",
+            "failed": {
+              "en": "The permit expired on {= replace(left(record['valid-to'], 16), 'T', ' ')}.",
+              "fa": "Permit در {= replace(left(record['valid-to'], 16), 'T', ' ')} منقضی شده."
+            },
+            "name": {
+              "en": "Permit Not Expired",
+              "fa": "Permit Not Expired"
+            },
+            "pass": "record['valid-to'] == null || record['valid-to'] >= now()",
+            "passed": {
+              "en": "Not expired.",
+              "fa": "منقضی نشده."
+            }
+          },
+          {
+            "category": "Required",
+            "failed": {
+              "en": "{= facts.high} SIMOPS conflicts of high severity are unresolved.",
+              "fa": "{= facts.high} تعارض SIMOPS با شدت High حل‌نشده."
+            },
+            "name": {
+              "en": "No Unresolved High SIMOPS",
+              "fa": "No Unresolved High SIMOPS"
+            },
+            "pass": "facts.high == 0",
+            "passed": {
+              "en": "There is no unresolved high conflict.",
+              "fa": "تعارض شدید حل‌نشده‌ای وجود ندارد."
+            }
+          },
+          {
+            "category": "Conditional",
+            "failed": [
+              {
+                "text": {
+                  "en": "This permit type needs isolation, but no point is recorded.",
+                  "fa": "ایزوله‌سازی برای این نوع Permit الزامی است ولی نقطه‌ای ثبت نشده."
+                },
+                "when": "facts.points == 0"
+              },
+              {
+                "text": {
+                  "en": "Not all isolation points are verified yet.",
+                  "fa": "همه‌ی نقاط ایزوله‌سازی هنوز Verified نیستند."
+                }
+              }
+            ],
+            "name": {
+              "en": "Isolation Verified",
+              "fa": "Isolation Verified"
+            },
+            "pass": "facts.points > 0 && facts.unverified == 0",
+            "passed": {
+              "en": "All {= facts.points} isolation points are verified.",
+              "fa": "همه‌ی {= facts.points} نقطه‌ی ایزوله‌سازی Verified است."
+            },
+            "when": "facts.requirement['require-isolation'] == true"
+          },
+          {
+            "category": "Conditional",
+            "failed": [
+              {
+                "text": {
+                  "en": "This permit type needs a gas test, but none is recorded.",
+                  "fa": "تست گاز برای این نوع Permit الزامی است ولی ثبت نشده."
+                },
+                "when": "facts.test == null"
+              },
+              {
+                "text": {
+                  "en": "The latest gas test is \"{= facts.test['state.stored']}\".",
+                  "fa": "آخرین تست گاز «{= facts.test['state.stored']}» است."
+                },
+                "when": "facts.test['state'] != 'passed'"
+              },
+              {
+                "text": {
+                  "en": "The latest gas test has expired.",
+                  "fa": "آخرین تست گاز منقضی شده است."
+                }
+              }
+            ],
+            "name": {
+              "en": "Valid Gas Test",
+              "fa": "Valid Gas Test"
+            },
+            "pass": "facts.test != null && facts.test['state'] == 'passed' && (facts.test['valid-until'] == null || facts.test['valid-until'] >= now())",
+            "passed": {
+              "en": "The latest gas test is valid.",
+              "fa": "آخرین تست گاز معتبر است."
+            },
+            "when": "facts.requirement['require-gas-test'] == true"
+          },
+          {
+            "advisory": true,
+            "category": "Advisory",
+            "failed": {
+              "en": "{= facts.other} SIMOPS conflicts of lower severity are still unresolved.",
+              "fa": "{= facts.other} تعارض SIMOPS با شدت پایین‌تر هنوز حل نشده."
+            },
+            "name": {
+              "en": "Other Unresolved SIMOPS",
+              "fa": "Other Unresolved SIMOPS"
+            },
+            "pass": "false",
+            "when": "facts.other > 0"
+          }
+        ],
+        "facts": [
+          {
+            "as": "high",
+            "count": true,
+            "recordType": "permits.simops-conflict",
+            "where": {
+              "$or": [
+                {
+                  "permit-a": "param:id"
+                },
+                {
+                  "permit-b": "param:id"
+                }
+              ],
+              "is-active": true,
+              "severity": "High",
+              "state": {
+                "in": [
+                  "potential",
+                  "confirmed"
+                ]
+              }
+            }
+          },
+          {
+            "as": "other",
+            "count": true,
+            "recordType": "permits.simops-conflict",
+            "where": {
+              "$or": [
+                {
+                  "permit-a": "param:id"
+                },
+                {
+                  "permit-b": "param:id"
+                }
+              ],
+              "is-active": true,
+              "severity": {
+                "ne": "High"
+              },
+              "state": {
+                "in": [
+                  "potential",
+                  "confirmed"
+                ]
+              }
+            }
+          },
+          {
+            "as": "requirement",
+            "recordType": "permits.execution-requirement",
+            "where": {
+              "is-active": true,
+              "permit-type": "param:record.permit-type"
+            }
+          },
+          {
+            "as": "points",
+            "count": true,
+            "recordType": "permits.isolation-point",
+            "where": {
+              "is-active": true,
+              "permit": "param:id",
+              "state": {
+                "ne": "cancelled"
+              }
+            }
+          },
+          {
+            "as": "unverified",
+            "count": true,
+            "recordType": "permits.isolation-point",
+            "where": {
+              "is-active": true,
+              "permit": "param:id",
+              "state": {
+                "notIn": [
+                  "cancelled",
+                  "verified"
+                ]
+              }
+            }
+          },
+          {
+            "as": "test",
+            "desc": true,
+            "order": "tested-at",
+            "recordType": "permits.gas-test",
+            "where": {
+              "is-active": true,
+              "permit": "param:id",
+              "state": {
+                "ne": "invalidated"
+              }
+            }
+          }
+        ],
+        "recordType": "permits.permit",
+        "when": "record.state in ['issued', 'suspended']"
       },
-      "provider": "operation",
+      "permission": "Permit.View",
+      "provider": "record-checks",
       "providerGate": true,
       "serves": "grid"
     },
@@ -281,13 +1718,91 @@
       "key": "permit-gate-decisions",
       "kind": "data-source",
       "parameters": {
-        "action": "GateDecisions",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "actor": "actorName",
+          "decisionDate": "decision-date",
+          "fromStatus": "from-status",
+          "isEmergencyOverride": "is-override",
+          "reason": "reasonText",
+          "toStatus": "to-status"
         },
-        "model": "PermitDetails"
+        "computed": [
+          {
+            "expression": "coalesce(row['is-override'] == true ? row['override-reason'] : row.reasons, '')",
+            "name": "reasonText"
+          }
+        ],
+        "fields": [
+          "id",
+          "from-status",
+          "to-status",
+          "result",
+          "decision-date",
+          "is-override",
+          {
+            "hidden": true,
+            "name": "actor"
+          },
+          {
+            "hidden": true,
+            "name": "reasons"
+          },
+          {
+            "hidden": true,
+            "name": "override-reason"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "actor",
+            "label": "{FirstName} {LastName}",
+            "labelAccess": "grid",
+            "name": "actorName"
+          }
+        ],
+        "recordType": "permits.gate-decision",
+        "sort": [
+          "-decision-date",
+          "-id"
+        ],
+        "where": {
+          "permit": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "Permit.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/permit-gate-override": {
+      "key": "permit-gate-override",
+      "kind": "data-source",
+      "parameters": {
+        "list": "permit-gate-checks",
+        "permission": "ExecutionGate.EmergencyOverride",
+        "summary": {
+          "join": "؛ "
+        },
+        "when": "true"
+      },
+      "permission": "ExecutionGate.EmergencyOverride",
+      "provider": "record-checks",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/permit-gate-start": {
+      "key": "permit-gate-start",
+      "kind": "data-source",
+      "parameters": {
+        "list": "permit-gate-checks",
+        "permission": "ExecutionGate.StartWork",
+        "summary": {
+          "join": "؛ "
+        },
+        "when": "true"
+      },
+      "permission": "ExecutionGate.StartWork",
+      "provider": "record-checks",
       "providerGate": true,
       "serves": "grid"
     },
@@ -295,13 +1810,40 @@
       "key": "permit-handovers",
       "kind": "data-source",
       "parameters": {
-        "action": "Handovers",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "preparedDate": "prepared-date"
         },
-        "model": "PermitDetails"
+        "computed": [
+          {
+            "expression": "row.id",
+            "name": "handoverId"
+          }
+        ],
+        "fields": [
+          "id",
+          "status",
+          "prepared-date"
+        ],
+        "permission": "Permit.View",
+        "recordType": "work.shift-handover",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "exists": {
+            "match": {
+              "handover": "id"
+            },
+            "model": "work.shift-handover-item",
+            "where": {
+              "reference": "param:id",
+              "reference-type": "Permit"
+            }
+          }
+        }
       },
-      "provider": "operation",
+      "permission": "Permit.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -309,13 +1851,284 @@
       "key": "permit-head",
       "kind": "data-source",
       "parameters": {
-        "action": "Head",
         "args": {
           "id": "param:id"
         },
-        "model": "PermitDetails"
+        "source": "permit-head-row",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "id": "param:id"
+              },
+              "columns": {
+                "instance": "id",
+                "mine": "mine"
+              },
+              "match": {
+                "id": "recordId"
+              },
+              "source": "permit-approval"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "id": "param:id"
+              },
+              "columns": {
+                "gatePassed": "passed"
+              },
+              "match": {
+                "id": "id"
+              },
+              "source": "permit-gate-answer"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "id": "param:id"
+              },
+              "columns": {
+                "noticeText": "text"
+              },
+              "match": {
+                "id": "id"
+              },
+              "source": "permit-notices"
+            }
+          },
+          {
+            "compute": {
+              "canRespond": "row.mine == true",
+              "canSubmitForApproval": "row.status == 'Submitted' && row.instance == null",
+              "cancellationReason": "coalesce(row.cancellationReason, '')",
+              "description": "coalesce(row.description, '')",
+              "equipment": "coalesce(row.equipment, '')",
+              "gateEligible": "row.status in ['Issued', 'Suspended'] && row.gatePassed == true",
+              "issuer": "coalesce(row.issuer, '')",
+              "location": "coalesce(row.location, '')",
+              "nextStatus": "row.status == 'Draft' ? 'Submitted' : row.status == 'Approved' ? 'Issued' : ''",
+              "notices": "coalesce(row.noticeText, '')",
+              "requestedBy": "coalesce(row.requestedBy, '')",
+              "revocationReason": "coalesce(row.revocationReason, '')",
+              "workOrder": "coalesce(row.workOrder, '')"
+            }
+          },
+          {
+            "select": {
+              "canEmergencyOverride": "canEmergencyOverride",
+              "canRespond": "canRespond",
+              "canSubmitForApproval": "canSubmitForApproval",
+              "cancellationReason": "cancellationReason",
+              "closedDate": "closedDate",
+              "description": "description",
+              "equipment": "equipment",
+              "gateEligible": "gateEligible",
+              "id": "id",
+              "issuer": "issuer",
+              "location": "location",
+              "nextStatus": "nextStatus",
+              "notices": "notices",
+              "permitNumber": "permitNumber",
+              "permitType": "permitType",
+              "priority": "priority",
+              "receiver": "receiver",
+              "requestedBy": "requestedBy",
+              "revocationReason": "revocationReason",
+              "status": "status",
+              "title": "title",
+              "validFrom": "validFrom",
+              "validTo": "validTo",
+              "workOrder": "workOrder"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Permit.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/permit-head-row": {
+      "key": "permit-head-row",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "cancellationReason": "cancellation-reason",
+          "closedDate": "closed-date",
+          "equipment": "equipmentTag",
+          "issuer": "issuerName",
+          "location": "locationPath",
+          "permitNumber": "permit-number",
+          "permitType": "permit-type",
+          "receiver": "receiverText",
+          "requestedBy": "requestedByName",
+          "revocationReason": "revocation-reason",
+          "status": "statusText",
+          "validFrom": "valid-from",
+          "validTo": "valid-to",
+          "workOrder": "workOrderNumber"
+        },
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "statusText",
+            "texts": {
+              "active": {
+                "en": "Active",
+                "fa": "Active"
+              },
+              "approved": {
+                "en": "Approved",
+                "fa": "Approved"
+              },
+              "cancelled": {
+                "en": "Cancelled",
+                "fa": "Cancelled"
+              },
+              "closed": {
+                "en": "Closed",
+                "fa": "Closed"
+              },
+              "draft": {
+                "en": "Draft",
+                "fa": "Draft"
+              },
+              "issued": {
+                "en": "Issued",
+                "fa": "Issued"
+              },
+              "rejected": {
+                "en": "Rejected",
+                "fa": "Rejected"
+              },
+              "revoked": {
+                "en": "Revoked",
+                "fa": "Revoked"
+              },
+              "submitted": {
+                "en": "Submitted",
+                "fa": "Submitted"
+              },
+              "suspended": {
+                "en": "Suspended",
+                "fa": "Suspended"
+              },
+              "under-review": {
+                "en": "UnderReview",
+                "fa": "UnderReview"
+              }
+            }
+          },
+          {
+            "expression": "row.receiverName == null ? '' : row.receiverName + (isEmpty(row.receiverType) || row.receiverType == 'Internal' ? '' : ' (' + row.receiverType + (isEmpty(row.receiverVendor) ? '' : ', ' + row.receiverVendor) + ')')",
+            "name": "receiverText"
+          },
+          {
+            "expression": "row.state in ['issued', 'suspended'] && hasPermission('ExecutionGate.EmergencyOverride')",
+            "name": "canEmergencyOverride"
+          }
+        ],
+        "fields": [
+          "id",
+          "permit-number",
+          "title",
+          "permit-type",
+          "priority",
+          "description",
+          "valid-from",
+          "valid-to",
+          "closed-date",
+          "cancellation-reason",
+          "revocation-reason",
+          {
+            "hidden": true,
+            "name": "state"
+          },
+          {
+            "hidden": true,
+            "name": "equipment"
+          },
+          {
+            "hidden": true,
+            "name": "functional-location"
+          },
+          {
+            "hidden": true,
+            "name": "work-order"
+          },
+          {
+            "hidden": true,
+            "name": "requested-by"
+          },
+          {
+            "hidden": true,
+            "name": "issuer"
+          },
+          {
+            "hidden": true,
+            "name": "receiver"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "labelAccess": "grid",
+            "name": "equipmentTag"
+          },
+          {
+            "field": "functional-location",
+            "label": "code",
+            "labelAccess": "grid",
+            "name": "locationPath",
+            "path": true
+          },
+          {
+            "field": "work-order",
+            "label": "work-order-number",
+            "labelAccess": "grid",
+            "name": "workOrderNumber"
+          },
+          {
+            "field": "requested-by",
+            "label": "{FirstName} {LastName}",
+            "labelAccess": "grid",
+            "name": "requestedByName"
+          },
+          {
+            "field": "issuer",
+            "label": "{FirstName} {LastName}",
+            "labelAccess": "grid",
+            "name": "issuerName"
+          },
+          {
+            "columns": {
+              "receiverType": "PersonnelType",
+              "receiverVendorId": "VendorId"
+            },
+            "field": "receiver",
+            "label": "{FirstName} {LastName}",
+            "labelAccess": "grid",
+            "name": "receiverName"
+          },
+          {
+            "from": "receiverVendorId",
+            "label": "Name",
+            "labelAccess": "grid",
+            "name": "receiverVendor",
+            "target": "entity:Vendor"
+          }
+        ],
+        "recordType": "permits.permit",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "Permit.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -323,13 +2136,134 @@
       "key": "permit-isolation",
       "kind": "data-source",
       "parameters": {
-        "action": "Isolation",
-        "args": {
-          "id": "param:id"
+        "as": {
+          "energyType": "energy-type",
+          "equipment": "equipmentTag",
+          "isolatedBy": "isolatedByName",
+          "isolatedDate": "isolated-date",
+          "lockNumber": "lock-number",
+          "permitId": "permit",
+          "requiredState": "required-state",
+          "status": "statusText",
+          "tagNumber": "tag-number",
+          "verifiedBy": "verifiedByName",
+          "verifiedDate": "verified-date"
         },
-        "model": "PermitDetails"
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "statusText",
+            "texts": {
+              "cancelled": {
+                "en": "Cancelled",
+                "fa": "Cancelled"
+              },
+              "deisolated": {
+                "en": "Deisolated",
+                "fa": "Deisolated"
+              },
+              "isolated": {
+                "en": "Isolated",
+                "fa": "Isolated"
+              },
+              "requested": {
+                "en": "Requested",
+                "fa": "Requested"
+              },
+              "verified": {
+                "en": "Verified",
+                "fa": "Verified"
+              }
+            }
+          },
+          {
+            "expression": "row.openPermits > 0",
+            "name": "permitOpen"
+          }
+        ],
+        "counts": [
+          {
+            "measure": "count",
+            "name": "openPermits",
+            "on": "permit",
+            "parent": "id",
+            "recordType": "permits.permit",
+            "where": {
+              "state": {
+                "notIn": [
+                  "closed",
+                  "cancelled",
+                  "rejected",
+                  "revoked"
+                ]
+              }
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "energy-type",
+          "location",
+          "required-state",
+          "method",
+          "lock-number",
+          "tag-number",
+          "isolated-date",
+          "verified-date",
+          "permit",
+          {
+            "hidden": true,
+            "name": "state"
+          },
+          {
+            "hidden": true,
+            "name": "equipment"
+          },
+          {
+            "hidden": true,
+            "name": "isolated-by"
+          },
+          {
+            "hidden": true,
+            "name": "verified-by"
+          },
+          {
+            "hidden": true,
+            "name": "created-at"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "labelAccess": "grid",
+            "name": "equipmentTag"
+          },
+          {
+            "field": "isolated-by",
+            "label": "{FirstName} {LastName}",
+            "labelAccess": "grid",
+            "name": "isolatedByName"
+          },
+          {
+            "field": "verified-by",
+            "label": "{FirstName} {LastName}",
+            "labelAccess": "grid",
+            "name": "verifiedByName"
+          }
+        ],
+        "recordType": "permits.isolation-point",
+        "sort": [
+          "created-at",
+          "id"
+        ],
+        "where": {
+          "is-active": true,
+          "permit": "param:id"
+        }
       },
-      "provider": "operation",
+      "permission": "Permit.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -337,16 +2271,64 @@
       "key": "permit-list",
       "kind": "data-source",
       "parameters": {
-        "action": "List",
         "args": {
-          "employeeId": "context:employeeId",
-          "pendingMyApproval": "param:pendingMyApproval",
-          "status": "param:status",
-          "userRoles": "context:roles"
+          "status": "param:status?"
         },
-        "model": "PermitPage"
+        "maxRows": 50000,
+        "source": "permit-rows",
+        "stages": [
+          {
+            "where": "not (lower(coalesce(param.pendingMyApproval, '')) == 'true')"
+          },
+          {
+            "union": {
+              "args": {
+                "pendingMyApproval": "param:pendingMyApproval",
+                "status": "param:status?"
+              },
+              "columns": {
+                "createdDate": "createdDate",
+                "currentStage": "currentStage",
+                "equipment": "equipment",
+                "issuer": "issuer",
+                "permitId": "permitId",
+                "permitNumber": "permitNumber",
+                "permitType": "permitType",
+                "priority": "priority",
+                "receiver": "receiver",
+                "status": "status",
+                "title": "title",
+                "validFrom": "validFrom",
+                "validTo": "validTo",
+                "waitingSince": "waitingSince",
+                "workOrder": "workOrder"
+              },
+              "source": "permit-waiting"
+            }
+          },
+          {
+            "select": {
+              "createdDate": "createdDate",
+              "currentStage": "currentStage",
+              "equipment": "equipment",
+              "issuer": "issuer",
+              "permitId": "permitId",
+              "permitNumber": "permitNumber",
+              "permitType": "permitType",
+              "priority": "priority",
+              "receiver": "receiver",
+              "status": "status",
+              "title": "title",
+              "validFrom": "validFrom",
+              "validTo": "validTo",
+              "waitingSince": "waitingSince",
+              "workOrder": "workOrder"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Permit.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -354,39 +2336,483 @@
       "key": "permit-locations",
       "kind": "data-source",
       "parameters": {
-        "action": "LocationChoices",
-        "label": "label",
-        "model": "PermitPage",
-        "value": "value"
+        "label": "code",
+        "path": {
+          "own": true
+        },
+        "permission": "Permit.Create",
+        "recordType": "assets.functional-location",
+        "value": "id"
       },
-      "provider": "operation-options",
+      "permission": "Permit.Create",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/d/permit-neighbours": {
+      "key": "permit-neighbours",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "equipmentId": "equipment",
+          "locationId": "functional-location",
+          "permitNumber": "permit-number",
+          "permitType": "permit-type",
+          "status": "statusText",
+          "validFrom": "valid-from",
+          "validTo": "valid-to"
+        },
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "statusText",
+            "texts": {
+              "active": {
+                "en": "Active",
+                "fa": "Active"
+              },
+              "approved": {
+                "en": "Approved",
+                "fa": "Approved"
+              },
+              "cancelled": {
+                "en": "Cancelled",
+                "fa": "Cancelled"
+              },
+              "closed": {
+                "en": "Closed",
+                "fa": "Closed"
+              },
+              "draft": {
+                "en": "Draft",
+                "fa": "Draft"
+              },
+              "issued": {
+                "en": "Issued",
+                "fa": "Issued"
+              },
+              "rejected": {
+                "en": "Rejected",
+                "fa": "Rejected"
+              },
+              "revoked": {
+                "en": "Revoked",
+                "fa": "Revoked"
+              },
+              "submitted": {
+                "en": "Submitted",
+                "fa": "Submitted"
+              },
+              "suspended": {
+                "en": "Suspended",
+                "fa": "Suspended"
+              },
+              "under-review": {
+                "en": "UnderReview",
+                "fa": "UnderReview"
+              }
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "permit-number",
+          "title",
+          "permit-type",
+          "valid-from",
+          "valid-to",
+          {
+            "name": "equipment"
+          },
+          {
+            "name": "functional-location"
+          },
+          {
+            "hidden": true,
+            "name": "state"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "labelAccess": "grid",
+            "name": "equipmentTag"
+          }
+        ],
+        "recordType": "permits.permit",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "$or": [
+            {
+              "exists": {
+                "match": {
+                  "equipment": "equipment"
+                },
+                "model": "permits.permit",
+                "where": {
+                  "id": "param:id",
+                  "is-active": true
+                }
+              }
+            },
+            {
+              "exists": {
+                "match": {
+                  "functional-location": "functional-location"
+                },
+                "model": "permits.permit",
+                "where": {
+                  "id": "param:id",
+                  "is-active": true
+                }
+              }
+            }
+          ],
+          "id": {
+            "ne": "param:id"
+          },
+          "is-active": true,
+          "state": {
+            "in": [
+              "issued",
+              "active",
+              "suspended"
+            ]
+          }
+        }
+      },
+      "permission": "Permit.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/permit-notices": {
+      "key": "permit-notices",
+      "kind": "data-source",
+      "parameters": {
+        "list": "permit-authority",
+        "summary": {
+          "line": "{case}: {details}"
+        }
+      },
+      "permission": "Permit.View",
+      "provider": "record-checks",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/permit-place": {
+      "key": "permit-place",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "equipmentId": "equipment",
+          "locationId": "functional-location",
+          "validFrom": "valid-from",
+          "validTo": "valid-to"
+        },
+        "fields": [
+          "id",
+          "equipment",
+          "functional-location",
+          "valid-from",
+          "valid-to"
+        ],
+        "recordType": "permits.permit",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "Permit.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/permit-receiver-rows": {
+      "key": "permit-receiver-rows",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "id",
+          {
+            "hidden": true,
+            "name": "first-name"
+          }
+        ],
+        "lookups": [
+          {
+            "from": "id",
+            "label": "{FirstName} {LastName} ({PersonnelType})",
+            "labelAccess": "grid",
+            "name": "label",
+            "target": "entity:Employee"
+          }
+        ],
+        "permission": "Permit.Create",
+        "recordType": "organization.employee",
+        "sort": [
+          "first-name",
+          "id"
+        ],
+        "where": {
+          "is-active": true
+        }
+      },
+      "permission": "Permit.Create",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/d/permit-receivers": {
       "key": "permit-receivers",
       "kind": "data-source",
       "parameters": {
-        "action": "ReceiverChoices",
-        "label": "label",
-        "model": "PermitPage",
-        "value": "value"
+        "label": "{label}",
+        "maxRows": 5000,
+        "source": "permit-receiver-rows",
+        "value": "id"
       },
-      "provider": "operation-options",
+      "permission": "Permit.Create",
+      "provider": "rows-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/d/permit-rows": {
+      "key": "permit-rows",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "createdDate": "created-at",
+          "equipment": "equipmentTag",
+          "issuer": "issuerName",
+          "permitId": "id",
+          "permitNumber": "permit-number",
+          "permitType": "permit-type",
+          "receiver": "receiverName",
+          "status": "statusText",
+          "validFrom": "valid-from",
+          "validTo": "valid-to",
+          "workOrder": "workOrderNumber"
+        },
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "statusText",
+            "texts": {
+              "active": {
+                "en": "Active",
+                "fa": "Active"
+              },
+              "approved": {
+                "en": "Approved",
+                "fa": "Approved"
+              },
+              "cancelled": {
+                "en": "Cancelled",
+                "fa": "Cancelled"
+              },
+              "closed": {
+                "en": "Closed",
+                "fa": "Closed"
+              },
+              "draft": {
+                "en": "Draft",
+                "fa": "Draft"
+              },
+              "issued": {
+                "en": "Issued",
+                "fa": "Issued"
+              },
+              "rejected": {
+                "en": "Rejected",
+                "fa": "Rejected"
+              },
+              "revoked": {
+                "en": "Revoked",
+                "fa": "Revoked"
+              },
+              "submitted": {
+                "en": "Submitted",
+                "fa": "Submitted"
+              },
+              "suspended": {
+                "en": "Suspended",
+                "fa": "Suspended"
+              },
+              "under-review": {
+                "en": "UnderReview",
+                "fa": "UnderReview"
+              }
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "permit-number",
+          "permit-type",
+          "title",
+          "priority",
+          "valid-from",
+          "valid-to",
+          "created-at",
+          {
+            "hidden": true,
+            "name": "state"
+          },
+          {
+            "hidden": true,
+            "name": "equipment"
+          },
+          {
+            "hidden": true,
+            "name": "work-order"
+          },
+          {
+            "hidden": true,
+            "name": "issuer"
+          },
+          {
+            "hidden": true,
+            "name": "receiver"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "labelAccess": "grid",
+            "name": "equipmentTag"
+          },
+          {
+            "field": "work-order",
+            "label": "work-order-number",
+            "labelAccess": "grid",
+            "name": "workOrderNumber"
+          },
+          {
+            "field": "issuer",
+            "label": "{FirstName} {LastName}",
+            "labelAccess": "grid",
+            "name": "issuerName"
+          },
+          {
+            "field": "receiver",
+            "label": "{FirstName} {LastName}",
+            "labelAccess": "grid",
+            "name": "receiverName"
+          }
+        ],
+        "recordType": "permits.permit",
+        "sort": [
+          "-created-at",
+          "-id"
+        ],
+        "where": {
+          "is-active": true,
+          "state": {
+            "byParam": "status",
+            "map": {
+              "Active": "active",
+              "Approved": "approved",
+              "Cancelled": "cancelled",
+              "Closed": "closed",
+              "Draft": "draft",
+              "Issued": "issued",
+              "Rejected": "rejected",
+              "Revoked": "revoked",
+              "Submitted": "submitted",
+              "Suspended": "suspended",
+              "UnderReview": "under-review"
+            },
+            "other": {
+              "null": true
+            }
+          }
+        }
+      },
+      "permission": "Permit.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/d/permit-simops-candidates": {
       "key": "permit-simops-candidates",
       "kind": "data-source",
       "parameters": {
-        "action": "SimopsCandidates",
         "args": {
           "id": "param:id"
         },
-        "model": "PermitDetails"
+        "source": "permit-neighbours",
+        "stages": [
+          {
+            "compute": {
+              "permitId": "number(param.id)"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "id": "param:id"
+              },
+              "columns": {
+                "ownEquipment": "equipmentId",
+                "ownFrom": "validFrom",
+                "ownLocation": "locationId",
+                "ownTo": "validTo"
+              },
+              "match": {
+                "permitId": "id"
+              },
+              "source": "permit-place"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "id": "param:id"
+              },
+              "columns": {
+                "conflict": "id"
+              },
+              "match": {
+                "id": "otherPermitId"
+              },
+              "source": "permit-simops-conflicts"
+            }
+          },
+          {
+            "compute": {
+              "sameEquipment": "row.ownEquipment != null && row.ownEquipment == row.equipmentId",
+              "sameLocation": "row.ownLocation != null && row.ownLocation == row.locationId"
+            }
+          },
+          {
+            "compute": {
+              "hasConflict": "row.conflict != null",
+              "matchBasis": "row.sameEquipment && row.sameLocation ? 'Same Equipment + Same Functional Location' : row.sameEquipment ? 'Same Equipment' : 'Same Functional Location'",
+              "timeWindow": "row.ownFrom == null || row.ownTo == null || row.validFrom == null || row.validTo == null ? 'Unknown' : row.ownFrom <= row.validTo && row.validFrom <= row.ownTo ? 'Overlap confirmed' : 'No overlap'"
+            }
+          },
+          {
+            "select": {
+              "equipment": "equipmentTag",
+              "hasConflict": "hasConflict",
+              "id": "id",
+              "matchBasis": "matchBasis",
+              "permitId": "permitId",
+              "permitNumber": "permitNumber",
+              "permitType": "permitType",
+              "status": "status",
+              "timeWindow": "timeWindow",
+              "title": "title"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Permit.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -394,13 +2820,39 @@
       "key": "permit-simops-conflicts",
       "kind": "data-source",
       "parameters": {
-        "action": "SimopsConflicts",
         "args": {
           "id": "param:id"
         },
-        "model": "PermitDetails"
+        "source": "permit-conflict-rows",
+        "stages": [
+          {
+            "compute": {
+              "permitId": "number(param.id)"
+            }
+          },
+          {
+            "compute": {
+              "otherPermit": "row.permitA == row.permitId ? row.numberB : row.numberA",
+              "otherPermitId": "row.permitA == row.permitId ? row.permitB : row.permitA"
+            }
+          },
+          {
+            "select": {
+              "basis": "basis",
+              "id": "id",
+              "notes": "notes",
+              "otherPermit": "otherPermit",
+              "otherPermitId": "otherPermitId",
+              "permitId": "permitId",
+              "raisedBy": "raisedBy",
+              "severity": "severity",
+              "status": "status"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Permit.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -408,43 +2860,362 @@
       "key": "permit-status-history",
       "kind": "data-source",
       "parameters": {
-        "entity": "PermitStatusHistory",
+        "as": {
+          "changedBy": "changedByName",
+          "changedDate": "changed-date",
+          "fromStatus": "from-status",
+          "permitId": "permit",
+          "permitStatusHistoryId": "id",
+          "toStatus": "to-status"
+        },
         "fields": [
-          "PermitId",
-          "FromStatus",
-          "ToStatus",
-          "ChangedById",
-          "ChangedDate",
-          "Reason"
+          "id",
+          "permit",
+          "from-status",
+          "to-status",
+          "changed-date",
+          "reason",
+          {
+            "hidden": true,
+            "name": "changed-by"
+          }
         ],
         "lookups": [
           {
-            "entity": "Employee",
-            "foreignKey": "ChangedById",
+            "field": "changed-by",
             "label": "{FirstName} {LastName}",
-            "name": "changedBy"
+            "labelAccess": "grid",
+            "name": "changedByName"
           }
         ],
+        "recordType": "permits.permit-history",
         "sort": [
-          "-ChangedDate"
-        ]
+          "-changed-date",
+          "-id"
+        ],
+        "where": {
+          "permit": "param:permitId"
+        }
       },
-      "provider": "entity",
+      "permission": "Permit.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/permit-tasks": {
+      "key": "permit-tasks",
+      "kind": "data-source",
+      "parameters": {
+        "objectType": "Permit",
+        "recordType": "permits.permit",
+        "rows": "tasks"
+      },
+      "permission": "Permit.View",
+      "provider": "workflow-rows",
       "providerGate": true,
       "serves": "grid"
     },
     "/d/permit-types": {
+      "items": [
+        {
+          "label": {
+            "en": "Cold Work",
+            "fa": "Cold Work"
+          },
+          "value": "Cold Work"
+        },
+        {
+          "label": {
+            "en": "Hot Work",
+            "fa": "Hot Work"
+          },
+          "value": "Hot Work"
+        },
+        {
+          "label": {
+            "en": "Confined Space",
+            "fa": "Confined Space"
+          },
+          "value": "Confined Space"
+        },
+        {
+          "label": {
+            "en": "Electrical",
+            "fa": "Electrical"
+          },
+          "value": "Electrical"
+        },
+        {
+          "label": {
+            "en": "Excavation",
+            "fa": "Excavation"
+          },
+          "value": "Excavation"
+        },
+        {
+          "label": {
+            "en": "Working at Height",
+            "fa": "Working at Height"
+          },
+          "value": "Working at Height"
+        },
+        {
+          "label": {
+            "en": "Radiography",
+            "fa": "Radiography"
+          },
+          "value": "Radiography"
+        },
+        {
+          "label": {
+            "en": "Line Breaking",
+            "fa": "Line Breaking"
+          },
+          "value": "Line Breaking"
+        },
+        {
+          "label": {
+            "en": "Other",
+            "fa": "Other"
+          },
+          "value": "Other"
+        }
+      ],
       "key": "permit-types",
       "kind": "data-source",
+      "permission": "Permit.Create",
+      "serves": "static"
+    },
+    "/d/permit-waiting": {
+      "key": "permit-waiting",
+      "kind": "data-source",
       "parameters": {
-        "action": "TypeChoices",
-        "label": "label",
-        "model": "PermitPage",
-        "value": "value"
+        "maxRows": 50000,
+        "source": "permit-tasks",
+        "stages": [
+          {
+            "where": "lower(coalesce(param.pendingMyApproval, '')) == 'true'"
+          },
+          {
+            "join": {
+              "args": {
+                "status": "param:status?"
+              },
+              "columns": {
+                "createdDate": "createdDate",
+                "equipment": "equipment",
+                "issuer": "issuer",
+                "permitId": "permitId",
+                "permitNumber": "permitNumber",
+                "permitType": "permitType",
+                "priority": "priority",
+                "receiver": "receiver",
+                "status": "status",
+                "title": "title",
+                "validFrom": "validFrom",
+                "validTo": "validTo",
+                "workOrder": "workOrder"
+              },
+              "match": {
+                "id": "permitId"
+              },
+              "source": "permit-waiting-rows"
+            }
+          },
+          {
+            "where": "row.permitId != null"
+          },
+          {
+            "sort": [
+              "since",
+              "id"
+            ]
+          },
+          {
+            "limit": 500
+          },
+          {
+            "select": {
+              "createdDate": "createdDate",
+              "currentStage": "stage",
+              "equipment": "equipment",
+              "issuer": "issuer",
+              "permitId": "permitId",
+              "permitNumber": "permitNumber",
+              "permitType": "permitType",
+              "priority": "priority",
+              "receiver": "receiver",
+              "status": "status",
+              "title": "title",
+              "validFrom": "validFrom",
+              "validTo": "validTo",
+              "waitingSince": "since",
+              "workOrder": "workOrder"
+            }
+          }
+        ]
       },
-      "provider": "operation-options",
+      "permission": "Permit.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
-      "serves": "provider"
+      "serves": "grid"
+    },
+    "/d/permit-waiting-rows": {
+      "key": "permit-waiting-rows",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "createdDate": "created-at",
+          "equipment": "equipmentTag",
+          "issuer": "issuerName",
+          "permitId": "id",
+          "permitNumber": "permit-number",
+          "permitType": "permit-type",
+          "receiver": "receiverName",
+          "status": "statusText",
+          "validFrom": "valid-from",
+          "validTo": "valid-to",
+          "workOrder": "workOrderNumber"
+        },
+        "computed": [
+          {
+            "expression": "row.state",
+            "name": "statusText",
+            "texts": {
+              "active": {
+                "en": "Active",
+                "fa": "Active"
+              },
+              "approved": {
+                "en": "Approved",
+                "fa": "Approved"
+              },
+              "cancelled": {
+                "en": "Cancelled",
+                "fa": "Cancelled"
+              },
+              "closed": {
+                "en": "Closed",
+                "fa": "Closed"
+              },
+              "draft": {
+                "en": "Draft",
+                "fa": "Draft"
+              },
+              "issued": {
+                "en": "Issued",
+                "fa": "Issued"
+              },
+              "rejected": {
+                "en": "Rejected",
+                "fa": "Rejected"
+              },
+              "revoked": {
+                "en": "Revoked",
+                "fa": "Revoked"
+              },
+              "submitted": {
+                "en": "Submitted",
+                "fa": "Submitted"
+              },
+              "suspended": {
+                "en": "Suspended",
+                "fa": "Suspended"
+              },
+              "under-review": {
+                "en": "UnderReview",
+                "fa": "UnderReview"
+              }
+            }
+          }
+        ],
+        "fields": [
+          "id",
+          "permit-number",
+          "permit-type",
+          "title",
+          "priority",
+          "valid-from",
+          "valid-to",
+          "created-at",
+          {
+            "hidden": true,
+            "name": "state"
+          },
+          {
+            "hidden": true,
+            "name": "equipment"
+          },
+          {
+            "hidden": true,
+            "name": "work-order"
+          },
+          {
+            "hidden": true,
+            "name": "issuer"
+          },
+          {
+            "hidden": true,
+            "name": "receiver"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "labelAccess": "grid",
+            "name": "equipmentTag"
+          },
+          {
+            "field": "work-order",
+            "label": "work-order-number",
+            "labelAccess": "grid",
+            "name": "workOrderNumber"
+          },
+          {
+            "field": "issuer",
+            "label": "{FirstName} {LastName}",
+            "labelAccess": "grid",
+            "name": "issuerName"
+          },
+          {
+            "field": "receiver",
+            "label": "{FirstName} {LastName}",
+            "labelAccess": "grid",
+            "name": "receiverName"
+          }
+        ],
+        "recordType": "permits.permit",
+        "sort": [
+          "id"
+        ],
+        "where": {
+          "is-active": true,
+          "state": {
+            "byParam": "status",
+            "map": {
+              "Active": "active",
+              "Approved": "approved",
+              "Cancelled": "cancelled",
+              "Closed": "closed",
+              "Draft": "draft",
+              "Issued": "issued",
+              "Rejected": "rejected",
+              "Revoked": "revoked",
+              "Submitted": "submitted",
+              "Suspended": "suspended",
+              "UnderReview": "under-review"
+            },
+            "other": {
+              "null": true
+            }
+          }
+        }
+      },
+      "permission": "Permit.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
     },
     "/f/permit-cancel": {
       "fieldOrder": [
@@ -473,6 +3244,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -497,6 +3269,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -536,6 +3309,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -560,6 +3334,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -599,6 +3374,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -623,6 +3399,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -662,6 +3439,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -686,6 +3464,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -734,6 +3513,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -757,6 +3537,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "functionalLocationId": {
@@ -781,6 +3562,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "permitReceiverEmployeeId": {
@@ -805,6 +3587,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitType": {
@@ -829,6 +3612,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -882,6 +3666,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -906,6 +3691,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "validFrom": {
@@ -940,6 +3726,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "validTo": {
@@ -974,6 +3761,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "workOrderId": {
@@ -997,6 +3785,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1045,6 +3834,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "equipmentId": {
@@ -1068,6 +3858,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "functionalLocationId": {
@@ -1092,6 +3883,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": true,
           "slugFrozen": false
         },
         "permitReceiverEmployeeId": {
@@ -1116,6 +3908,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "permitType": {
@@ -1140,6 +3933,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "priority": {
@@ -1193,6 +3987,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "title": {
@@ -1217,6 +4012,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "validFrom": {
@@ -1251,6 +4047,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "validTo": {
@@ -1285,6 +4082,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "workOrderId": {
@@ -1308,6 +4106,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1349,6 +4148,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "decision": {
@@ -1388,6 +4188,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "id": {
@@ -1411,6 +4212,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1452,6 +4254,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "decision": {
@@ -1491,6 +4294,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "id": {
@@ -1514,6 +4318,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1554,6 +4359,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "id": {
@@ -1577,6 +4383,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1617,6 +4424,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "id": {
@@ -1640,6 +4448,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1679,6 +4488,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1703,6 +4513,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1742,6 +4553,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1766,6 +4578,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1805,6 +4618,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1829,6 +4643,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -1868,6 +4683,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         },
         "reason": {
@@ -1892,6 +4708,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
+          "searched": false,
           "slugFrozen": false
         }
       },
@@ -3888,20 +6705,35 @@
     "data-source": [
       "permit-approval",
       "permit-approval-history",
+      "permit-authority",
+      "permit-authority-check",
       "permit-candidate-work-orders",
+      "permit-conflict-rows",
       "permit-gas-tests",
+      "permit-gate-answer",
       "permit-gate-checks",
       "permit-gate-decisions",
+      "permit-gate-override",
+      "permit-gate-start",
       "permit-handovers",
       "permit-head",
+      "permit-head-row",
       "permit-isolation",
       "permit-list",
       "permit-locations",
+      "permit-neighbours",
+      "permit-notices",
+      "permit-place",
+      "permit-receiver-rows",
       "permit-receivers",
+      "permit-rows",
       "permit-simops-candidates",
       "permit-simops-conflicts",
       "permit-status-history",
-      "permit-types"
+      "permit-tasks",
+      "permit-types",
+      "permit-waiting",
+      "permit-waiting-rows"
     ],
     "form": [
       "permit-cancel",
@@ -3929,7 +6761,8 @@
     "(nothing)": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -3997,7 +6830,8 @@
     "Admin": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -4065,7 +6899,8 @@
     "Avl.Manager": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -4133,7 +6968,8 @@
     "Avl.Specialist": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -4201,7 +7037,8 @@
     "Avl.Viewer": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -4269,7 +7106,8 @@
     "ContractManager": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -4337,7 +7175,8 @@
     "CorpStrategy.Committee": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -4405,7 +7244,8 @@
     "CorpStrategy.Council": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -4473,7 +7313,8 @@
     "CorpStrategy.Office": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -4541,7 +7382,8 @@
     "CorpStrategy.UnitManager": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -4609,7 +7451,8 @@
     "CorpStrategy.UnitRep": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -4677,7 +7520,8 @@
     "CorpStrategy.Viewer": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -4745,7 +7589,8 @@
     "Definitions.Editor": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -4813,7 +7658,8 @@
     "DisciplineEngineer": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -4881,7 +7727,8 @@
     "DocumentController": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -4959,20 +7806,34 @@
         "/a/permit-suspend": true,
         "/d/permit-approval": true,
         "/d/permit-approval-history": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/d/permit-candidate-work-orders": true,
+        "/d/permit-conflict-rows": true,
         "/d/permit-gas-tests": true,
+        "/d/permit-gate-answer": true,
         "/d/permit-gate-checks": true,
         "/d/permit-gate-decisions": true,
+        "/d/permit-gate-start": true,
         "/d/permit-handovers": true,
         "/d/permit-head": true,
+        "/d/permit-head-row": true,
         "/d/permit-isolation": true,
         "/d/permit-list": true,
         "/d/permit-locations": true,
+        "/d/permit-neighbours": true,
+        "/d/permit-notices": true,
+        "/d/permit-place": true,
+        "/d/permit-receiver-rows": true,
         "/d/permit-receivers": true,
+        "/d/permit-rows": true,
         "/d/permit-simops-candidates": true,
         "/d/permit-simops-conflicts": true,
         "/d/permit-status-history": true,
+        "/d/permit-tasks": true,
         "/d/permit-types": true,
+        "/d/permit-waiting": true,
+        "/d/permit-waiting-rows": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -5048,20 +7909,34 @@
         "/a/permit-suspend": true,
         "/d/permit-approval": true,
         "/d/permit-approval-history": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/d/permit-candidate-work-orders": true,
+        "/d/permit-conflict-rows": true,
         "/d/permit-gas-tests": true,
+        "/d/permit-gate-answer": true,
         "/d/permit-gate-checks": true,
         "/d/permit-gate-decisions": true,
+        "/d/permit-gate-start": true,
         "/d/permit-handovers": true,
         "/d/permit-head": true,
+        "/d/permit-head-row": true,
         "/d/permit-isolation": true,
         "/d/permit-list": true,
         "/d/permit-locations": true,
+        "/d/permit-neighbours": true,
+        "/d/permit-notices": true,
+        "/d/permit-place": true,
+        "/d/permit-receiver-rows": true,
         "/d/permit-receivers": true,
+        "/d/permit-rows": true,
         "/d/permit-simops-candidates": true,
         "/d/permit-simops-conflicts": true,
         "/d/permit-status-history": true,
+        "/d/permit-tasks": true,
         "/d/permit-types": true,
+        "/d/permit-waiting": true,
+        "/d/permit-waiting-rows": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -5129,7 +8004,8 @@
     "Erm.Auditor": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -5197,7 +8073,8 @@
     "Erm.Committee": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -5265,7 +8142,8 @@
     "Erm.RiskExpert": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -5333,7 +8211,8 @@
     "Erm.RiskManager": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -5401,7 +8280,8 @@
     "Erm.RiskOwner": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -5469,7 +8349,8 @@
     "Finance": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -5537,7 +8418,8 @@
     "HSE": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -5605,7 +8487,8 @@
     "Indicators.BankKeeper": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -5673,7 +8556,8 @@
     "Indicators.Owner": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -5741,7 +8625,8 @@
     "Knowledge.Committee": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -5809,7 +8694,8 @@
     "Knowledge.Contributor": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -5877,7 +8763,8 @@
     "Knowledge.ExpertReviewer": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -5945,7 +8832,8 @@
     "Knowledge.Hr": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -6013,7 +8901,8 @@
     "Knowledge.ProcessOwner": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -6081,7 +8970,8 @@
     "Knowledge.Specialist": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -6149,7 +9039,8 @@
     "Knowledge.SuggestionCommittee": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -6217,7 +9108,8 @@
     "Knowledge.SuggestionSecretary": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -6285,7 +9177,8 @@
     "Knowledge.UnitManager": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -6353,7 +9246,8 @@
     "Legal": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -6421,7 +9315,8 @@
     "MNT.DisciplineHead": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -6489,7 +9384,8 @@
     "MNT.Expert": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -6557,7 +9453,8 @@
     "MNT.Manager": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -6625,7 +9522,8 @@
     "MNT.PlanningExpert": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -6693,7 +9591,8 @@
     "MNT.PlanningHead": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -6761,7 +9660,8 @@
     "MNT.SeniorExpert": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -6836,20 +9736,33 @@
         "/a/permit-submit-for-approval": true,
         "/d/permit-approval": true,
         "/d/permit-approval-history": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/d/permit-candidate-work-orders": true,
+        "/d/permit-conflict-rows": true,
         "/d/permit-gas-tests": true,
+        "/d/permit-gate-answer": true,
         "/d/permit-gate-checks": true,
         "/d/permit-gate-decisions": true,
         "/d/permit-handovers": true,
         "/d/permit-head": true,
+        "/d/permit-head-row": true,
         "/d/permit-isolation": true,
         "/d/permit-list": true,
         "/d/permit-locations": true,
+        "/d/permit-neighbours": true,
+        "/d/permit-notices": true,
+        "/d/permit-place": true,
+        "/d/permit-receiver-rows": true,
         "/d/permit-receivers": true,
+        "/d/permit-rows": true,
         "/d/permit-simops-candidates": true,
         "/d/permit-simops-conflicts": true,
         "/d/permit-status-history": true,
+        "/d/permit-tasks": true,
         "/d/permit-types": true,
+        "/d/permit-waiting": true,
+        "/d/permit-waiting-rows": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -6917,7 +9830,8 @@
     "Maturity.Assessor": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -6985,7 +9899,8 @@
     "Maturity.ProcessOwner": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -7053,7 +9968,8 @@
     "OPS.IssueAuthority": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -7121,7 +10037,8 @@
     "PRC.Buyer": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -7189,7 +10106,8 @@
     "PRC.Manager": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -7257,7 +10175,8 @@
     "Productivity.Assessor": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -7325,7 +10244,8 @@
     "Productivity.Committee": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -7393,7 +10313,8 @@
     "Productivity.FinanceReviewer": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -7461,7 +10382,8 @@
     "Productivity.ProcessOwner": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -7529,7 +10451,8 @@
     "Productivity.ProjectLeader": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -7597,7 +10520,8 @@
     "Productivity.Specialist": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -7665,7 +10589,8 @@
     "Productivity.UnitManager": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -7737,17 +10662,29 @@
         "/a/permit-return-for-rework": true,
         "/d/permit-approval": true,
         "/d/permit-approval-history": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/d/permit-candidate-work-orders": true,
+        "/d/permit-conflict-rows": true,
         "/d/permit-gas-tests": true,
+        "/d/permit-gate-answer": true,
         "/d/permit-gate-checks": true,
         "/d/permit-gate-decisions": true,
         "/d/permit-handovers": true,
         "/d/permit-head": true,
+        "/d/permit-head-row": true,
         "/d/permit-isolation": true,
         "/d/permit-list": true,
+        "/d/permit-neighbours": true,
+        "/d/permit-notices": true,
+        "/d/permit-place": true,
+        "/d/permit-rows": true,
         "/d/permit-simops-candidates": true,
         "/d/permit-simops-conflicts": true,
         "/d/permit-status-history": true,
+        "/d/permit-tasks": true,
+        "/d/permit-waiting": true,
+        "/d/permit-waiting-rows": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -7815,7 +10752,8 @@
     "Services.AccommodationOfficer": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -7883,7 +10821,8 @@
     "Services.Analyst": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -7951,7 +10890,8 @@
     "Services.CateringSupervisor": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -8019,7 +10959,8 @@
     "Services.GeneralServicesOfficer": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -8087,7 +11028,8 @@
     "Services.GroundsOfficer": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -8155,7 +11097,8 @@
     "Services.Manager": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -8223,7 +11166,8 @@
     "Services.NutritionOfficer": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -8291,7 +11235,8 @@
     "Services.Requester": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -8359,7 +11304,8 @@
     "Services.Security": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -8427,7 +11373,8 @@
     "Services.SportOfficer": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -8495,7 +11442,8 @@
     "Services.TravelOfficer": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -8563,7 +11511,8 @@
     "Services.VehicleOfficer": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -8631,7 +11580,8 @@
     "Supply.Buyer": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -8699,7 +11649,8 @@
     "Supply.Committee": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -8767,7 +11718,8 @@
     "Supply.Evaluator": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -8835,7 +11787,8 @@
     "Supply.Expeditor": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -8903,7 +11856,8 @@
     "Supply.FinanceGuarantee": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -8971,7 +11925,8 @@
     "Supply.Manager": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -9039,7 +11994,8 @@
     "Supply.Planner": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -9107,7 +12063,8 @@
     "Supply.ProcessOwner": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -9175,7 +12132,8 @@
     "Survey.Analyst": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -9243,7 +12201,8 @@
     "Survey.Manager": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -9311,7 +12270,8 @@
     "Survey.Respondent": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -9389,20 +12349,34 @@
         "/a/permit-suspend": true,
         "/d/permit-approval": true,
         "/d/permit-approval-history": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/d/permit-candidate-work-orders": true,
+        "/d/permit-conflict-rows": true,
         "/d/permit-gas-tests": true,
+        "/d/permit-gate-answer": true,
         "/d/permit-gate-checks": true,
         "/d/permit-gate-decisions": true,
+        "/d/permit-gate-start": true,
         "/d/permit-handovers": true,
         "/d/permit-head": true,
+        "/d/permit-head-row": true,
         "/d/permit-isolation": true,
         "/d/permit-list": true,
         "/d/permit-locations": true,
+        "/d/permit-neighbours": true,
+        "/d/permit-notices": true,
+        "/d/permit-place": true,
+        "/d/permit-receiver-rows": true,
         "/d/permit-receivers": true,
+        "/d/permit-rows": true,
         "/d/permit-simops-candidates": true,
         "/d/permit-simops-conflicts": true,
         "/d/permit-status-history": true,
+        "/d/permit-tasks": true,
         "/d/permit-types": true,
+        "/d/permit-waiting": true,
+        "/d/permit-waiting-rows": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -9473,17 +12447,29 @@
         "/a/permit-respond-approval": true,
         "/d/permit-approval": true,
         "/d/permit-approval-history": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/d/permit-candidate-work-orders": true,
+        "/d/permit-conflict-rows": true,
         "/d/permit-gas-tests": true,
+        "/d/permit-gate-answer": true,
         "/d/permit-gate-checks": true,
         "/d/permit-gate-decisions": true,
         "/d/permit-handovers": true,
         "/d/permit-head": true,
+        "/d/permit-head-row": true,
         "/d/permit-isolation": true,
         "/d/permit-list": true,
+        "/d/permit-neighbours": true,
+        "/d/permit-notices": true,
+        "/d/permit-place": true,
+        "/d/permit-rows": true,
         "/d/permit-simops-candidates": true,
         "/d/permit-simops-conflicts": true,
         "/d/permit-status-history": true,
+        "/d/permit-tasks": true,
+        "/d/permit-waiting": true,
+        "/d/permit-waiting-rows": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -9551,7 +12537,8 @@
     "WH.Manager": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,
@@ -9619,7 +12606,8 @@
     "WH.Storekeeper": {
       "may": {
         "/a/permit-advance": true,
-        "/a/permit-respond-approval": true,
+        "/d/permit-authority": true,
+        "/d/permit-authority-check": true,
         "/f/permit-cancel": true,
         "/f/permit-cancel/{id}": true,
         "/f/permit-close": true,

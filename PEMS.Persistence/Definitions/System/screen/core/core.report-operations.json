@@ -193,9 +193,47 @@
                       "field": "materialItemId",
                       "source": "/d/report-material-items",
                       "valueField": "value",
-                      "labelField": "label"
+                      "labelField": "label",
+                      "searched": true
                     }
                   ]
+                }
+              },
+              {
+                "id": "report-operations-notice",
+                "component": "record-view",
+                "settings": {
+                  "variant": "minimal"
+                },
+                "inputs": {
+                  "id": "report-operations-notice",
+                  "fields": [],
+                  "notices": [
+                    {
+                      "when": "incomplete",
+                      "tone": "danger",
+                      "icon": "bi-calendar-x",
+                      "text": {
+                        "en": "A custom range needs both the start and the end date.",
+                        "fa": "بازه‌ی سفارشی نیاز به هر دوی تاریخ شروع و پایان دارد."
+                      }
+                    },
+                    {
+                      "when": "reversed",
+                      "tone": "danger",
+                      "icon": "bi-calendar-x",
+                      "text": {
+                        "en": "The end date cannot be before the start date.",
+                        "fa": "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد."
+                      }
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/report-operations-period?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}",
+                    "first": true
+                  }
                 }
               },
               {
@@ -829,6 +867,45 @@
             "active": "IsActive",
             "model": "production.output",
             "field": "material"
+          }
+        }
+      },
+      "report-operations-period": {
+        "version": 1,
+        "title": {
+          "en": "Period of the operations report",
+          "fa": "دوره‌ی گزارش عملیات"
+        },
+        "description": {
+          "en": "Whether the asked range is complete and in order",
+          "fa": "آیا بازه‌ی خواسته‌شده کامل و درست است"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "steps-row",
+          "parameters": {
+            "steps": [
+              {
+                "as": "range",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "incomplete": "values.type == 'CustomRange' and (isEmpty(values.from) or isEmpty(values.to)) ? 'true' : ''",
+                    "reversed": "values.type == 'CustomRange' and not isEmpty(values.from) and not isEmpty(values.to) and values.to < values.from ? 'true' : ''"
+                  }
+                },
+                "values": {
+                  "type": "field:periodType",
+                  "from": "field:anchorOrFrom",
+                  "to": "field:toDate"
+                }
+              }
+            ],
+            "row": {
+              "id": "literal:1",
+              "incomplete": "step:range.incomplete",
+              "reversed": "step:range.reversed"
+            }
           }
         }
       }

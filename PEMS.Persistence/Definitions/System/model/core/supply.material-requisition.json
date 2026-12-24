@@ -475,7 +475,6 @@
               "-created-at",
               "-id"
             ],
-            "limit": 2000,
             "search": [
               "mr-number",
               "description"
@@ -581,7 +580,6 @@
             "sort": [
               "id"
             ],
-            "limit": 2000,
             "computed": [
               {
                 "name": "inCatalogue",
@@ -1114,7 +1112,6 @@
             "sort": [
               "id"
             ],
-            "limit": 2000,
             "lookups": [
               {
                 "name": "mrNumber",

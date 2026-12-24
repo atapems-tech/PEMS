@@ -51,6 +51,7 @@
         ]
       }
     },
+    "menu": { "in": "productivity", "order": 7, "key": "productivity-awards", "title": {"en": "Award decisions", "fa": "تصمیم‌های جایزه"} },
     "fields": [
       {
         "slug": "period",

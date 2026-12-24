@@ -20,6 +20,7 @@
         "key": "km-dashboard"
       }
     },
+    "menu": { "in": "km", "order": 10, "title": {"en": "Dashboard", "fa": "داشبورد"}, "icon": "bi-speedometer2" },
     "pages": {
       "km-dashboard": {
         "version": 1,

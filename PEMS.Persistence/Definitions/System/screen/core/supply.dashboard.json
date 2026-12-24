@@ -16,6 +16,7 @@
         "key": "supply-dashboard"
       }
     },
+    "menu": { "in": "supply", "order": 1, "title": {"en": "Dashboard", "fa": "داشبورد"} },
     "pages": {
       "supply-dashboard": {
         "version": 1,

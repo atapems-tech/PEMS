@@ -523,6 +523,7 @@
           "page"
         ]
       }
-    }
+    },
+    "menu": { "in": "services", "order": 8, "key": "services-report", "icon": "bi-clipboard-data" }
   }
 }

@@ -20,6 +20,7 @@
         "key": "vendors"
       }
     },
+    "menu": { "in": "sec.procurement", "order": 10, "key": "proc.vendors", "icon": "bi-building" },
     "pages": {
       "vendors": {
         "version": 1,
@@ -211,7 +212,6 @@
             "sort": [
               "Name"
             ],
-            "limit": 2000,
             "counts": [
               {
                 "name": "contracts",

@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -138,6 +139,9 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// <summary>SCRUM-1250 (wave 2, P13): a number outside <c>min</c> and <c>max</c> is stored as the nearest limit, not refused.</summary>
     public bool ClampToRange { get; init; }
 
+    /// <summary>SCRUM-1385: a posted value that does not fit the field (a word that is no choice, a number outside its limits) is stored as the default of the field, not refused.</summary>
+    public bool DefaultForInvalid { get; init; }
+
     /// <summary>SCRUM-1250 (wave 2, P13): the scope fields of a <c>default: { next }</c> (the next order number among the rows with the same scope values); null = no such default.</summary>
     public IReadOnlyList<string>? NextScope { get; init; }
 
@@ -221,6 +225,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
 
     /// <summary>SCRUM-1302 (A7): the dbo table of a platform entity a model adopts (<see cref="ModelAdoption"/>); null for a model with a table of its own and for a record type.</summary>
     public ModelAdoption? Adopt { get; init; }
+
+    /// <summary>SCRUM-1383: the title of the model; null for a record type.</summary>
+    public TranslatableText? Title { get; init; }
 
     /// <summary>SCRUM-1302 (A12): a singleton settings model (<see cref="ModelSingletons"/>): one active row.</summary>
     public bool Singleton { get; init; }
@@ -409,7 +416,7 @@ public sealed class RecordTypeKind : IDefinitionKind
             foreach (var n in EntityJson.Names(rule["fields"]))
                 if (RecordFields.Of(type, n) is null) errors.Add(new($"/unique/{i}/fields", "unknown-field", "Def_Err_UnknownField", Both($"'{n}' is not a field of the {en}.", $"«{n}» فیلدی از این {fa} نیست.")));
             if (rule["where"] is { } w && w is not JsonObject) errors.Add(new($"/unique/{i}/where", "wrong-type", "Def_Err_Type", Both("where is an object: field to value.", "where یک شیء است: فیلد به مقدار.")));
-            if (rule["message"] is { } msg) DataSourceDefinitionKind.CheckLabel(msg, $"/unique/{i}/message", errors);
+            if (rule["message"] is { } msg) RefusalTexts.Check(msg, $"/unique/{i}/message", ["values"], errors);
             if (rule["ignoreEmpty"] is { } ie && !Bool(ie).HasValue) errors.Add(new($"/unique/{i}/ignoreEmpty", "wrong-type", "Def_Err_Type", Both("ignoreEmpty is true or false.", "ignoreEmpty درست یا نادرست است.")));
             // SCRUM-1250 (wave 2, P22): (A, B) is the same pair as (B, A)
             if (rule["symmetric"] is { } sym && (!Bool(sym).HasValue || EntityJson.Names(rule["fields"]).Count != 2))
@@ -729,7 +736,7 @@ public sealed class RecordTypeRegistry(IDefinitionStore store)
         if (RecordSql.IsModelKey(key, out var module, out var model))
         {
             var definition = await store.GetPublishedAsync(SlugKinds.Model, key!, "core", ct);
-            return definition is null ? null : ModelRecords.Parse(module, model, definition.PayloadJson);
+            return definition is null ? null : ModelRecords.Parse(module, model, definition.PayloadJson) with { Title = definition.TitleJson is { } title ? JsonSerializer.Deserialize<TranslatableText>(title, PemsJson.Options) : null };
         }
         if (key is null || !RecordSql.TypeKey.IsMatch(key)) return null;
         var published = await store.GetPublishedAsync("record-type", key, "core", ct);
@@ -846,6 +853,7 @@ public static class ModelRecords
                     Sanitize = type == "text" && EntityJson.Str(f["sanitize"]) == FieldNormalize.RichText ? FieldNormalize.RichText : null,
                     Codec = type == "text" && FieldCodecs.Keys.Contains(EntityJson.Str(f["codec"]) ?? "", StringComparer.Ordinal) ? EntityJson.Str(f["codec"]) : null,
                     ClampToRange = type is "number" or "decimal" && Bool(f["clampInsteadOfRefuse"]) == true,
+                    DefaultForInvalid = Bool(f["defaultInsteadOfRefuse"]) == true,
                     NextScope = type is "number" or "decimal" ? FieldNormalize.NextScope(f["default"]) : null,
                     RequireActive = type == "lookup" && f["requireActive"] is JsonValue ra && ra.TryGetValue<bool>(out var requireActive) && requireActive,   // SCRUM-1302 (E1-A1)
                     MustExist = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null && f["mustExist"] is JsonObject mustExist ? (JsonObject)mustExist.DeepClone() : null,
@@ -949,6 +957,10 @@ public static class RecordValues
     /// </summary>
     public static object? ConvertHeld(RecordField field, string? text, string? userName)
         => Convert(field.Type == "choice" && field.Choices is not null ? field with { Choices = null } : field, text, userName);
+
+    /// <summary>SCRUM-1385: a posted value that did not convert, or the default of a field with <c>defaultInsteadOfRefuse</c> in its place.</summary>
+    public static object? OrDefault(RecordField field, object? value, string? userName)
+        => value is EntityJson.NotConvertible && field.DefaultForInvalid ? Default(field, field.Default, userName) : value;
 
     public static object? Default(RecordField field, JsonNode? node, string? userName)
         => node is null or JsonObject ? null :   // SCRUM-1250 (wave 2, P13): an object default ({ next }) is worked out by the write

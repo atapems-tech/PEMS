@@ -7,17 +7,26 @@ namespace PEMS.Web.Definitions;
 //   { "join":  { "source": "order-rows", "args": { "id": "row:orderId" }, "columns": { "orderNumber": "number", "contractId": "contract" } } }
 //   { "union": { "source": "contract-orders", "args": { "contract": "row:contractId", "state": "param:state?" }, "columns": { "nodeId": "id", "label": "number" } } }
 // The source is read once for each different value (or combination of values) the rows hold at that stage, with the filter the value gives, so a source with millions of rows is read by its own keys and
-// not as a whole. A row whose value is empty asks nothing. join: a row takes the columns of the answer to its own values (match may narrow it further; many: one row per answer row). union: the answers
+// not as a whole. A row whose value is empty asks nothing. SCRUM-1384: rows:column of a join asks once for the values of many rows (a filter "one of"), for a source as large as the rows themselves:
+//   { "join":  { "source": "item-ratings", "args": { "itemId": "rows:id" }, "match": { "id": "itemId" }, "columns": { "rating": "rating" } } }
+// join: a row takes the columns of the answer to its own values (match may narrow it further; many: one row per answer row). union: the answers
 // are added below, in the order of the rows that asked. At most MaxAsked different values are asked in one stage; more is refused, never cut: a list that long is read by a source with its own condition.
 public static class RowsPipelineEach
 {
     public const string Prefix = "row:";
     public const int MaxAsked = 500;
+    private const string All = "rows:";
 
     /// <summary>Whether a stage's arguments take a value of the rows.</summary>
     public static bool Asks(JsonObject? args) => args?.Any(a => IsRow(EntityJson.Str(a.Value))) == true;
 
     public static bool IsRow(string? text) => text is not null && text.StartsWith(Prefix, StringComparison.Ordinal);
+
+    /// <summary>SCRUM-1384: the column of <c>rows:column</c>, or null.</summary>
+    public static string? AllOf(string? text) => text is not null && text.StartsWith(All, StringComparison.Ordinal) ? text[All.Length..] : null;
+
+    /// <summary>SCRUM-1384: whether the filters ask for the values of many rows at once: such an answer belongs to one page of rows, so only the latest is kept.</summary>
+    public static bool AsksMany(IEnumerable<KeyValuePair<string, string?>> filters) => filters.Any(f => f.Value?.StartsWith("in:", StringComparison.Ordinal) == true);
 
     /// <summary>
     /// The rows after the stages, run in order. <paramref name="read"/> gives the rows of a source under the filters handed to it; it is asked for a stage without row values once, and for a stage with
@@ -36,6 +45,7 @@ public static class RowsPipelineEach
             if ((join ?? stage["union"] as JsonObject) is not { } other) { rows = One(stage, rows, null); continue; }
             var source = EntityJson.Str(other["source"])!;
             var args = other["args"] as JsonObject;
+            if (args?.FirstOrDefault(a => AllOf(EntityJson.Str(a.Value)) is not null) is { Key: { } many }) { rows = One(stage, rows, await ManyAsync(source, args!, many, rows, given, maxRows, read)); continue; }
             if (!Asks(args)) { rows = One(stage, rows, RowsPipelineProvider.Filters(args, given) is { } filters ? await read(source, filters) : []); continue; }
 
             var answers = new Dictionary<string, List<Dictionary<string, object?>>>(StringComparer.OrdinalIgnoreCase);
@@ -57,6 +67,22 @@ public static class RowsPipelineEach
             rows = result;
         }
         return rows;
+    }
+
+    // the rows of the source for the values the column holds, a page of values at a time; a value with a comma is asked alone
+    private static async Task<List<Dictionary<string, object?>>> ManyAsync(string source, JsonObject args, string name, List<Dictionary<string, object?>> rows, IReadOnlyDictionary<string, string?> given, int maxRows,
+        Func<string, List<KeyValuePair<string, string?>>, Task<List<Dictionary<string, object?>>>> read)
+    {
+        var column = AllOf(EntityJson.Str(args[name]))!;
+        if (RowsPipelineProvider.Filters(new JsonObject(args.Where(a => a.Key != name).Select(a => KeyValuePair.Create(a.Key, a.Value?.DeepClone()))), given) is not { } others) return [];
+        var values = rows.Select(r => RowsPipelineStages.Text(r.GetValueOrDefault(column))).OfType<string>().Where(v => v.Trim().Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToLookup(v => v.Contains(','));
+        var found = new List<Dictionary<string, object?>>();
+        foreach (var asked in values[false].Chunk(GridRequest.MaxPageSize).Select(some => "in:" + string.Join(',', some)).Concat(values[true].Select(one => "eq:" + one)))
+        {
+            found.AddRange(await read(source, [.. others, new("f." + name, asked)]));
+            if (found.Count > maxRows) throw new GridQueryException($"The data source '{source}' gives more than {maxRows} rows; narrow the request.");
+        }
+        return found;
     }
 
     /// <summary>The filters one row hands to the source; null when a value of the row, or a required parameter of the request, is empty.</summary>

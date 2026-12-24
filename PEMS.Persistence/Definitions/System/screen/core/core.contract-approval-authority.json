@@ -20,6 +20,16 @@
         "key": "contract-approval-authority"
       }
     },
+    "menu": {
+      "in": "admin.sub.ai",
+      "order": 70,
+      "key": "admin.contractauthority",
+      "title": {
+        "en": "Contract Approval Authority",
+        "fa": "اختیار تایید قرارداد"
+      },
+      "icon": "bi-shield-check"
+    },
     "pages": {
       "contract-approval-authority": {
         "version": 1,

@@ -20,6 +20,18 @@
         "key": "pc-requests"
       }
     },
+    "menu": {
+      "in": "proc.sub.warehouse",
+      "order": 80,
+      "key": "proc.wh.partcatalogue",
+      "title": {
+        "en": "Part Catalogue",
+        "fa": "کاتالوگ قطعه"
+      },
+      "icon": "bi-journal-plus",
+      "badge": "mywork.module.PartCatalogue",
+      "permission": "PartCatalogue.Create|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin"
+    },
     "pages": {
       "pc-requests": {
         "version": 1,

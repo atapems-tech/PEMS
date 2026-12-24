@@ -20,6 +20,7 @@
         "key": "pc-admin"
       }
     },
+    "menu": { "in": "proc.sub.warehouse", "order": 90, "key": "proc.wh.partcatalogue.admin", "icon": "bi-sliders" },
     "pages": {
       "pc-admin": {
         "version": 1,

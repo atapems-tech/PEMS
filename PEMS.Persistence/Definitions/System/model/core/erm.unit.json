@@ -30,6 +30,7 @@
         ]
       }
     },
+    "menu": { "in": "erm", "order": 1, "key": "erm-unit-link" },
     "fields": [
       {
         "name": "code",

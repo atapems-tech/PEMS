@@ -58,7 +58,6 @@ public sealed class ActionRunStep(IServiceScopeFactory scopes) : IActionHandler,
             return result.Status switch
             {
                 ActionStatus.Ok => ActionOutcome.Done(null, null, result.Outcome?.Returned),
-                ActionStatus.Forbidden => ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید."))),
                 _ => result.Outcome is { Ok: false } refused ? refused : ActionOutcome.Refused(NotSetUp),
             };
         }

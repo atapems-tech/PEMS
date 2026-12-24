@@ -20,6 +20,7 @@
         "key": "pre-procurement"
       }
     },
+    "menu": { "in": "proc.sub.purchasing", "order": 5, "key": "proc.preprocurement", "icon": "bi-inbox" },
     "pages": {
       "pre-procurement": {
         "version": 1,
@@ -524,7 +525,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "pre-procurement-draft-requisitions"
+              "optionsFrom": "pre-procurement-draft-requisitions",
+              "searched": true
             }
           ]
         }
@@ -706,8 +708,7 @@
             },
             "orderBy": [
               "-MRId"
-            ],
-            "limit": 200
+            ]
           }
         }
       },

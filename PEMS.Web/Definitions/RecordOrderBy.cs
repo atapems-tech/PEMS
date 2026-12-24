@@ -8,7 +8,7 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1069: the default order of a record grid by an expression, before its sort:
 //   "orderBy": [ { "expression": "row.urgent and row.status != 'closed'", "desc": true }, { "expression": "coalesce(row['sent-date'], row['created-at'])", "desc": true } ]
 // 1 to 3 entries, each an expression over the columns of the row that has a database form (the one "$expr" of a where has; a condition counts 1 or 0), so the page is cut in the database.
-// As sort, it is the order of a list the user has not sorted. An expression that reads a field hidden from the reader is left out (its order would show the values).
+// As sort, it is the order of a list the user has not sorted, and (SCRUM-1385) with limit the order the kept rows are the first of. An expression that reads a field hidden from the reader is left out (its order would show the values).
 public static class RecordOrderBy
 {
     public const string Parameter = "orderBy";
@@ -26,7 +26,6 @@ public static class RecordOrderBy
     {
         if (parameters?[Parameter] is not { } node) return;
         if (node is not JsonArray { Count: > 0 and <= Max } list || list.Any(e => e is not JsonObject)) { errors.Add(new("/" + Parameter, "wrong-type", "Def_Err_Type", $"orderBy is a list of 1 to {Max} objects with expression and desc.")); return; }
-        if (parameters["limit"] is not null) errors.Add(new("/" + Parameter, "wrong-type", "Def_Err_Type", "A source with limit is ordered by its sort."));
         for (var i = 0; i < list.Count; i++)
         {
             var entry = (JsonObject)list[i]!; var at = $"/{Parameter}/{i}";
@@ -45,10 +44,20 @@ public static class RecordOrderBy
         var order = new List<string>();
         foreach (var entry in (JsonNode.Parse(parameter ?? "[]") as JsonArray ?? []).OfType<JsonObject>())
         {
-            var (sql, names) = Translate(EntityJson.Str(entry["expression"]) ?? "", n => RecordFields.Of(type, n) is { } f ? (RecordSql.Column(type, n), f.Type == "bool") : throw new GridQueryException($"'{n}' is not a field of {type.Key}."));
-            if (names.Any(hidden.Contains)) continue;
-            order.Add(sql + (entry["desc"] is JsonValue v && v.TryGetValue<bool>(out var desc) && desc ? " DESC" : " ASC"));
+            if (Value(type, EntityJson.Str(entry["expression"]) ?? "", hidden) is { } sql) order.Add(sql + (entry["desc"] is JsonValue v && v.TryGetValue<bool>(out var desc) && desc ? " DESC" : " ASC"));
         }
         return order;
+    }
+
+    /// <summary>Whether one expression reads fields of the type and has a database form; asks no column, so a draft of an adopted model passes before its table is known.</summary>
+    internal static void Check(RecordType type, string expression) => Translate(expression, n => ("[c]", Field(type, n).Type == "bool"));
+
+    private static RecordField Field(RecordType type, string name) => RecordFields.Of(type, name) ?? throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
+
+    /// <summary>The SQL of one expression over the columns of the row (a condition is 1 or 0); null when it reads a field hidden from the reader.</summary>
+    internal static string? Value(RecordType type, string expression, IReadOnlySet<string> hidden)
+    {
+        var (sql, names) = Translate(expression, n => { var field = Field(type, n); return (RecordSql.Column(type, n), field.Type == "bool"); });
+        return names.Any(hidden.Contains) ? null : sql;
     }
 }

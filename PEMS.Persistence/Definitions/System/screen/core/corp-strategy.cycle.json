@@ -20,6 +20,7 @@
         "key": "corp-strategy-cycle"
       }
     },
+    "menu": { "in": "corp-strategy", "order": 24, "key": "corp-strategy-cycle-link" },
     "pages": {
       "corp-strategy-cycle": {
         "version": 1,

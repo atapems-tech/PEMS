@@ -224,6 +224,16 @@ public sealed class ModelFlowActorsTests
     }
 
     [Fact]
+    public void The_person_a_carried_step_was_assigned_to_may_take_it_beside_or_instead_of_the_rule()   // SCRUM-1386
+    {
+        Assert.Equal(new[] { (4, true), (9, true) }, Resolved((4, true)).With(9).Candidates.Select(c => (c.Employee, c.Selected)));
+        Assert.Equal(new[] { (4, true) }, Resolved((4, false)).With(4).Candidates.Select(c => (c.Employee, c.Selected)));
+        var nobody = new FlowResolution(FlowResolutionKind.Failed, ActorResolutionStates.NoEligibleActor, []);
+        Assert.Equal((FlowResolutionKind.Resolved, 9), (nobody.With(9).Kind, nobody.With(9).Candidates.Single().Employee));
+        Assert.Same(nobody, nobody.With(null));
+    }
+
+    [Fact]
     public async Task A_skipped_resolution_takes_the_skip_step_and_records_the_reason()
     {
         var entry = new FakeEntry(s => s.Slug == "manager-approval"

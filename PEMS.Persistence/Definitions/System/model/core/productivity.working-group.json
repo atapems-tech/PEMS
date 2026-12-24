@@ -39,6 +39,7 @@
         ]
       }
     },
+    "menu": { "in": "productivity", "order": 4, "key": "productivity-groups", "title": {"en": "Working groups", "fa": "کارگروه‌ها"} },
     "fields": [
       {
         "slug": "code",

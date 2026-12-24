@@ -9,7 +9,7 @@ namespace PEMS.Web.Definitions;
 //   "lookups": [ { "name": "placePath", "field": "place", "label": "code", "path": true } ]              sort by placePath, filter placePath contains "North"
 // A lookup column of one plain label stays with RecordLabelColumns. The value compared is the one the column shows, under the same rights: the read right, the field right and the row access of
 // the counted rows, and those of every row of a path. A count that lists texts, a count over a tree
-// and a computed column have no such value: their filter and sort narrow the list after it is read (RecordWholeList).
+// have no such value: their filter and sort narrow the list after it is read (RecordWholeList). A computed column is RecordComputedSql's.
 public static class RecordShownColumns
 {
     /// <summary>What a column is worth in SQL for each row of the grid; <paramref name="Field"/> gives the type a filter value is read as.</summary>
@@ -123,8 +123,8 @@ public static class RecordShownColumns
             case "lt": return $"{sql} < {Value(f.Value)}";
             case "lte": return $"{sql} <= {Value(f.Value)}";
             case "in":
-                var items = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(50).ToList();
-                if (items.Count == 0) throw new GridQueryException("in needs at least one value.");
+                var items = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                if (items.Length is 0 or > RecordFilter.MaxListed) throw new GridQueryException($"in takes 1 to {RecordFilter.MaxListed} values.");
                 return $"{sql} IN ({string.Join(", ", items.Select(Value))})";
             case "range":
                 var parts = f.Value.Split("..");

@@ -20,6 +20,7 @@
         "key": "designer-modules"
       }
     },
+    "menu": { "in": "definition-studio", "order": 80, "key": "definition-studio.modules", "title": {"en": "Modules and models", "fa": "ماژول‌ها و مدل‌ها"}, "icon": "bi-boxes" },
     "pages": {
       "designer-modules": {
         "version": 1,

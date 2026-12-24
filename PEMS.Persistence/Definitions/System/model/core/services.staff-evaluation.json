@@ -47,6 +47,7 @@
         ]
       }
     },
+    "menu": { "in": "services", "order": 54, "key": "services-staff-evaluation" },
     "fields": [
       {
         "slug": "number",

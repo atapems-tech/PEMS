@@ -55,7 +55,7 @@ public sealed class AiTextStep(IServiceScopeFactory scopes) : IActionHandler, IS
         if (result.Answer is { } answer) return ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { ["text"] = answer, ["answered"] = "true", ["model"] = result.Model });
         var text = p[result.Unreachable ? "failure" : "noAnswer"]?.Deserialize<TranslatableText>(PemsJson.Options)
             ?? (result.Unreachable ? Msg("The AI engine is currently unreachable. {detail}", "در حال حاضر امکان ارتباط با موتور هوش مصنوعی وجود ندارد. {detail}") : Msg("No response was received from the AI engine.", "پاسخی از موتور هوش مصنوعی دریافت نشد."));
-        var told = RecordWrites.Fill(text, new Dictionary<string, object?>(StringComparer.Ordinal) { ["detail"] = result.FailureDetail ?? "" });
+        var told = RefusalTexts.Fill(text, new Dictionary<string, object?>(StringComparer.Ordinal) { ["detail"] = result.FailureDetail ?? "" });
         return p["optional"] is JsonValue ov && ov.TryGetValue<bool>(out var optional) && optional
             ? ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { ["text"] = told.Resolve(CultureInfo.GetCultureInfo(invocation.Culture)), ["answered"] = "false", ["model"] = result.Model })
             : ActionOutcome.Refused(told);

@@ -20,6 +20,7 @@
         "key": "ai-extraction"
       }
     },
+    "menu": { "in": "admin.sub.ai", "order": 30, "key": "admin.aiextraction", "title": {"en": "AI Extraction", "fa": "استخراج هوشمند"}, "icon": "bi-cpu" },
     "pages": {
       "ai-extraction": {
         "version": 1,

@@ -20,6 +20,7 @@
         "key": "erm-entry"
       }
     },
+    "menu": { "in": "erm", "order": 6, "key": "erm-entry-link" },
     "pages": {
       "erm-entry": {
         "version": 1,

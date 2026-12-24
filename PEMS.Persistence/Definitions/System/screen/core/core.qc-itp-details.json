@@ -135,10 +135,10 @@
                 }
               },
               {
-                "id": "approve",
+                "id": "actions",
                 "component": "content-blocks",
                 "inputs": {
-                  "id": "approve",
+                  "id": "actions",
                   "blocks": [
                     {
                       "type": "link",
@@ -146,43 +146,18 @@
                       "text": {
                         "en": "Approve and activate",
                         "fa": "تأیید و فعال‌سازی"
-                      }
-                    }
-                  ]
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/qc-itp-head",
-                    "idField": "id",
-                    "id": "{{params.id}}",
-                    "showWhen": "record.canApprove == true"
-                  }
-                }
-              },
-              {
-                "id": "work",
-                "component": "content-blocks",
-                "permission": "Inspection.Create",
-                "inputs": {
-                  "id": "work",
-                  "blocks": [
+                      },
+                      "showWhen": "record.canApprove == true"
+                    },
                     {
                       "type": "link",
                       "href": "/f/qc-itp-add-line-item?itpId={{params.id}}",
                       "text": {
                         "en": "Add a line item",
                         "fa": "افزودن ردیف"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "actions",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "actions",
-                  "blocks": [
+                      },
+                      "permission": "Inspection.Create"
+                    },
                     {
                       "type": "link",
                       "href": "/p/qc-itps",
@@ -192,6 +167,13 @@
                       }
                     }
                   ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/qc-itp-head",
+                    "idField": "id",
+                    "id": "{{params.id}}"
+                  }
                 }
               },
               {

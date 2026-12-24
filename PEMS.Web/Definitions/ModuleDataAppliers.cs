@@ -63,10 +63,10 @@ public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes, ILogger<Mod
     public static readonly IReadOnlySet<string> ApplierKinds = new HashSet<string>(StringComparer.Ordinal) { "permission-set", "record-type", "reference-data" };
 
     /// <summary>
-    /// SCRUM-1250 (X1): the kinds whose publish (or undo) runs the sidebar sync: a menu, and what the sidebar is made of besides: a module (its switch and its menu section), a model (the
-    /// derived section of its module) and a page (the title of a link that names none).
+    /// SCRUM-1250 (X1): the kinds whose publish (or undo) runs the sidebar sync: a menu, and what the sidebar is made of besides: a module (its switch and its menu section), a model or a
+    /// screen (its place, its title) and a page (the title of a link that names none).
     /// </summary>
-    public static readonly IReadOnlySet<string> SidebarKinds = new HashSet<string>(StringComparer.Ordinal) { "menu", PEMS.Application.Definitions.ModuleSwitch.Kind, PEMS.Application.Definitions.SlugKinds.Model, "page" };
+    public static readonly IReadOnlySet<string> SidebarKinds = new HashSet<string>(StringComparer.Ordinal) { "menu", PEMS.Application.Definitions.ModuleSwitch.Kind, PEMS.Application.Definitions.SlugKinds.Model, PEMS.Application.Definitions.SlugKinds.Screen, "page" };
 
     public async Task ChangedAsync(IReadOnlyList<PEMS.Application.Definitions.ChangedDefinition> changed, string actor, CancellationToken ct = default)
     {

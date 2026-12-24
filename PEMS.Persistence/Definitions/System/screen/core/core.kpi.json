@@ -20,6 +20,7 @@
         "key": "kpi"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 210, "key": "cmms.kpi", "title": {"en": "KPI Dashboard", "fa": "داشبورد شاخص‌ها"}, "icon": "bi-speedometer2" },
     "pages": {
       "kpi": {
         "version": 1,

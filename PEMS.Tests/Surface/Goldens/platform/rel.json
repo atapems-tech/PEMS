@@ -4,13 +4,104 @@
       "key": "rel-ai-insights",
       "kind": "data-source",
       "parameters": {
-        "action": "AiInsights",
-        "args": {
-          "status": "param:status"
+        "as": {
+          "aiReliabilityInsightId": "id",
+          "generatedDate": "generated-date",
+          "insightType": "type",
+          "modelName": "model-name",
+          "reviewComment": "review-comment",
+          "reviewStatus": "status",
+          "reviewedDate": "reviewed-at",
+          "sourceDataSummary": "facts",
+          "suggestionText": "suggestion"
         },
-        "model": "ReliabilityPage"
+        "computed": [
+          {
+            "expression": "'AI_SUGGESTED'",
+            "name": "provenance"
+          }
+        ],
+        "fields": [
+          "confidence",
+          "status",
+          {
+            "hidden": true,
+            "name": "equipment"
+          },
+          {
+            "hidden": true,
+            "name": "equipment-class"
+          },
+          {
+            "hidden": true,
+            "name": "reviewer"
+          },
+          {
+            "hidden": true,
+            "name": "type"
+          },
+          {
+            "hidden": true,
+            "name": "suggestion"
+          },
+          {
+            "hidden": true,
+            "name": "facts"
+          },
+          {
+            "hidden": true,
+            "name": "model-name"
+          },
+          {
+            "hidden": true,
+            "name": "reviewed-at"
+          },
+          {
+            "hidden": true,
+            "name": "review-comment"
+          },
+          {
+            "hidden": true,
+            "name": "generated-date"
+          }
+        ],
+        "labels": [
+          {
+            "name": "reviewedByName",
+            "template": "{reviewerFirstName} {reviewerLastName}"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "name": "equipmentTagNumber"
+          },
+          {
+            "field": "equipment-class",
+            "label": "name",
+            "name": "equipmentClassName",
+            "permission": "Reliability.View"
+          },
+          {
+            "columns": {
+              "reviewerLastName": "LastName"
+            },
+            "field": "reviewer",
+            "label": "FirstName",
+            "name": "reviewerFirstName"
+          }
+        ],
+        "recordType": "reliability.ai-insight",
+        "sort": [
+          "-generated-date"
+        ],
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -18,15 +109,129 @@
       "key": "rel-bad-actors",
       "kind": "data-source",
       "parameters": {
-        "action": "BadActors",
-        "args": {
-          "from": "param:from",
-          "to": "param:to",
-          "top": "param:top"
-        },
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "equipment-failure-totals",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "from": "param:from?",
+                "to": "param:to?"
+              },
+              "columns": {
+                "downtimeInDates": "downtimeInDates",
+                "inDates": "inDates"
+              },
+              "match": {
+                "equipmentId": "equipmentId"
+              },
+              "source": "failures-in-dates"
+            }
+          },
+          {
+            "where": "row.inDates > 0"
+          },
+          {
+            "window": {
+              "columns": {
+                "place": {
+                  "calc": "rank"
+                }
+              },
+              "order": [
+                "-inDates",
+                "-downtimeInDates"
+              ]
+            }
+          },
+          {
+            "where": "row.place <= if(isEmpty(param.top), 20, number(param.top))"
+          },
+          {
+            "join": {
+              "columns": {
+                "equipmentClassName": "name"
+              },
+              "match": {
+                "equipmentClassId": "id"
+              },
+              "source": "class-all-rows"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "criticalityClass": "criticalityClass"
+              },
+              "match": {
+                "equipmentId": "equipmentId"
+              },
+              "source": "equipment-published-criticality"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "maintenanceCount": "count"
+              },
+              "default": 0,
+              "match": {
+                "equipmentId": "equipment"
+              },
+              "source": "equipment-maintenance-totals"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "repeatFailureCount": "repeatFailureCount"
+              },
+              "default": 0,
+              "match": {
+                "equipmentId": "equipmentId"
+              },
+              "source": "equipment-repeat-modes"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "primaryFailureMode": "failureMode"
+              },
+              "match": {
+                "equipmentId": "equipmentId"
+              },
+              "source": "equipment-main-mode"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "primaryFailureCause": "failureCause"
+              },
+              "match": {
+                "equipmentId": "equipmentId"
+              },
+              "source": "equipment-main-cause"
+            }
+          },
+          {
+            "compute": {
+              "failureCount": "row.inDates",
+              "rankScore": "row.inDates",
+              "totalDowntimeHours": "row.downtimeInDates"
+            }
+          },
+          {
+            "sort": [
+              "place"
+            ]
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -34,11 +239,31 @@
       "key": "rel-cbm-attention",
       "kind": "data-source",
       "parameters": {
-        "action": "CbmDashboard",
-        "model": "ReliabilityPage",
-        "path": "AttentionPoints"
+        "maxRows": 50000,
+        "source": "condition-point-rows",
+        "stages": [
+          {
+            "where": "row.lastStatus in ['Critical','Alarm','RequiresEngineeringReview','Warning']"
+          },
+          {
+            "compute": {
+              "evaluationStatus": "row.lastStatus",
+              "severity": "if(row.lastStatus == 'Critical', 1, if(row.lastStatus == 'Alarm', 2, if(row.lastStatus == 'Warning', 4, 3)))"
+            }
+          },
+          {
+            "sort": [
+              "severity",
+              "-lastReadingDate"
+            ]
+          },
+          {
+            "limit": 50
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -46,10 +271,71 @@
       "key": "rel-cbm-dashboard",
       "kind": "data-source",
       "parameters": {
-        "action": "CbmDashboard",
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "source": "condition-point-rows",
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "alarmCount": {
+                  "calc": "count",
+                  "when": "row.lastStatus == 'Alarm'"
+                },
+                "criticalCount": {
+                  "calc": "count",
+                  "when": "row.lastStatus == 'Critical'"
+                },
+                "pointsWithCbmStrategy": {
+                  "calc": "count",
+                  "when": "row.cbmStrategyCount > 0"
+                },
+                "pointsWithEvaluationProfile": {
+                  "calc": "count",
+                  "when": "not isEmpty(row.evaluationProfileId)"
+                },
+                "pointsWithoutEvaluationProfile": {
+                  "calc": "count",
+                  "when": "isEmpty(row.evaluationProfileId)"
+                },
+                "requiresEngineeringReviewCount": {
+                  "calc": "count",
+                  "when": "row.lastStatus == 'RequiresEngineeringReview'"
+                },
+                "totalActivePoints": {
+                  "calc": "count"
+                },
+                "warningCount": {
+                  "calc": "count",
+                  "when": "row.lastStatus == 'Warning'"
+                }
+              }
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "linkedFindingCount": "linkedFindingCount",
+                "openFindingCount": "openFindingCount"
+              },
+              "default": 0,
+              "source": "cbm-finding-totals"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "dueSoonCbmPlanCount": "dueSoonCbmPlanCount",
+                "overdueCbmPlanCount": "overdueCbmPlanCount"
+              },
+              "default": 0,
+              "source": "cbm-plan-totals"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -57,11 +343,50 @@
       "key": "rel-cbm-overdue",
       "kind": "data-source",
       "parameters": {
-        "action": "CbmDashboard",
-        "model": "ReliabilityPage",
-        "path": "OverdueCbmPlans"
+        "maxRows": 50000,
+        "source": "cbm-plan-rows",
+        "stages": [
+          {
+            "where": "row.nextDueDate < now()"
+          },
+          {
+            "sort": [
+              "nextDueDate"
+            ]
+          },
+          {
+            "limit": 50
+          },
+          {
+            "join": {
+              "columns": {
+                "tag": "tag",
+                "variableType": "variableType"
+              },
+              "match": {
+                "pointId": "id"
+              },
+              "source": "condition-point-rows"
+            }
+          },
+          {
+            "where": "not isEmpty(row.tag)"
+          },
+          {
+            "compute": {
+              "daysOverdue": "round(row.late - 0.5)",
+              "late": {
+                "calc": "days",
+                "from": "nextDueDate",
+                "to": "now"
+              },
+              "now": "now()"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -69,13 +394,112 @@
       "key": "rel-class-intelligence",
       "kind": "data-source",
       "parameters": {
-        "action": "ClassIntelligence",
-        "args": {
-          "id": "param:id"
-        },
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "class-all-rows",
+        "stages": [
+          {
+            "where": "text(row.id) == param.id"
+          },
+          {
+            "compute": {
+              "classifiedDirectlyCount": "0",
+              "equipmentClassId": "row.id"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "equipmentCount": "equipmentCount",
+                "totalActivityCoverage": "activities",
+                "totalFailureModeCoverage": "failureModes",
+                "totalPMTemplateCoverage": "pmTemplates"
+              },
+              "default": 0,
+              "match": {
+                "id": "id"
+              },
+              "source": "class-coverage"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "averageAvailabilityPercent": "averageAvailabilityPercent",
+                "averageMTBFHours": "averageMTBFHours",
+                "averageMTTRHours": "averageMTTRHours",
+                "equipmentWithFailureHistory": "equipmentWithFailureHistory",
+                "failureCount": "failureCount",
+                "mtbfSampleSize": "mtbfSampleSize",
+                "mttrSampleSize": "mttrSampleSize",
+                "totalDowntimeHours": "totalDowntimeHours"
+              },
+              "match": {
+                "id": "equipmentClassId"
+              },
+              "source": "class-failure-totals"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "fmeaReadiness": "fmeaReadiness",
+                "rcmReadiness": "rcmReadiness"
+              },
+              "default": "NOT_APPLICABLE",
+              "match": {
+                "id": "equipmentClassId"
+              },
+              "source": "rcm-fmea-readiness"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "approvedFMEACount": "approvedFMEACount",
+                "approvedRCMCount": "approvedRCMCount"
+              },
+              "default": 0,
+              "match": {
+                "id": "equipmentClassId"
+              },
+              "source": "rcm-fmea-readiness"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "repeatFailureGroupCount": "repeats"
+              },
+              "default": 0,
+              "match": {
+                "id": "equipmentClassId"
+              },
+              "source": "class-repeat-totals"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "badActorCount": "bad"
+              },
+              "default": 0,
+              "match": {
+                "id": "equipmentClassId"
+              },
+              "source": "class-bad-totals"
+            }
+          },
+          {
+            "compute": {
+              "failureCount": "coalesce(row.failureCount, 0)",
+              "mtbfSampleSize": "coalesce(row.mtbfSampleSize, 0)"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -83,13 +507,61 @@
       "key": "rel-class-one",
       "kind": "data-source",
       "parameters": {
-        "action": "ClassReliabilityOne",
-        "args": {
-          "id": "param:id"
-        },
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "class-all-rows",
+        "stages": [
+          {
+            "where": "text(row.id) == param.id"
+          },
+          {
+            "compute": {
+              "equipmentClassId": "row.id"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "equipmentPopulation": "count"
+              },
+              "default": 0,
+              "match": {
+                "equipmentClassId": "equipmentClassId"
+              },
+              "source": "rcm-class-equipment"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "averageAvailabilityPercent": "averageAvailabilityPercent",
+                "averageMTBFHours": "averageMTBFHours",
+                "averageMTTRHours": "averageMTTRHours",
+                "equipmentWithFailureHistory": "equipmentWithFailureHistory",
+                "failureCount": "failureCount",
+                "mtbfSampleSize": "mtbfSampleSize",
+                "mttrSampleSize": "mttrSampleSize",
+                "totalDowntimeHours": "totalDowntimeHours"
+              },
+              "match": {
+                "equipmentClassId": "equipmentClassId"
+              },
+              "source": "class-failure-totals"
+            }
+          },
+          {
+            "compute": {
+              "equipmentWithFailureHistory": "coalesce(row.equipmentWithFailureHistory, 0)",
+              "failureCount": "coalesce(row.failureCount, 0)",
+              "mtbfSampleSize": "coalesce(row.mtbfSampleSize, 0)",
+              "mttrSampleSize": "coalesce(row.mttrSampleSize, 0)",
+              "totalDowntimeHours": "coalesce(row.totalDowntimeHours, 0)"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -97,10 +569,46 @@
       "key": "rel-class-reliability",
       "kind": "data-source",
       "parameters": {
-        "action": "ClassReliability",
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "class-failure-totals",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "code": "code",
+                "name": "name"
+              },
+              "match": {
+                "equipmentClassId": "id"
+              },
+              "source": "class-rows"
+            }
+          },
+          {
+            "where": "not isEmpty(row.code)"
+          },
+          {
+            "join": {
+              "columns": {
+                "equipmentPopulation": "count"
+              },
+              "default": 0,
+              "match": {
+                "equipmentClassId": "equipmentClassId"
+              },
+              "source": "rcm-class-equipment"
+            }
+          },
+          {
+            "sort": [
+              "-failureCount"
+            ]
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -108,10 +616,27 @@
       "key": "rel-condition-foundation",
       "kind": "data-source",
       "parameters": {
-        "action": "ConditionFoundation",
-        "model": "ReliabilityPage"
+        "source": "condition-point-total",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "readingCount": "readingCount"
+              },
+              "default": 0,
+              "source": "condition-reading-total"
+            }
+          },
+          {
+            "compute": {
+              "foundationStatus": "'READY'",
+              "liveTelemetryStatus": "if(row.readingCount > 0, 'PARTIAL', 'NOT_READY')"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -119,13 +644,80 @@
       "key": "rel-condition-points",
       "kind": "data-source",
       "parameters": {
-        "action": "ConditionPoints",
         "args": {
           "equipmentId": "param:equipmentId"
         },
-        "model": "ReliabilityPage"
+        "maxRows": 5000,
+        "source": "condition-point-rows",
+        "stages": [
+          {
+            "compute": {
+              "conditionMonitoringPointId": "row.id",
+              "lastReadingEvaluationStatus": "if(isEmpty(row.lastStatus), 'NotEvaluated', row.lastStatus)",
+              "lastReadingIsAlarm": "coalesce(row.lastIsAlarm, false)"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-critical-coverage": {
+      "key": "rel-critical-coverage",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "equipment-figures-base",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "criticalityClass": "criticalityClass"
+              },
+              "match": {
+                "id": "equipmentId"
+              },
+              "source": "equipment-published-criticality"
+            }
+          },
+          {
+            "where": "row.criticalityClass == 'A'"
+          },
+          {
+            "join": {
+              "columns": {
+                "strategies": "strategies"
+              },
+              "default": 0,
+              "match": {
+                "id": "equipmentId"
+              },
+              "source": "equipment-strategy-counts"
+            }
+          },
+          {
+            "group": {
+              "by": [
+                "criticalityClass"
+              ],
+              "measures": {
+                "equipmentCount": {
+                  "calc": "count"
+                },
+                "uncoveredCount": {
+                  "calc": "count",
+                  "when": "row.strategies == 0"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -133,10 +725,72 @@
       "key": "rel-criticality-maintenance-matrix",
       "kind": "data-source",
       "parameters": {
-        "action": "CriticalityMaintenanceMatrix",
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "equipment-figures",
+        "stages": [
+          {
+            "group": {
+              "by": [
+                "criticalityClass"
+              ],
+              "measures": {
+                "completedLateCount": {
+                  "calc": "sum",
+                  "of": "completedLateCount"
+                },
+                "compliantCount": {
+                  "calc": "sum",
+                  "of": "compliantCount"
+                },
+                "distinctEquipmentClassCount": {
+                  "calc": "countDistinct",
+                  "of": "equipmentClassId"
+                },
+                "equipmentClassesWithApprovedRcmCount": {
+                  "calc": "countDistinct",
+                  "of": "equipmentClassId",
+                  "when": "row.approvedRcm > 0"
+                },
+                "equipmentCount": {
+                  "calc": "count"
+                },
+                "failureCount": {
+                  "calc": "sum",
+                  "of": "failures"
+                },
+                "overdueCount": {
+                  "calc": "sum",
+                  "of": "overdueCount"
+                },
+                "repeatFailureGroupCount": {
+                  "calc": "count",
+                  "when": "row.repeats > 0"
+                },
+                "strategyCoveredEquipmentCount": {
+                  "calc": "count",
+                  "when": "row.strategies > 0"
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "determined": "(row.compliantCount + row.completedLateCount + row.overdueCount)",
+              "pmCompliancePercent": "if(row.determined == 0, null, round(row.compliantCount * 100 / row.determined, 1))",
+              "rcmClassCoveragePercent": "if(row.distinctEquipmentClassCount == 0, null, 100 * row.equipmentClassesWithApprovedRcmCount / row.distinctEquipmentClassCount)",
+              "strategyCoveragePercent": "100 * row.strategyCoveredEquipmentCount / row.equipmentCount"
+            }
+          },
+          {
+            "sort": [
+              "criticalityClass"
+            ]
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -144,10 +798,65 @@
       "key": "rel-criticality-matrix",
       "kind": "data-source",
       "parameters": {
-        "action": "CriticalityMatrix",
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "equipment-figures",
+        "stages": [
+          {
+            "group": {
+              "by": [
+                "criticalityClass"
+              ],
+              "measures": {
+                "completedLateCount": {
+                  "calc": "sum",
+                  "of": "completedLateCount"
+                },
+                "compliantCount": {
+                  "calc": "sum",
+                  "of": "compliantCount"
+                },
+                "equipmentCount": {
+                  "calc": "count"
+                },
+                "equipmentWithFailureHistoryCount": {
+                  "calc": "count",
+                  "when": "row.failures > 0"
+                },
+                "failureCount": {
+                  "calc": "sum",
+                  "of": "failures"
+                },
+                "overdueCount": {
+                  "calc": "sum",
+                  "of": "overdueCount"
+                },
+                "repeatFailureGroupCount": {
+                  "calc": "count",
+                  "when": "row.repeats > 0"
+                },
+                "totalDowntimeHours": {
+                  "calc": "sum",
+                  "of": "downtime"
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "determined": "(row.compliantCount + row.completedLateCount + row.overdueCount)",
+              "pmCompliancePercent": "if(row.determined == 0, null, round(row.compliantCount * 100 / row.determined, 1))"
+            }
+          },
+          {
+            "sort": [
+              "criticalityClass"
+            ]
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -155,10 +864,121 @@
       "key": "rel-data-quality",
       "kind": "data-source",
       "parameters": {
-        "action": "DataQuality",
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "failure-rows",
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "equipmentWithFailureHistory": {
+                  "calc": "countDistinct",
+                  "of": "equipmentId"
+                },
+                "failureRecordsLinkedToWorkOrderMissingDuration": {
+                  "calc": "count",
+                  "when": "not isEmpty(row.workOrderId) and (isEmpty(row.workStart) or isEmpty(row.workEnd))"
+                },
+                "failureRecordsWithInvalidDate": {
+                  "calc": "count",
+                  "when": "row.failureDate > now()"
+                },
+                "failureRecordsWithNegativeDuration": {
+                  "calc": "count",
+                  "when": "not isEmpty(row.workStart) and not isEmpty(row.workEnd) and row.workEnd < row.workStart"
+                },
+                "failureRecordsWithoutDowntimeHours": {
+                  "calc": "count",
+                  "when": "isEmpty(row.downtimeHours)"
+                },
+                "failureRecordsWithoutFailureCause": {
+                  "calc": "count",
+                  "when": "isEmpty(row.failureCauseId)"
+                },
+                "failureRecordsWithoutFailureMode": {
+                  "calc": "count",
+                  "when": "isEmpty(row.failureModeId)"
+                },
+                "totalFailureRecords": {
+                  "calc": "count"
+                }
+              }
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "totalActiveEquipment": "totalActiveEquipment"
+              },
+              "default": 0,
+              "source": "equipment-total"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "completedOrClosedWorkOrders": "completedOrClosedWorkOrders",
+                "totalWorkOrders": "totalWorkOrders",
+                "workOrdersMissingCompletionDate": "workOrdersMissingCompletionDate"
+              },
+              "default": 0,
+              "source": "work-order-quality"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "typed": "typed"
+              },
+              "default": 0,
+              "source": "work-orders-typed"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "equipmentWithCriticality": "equipmentWithCriticality"
+              },
+              "default": 0,
+              "source": "equipment-criticality-total"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "equipmentWithMaintenanceStrategy": "equipmentWithMaintenanceStrategy"
+              },
+              "default": 0,
+              "source": "equipment-strategy-total"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "equipmentWithMaintenancePlan": "equipmentWithMaintenancePlan"
+              },
+              "default": 0,
+              "source": "equipment-plan-total"
+            }
+          },
+          {
+            "compute": {
+              "criticalityCoveragePercent": "if(row.totalActiveEquipment == 0, 0, round(row.equipmentWithCriticality * 100 / row.totalActiveEquipment, 2))",
+              "equipmentReliabilityCoveragePercent": "if(row.totalActiveEquipment == 0, 0, round(row.equipmentWithFailureHistory * 100 / row.totalActiveEquipment, 2))",
+              "failureTaxonomyCoveragePercent": "if(row.totalFailureRecords == 0, 0, round((row.totalFailureRecords - row.failureRecordsWithoutFailureMode) * 100 / row.totalFailureRecords, 2))",
+              "maintenancePlanCoveragePercent": "if(row.totalActiveEquipment == 0, 0, round(row.equipmentWithMaintenancePlan * 100 / row.totalActiveEquipment, 2))",
+              "maintenanceStrategyCoveragePercent": "if(row.totalActiveEquipment == 0, 0, round(row.equipmentWithMaintenanceStrategy * 100 / row.totalActiveEquipment, 2))",
+              "maintenanceTypeCompletenessPercent": "if(row.totalWorkOrders == 0, 0, round(row.typed * 100 / row.totalWorkOrders, 2))",
+              "repairDataCoveragePercent": "if(row.totalFailureRecords == 0, 0, round((row.totalFailureRecords - row.failureRecordsLinkedToWorkOrderMissingDuration) * 100 / row.totalFailureRecords, 2))",
+              "workOrderCompletionCoveragePercent": "if(row.completedOrClosedWorkOrders == 0, 0, round((row.completedOrClosedWorkOrders - row.workOrdersMissingCompletionDate) * 100 / row.completedOrClosedWorkOrders, 2))",
+              "workOrdersMissingWorkOrderType": "row.totalWorkOrders - row.typed"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -166,10 +986,82 @@
       "key": "rel-effectiveness",
       "kind": "data-source",
       "parameters": {
-        "action": "Effectiveness",
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "source": "failure-steps",
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "currentPeriodAverageMTTRHours": {
+                  "calc": "avg",
+                  "of": "repairHours",
+                  "when": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()"
+                },
+                "currentPeriodDowntimeHours": {
+                  "calc": "sum",
+                  "of": "downtimeHours",
+                  "when": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()"
+                },
+                "currentPeriodFailureCount": {
+                  "calc": "count",
+                  "when": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()"
+                },
+                "priorPeriodAverageMTTRHours": {
+                  "calc": "avg",
+                  "of": "repairHours",
+                  "when": "row.failureDate >= addHours(now(), -4320) and row.failureDate < addHours(now(), -2160)"
+                },
+                "priorPeriodDowntimeHours": {
+                  "calc": "sum",
+                  "of": "downtimeHours",
+                  "when": "row.failureDate >= addHours(now(), -4320) and row.failureDate < addHours(now(), -2160)"
+                },
+                "priorPeriodFailureCount": {
+                  "calc": "count",
+                  "when": "row.failureDate >= addHours(now(), -4320) and row.failureDate < addHours(now(), -2160)"
+                }
+              }
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "repeatFailureGroupCount": "repeatFailureGroupCount"
+              },
+              "default": 0,
+              "source": "recent-repeat-total"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "pmCompliancePercent": "pmCompliancePercent"
+              },
+              "source": "recent-pm-total"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "correctiveWorkloadPercent": "correctiveWorkloadPercent",
+                "emergencyWorkloadPercent": "emergencyWorkloadPercent"
+              },
+              "source": "recent-kind-total"
+            }
+          },
+          {
+            "compute": {
+              "downtimeTrend": "if(isEmpty(row.currentPeriodDowntimeHours) or isEmpty(row.priorPeriodDowntimeHours), 'INSUFFICIENT_DATA', if(row.priorPeriodDowntimeHours == 0, 'INSUFFICIENT_DATA', if(abs((row.currentPeriodDowntimeHours - row.priorPeriodDowntimeHours) / row.priorPeriodDowntimeHours * 100) < 10, 'STABLE', if(row.currentPeriodDowntimeHours > row.priorPeriodDowntimeHours, 'WORSENING', 'IMPROVING'))))",
+              "failureFrequencyTrend": "if(isEmpty(row.currentPeriodFailureCount) or isEmpty(row.priorPeriodFailureCount), 'INSUFFICIENT_DATA', if(row.priorPeriodFailureCount == 0, 'INSUFFICIENT_DATA', if(abs((row.currentPeriodFailureCount - row.priorPeriodFailureCount) / row.priorPeriodFailureCount * 100) < 10, 'STABLE', if(row.currentPeriodFailureCount > row.priorPeriodFailureCount, 'WORSENING', 'IMPROVING'))))",
+              "mttrTrend": "if(isEmpty(row.currentPeriodAverageMTTRHours) or isEmpty(row.priorPeriodAverageMTTRHours), 'INSUFFICIENT_DATA', if(row.priorPeriodAverageMTTRHours == 0, 'INSUFFICIENT_DATA', if(abs((row.currentPeriodAverageMTTRHours - row.priorPeriodAverageMTTRHours) / row.priorPeriodAverageMTTRHours * 100) < 10, 'STABLE', if(row.currentPeriodAverageMTTRHours > row.priorPeriodAverageMTTRHours, 'WORSENING', 'IMPROVING'))))",
+              "windowDays": "90"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -177,14 +1069,37 @@
       "key": "rel-emergency-work",
       "kind": "data-source",
       "parameters": {
-        "action": "EmergencyWork",
         "args": {
-          "from": "param:from",
-          "to": "param:to"
+          "from": "param:from?",
+          "to": "param:to?"
         },
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "source": "work-order-kinds",
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "emergencyWorkOrderCount": {
+                  "calc": "count",
+                  "when": "row.typeName == 'Emergency'"
+                },
+                "totalWorkOrdersInPeriod": {
+                  "calc": "count"
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "dataStatus": "if(row.totalWorkOrdersInPeriod == 0, 'NOT_READY', 'READY')",
+              "emergencyWorkRatioPercent": "if(row.totalWorkOrdersInPeriod == 0, null, round(row.emergencyWorkOrderCount * 100 / row.totalWorkOrdersInPeriod, 1))"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -192,13 +1107,47 @@
       "key": "rel-equipment",
       "kind": "data-source",
       "parameters": {
-        "action": "Equipment",
         "args": {
           "id": "param:id"
         },
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "source": "equipment-one",
+        "stages": [
+          {
+            "compute": {
+              "equipmentId": "row.id"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "equipmentId": "param:id"
+              },
+              "columns": {
+                "availabilityPercent": "availabilityPercent",
+                "failureCount": "failureCount",
+                "firstFailureDate": "firstFailureDate",
+                "lastFailureDate": "lastFailureDate",
+                "mtbfHours": "mtbfHours",
+                "mttrHours": "mttrHours",
+                "totalDowntimeHours": "totalDowntimeHours"
+              },
+              "match": {
+                "equipmentId": "equipmentId"
+              },
+              "source": "equipment-failure-totals"
+            }
+          },
+          {
+            "compute": {
+              "failureCount": "coalesce(row.failureCount, 0)",
+              "totalDowntimeHours": "coalesce(row.totalDowntimeHours, 0)"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -206,13 +1155,181 @@
       "key": "rel-equipment-intelligence",
       "kind": "data-source",
       "parameters": {
-        "action": "EquipmentIntelligence",
         "args": {
           "id": "param:id"
         },
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "rel-equipment",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "equipmentClassName": "name"
+              },
+              "match": {
+                "equipmentClassId": "id"
+              },
+              "source": "class-all-rows"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "disciplineName": "name"
+              },
+              "match": {
+                "disciplineId": "id"
+              },
+              "source": "discipline-names"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "parentEquipmentTagNumber": "tagNumber"
+              },
+              "match": {
+                "parentEquipmentId": "id"
+              },
+              "source": "equipment-tags"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "equipmentId": "param:id"
+              },
+              "columns": {
+                "currentCriticalityClass": "criticalityClass",
+                "currentRiskLevel": "riskLevel"
+              },
+              "match": {
+                "equipmentId": "equipmentId"
+              },
+              "source": "equipment-published-criticality"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "equipmentId": "param:id"
+              },
+              "columns": {
+                "assessmentState": "state",
+                "latestAssessmentEvidenceCount": "evidenceCount",
+                "latestAssessmentFrameworkVersion": "frameworkVersion"
+              },
+              "match": {
+                "equipmentId": "equipmentId"
+              },
+              "source": "equipment-latest-assessment"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "activeStrategyCount": "strategies"
+              },
+              "default": 0,
+              "match": {
+                "equipmentId": "equipmentId"
+              },
+              "source": "equipment-strategy-counts"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "equipmentId": "param:id"
+              },
+              "columns": {
+                "activeMaintenancePlanCount": "plans",
+                "lotos": "lotos",
+                "permits": "permits"
+              },
+              "default": 0,
+              "match": {
+                "equipmentId": "equipmentId"
+              },
+              "source": "equipment-plan-figures"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "correctiveWorkOrderCount": "correctiveWorkOrderCount",
+                "emergencyWorkOrderCount": "emergencyWorkOrderCount",
+                "openBacklogWorkOrderCount": "openBacklogWorkOrderCount",
+                "preventiveWorkOrderCount": "preventiveWorkOrderCount"
+              },
+              "default": 0,
+              "match": {
+                "equipmentId": "equipmentId"
+              },
+              "source": "equipment-work-totals"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "fmeaReadiness": "fmeaReadiness",
+                "rcmReadiness": "rcmReadiness"
+              },
+              "default": "NOT_APPLICABLE",
+              "match": {
+                "equipmentClassId": "equipmentClassId"
+              },
+              "source": "rcm-fmea-readiness"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "equipmentId": "param:id"
+              },
+              "columns": {
+                "failures": "failures",
+                "intervals": "intervals"
+              },
+              "source": "weibull-fit"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "predictiveStatus": "productionModelStatus"
+              },
+              "source": "rel-predictive-readiness"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "conditionReadings": "readings"
+              },
+              "default": 0,
+              "match": {
+                "equipmentId": "equipmentId"
+              },
+              "source": "condition-equipment-readings"
+            }
+          },
+          {
+            "compute": {
+              "anyLinkedJobPlanRequiresLOTO": "row.lotos > 0",
+              "anyLinkedJobPlanRequiresPermit": "row.permits > 0",
+              "conditionMonitoringStatus": "if(row.conditionReadings > 0, 'PARTIAL', 'NOT_READY')",
+              "isBadActor": "row.failureCount > 0",
+              "latestAssessmentStatus": "if(isEmpty(row.assessmentState), null, if(row.assessmentState == 'under-review', 'UNDER_REVIEW', upper(row.assessmentState)))",
+              "reliabilityDataStatus": "if(not isEmpty(row.mtbfHours), 'READY', if(row.failureCount > 0, 'INSUFFICIENT_DATA', 'NOT_READY'))",
+              "weibullDataStatus": "if(row.failures >= 5 and row.intervals >= 4, if(row.intervals >= 7, 'READY', 'PARTIAL'), 'INSUFFICIENT_DATA')"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -220,15 +1337,80 @@
       "key": "rel-failure-cause-pareto",
       "kind": "data-source",
       "parameters": {
-        "action": "FailureCausePareto",
-        "args": {
-          "from": "param:from",
-          "to": "param:to",
-          "top": "param:top"
-        },
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "source": "failure-rows",
+        "stages": [
+          {
+            "where": "not isEmpty(row.causeName) and (isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
+          },
+          {
+            "group": {
+              "by": [
+                "causeName"
+              ],
+              "measures": {
+                "count": {
+                  "calc": "count"
+                },
+                "downtimeHours": {
+                  "calc": "sum",
+                  "of": "downtimeHours"
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "key": "row.causeName"
+            }
+          },
+          {
+            "window": {
+              "columns": {
+                "place": {
+                  "calc": "rank"
+                }
+              },
+              "order": [
+                "-count",
+                "key"
+              ]
+            }
+          },
+          {
+            "where": "row.place <= if(isEmpty(param.top), 20, number(param.top))"
+          },
+          {
+            "window": {
+              "columns": {
+                "all": {
+                  "calc": "sum",
+                  "of": "count"
+                },
+                "soFar": {
+                  "calc": "runningSum",
+                  "of": "count"
+                }
+              },
+              "order": [
+                "place"
+              ]
+            }
+          },
+          {
+            "compute": {
+              "cumulativePercent": "round(row.soFar * 100 / row.all, 1)"
+            }
+          },
+          {
+            "sort": [
+              "place"
+            ]
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -236,13 +1418,21 @@
       "key": "rel-failure-history",
       "kind": "data-source",
       "parameters": {
-        "action": "FailureHistory",
         "args": {
-          "id": "param:id"
+          "equipmentId": "param:id"
         },
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "source": "failure-rows",
+        "stages": [
+          {
+            "sort": [
+              "failureDate"
+            ]
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -250,15 +1440,80 @@
       "key": "rel-failure-mode-pareto",
       "kind": "data-source",
       "parameters": {
-        "action": "FailureModePareto",
-        "args": {
-          "from": "param:from",
-          "to": "param:to",
-          "top": "param:top"
-        },
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "source": "failure-rows",
+        "stages": [
+          {
+            "where": "not isEmpty(row.modeName) and (isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
+          },
+          {
+            "group": {
+              "by": [
+                "modeName"
+              ],
+              "measures": {
+                "count": {
+                  "calc": "count"
+                },
+                "downtimeHours": {
+                  "calc": "sum",
+                  "of": "downtimeHours"
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "key": "row.modeName"
+            }
+          },
+          {
+            "window": {
+              "columns": {
+                "place": {
+                  "calc": "rank"
+                }
+              },
+              "order": [
+                "-count",
+                "key"
+              ]
+            }
+          },
+          {
+            "where": "row.place <= if(isEmpty(param.top), 20, number(param.top))"
+          },
+          {
+            "window": {
+              "columns": {
+                "all": {
+                  "calc": "sum",
+                  "of": "count"
+                },
+                "soFar": {
+                  "calc": "runningSum",
+                  "of": "count"
+                }
+              },
+              "order": [
+                "place"
+              ]
+            }
+          },
+          {
+            "compute": {
+              "cumulativePercent": "round(row.soFar * 100 / row.all, 1)"
+            }
+          },
+          {
+            "sort": [
+              "place"
+            ]
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -266,10 +1521,77 @@
       "key": "rel-fleet",
       "kind": "data-source",
       "parameters": {
-        "action": "Fleet",
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "source": "equipment-failure-totals",
+        "stages": [
+          {
+            "compute": {
+              "noAvailability": "if(isEmpty(row.availabilityPercent), 1, 0)"
+            }
+          },
+          {
+            "sort": [
+              "noAvailability",
+              "availabilityPercent",
+              "-failureCount"
+            ]
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-fleet-summary": {
+      "key": "rel-fleet-summary",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "source": "equipment-failure-totals",
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "availabilityCount": {
+                  "calc": "count",
+                  "when": "not isEmpty(row.availabilityPercent)"
+                },
+                "availabilityPercent": {
+                  "calc": "avg",
+                  "of": "availabilityPercent"
+                },
+                "equipmentCount": {
+                  "calc": "count"
+                },
+                "failureCount": {
+                  "calc": "sum",
+                  "of": "failureCount"
+                },
+                "mtbfCount": {
+                  "calc": "count",
+                  "when": "not isEmpty(row.mtbfHours)"
+                },
+                "mtbfHours": {
+                  "calc": "avg",
+                  "of": "mtbfHours"
+                },
+                "mttrCount": {
+                  "calc": "count",
+                  "when": "not isEmpty(row.mttrHours)"
+                },
+                "mttrHours": {
+                  "calc": "avg",
+                  "of": "mttrHours"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -277,14 +1599,84 @@
       "key": "rel-maintenance-types",
       "kind": "data-source",
       "parameters": {
-        "action": "MaintenanceTypes",
         "args": {
-          "from": "param:from",
-          "to": "param:to"
+          "from": "param:from?",
+          "to": "param:to?"
         },
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "source": "work-order-kinds",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "labourCost": "cost",
+                "labourHours": "hours"
+              },
+              "match": {
+                "id": "workOrderId"
+              },
+              "source": "work-labour-totals"
+            }
+          },
+          {
+            "group": {
+              "by": [
+                "typeName"
+              ],
+              "measures": {
+                "cost": {
+                  "calc": "sum",
+                  "of": "labourCost"
+                },
+                "count": {
+                  "calc": "count"
+                },
+                "downtime": {
+                  "calc": "sum",
+                  "of": "downtimeHours"
+                },
+                "downtimes": {
+                  "calc": "count",
+                  "when": "not isEmpty(row.downtimeHours)"
+                },
+                "hours": {
+                  "calc": "sum",
+                  "of": "labourHours"
+                },
+                "labours": {
+                  "calc": "count",
+                  "when": "not isEmpty(row.labourHours)"
+                }
+              }
+            }
+          },
+          {
+            "window": {
+              "columns": {
+                "all": {
+                  "calc": "sum",
+                  "of": "count"
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "percent": "round(row.count * 100 / row.all, 1)",
+              "totalCost": "if(row.labours > 0, row.cost, null)",
+              "totalDowntimeHours": "if(row.downtimes > 0, row.downtime, null)",
+              "totalHours": "if(row.labours > 0, row.hours, null)"
+            }
+          },
+          {
+            "sort": [
+              "-count"
+            ]
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -292,14 +1684,47 @@
       "key": "rel-monthly-trend",
       "kind": "data-source",
       "parameters": {
-        "action": "MonthlyTrend",
-        "args": {
-          "from": "param:from",
-          "to": "param:to"
-        },
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "source": "failure-rows",
+        "stages": [
+          {
+            "where": "(isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
+          },
+          {
+            "compute": {
+              "periodLabel": "left(row.failureDate, 7)"
+            }
+          },
+          {
+            "group": {
+              "by": [
+                "periodLabel"
+              ],
+              "measures": {
+                "failureCount": {
+                  "calc": "count"
+                },
+                "totalDowntimeHours": {
+                  "calc": "sum",
+                  "of": "downtimeHours"
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "periodStart": "row.periodLabel + '-01'"
+            }
+          },
+          {
+            "sort": [
+              "periodLabel"
+            ]
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -307,15 +1732,58 @@
       "key": "rel-pm-compliance",
       "kind": "data-source",
       "parameters": {
-        "action": "PmCompliance",
-        "args": {
-          "equipmentClassId": "param:equipmentClassId",
-          "from": "param:from",
-          "to": "param:to"
-        },
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "source": "pm-work-states",
+        "stages": [
+          {
+            "where": "(isEmpty(param.equipmentClassId) or text(row.equipmentClassId) == param.equipmentClassId) and (isEmpty(param.from) or (not isEmpty(row.dueDate) and row.dueDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.dueDate) and row.dueDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
+          },
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "cancelledCount": {
+                  "calc": "count",
+                  "when": "row.state == 'cancelled'"
+                },
+                "completedLateCount": {
+                  "calc": "count",
+                  "when": "row.state == 'late'"
+                },
+                "compliantCount": {
+                  "calc": "count",
+                  "when": "row.state == 'compliant'"
+                },
+                "insufficientDataCount": {
+                  "calc": "count",
+                  "when": "row.state == 'none'"
+                },
+                "notYetDueCount": {
+                  "calc": "count",
+                  "when": "row.state == 'notDue'"
+                },
+                "overdueCount": {
+                  "calc": "count",
+                  "when": "row.state == 'overdue'"
+                },
+                "totalQualifyingWorkOrders": {
+                  "calc": "count"
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "compliancePercent": "if(row.determined == 0, null, round(row.compliantCount * 100 / row.determined, 1))",
+              "dataStatus": "if(row.totalQualifyingWorkOrders == 0, 'NOT_READY', if(row.determined == 0, 'INSUFFICIENT_DATA', if(row.determined < 5, 'PARTIAL', 'READY')))",
+              "dataStatusReason": "if(row.totalQualifyingWorkOrders == 0, 'No PM-generated Work Orders exist in scope (no Maintenance Plan has produced a Work Order matching this filter).', if(row.determined == 0, 'All qualifying Work Orders are Not Yet Due, Cancelled, or missing a recorded due/completion date.', if(row.determined < 5, 'Only ' + text(row.determined) + ' Work Order(s) have reached a determinable compliance state - treat the percentage as indicative only.', null)))",
+              "determined": "(row.compliantCount + row.completedLateCount + row.overdueCount)"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -323,10 +1791,45 @@
       "key": "rel-predictive-models",
       "kind": "data-source",
       "parameters": {
-        "action": "PredictiveModels",
-        "model": "ReliabilityPage"
+        "as": {
+          "predictiveMaintenanceModelId": "id",
+          "targetName": "target-name",
+          "trainingDataStatus": "training-data-status",
+          "validationStatus": "validation-status"
+        },
+        "counts": [
+          {
+            "name": "resultCount",
+            "parent": "model",
+            "recordType": "reliability.predictive-result",
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
+        "fields": [
+          "algorithm",
+          "description",
+          {
+            "hidden": true,
+            "name": "target-name"
+          },
+          {
+            "hidden": true,
+            "name": "training-data-status"
+          },
+          {
+            "hidden": true,
+            "name": "validation-status"
+          }
+        ],
+        "recordType": "reliability.predictive-model",
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -334,10 +1837,28 @@
       "key": "rel-predictive-readiness",
       "kind": "data-source",
       "parameters": {
-        "action": "PredictiveReadiness",
-        "model": "ReliabilityPage"
+        "source": "predictive-model-total",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "resultCount": "resultCount"
+              },
+              "default": 0,
+              "source": "predictive-result-total"
+            }
+          },
+          {
+            "compute": {
+              "engineStatus": "'READY'",
+              "productionModelStatus": "if(row.validatedModelCount > 0, 'PARTIAL', 'NOT_READY')",
+              "reason": "if(row.validatedModelCount > 0, text(row.validatedModelCount) + ' مدل با شواهد اعتبارسنجی ثبت شده، اما هنوز برای استفاده‌ی تولیدی کامل تایید نشده.', 'هیچ مدل پیش‌بینانه‌ای هنوز با داده‌ی واقعی خرابی/نگهداری اعتبارسنجی نشده - معماری/زیرساخت آماده است، مدل تولیدی آماده نیست.')"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -345,13 +1866,63 @@
       "key": "rel-ram",
       "kind": "data-source",
       "parameters": {
-        "action": "Ram",
         "args": {
           "id": "param:id"
         },
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "source": "equipment-one",
+        "stages": [
+          {
+            "compute": {
+              "equipmentId": "row.id"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "equipmentId": "param:id"
+              },
+              "columns": {
+                "availabilityPercent": "availabilityPercent",
+                "failureCount": "failureCount",
+                "firstFailureDate": "firstFailureDate",
+                "lastFailureDate": "lastFailureDate",
+                "mtbfHours": "mtbfHours",
+                "mttrHours": "mttrHours",
+                "totalDowntimeHours": "totalDowntimeHours"
+              },
+              "match": {
+                "equipmentId": "equipmentId"
+              },
+              "source": "equipment-failure-totals"
+            }
+          },
+          {
+            "compute": {
+              "calendarWindowHoursConsidered": "if(row.inWindow, row.sinceFirst, null)",
+              "failureRateLambdaPerHour": "if(isEmpty(row.mtbfHours), null, if(row.mtbfHours > 0, 1 / row.mtbfHours, null))",
+              "failureSampleSize": "coalesce(row.failureCount, 0)",
+              "inWindow": "not isEmpty(row.sinceFirst) and coalesce(row.totalDowntimeHours, 0) > 0 and coalesce(row.sinceFirst, 0) > 0",
+              "inherentAvailabilityDataStatus": "if(isEmpty(row.availabilityPercent), 'INSUFFICIENT_DATA', 'READY')",
+              "inherentAvailabilityPercent": "row.availabilityPercent",
+              "maintainabilityDataStatus": "if(isEmpty(row.mttrHours), 'INSUFFICIENT_DATA', 'READY')",
+              "now": "now()",
+              "operationalAvailabilityDataStatus": "if(row.inWindow, 'READY', if(row.failureSampleSize == 0, 'NOT_READY', 'INSUFFICIENT_DATA'))",
+              "operationalAvailabilityPercent": "if(row.inWindow, max(0, 100 * (1 - row.totalDowntimeHours / row.sinceFirst)), null)",
+              "provenance": "'CALCULATED'",
+              "reliabilityDataStatus": "if(isEmpty(row.mtbfHours), if(row.failureSampleSize == 0, 'NOT_READY', 'INSUFFICIENT_DATA'), 'READY')",
+              "sinceFirst": {
+                "calc": "hours",
+                "from": "firstFailureDate",
+                "to": "now"
+              },
+              "totalDowntimeHoursConsidered": "if(row.inWindow, row.totalDowntimeHours, null)"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -359,13 +1930,89 @@
       "key": "rel-recommendations",
       "kind": "data-source",
       "parameters": {
-        "action": "Recommendations",
-        "args": {
-          "status": "param:status"
+        "as": {
+          "failureCountInWindow": "failure-count",
+          "generatedDate": "generated-date",
+          "rcmReviewRecommendationId": "id",
+          "repeatFailureCount": "repeat-failure-count",
+          "reviewNotes": "review-notes",
+          "reviewedAt": "reviewed-at",
+          "reviewedBy": "reviewed-by",
+          "totalDowntimeHoursInWindow": "downtime-hours",
+          "triggerReason": "reason",
+          "windowDays": "window-days"
         },
-        "model": "ReliabilityPage"
+        "fields": [
+          "evidence",
+          "status",
+          "reason",
+          {
+            "hidden": true,
+            "name": "equipment"
+          },
+          {
+            "hidden": true,
+            "name": "strategy"
+          },
+          {
+            "hidden": true,
+            "name": "repeat-failure-count"
+          },
+          {
+            "hidden": true,
+            "name": "failure-count"
+          },
+          {
+            "hidden": true,
+            "name": "downtime-hours"
+          },
+          {
+            "hidden": true,
+            "name": "window-days"
+          },
+          {
+            "hidden": true,
+            "name": "generated-date"
+          },
+          {
+            "hidden": true,
+            "name": "reviewed-by"
+          },
+          {
+            "hidden": true,
+            "name": "reviewed-at"
+          },
+          {
+            "hidden": true,
+            "name": "review-notes"
+          }
+        ],
+        "lookups": [
+          {
+            "field": "equipment",
+            "label": "TagNumber",
+            "name": "equipmentTagNumber"
+          },
+          {
+            "columns": {
+              "failureModeCode": "failure-mode-code"
+            },
+            "field": "strategy",
+            "label": "strategy-type",
+            "name": "maintenanceStrategyType",
+            "permission": "Reliability.View"
+          }
+        ],
+        "recordType": "reliability.rcm-recommendation",
+        "sort": [
+          "-generated-date"
+        ],
+        "where": {
+          "is-active": true
+        }
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -373,14 +2020,51 @@
       "key": "rel-repeat-failures",
       "kind": "data-source",
       "parameters": {
-        "action": "RepeatFailures",
         "args": {
-          "from": "param:from",
-          "to": "param:to"
+          "from": "param:from?",
+          "to": "param:to?"
         },
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "source": "failure-repeats",
+        "stages": [
+          {
+            "sort": [
+              "-occurrenceCount",
+              "-lastOccurrence"
+            ]
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-repeat-summary": {
+      "key": "rel-repeat-summary",
+      "kind": "data-source",
+      "parameters": {
+        "args": {
+          "from": "param:from?",
+          "to": "param:to?"
+        },
+        "maxRows": 50000,
+        "source": "failure-repeats",
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "groupCount": {
+                  "calc": "count"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -388,15 +2072,69 @@
       "key": "rel-simulation",
       "kind": "data-source",
       "parameters": {
-        "action": "Simulation",
         "args": {
-          "horizonHours": "param:horizonHours",
-          "id": "param:id",
-          "iterations": "param:iterations"
+          "id": "param:id"
         },
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "source": "rel-weibull",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "id": "param:id"
+              },
+              "columns": {
+                "mttr": "mttrHours"
+              },
+              "match": {
+                "equipmentId": "equipmentId"
+              },
+              "source": "rel-ram"
+            }
+          },
+          {
+            "compute": {
+              "fitted": "row.dataStatus != 'INSUFFICIENT_DATA' and not isEmpty(row.beta) and not isEmpty(row.eta)",
+              "inputBeta": "if(row.ready, row.beta, null)",
+              "inputEta": "if(row.ready, row.eta, null)",
+              "inputMTTRHours": "if(row.ready, row.mttr, null)",
+              "iterations": "if(isEmpty(param.iterations), 1000, number(param.iterations))",
+              "ready": "row.fitted and row.repair",
+              "repair": "not isEmpty(row.mttr) and coalesce(row.mttr, 0) > 0",
+              "seed": "row.equipmentId * 397 + row.iterations",
+              "simulatedHorizonHours": "if(isEmpty(param.horizonHours), 8760, number(param.horizonHours))",
+              "why": "row.reason"
+            }
+          },
+          {
+            "simulate": {
+              "columns": {
+                "meanAvailabilityPercent": "availability",
+                "meanDowntimeHours": "downtime",
+                "meanFailureCount": "stops",
+                "p10AvailabilityPercent": "availabilityP10",
+                "p90AvailabilityPercent": "availabilityP90"
+              },
+              "horizon": "simulatedHorizonHours",
+              "repairMean": "inputMTTRHours",
+              "runs": "iterations",
+              "scale": "inputEta",
+              "seed": "seed",
+              "shape": "inputBeta"
+            }
+          },
+          {
+            "compute": {
+              "dataStatus": "if(row.ready, 'READY', 'NOT_READY')",
+              "methodologyNote": "'زمان بین خرابی از Weibull(β,η) برازش‌شده و زمان تعمیر از توزیع نمایی با میانگین MTTR واقعی نمونه‌برداری می‌شود - یک ساده‌سازی مستندشده، نه ادعای یک توزیع تعمیر واقعی اندازه‌گیری‌شده.'",
+              "provenance": "'SIMULATED'",
+              "reason": "if(row.ready, null, if(row.fitted, 'MTTR واقعی هنوز از داده‌ی کافی محاسبه نشده - شبیه‌سازی بدون آن معنادار نیست.', 'پارامترهای Weibull (β/η) هنوز از داده‌ی واقعی برازش نشده‌اند - ' + if(isEmpty(row.why), 'داده‌ی خرابی کافی نیست.', row.why)))"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -404,16 +2142,38 @@
       "key": "rel-trend",
       "kind": "data-source",
       "parameters": {
-        "action": "Trend",
         "args": {
-          "from": "param:from",
+          "from": "param:from?",
           "pointId": "param:pointId",
-          "range": "param:range",
-          "to": "param:to"
+          "range": "param:range?",
+          "to": "param:to?"
         },
-        "model": "ReliabilityPage"
+        "source": "condition-trend-range",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "from": "param:from?",
+                "pointId": "param:pointId",
+                "range": "param:range?",
+                "to": "param:to?"
+              },
+              "columns": {
+                "totalInRange": "totalInRange"
+              },
+              "default": 0,
+              "source": "condition-trend-total"
+            }
+          },
+          {
+            "compute": {
+              "truncated": "row.totalInRange > 2000"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -421,17 +2181,36 @@
       "key": "rel-trend-points",
       "kind": "data-source",
       "parameters": {
-        "action": "Trend",
         "args": {
-          "from": "param:from",
-          "pointId": "param:pointId",
-          "range": "param:range",
-          "to": "param:to"
+          "pointId": "param:pointId"
         },
-        "model": "ReliabilityPage",
-        "path": "Points"
+        "source": "condition-reading-rows",
+        "stages": [
+          {
+            "join": {
+              "args": {
+                "from": "param:from?",
+                "pointId": "param:pointId",
+                "range": "param:range?",
+                "to": "param:to?"
+              },
+              "columns": {
+                "fromDate": "fromDate",
+                "toDate": "toDate"
+              },
+              "source": "condition-trend-range"
+            }
+          },
+          {
+            "where": "row.readingDate >= row.fromDate and row.readingDate <= row.toDate"
+          },
+          {
+            "limit": 2000
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -439,13 +2218,51 @@
       "key": "rel-weibull",
       "kind": "data-source",
       "parameters": {
-        "action": "Weibull",
         "args": {
           "id": "param:id"
         },
-        "model": "ReliabilityPage"
+        "maxRows": 50000,
+        "source": "equipment-one",
+        "stages": [
+          {
+            "compute": {
+              "equipmentId": "row.id"
+            }
+          },
+          {
+            "join": {
+              "args": {
+                "equipmentId": "param:id"
+              },
+              "columns": {
+                "failures": "failures",
+                "fitBeta": "beta",
+                "fitEta": "eta",
+                "fitRSquared": "rSquared",
+                "intervals": "intervals"
+              },
+              "source": "weibull-fit"
+            }
+          },
+          {
+            "compute": {
+              "beta": "if(row.enough, row.fitBeta, null)",
+              "betaInterpretation": "if(row.enough, if(isEmpty(row.beta), 'N/A', if(row.beta < 0.9, 'Decreasing failure rate (infant mortality / early-life pattern)', if(row.beta <= 1.1, 'Approximately constant failure rate (random failures)', 'Increasing failure rate (wear-out pattern)'))), null)",
+              "dataStatus": "if(row.enough, if(row.intervals >= 7, 'READY', 'PARTIAL'), 'INSUFFICIENT_DATA')",
+              "enough": "row.failures >= 5 and row.intervals >= 4",
+              "eta": "if(row.enough, row.fitEta, null)",
+              "methodologyVersion": "'PEMS-WEIBULL-1.0 (Median Rank Regression, Bernard\\'s approximation)'",
+              "provenance": "'CALCULATED'",
+              "rSquared": "if(row.enough, row.fitRSquared, null)",
+              "reason": "if(row.failures < 5, 'حداقل 5 رکورد خرابی واقعی برای برازش Weibull لازم است (فعلاً ' + text(row.failures) + ' رکورد موجود است).', if(row.intervals < 4, 'پس از حذف فاصله‌های نامعتبر (تاریخ تکراری/معکوس)، تعداد فاصله‌های معتبر (' + text(row.intervals) + ') کمتر از حداقل لازم است.', if(row.intervals < 7, 'نمونه کوچک است (' + text(row.intervals) + ' فاصله) - پارامترها را فقط جهت‌نما در نظر بگیرید، نه قطعی.', null)))",
+              "requiredMinimumSample": "5",
+              "sampleSize": "if(row.failures < 5, max(0, row.failures - 1), row.intervals)"
+            }
+          }
+        ]
       },
-      "provider": "operation",
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     }
@@ -463,6 +2280,7 @@
       "rel-class-reliability",
       "rel-condition-foundation",
       "rel-condition-points",
+      "rel-critical-coverage",
       "rel-criticality-maintenance-matrix",
       "rel-criticality-matrix",
       "rel-data-quality",
@@ -474,6 +2292,7 @@
       "rel-failure-history",
       "rel-failure-mode-pareto",
       "rel-fleet",
+      "rel-fleet-summary",
       "rel-maintenance-types",
       "rel-monthly-trend",
       "rel-pm-compliance",
@@ -482,6 +2301,7 @@
       "rel-ram",
       "rel-recommendations",
       "rel-repeat-failures",
+      "rel-repeat-summary",
       "rel-simulation",
       "rel-trend",
       "rel-trend-points",
@@ -507,6 +2327,7 @@
         "/d/rel-class-reliability": true,
         "/d/rel-condition-foundation": true,
         "/d/rel-condition-points": true,
+        "/d/rel-critical-coverage": true,
         "/d/rel-criticality-maintenance-matrix": true,
         "/d/rel-criticality-matrix": true,
         "/d/rel-data-quality": true,
@@ -518,6 +2339,7 @@
         "/d/rel-failure-history": true,
         "/d/rel-failure-mode-pareto": true,
         "/d/rel-fleet": true,
+        "/d/rel-fleet-summary": true,
         "/d/rel-maintenance-types": true,
         "/d/rel-monthly-trend": true,
         "/d/rel-pm-compliance": true,
@@ -526,6 +2348,7 @@
         "/d/rel-ram": true,
         "/d/rel-recommendations": true,
         "/d/rel-repeat-failures": true,
+        "/d/rel-repeat-summary": true,
         "/d/rel-simulation": true,
         "/d/rel-trend": true,
         "/d/rel-trend-points": true,
@@ -546,6 +2369,7 @@
         "/d/rel-class-reliability": true,
         "/d/rel-condition-foundation": true,
         "/d/rel-condition-points": true,
+        "/d/rel-critical-coverage": true,
         "/d/rel-criticality-maintenance-matrix": true,
         "/d/rel-criticality-matrix": true,
         "/d/rel-data-quality": true,
@@ -557,6 +2381,7 @@
         "/d/rel-failure-history": true,
         "/d/rel-failure-mode-pareto": true,
         "/d/rel-fleet": true,
+        "/d/rel-fleet-summary": true,
         "/d/rel-maintenance-types": true,
         "/d/rel-monthly-trend": true,
         "/d/rel-pm-compliance": true,
@@ -565,6 +2390,7 @@
         "/d/rel-ram": true,
         "/d/rel-recommendations": true,
         "/d/rel-repeat-failures": true,
+        "/d/rel-repeat-summary": true,
         "/d/rel-simulation": true,
         "/d/rel-trend": true,
         "/d/rel-trend-points": true,
@@ -585,6 +2411,7 @@
         "/d/rel-class-reliability": true,
         "/d/rel-condition-foundation": true,
         "/d/rel-condition-points": true,
+        "/d/rel-critical-coverage": true,
         "/d/rel-criticality-maintenance-matrix": true,
         "/d/rel-criticality-matrix": true,
         "/d/rel-data-quality": true,
@@ -596,6 +2423,7 @@
         "/d/rel-failure-history": true,
         "/d/rel-failure-mode-pareto": true,
         "/d/rel-fleet": true,
+        "/d/rel-fleet-summary": true,
         "/d/rel-maintenance-types": true,
         "/d/rel-monthly-trend": true,
         "/d/rel-pm-compliance": true,
@@ -604,6 +2432,7 @@
         "/d/rel-ram": true,
         "/d/rel-recommendations": true,
         "/d/rel-repeat-failures": true,
+        "/d/rel-repeat-summary": true,
         "/d/rel-simulation": true,
         "/d/rel-trend": true,
         "/d/rel-trend-points": true,
@@ -624,6 +2453,7 @@
         "/d/rel-class-reliability": true,
         "/d/rel-condition-foundation": true,
         "/d/rel-condition-points": true,
+        "/d/rel-critical-coverage": true,
         "/d/rel-criticality-maintenance-matrix": true,
         "/d/rel-criticality-matrix": true,
         "/d/rel-data-quality": true,
@@ -635,6 +2465,7 @@
         "/d/rel-failure-history": true,
         "/d/rel-failure-mode-pareto": true,
         "/d/rel-fleet": true,
+        "/d/rel-fleet-summary": true,
         "/d/rel-maintenance-types": true,
         "/d/rel-monthly-trend": true,
         "/d/rel-pm-compliance": true,
@@ -643,6 +2474,7 @@
         "/d/rel-ram": true,
         "/d/rel-recommendations": true,
         "/d/rel-repeat-failures": true,
+        "/d/rel-repeat-summary": true,
         "/d/rel-simulation": true,
         "/d/rel-trend": true,
         "/d/rel-trend-points": true,
@@ -663,6 +2495,7 @@
         "/d/rel-class-reliability": true,
         "/d/rel-condition-foundation": true,
         "/d/rel-condition-points": true,
+        "/d/rel-critical-coverage": true,
         "/d/rel-criticality-maintenance-matrix": true,
         "/d/rel-criticality-matrix": true,
         "/d/rel-data-quality": true,
@@ -674,6 +2507,7 @@
         "/d/rel-failure-history": true,
         "/d/rel-failure-mode-pareto": true,
         "/d/rel-fleet": true,
+        "/d/rel-fleet-summary": true,
         "/d/rel-maintenance-types": true,
         "/d/rel-monthly-trend": true,
         "/d/rel-pm-compliance": true,
@@ -682,6 +2516,7 @@
         "/d/rel-ram": true,
         "/d/rel-recommendations": true,
         "/d/rel-repeat-failures": true,
+        "/d/rel-repeat-summary": true,
         "/d/rel-simulation": true,
         "/d/rel-trend": true,
         "/d/rel-trend-points": true,

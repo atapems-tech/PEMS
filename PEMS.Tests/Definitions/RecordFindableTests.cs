@@ -57,6 +57,38 @@ public sealed class RecordFindableTests
         Assert.Equal("VDR", (string?)parents[2].Where!["routed-module"]);
     }
 
+    [Fact]
+    public async Task The_global_search_too_finds_a_file_only_with_the_record_it_belongs_to()   // SCRUM-1386
+    {
+        const string order = """{ "rowAccess": { "default": "none", "rules": [ { "permission": "Shop.View" } ] }, "fields": [ { "slug": "name", "type": "text", "maxLength": 50 } ] }""";
+        const string file = """
+            { "rowAccess": { "default": "none", "rules": [ { "everyone": true } ] },
+              "fields": [ { "slug": "name", "type": "text", "maxLength": 50 }, { "slug": "order", "type": "lookup", "target": "shop.order" } ],
+              "index": { "target": "knowledge-base", "type": "File", "text": ["name"], "parents": [ { "field": "order" } ] } }
+            """;
+        var services = new ServiceCollection().AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("model", "shop.order", "core", 1, order, "o")))
+            .AddSingleton<RecordTypeRegistry>().AddSingleton<IDefinitionAccess>(new NoRight()).BuildServiceProvider();
+        var type = ModelRecords.Parse("shop", "file", file);
+        async Task<string> Sql(bool open)
+        {
+            var filter = new RecordFilter(type, []);
+            await RecordFindable.NarrowAsync(services, filter, type, new RecordFinder(["Guest"], "sara"), open, default);
+            return filter.Sql;
+        }
+
+        // the file itself is open to everybody; the order it belongs to is not: the search gives neither its name nor its text
+        var sql = await Sql(open: false);
+        Assert.Contains("[order] NOT IN (SELECT ", sql);
+        Assert.Contains("1 = 0", sql);
+        Assert.DoesNotContain("NOT IN (SELECT ", await Sql(open: true));   // a picker is not narrowed
+    }
+
+    /// <summary>Nobody holds a right.</summary>
+    private sealed class NoRight : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(permission is null);
+    }
+
     private sealed class Asked : IKnowledgeBaseService
     {
         public KnowledgeBaseQuestion? Question;
@@ -89,7 +121,6 @@ public sealed class RecordFindableTests
         var payload = ShippedDefinitions.ContainerPayload("screen", screen);
         var parts = ((JsonObject)payload["pages"]!).Concat((JsonObject)payload["sources"]!).ToList();
         Assert.All(parts, p => Assert.Equal((p.Key, right), (p.Key, (string?)p.Value!["payload"]!["permission"])));
-        var rule = string.Join("|", right.Split('|').Select(r => "Perm:" + r));
-        Assert.Contains(ShippedDefinitions.Payload("menu", "ai-menu")["items"]!.AsArray(), i => (string?)i!["rule"] == rule && "core." + (string?)i["page"] == screen);
+        Assert.Equal(right, (string?)payload["menu"]!["permission"]);
     }
 }

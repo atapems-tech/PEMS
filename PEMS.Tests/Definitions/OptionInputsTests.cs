@@ -92,14 +92,20 @@ public sealed class OptionInputsTests
     {
         var type = Type();
         Assert.Equal("SELECT TOP (2000) [id], [name], [state] FROM [wq].[sprint] WHERE [state] = @p0 ORDER BY [start-date], [name], [state], [id];",
-            RecordOptionsProvider.OptionsSql(type, ["[id]", "[name]", "[state]"], " WHERE [state] = @p0", "[start-date]", ["[name]", "[state]"], distinct: false));
+            RecordOptionsProvider.OptionsSql(type, ["[id]", "[name]", "[state]"], " WHERE [state] = @p0", [("[start-date]", false)], ["[name]", "[state]"], distinct: false));
         Assert.Equal("SELECT DISTINCT TOP (2000) [name], [state] FROM [wq].[sprint] ORDER BY [name], [state];",
-            RecordOptionsProvider.OptionsSql(type, ["[name]", "[state]"], "", "[start-date]", ["[name]", "[state]"], distinct: true));
+            RecordOptionsProvider.OptionsSql(type, ["[name]", "[state]"], "", [("[start-date]", false)], ["[name]", "[state]"], distinct: true));
         Assert.Equal("SELECT DISTINCT TOP (2000) [state], [name] FROM [wq].[sprint] ORDER BY [state], [name];",
-            RecordOptionsProvider.OptionsSql(type, ["[state]", "[name]"], "", "[state]", ["[name]"], distinct: true));
+            RecordOptionsProvider.OptionsSql(type, ["[state]", "[name]"], "", [("[state]", false)], ["[name]"], distinct: true));
         // a label field hidden from the reader is read empty and is no order
         Assert.Equal("SELECT DISTINCT TOP (2000) [name], NULL FROM [wq].[sprint] ORDER BY [name];",
-            RecordOptionsProvider.OptionsSql(type, ["[name]", "NULL"], "", null, [], distinct: true));
+            RecordOptionsProvider.OptionsSql(type, ["[name]", "NULL"], "", [], [], distinct: true));
+        // SCRUM-1385: a list of order fields, the next one deciding between equal values; a column stands once in the order, as the database asks
+        Assert.Equal("SELECT TOP (2000) [code], [name] FROM [wq].[sprint] ORDER BY [start-date] DESC, [name], [code], [id];",
+            RecordOptionsProvider.OptionsSql(type, ["[code]", "[name]"], "", [("[start-date]", true), ("[name]", false)], ["[code]", "[name]"], distinct: false));
+        Assert.Equal(new[] { ("start-date", true), ("name", false) }, OptionInputs.Order("[\"-start-date\",\"name\"]"));
+        Assert.Equal(new[] { ("name", false) }, OptionInputs.Order("name"));
+        Assert.Empty(OptionInputs.Order((string?)null));
         Assert.Equal(2000, RecordOptionsProvider.MaxOptions);   // the cap is unchanged
         Assert.Equal(new[] { "name", "state" }, RecordOptionsProvider.Reads("{name} ({state})"));
         Assert.Equal(new[] { "id" }, RecordOptionsProvider.Reads("id"));

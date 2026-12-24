@@ -21,7 +21,7 @@ namespace PEMS.Web.Definitions;
 // placeholder {lookup.field} reads the row a lookup of the model points to (the reminder is the system's own text to a person the record names, so the reader's rights are not asked).
 // SCRUM-1080: "to" may name a lookup to a user or an employee (every active user of that employee) and a field of the row a lookup points to ("letter.registered-by"); "where" is the whole record
 // where (operators, exists, $or); "when" is optional with a where; "daily" is false (only the action reminders.run sends it) or the name of an app setting that turns the daily run of it on.
-// Once a day (RecordReminders:RunAtLocalTime, on unless RecordReminders:Enabled is false) every active row of the type (at most MaxRowsPerReminder, after the fixed where) is checked with when
+// Once a day ("time": "07:30" of the reminder, else RecordReminders:RunAtLocalTime, on unless RecordReminders:Enabled is false) every active row of the type (at most MaxRowsPerReminder, after the fixed where) is checked with when
 // (ADR-0015, root values, today() = the run day); the people of the user fields in to get an in-app notification (INotificationService), one active per row, reminder and person: the run resolves
 // yesterday's before it adds today's, and a row that no longer matches gets none. {field} in the title, message and url is the row's value (the Persian twin in Persian).
 
@@ -39,6 +39,9 @@ public sealed record RecordReminder(string Name, string When, IReadOnlyList<stri
 
     /// <summary>SCRUM-1080: the app setting (true or false, false when it is missing) that turns the daily run of this reminder on.</summary>
     public string? DailySetting { get; init; }
+
+    /// <summary>SCRUM-1385: the time of day of its daily run ("time": "07:30"); null = the time of the setting.</summary>
+    public TimeSpan? Time { get; init; }
 
     /// <summary>SCRUM-1080: the named values of its texts (<see cref="MessageValues"/>).</summary>
     public IReadOnlyDictionary<string, string> Show { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -62,7 +65,7 @@ public static class RecordReminders
             var to = EntityJson.Names(o["to"]).Where(n => n.Length > 0).ToList();
             if (EntityJson.Str(o["name"]) is not { } name || (EntityJson.Str(o["when"]) ?? (o["at"] is null && o["where"] is null ? null : "true")) is not { } when || (EntityJson.Str(o["url"]) ?? defaultUrl) is not { } url || to.Count == 0
                 || Text(o["title"]) is not { } title || Text(o["message"]) is not { } message) continue;
-            list.Add(new(name, when, to, title, message, url, o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null) { Show = MessageValues.Parse(o[MessageValues.Property]), At = EntityJson.Str(o["at"]), Stamp = EntityJson.Str(o["stamp"]), DailySetting = EntityJson.Str(o["daily"]), Daily = !(o["daily"] is JsonValue daily && daily.TryGetValue<bool>(out var everyDay) && !everyDay) });
+            list.Add(new(name, when, to, title, message, url, o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null) { Show = MessageValues.Parse(o[MessageValues.Property]), Time = ReminderSchedule.Time(EntityJson.Str(o["time"])), At = EntityJson.Str(o["at"]), Stamp = EntityJson.Str(o["stamp"]), DailySetting = EntityJson.Str(o["daily"]), Daily = !(o["daily"] is JsonValue daily && daily.TryGetValue<bool>(out var everyDay) && !everyDay) });
         }
         return list.Count == 0 ? null : list;
     }
@@ -87,6 +90,7 @@ public static class RecordReminders
                 foreach (var k in new[] { "at", "stamp" })
                     if (type.Field(EntityJson.Str(o[k])) is not { Type: "datetime" }) errors.Add(new($"{at}/{k}", "unknown-field", "Def_Err_UnknownField", "at (the time to remind) and stamp (when it was sent) are date-time fields of the record type and come together."));
             if (o["daily"] is { } daily && !(daily is JsonValue dv && (dv.TryGetValue<bool>(out _) || EntityJson.Str(dv) is { Length: > 0 and <= 100 } setting && setting.All(c => char.IsAsciiLetterOrDigit(c) || c is ':' or '_')))) errors.Add(new($"{at}/daily", "wrong-type", "Def_Err_Type", "daily is true, false or the name of an app setting."));
+            if (o["time"] is { } time && (ReminderSchedule.Time(EntityJson.Str(time)) is null || o["at"] is not null)) errors.Add(new($"{at}/time", "wrong-type", "Def_Err_Type", "time is the time of day of a daily reminder, for example \"07:30\"."));
             if (o["when"] is null && (o["at"] is not null || o["where"] is JsonObject { Count: > 0 })) { }
             else if (EntityJson.Str(o["when"]) is not { } when || !ExpressionCompiler.TryCompile(when, out _, out _, Roots))
                 errors.Add(new($"{at}/when", "invalid-expression", "Def_Err_Type", "when is an expression over values, true for a row that needs the reminder."));
@@ -162,7 +166,7 @@ public static class RecordReminders
     {
         if (reminder.Show.Count == 0) return row;
         var shown = new Dictionary<string, object?>(row, StringComparer.Ordinal);
-        foreach (var (name, value) in MessageValues.Of(reminder.Show, Context(row, now), Roots)) shown[name] = value;
+        foreach (var (name, value) in MessageValues.Of(reminder.Show, Context(row, now).Roots, now)) shown[name] = value;
         return shown;
     }
 
@@ -180,17 +184,21 @@ public static class RecordReminders
     /// <summary>The related type of the notifications of a reminder (one active per row and person).</summary>
     public static string RelatedType(RecordType type, RecordReminder reminder) => $"record:{type.Key}:{reminder.Name}";
 
-    /// <summary>One run: the reminders of every record type that declares them; the number of notifications sent.</summary>
-    public static Task<int> RunAsync(IServiceProvider services, DateTime now, CultureInfo culture, CancellationToken ct) => RunAsync(services, now, culture, timed: false, ct);
+    /// <summary>SCRUM-1385: the times of day the daily reminders run at: <paramref name="setting"/> and the own <c>time</c> of a reminder.</summary>
+    public static async Task<IReadOnlyList<TimeSpan>> TimesAsync(IServiceProvider services, TimeSpan setting, CancellationToken ct)
+    {
+        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        return [.. (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)).SelectMany(t => t.Reminders ?? []).Select(r => r.Time).OfType<TimeSpan>().Append(setting).Distinct()];
+    }
 
     /// <summary>SCRUM-1080: the most rows one timed reminder sends in one run; the rest follow in the next.</summary>
     public const int MaxTimedRows = 200;
 
-    /// <summary>SCRUM-1080: one run of the reminders with <c>at</c> (<paramref name="timed"/>), or of the daily ones.</summary>
-    public static Task<int> RunAsync(IServiceProvider services, DateTime now, CultureInfo culture, bool timed, CancellationToken ct)
+    /// <summary>One run: the reminders with <c>at</c> (SCRUM-1080, <paramref name="timed"/>), or the daily ones <paramref name="wanted"/> keeps; the number of notifications sent.</summary>
+    public static Task<int> RunAsync(IServiceProvider services, DateTime now, CultureInfo culture, bool timed, Func<RecordReminder, bool> wanted, CancellationToken ct)
     {
         var settings = services.GetService<IConfiguration>();
-        return RunAsync(services, now, culture, timed, (_, r) => timed || r.Daily && (r.DailySetting is null || bool.TryParse(settings?[r.DailySetting], out var on) && on), ct);
+        return RunAsync(services, now, culture, timed, (_, r) => wanted(r) && (timed || r.Daily && (r.DailySetting is null || bool.TryParse(settings?[r.DailySetting], out var on) && on)), ct);
     }
 
     /// <summary>SCRUM-1080: the same run for the reminders <paramref name="wanted"/> keeps.</summary>
@@ -322,7 +330,7 @@ public sealed class RecordTimedReminderBackgroundService(IServiceScopeFactory sc
             {
                 await Task.Delay(TimeSpan.FromMinutes(o.TimedIntervalMinutes), stoppingToken);
                 using var scope = scopes.CreateScope();
-                var sent = await RecordReminders.RunAsync(scope.ServiceProvider, DateTime.Now, culture, timed: true, stoppingToken);
+                var sent = await RecordReminders.RunAsync(scope.ServiceProvider, DateTime.Now, culture, timed: true, _ => true, stoppingToken);
                 if (sent > 0) logger.LogInformation("Timed record reminders sent: {Count}.", sent);
             }
             catch (OperationCanceledException) { break; }
@@ -337,8 +345,11 @@ public static class ReminderSchedule
     public static readonly TimeSpan DefaultTime = new(7, 30, 0);
 
     /// <summary>The time of a setting; a text that is not a time of day gives the default, so a wrong setting never stops the service.</summary>
-    public static TimeSpan ParseTime(string? text)
-        => TimeSpan.TryParseExact(text?.Trim(), @"hh\:mm", CultureInfo.InvariantCulture, out var t) && t >= TimeSpan.Zero && t < TimeSpan.FromHours(24) ? t : DefaultTime;
+    public static TimeSpan ParseTime(string? text) => Time(text) ?? DefaultTime;
+
+    /// <summary>A time of day as HH:mm; null for any other text.</summary>
+    public static TimeSpan? Time(string? text)
+        => TimeSpan.TryParseExact(text?.Trim(), @"hh\:mm", CultureInfo.InvariantCulture, out var t) && t >= TimeSpan.Zero && t < TimeSpan.FromHours(24) ? t : null;
 
     /// <summary>The next run: today when the time is still ahead, else tomorrow.</summary>
     public static DateTime NextRun(DateTime now, TimeSpan timeOfDay)
@@ -362,14 +373,31 @@ public sealed class RecordReminderBackgroundService(IServiceScopeFactory scopes,
         {
             try
             {
-                var wait = ReminderSchedule.NextRun(DateTime.Now, time) - DateTime.Now;
+                var now = DateTime.Now;
+                var next = (await TimesAsync(time, stoppingToken)).Min(t => ReminderSchedule.NextRun(now, t));
+                var wait = next - DateTime.Now;
                 await Task.Delay(wait > TimeSpan.Zero ? wait : TimeSpan.FromSeconds(1), stoppingToken);
                 using var scope = scopes.CreateScope();
-                var sent = await RecordReminders.RunAsync(scope.ServiceProvider, DateTime.Now, culture, stoppingToken);
+                var sent = await RecordReminders.RunAsync(scope.ServiceProvider, DateTime.Now, culture, timed: false, r => (r.Time ?? time) == next.TimeOfDay, stoppingToken);
                 logger.LogInformation("Record reminders sent: {Count}.", sent);
             }
             catch (OperationCanceledException) { break; }
             catch (Exception ex) { logger.LogError(ex, "Record reminder run failed."); }
+        }
+    }
+
+    /// <summary>SCRUM-1385: the times of the reminders; the time of the setting alone when they cannot be read.</summary>
+    private async Task<IReadOnlyList<TimeSpan>> TimesAsync(TimeSpan setting, CancellationToken ct)
+    {
+        try
+        {
+            using var scope = scopes.CreateScope();
+            return await RecordReminders.TimesAsync(scope.ServiceProvider, setting, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "The times of the record reminders could not be read.");
+            return [setting];
         }
     }
 }
