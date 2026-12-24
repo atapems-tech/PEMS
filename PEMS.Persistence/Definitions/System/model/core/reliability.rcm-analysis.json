@@ -1,0 +1,690 @@
+{
+  "kind": "model",
+  "key": "reliability.rcm-analysis",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "RCM analysis",
+    "fa": "تحلیل RCM"
+  },
+  "description": {
+    "en": "A reliability centred maintenance analysis of an equipment class on the RCMAnalyses table, built on an FMEA analysis of the class.",
+    "fa": "تحلیل نگهداری مبتنی بر قابلیت اطمینان برای یک کلاس تجهیز روی جدول RCMAnalyses، بر پایه‌ی یک تحلیل FMEA همان کلاس."
+  },
+  "payload": {
+    "model": {
+      "module": "reliability",
+      "slug": "rcm-analysis",
+      "workflow": "rcm-analysis"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "RCMAnalyses",
+          "key": "RCMAnalysisId"
+        },
+        "columns": {
+          "equipment-class": "EquipmentClassId",
+          "fmea-analysis": "FMEAAnalysisId",
+          "revision": "Revision",
+          "state": {
+            "column": "Status",
+            "values": {
+              "draft": "DRAFT",
+              "under-review": "UNDER_REVIEW",
+              "approved": "APPROVED",
+              "superseded": "SUPERSEDED"
+            }
+          },
+          "prepared-by": "PreparedBy",
+          "reviewed-by": "ReviewedBy",
+          "approved-by": "ApprovedBy",
+          "approved-at": "ApprovedAt"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "equipment-class",
+        "type": "lookup",
+        "title": {
+          "en": "Equipment class",
+          "fa": "کلاس تجهیز"
+        },
+        "target": "entity:EquipmentClass",
+        "targetLabel": "Name",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "fmea-analysis",
+        "type": "lookup",
+        "title": {
+          "en": "FMEA analysis",
+          "fa": "تحلیل FMEA"
+        },
+        "target": "reliability.fmea-analysis",
+        "required": true
+      },
+      {
+        "slug": "revision",
+        "type": "number",
+        "title": {
+          "en": "Revision",
+          "fa": "ویرایش"
+        },
+        "default": {
+          "next": {
+            "scope": [
+              "equipment-class"
+            ]
+          }
+        }
+      },
+      {
+        "slug": "state",
+        "type": "status",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        }
+      },
+      {
+        "slug": "prepared-by",
+        "type": "text",
+        "title": {
+          "en": "Prepared by",
+          "fa": "تهیه‌کننده"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "reviewed-by",
+        "type": "text",
+        "title": {
+          "en": "Reviewed by",
+          "fa": "بازبین"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "approved-by",
+        "type": "text",
+        "title": {
+          "en": "Approved by",
+          "fa": "تاییدکننده"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "approved-at",
+        "type": "datetime",
+        "title": {
+          "en": "Approved on",
+          "fa": "زمان تایید"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "RCMFMEA.View"
+          }
+        ]
+      },
+      "gates": {
+        "create": {
+          "permission": "RCMFMEA.Edit"
+        },
+        "submit": {
+          "permission": "RCMFMEA.Edit"
+        },
+        "approve": {
+          "permission": "RCMFMEA.Approve"
+        },
+        "reject": {
+          "permission": "RCMFMEA.Approve"
+        }
+      }
+    },
+    "forms": {
+      "rcm-create-draft": {
+        "version": 1,
+        "title": {
+          "en": "New RCM draft",
+          "fa": "پیش‌نویس RCM جدید"
+        },
+        "description": {
+          "en": "New RCM draft",
+          "fa": "پیش‌نویس RCM جدید"
+        },
+        "payload": {
+          "id": "rcm-create-draft",
+          "title": {
+            "en": "New RCM draft",
+            "fa": "پیش‌نویس RCM جدید"
+          },
+          "actionKey": "rcm-create-draft",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "fmeaAnalysisId",
+              "label": {
+                "en": "Based on the approved FMEA",
+                "fa": "بر اساس FMEA تاییدشده"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "rcm-approved-fmea-options",
+              "optionsArgs": {
+                "equipmentClassId": "equipmentClassId"
+              }
+            }
+          ]
+        }
+      },
+      "rcm-submit": {
+        "version": 1,
+        "title": {
+          "en": "Submit the RCM for review",
+          "fa": "ارسال RCM برای بازبینی"
+        },
+        "description": {
+          "en": "Submit the RCM for review",
+          "fa": "ارسال RCM برای بازبینی"
+        },
+        "payload": {
+          "id": "rcm-submit",
+          "title": {
+            "en": "Submit the RCM for review",
+            "fa": "ارسال RCM برای بازبینی"
+          },
+          "submitLabel": {
+            "en": "Submit the RCM for review",
+            "fa": "ارسال RCM برای بازبینی"
+          },
+          "actionKey": "rcm-submit",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "rcmAnalysisId",
+              "label": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "rcm-approve": {
+        "version": 1,
+        "title": {
+          "en": "Approve the RCM",
+          "fa": "تأیید RCM"
+        },
+        "description": {
+          "en": "Approve the RCM",
+          "fa": "تأیید RCM"
+        },
+        "payload": {
+          "id": "rcm-approve",
+          "title": {
+            "en": "Approve the RCM",
+            "fa": "تأیید RCM"
+          },
+          "submitLabel": {
+            "en": "Approve the RCM",
+            "fa": "تأیید RCM"
+          },
+          "actionKey": "rcm-approve",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "rcmAnalysisId",
+              "label": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "rcm-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject the RCM to draft",
+          "fa": "رد RCM به پیش‌نویس"
+        },
+        "description": {
+          "en": "Reject the RCM to draft",
+          "fa": "رد RCM به پیش‌نویس"
+        },
+        "payload": {
+          "id": "rcm-reject",
+          "title": {
+            "en": "Reject the RCM to draft",
+            "fa": "رد RCM به پیش‌نویس"
+          },
+          "submitLabel": {
+            "en": "Reject the RCM to draft",
+            "fa": "رد RCM به پیش‌نویس"
+          },
+          "actionKey": "rcm-reject",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "rcmAnalysisId",
+              "label": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "rcm-draft-rcm-options": {
+        "version": 1,
+        "title": {
+          "en": "rcm-draft-rcm-options",
+          "fa": "rcm-draft-rcm-options"
+        },
+        "description": {
+          "en": "rcm-draft-rcm-options",
+          "fa": "rcm-draft-rcm-options"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "RCMFMEA.View",
+          "parameters": {
+            "recordType": "reliability.rcm-analysis",
+            "fields": [
+              "revision"
+            ],
+            "where": {
+              "equipment-class": "param:equipmentClassId",
+              "is-active": true,
+              "state": "draft"
+            },
+            "sort": [
+              "-revision"
+            ],
+            "labels": [
+              {
+                "name": "choice",
+                "template": "RCM Rev. {revision}"
+              }
+            ],
+            "value": "id",
+            "label": "choice"
+          }
+        }
+      },
+      "rcm-analysis-rows": {
+        "version": 1,
+        "title": {
+          "en": "RCM analyses of a class, as stored",
+          "fa": "تحلیل‌های RCM یک کلاس، چنان‌که ذخیره شده"
+        },
+        "description": {
+          "en": "RCM analyses of a class, as stored",
+          "fa": "تحلیل‌های RCM یک کلاس، چنان‌که ذخیره شده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "RCMFMEA.View",
+          "parameters": {
+            "recordType": "reliability.rcm-analysis",
+            "fields": [
+              "revision",
+              "state",
+              "prepared-by",
+              "approved-by",
+              "approved-at"
+            ],
+            "where": {
+              "equipment-class": "param:id",
+              "is-active": true
+            },
+            "sort": [
+              "-revision"
+            ],
+            "as": {
+              "rcmAnalysisId": "id",
+              "preparedBy": "prepared-by",
+              "approvedBy": "approved-by",
+              "approvedAt": "approved-at"
+            }
+          }
+        }
+      },
+      "rcm-fmea-rcm-analyses": {
+        "version": 1,
+        "title": {
+          "en": "rcm-fmea-rcm-analyses",
+          "fa": "rcm-fmea-rcm-analyses"
+        },
+        "description": {
+          "en": "rcm-fmea-rcm-analyses",
+          "fa": "rcm-fmea-rcm-analyses"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "RCMFMEA.View",
+          "parameters": {
+            "source": "rcm-analysis-rows",
+            "args": {
+              "id": "param:id"
+            },
+            "stages": [
+              {
+                "compute": {
+                  "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "rcm-class-rcm-counts": {
+        "version": 1,
+        "title": {
+          "en": "RCM analyses per equipment class",
+          "fa": "شمار تحلیل‌های RCM هر کلاس تجهیز"
+        },
+        "description": {
+          "en": "RCM analyses per equipment class",
+          "fa": "شمار تحلیل‌های RCM هر کلاس تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "reliability.rcm-analysis",
+            "where": {
+              "is-active": true
+            },
+            "groupBy": [
+              "equipment-class"
+            ],
+            "measures": [
+              {
+                "name": "approved",
+                "fn": "count",
+                "where": {
+                  "state": "approved"
+                }
+              },
+              {
+                "name": "draft",
+                "fn": "count",
+                "where": {
+                  "state": {
+                    "in": [
+                      "draft",
+                      "under-review"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "rcm-create-draft": {
+        "version": 1,
+        "title": {
+          "en": "Create RCM draft",
+          "fa": "ایجاد پیش‌نویس RCM"
+        },
+        "description": {
+          "en": "Create RCM draft",
+          "fa": "ایجاد پیش‌نویس RCM"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "RCMFMEA.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "as": "new",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "reliability.rcm-analysis",
+                  "gate": "create",
+                  "map": {
+                    "equipmentClassId": "equipment-class",
+                    "fmeaAnalysisId": "fmea-analysis"
+                  },
+                  "defaults": {
+                    "prepared-by": "$user"
+                  }
+                },
+                "values": {
+                  "id": "literal:",
+                  "equipmentClassId": "field:equipmentClassId",
+                  "fmeaAnalysisId": "field:fmeaAnalysisId"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "RCM draft created.",
+            "fa": "پیش‌نویس RCM ساخته شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      },
+      "rcm-submit": {
+        "version": 1,
+        "title": {
+          "en": "Submit RCM for review",
+          "fa": "ارسال RCM برای بازبینی"
+        },
+        "description": {
+          "en": "Submit RCM for review",
+          "fa": "ارسال RCM برای بازبینی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "RCMFMEA.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "reliability.rcm-analysis",
+                  "deny": [
+                    {
+                      "when": "row.state != 'draft'",
+                      "message": {
+                        "en": "This analysis is not in the DRAFT status.",
+                        "fa": "این تحلیل در وضعیت DRAFT نیست."
+                      }
+                    }
+                  ],
+                  "permission": "RCMFMEA.Edit"
+                },
+                "values": {
+                  "id": "field:rcmAnalysisId",
+                  "transition": "literal:submit"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Submitted for review.",
+            "fa": "برای بازبینی ارسال شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      },
+      "rcm-approve": {
+        "version": 1,
+        "title": {
+          "en": "Approve RCM",
+          "fa": "تأیید RCM"
+        },
+        "description": {
+          "en": "Approve RCM",
+          "fa": "تأیید RCM"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "RCMFMEA.Approve",
+          "parameters": {
+            "steps": [
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "reliability.rcm-analysis",
+                  "deny": [
+                    {
+                      "when": "row.state != 'under-review'",
+                      "message": {
+                        "en": "This analysis is not ready for approval.",
+                        "fa": "این تحلیل آماده‌ی تایید نیست."
+                      }
+                    }
+                  ],
+                  "permission": "RCMFMEA.Approve"
+                },
+                "values": {
+                  "id": "field:rcmAnalysisId",
+                  "transition": "literal:approve"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "RCM approved.",
+            "fa": "RCM تایید شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      },
+      "rcm-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject RCM",
+          "fa": "رد RCM"
+        },
+        "description": {
+          "en": "Reject RCM",
+          "fa": "رد RCM"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "RCMFMEA.Approve",
+          "parameters": {
+            "steps": [
+              {
+                "as": "move",
+                "handler": "workflow.transition",
+                "parameters": {
+                  "recordType": "reliability.rcm-analysis",
+                  "deny": [
+                    {
+                      "when": "row.state != 'under-review'",
+                      "message": {
+                        "en": "This analysis is not ready to be returned.",
+                        "fa": "این تحلیل آماده‌ی رد نیست."
+                      }
+                    }
+                  ],
+                  "permission": "RCMFMEA.Approve"
+                },
+                "values": {
+                  "id": "field:rcmAnalysisId",
+                  "transition": "literal:reject"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Returned to DRAFT.",
+            "fa": "به DRAFT بازگشت داده شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      }
+    }
+  }
+}

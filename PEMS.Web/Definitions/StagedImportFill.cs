@@ -163,6 +163,17 @@ public static class StagedImportFill
         }
     }
 
+    /// <summary>The check of the words of a band (the value itself is checked by the caller: an expression here, a step value in a read step). True when it is right.</summary>
+    internal static bool CheckBand(JsonObject? band, string at, List<DefinitionFieldError> errors)
+    {
+        if (band is not null && !CatalogInputs.Of("import.profile.fill.band").Unknown(band).Any() && EntityJson.Str(band["value"]) is { Length: > 0 }
+            && BandProperties.All(k => band[k] is null || EntityJson.Str(band[k]) is { } property && PropertyName.IsMatch(property))
+            && (band["low"] is not null || band["high"] is not null) && (band["by"] is null) == (band["order"] is null)
+            && (band["order"] is null || band["order"] is JsonArray { Count: > 0 } ranks && ranks.All(x => !string.IsNullOrWhiteSpace(EntityJson.Str(x))))) return true;
+        errors.Add(new(at, "wrong-type", "Def_Err_Type", "band is { value, low, high, lowInclusive, highInclusive, by, order }: low or high (or both), and by with order."));
+        return false;
+    }
+
     /// <summary>The check of <c>fill</c> and of the lookup property <c>parentCode</c> in a profile, each refused at its pointer.</summary>
     public static void Validate(JsonObject p, List<DefinitionFieldError> errors)
     {
@@ -217,12 +228,8 @@ public static class StagedImportFill
                     }
                     if (step["band"] is { } bandNode)
                     {
-                        if (bandNode is not JsonObject band || step["where"] is null || CatalogInputs.Of("import.profile.fill.band").Unknown(band).Any()
-                            || BandProperties.Any(k => band[k] is { } v && (EntityJson.Str(v) is not { } property || !PropertyName.IsMatch(property)))
-                            || band["low"] is null && band["high"] is null || (band["by"] is null) != (band["order"] is null)
-                            || band["order"] is { } order && (order is not JsonArray ranks || ranks.Count == 0 || ranks.Any(x => string.IsNullOrWhiteSpace(EntityJson.Str(x)))))
-                            Bad(at + "/band", "band is { value, low, high, lowInclusive, highInclusive, by, order } on a read by where: low or high (or both), and by with order.");
-                        else Expr(EntityJson.Str(band["value"]), at + "/band/value", names);
+                        if (step["where"] is null) Bad(at + "/band", "band is on a read by where.");
+                        else if (CheckBand(bandNode as JsonObject, at + "/band", errors)) Expr(EntityJson.Str(bandNode["value"]), at + "/band/value", names);
                     }
                     if (name is not null && !names.Contains(name)) names.Add(name);
                 }

@@ -157,7 +157,7 @@ public class TableExtractionImportService : ITableExtractionImportService
         await _context.SaveChangesAsync();
     }
 
-    // طبق همان الگوی RelationshipService.BulkConfirmAsync - هر ردیف با EquipmentId پیشنهادی خودش
+    // طبق همان الگوی کنش record.bulk - هر ردیف با EquipmentId پیشنهادی خودش
     // (نه یک انتخاب دستی مشترک) Confirm می‌شود؛ خطای یک ردیف بقیه را متوقف نمی‌کند
     public async Task<(int Confirmed, List<string> Errors)> BulkConfirmMatchedAsync(List<int> rowIds, int? reviewedById)
     {

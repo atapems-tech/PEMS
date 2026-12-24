@@ -88,7 +88,7 @@ public class EquipmentControllerAuthorizationTests
     public async Task List_AndPassport_ReadThroughTheService_WithoutAPermissionGate()
     {
         var ctx = PemsDbContextFactory.CreateInMemory("EquipmentAuth_reads");
-        var ops = new PEMS.Web.Functions.Assets.EquipmentPagesFunctions(ctx, new SpyEquipmentService(), null!, null!, null!);
+        var ops = new PEMS.Web.Functions.Assets.EquipmentPagesFunctions(ctx, new SpyEquipmentService(), null!, null!);
         Assert.Empty(await ops.ListAsync());
         Assert.Empty(await ops.ProjectOptionsAsync());
     }
@@ -98,7 +98,7 @@ public class EquipmentControllerAuthorizationTests
     public async Task AssignFoundationOperation_CallsTheService()
     {
         var spy = new SpyEquipmentService();
-        var ops = new PEMS.Web.Functions.Reliability.ReliabilityRegisterFunctions(null!, spy, null!, new FakeCurrentUserService { UserName = "tester" });
+        var ops = new PEMS.Web.Functions.Reliability.ReliabilityRegisterFunctions(spy, new FakeCurrentUserService { UserName = "tester" });
 
         var result = await ops.AssignFoundationAsync(1);
 

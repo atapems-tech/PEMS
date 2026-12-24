@@ -261,6 +261,9 @@
         },
         "create": {
           "permission": "MaintenancePlan.Create"
+        },
+        "fromDecision": {
+          "permission": "RCMFMEA.Approve"
         }
       }
     },
@@ -858,7 +861,8 @@
                   "missing": {
                     "fa": "برنامه‌ی نگهداری پیدا نشد.",
                     "en": "The maintenance plan was not found."
-                  }
+                  },
+                  "permission": "MaintenancePlan.Edit"
                 },
                 "values": {
                   "id": "field:planId"
@@ -884,7 +888,8 @@
                   "set": {
                     "last-execution-meter-reading": "number(values.currentReading)",
                     "next-due-meter-reading": "number(values.currentReading) + row['meter-interval']"
-                  }
+                  },
+                  "permission": "MaintenancePlan.Edit"
                 },
                 "values": {
                   "planId": "field:planId",

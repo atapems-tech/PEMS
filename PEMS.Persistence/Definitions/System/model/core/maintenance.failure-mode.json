@@ -36,7 +36,9 @@
             "key": "FailureModeId",
             "value": "FailureCauseId",
             "table": "FailureModeCauses"
-          }
+          },
+          "effect": "FailureEffectId",
+          "consequence": "FailureConsequenceId"
         },
         "system": {
           "is-active": "IsActive",
@@ -146,6 +148,24 @@
           "fa": "ترتیب نمایش"
         },
         "default": 0
+      },
+      {
+        "slug": "effect",
+        "type": "lookup",
+        "title": {
+          "en": "Failure effect",
+          "fa": "اثر خرابی"
+        },
+        "target": "maintenance.failure-effect"
+      },
+      {
+        "slug": "consequence",
+        "type": "lookup",
+        "title": {
+          "en": "Failure consequence",
+          "fa": "پیامد خرابی"
+        },
+        "target": "maintenance.failure-consequence"
       }
     ],
     "rules": {

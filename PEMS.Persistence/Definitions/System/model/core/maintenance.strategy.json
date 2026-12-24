@@ -54,7 +54,9 @@
           "approved-by": "ApprovedBy",
           "approved-at": "ApprovedAt",
           "family-id": "FamilyId",
-          "retired-at": "RetiredAt"
+          "retired-at": "RetiredAt",
+          "type-ref": "MaintenanceStrategyTypeId",
+          "condition-point": "ConditionMonitoringPointId"
         },
         "system": {
           "is-active": "IsActive",
@@ -74,7 +76,8 @@
           "fa": "نوع استراتژی",
           "en": "Strategy type"
         },
-        "required": true
+        "required": true,
+        "maxLength": 50
       },
       {
         "slug": "version-number",
@@ -82,7 +85,8 @@
         "title": {
           "fa": "شماره‌ی نسخه",
           "en": "Version number"
-        }
+        },
+        "default": 1
       },
       {
         "slug": "status",
@@ -92,7 +96,8 @@
           "en": "Status"
         },
         "required": true,
-        "maxLength": 20
+        "maxLength": 20,
+        "default": "Draft"
       },
       {
         "slug": "failure-mode",
@@ -110,7 +115,9 @@
         "title": {
           "fa": "نوع محرک پیشنهادی",
           "en": "Recommended trigger type"
-        }
+        },
+        "default": "Calendar",
+        "maxLength": 30
       },
       {
         "slug": "default-interval-days",
@@ -163,7 +170,8 @@
         "title": {
           "fa": "کد حالت خرابی",
           "en": "Failure mode code"
-        }
+        },
+        "maxLength": 100
       },
       {
         "slug": "functional-failure",
@@ -187,7 +195,8 @@
         "title": {
           "fa": "پیامد",
           "en": "Consequence"
-        }
+        },
+        "maxLength": 50
       },
       {
         "slug": "is-hidden-failure",
@@ -195,7 +204,8 @@
         "title": {
           "fa": "خرابی پنهان",
           "en": "Hidden failure"
-        }
+        },
+        "default": false
       },
       {
         "slug": "justification",
@@ -203,7 +213,9 @@
         "title": {
           "fa": "توجیه",
           "en": "Justification"
-        }
+        },
+        "maxLength": 4000,
+        "multiline": true
       },
       {
         "slug": "frequency",
@@ -211,7 +223,8 @@
         "title": {
           "fa": "تناوب",
           "en": "Frequency"
-        }
+        },
+        "maxLength": 4000
       },
       {
         "slug": "task-type",
@@ -237,7 +250,8 @@
         "title": {
           "fa": "منبع",
           "en": "Source"
-        }
+        },
+        "maxLength": 30
       },
       {
         "slug": "cbm-parameter",
@@ -293,7 +307,8 @@
         "title": {
           "fa": "تاییدکننده",
           "en": "Approved by"
-        }
+        },
+        "maxLength": 200
       },
       {
         "slug": "approved-at",
@@ -309,7 +324,9 @@
         "title": {
           "fa": "خانواده‌ی نسخه‌ها",
           "en": "Version family"
-        }
+        },
+        "default": "$guid",
+        "maxLength": 36
       },
       {
         "slug": "retired-at",
@@ -318,11 +335,30 @@
           "fa": "تاریخ بایگانی",
           "en": "Retired at"
         }
+      },
+      {
+        "slug": "type-ref",
+        "type": "lookup",
+        "title": {
+          "en": "Strategy type (catalogue)",
+          "fa": "نوع استراتژی (کاتالوگ)"
+        },
+        "target": "maintenance.strategy-type"
+      },
+      {
+        "slug": "condition-point",
+        "type": "lookup",
+        "title": {
+          "en": "Monitoring point",
+          "fa": "نقطه‌ی پایش"
+        },
+        "target": "reliability.condition-point"
       }
     ],
     "access": {
       "everyone": [
         "read",
+        "create",
         "edit"
       ],
       "derivedOff": [
@@ -427,6 +463,12 @@
             "fa": "اجازه‌ی انجام این کار را ندارید.",
             "en": "You may not do this."
           }
+        },
+        "fromDecision": {
+          "permission": "RCMFMEA.Approve"
+        },
+        "fromCondition": {
+          "permission": "Reliability.Edit"
         }
       }
     }

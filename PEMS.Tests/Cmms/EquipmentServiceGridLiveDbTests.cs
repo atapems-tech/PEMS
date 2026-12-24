@@ -34,7 +34,7 @@ public class EquipmentServiceGridLiveDbTests
 
         var totalInDb = await ctx.Equipments.CountAsync(x => x.IsActive);
 
-        var service = new EquipmentService(ctx, new RelationshipService(ctx), new FunctionalLocationService(ctx));
+        var service = new EquipmentService(ctx, new FunctionalLocationService(ctx));
         var result = await service.GetPagedAsync(page: 1, pageSize: 20);
 
         Assert.Equal(totalInDb, result.TotalCount);

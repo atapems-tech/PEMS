@@ -18,7 +18,7 @@ public sealed record EquipmentEditRow(
 /// Was: SCRUM-692: the equipment list and the passport over the same services the controller called.
 /// Contract: The equipment list and the digital equipment passport as operations (SCRUM-692): the list (the service page of all equipment, the grid pages it in the browser), the passport (the service answer; the data sources reach its parts with their <c>path</c>: Equipment, Documents, VDRItems, RelatedMRs, WorkOrders, WorkRequests, Strategies, Plans, NonConformanceReports, MOCs, TechnicalQueries, SuggestedLinks, Instrument, Asset, MechanicalEquipment, ConditionMonitoring), the inspections, the pending classification suggestion and its explanation, the maintenance intelligence and the choices of the create form. EquipmentController checked no permission on its reads, so the operations carry none (signed-in users only, as before); the create is an entity action with the permission the controller checked (Equipment.Create).
 /// </summary>
-public sealed class EquipmentPagesFunctions(PEMSDbContext context, IEquipmentService equipment, IInspectionService inspections, IEquipmentClassificationService classification, IMaintenanceIntelligenceService intelligence)
+public sealed class EquipmentPagesFunctions(PEMSDbContext context, IEquipmentService equipment, IInspectionService inspections, IEquipmentClassificationService classification)
 {
     private const int RowLimit = 5000;
 
@@ -36,9 +36,6 @@ public sealed class EquipmentPagesFunctions(PEMSDbContext context, IEquipmentSer
 
     [PEMS.Application.Common.PemsOperation("EquipmentPage", "ClassificationExplanation")]
     public Task<ClassificationExplanationDto?> ClassificationExplanationAsync(int id) => classification.ExplainClassificationAsync(id);
-
-    [PEMS.Application.Common.PemsOperation("EquipmentPage", "MaintenanceIntelligence")]
-    public Task<EquipmentMaintenanceIntelligenceDto?> MaintenanceIntelligenceAsync(int id) => intelligence.GetForEquipmentAsync(id);
 
     [PEMS.Application.Common.PemsOperation("EquipmentPage", "ProjectOptions")]
     public async Task<List<EquipmentChoice>> ProjectOptionsAsync()

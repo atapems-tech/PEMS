@@ -64,24 +64,6 @@ public class AIPipelineAuthorizationTests
         { BulkConfirmCalled = true; return Task.FromResult<(int, List<string>)>((rowIds.Count, new List<string>())); }
     }
 
-    private class FakeRelationshipService : IRelationshipService
-    {
-        public bool ConfirmSuggestedLinkCalled;
-        public bool BulkConfirmCalled;
-        public Task<RelationshipExplorationDto?> ExploreFromEquipmentAsync(int equipmentId) => Task.FromResult<RelationshipExplorationDto?>(null);
-        public Task<RelationshipExplorationDto?> ExploreFromDocumentAsync(int documentId) => Task.FromResult<RelationshipExplorationDto?>(null);
-        public Task<RelationshipExplorationDto?> ExploreFromVendorAsync(int vendorId) => Task.FromResult<RelationshipExplorationDto?>(null);
-        public Task<RelationshipExplorationDto?> ExploreFromProcurementPackageAsync(int procurementPackageId) => Task.FromResult<RelationshipExplorationDto?>(null);
-        public Task<RelationshipExplorationDto?> ExploreFromContractAsync(int contractId) => Task.FromResult<RelationshipExplorationDto?>(null);
-        public Task<RelationshipExplorationDto?> ExploreByFreeTextAsync(string text) => Task.FromResult<RelationshipExplorationDto?>(null);
-        public Task AddAIProposedRelationshipAsync(string sourceType, int sourceId, string targetType, int targetId, string relationshipType, double confidence) => Task.CompletedTask;
-        public Task ConfirmSuggestedLinkAsync(int equipmentId, string targetType, int targetId, bool force = false) { ConfirmSuggestedLinkCalled = true; return Task.CompletedTask; }
-        public Task<RelationshipGapReportDto> GetGapReportAsync(int? projectId = null) => Task.FromResult(new RelationshipGapReportDto());
-        public Task<List<BulkSuggestedLinkItemDto>> GetAllSuggestedLinksAsync(int? projectId = null) => Task.FromResult(new List<BulkSuggestedLinkItemDto>());
-        public Task<(int Confirmed, List<string> Errors)> BulkConfirmAsync(IReadOnlyList<(int EquipmentId, string TargetType, int TargetId)> items)
-        { BulkConfirmCalled = true; return Task.FromResult<(int, List<string>)>((items.Count, new List<string>())); }
-    }
-
     private class FakeEngineeringDocumentIntelligenceService : IEngineeringDocumentIntelligenceService
     {
         public bool ApproveClassificationCalled;
@@ -97,53 +79,6 @@ public class AIPipelineAuthorizationTests
         public Task RejectTagLinkAsync(int tagLinkId, int? reviewedById = null) => Task.CompletedTask;
         public Task AdvanceStageAsync(int documentId, string newStage) { AdvanceStageCalled = true; return Task.CompletedTask; }
     }
-
-    // ================= Relationship =================
-
-
-
-    // ConfirmSuggestedLink is the operation Relationship.ConfirmSuggestedLink (permission Relationship.Approve, SCRUM-745): the operation host refuses a role without it; the operation calls the service.
-    [Fact]
-    public async Task Relationship_ConfirmSuggestedLinkOperation_Confirms()
-    {
-        var service = new FakeRelationshipService();
-        var ops = new PEMS.Web.Functions.Reliability.ReliabilityRegisterFunctions(null!, null!, service, new FakeCurrentUserService { UserName = "tester" });
-
-        var result = await ops.ConfirmSuggestedLinkAsync(1, "MR", 1);
-
-        Assert.True(result.Success);
-        Assert.True(service.ConfirmSuggestedLinkCalled);
-    }
-
-    // SCRUM-824: BulkConfirm is an operation (permission Relationship.Approve) over a list of text values; only well formed items reach the service.
-    [Fact]
-    public void Relationship_BulkConfirm_NeedsTheApprovePermission()
-        => Assert.Equal("Relationship.Approve", ((PEMS.Application.Common.PemsOperationAttribute)typeof(PEMS.Web.Functions.Reliability.RelationshipPagesFunctions).GetMethod("BulkConfirmAsync")!
-            .GetCustomAttributes(typeof(PEMS.Application.Common.PemsOperationAttribute), false)[0]).Permission);
-
-    [Fact]
-    public async Task Relationship_BulkConfirm_ConfirmsTheParsedItems_AndRefusesAnEmptyList()
-    {
-        var service = new FakeRelationshipService();
-        var ops = new PEMS.Web.Functions.Reliability.RelationshipPagesFunctions(service);
-
-        Assert.False((await ops.BulkConfirmAsync(new List<string>())).Success);
-        Assert.False(service.BulkConfirmCalled);
-        Assert.True((await ops.BulkConfirmAsync(new List<string> { "1|MR|1", "bad" })).Success);
-        Assert.True(service.BulkConfirmCalled);
-    }
-
-    // SCRUM-745: the explorer and the gap report are operations with the permission Relationship.View (the data host refuses a caller without it).
-    [Theory]
-    [InlineData("ExploreAsync")]
-    [InlineData("GapReportAsync")]
-    public void Relationship_Reads_NeedTheViewPermission(string method)
-        => Assert.Equal("Relationship.View", ((PEMS.Application.Common.PemsOperationAttribute)typeof(PEMS.Web.Functions.Reliability.RelationshipPagesFunctions).GetMethod(method)!
-            .GetCustomAttributes(typeof(PEMS.Application.Common.PemsOperationAttribute), false)[0]).Permission);
-
-    [Fact]
-    public async Task Relationship_Explore_WithoutAStartPoint_ReturnsNothing()
-        => Assert.Null(await new PEMS.Web.Functions.Reliability.RelationshipPagesFunctions(new FakeRelationshipService()).ExploreAsync("search", null, " "));
 
     // ================= OCRProcessing =================
     // طبق ممیزی: OCRProcessingController.Retry مستقیم Hangfire.BackgroundJob.Enqueue (استاتیک، به

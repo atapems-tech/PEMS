@@ -77,7 +77,8 @@
           "en": "Status"
         },
         "required": true,
-        "maxLength": 20
+        "maxLength": 20,
+        "default": "Active"
       },
       {
         "slug": "override-status",
@@ -87,7 +88,8 @@
           "en": "Override status"
         },
         "required": true,
-        "maxLength": 20
+        "maxLength": 20,
+        "default": "None"
       },
       {
         "slug": "override-interval-days",
@@ -112,7 +114,8 @@
         "title": {
           "fa": "تاریخ تخصیص",
           "en": "Assigned date"
-        }
+        },
+        "default": "$now"
       },
       {
         "slug": "override-task-note",
@@ -157,6 +160,7 @@
     "access": {
       "everyone": [
         "read",
+        "create",
         "edit"
       ],
       "derivedOff": [
@@ -216,6 +220,9 @@
             "fa": "اجازه‌ی انجام این کار را ندارید.",
             "en": "You may not do this."
           }
+        },
+        "fromDecision": {
+          "permission": "RCMFMEA.Approve"
         }
       }
     }

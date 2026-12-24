@@ -1,0 +1,916 @@
+{
+  "kind": "model",
+  "key": "reliability.rcm-recommendation",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "RCM review recommendation",
+    "fa": "توصیه‌ی بازبینی RCM"
+  },
+  "description": {
+    "en": "A strategy whose equipment kept failing, with the evidence, on the RcmReviewRecommendations table; an engineer accepts or rejects it.",
+    "fa": "استراتژی‌ای که تجهیزش همچنان خراب شده، همراه شواهد، روی جدول RcmReviewRecommendations؛ مهندس آن را می‌پذیرد یا رد می‌کند."
+  },
+  "payload": {
+    "model": {
+      "module": "reliability",
+      "slug": "rcm-recommendation",
+      "titleField": "reason"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "RcmReviewRecommendations",
+          "key": "RcmReviewRecommendationId"
+        },
+        "columns": {
+          "equipment": "EquipmentId",
+          "strategy": "MaintenanceStrategyId",
+          "decision": "RCMDecisionId",
+          "reason": "TriggerReason",
+          "evidence": "Evidence",
+          "repeat-failure-count": "RepeatFailureCount",
+          "failure-count": "FailureCountInWindow",
+          "downtime-hours": "TotalDowntimeHoursInWindow",
+          "window-days": "WindowDays",
+          "status": "Status",
+          "generated-date": "GeneratedDate",
+          "reviewed-by": "ReviewedBy",
+          "reviewed-at": "ReviewedAt",
+          "review-notes": "ReviewNotes"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "en": "Equipment",
+          "fa": "تجهیز"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "strategy",
+        "type": "lookup",
+        "title": {
+          "en": "Strategy",
+          "fa": "استراتژی"
+        },
+        "target": "maintenance.strategy",
+        "required": true
+      },
+      {
+        "slug": "decision",
+        "type": "lookup",
+        "title": {
+          "en": "RCM decision",
+          "fa": "تصمیم RCM"
+        },
+        "target": "reliability.rcm-decision"
+      },
+      {
+        "slug": "reason",
+        "type": "text",
+        "title": {
+          "en": "Reason",
+          "fa": "دلیل"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "evidence",
+        "type": "text",
+        "title": {
+          "en": "Evidence",
+          "fa": "شواهد"
+        },
+        "multiline": true,
+        "maxLength": 4000,
+        "required": true
+      },
+      {
+        "slug": "repeat-failure-count",
+        "type": "number",
+        "title": {
+          "en": "Repeat failures",
+          "fa": "خرابی تکراری"
+        }
+      },
+      {
+        "slug": "failure-count",
+        "type": "number",
+        "title": {
+          "en": "Failures in the window",
+          "fa": "خرابی در بازه"
+        }
+      },
+      {
+        "slug": "downtime-hours",
+        "type": "decimal",
+        "title": {
+          "en": "Downtime (hours)",
+          "fa": "توقف (ساعت)"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "window-days",
+        "type": "number",
+        "title": {
+          "en": "Window (days)",
+          "fa": "بازه (روز)"
+        },
+        "required": true
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "maxLength": 30,
+        "default": "PENDING"
+      },
+      {
+        "slug": "generated-date",
+        "type": "datetime",
+        "title": {
+          "en": "Generated",
+          "fa": "تاریخ تولید"
+        }
+      },
+      {
+        "slug": "reviewed-by",
+        "type": "text",
+        "title": {
+          "en": "Reviewed by",
+          "fa": "بازبین"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "reviewed-at",
+        "type": "datetime",
+        "title": {
+          "en": "Reviewed at",
+          "fa": "تاریخ بازبینی"
+        }
+      },
+      {
+        "slug": "review-notes",
+        "type": "text",
+        "title": {
+          "en": "Review notes",
+          "fa": "یادداشت بازبینی"
+        },
+        "multiline": true,
+        "maxLength": 4000
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Reliability.View"
+          }
+        ]
+      },
+      "gates": {
+        "generate": {
+          "permission": "Reliability.Edit"
+        },
+        "review": {
+          "permission": "Reliability.Approve"
+        }
+      }
+    },
+    "sources": {
+      "rcm-window-failures": {
+        "version": 1,
+        "title": {
+          "en": "Failures of the last 90 days",
+          "fa": "خرابی‌های ۹۰ روز گذشته"
+        },
+        "description": {
+          "en": "Failures of the last 90 days",
+          "fa": "خرابی‌های ۹۰ روز گذشته"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Reliability.View",
+          "parameters": {
+            "source": "failure-rows",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "where": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()"
+              }
+            ]
+          }
+        }
+      },
+      "rcm-window-by-equipment": {
+        "version": 1,
+        "title": {
+          "en": "Failures of the last 90 days per equipment",
+          "fa": "خرابی‌های ۹۰ روز گذشته به تفکیک تجهیز"
+        },
+        "description": {
+          "en": "Failures of the last 90 days per equipment",
+          "fa": "خرابی‌های ۹۰ روز گذشته به تفکیک تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Reliability.View",
+          "parameters": {
+            "source": "rcm-window-failures",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "group": {
+                  "by": [
+                    "equipmentId"
+                  ],
+                  "measures": {
+                    "failures": {
+                      "calc": "count"
+                    },
+                    "downtime": {
+                      "calc": "sum",
+                      "of": "downtimeHours"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "rcm-window-by-mode": {
+        "version": 1,
+        "title": {
+          "en": "Failures of the last 90 days per equipment and failure mode",
+          "fa": "خرابی‌های ۹۰ روز گذشته به تفکیک تجهیز و مد خرابی"
+        },
+        "description": {
+          "en": "Failures of the last 90 days per equipment and failure mode",
+          "fa": "خرابی‌های ۹۰ روز گذشته به تفکیک تجهیز و مد خرابی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Reliability.View",
+          "parameters": {
+            "source": "rcm-window-failures",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "compute": {
+                  "codes": "if(isEmpty(row.modeCode), text(row.failureMode), if(isEmpty(row.failureMode) or lower(row.failureMode) == lower(row.modeCode), row.modeCode, row.modeCode + '||' + row.failureMode))"
+                }
+              },
+              {
+                "where": "not isEmpty(row.codes)"
+              },
+              {
+                "split": {
+                  "column": "codes",
+                  "as": "code",
+                  "separator": "||"
+                }
+              },
+              {
+                "group": {
+                  "by": [
+                    "equipmentId",
+                    "code"
+                  ],
+                  "measures": {
+                    "failures": {
+                      "calc": "count"
+                    },
+                    "downtime": {
+                      "calc": "sum",
+                      "of": "downtimeHours"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "rcm-strategies-own": {
+        "version": 1,
+        "title": {
+          "en": "Active strategies of one equipment",
+          "fa": "استراتژی‌های فعال یک تجهیز"
+        },
+        "description": {
+          "en": "Active strategies of one equipment",
+          "fa": "استراتژی‌های فعال یک تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "maintenance.strategy",
+            "where": {
+              "is-active": true
+            },
+            "fields": [
+              "failure-mode-code",
+              {
+                "name": "equipment",
+                "hidden": true
+              }
+            ],
+            "as": {
+              "equipmentId": "equipment",
+              "code": "failure-mode-code"
+            },
+            "permission": "Reliability.View"
+          }
+        }
+      },
+      "rcm-strategies-assigned": {
+        "version": 1,
+        "title": {
+          "en": "Active strategies assigned to equipment",
+          "fa": "استراتژی‌های فعال تخصیص‌یافته به تجهیزها"
+        },
+        "description": {
+          "en": "Active strategies assigned to equipment",
+          "fa": "استراتژی‌های فعال تخصیص‌یافته به تجهیزها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "maintenance.strategy-assignment",
+            "where": {
+              "is-active": true,
+              "status": "Active"
+            },
+            "fields": [
+              "status",
+              {
+                "name": "strategy",
+                "hidden": true
+              },
+              {
+                "name": "equipment",
+                "hidden": true
+              }
+            ],
+            "as": {
+              "strategyId": "strategy",
+              "equipmentId": "equipment"
+            },
+            "permission": "Reliability.View"
+          }
+        }
+      },
+      "rcm-strategy-equipment": {
+        "version": 1,
+        "title": {
+          "en": "Each active strategy with each equipment it covers",
+          "fa": "هر استراتژی فعال با هر تجهیزی که می‌پوشاند"
+        },
+        "description": {
+          "en": "Each active strategy with each equipment it covers",
+          "fa": "هر استراتژی فعال با هر تجهیزی که می‌پوشاند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Reliability.View",
+          "parameters": {
+            "source": "rcm-strategies-assigned",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "rcm-strategies-own",
+                  "match": {
+                    "strategyId": "id"
+                  },
+                  "columns": {
+                    "code": "code",
+                    "known": "id"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.known)"
+              },
+              {
+                "select": {
+                  "strategyId": "strategyId",
+                  "equipmentId": "equipmentId",
+                  "code": "code"
+                }
+              },
+              {
+                "union": {
+                  "source": "rcm-strategies-own",
+                  "columns": {
+                    "strategyId": "id",
+                    "equipmentId": "equipmentId",
+                    "code": "code"
+                  }
+                }
+              },
+              {
+                "where": "not isEmpty(row.equipmentId)"
+              },
+              {
+                "group": {
+                  "by": [
+                    "strategyId",
+                    "equipmentId"
+                  ],
+                  "measures": {
+                    "code": {
+                      "calc": "first",
+                      "of": "code"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "rcm-pending-reasons": {
+        "version": 1,
+        "title": {
+          "en": "Reasons that already wait for review",
+          "fa": "دلیل‌هایی که اکنون در انتظار بازبینی‌اند"
+        },
+        "description": {
+          "en": "Reasons that already wait for review",
+          "fa": "دلیل‌هایی که اکنون در انتظار بازبینی‌اند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "reliability.rcm-recommendation",
+            "fields": [
+              "reason",
+              {
+                "name": "strategy",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "status": "PENDING"
+            },
+            "as": {
+              "strategyId": "strategy"
+            }
+          }
+        }
+      },
+      "rcm-evidence-due": {
+        "version": 1,
+        "title": {
+          "en": "Strategies whose equipment kept failing, without a pending recommendation",
+          "fa": "استراتژی‌هایی که تجهیزشان همچنان خراب شده و توصیه‌ی در انتظار ندارند"
+        },
+        "description": {
+          "en": "Strategies whose equipment kept failing, without a pending recommendation",
+          "fa": "استراتژی‌هایی که تجهیزشان همچنان خراب شده و توصیه‌ی در انتظار ندارند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Reliability.View",
+          "parameters": {
+            "source": "rcm-strategy-equipment",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "rcm-window-by-equipment",
+                  "match": {
+                    "equipmentId": "equipmentId"
+                  },
+                  "columns": {
+                    "allFailures": "failures",
+                    "allDowntime": "downtime"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "join": {
+                  "source": "rcm-window-by-mode",
+                  "match": {
+                    "equipmentId": "equipmentId",
+                    "code": "code"
+                  },
+                  "columns": {
+                    "modeFailures": "failures",
+                    "modeDowntime": "downtime"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "compute": {
+                  "failures": "if(isEmpty(trim(text(row.code))), row.allFailures, row.modeFailures)",
+                  "downtime": "if(isEmpty(trim(text(row.code))), row.allDowntime, row.modeDowntime)",
+                  "reasons": "if(row.failures >= 2, 'RepeatFailure,', '') + if(row.failures >= 3, 'HighFailureFrequency,', '') + if(row.failures > 0 and row.downtime >= 24, 'HighDowntime', '')"
+                }
+              },
+              {
+                "split": {
+                  "column": "reasons",
+                  "as": "reason"
+                }
+              },
+              {
+                "where": "not isEmpty(row.reason)"
+              },
+              {
+                "join": {
+                  "source": "rcm-pending-reasons",
+                  "match": {
+                    "strategyId": "strategyId",
+                    "reason": "reason"
+                  },
+                  "columns": {
+                    "pending": "id"
+                  }
+                }
+              },
+              {
+                "where": "isEmpty(row.pending)"
+              },
+              {
+                "compute": {
+                  "evidence": "if(row.reason == 'RepeatFailure', text(row.failures) + ' occurrences of this failure mode within 90 days, including at least one pair 90 days or less apart.', if(row.reason == 'HighFailureFrequency', text(row.failures) + ' qualifying failures recorded in the last 90 days (threshold: 3).', text(round(row.downtime, 1)) + ' hours of recorded downtime in the last 90 days (threshold: 24h).'))"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "rel-recommendations": {
+        "version": 1,
+        "title": {
+          "en": "RCM recommendations",
+          "fa": "پیشنهادهای RCM"
+        },
+        "description": {
+          "en": "RCM recommendations",
+          "fa": "پیشنهادهای RCM"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "reliability.rcm-recommendation",
+            "where": {
+              "is-active": true
+            },
+            "fields": [
+              "evidence",
+              "status",
+              "reason",
+              {
+                "name": "equipment",
+                "hidden": true
+              },
+              {
+                "name": "strategy",
+                "hidden": true
+              },
+              {
+                "name": "repeat-failure-count",
+                "hidden": true
+              },
+              {
+                "name": "failure-count",
+                "hidden": true
+              },
+              {
+                "name": "downtime-hours",
+                "hidden": true
+              },
+              {
+                "name": "window-days",
+                "hidden": true
+              },
+              {
+                "name": "generated-date",
+                "hidden": true
+              },
+              {
+                "name": "reviewed-by",
+                "hidden": true
+              },
+              {
+                "name": "reviewed-at",
+                "hidden": true
+              },
+              {
+                "name": "review-notes",
+                "hidden": true
+              }
+            ],
+            "sort": [
+              "-generated-date"
+            ],
+            "lookups": [
+              {
+                "name": "equipmentTagNumber",
+                "field": "equipment",
+                "label": "TagNumber"
+              },
+              {
+                "name": "maintenanceStrategyType",
+                "field": "strategy",
+                "label": "strategy-type",
+                "columns": {
+                  "failureModeCode": "failure-mode-code"
+                },
+                "permission": "Reliability.View"
+              }
+            ],
+            "as": {
+              "rcmReviewRecommendationId": "id",
+              "triggerReason": "reason",
+              "repeatFailureCount": "repeat-failure-count",
+              "failureCountInWindow": "failure-count",
+              "totalDowntimeHoursInWindow": "downtime-hours",
+              "windowDays": "window-days",
+              "generatedDate": "generated-date",
+              "reviewedBy": "reviewed-by",
+              "reviewedAt": "reviewed-at",
+              "reviewNotes": "review-notes"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "reliability-rcm-evidence-generate": {
+        "version": 1,
+        "title": {
+          "en": "Generate RCM evidence",
+          "fa": "تولید شواهد RCM"
+        },
+        "description": {
+          "en": "Generate RCM evidence",
+          "fa": "تولید شواهد RCM"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Reliability.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "as": "made",
+                "handler": "record.create-rows",
+                "parameters": {
+                  "recordType": "reliability.rcm-recommendation",
+                  "gate": "generate",
+                  "source": "rcm-evidence-due",
+                  "maxRows": 2000,
+                  "values": {
+                    "equipment": "row.equipmentId",
+                    "strategy": "row.strategyId",
+                    "reason": "row.reason",
+                    "evidence": "row.evidence",
+                    "repeat-failure-count": "if(row.failures >= 2, row.failures, null)",
+                    "failure-count": "row.failures",
+                    "downtime-hours": "row.downtime",
+                    "window-days": "90",
+                    "status": "'PENDING'",
+                    "generated-date": "now()"
+                  }
+                },
+                "values": {}
+              }
+            ]
+          },
+          "success": {
+            "en": "RCM evidence generated.",
+            "fa": "شواهد RCM تولید شد."
+          },
+          "redirect": "/p/reliability-rcm-feedback"
+        }
+      },
+      "reliability-rcm-recommendation-accept": {
+        "version": 1,
+        "title": {
+          "en": "The recommendation was accepted.",
+          "fa": "توصیه پذیرفته شد."
+        },
+        "description": {
+          "en": "The recommendation was accepted.",
+          "fa": "توصیه پذیرفته شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Reliability.Approve",
+          "parameters": {
+            "steps": [
+              {
+                "as": "r",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "reliability.rcm-recommendation",
+                  "missing": {
+                    "en": "The recommendation was not found.",
+                    "fa": "توصیه یافت نشد."
+                  },
+                  "permission": "Reliability.Approve"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.status != 'PENDING'",
+                      "message": {
+                        "en": "This recommendation was already reviewed (current status: {status}).",
+                        "fa": "این توصیه از قبل بازبینی شده (وضعیت فعلی: {status})."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "status": "'ACCEPTED'",
+                    "now": "now()"
+                  }
+                },
+                "values": {
+                  "status": "step:r.status"
+                }
+              },
+              {
+                "as": "save",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "reliability.rcm-recommendation",
+                  "gate": "review",
+                  "map": {
+                    "status": "status",
+                    "by": "reviewed-by",
+                    "at": "reviewed-at",
+                    "notes": "review-notes"
+                  },
+                  "permission": "Reliability.Approve"
+                },
+                "values": {
+                  "id": "step:r.id",
+                  "status": "step:c.status",
+                  "by": "context:userName",
+                  "employee": "context:employeeId",
+                  "at": "step:c.now",
+                  "notes": "field:notes"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The recommendation was accepted.",
+            "fa": "توصیه پذیرفته شد."
+          },
+          "redirect": "/p/reliability-rcm-feedback"
+        }
+      },
+      "reliability-rcm-recommendation-reject": {
+        "version": 1,
+        "title": {
+          "en": "The recommendation was rejected.",
+          "fa": "توصیه رد شد."
+        },
+        "description": {
+          "en": "The recommendation was rejected.",
+          "fa": "توصیه رد شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "Reliability.Approve",
+          "parameters": {
+            "steps": [
+              {
+                "as": "r",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "reliability.rcm-recommendation",
+                  "missing": {
+                    "en": "The recommendation was not found.",
+                    "fa": "توصیه یافت نشد."
+                  },
+                  "permission": "Reliability.Approve"
+                },
+                "values": {
+                  "id": "field:id"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.status != 'PENDING'",
+                      "message": {
+                        "en": "This recommendation was already reviewed (current status: {status}).",
+                        "fa": "این توصیه از قبل بازبینی شده (وضعیت فعلی: {status})."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "status": "'REJECTED'",
+                    "now": "now()"
+                  }
+                },
+                "values": {
+                  "status": "step:r.status"
+                }
+              },
+              {
+                "as": "save",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "reliability.rcm-recommendation",
+                  "gate": "review",
+                  "map": {
+                    "status": "status",
+                    "by": "reviewed-by",
+                    "at": "reviewed-at",
+                    "notes": "review-notes"
+                  },
+                  "permission": "Reliability.Approve"
+                },
+                "values": {
+                  "id": "step:r.id",
+                  "status": "step:c.status",
+                  "by": "context:userName",
+                  "employee": "context:employeeId",
+                  "at": "step:c.now",
+                  "notes": "field:notes"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The recommendation was rejected.",
+            "fa": "توصیه رد شد."
+          },
+          "redirect": "/p/reliability-rcm-feedback"
+        }
+      }
+    }
+  }
+}

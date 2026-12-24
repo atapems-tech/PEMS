@@ -72,7 +72,8 @@
         "title": {
           "fa": "نسخه",
           "en": "Version"
-        }
+        },
+        "default": 1
       },
       {
         "slug": "action",
@@ -81,7 +82,8 @@
           "fa": "اقدام",
           "en": "Action"
         },
-        "required": true
+        "required": true,
+        "maxLength": 30
       },
       {
         "slug": "from-status",
@@ -97,7 +99,8 @@
         "title": {
           "fa": "به وضعیت",
           "en": "To status"
-        }
+        },
+        "maxLength": 20
       },
       {
         "slug": "changes-summary",
@@ -115,7 +118,8 @@
           "fa": "نظر",
           "en": "Comment"
         },
-        "maxLength": 1000
+        "maxLength": 1000,
+        "multiline": true
       },
       {
         "slug": "actor-name",
@@ -124,7 +128,8 @@
           "fa": "چه کسی",
           "en": "Who"
         },
-        "default": "$user"
+        "default": "$user",
+        "maxLength": 200
       },
       {
         "slug": "timestamp",
@@ -173,6 +178,11 @@
             "permission": "MaintenanceStrategy.View"
           }
         ]
+      },
+      "gates": {
+        "fromDecision": {
+          "permission": "RCMFMEA.Approve"
+        }
       }
     }
   }

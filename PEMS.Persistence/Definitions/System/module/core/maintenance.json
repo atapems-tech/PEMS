@@ -24,7 +24,8 @@
         "maintenance.strategy-type",
         "maintenance.strategy",
         "maintenance.strategy-assignment",
-        "maintenance.strategy-history"
+        "maintenance.strategy-history",
+        "maintenance.activity"
       ]
     },
     "seed": {

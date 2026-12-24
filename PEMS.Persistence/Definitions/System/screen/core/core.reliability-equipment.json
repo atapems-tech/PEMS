@@ -254,30 +254,6 @@
           "permission": "Reliability.View"
         }
       }
-    },
-    "sources": {
-      "rel-failure-history": {
-        "version": 1,
-        "title": {
-          "en": "rel failure history",
-          "fa": "rel failure history"
-        },
-        "description": {
-          "en": "rel failure history",
-          "fa": "rel failure history"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "FailureHistory",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      }
     }
   }
 }

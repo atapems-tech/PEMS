@@ -27,7 +27,7 @@ namespace PEMS.Web.Definitions;
 public sealed class EntityReadAction(IServiceScopeFactory scopes, EntityCatalog catalog) : IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "entity.read";
-    public const int MaxTexts = 10;
+    public const int MaxTexts = 10, MaxBand = 200;
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:entity.read");
@@ -87,6 +87,13 @@ public sealed class EntityReadAction(IServiceScopeFactory scopes, EntityCatalog 
                         if (m.Groups[1].Value != "id" && !entity.Readable.Contains(m.Groups[1].Value))
                             errors.Add(new($"/texts/{name}", "not-readable", "Def_Err_UnknownField", $"'{m.Groups[1].Value}' is not a readable property of {entity.Name}."));
                 }
+        }
+        if (parameters["band"] is { } band)
+        {
+            if (parameters["match"] is null) errors.Add(new("/band", "required", "Def_Err_Required", "band picks among the rows of a match."));
+            StagedImportFill.CheckBand(band as JsonObject, "/band", errors);
+            foreach (var part in new[] { "low", "high", "lowInclusive", "highInclusive", "by" })
+                if (EntityJson.Str(band[part]) is { } limit && !entity.Readable.Contains(limit)) errors.Add(new("/band/" + part, "not-readable", "Def_Err_UnknownField", $"'{limit}' is not a readable property of {entity.Name}."));
         }
         errors.AddRange(EntityJson.CheckDeny(parameters["deny"]));
         if (parameters["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, "/missing", errors);
@@ -158,7 +165,7 @@ public sealed class EntityReadAction(IServiceScopeFactory scopes, EntityCatalog 
         return conditions;
     }
 
-    private static async Task<object?> PickAsync<T>(PEMSDbContext db, LambdaExpression? visible, string keyProperty, List<(PropertyInfo Property, object? Value)> conditions, EntityRegistration entity, IReadOnlyList<GridFilter> filters, EntityCatalog catalog, CancellationToken ct) where T : class
+    private static async Task<object?> PickAsync<T>(PEMSDbContext db, LambdaExpression? visible, string keyProperty, List<(PropertyInfo Property, object? Value)> conditions, EntityRegistration entity, IReadOnlyList<GridFilter> filters, EntityCatalog catalog, Func<IReadOnlyList<object>, object?>? among, CancellationToken ct) where T : class
     {
         var x = Expression.Parameter(typeof(T), "x");
         var rows = EntityRows.Of<T>(db, visible);
@@ -167,7 +174,16 @@ public sealed class EntityReadAction(IServiceScopeFactory scopes, EntityCatalog 
             rows = rows.Where(Expression.Lambda<Func<T, bool>>(Expression.Equal(Expression.Property(x, property), Expression.Constant(value, property.PropertyType)), x));
         var key = typeof(T).GetProperty(keyProperty)!;
         var ordered = rows.Provider.CreateQuery<T>(Expression.Call(typeof(Queryable), nameof(Queryable.OrderBy), [typeof(T), key.PropertyType], rows.Expression, Expression.Quote(Expression.Lambda(Expression.Property(x, key), x))));
-        return await ordered.FirstOrDefaultAsync(ct);
+        if (among is null) return await ordered.FirstOrDefaultAsync(ct);
+        return among((await ordered.Take(MaxBand).ToListAsync(ct)).Cast<object>().ToList());
+    }
+
+    /// <summary>SCRUM-1090: of the matched rows the one whose range holds the step value <c>band.value</c>, by the rule of the staged import (<see cref="StagedImportFill.Pick"/>); null when none does.</summary>
+    public static object? InBand(EntityRegistration entity, JsonObject band, IReadOnlyList<object> rows, IReadOnlyDictionary<string, string?> values)
+    {
+        var read = rows.Select(row => (IReadOnlyDictionary<string, object?>)entity.Readable.Where(n => entity.ClrType.GetProperty(n) is not null).ToDictionary(n => n, n => entity.ClrType.GetProperty(n)!.GetValue(row), StringComparer.Ordinal)).ToList();
+        var picked = StagedImportFill.Pick(band, read, values.GetValueOrDefault(EntityJson.Str(band["value"]) ?? ""));
+        return picked is null ? null : rows[read.FindIndex(r => ReferenceEquals(r, picked))];
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -184,7 +200,7 @@ public sealed class EntityReadAction(IServiceScopeFactory scopes, EntityCatalog 
         {
             var filters = p["filter"] is JsonObject filter ? EntityFilters.FromWhere(filter, SignedInUser.From(services, invocation.UserName)) : [];
             var visible = entity.RowScope is null ? null : await EntityRows.VisibleAsync(services, db, entity, invocation.Roles, invocation.UserName, ct, catalog: catalog);
-            row = await (Task<object?>)typeof(EntityReadAction).GetMethod(nameof(PickAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType).Invoke(null, [db, visible, entity.KeyProperty, conditions, entity, filters, catalog, ct])!;
+            row = await (Task<object?>)typeof(EntityReadAction).GetMethod(nameof(PickAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType).Invoke(null, [db, visible, entity.KeyProperty, conditions, entity, filters, catalog, p["band"] is JsonObject band ? (Func<IReadOnlyList<object>, object?>)(rows => InBand(entity, band, rows, invocation.Values)) : null, ct])!;
         }
         else if (p["match"] is not null) return notSetUp;
         if (row is null) return Optional(p) ? ActionOutcome.Done(null, null, Defaults(entity, p)) : notFound;
