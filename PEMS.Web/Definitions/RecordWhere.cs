@@ -14,7 +14,7 @@ namespace PEMS.Web.Definitions;
 //   "work-space": "param:id"            the request's parameter, bound on the server as the entity grid binds it (EntityFilters.BindParams): a missing required one reads no row,
 //   "sprint": "param:sprintId?"         a missing optional one drops only its condition
 //   "due-date": { "lt": "$today" }      the day of the read ("$now": its time, as before)
-//   "assigned-to": "$userEmployee"      the user's employee; "$userId" the user's id; "$userDepartment" the department of the user's employee (the row-access words)
+//   "assigned-to": "$userEmployee"      the user's employee; "$userId" the user's id; "$userDepartment" the department and "$userDisciplines" the discipline of the user's employee (the row-access words)
 //   "$or": [ { ... }, { ... } ]         2 to 10 groups, each a where of this grammar without "$or"
 //   "exists" / "notExists": { "model": "m.x" | "entity": "Name", "match": { memberField: ownField }, "user" | "userId" | "employee": memberField, "where": { memberField: value }, "activeEmployee": true }
 //                                       a membership sub-select; without a user column a plain existence
@@ -28,6 +28,8 @@ namespace PEMS.Web.Definitions;
 //   "id" may be { "match": { "code": "param:code" } }: the source row found by its fields
 // SCRUM-1250 (ERP round 1): "owner": { "inTree": { entity, parent, of, side, orEmpty } }: a node of a tree with its ancestors or descendants (RecordTreeWhere)
 
+// SCRUM-1087: "order": { "inRows": { model, take, where } }: the rows whose field holds a value of the other model's rows that where keeps (RecordRowsIn)
+//             "date": { "period": { type, from, to } }: the day, month or range of a report (RecordPeriodWhere)
 public static class RecordWhere
 {
     public const string Exists = "exists", NotExists = "notExists", LinkedFrom = "linkedFrom", LinkedTo = "linkedTo";
@@ -190,6 +192,8 @@ public static class RecordWhere
                     LinkedFrom or LinkedTo => ops.Count == 1 && operand is JsonObject link && RecordSql.IsModelKey(EntityJson.Str(link["model"]), out _, out _) && Slug.IsValid(EntityJson.Str(link["field"]))
                         && link.Count == 3 && (Plain(link["id"]) || link["id"] is JsonObject { Count: 1 } by && by["match"] is JsonObject { Count: >= 1 and <= 3 } found && found.All(m => Slug.IsValid(m.Key) && Plain(m.Value))),
                     RecordTreeWhere.Key => !inOr && ops.Count == 1 && RecordTreeWhere.IsShape(operand),   // SCRUM-1250 (ERP round 1): a node of a tree with its ancestors or descendants
+                    RecordRowsIn.Key => ops.Count == 1 && RecordRowsIn.IsShape(operand),   // SCRUM-1087
+                    RecordPeriodWhere.Key => ops.Count == 1 && RecordPeriodWhere.IsShape(operand),   // SCRUM-1087
                     _ => RecordFilter.WhereOperators.Contains(op) && Plain(operand)
                         || op == RecordEndlessWhere.Key && !inOr && ops.Count == 1 && RecordEndlessWhere.IsShape(operand)   // SCRUM-1111 (ERP finish B3): the rows in or under a loop of parents
                         || op == RecordOwnTreeWhere.Key && !inOr && ops.Count == 1 && RecordOwnTreeWhere.IsShape(operand),   // SCRUM-1086 (ERP finish B3): the rows of the tree a row stands in
@@ -207,10 +211,11 @@ public static class RecordWhere
     public static async Task<JsonObject?> PrepareAsync(IServiceProvider services, RecordFilter filter, RecordType type, JsonObject? where, Func<string, string?>? parameter, CancellationToken ct)
     {
         if (where is null) return null;
-        where = RecordWhereWhen.Apply(where, parameter);   // SCRUM-1250 (ERP round 1): before the parameters are bound, the inner wheres may hold them
+        where = RecordWhereWhen.Apply(where, parameter, await RecordWhereWhen.HeldAsync(services, where));   // SCRUM-1250 (ERP round 1): before the parameters are bound, the inner wheres may hold them
         if (RecordTreeWhere.Has(where)) where = await RecordTreeWhere.ResolveAsync(services, where, parameter, ct);   // SCRUM-1250 (ERP round 1): before the parameters are bound, the entry carries its own
         where = ExpandByParam(where, parameter);   // SCRUM-1250 (wave 2c)
         where = RecordDateRange.Resolve(await RecordThreads.ResolveAsync(services, type, where, parameter, ct), parameter, DateTime.Today);   // SCRUM-1082
+        if (where is not null) where = await RecordRowsIn.ResolveAsync(services, filter, RecordPeriodWhere.Resolve(where, parameter, DateTime.Now), parameter, ct);   // SCRUM-1087: before the parameters are bound, both read their own
         if (EntityFilters.HasParam(where) && (where = EntityFilters.BindParams(where, parameter ?? (_ => null))) is null)
         {
             filter.Add("1 = 0");
@@ -291,13 +296,14 @@ public static class RecordWhere
             filter.Add($"{RecordSql.Column(type, parts[0])} IN (SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {inner.Condition})");
             return true;
         }
-        if (value is JsonValue && EntityJson.Str(value) is RecordRowAccess.UserEmployee or RecordRowAccess.UserId or RecordRowAccess.UserDepartment)
+        if (value is JsonValue && EntityJson.Str(value) is RecordRowAccess.UserEmployee or RecordRowAccess.UserId or RecordRowAccess.UserDepartment or RecordRowAccess.UserDisciplines)
         {
             if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
             var column = RecordSql.Column(type, name);
             filter.Add(userName is null ? "1 = 0" : EntityJson.Str(value) switch   // the sub-selects of the row access, word for word
             {
                 RecordRowAccess.UserDepartment => $"{column} IN (SELECT e.[DepartmentId] FROM [Employees] e INNER JOIN [AspNetUsers] u ON u.[EmployeeId] = e.[EmployeeId] WHERE u.[UserName] = {filter.Param(userName)})",
+                RecordRowAccess.UserDisciplines => $"{column} IN (SELECT e.[DisciplineId] FROM [Employees] e INNER JOIN [AspNetUsers] u ON u.[EmployeeId] = e.[EmployeeId] WHERE u.[UserName] = {filter.Param(userName)})",   // SCRUM-1087
                 RecordRowAccess.UserId => $"{column} IN (SELECT u.[Id] FROM [AspNetUsers] u WHERE u.[UserName] = {filter.Param(userName)} AND u.[Id] IS NOT NULL)",
                 _ => $"{column} IN (SELECT u.[EmployeeId] FROM [AspNetUsers] u WHERE u.[UserName] = {filter.Param(userName)} AND u.[EmployeeId] IS NOT NULL)",
             });
@@ -309,6 +315,7 @@ public static class RecordWhere
             filter.Add(RecordTreeWhere.Sql(RecordSql.Column(type, name), tree));
             return true;
         }
+        if (RecordRowsIn.Add(filter, type, name, value, userName)) return true;   // SCRUM-1087
         if (value is JsonObject { Count: 1 } linked && (linked[LinkedFrom] ?? linked[LinkedTo]) is JsonObject link)
         {
             if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");

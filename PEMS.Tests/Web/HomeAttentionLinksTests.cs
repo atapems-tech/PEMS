@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 
 namespace PEMS.Tests.Web;
 
@@ -16,15 +15,12 @@ public class HomeAttentionLinksTests
         return dir!.FullName;
     }
 
-    // the last string literal of each `new HomeAttentionRow(...)` call is its Url (the record is Name, Count, Url)
-    private static readonly Regex AttentionUrl = new(@"new HomeAttentionRow\((?:[^;]*?)""(?<url>/[^""]*)""\)\);", RegexOptions.Singleline);
-
     [Fact]
     public void Every_attention_link_opens_an_existing_definition_page()
     {
         var root = Root();
-        var source = File.ReadAllText(Path.Combine(root, "PEMS.Web", "Functions", "Workspace", "Home.cs"));
-        var urls = AttentionUrl.Matches(source).Select(m => m.Groups["url"].Value).ToList();
+        var rows = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("data-source", "home-attention")["parameters"]!["rows"]!.AsArray();   // SCRUM-1087: the rows are data
+        var urls = rows.Select(r => r!["columns"]!["url"]!.GetValue<string>().Trim('\'')).ToList();   // an expression: a text in single quotes
         Assert.True(urls.Count >= 6, "expected the six attention rows, found " + urls.Count);
 
         // SCRUM-1313: every shipped page, its own file or held in a container

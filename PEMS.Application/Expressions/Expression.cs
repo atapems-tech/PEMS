@@ -391,6 +391,7 @@ public static partial class ExpressionCompiler
             // SCRUM-1250 (wave 2, P10)
             ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["alphanumeric"] = (1, 1), ["collapse"] = (1, 1), ["plainText"] = (1, 1),
             ["before"] = (2, 2), ["after"] = (2, 2), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1),
+            ["diffHours"] = (2, 2),   // SCRUM-1373: the hours from the second date-time to the first
             ["addHours"] = (2, 2),   // SCRUM-1250 (wave 3): a date-time plus hours
             ["replace"] = (3, 3),   // SCRUM-1350: every occurrence of a text in a text
             ["firstMatch"] = (2, 2),   // SCRUM-1349: the first part of a text that fits a pattern
@@ -564,6 +565,12 @@ public static partial class ExpressionCompiler
             return DateTime.TryParseExact(s[..10], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out d);
         }
 
+        private static bool TryMoment(object? v, out DateTime d)
+        {
+            d = default;
+            return v is string { Length: >= 10 } s && DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.None, out d);
+        }
+
         private static string Iso(DateTime d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
         private static readonly System.Text.RegularExpressions.Regex TokenPattern = new(@"\{\{\s*([A-Za-z]+)\s*\}\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
@@ -652,6 +659,7 @@ public static partial class ExpressionCompiler
                     for (var added = 0; added < (int)count;) { from = from.AddDays(1); if (from.DayOfWeek != dayOff) added++; }
                     return Iso(from);
                 }
+                case "diffHours": return TryMoment(args[0], out var ma) && TryMoment(args[1], out var mb) ? (ma - mb).TotalHours : null;   // SCRUM-1373: as diffDays, with the time of day (a date = midnight)
                 case "addHours":   // SCRUM-1250 (wave 3): the date-time (yyyy-MM-ddTHH:mm:ss, or a date = midnight) plus a number of hours (fractions allowed), as date-time text; empty when either is empty
                     return args[0] is string hs && hs.Length >= 10 && DateTime.TryParse(hs, CultureInfo.InvariantCulture, DateTimeStyles.None, out var hd) && args[1] is double hn
                         ? hd.AddHours(hn).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture) : null;

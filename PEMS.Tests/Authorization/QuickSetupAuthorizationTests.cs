@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
@@ -8,7 +7,6 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
-using PEMS.Web.Functions.Workspace;
 using PEMS.Web.Security;
 
 namespace PEMS.Tests.Authorization;
@@ -40,17 +38,6 @@ public class QuickSetupAuthorizationTests
 
         var currentUser = new FakeCurrentUserService { Roles = role != null ? new List<string> { role } : new List<string>() };
         return (ctx, permissionService, currentUser);
-    }
-
-    private static ISetupService CreateSetupService(PEMSDbContext ctx)
-    {
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["Ollama:Url"] = "http://localhost:11434",
-            ["Ollama:Model"] = "qwen2.5:3b"
-        }).Build();
-
-        return new SetupService(ctx, configuration);
     }
 
     private static IServiceProvider BuildProvider(PEMSDbContext ctx)

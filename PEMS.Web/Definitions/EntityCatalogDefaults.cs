@@ -324,9 +324,6 @@ internal static class EntityCatalogDefaults
             .Writable("OutgoingEmployeeId", "IncomingEmployeeId", "ShiftLabel", "HandoverDate", "Notes", "Status", "PreparedDate", "AcknowledgedDate", "CompletedDate"))
         .Add<ShiftHandoverStatusHistory>("ShiftHandoverStatusHistoryId", e => e.Read("ShiftHandover.View").Create("ShiftHandover.Create")
             .Readable("ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason").Writable("ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "Reason"))
-        // SCRUM-1125 (B7): the status history of a permit, read with Permit.View as PermitDetails.StatusHistory checked (the permit details page filters it by PermitId)
-        .Add<PermitStatusHistory>("PermitStatusHistoryId", e => e.Read("Permit.View")
-            .Readable("PermitId", "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason"))
         // SCRUM-1129 (B7): the labor entries of a work order, read only with WorkOrder.View as WorkOrderDetail.Labor checked (the details page filters them by WorkOrderId); WorkOrderLabor.AddEntry writes them
         .Add<WorkOrderLabor>("WorkOrderLaborId", e => e.Read("WorkOrder.View")
             .Readable("WorkOrderId", "EmployeeId", "TeamId", "WorkDate", "RegularHours", "OvertimeHours", "LaborCost", "Notes", "IsActive"))
@@ -369,7 +366,7 @@ internal static class EntityCatalogDefaults
             .Readable("JobPlanId", "IsActive")
             .ReadFields("JobPlan.View", "JobPlanId", "IsActive"))
         // B2 PRD (Robust DEC, SCRUM-1076): production targets, outputs and losses, read only with Production.View, the permission the production read operations check.
-        // Writes stay on IProductionTargetService and IProductionRunService (outputs post inventory); B3 and the B2 run slices read these through the generic grid and aggregate
+        // B3 and the B2 run slices read these through the generic grid and aggregate; the models write them
         .Add<ProductionTarget>("ProductionTargetId", e => e.Read("Production.View")
             .Readable("TargetDate", "ProductionOrderId", "MaterialItemId", "ProductionWorkCenterId", "ShiftDefinitionId", "TargetQuantity", "UomId", "IsActive", "CreatedDate"))
         .Add<ProductionOutput>("ProductionOutputId", e => e.Read("Production.View")

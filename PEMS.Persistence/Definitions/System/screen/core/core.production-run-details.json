@@ -906,28 +906,6 @@
           }
         }
       },
-      "production-run-variance": {
-        "version": 1,
-        "title": {
-          "en": "Production run variance",
-          "fa": "واریانس برنامه و واقعی اجرا"
-        },
-        "description": {
-          "en": "Planned BOM gross requirements versus actual consumed inputs for one production run",
-          "fa": "مقایسه مصرف برنامه‌ریزی‌شده BOM با مصرف واقعی ورودی‌ها در یک اجرای تولید"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Production",
-            "action": "RunVariance",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
       "production-uoms": {
         "version": 1,
         "title": {

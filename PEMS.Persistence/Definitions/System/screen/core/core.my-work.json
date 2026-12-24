@@ -436,16 +436,7 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "MyWork",
-            "action": "Approvals",
-            "args": {
-              "employeeId": "context:employeeId",
-              "roles": "context:roles",
-              "culture": "context:culture"
-            }
-          }
+          "provider": "flow-tasks"
         }
       },
       "my-work-summary": {
@@ -455,20 +446,90 @@
           "fa": "شمارنده‌های کارتابل من"
         },
         "description": {
-          "en": "Approvals waiting (all, personal, overdue), unread notifications and open action items of the signed-in user",
-          "fa": "کارهای منتظر اقدام (همه، شخصی، معوق)، اعلان‌های خوانده‌نشده و اقدامات باز کاربر"
+          "en": "Approvals waiting (all, personal, overdue) and unread notifications of the signed-in user",
+          "fa": "کارهای منتظر اقدام (همه، شخصی، معوق) و اعلان‌های خوانده‌نشده کاربر"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "figures",
           "parameters": {
-            "model": "MyWork",
-            "action": "Summary",
-            "args": {
-              "employeeId": "context:employeeId",
-              "userId": "context:userId",
-              "roles": "context:roles"
+            "figures": {
+              "total": {
+                "source": "my-work-counts",
+                "column": "total",
+                "else": 0
+              },
+              "personal": {
+                "source": "my-work-counts",
+                "column": "personal",
+                "else": 0
+              },
+              "overdue": {
+                "source": "my-work-counts",
+                "column": "overdue",
+                "else": 0
+              },
+              "withSla": {
+                "source": "my-work-counts",
+                "column": "withSla",
+                "else": 0
+              },
+              "unreadNotifications": {
+                "source": "notification-count",
+                "column": "unread",
+                "else": 0
+              }
             }
+          }
+        }
+      },
+      "my-work-counts": {
+        "version": 1,
+        "title": {
+          "en": "Counts of my work",
+          "fa": "شمار کارهای من"
+        },
+        "description": {
+          "en": "The approvals waiting for the user, counted",
+          "fa": "شمار تأییدهای منتظر کاربر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "parameters": {
+            "source": "my-work-grid",
+            "stages": [
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "total": {
+                      "calc": "count"
+                    },
+                    "personal": {
+                      "calc": "count",
+                      "when": "row.isPersonal"
+                    },
+                    "overdue": {
+                      "calc": "count",
+                      "when": "row.isOverdue"
+                    },
+                    "withSla": {
+                      "calc": "count",
+                      "when": "!isEmpty(row.dueDate)"
+                    },
+                    "permits": {
+                      "calc": "count",
+                      "when": "row.module == 'Permit'"
+                    },
+                    "other": {
+                      "calc": "count",
+                      "when": "!(row.module in ['Permit', 'EngineeringDocument'])"
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       }

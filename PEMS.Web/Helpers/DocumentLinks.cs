@@ -14,6 +14,10 @@ namespace PEMS.Web.Helpers;
 /// <remarks>Each target page checks its own permissions; this only chooses the page. A type with no entry has no page (null): a link is never guessed.</remarks>
 public static class DocumentLinks
 {
+    /// <summary>The page of the stored document with this id (null: no such document, or its type has no page).</summary>
+    public static async Task<string?> TargetAsync(PEMS.Persistence.Context.PEMSDbContext db, int id, IReadOnlyDictionary<string, JsonNode>? targets, CancellationToken ct = default)
+        => Target(await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.AsNoTracking(db.Documents), d => d.DocumentId == id, ct), targets);
+
     public static string? Target(Document? document, IReadOnlyDictionary<string, JsonNode>? targets)
     {
         if (document is null || targets is null) return null;
@@ -40,4 +44,14 @@ public static class DocumentLinks
 
     private static object? Read(Document document, string property) => document.GetType().GetProperty(property)?.GetValue(document);
     private static string? Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) && !string.IsNullOrWhiteSpace(s) ? s : null;
+}
+
+/// <summary>SCRUM-1087: the page of a document as a target of the provider <c>link-to</c>.</summary>
+public sealed class DocumentLinkTarget : PEMS.Web.Definitions.ILinkTarget
+{
+    public string Key => "document";
+
+    public async Task<string?> PathAsync(IServiceProvider services, int id, PEMS.Web.Definitions.DataSourceRequest request, CancellationToken ct)
+        => await DocumentLinks.TargetAsync(services.GetRequiredService<PEMS.Persistence.Context.PEMSDbContext>(), id,
+            await PEMS.Web.Definitions.ModelLinks.TargetsAsync(services.GetRequiredService<PEMS.Application.Definitions.IDefinitionStore>(), ct), ct);
 }

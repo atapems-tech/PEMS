@@ -236,11 +236,9 @@ public class PersianMessagesAndTitlesTests
     }
 
     [Fact]
-    public void SearchAndWarehousePurpose_TranslateOnlyControlledText()
+    public void WarehousePurpose_TranslatesOnlyControlledText()
     {
         var l = new KeyLocalizer();
-        var item = new PEMS.Application.DTOs.GlobalSearchResultItemDto { SubLabel = "Incoming order — QA vendor", SubLabelSuffixKey = "Incoming" };
-        Assert.Equal("Incoming order — QA vendor — fa:Incoming", PEMS.Web.Navigation.SearchResultText.SubLabel(item, l));
         var fallback = new SelectiveLocalizer();
         Assert.Equal("متن رابط کاربری", PEMS.Web.Helpers.StoredValueText.Loc(fallback, "Missing_", "Known UI text"));
         Assert.Equal("Unknown status", PEMS.Web.Helpers.StoredValueText.Loc(fallback, "Missing_", "Unknown status"));

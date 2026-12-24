@@ -13,7 +13,8 @@
   },
   "payload": {
     "module": {
-      "slug": "workspace"
+      "slug": "workspace",
+      "enabled": true
     },
     "sources": {
       "executive-dashboard-data": {
@@ -23,19 +24,397 @@
           "fa": "داده‌ی داشبورد مدیریتی"
         },
         "description": {
-          "en": "Executive dashboard data",
-          "fa": "داده‌ی داشبورد مدیریتی"
+          "en": "Every section of the executive dashboard, each under the view right of its own module",
+          "fa": "همه بخش‌های داشبورد مدیریتی، هر کدام با مجوز مشاهده ماژول خودش"
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-file",
+          "provider": "object-json",
           "parameters": {
-            "model": "ExecutiveDashboard",
-            "action": "Data",
-            "args": {
-              "projectId": "param:projectId"
-            },
-            "disposition": "inline"
+            "failed": "failedSections",
+            "object": {
+              "generatedAt": "site.now",
+              "projectId": "if(isEmpty(param.projectId), null, number(param.projectId))",
+              "projects": {
+                "name": "Engineering",
+                "permission": "EngineeringDocuments.View",
+                "rows": "executive-projects",
+                "columns": {
+                  "id": "row.project",
+                  "name": "coalesce(row.name, '#' + text(row.project))",
+                  "code": "row.code",
+                  "documents": "row.total"
+                }
+              },
+              "engineering": {
+                "name": "Engineering",
+                "permission": "EngineeringDocuments.View",
+                "from": [
+                  {
+                    "source": "executive-documents",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    }
+                  },
+                  {
+                    "source": "executive-revisions",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    }
+                  }
+                ],
+                "object": {
+                  "revisionsPerDocument": "if(figures.total > 0, round(figures.totalRevisions / figures.total, 2), 0)",
+                  "buckets": {
+                    "list": [
+                      {
+                        "when": "figures.approved > 0",
+                        "columns": {
+                          "key": "'Approved'",
+                          "value": "figures.approved"
+                        }
+                      },
+                      {
+                        "when": "figures.inReview > 0",
+                        "columns": {
+                          "key": "'InReview'",
+                          "value": "figures.inReview"
+                        }
+                      },
+                      {
+                        "when": "figures.returned > 0",
+                        "columns": {
+                          "key": "'Returned'",
+                          "value": "figures.returned"
+                        }
+                      },
+                      {
+                        "when": "figures.draft > 0",
+                        "columns": {
+                          "key": "'Draft'",
+                          "value": "figures.draft"
+                        }
+                      },
+                      {
+                        "when": "figures.other > 0",
+                        "columns": {
+                          "key": "'Other'",
+                          "value": "figures.other"
+                        }
+                      }
+                    ]
+                  },
+                  "disciplines": {
+                    "rows": "executive-disciplines",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    },
+                    "columns": {
+                      "name": "coalesce(row.name, '')",
+                      "total": "row.total",
+                      "approved": "row.approved",
+                      "inReview": "row.inReview",
+                      "returned": "row.returned",
+                      "draft": "row.draft",
+                      "approvedPercent": "row.approvedPercent"
+                    }
+                  },
+                  "issuance": {
+                    "rows": "executive-issuance",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    },
+                    "maxRows": 500,
+                    "columns": {
+                      "date": "row['issued-date'] + '-01T00:00:00'",
+                      "issued": "row.number",
+                      "cumulative": "row.cumulative"
+                    }
+                  },
+                  "clientResponses": {
+                    "rows": "executive-responses",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    },
+                    "columns": {
+                      "label": "row['comment-status']",
+                      "value": "row.number"
+                    }
+                  },
+                  "projects": {
+                    "when": "isEmpty(param.projectId)",
+                    "rows": "executive-top-projects",
+                    "columns": {
+                      "projectId": "row.key",
+                      "name": "row.label",
+                      "total": "row.total",
+                      "approved": "row.approved",
+                      "approvedPercent": "row.approvedPercent",
+                      "othersCount": "row.othersCount"
+                    }
+                  },
+                  "revisionPressure": {
+                    "rows": "executive-pressure",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    },
+                    "columns": {
+                      "documentId": "row.document",
+                      "documentNo": "row['number-text']",
+                      "title": "row.title",
+                      "status": "row.state",
+                      "revisions": "row.number"
+                    }
+                  },
+                  "completeness": {
+                    "from": [
+                      {
+                        "source": "executive-completeness",
+                        "args": {
+                          "projectId": "param:projectId?"
+                        }
+                      }
+                    ],
+                    "object": {
+                      "documents": "figures.total"
+                    }
+                  }
+                }
+              },
+              "procurement": {
+                "name": "Procurement",
+                "permission": [
+                  "MaterialRequisition.View",
+                  "ProcurementPackage.View"
+                ],
+                "from": [
+                  {
+                    "source": "executive-packages",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    }
+                  },
+                  {
+                    "source": "executive-tenders",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    }
+                  },
+                  {
+                    "source": "executive-bids",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    }
+                  },
+                  {
+                    "source": "executive-contracts",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    }
+                  },
+                  {
+                    "source": "executive-ntps",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    }
+                  },
+                  {
+                    "source": "executive-orders",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    }
+                  },
+                  {
+                    "source": "executive-requisitions",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    }
+                  }
+                ],
+                "object": {
+                  "mrByStatus": {
+                    "rows": "executive-requisition-states",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    },
+                    "columns": {
+                      "label": "row.state",
+                      "value": "row.number"
+                    }
+                  },
+                  "purchaseOrderValue": {
+                    "rows": "executive-order-value",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    },
+                    "columns": {
+                      "currency": "coalesce(row.currency, '')",
+                      "value": "coalesce(row.amount, 0)",
+                      "count": "row.number"
+                    }
+                  }
+                }
+              },
+              "transmittals": {
+                "name": "Transmittals",
+                "permission": [
+                  "MaterialRequisition.View",
+                  "ProcurementPackage.View"
+                ],
+                "from": [
+                  {
+                    "source": "executive-transmittals",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    }
+                  }
+                ],
+                "object": {
+                  "byMonth": {
+                    "rows": "executive-transmittal-series",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    },
+                    "maxRows": 500,
+                    "columns": {
+                      "date": "row['transmittal-date'] + '-01T00:00:00'",
+                      "issued": "row.number",
+                      "cumulative": "row.cumulative"
+                    }
+                  }
+                }
+              },
+              "operations": {
+                "name": "Operations",
+                "permission": "WorkOrder.View",
+                "from": [
+                  {
+                    "source": "executive-work-orders"
+                  },
+                  {
+                    "source": "executive-equipment"
+                  }
+                ],
+                "object": {
+                  "byPriority": {
+                    "rows": "executive-work-order-priorities",
+                    "columns": {
+                      "label": "row.priority",
+                      "value": "row.number"
+                    }
+                  }
+                }
+              },
+              "correspondence": {
+                "name": "Correspondence",
+                "permission": "Correspondence.View",
+                "from": [
+                  {
+                    "source": "executive-letters",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    }
+                  },
+                  {
+                    "source": "executive-referrals",
+                    "args": {
+                      "projectId": "param:projectId?"
+                    }
+                  }
+                ],
+                "object": {
+                  "internal": "figures.total - figures.incoming - figures.outgoing"
+                }
+              },
+              "attention": {
+                "list": [
+                  {
+                    "when": "figures.engineering.rejectedTrue > 0",
+                    "columns": {
+                      "key": "'EngRejected'",
+                      "severity": "'High'",
+                      "rank": "0",
+                      "count": "figures.engineering.rejectedTrue",
+                      "module": "'Engineering'"
+                    }
+                  },
+                  {
+                    "when": "figures.engineering.overdue > 0",
+                    "columns": {
+                      "key": "'EngOverdue'",
+                      "severity": "'High'",
+                      "rank": "0",
+                      "count": "figures.engineering.overdue",
+                      "module": "'Engineering'"
+                    }
+                  },
+                  {
+                    "when": "figures.engineering.returnedWithComments > 0",
+                    "columns": {
+                      "key": "'EngReturned'",
+                      "severity": "'Medium'",
+                      "rank": "1",
+                      "count": "figures.engineering.returnedWithComments",
+                      "module": "'Engineering'"
+                    }
+                  },
+                  {
+                    "when": "figures.engineering.inReview > 0",
+                    "columns": {
+                      "key": "'EngInReview'",
+                      "severity": "'Info'",
+                      "rank": "2",
+                      "count": "figures.engineering.inReview",
+                      "module": "'Engineering'"
+                    }
+                  },
+                  {
+                    "when": "figures.correspondence.overdueResponses > 0",
+                    "columns": {
+                      "key": "'LetterResponseOverdue'",
+                      "severity": "'High'",
+                      "rank": "0",
+                      "count": "figures.correspondence.overdueResponses",
+                      "module": "'Correspondence'"
+                    }
+                  },
+                  {
+                    "when": "figures.correspondence.overdueReferrals > 0",
+                    "columns": {
+                      "key": "'ReferralOverdue'",
+                      "severity": "'High'",
+                      "rank": "0",
+                      "count": "figures.correspondence.overdueReferrals",
+                      "module": "'Correspondence'"
+                    }
+                  },
+                  {
+                    "when": "figures.operations.criticalWorkOrders > 0",
+                    "columns": {
+                      "key": "'CriticalWorkOrders'",
+                      "severity": "'High'",
+                      "rank": "0",
+                      "count": "figures.operations.criticalWorkOrders",
+                      "module": "'Cmms'"
+                    }
+                  },
+                  {
+                    "when": "figures.procurement.draftRequisitions > 0",
+                    "columns": {
+                      "key": "'MrDraft'",
+                      "severity": "'Info'",
+                      "rank": "2",
+                      "count": "figures.procurement.draftRequisitions",
+                      "module": "'Procurement'"
+                    }
+                  }
+                ],
+                "sort": [
+                  "rank",
+                  "-count"
+                ]
+              }
+            }
           }
         }
       },
@@ -51,14 +430,13 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-file",
+          "provider": "rows-json",
           "parameters": {
-            "model": "Notification",
-            "action": "Recent",
-            "args": {
-              "userName": "context:userName"
-            },
-            "disposition": "inline"
+            "source": "notifications-grid",
+            "maxRows": 15,
+            "texts": {
+              "openUrl": "/x/notification-open?id={notificationId}"
+            }
           }
         }
       },
@@ -74,14 +452,11 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-file",
+          "provider": "link-to",
           "parameters": {
-            "model": "Shell",
-            "action": "OpenNotification",
-            "args": {
-              "id": "param:id"
-            },
-            "disposition": "inline"
+            "target": "notification",
+            "id": "param:id",
+            "else": "/p/notifications"
           }
         }
       },
@@ -97,14 +472,10 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-file",
+          "provider": "rows-json",
           "parameters": {
-            "model": "Notification",
-            "action": "UnreadCount",
-            "args": {
-              "userName": "context:userName"
-            },
-            "disposition": "inline"
+            "source": "notification-count",
+            "first": true
           }
         }
       },
@@ -115,15 +486,19 @@
           "fa": "دیسیپلین‌ها"
         },
         "description": {
-          "en": "Disciplines",
-          "fa": "دیسیپلین‌ها"
+          "en": "The active disciplines, for the filter of the reports",
+          "fa": "دیسیپلین‌های فعال، برای فیلتر گزارش‌ها"
         },
         "payload": {
-          "kind": "grid",
-          "provider": "operation",
+          "kind": "provider",
+          "provider": "entity-options",
           "parameters": {
-            "model": "Report",
-            "action": "Disciplines"
+            "entity": "Discipline",
+            "value": "DisciplineId",
+            "label": "Name",
+            "active": "IsActive",
+            "model": "documents.item",
+            "field": "discipline"
           }
         }
       },
@@ -148,6 +523,40 @@
           }
         }
       }
+    },
+    "contents": {
+      "models": [
+        "workspace.dashboard-widget",
+        "workspace.notification"
+      ]
+    },
+    "settings": {
+      "paletteActions": [
+        {
+          "url": "/p/my-work",
+          "icon": "bi-inbox",
+          "title": {
+            "en": "My work",
+            "fa": "کارهای من"
+          }
+        },
+        {
+          "url": "/p/notifications",
+          "icon": "bi-bell",
+          "title": {
+            "en": "Notifications",
+            "fa": "اعلان‌ها"
+          }
+        },
+        {
+          "url": "/Account/ChangePassword",
+          "icon": "bi-key",
+          "title": {
+            "en": "Change password",
+            "fa": "تغییر رمز عبور"
+          }
+        }
+      ]
     }
   }
 }

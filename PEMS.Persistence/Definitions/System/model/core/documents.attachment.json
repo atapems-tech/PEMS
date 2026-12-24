@@ -1,0 +1,225 @@
+{
+  "kind": "model",
+  "key": "documents.attachment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Attachment",
+    "fa": "پیوست"
+  },
+  "description": {
+    "en": "A file of a document or a letter on the DocumentAttachments table, read only. A file of a letter is found by who may read a confidential letter, registered it or got it referred, else only when the letter is public or internal.",
+    "fa": "پرونده یک مدرک یا نامه روی جدول DocumentAttachments، فقط خواندنی. پرونده نامه را کسی پیدا می‌کند که نامه محرمانه را می‌خواند، آن را ثبت کرده یا به او ارجاع شده است؛ وگرنه فقط وقتی نامه عمومی یا داخلی باشد."
+  },
+  "payload": {
+    "model": {
+      "module": "documents",
+      "slug": "attachment",
+      "titleField": "file-name"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "DocumentAttachment",
+        "table": {
+          "name": "DocumentAttachments",
+          "key": "AttachmentId"
+        },
+        "columns": {
+          "document": "DocumentId",
+          "letter": "LetterId",
+          "project": "IntakeProjectId",
+          "file-name": "FileName",
+          "ai-summary": "AISummary",
+          "ai-keywords": "AIKeywords",
+          "ai-tags": "AITags",
+          "uploaded-at": "UploadDate"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "UploadDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "document",
+        "type": "lookup",
+        "title": {
+          "en": "Document",
+          "fa": "مدرک"
+        },
+        "target": "documents.item"
+      },
+      {
+        "slug": "letter",
+        "type": "lookup",
+        "title": {
+          "en": "Letter",
+          "fa": "نامه"
+        },
+        "target": "correspondence.letter"
+      },
+      {
+        "slug": "project",
+        "type": "lookup",
+        "title": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "target": "entity:Project",
+        "targetLabel": "ProjectName",
+        "labelWith": "model"
+      },
+      {
+        "slug": "file-name",
+        "type": "text",
+        "title": {
+          "en": "File name",
+          "fa": "نام پرونده"
+        }
+      },
+      {
+        "slug": "ai-summary",
+        "type": "text",
+        "title": {
+          "en": "Summary",
+          "fa": "خلاصه"
+        }
+      },
+      {
+        "slug": "ai-keywords",
+        "type": "text",
+        "title": {
+          "en": "Keywords",
+          "fa": "کلیدواژه‌ها"
+        }
+      },
+      {
+        "slug": "ai-tags",
+        "type": "text",
+        "title": {
+          "en": "Tags",
+          "fa": "برچسب‌ها"
+        }
+      },
+      {
+        "slug": "uploaded-at",
+        "type": "datetime",
+        "title": {
+          "en": "Uploaded",
+          "fa": "بارگذاری"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Correspondence.Approve"
+          },
+          {
+            "everyone": true,
+            "where": {
+              "letter": null
+            }
+          },
+          {
+            "everyone": true,
+            "where": {
+              "letter.confidentiality": {
+                "in": [
+                  "Public",
+                  "Internal"
+                ]
+              }
+            }
+          },
+          {
+            "everyone": true,
+            "where": {
+              "letter.registered-by": "$userId"
+            }
+          },
+          {
+            "everyone": true,
+            "where": {
+              "exists": {
+                "entity": "LetterReferral",
+                "match": {
+                  "LetterId": "letter"
+                },
+                "employee": "ReferredToEmployeeId"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "search": {
+      "type": "Attachment",
+      "title": {
+        "en": "Attachments",
+        "fa": "پیوست‌ها"
+      },
+      "icon": "bi-paperclip",
+      "fields": [
+        "file-name",
+        "ai-keywords",
+        "ai-tags",
+        "ai-summary"
+      ],
+      "weights": [
+        1,
+        0.6,
+        0.6,
+        0.4
+      ],
+      "label": "file-name",
+      "subLabel": [
+        "ai-summary"
+      ],
+      "url": [
+        "/EngineeringDocuments/Details/{document}",
+        "/Letter/Details/{letter}"
+      ],
+      "project": "project",
+      "order": [
+        "-uploaded-at"
+      ],
+      "where": {
+        "$when": [
+          {
+            "without": "EngineeringDocuments.ViewAllDisciplines",
+            "where": {
+              "$or": [
+                {
+                  "document.discipline": "$userDisciplines"
+                },
+                {
+                  "document.discipline": null
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

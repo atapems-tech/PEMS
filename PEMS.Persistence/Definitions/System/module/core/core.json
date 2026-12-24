@@ -45,6 +45,7 @@
         "core.tender-invitation-dispatch",
         "core.tender-invited-vendor",
         "core.vendor",
+        "core.project",
         "core.vendor-qualification"
       ],
       "screens": [

@@ -34,7 +34,8 @@
           "raised-date": "RaisedDate",
           "required-response-date": "RequiredResponseDate",
           "status": "Status",
-          "priority": "Priority"
+          "priority": "Priority",
+          "description": "Description"
         },
         "system": {
           "is-active": "IsActive",
@@ -137,6 +138,15 @@
           "fa": "اولویت"
         },
         "maxLength": 20
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "multiline": true
       }
     ],
     "access": {
@@ -214,6 +224,35 @@
           }
         }
       }
+    },
+    "search": {
+      "type": "TechnicalQuery",
+      "title": {
+        "en": "Technical queries",
+        "fa": "پرسش‌های فنی (TQ)"
+      },
+      "icon": "bi-question-circle",
+      "fields": [
+        "query-number",
+        "subject",
+        "description"
+      ],
+      "weights": [
+        1,
+        0.8,
+        0.5
+      ],
+      "label": "query-number",
+      "subLabel": [
+        "subject",
+        "discipline.Name",
+        "status"
+      ],
+      "url": "/TechnicalQuery/Details/{id}",
+      "project": "project",
+      "order": [
+        "-raised-date"
+      ]
     }
   }
 }

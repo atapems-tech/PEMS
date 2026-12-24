@@ -1,0 +1,123 @@
+{
+  "kind": "model",
+  "key": "permits.gas-reading",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قرائت گاز",
+    "en": "Gas reading"
+  },
+  "description": {
+    "fa": "مقدار یک پارامتر در یک تست گاز و نتیجه‌ی آن.",
+    "en": "The value of one parameter in a gas test and its result."
+  },
+  "payload": {
+    "model": {
+      "module": "permits",
+      "slug": "gas-reading",
+      "titleField": "parameter"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "GasReading",
+        "table": {
+          "name": "GasReadings",
+          "key": "GasReadingId"
+        },
+        "write": true,
+        "columns": {
+          "gas-test": "GasTestId",
+          "parameter": "Parameter",
+          "value": "Value",
+          "unit": "Unit",
+          "result": "Result"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "gas-test",
+        "type": "lookup",
+        "title": {
+          "fa": "تست گاز",
+          "en": "Gas test"
+        },
+        "target": "permits.gas-test",
+        "required": true
+      },
+      {
+        "slug": "parameter",
+        "type": "text",
+        "title": {
+          "fa": "پارامتر",
+          "en": "Parameter"
+        },
+        "required": true
+      },
+      {
+        "slug": "value",
+        "type": "decimal",
+        "title": {
+          "fa": "مقدار",
+          "en": "Value"
+        },
+        "precision": 18,
+        "scale": 2,
+        "required": true
+      },
+      {
+        "slug": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "required": true
+      },
+      {
+        "slug": "result",
+        "type": "text",
+        "title": {
+          "fa": "نتیجه",
+          "en": "Result"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Permit.View"
+          }
+        ]
+      },
+      "gates": {
+        "create": {
+          "permission": "GasTest.Create"
+        }
+      }
+    }
+  }
+}

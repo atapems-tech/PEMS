@@ -120,7 +120,7 @@ public class EngineRegistrationsTests
 
         var search = Added(BeforeSearch);
         Assert.Single(search);
-        Assert.Equal(search, Added(s => EngineRegistrations.AddModelEngineSearch(s)));
+        Assert.Contains(search[0], Added(s => EngineRegistrations.AddModelEngineSearch(s)));   // SCRUM-1087: the seam grew by the typed search and its rows
 
         var jobs = Added(s => BeforeJobs(s, config));
         Assert.Equal(3, jobs.Count);   // the change-token source and the configure step of the options, then the hosted service

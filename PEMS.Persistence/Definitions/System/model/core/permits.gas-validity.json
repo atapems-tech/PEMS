@@ -1,0 +1,82 @@
+{
+  "kind": "model",
+  "key": "permits.gas-validity",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دوره‌ی اعتبار تست گاز",
+    "en": "Gas test validity"
+  },
+  "description": {
+    "fa": "مدت اعتبار تست گاز به دقیقه؛ بدون نوع مجوز برای همه است.",
+    "en": "How many minutes a gas test is valid; without a permit type it holds for all."
+  },
+  "payload": {
+    "model": {
+      "module": "permits",
+      "slug": "gas-validity",
+      "titleField": "permit-type"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "GasTestValidityRule",
+        "table": {
+          "name": "GasTestValidityRules",
+          "key": "GasTestValidityRuleId"
+        },
+        "write": true,
+        "columns": {
+          "permit-type": "PermitType",
+          "validity-minutes": "ValidityMinutes"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "permit-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع مجوز",
+          "en": "Permit type"
+        }
+      },
+      {
+        "slug": "validity-minutes",
+        "type": "number",
+        "title": {
+          "fa": "اعتبار (دقیقه)",
+          "en": "Validity (minutes)"
+        },
+        "required": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Permit.View"
+          }
+        ]
+      }
+    }
+  }
+}

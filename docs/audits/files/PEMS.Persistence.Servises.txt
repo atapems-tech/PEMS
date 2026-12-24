@@ -36,8 +36,6 @@ PEMS.Persistence/Servises/OrganizationValidationService.cs | fix | 502a9ae057 | 
 PEMS.Persistence/Servises/PermissionMatrixEditor.cs | clean | 8eabdde655 |  | 
 PEMS.Persistence/Servises/PermissionService.cs | fix | 541b157cdf | module-names 13 | 
 PEMS.Persistence/Servises/PostingScope.cs | clean | bb55afd5d7 |  | 
-PEMS.Persistence/Servises/ProductionDowntimeService.cs | fix | f52c28f44e | module-code 91 | 
-PEMS.Persistence/Servises/ProductionTargetService.cs | fix | 6f7179717e | module-code 102 | 
 PEMS.Persistence/Servises/ProjectService.cs | clean | 6fdc37cbeb |  | 
 PEMS.Persistence/Servises/RecoveryEventService.cs | clean | 11aac574e4 |  | 
 PEMS.Persistence/Servises/RichTextSanitizerService.cs | clean | a1feef7002 |  | 

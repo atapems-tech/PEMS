@@ -371,6 +371,7 @@ public sealed class PageDefinitionKind : IDefinitionKind
                             if (!firstRow && !(rec["idField"] is JsonValue iv && iv.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)iv))) errors.Add(new(at + "/bindings/record/idField", "required", "Def_Err_Required", "idField names the row property of the id."));
                             if (!firstRow && !(rec["id"] is JsonValue idv2 && idv2.GetValueKind() == JsonValueKind.String)) errors.Add(new(at + "/bindings/record/id", "required", "Def_Err_Required", "id is text, usually {{params.id}}."));
                             if (rec["map"] is { } map && !(map is JsonObject mo && mo.All(m => m.Value is JsonValue mv && mv.GetValueKind() == JsonValueKind.String))) errors.Add(new(at + "/bindings/record/map", "wrong-type", "Def_Err_Type", "map is an object: option name to row property."));
+                            RecordNumberText.Check(rec[RecordNumberText.Key], rec["map"], at + "/bindings/record", errors);   // SCRUM-1087
                             if (rec["showWhen"] is { } showWhen)
                             {
                                 if (showWhen is JsonValue swv && swv.GetValueKind() == JsonValueKind.String)
@@ -388,7 +389,7 @@ public sealed class PageDefinitionKind : IDefinitionKind
                                     if (inputValue is JsonObject) DataSourceDefinitionKind.CheckLabel(inputValue, at + "/bindings/record/empty/" + inputName, errors);
                                     else if (inputValue is not JsonValue) errors.Add(new(at + "/bindings/record/empty/" + inputName, "wrong-type", "Def_Err_Type", "An empty input is a fa/en text or a value."));
                             }
-                            foreach (var extra in rec.Select(x => x.Key).Where(k => k is not ("source" or "idField" or "id" or "map" or "first" or "showWhen" or "empty"))) errors.Add(new(at + "/bindings/record/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a record binding."));
+                            foreach (var extra in rec.Select(x => x.Key).Where(k => k is not ("source" or "idField" or "id" or "map" or "first" or "showWhen" or "empty" or RecordNumberText.Key))) errors.Add(new(at + "/bindings/record/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a record binding."));
                         }
                 }
 

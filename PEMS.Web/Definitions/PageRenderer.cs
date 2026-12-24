@@ -1134,7 +1134,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         if (result.Items is not { Count: > 0 }) return null;
         var row = JsonSerializer.SerializeToNode(result.Items[0]) as JsonObject;
         if (row is null) return null;
-        return AsText(row);
+        return RecordNumberText.Apply(AsText(row), record);   // SCRUM-1087: "numbers"
     }
 
     /// <summary>A row with every value as text (null is empty), as the record of a details part sees it.</summary>

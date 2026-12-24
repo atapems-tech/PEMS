@@ -163,3 +163,41 @@ Checked against the code of main on 2026-12-24. R3 is gone: the refusals of the 
 | T14 | Limitation | The downloaded templates were named rcm-strategies-template and rcm-assignments-template | strategy-import-template and strategy-assignment-import-template | accept? |
 | T15 | Improvement | The coverage page listed any 100 critical tags without a strategy, and its figures could be 10 seconds old | The first 100 by tag number, figures of the moment; the file name of the CSV carries the date | - |
 | T16 | Limitation | The coverage page read a tag register of any size | It is refused when there are more than 50,000 active tags | accept? |
+
+## Workspace, home and reports (B6: SCRUM-1087, 1092, 1094, 1101, 1102, 1103, 1117)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| H1 | Limitation | The figures of the engineering, work order and operations reports were shown to every signed-in user | they ask for the View right of the module (EngineeringDocuments, WorkOrder, Production), as the VDR report does | accept? |
+| H2 | Limitation | A custom range without both days gave an error text on the operations report | the tiles show zero | accept? |
+| H3 | Improvement | The procurement pipeline showed one purchase order of a contract, and stopped at 5,000 tenders | it lists all purchase orders of the contract | - |
+| H4 | Improvement | The contract status of the pipeline was an English code | it is shown in the language of the user | - |
+| H5 | Improvement | The home widget "Recently created documents" showed document names to every signed-in user | it shows them only to users with the view right of documents | - |
+| H6 | Improvement | The quick setup page was partly English and had no link for some steps | it is Persian and English; equipment, materials, documents and maintenance master data have links | - |
+| H7 | Limitation | The home table of disciplines showed discipline names to every signed-in user | the names need the right to read them; the counts stay for all | accept? |
+| H8 | Improvement | The statuses of the requisitions on the executive dashboard were partly English codes | they are shown in the language of the user | - |
+| H11 | Limitation | The search showed a letter that was public or internal, or referred to the user, in every state, drafts too | it shows the letters the user may open | accept? |
+| H12 | Limitation | The search showed documents and revisions of the own discipline to every signed-in user | the view right of documents is needed; form pickers are as before | accept? |
+| H13 | Limitation | A person could be found in a form by e-mail address, and the hit showed the job title | only for users with the right to read these fields | accept? |
+| H14 | Limitation | The search showed inactive contracts and requisitions, and marked spare parts with low stock | inactive ones are not found; the mark is not shown | accept? |
+
+## Permits (B7: SCRUM-1120, 1122, 1123, 1124)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| B7-1 | Improvement | The checks of the execution gate, the authority notices and the refusals were Persian only | Persian or English, in the language of the user | - |
+| B7-2 | Improvement | A gas test with an unreadable time was not refused with a clear text | it is refused: "The time of the test is not valid" | - |
+| B7-3 | Limitation | The location choice of a new permit showed code and path | it shows the path only | accept? |
+| B7-4 | Limitation | Suspend, close, cancel, revoke, isolation, gas test and SIMOPS steps from a wrong status named the statuses in the refusal | the general text of the flow says that the step is not possible from this status | accept? |
+| B7-5 | Limitation | A custom role with a permit right (submit, approve, reject, issue) but without Permit.View could take that step by address | it needs Permit.View too. No shipped role is like this | accept? |
+| B7-6 | Limitation | A user without the right to approve who sent a decision by address read which right was missing | a general "not allowed" text; the page never offered the button | accept? |
+| B7-7 | Improvement | The default gas limits, requirements and SIMOPS rules were added only to an empty table | a missing default is added at start; stored rows, also inactive ones, are never changed | - |
+
+## Production planning (SCRUM-1373)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| PP1 | Improvement | "Now" and "today" were UTC, but a run is started in local time: an open run or stop counted too few minutes, and after midnight the day was still yesterday | the clock of the server, as the runs are written | - |
+| PP2 | Improvement | A shortage check of an order whose recipe has a base quantity of zero ended in an error | the needed quantity is zero | - |
+| PP3 | Improvement | A period with a wrong date text gave no useful answer (not checked what it showed) | the default period is shown | - |
+| PP4 | Improvement | A percentage exactly between two values was rounded to the even one | it is rounded up, as everywhere else | - |

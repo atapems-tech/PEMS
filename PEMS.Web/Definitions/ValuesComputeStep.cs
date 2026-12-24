@@ -23,7 +23,7 @@ namespace PEMS.Web.Definitions;
 // step fills and stores; a refusal text kept on a row):
 //   "texts": { "subject": { "fa": "دعوت به {Number}", "en": "Invitation to {Number}" } }
 // With texts or refuse, values may be left out. The third root is site: the organisation that runs this installation (name, address, phone, website; the letterhead settings of the server), so a
-// text may carry its name: "values": { "company": "site.name" }. A setting that is not made reads as an empty text. SCRUM-1364: site.mail is true while the mail sender of the server is on.
+// text may carry its name: "values": { "company": "site.name" }. A setting that is not made reads as an empty text. site.ai is true when the settings of the AI service are made (SCRUM-1087). SCRUM-1364: site.mail is true while the mail sender of the server is on.
 // SCRUM-1350: message, { fa, en } with {name} for a value of the step or one it worked out: when this is the last step of the action, the message is shown in place of the success text of the
 // action (how many rows were written and how many were left out):
 //   "message": { "fa": "{made} ردیف ساخته شد", "en": "{made} rows were made" }
@@ -42,6 +42,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
         return new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["name"] = section?["CompanyName"] ?? "", ["address"] = section?["Address"] ?? "", ["phone"] = section?["Phone"] ?? "", ["website"] = section?["Website"] ?? "",
+            ["ai"] = !string.IsNullOrWhiteSpace(configuration?["Ollama:Url"]) && !string.IsNullOrWhiteSpace(configuration?["Ollama:Model"]),   // SCRUM-1087: the settings of the AI service are made (not that it answers)
             ["mail"] = mail is { IsEnabled: true },   // SCRUM-1364: whether the mail sender of the server is switched on (what mail.check asks)
         };
     }

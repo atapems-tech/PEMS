@@ -12,7 +12,7 @@ public interface IGlobalSearchService
         string entityType, string query, int page = 1, int pageSize = 20, int? projectId = null);
 
     // فهرست تمام موجودیت‌هایی که تا این لحظه در سیستم ثبت شده‌اند (برای UI/مستندسازی/تست)
-    IReadOnlyList<SearchEntityTypeDto> GetRegisteredEntityTypes();
+    Task<IReadOnlyList<SearchEntityTypeDto>> TypesAsync(CancellationToken ct = default);
 
     // SCRUM-64 (command palette, /GlobalSearch page): searches every navigable provider whose access rule the current
     // user passes, page 1 each, and keeps only results that open a page. Providers the user may not open are not run.

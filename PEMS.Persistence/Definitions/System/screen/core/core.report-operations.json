@@ -213,11 +213,13 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                    "idField": "field",
-                    "id": "TotalOutputQuantity",
+                    "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalOutputQuantity"
+                    },
+                    "numbers": {
+                      "value": 1
                     }
                   }
                 },
@@ -242,11 +244,13 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                    "idField": "field",
-                    "id": "AcceptedQuantity",
+                    "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "AcceptedQuantity"
+                    },
+                    "numbers": {
+                      "value": 1
                     }
                   }
                 },
@@ -270,11 +274,13 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                    "idField": "field",
-                    "id": "RejectedQuantity",
+                    "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "RejectedQuantity"
+                    },
+                    "numbers": {
+                      "value": 1
                     }
                   }
                 },
@@ -298,11 +304,13 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                    "idField": "field",
-                    "id": "PendingQcQuantity",
+                    "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "PendingQcQuantity"
+                    },
+                    "numbers": {
+                      "value": 1
                     }
                   }
                 },
@@ -326,11 +334,13 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                    "idField": "field",
-                    "id": "BlockedQuantity",
+                    "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "BlockedQuantity"
+                    },
+                    "numbers": {
+                      "value": 1
                     }
                   }
                 },
@@ -354,11 +364,13 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                    "idField": "field",
-                    "id": "TotalLossQuantity",
+                    "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalLossQuantity"
+                    },
+                    "numbers": {
+                      "value": 1
                     }
                   }
                 },
@@ -398,11 +410,13 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                    "idField": "field",
-                    "id": "TotalTargetQuantity",
+                    "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalTargetQuantity"
+                    },
+                    "numbers": {
+                      "value": 1
                     }
                   }
                 },
@@ -426,11 +440,13 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                    "idField": "field",
-                    "id": "TotalOutputQuantity",
+                    "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "TotalOutputQuantity"
+                    },
+                    "numbers": {
+                      "value": 1
                     }
                   }
                 },
@@ -453,11 +469,13 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                    "idField": "field",
-                    "id": "VarianceQuantity",
+                    "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+                    "first": true,
                     "map": {
-                      "value": "value"
+                      "value": "VarianceQuantity"
+                    },
+                    "numbers": {
+                      "value": 1
                     }
                   }
                 },
@@ -489,48 +507,279 @@
       }
     },
     "sources": {
-      "report-material-items": {
+      "report-operations-output": {
         "version": 1,
         "title": {
-          "en": "Material items",
-          "fa": "اقلام مواد"
+          "en": "Production output of a period",
+          "fa": "تولید یک دوره"
         },
         "description": {
-          "en": "Material items",
-          "fa": "اقلام مواد"
+          "en": "The output of the period in total and by the quality status of its batch",
+          "fa": "تولید دوره در مجموع و به تفکیک وضعیت کیفی بچ"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
+          "permission": "Production.View",
           "parameters": {
-            "model": "Report",
-            "action": "MaterialItems"
+            "recordType": "production.output",
+            "where": {
+              "transaction-date": {
+                "period": {
+                  "type": "param:periodType?",
+                  "from": "param:anchorOrFrom?",
+                  "to": "param:toDate?"
+                }
+              },
+              "material": "param:materialItemId?",
+              "run": {
+                "byParam": "productionWorkCenterId",
+                "other": {
+                  "inRows": {
+                    "model": "production.run",
+                    "where": {
+                      "$or": [
+                        {
+                          "work-center": "param:productionWorkCenterId"
+                        },
+                        {
+                          "work-center": null,
+                          "order.work-center": "param:productionWorkCenterId"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "output",
+                "fn": "sum",
+                "field": "quantity"
+              },
+              {
+                "name": "accepted",
+                "fn": "sum",
+                "field": "quantity",
+                "where": {
+                  "batch.quality-status": "released"
+                }
+              },
+              {
+                "name": "rejected",
+                "fn": "sum",
+                "field": "quantity",
+                "where": {
+                  "batch.quality-status": "rejected"
+                }
+              },
+              {
+                "name": "blocked",
+                "fn": "sum",
+                "field": "quantity",
+                "where": {
+                  "batch.quality-status": "blocked"
+                }
+              },
+              {
+                "name": "pending",
+                "fn": "sum",
+                "field": "quantity",
+                "where": {
+                  "batch.quality-status": {
+                    "in": [
+                      "produced",
+                      "awaiting-qc"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "one",
+                "fn": "expr",
+                "expr": "1"
+              }
+            ]
           }
         }
       },
-      "report-operations-grid": {
+      "report-operations-loss": {
         "version": 1,
         "title": {
-          "en": "Operations report rows",
-          "fa": "ردیف‌های گزارش عملیات"
+          "en": "Production losses of a period",
+          "fa": "ضایعات یک دوره"
         },
         "description": {
-          "en": "Operations report rows",
-          "fa": "ردیف‌های گزارش عملیات"
+          "en": "The losses of the period; a loss belongs to a run, so the material filter does not apply",
+          "fa": "ضایعات دوره؛ ضایعات به اجرا تعلق دارد، پس فیلتر مواد روی آن اعمال نمی‌شود"
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record-aggregate",
+          "permission": "Production.View",
           "parameters": {
-            "model": "Report",
-            "action": "Operations",
+            "recordType": "production.loss",
+            "where": {
+              "transaction-date": {
+                "period": {
+                  "type": "param:periodType?",
+                  "from": "param:anchorOrFrom?",
+                  "to": "param:toDate?"
+                }
+              },
+              "run": {
+                "byParam": "productionWorkCenterId",
+                "other": {
+                  "inRows": {
+                    "model": "production.run",
+                    "where": {
+                      "$or": [
+                        {
+                          "work-center": "param:productionWorkCenterId"
+                        },
+                        {
+                          "work-center": null,
+                          "order.work-center": "param:productionWorkCenterId"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "loss",
+                "fn": "sum",
+                "field": "quantity"
+              },
+              {
+                "name": "one",
+                "fn": "expr",
+                "expr": "1"
+              }
+            ]
+          }
+        }
+      },
+      "report-operations-target": {
+        "version": 1,
+        "title": {
+          "en": "Production targets of a period",
+          "fa": "هدف‌های تولید یک دوره"
+        },
+        "description": {
+          "en": "The active production targets of the period",
+          "fa": "هدف‌های فعال تولید در دوره"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Production.View",
+          "parameters": {
+            "recordType": "production.target",
+            "where": {
+              "is-active": true,
+              "target-date": {
+                "period": {
+                  "type": "param:periodType?",
+                  "from": "param:anchorOrFrom?",
+                  "to": "param:toDate?"
+                }
+              },
+              "material": "param:materialItemId?",
+              "work-center": "param:productionWorkCenterId?"
+            },
+            "measures": [
+              {
+                "name": "target",
+                "fn": "sum",
+                "field": "target-quantity"
+              },
+              {
+                "name": "one",
+                "fn": "expr",
+                "expr": "1"
+              }
+            ]
+          }
+        }
+      },
+      "report-operations-totals": {
+        "version": 1,
+        "title": {
+          "en": "Operations report totals",
+          "fa": "جمع‌های گزارش عملیات"
+        },
+        "description": {
+          "en": "Output, quality, losses, target and variance of the period in one row",
+          "fa": "تولید، کیفیت، ضایعات، هدف و انحراف دوره در یک ردیف"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Production.View",
+          "parameters": {
+            "source": "report-operations-output",
             "args": {
-              "periodType": "param:periodType",
-              "anchorOrFrom": "param:anchorOrFrom",
-              "toDate": "param:toDate",
-              "productionWorkCenterId": "param:productionWorkCenterId",
-              "materialItemId": "param:materialItemId"
-            }
+              "periodType": "param:periodType?",
+              "anchorOrFrom": "param:anchorOrFrom?",
+              "toDate": "param:toDate?",
+              "productionWorkCenterId": "param:productionWorkCenterId?",
+              "materialItemId": "param:materialItemId?"
+            },
+            "stages": [
+              {
+                "join": {
+                  "source": "report-operations-loss",
+                  "args": {
+                    "periodType": "param:periodType?",
+                    "anchorOrFrom": "param:anchorOrFrom?",
+                    "toDate": "param:toDate?",
+                    "productionWorkCenterId": "param:productionWorkCenterId?"
+                  },
+                  "match": {
+                    "one": "one"
+                  },
+                  "columns": {
+                    "loss": "loss"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "join": {
+                  "source": "report-operations-target",
+                  "args": {
+                    "periodType": "param:periodType?",
+                    "anchorOrFrom": "param:anchorOrFrom?",
+                    "toDate": "param:toDate?",
+                    "productionWorkCenterId": "param:productionWorkCenterId?",
+                    "materialItemId": "param:materialItemId?"
+                  },
+                  "match": {
+                    "one": "one"
+                  },
+                  "columns": {
+                    "target": "target"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "compute": {
+                  "TotalOutputQuantity": "coalesce(row.output, 0)",
+                  "AcceptedQuantity": "coalesce(row.accepted, 0)",
+                  "RejectedQuantity": "coalesce(row.rejected, 0)",
+                  "BlockedQuantity": "coalesce(row.blocked, 0)",
+                  "PendingQcQuantity": "coalesce(row.pending, 0)",
+                  "TotalLossQuantity": "row.loss",
+                  "TotalTargetQuantity": "row.target",
+                  "VarianceQuantity": "row.target == 0 ? null : coalesce(row.output, 0) - row.target"
+                }
+              }
+            ]
           }
         }
       },
@@ -541,15 +790,45 @@
           "fa": "مراکز کاری"
         },
         "description": {
-          "en": "Work centers",
-          "fa": "مراکز کاری"
+          "en": "The active work centers, code and name",
+          "fa": "مراکز کار فعال، کد و نام"
         },
         "payload": {
-          "kind": "grid",
-          "provider": "operation",
+          "kind": "provider",
+          "provider": "entity-options",
           "parameters": {
-            "model": "Report",
-            "action": "WorkCenters"
+            "entity": "ProductionWorkCenter",
+            "value": "ProductionWorkCenterId",
+            "label": "{Code} {Name}",
+            "active": "IsActive",
+            "orderBy": [
+              "Code"
+            ],
+            "model": "production.target",
+            "field": "work-center"
+          }
+        }
+      },
+      "report-material-items": {
+        "version": 1,
+        "title": {
+          "en": "Material items",
+          "fa": "اقلام مواد"
+        },
+        "description": {
+          "en": "The active materials by code",
+          "fa": "قلم‌های فعال مواد بر اساس کد"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "MaterialItem",
+            "value": "MaterialItemId",
+            "label": "MaterialCode",
+            "active": "IsActive",
+            "model": "production.output",
+            "field": "material"
           }
         }
       }

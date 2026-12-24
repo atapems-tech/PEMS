@@ -1,5 +1,6 @@
 using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.Domain.Entities;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
@@ -64,14 +65,18 @@ public class DocumentLinksTests
         db.Add(new EngineeringDocument { DocumentId = 1, DocumentNo = "PEMS-001-PR-DWG-0001" });
         await db.SaveChangesAsync();
 
-        var shell = new PEMS.Web.Functions.Workspace.ShellFunctions(null!, null!, db, new PEMS.Tests.TestSupport.StubDefinitionStore(
+        PEMS.Application.Definitions.IDefinitionStore store = new PEMS.Tests.TestSupport.StubDefinitionStore(
             new PEMS.Application.Definitions.PublishedDefinition("module", "core", "core", 1, PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "core").ToJsonString(), "h"),
             new PEMS.Application.Definitions.PublishedDefinition("model", "documents.item", "core", 1, PEMS.Tests.TestSupport.ShippedDefinitions.Payload("model", "documents.item").ToJsonString(), "h2"),
-            new PEMS.Application.Definitions.PublishedDefinition("model", "vdr.item", "core", 1, PEMS.Tests.TestSupport.ShippedDefinitions.Payload("model", "vdr.item").ToJsonString(), "h3")));
+            new PEMS.Application.Definitions.PublishedDefinition("model", "vdr.item", "core", 1, PEMS.Tests.TestSupport.ShippedDefinitions.Payload("model", "vdr.item").ToJsonString(), "h3"));
+        // GET /x/document-open: the shipped definition over the provider link-to (SCRUM-1087)
+        var services = new ServiceCollection().AddSingleton<PEMS.Web.Definitions.ILinkTarget, DocumentLinkTarget>().AddSingleton(db).AddSingleton(store).BuildServiceProvider();
+        Task<string?> Open(int id) => PEMS.Web.Definitions.LinkToProvider.PathAsync(services, ShippedDefinitions.Payload("data-source", "document-open")["parameters"]!.AsObject(),
+            new PEMS.Web.Definitions.DataSourceRequest("en", [], null, new Dictionary<string, string?>(), new Dictionary<string, string?> { ["id"] = id.ToString() }), CancellationToken.None);
 
-        Assert.Equal("/VDR/Details/6", (await shell.OpenDocumentAsync(6)).RedirectUrl);
-        Assert.Equal("/EngineeringDocuments/Details/1", (await shell.OpenDocumentAsync(1)).RedirectUrl);
-        Assert.False((await shell.OpenDocumentAsync(999)).Success);
+        Assert.Equal("/VDR/Details/6", await Open(6));
+        Assert.Equal("/EngineeringDocuments/Details/1", await Open(1));
+        Assert.Null(await Open(999));
     }
 
     private static string Read(params string[] parts)

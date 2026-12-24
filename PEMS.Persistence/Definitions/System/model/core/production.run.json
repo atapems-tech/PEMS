@@ -848,6 +848,646 @@
             }
           }
         }
+      },
+      "production-run-variance": {
+        "version": 1,
+        "title": {
+          "en": "Production run variance",
+          "fa": "واریانس برنامه و واقعی اجرا"
+        },
+        "description": {
+          "en": "Planned BOM gross requirements versus actual consumed inputs for one production run",
+          "fa": "مقایسه مصرف برنامه‌ریزی‌شده BOM با مصرف واقعی ورودی‌ها در یک اجرای تولید"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-sets",
+          "permission": "Production.View",
+          "parameters": {
+            "recordType": "production.run",
+            "sets": {
+              "run": {
+                "model": "production.run",
+                "fields": {
+                  "id": "id",
+                  "order": "order"
+                },
+                "where": {
+                  "id": "param:id"
+                }
+              },
+              "order": {
+                "model": "production.order",
+                "fields": {
+                  "id": "id",
+                  "material": "material",
+                  "quantity": "planned-quantity"
+                },
+                "by": {
+                  "field": "id",
+                  "set": "run",
+                  "column": "order"
+                }
+              },
+              "product": {
+                "model": "warehouse.material-item",
+                "fields": {
+                  "id": "id",
+                  "code": "material-code"
+                },
+                "by": {
+                  "field": "id",
+                  "set": "order",
+                  "column": "material"
+                }
+              },
+              "recipe": {
+                "entity": "ProductionRecipe",
+                "fields": {
+                  "id": "ProductionRecipeId",
+                  "code": "Code",
+                  "product": "ProductCode",
+                  "version": "VersionNumber",
+                  "base": "BaseOutputQuantity"
+                },
+                "where": {
+                  "IsActive": true
+                },
+                "when": "not isEmpty(sets.product.first.code) and (lower(row.product) == lower(sets.product.first.code) or lower(row.code) == lower(sets.product.first.code))",
+                "sort": [
+                  "-version",
+                  "code"
+                ],
+                "limit": 1
+              },
+              "made": {
+                "model": "production.output",
+                "fields": {
+                  "quantity": "quantity"
+                },
+                "by": {
+                  "field": "run",
+                  "set": "run",
+                  "column": "id"
+                },
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "quantity": {
+                      "fn": "sum",
+                      "expr": "row.quantity"
+                    }
+                  }
+                }
+              },
+              "goal": {
+                "rows": [
+                  {}
+                ],
+                "add": {
+                  "quantity": "coalesce(sets.made.first.quantity, 0) > 0 ? sets.made.first.quantity : coalesce(sets.order.first.quantity, 0) > 0 ? sets.order.first.quantity : sets.recipe.first.base"
+                }
+              },
+              "items": {
+                "entity": "ProductionRecipeItem",
+                "fields": {
+                  "id": "ProductionRecipeItemId",
+                  "sequence": "SequenceNo",
+                  "material": "MaterialCode",
+                  "name": "MaterialName",
+                  "unit": "Unit",
+                  "per": "StandardQuantityPerBase",
+                  "scrap": "ScrapAllowancePercent",
+                  "critical": "IsCritical"
+                },
+                "by": {
+                  "field": "ProductionRecipeId",
+                  "set": "recipe",
+                  "column": "id"
+                },
+                "add": {
+                  "net": "sets.recipe.first.base > 0 ? round(row.per * (sets.goal.first.quantity / sets.recipe.first.base), 4) : 0",
+                  "gross": "round(row.net * (1 + row.scrap / 100), 4)",
+                  "materialKey": "'#' + upper(trim(coalesce(row.material, '')))",
+                  "unitKey": "'#' + upper(trim(coalesce(row.unit, '')))"
+                },
+                "sort": [
+                  "sequence",
+                  "id"
+                ]
+              },
+              "plan": {
+                "from": "items",
+                "group": {
+                  "by": [
+                    "materialKey",
+                    "unitKey"
+                  ],
+                  "measures": {
+                    "code": {
+                      "fn": "first",
+                      "expr": "row.material"
+                    },
+                    "name": {
+                      "fn": "first",
+                      "expr": "row.name"
+                    },
+                    "unit": {
+                      "fn": "first",
+                      "expr": "row.unit"
+                    },
+                    "planned": {
+                      "fn": "sum",
+                      "expr": "row.gross"
+                    }
+                  }
+                }
+              },
+              "named": {
+                "from": "plan",
+                "group": {
+                  "by": [
+                    "materialKey"
+                  ],
+                  "measures": {
+                    "lines": {
+                      "fn": "count",
+                      "expr": "1"
+                    }
+                  }
+                }
+              },
+              "inputs": {
+                "model": "production.input",
+                "fields": {
+                  "id": "id",
+                  "material": "material",
+                  "uom": "uom",
+                  "quantity": "quantity"
+                },
+                "by": {
+                  "field": "run",
+                  "set": "run",
+                  "column": "id"
+                }
+              },
+              "materials": {
+                "model": "warehouse.material-item",
+                "fields": {
+                  "id": "id",
+                  "code": "material-code"
+                },
+                "by": {
+                  "field": "id",
+                  "set": "inputs",
+                  "column": "material"
+                }
+              },
+              "units": {
+                "entity": "MaterialUOM",
+                "fields": {
+                  "id": "MaterialUOMId",
+                  "code": "Code"
+                }
+              },
+              "consumed": {
+                "from": "inputs",
+                "join": {
+                  "item": {
+                    "set": "materials",
+                    "on": "row.material"
+                  },
+                  "measure": {
+                    "set": "units",
+                    "on": "row.uom"
+                  }
+                },
+                "add": {
+                  "code": "coalesce(item.code, '')",
+                  "unit": "coalesce(measure.code, '')",
+                  "materialKey": "'#' + upper(trim(coalesce(row.code, '')))",
+                  "unitKey": "'#' + upper(trim(coalesce(row.unit, '')))"
+                },
+                "group": {
+                  "by": [
+                    "materialKey",
+                    "unitKey"
+                  ],
+                  "measures": {
+                    "code": {
+                      "fn": "first",
+                      "expr": "row.code"
+                    },
+                    "unit": {
+                      "fn": "first",
+                      "expr": "row.unit"
+                    },
+                    "quantity": {
+                      "fn": "sum",
+                      "expr": "row.quantity"
+                    }
+                  }
+                }
+              },
+              "outside": {
+                "from": "consumed",
+                "join": {
+                  "line": {
+                    "set": "plan",
+                    "on": {
+                      "materialKey": "row.materialKey",
+                      "unitKey": "row.unitKey"
+                    }
+                  },
+                  "known": {
+                    "set": "named",
+                    "on": {
+                      "materialKey": "row.materialKey"
+                    }
+                  }
+                },
+                "when": "isEmpty(line)",
+                "add": {
+                  "mismatch": "not isEmpty(known)"
+                }
+              },
+              "mismatched": {
+                "from": "outside",
+                "when": "row.mismatch",
+                "group": {
+                  "by": [
+                    "materialKey"
+                  ],
+                  "measures": {
+                    "lines": {
+                      "fn": "count",
+                      "expr": "1"
+                    }
+                  }
+                }
+              },
+              "compared": {
+                "from": "plan",
+                "join": {
+                  "found": {
+                    "set": "consumed",
+                    "on": {
+                      "materialKey": "row.materialKey",
+                      "unitKey": "row.unitKey"
+                    }
+                  },
+                  "mixed": {
+                    "set": "mismatched",
+                    "on": {
+                      "materialKey": "row.materialKey"
+                    }
+                  }
+                },
+                "add": {
+                  "materialCode": "row.code",
+                  "materialName": "row.name",
+                  "plannedGrossQuantity": "row.planned",
+                  "actualInputQuantity": "coalesce(found.quantity, 0)",
+                  "varianceQuantity": "isEmpty(mixed) ? round(row.actualInputQuantity - row.planned, 4) : null",
+                  "variancePercent": "isEmpty(mixed) and row.planned > 0 ? round(row.varianceQuantity / row.planned * 100, 2) : null",
+                  "status": "not isEmpty(mixed) ? 'UnitMismatch' : row.varianceQuantity == 0 ? 'OnTarget' : row.varianceQuantity > 0 ? 'Over' : 'Under'"
+                }
+              },
+              "others": {
+                "from": "outside",
+                "add": {
+                  "materialCode": "row.code",
+                  "materialName": "row.code",
+                  "plannedGrossQuantity": "0",
+                  "actualInputQuantity": "row.quantity",
+                  "varianceQuantity": "row.mismatch ? null : row.quantity",
+                  "variancePercent": "null",
+                  "status": "row.mismatch ? 'UnitMismatch' : 'Unplanned'"
+                }
+              },
+              "rows": {
+                "from": [
+                  "compared",
+                  "others"
+                ]
+              }
+            },
+            "rows": "rows",
+            "columns": [
+              "materialCode",
+              "materialName",
+              "unit",
+              "plannedGrossQuantity",
+              "actualInputQuantity",
+              "varianceQuantity",
+              "variancePercent",
+              "status"
+            ]
+          }
+        }
+      },
+      "production-oee": {
+        "version": 1,
+        "title": {
+          "en": "ISO 22400 OEE analytics",
+          "fa": "تحلیل OEE (استاندارد ISO 22400)"
+        },
+        "description": {
+          "en": "Availability, Performance, Quality and OEE per work center",
+          "fa": "دسترس‌پذیری، عملکرد، کیفیت و OEE به تفکیک مرکز کار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-sets",
+          "permission": "Production.View",
+          "parameters": {
+            "recordType": "production.run",
+            "sets": {
+              "window": {
+                "rows": [
+                  {
+                    "days": 30
+                  }
+                ],
+                "add": {
+                  "toDay": "coalesce(addDays(posted.to, 0), today())",
+                  "fromDay": "coalesce(addDays(posted.from, 0), addDays(row.toDay, 1 - row.days))",
+                  "startDay": "min(row.fromDay, row.toDay)",
+                  "endDay": "max(row.fromDay, row.toDay)"
+                }
+              },
+              "centers": {
+                "entity": "ProductionWorkCenter",
+                "fields": {
+                  "id": "ProductionWorkCenterId",
+                  "code": "Code",
+                  "name": "Name"
+                },
+                "where": {
+                  "IsActive": true,
+                  "ProductionWorkCenterId": "param:workCenterId?"
+                }
+              },
+              "runs": {
+                "model": "production.run",
+                "fields": {
+                  "id": "id",
+                  "order": "order",
+                  "center": "work-center",
+                  "started": "start-date",
+                  "ended": "end-date"
+                },
+                "where": {
+                  "start-date": {
+                    "gte": "expr:sets.window.first.startDay",
+                    "lt": "expr:addDays(sets.window.first.endDay, 1)"
+                  }
+                }
+              },
+              "orders": {
+                "model": "production.order",
+                "fields": {
+                  "id": "id",
+                  "center": "work-center",
+                  "quantity": "planned-quantity"
+                },
+                "by": {
+                  "field": "id",
+                  "set": "runs",
+                  "column": "order"
+                }
+              },
+              "stops": {
+                "model": "production.downtime",
+                "fields": {
+                  "runId": "run",
+                  "started": "start-time",
+                  "ended": "end-time"
+                },
+                "by": {
+                  "field": "run",
+                  "set": "runs",
+                  "column": "id"
+                },
+                "group": {
+                  "by": [
+                    "runId"
+                  ],
+                  "measures": {
+                    "minutes": {
+                      "fn": "sum",
+                      "expr": "max(0, diffHours(coalesce(row.ended, now()), row.started) * 60)"
+                    }
+                  }
+                }
+              },
+              "outputs": {
+                "model": "production.output",
+                "fields": {
+                  "runId": "run",
+                  "quantity": "quantity",
+                  "kind": "classification"
+                },
+                "by": {
+                  "field": "run",
+                  "set": "runs",
+                  "column": "id"
+                },
+                "group": {
+                  "by": [
+                    "runId"
+                  ],
+                  "measures": {
+                    "good": {
+                      "fn": "sum",
+                      "expr": "row.quantity"
+                    },
+                    "primary": {
+                      "fn": "sum",
+                      "expr": "row.quantity",
+                      "when": "row.kind == 'Primary'"
+                    }
+                  }
+                }
+              },
+              "losses": {
+                "model": "production.loss",
+                "fields": {
+                  "runId": "run",
+                  "quantity": "quantity"
+                },
+                "by": {
+                  "field": "run",
+                  "set": "runs",
+                  "column": "id"
+                },
+                "group": {
+                  "by": [
+                    "runId"
+                  ],
+                  "measures": {
+                    "quantity": {
+                      "fn": "sum",
+                      "expr": "row.quantity"
+                    }
+                  }
+                }
+              },
+              "placed": {
+                "from": "runs",
+                "join": {
+                  "head": {
+                    "set": "orders",
+                    "on": "row.order"
+                  },
+                  "stop": {
+                    "set": "stops",
+                    "on": {
+                      "runId": "row.id"
+                    }
+                  },
+                  "made": {
+                    "set": "outputs",
+                    "on": {
+                      "runId": "row.id"
+                    }
+                  },
+                  "lost": {
+                    "set": "losses",
+                    "on": {
+                      "runId": "row.id"
+                    }
+                  }
+                },
+                "add": {
+                  "place": "coalesce(row.center, head.center)",
+                  "ordered": "coalesce(head.quantity, 0)",
+                  "minutes": "max(0, diffHours(coalesce(row.ended, now()), row.started) * 60)",
+                  "stopped": "coalesce(stop.minutes, 0)",
+                  "good": "coalesce(made.good, 0)",
+                  "primary": "coalesce(made.primary, 0)",
+                  "loss": "coalesce(lost.quantity, 0)"
+                }
+              },
+              "asked": {
+                "from": "placed",
+                "group": {
+                  "by": [
+                    "place",
+                    "order"
+                  ],
+                  "measures": {
+                    "ordered": {
+                      "fn": "first",
+                      "expr": "row.ordered"
+                    }
+                  }
+                }
+              },
+              "planned": {
+                "from": "asked",
+                "group": {
+                  "by": [
+                    "place"
+                  ],
+                  "measures": {
+                    "ordered": {
+                      "fn": "sum",
+                      "expr": "row.ordered"
+                    }
+                  }
+                }
+              },
+              "worked": {
+                "from": "placed",
+                "group": {
+                  "by": [
+                    "place"
+                  ],
+                  "measures": {
+                    "runs": {
+                      "fn": "count",
+                      "expr": "1"
+                    },
+                    "minutes": {
+                      "fn": "sum",
+                      "expr": "row.minutes"
+                    },
+                    "stopped": {
+                      "fn": "sum",
+                      "expr": "row.stopped"
+                    },
+                    "good": {
+                      "fn": "sum",
+                      "expr": "row.good"
+                    },
+                    "primary": {
+                      "fn": "sum",
+                      "expr": "row.primary"
+                    },
+                    "loss": {
+                      "fn": "sum",
+                      "expr": "row.loss"
+                    }
+                  }
+                }
+              },
+              "rows": {
+                "from": "centers",
+                "join": {
+                  "found": {
+                    "set": "worked",
+                    "on": {
+                      "place": "row.id"
+                    }
+                  },
+                  "plan": {
+                    "set": "planned",
+                    "on": {
+                      "place": "row.id"
+                    }
+                  }
+                },
+                "add": {
+                  "productionWorkCenterId": "row.id",
+                  "workCenterCode": "row.code",
+                  "workCenterName": "row.name",
+                  "runCount": "coalesce(found.runs, 0)",
+                  "plannedRunMinutes": "round(coalesce(found.minutes, 0), 1)",
+                  "downtimeMinutes": "round(coalesce(found.stopped, 0), 1)",
+                  "goodOutputQuantity": "round(coalesce(found.good, 0), 2)",
+                  "lossQuantity": "round(coalesce(found.loss, 0), 2)",
+                  "orderAttainmentPercent": "coalesce(plan.ordered, 0) > 0 ? round(found.primary / plan.ordered * 100, 1) : null",
+                  "availabilityPercent": "coalesce(found.minutes, 0) > 0 ? min(100, max(0, round((found.minutes - found.stopped) / found.minutes * 100, 1))) : 0",
+                  "performancePercent": "null",
+                  "qualityPercent": "coalesce(found.good, 0) + coalesce(found.loss, 0) > 0 ? min(100, max(0, round(found.good / (found.good + found.loss) * 100, 1))) : 0",
+                  "oeePercent": "null",
+                  "oeeBand": "row.runCount > 0 ? 'Unavailable' : 'NoData'"
+                },
+                "sort": [
+                  "workCenterCode"
+                ]
+              }
+            },
+            "rows": "rows",
+            "columns": [
+              "productionWorkCenterId",
+              "workCenterCode",
+              "workCenterName",
+              "runCount",
+              "plannedRunMinutes",
+              "downtimeMinutes",
+              "goodOutputQuantity",
+              "lossQuantity",
+              "orderAttainmentPercent",
+              "availabilityPercent",
+              "performancePercent",
+              "qualityPercent",
+              "oeePercent",
+              "oeeBand"
+            ]
+          }
+        }
       }
     },
     "actions": {

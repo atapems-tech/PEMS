@@ -4,7 +4,6 @@ using PEMS.Domain.Common;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
-using PEMS.Web.Functions.Workspace.SearchProviders;
 
 namespace PEMS.Tests.Rcm;
 
@@ -94,50 +93,6 @@ public class RcmCatalogCoverageAndSearchTests
             ((string?)export["handler"], (string?)export["permission"], (string?)export["parameters"]!["format"], (string?)export["parameters"]!["dataSource"]));
         Assert.Equal(["Tag", "Name", "Class", "Area", "Unit", "Criticality"], ((System.Text.Json.Nodes.JsonArray)export["parameters"]!["columns"]!).Select(c => (string?)c!["header"]!["en"]));
         Assert.Contains("/a/strategy-uncovered-csv", ShippedDefinitions.Text("page", "strategy-coverage"));
-    }
-
-    // ---------- equipment search (issue 22) ----------
-
-    [Theory]
-    [InlineData("FT-6001")]
-    [InlineData("80-FT-6001")]
-    [InlineData("FT 6001")]
-    [InlineData("FT6001")]
-    [InlineData("80.FT.6001")]
-    [InlineData("6001")]
-    public async Task EquipmentSearch_FindsHyphenatedTag_RegardlessOfSeparators(string query)
-    {
-        var ctx = PemsDbContextFactory.CreateInMemory("Rcm_Search_" + query.Length + query.GetHashCode());
-        // طبق یادداشت InMemory: Include روی FK اجباری بدون ردیف والد، ردیف را بی‌صدا حذف می‌کند → Discipline واقعی Seed می‌شود
-        var d = new Discipline { Code = "INST", Name = "Instrumentation", IsActive = true };
-        ctx.Disciplines.Add(d);
-        await ctx.SaveChangesAsync();
-        ctx.Equipments.Add(new Equipment { TagNumber = "80-FT-6001", Name = "Flow transmitter", EquipmentType = "FT", DisciplineId = d.DisciplineId, IsActive = true });
-        ctx.Equipments.Add(new Equipment { TagNumber = "80-PT-7002", Name = "Pressure transmitter", EquipmentType = "PT", DisciplineId = d.DisciplineId, IsActive = true });
-        await ctx.SaveChangesAsync();
-
-        var (items, total) = await new EquipmentSearchProvider(ctx).SearchAsync(query, 1, 10, null);
-
-        Assert.Contains(items, i => i.Label == "80-FT-6001");
-        Assert.DoesNotContain(items, i => i.Label == "80-PT-7002");
-        Assert.True(total >= 1);
-    }
-
-    [Fact]
-    public async Task EquipmentSearch_DoesNotPadResultsWithUnrelatedEquipment()
-    {
-        var ctx = PemsDbContextFactory.CreateInMemory("Rcm_Search_NoPad");
-        var d = new Discipline { Code = "INST", Name = "Instrumentation", IsActive = true };
-        ctx.Disciplines.Add(d);
-        await ctx.SaveChangesAsync();
-        for (var i = 0; i < 30; i++)
-            ctx.Equipments.Add(new Equipment { TagNumber = $"80-AA-{i:0000}", Name = "Other " + i, EquipmentType = "AA", DisciplineId = d.DisciplineId, IsActive = true });
-        ctx.Equipments.Add(new Equipment { TagNumber = "80-FT-6001", Name = "Flow transmitter", EquipmentType = "FT", DisciplineId = d.DisciplineId, IsActive = true });
-        await ctx.SaveChangesAsync();
-
-        var (items, _) = await new EquipmentSearchProvider(ctx).SearchAsync("FT-6001", 1, 10, null);
-
-        Assert.Equal("80-FT-6001", Assert.Single(items).Label);
     }
 
     // ---------- scripts stay in sync with the code ----------

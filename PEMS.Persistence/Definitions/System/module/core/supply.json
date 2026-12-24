@@ -19,7 +19,8 @@
         "kind": "module",
         "key": "supply",
         "props": [
-          "enabled"
+          "enabled",
+          "settings"
         ]
       }
     },
@@ -2952,6 +2953,28 @@
           "redirect": "/p/vendors"
         }
       }
+    },
+    "settings": {
+      "paletteActions": [
+        {
+          "url": "/MaterialRequisition/Create",
+          "icon": "bi-cart-plus",
+          "title": {
+            "en": "New material requisition",
+            "fa": "درخواست کالای جدید (MR)"
+          },
+          "permission": "MaterialRequisition.Create"
+        },
+        {
+          "url": "/Contract/Create",
+          "icon": "bi-file-earmark-text",
+          "title": {
+            "en": "New contract",
+            "fa": "قرارداد جدید"
+          },
+          "permission": "Contracts.Create"
+        }
+      ]
     }
   }
 }

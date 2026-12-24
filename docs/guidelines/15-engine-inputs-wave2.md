@@ -1423,7 +1423,7 @@ A table that a model uses has no row in `EntityCatalogDefaults.cs`: the model ad
 - **`limit` of `record.createFrom`** is 1 to 5000 (it was at most 500); without `limit` the step still copies at most 500 rows. Used by `maintenance-plan-generate-wo`.
 - **A model as a source of `entity.createMany`** (`EntityCreateManyModels.cs`; test `ShiftHandoverStepsTests.cs`): `{ "recordType": "shop.test", "where": { "is-active": true, "valid-until": { "gte": "$now" } },
   "sort": "-valid-until", "limit": 50, "map": { "ReferenceId": { "from": "id" }, "Text": { "text": "{order.number} - {place} - until {valid-until:yyyy-MM-dd HH:mm}" } } }` in the list `sources`. `where` is the record
-  where (`param:name` is a value of the step; a missing one copies nothing). `text` reads fields of the row, `{lookup.field}` of the row a lookup to a model points to, and a format after `:`. The `permission` of the step
+  where (`param:name` is a value of the step; a missing one copies nothing). `text` reads fields of the row, `{lookup.field}` of the row a lookup to a model points to, `{state.stored}` a status or choice as the table keeps it (SCRUM-1120), and a format after `:`. The `permission` of the step
   stands for every read of the source; without it each model asks its own read right and row access. Used by `shift-handover-prepare`.
 
 ## Rule sets, changes and larger moves (SCRUM-1350, job e13 maintenance strategy, hamid; spec tests `PEMS.Tests/Definitions/RuleSetAndChangesTests.cs`; written, not built)
@@ -1456,3 +1456,85 @@ A table that a model uses has no row in `EntityCatalogDefaults.cs`: the model ad
 - **`id` of an entity source** (`EntityDefinitions.cs`): each row carries its key also as `id`, as the rows of a record source do; the key's own name (`equipmentId`) stays. A pipeline joins both kinds alike.
 - **A page that reads another module's table** names its right on the source: `"permission": "Module.View"` in the parameters, `"labelAccess": "grid"` on a lookup, `model` and `field` on choices. No `ReadFields`
   row in `EntityCatalogDefaults.cs`. A choice list through a model that everyone may read needs its own `permission` on the source: the model's read right alone would open the labels to every user.
+
+## Report pages: rows in rows, the period of a report, numbers of a tile (SCRUM-1087)
+
+- **`"<field>": { "inRows": { "model", "take", "where" } }`** in a record `where` (`RecordRowsIn.cs`): keeps the rows whose field holds a value of another model's rows; `take` is the field of the other
+  model that is compared (its id when left out), and `where` is the whole where grammar over that model, with a further `inRows` inside (at most 4 deep). Use it when a figure follows a chain of records
+  and a path (`order.customer.region`) does not reach: a field that is a plain number, a step to many rows, or two steps and more.
+  `"contract": { "inRows": { "model": "shop.order", "take": "contract", "where": { "customer.region": "param:region?" } } }`. Not in the `where` of `counts`. Used by `report-procurement-orders`.
+- **`"<date>": { "period": { "type", "from", "to" } }`** in a record `where` (`RecordPeriodWhere.cs`): a day, a month or a range from the request, by the rules of `ReportingPeriod`. A period that cannot
+  be worked out keeps no row. Give the same three inputs to every source of one page, and all figures cover the same days. Used by `report-operations-output`.
+- **The `where` of a measure** of `record-aggregate` is prepared like the where of the source: paths, request parameters, `$or`, `inRows` and `period` all work there
+  (`{ "name": "accepted", "fn": "sum", "field": "quantity", "where": { "batch.quality-status": "released" } }`).
+- **`"numbers": { "<input>": decimals }`** on a record binding (`RecordNumberText.cs`): the mapped input is shown with grouped thousands and that many decimals. Used by the tiles of the reports.
+
+## Start pages: figures, open counts, tasks and notifications of the user (SCRUM-1087)
+
+`figures` (data source) names figures read from other grid sources and gives them as one row, or as rows worked out from them. A figure is a column of the first row of its source, that column of all rows with `join`, or an `expr` over the figures before it. A source that is refused, empty or broken gives `else`; the others still show.
+
+```json
+{ "kind": "grid", "provider": "figures", "parameters": {
+  "figures": { "orders": { "source": "orders-open", "column": "number", "else": 0 } },
+  "rows": [ { "when": "hasPermission('Order.View') and figures.orders > 0",
+              "columns": { "name": { "en": "{orders} open orders", "fa": "{orders} سفارش باز" }, "count": "figures.orders", "url": "'/p/orders'" } } ] } }
+```
+
+A column may also be a list of texts with `when`; the ones that stand are joined with "; ". `rows` without `figures` is a fixed list (names of states, parts of a page). The roots are `figures`, `param`, `user` and `site` (`site.ai`: the settings of the AI service are made).
+
+`"openCounts": true` on `record-aggregate` and `entity-aggregate`: how many rows fit a fixed condition, for every signed-in user, without the read right of the rows. Only `count` (and `expr` over counts), no parameter of the request, no `filterable`, `allRows`, `with`, `permission`. Use it for the tiles of a start page, never for a list.
+
+`flow-tasks` (data source, no parameters): the workflow steps waiting for the signed-in user, of every flow. `notifications` (data source; `count: true` gives `{ unread }`) and the action `notification.mark` (`mark`: `read` or `dismissed`, `all`): the notifications of the signed-in user.
+
+`rows-json` and `link-to` answer `GET /x/{key}`: the rows of a grid source as JSON (`first`, `maxRows`, `texts` with `{column}`), and the page of a thing: `target` is the key of a registered `ILinkTarget` (`notification`, `document`).
+
+`user-row` has `employee`: texts made of the reader's own employee record. A `where` value may be `"$userDisciplines"`, the discipline of the user's employee.
+
+## A typed search of a model (SCRUM-1087)
+
+`search.type` makes a model a type of the command palette, the search page and the form pickers (`searchSource`). Do not write an `ISearchableEntityProvider` for a module.
+
+```json
+"search": { "type": "Order", "title": { "en": "Orders", "fa": "سفارش‌ها" }, "icon": "bi-cart",
+  "fields": ["code", "customer.name"], "weights": [1, 0.6], "label": "{code} {title}", "subLabel": ["customer.name", "status"],
+  "url": ["/Order/Details/{id}"], "order": ["-created-at"], "codes": ["code"], "near": true, "pick": true }
+```
+
+- `type`: the name a picker asks for. `palette: false` keeps the type for pickers only.
+- `pick`: a picker finds the rows for every signed-in user, without the read right and row access; `where` still holds. Leave it out when the rows are private.
+- `label`: a field, or a text with `{field}` and `{lookup.property}`. `url`: one address or a list, of which the first whose fields all have a value is used; `"{field}"` is a whole local address.
+- `codes`: fields whose separators do not count (`FT 6001` finds `80-FT-6001`). `near`: close spellings are found too. `meaning`: the type name of the knowledge base, whose hits are added. `texts`: the text of a stored value of a sub-label field.
+- `where`: a record `where` that always holds, without parameters. Who finds a row is the row access of the model; put a rule there first.
+
+The data source `global-search` gives the hits of `q` as rows for a grid (`perType`: rows of one type). The actions of the palette are `settings.paletteActions` of a module or `palette` of a model, each with the `permission` of its page.
+
+## An object as the answer, conditions on a missing right, empty months (SCRUM-1103)
+
+The data source `object-json` (`kind: provider`) answers `GET /x/{key}` with one JSON object whose parts are read from grid sources: a value, a list or a nested object. Use it for a page whose client code reads one object; a page of definitions reads the sources themselves.
+
+In a `where`, `"$when": [ { "without": "Module.Action", "where": { … } } ]` adds its condition for a reader who does not hold the permission.
+
+`"emptyMonths": true` on an aggregate with `bucket: "month"` and without `months`: every month between the first and the last one is there, one without rows counts 0.
+
+## B7 permits (SCRUM-1120, 1122, 1123, 1124, hamid; spec tests `RecordChecksTests.cs`, `WorkflowRowsTests.cs`, `StepActionsTests.cs`, `PermitModelsShippedTests.cs`)
+
+- **Grid provider `record-checks`** (`RecordChecks.cs`): one record judged by a named list of checks. `facts` are what is read (the first row of a model, a `count`, or another `source`), `checks` are
+  `{ name, category, when, pass, passed, failed }`, one row each with its answer and text; `failed` may be a list of `{ when, text }`; `advisory: true` never fails the record. `cases` ask every check once per
+  action, with `case.holds` (the permission of the case) and `case.<value>`. Only the facts something names are read.
+- **`list` and `summary`**: another source uses the same checks (`list`) and answers one row (`summary: { check, line, join, lines }`): `id`, `passed`, `failed` (how many), `text`. So the page, the notice and the
+  refusal of an action are one definition. An action refuses by it with `rows.read` (filters `id` and `case`) and then `values.compute` `refuse` on `values.failed != '0'`: a missing answer refuses too.
+- **A named case** (filter `case`) is asked even when its `when` does not hold, and the record is read under the permission of the case when the source names none. A record that is not there is an error, never a pass.
+- **Grid provider `workflow-rows`** (`WorkflowRows.cs`): the running workflow of the records of a model as plain rows, `rows: instance | history | tasks`, `objectType` the name the runtime keeps them under.
+  A pipeline joins them to a list ("waiting for my approval") or to a head (`mine`).
+- **`afterRefusal: true` on a step of `action.steps`** (`StepActions.cs`): the step keeps the values it has at its place and runs only when a later step refuses, after the rollback: the log row of a refusal.
+- **`step:<name>.<field>.stored` of `record.read`**: a status or choice of an adopted table as the table keeps it, for a text or a log row that shows the stored word.
+- **Record lookup `from: "id"` + `target`**: labels the row itself through another model or entity over the same table.
+
+## Production planning: a period, fixed rows and a join by code in row sets (SCRUM-1373, hamid; spec tests `PEMS.Tests/Definitions/ProductionPlanningShippedTests.cs`, `RecordSetsTests.cs`; written, waits for the train)
+
+- **Set source `rows`** (`RecordSets.cs`) - fixed rows in place of `model`, `entity` or `from`: `"window": { "rows": [ { "days": 14 } ], "add": { "toDay": "coalesce(addDays(posted.to, 0), today())" } }`. One row holds what is worked out once, such as the asked period with its defaults; the others read `sets.window.first.toDay`. `addDays(x, 0)` is empty for a text that is no date, so a wrong day takes the default.
+- **`expr:` in the `where` of a set** - `"start-date": { "gte": "expr:sets.window.first.fromDay" }`: the value is worked out over `posted`, `user` and `sets` before the read, so the database reads the period only. No value: the set is empty, as with a required `param:`.
+- **`"text": true` in `by`** - the rows are found by a text, such as a code, and not by an id; read in parts of 50.
+- **Expression function `diffHours(a, b)`** (`Expression.cs`, `pems-expr.js`) - the hours from b to a with the time of day; `diffDays` counts whole days. An open interval: `diffHours(coalesce(row.ended, now()), row.started)`.
+- **Pattern: a calculation over several models has no service.** One source of `record-sets` in the model it is about: the period, the reads, a group per child, one join, the columns. A sum over grandchildren is a group per child first and a group of those after; a comparison of two lists is two groups on the same key, a join, and the rows of the second that found no line.
+- Used by: `production.order` (production-schedule, production-work-center-load, production-order-shortage), `production.run` (production-run-variance, production-oee).

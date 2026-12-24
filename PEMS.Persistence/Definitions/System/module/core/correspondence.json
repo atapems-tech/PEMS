@@ -13,7 +13,8 @@
   },
   "payload": {
     "module": {
-      "slug": "correspondence"
+      "slug": "correspondence",
+      "enabled": true
     },
     "forms": {
       "letter-compose": {
@@ -1359,6 +1360,18 @@
           }
         }
       }
+    },
+    "settings": {
+      "paletteActions": [
+        {
+          "url": "/Letter/Create",
+          "icon": "bi-envelope-plus",
+          "title": {
+            "en": "New letter",
+            "fa": "نامه‌ی جدید"
+          }
+        }
+      ]
     }
   }
 }

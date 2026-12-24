@@ -950,6 +950,440 @@
             }
           }
         }
+      },
+      "production-schedule": {
+        "version": 1,
+        "title": {
+          "en": "Master production schedule",
+          "fa": "برنامه زمان‌بندی تولید (MPS)"
+        },
+        "description": {
+          "en": "Active production orders ordered by planned schedule",
+          "fa": "سفارش‌های تولید فعال به ترتیب برنامه زمان‌بندی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-sets",
+          "permission": "Production.View",
+          "parameters": {
+            "recordType": "production.order",
+            "sets": {
+              "window": {
+                "rows": [
+                  {}
+                ],
+                "add": {
+                  "fromDay": "addDays(posted.from, 0)",
+                  "toDay": "addDays(posted.to, 0)"
+                }
+              },
+              "orders": {
+                "model": "production.order",
+                "fields": {
+                  "id": "id",
+                  "number": "order-number",
+                  "material": "material",
+                  "state": "status",
+                  "quantity": "planned-quantity",
+                  "uom": "uom",
+                  "center": "work-center",
+                  "start": "planned-start",
+                  "finish": "planned-finish"
+                },
+                "where": {
+                  "status": {
+                    "in": [
+                      "draft",
+                      "planned",
+                      "released",
+                      "in-progress",
+                      "on-hold"
+                    ]
+                  },
+                  "work-center": "param:workCenterId?"
+                },
+                "when": "(isEmpty(sets.window.first.fromDay) or isEmpty(row.finish) or left(row.finish, 10) >= sets.window.first.fromDay) and (isEmpty(sets.window.first.toDay) or isEmpty(row.start) or left(row.start, 10) <= sets.window.first.toDay)"
+              },
+              "materials": {
+                "model": "warehouse.material-item",
+                "fields": {
+                  "id": "id",
+                  "code": "material-code",
+                  "description": "description"
+                },
+                "by": {
+                  "field": "id",
+                  "set": "orders",
+                  "column": "material"
+                }
+              },
+              "units": {
+                "entity": "MaterialUOM",
+                "fields": {
+                  "id": "MaterialUOMId",
+                  "code": "Code"
+                }
+              },
+              "centers": {
+                "entity": "ProductionWorkCenter",
+                "fields": {
+                  "id": "ProductionWorkCenterId",
+                  "code": "Code"
+                }
+              },
+              "rows": {
+                "from": "orders",
+                "join": {
+                  "item": {
+                    "set": "materials",
+                    "on": "row.material"
+                  },
+                  "unit": {
+                    "set": "units",
+                    "on": "row.uom"
+                  },
+                  "place": {
+                    "set": "centers",
+                    "on": "row.center"
+                  }
+                },
+                "add": {
+                  "productionOrderId": "row.id",
+                  "orderNumber": "row.number",
+                  "materialCode": "coalesce(item.code, '')",
+                  "materialDescription": "coalesce(item.description, '')",
+                  "workCenterCode": "coalesce(place.code, '')",
+                  "status": "row.state == 'draft' ? 'Draft' : row.state == 'planned' ? 'Planned' : row.state == 'released' ? 'Released' : row.state == 'in-progress' ? 'InProgress' : 'OnHold'",
+                  "plannedQuantity": "row.quantity",
+                  "uomCode": "coalesce(unit.code, '')",
+                  "plannedStartDate": "row.start",
+                  "plannedFinishDate": "row.finish",
+                  "scheduleHealth": "isEmpty(row.start) ? 'Unscheduled' : not isEmpty(row.finish) and left(row.finish, 10) < today() ? 'Delayed' : row.state == 'on-hold' ? 'AtRisk' : 'OnTrack'"
+                },
+                "sort": [
+                  "plannedStartDate",
+                  "orderNumber"
+                ],
+                "limit": 500
+              }
+            },
+            "rows": "rows",
+            "columns": [
+              "productionOrderId",
+              "orderNumber",
+              "materialCode",
+              "materialDescription",
+              "workCenterCode",
+              "status",
+              "plannedQuantity",
+              "uomCode",
+              "plannedStartDate",
+              "plannedFinishDate",
+              "scheduleHealth"
+            ]
+          }
+        }
+      },
+      "production-work-center-load": {
+        "version": 1,
+        "title": {
+          "en": "Work-center capacity & load",
+          "fa": "ظرفیت و بار مراکز کار"
+        },
+        "description": {
+          "en": "Work-center utilization and overload profile over the selected planning horizon",
+          "fa": "درصد اشغال و پروفایل بار مراکز کار در افق برنامه‌ریزی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-sets",
+          "permission": "Production.View",
+          "parameters": {
+            "recordType": "production.order",
+            "sets": {
+              "window": {
+                "rows": [
+                  {
+                    "days": 14,
+                    "hours": 8
+                  }
+                ],
+                "add": {
+                  "fromDay": "coalesce(addDays(posted.from, 0), today())",
+                  "toDay": "coalesce(addDays(posted.to, 0), addDays(row.fromDay, row.days - 1))",
+                  "startDay": "min(row.fromDay, row.toDay)",
+                  "endDay": "max(row.fromDay, row.toDay)",
+                  "available": "round((diffDays(row.endDay, row.startDay) + 1) * row.hours, 2)"
+                }
+              },
+              "booked": {
+                "model": "production.order",
+                "fields": {
+                  "center": "work-center",
+                  "quantity": "planned-quantity",
+                  "start": "planned-start",
+                  "finish": "planned-finish"
+                },
+                "where": {
+                  "status": {
+                    "in": [
+                      "draft",
+                      "planned",
+                      "released",
+                      "in-progress",
+                      "on-hold"
+                    ]
+                  },
+                  "planned-start": {
+                    "lt": "expr:addDays(sets.window.first.endDay, 1)"
+                  }
+                },
+                "add": {
+                  "firstDay": "max(left(row.start, 10), sets.window.first.startDay)",
+                  "lastDay": "max(row.firstDay, min(left(coalesce(row.finish, row.start), 10), sets.window.first.endDay))",
+                  "hours": "(diffDays(row.lastDay, row.firstDay) + 1) * sets.window.first.hours"
+                },
+                "when": "isEmpty(row.finish) or left(row.finish, 10) >= sets.window.first.startDay",
+                "group": {
+                  "by": [
+                    "center"
+                  ],
+                  "measures": {
+                    "orders": {
+                      "fn": "count",
+                      "expr": "1"
+                    },
+                    "quantity": {
+                      "fn": "sum",
+                      "expr": "row.quantity"
+                    },
+                    "hours": {
+                      "fn": "sum",
+                      "expr": "row.hours"
+                    }
+                  }
+                }
+              },
+              "centers": {
+                "entity": "ProductionWorkCenter",
+                "fields": {
+                  "id": "ProductionWorkCenterId",
+                  "code": "Code",
+                  "name": "Name"
+                },
+                "where": {
+                  "IsActive": true
+                }
+              },
+              "rows": {
+                "from": "centers",
+                "join": {
+                  "found": {
+                    "set": "booked",
+                    "on": {
+                      "center": "row.id"
+                    }
+                  }
+                },
+                "add": {
+                  "productionWorkCenterId": "row.id",
+                  "workCenterCode": "row.code",
+                  "workCenterName": "row.name",
+                  "scheduledOrderCount": "coalesce(found.orders, 0)",
+                  "totalPlannedQuantity": "coalesce(found.quantity, 0)",
+                  "scheduledHours": "round(coalesce(found.hours, 0), 2)",
+                  "availableHours": "sets.window.first.available",
+                  "utilizationPercent": "row.availableHours > 0 ? round(row.scheduledHours / row.availableHours * 100, 1) : 0",
+                  "loadStatus": "row.utilizationPercent > 100 ? 'Overloaded' : row.utilizationPercent >= 85 ? 'NearCapacity' : 'Normal'"
+                },
+                "sort": [
+                  "workCenterCode"
+                ]
+              }
+            },
+            "rows": "rows",
+            "columns": [
+              "productionWorkCenterId",
+              "workCenterCode",
+              "workCenterName",
+              "scheduledOrderCount",
+              "totalPlannedQuantity",
+              "scheduledHours",
+              "availableHours",
+              "utilizationPercent",
+              "loadStatus"
+            ]
+          }
+        }
+      },
+      "production-order-shortage": {
+        "version": 1,
+        "title": {
+          "en": "Pre-release material shortage check",
+          "fa": "کنترل کمبود مواد پیش از Release"
+        },
+        "description": {
+          "en": "Soft ATP/MRP shortage check comparing recipe BOM gross requirements with available inventory",
+          "fa": "کنترل نرم کمبود مواد (ATP/MRP) با مقایسه نیازمندی BOM و موجودی آزاد انبار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-sets",
+          "permission": "Production.View",
+          "parameters": {
+            "recordType": "production.order",
+            "sets": {
+              "order": {
+                "model": "production.order",
+                "fields": {
+                  "id": "id",
+                  "material": "material",
+                  "quantity": "planned-quantity"
+                },
+                "where": {
+                  "id": "param:id"
+                }
+              },
+              "product": {
+                "model": "warehouse.material-item",
+                "fields": {
+                  "id": "id",
+                  "code": "material-code"
+                },
+                "by": {
+                  "field": "id",
+                  "set": "order",
+                  "column": "material"
+                }
+              },
+              "recipe": {
+                "entity": "ProductionRecipe",
+                "fields": {
+                  "id": "ProductionRecipeId",
+                  "code": "Code",
+                  "product": "ProductCode",
+                  "version": "VersionNumber",
+                  "base": "BaseOutputQuantity"
+                },
+                "where": {
+                  "IsActive": true
+                },
+                "when": "not isEmpty(sets.product.first.code) and (lower(row.product) == lower(sets.product.first.code) or lower(row.code) == lower(sets.product.first.code))",
+                "sort": [
+                  "-version",
+                  "code"
+                ],
+                "limit": 1
+              },
+              "items": {
+                "entity": "ProductionRecipeItem",
+                "fields": {
+                  "id": "ProductionRecipeItemId",
+                  "sequence": "SequenceNo",
+                  "material": "MaterialCode",
+                  "name": "MaterialName",
+                  "unit": "Unit",
+                  "per": "StandardQuantityPerBase",
+                  "scrap": "ScrapAllowancePercent",
+                  "critical": "IsCritical"
+                },
+                "by": {
+                  "field": "ProductionRecipeId",
+                  "set": "recipe",
+                  "column": "id"
+                },
+                "add": {
+                  "net": "sets.recipe.first.base > 0 ? round(row.per * (sets.order.first.quantity / sets.recipe.first.base), 4) : 0",
+                  "gross": "round(row.net * (1 + row.scrap / 100), 4)"
+                },
+                "sort": [
+                  "sequence",
+                  "id"
+                ]
+              },
+              "materials": {
+                "model": "warehouse.material-item",
+                "fields": {
+                  "id": "id",
+                  "code": "material-code"
+                },
+                "by": {
+                  "field": "material-code",
+                  "set": "items",
+                  "column": "material",
+                  "text": true
+                }
+              },
+              "stocks": {
+                "model": "warehouse.stock",
+                "fields": {
+                  "item": "material-item",
+                  "hand": "on-hand-quantity",
+                  "reserved": "reserved-quantity"
+                },
+                "where": {
+                  "is-active": true
+                },
+                "by": {
+                  "field": "material-item",
+                  "set": "materials",
+                  "column": "id"
+                },
+                "join": {
+                  "held": {
+                    "set": "materials",
+                    "on": "row.item"
+                  }
+                },
+                "add": {
+                  "code": "lower(held.code)"
+                },
+                "group": {
+                  "by": [
+                    "code"
+                  ],
+                  "measures": {
+                    "free": {
+                      "fn": "sum",
+                      "expr": "max(0, row.hand - coalesce(row.reserved, 0))"
+                    }
+                  }
+                }
+              },
+              "rows": {
+                "from": "items",
+                "join": {
+                  "stock": {
+                    "set": "stocks",
+                    "on": {
+                      "code": "lower(row.material)"
+                    }
+                  }
+                },
+                "add": {
+                  "materialCode": "row.material",
+                  "materialName": "row.name",
+                  "requiredQuantity": "row.gross",
+                  "availableQuantity": "coalesce(stock.free, 0)",
+                  "shortageQuantity": "max(0, round(row.requiredQuantity - row.availableQuantity, 4))",
+                  "isCritical": "row.critical",
+                  "status": "row.shortageQuantity > 0 ? 'Shortage' : 'Available'"
+                }
+              }
+            },
+            "rows": "rows",
+            "columns": [
+              "materialCode",
+              "materialName",
+              "unit",
+              "requiredQuantity",
+              "availableQuantity",
+              "shortageQuantity",
+              "isCritical",
+              "status"
+            ]
+          }
+        }
       }
     },
     "actions": {

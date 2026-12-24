@@ -74,7 +74,8 @@
           "related-mr": "RelatedMRId",
           "vendor": "VendorId",
           "contract": "ContractId",
-          "equipment": "EquipmentId"
+          "equipment": "EquipmentId",
+          "approved-date": "ApprovedDate"
         },
         "system": {
           "is-active": "IsActive",
@@ -293,6 +294,14 @@
         "target": "entity:Equipment",
         "targetLabel": "TagNumber",
         "labelWith": "model"
+      },
+      {
+        "slug": "approved-date",
+        "type": "datetime",
+        "title": {
+          "en": "Approval date",
+          "fa": "تاریخ تأیید"
+        }
       }
     ],
     "access": {
@@ -955,6 +964,52 @@
             }
           }
         }
+      }
+    },
+    "search": {
+      "type": "EngineeringDocument",
+      "title": {
+        "en": "Engineering documents",
+        "fa": "مدارک مهندسی"
+      },
+      "icon": "bi-file-earmark-richtext",
+      "fields": [
+        "document-no",
+        "title",
+        "description"
+      ],
+      "weights": [
+        1,
+        0.8,
+        0.6
+      ],
+      "label": "document-no",
+      "subLabel": [
+        "title",
+        "discipline.Name",
+        "status"
+      ],
+      "url": "/EngineeringDocuments/Details/{id}",
+      "project": "project",
+      "near": true,
+      "meaning": "EngineeringDocument",
+      "pick": true,
+      "where": {
+        "$when": [
+          {
+            "without": "EngineeringDocuments.ViewAllDisciplines",
+            "where": {
+              "$or": [
+                {
+                  "discipline": "$userDisciplines"
+                },
+                {
+                  "discipline": null
+                }
+              ]
+            }
+          }
+        ]
       }
     }
   }

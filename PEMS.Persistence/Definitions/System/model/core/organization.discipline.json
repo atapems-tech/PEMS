@@ -1,0 +1,103 @@
+{
+  "kind": "model",
+  "key": "organization.discipline",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Discipline",
+    "fa": "دیسیپلین"
+  },
+  "description": {
+    "en": "An engineering discipline on the Disciplines table, read only: found by who opens the discipline pages.",
+    "fa": "دیسیپلین مهندسی روی جدول Disciplines، فقط خواندنی: کسی آن را پیدا می‌کند که صفحه‌های دیسیپلین را باز می‌کند."
+  },
+  "payload": {
+    "model": {
+      "module": "organization",
+      "slug": "discipline",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "Discipline",
+        "table": {
+          "name": "Disciplines",
+          "key": "DisciplineId"
+        },
+        "columns": {
+          "name": "Name",
+          "code": "Code"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        }
+      },
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "DisciplineWorkspace.View"
+          }
+        ]
+      }
+    },
+    "search": {
+      "type": "Discipline",
+      "title": {
+        "en": "Disciplines",
+        "fa": "دیسیپلین‌ها"
+      },
+      "icon": "bi-diagram-3",
+      "fields": [
+        "name",
+        "code"
+      ],
+      "weights": [
+        1,
+        0.9
+      ],
+      "label": "name",
+      "subLabel": [
+        "code"
+      ],
+      "url": "/p/disciplines-details?id={id}"
+    }
+  }
+}

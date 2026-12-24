@@ -1,17 +1,21 @@
 using System.Text.Json.Nodes;
+using PEMS.Application.Interfaces;
 
 namespace PEMS.Web.Definitions;
 
 // SCRUM-1250 (ERP round 1): a part of a record where that holds only while the request asks for it. A list page with an on/off filter ("only the rows that ...") names the conditions
 // of the filter once, and the read applies them when the request's parameter has the asked value:
 //   "$when": [ { "param": "lowOnly", "where": { "exists": { ... } } },                      applied when the parameter is "true" (the default value asked)
-//              { "param": "scope", "equals": "mine", "where": { "owner": "$userEmployee" } } ]
+//              { "param": "scope", "equals": "mine", "where": { "owner": "$userEmployee" } },
+//              { "without": "Order.ViewAll", "where": { "$or": [ { "group": "$userDepartment" }, { "group": null } ] } } ]
 // SCRUM-1082: beside "equals", "not": ["all", "trash"] (the parameter is none of these values; also when the request gives none) and "given": true (any value).
+// SCRUM-1087: "without": a permission; the inner where narrows the read for a user who does not hold it (also for a read without a user). An entry has param or without, not both.
 // 1 to 30 entries; the inner where is the where grammar without "$when" and without "byParam". Entries that name the same field or part are joined ("$all"): none replaces another.
 // The parameter is read as "param:" is (the grid filter f.name or the query value). Only at the top level of a where.
 public static class RecordWhereWhen
 {
     public const string Key = "$when";
+    public const string Without = "without";
     public const int Max = 30;
     private const string DefaultValue = "true";
 
@@ -24,7 +28,8 @@ public static class RecordWhereWhen
         foreach (var entry in Entries(list))
         {
             if (entry.Any(p => !PEMS.Application.Definitions.CatalogInputs.Of("where.when").Contains(p.Key))) return false;
-            if (EntityJson.Str(entry["param"]) is not { } name || !RecordLookups.Label.IsMatch(name)) return false;
+            if (entry[Without] is { } without) { if (entry["param"] is not null || entry["equals"] is not null || entry["not"] is not null || entry["given"] is not null || EntityJson.Str(without) is not { } right || !RecordSql.Permission.IsMatch(right)) return false; }
+            else if (EntityJson.Str(entry["param"]) is not { } name || !RecordLookups.Label.IsMatch(name)) return false;
             if (new[] { "equals", "not", "given" }.Count(k => entry[k] is not null) > 1) return false;
             if (entry["not"] is { } not && !(not is JsonArray { Count: >= 1 and <= 20 } values && values.All(v => EntityJson.Str(v) is { Length: > 0 and <= 100 }))) return false;
             if (entry["given"] is { } given && !(given is JsonValue gv && gv.TryGetValue<bool>(out var on) && on)) return false;
@@ -38,14 +43,24 @@ public static class RecordWhereWhen
     /// <summary>The own fields the inner wheres read (for the start-up check of a where's names).</summary>
     public static IEnumerable<string> FieldNames(JsonNode? node) => Entries(node).SelectMany(e => RecordWhere.FieldNames(e["where"] as JsonObject));
 
+    /// <summary>The permissions of the <c>without</c> entries that the signed-in user holds (none without a user: the read stays narrow).</summary>
+    public static async Task<IReadOnlySet<string>> HeldAsync(IServiceProvider services, JsonObject? where)
+    {
+        var held = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var asked in Entries(where?[Key]).Select(e => EntityJson.Str(e[Without])).OfType<string>().Distinct(StringComparer.Ordinal))
+            if (services.GetService(typeof(ICurrentUserContext)) is ICurrentUserContext { Roles.Count: > 0 } user && services.GetService(typeof(IPermissionService)) is IPermissionService permissions
+                && asked.Split('.') is [var module, var action] && await permissions.HasPermissionAsync(user.Roles, module, action)) held.Add(asked);
+        return held;
+    }
+
     /// <summary>Whether the entry holds for the value the request gives: any (<c>given</c>), none of <c>not</c>, or the one of <c>equals</c> ("true" when left out).</summary>
     private static bool Asked(JsonObject entry, string? asked)
         => entry["given"] is not null ? !string.IsNullOrEmpty(asked)
             : entry["not"] is JsonArray not ? !not.Any(v => string.Equals(asked, EntityJson.Str(v), StringComparison.OrdinalIgnoreCase))
             : string.Equals(asked, EntityJson.Str(entry["equals"]) ?? DefaultValue, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>The where with the entry replaced by the inner wheres the request asks for; the where itself when it has no such entry.</summary>
-    public static JsonObject? Apply(JsonObject? where, Func<string, string?>? parameter)
+    /// <summary>The where with the entry replaced by the inner wheres the request asks for, and those for a user without a permission (<paramref name="held"/>: the ones held); the where itself when it has no such entry.</summary>
+    public static JsonObject? Apply(JsonObject? where, Func<string, string?>? parameter, IReadOnlySet<string>? held = null)
     {
         if (where is null || !where.ContainsKey(Key)) return where;
         var applied = new JsonObject();
@@ -53,8 +68,11 @@ public static class RecordWhereWhen
         foreach (var (name, value) in where) if (name != Key) applied[name] = value?.DeepClone();
         foreach (var entry in Entries(where[Key]))
         {
-            var asked = parameter?.Invoke(EntityJson.Str(entry["param"]) ?? "")?.Trim();
-            if (!Asked(entry, asked)) continue;
+            if (EntityJson.Str(entry[Without]) is { } right)
+            {
+                if (held?.Contains(right) == true) continue;
+            }
+            else if (!Asked(entry, parameter?.Invoke(EntityJson.Str(entry["param"]) ?? "")?.Trim())) continue;
             if (entry["where"] is not JsonObject inner) continue;
             if (inner.Any(p => applied.ContainsKey(p.Key)))
             {

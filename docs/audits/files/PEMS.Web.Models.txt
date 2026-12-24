@@ -3,7 +3,6 @@ PEMS.Web/Models/Account/ChangePasswordViewModel.cs | fix | 4fad0f8d13 | hand-wri
 PEMS.Web/Models/Account/ForgotPasswordViewModel.cs | fix | 5f830cff58 | hand-written 9 | 
 PEMS.Web/Models/Account/LoginViewModel.cs | fix | f636ce0a47 | hand-written 15 | 
 PEMS.Web/Models/Account/RecoveryViewModels.cs | fix | f6fe8fed34 | hand-written 28 | 
-PEMS.Web/Models/DashboardDefinitions.cs | clean | dc7c9053f3 |  | 
 PEMS.Web/Models/ErrorViewModel.cs | clean | 06b77e963e |  | 
 PEMS.Web/Models/StageDiagramViewModel.cs | clean | fc50c95577 |  | 
 PEMS.Web/Models/WorkflowComponents.cs | clean | 68df014549 |  | 

@@ -1,11 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
-using PEMS.Application.DTOs;
-using PEMS.Application.Grids;
-using PEMS.Application.Interfaces;
-using PEMS.Persistence.Context;
-using PEMS.Shared.Search;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
@@ -26,6 +21,9 @@ public sealed record RecordSearchSpec(IReadOnlyList<string> Fields, string? Labe
 {
     /// <summary>SCRUM-1250 (E11): the sub-label fields of the list form of <c>subLabel</c>, in order (null for one field or none, <see cref="SubLabel"/>).</summary>
     public IReadOnlyList<string>? SubLabels { get; init; }
+
+    /// <summary>SCRUM-1087: the search of a type of its own, and what it adds (<see cref="RecordSearchTyped"/>); null = the rows are found among the module records only.</summary>
+    public RecordSearchTyped? Typed { get; init; }
 
     /// <summary>SCRUM-1250 (E11): the field the project of a search narrows by (a lookup or number field); null = the project is not used.</summary>
     public string? Project { get; init; }
@@ -61,7 +59,8 @@ public static class RecordSearch
     /// <summary>The search input of a valid payload; null when the record type declares none. SCRUM-1260: <paramref name="defaultUrl"/> is the address a hit opens when <c>url</c> is left out (a model's detail).</summary>
     public static RecordSearchSpec? Parse(JsonNode? node, string? titleField, string? defaultUrl = null)
     {
-        if (node is not JsonObject o || (EntityJson.Str(o["url"]) ?? defaultUrl) is not { } url) return null;
+        var typed = RecordSearchTyped.Parse(node as JsonObject);
+        if (node is not JsonObject o || (EntityJson.Str(o["url"]) ?? typed?.Urls.FirstOrDefault() ?? defaultUrl ?? (typed is null ? null : "")) is not { } url) return null;
         var fields = (o["fields"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList();
         if (fields.Count == 0) return null;
         TranslatableText? title = null;
@@ -72,6 +71,7 @@ public static class RecordSearch
         var subLabelBy = ByLanguage(o["subLabel"]);
         return new RecordSearchSpec(fields, (labelBy is null ? EntityJson.Str(o["label"]) : labelBy.GetValueOrDefault("en") ?? labelBy.Values.First()) ?? titleField ?? fields[0], subLabels is null ? (subLabelBy is null ? EntityJson.Str(o["subLabel"]) : subLabelBy.GetValueOrDefault("en") ?? subLabelBy.Values.First()) : subLabels.FirstOrDefault(), o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null, url, title)
         {
+            Typed = typed,
             SubLabels = subLabels is { Count: > 0 } ? subLabels : null,
             Project = EntityJson.Str(o["project"]),
             LabelBy = labelBy,
@@ -97,6 +97,7 @@ public static class RecordSearch
         if (node is not JsonObject o) { errors.Add(new("/search", "wrong-type", "Def_Err_Type", "search is an object { fields, label, subLabel, where, url, title, project, weights }.")); return; }
         foreach (var p in o)
             if (!CatalogInputs.Of("search").Contains(p.Key)) errors.Add(new($"/search/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of search."));
+        RecordSearchTyped.Validate(o, type, errors);   // SCRUM-1087
         // SCRUM-1250 (E11): subLabel may list 1 to MaxSubLabels fields; project names a lookup or number field
         if (o["subLabel"] is JsonArray subLabels)
         {
@@ -127,14 +128,16 @@ public static class RecordSearch
         if (o["icon"] is { } iconNode && (EntityJson.Str(iconNode) is not { } icon || !System.Text.RegularExpressions.Regex.IsMatch(icon, "^bi-[a-z0-9-]{1,60}$")))
             errors.Add(new("/search/icon", "wrong-type", "Def_Err_Type", "search.icon is a bootstrap-icons class, for example bi-life-preserver."));
         foreach (var k in new[] { "label", "subLabel" })
-            if (o[k] is { } n && n is not JsonArray && n is not JsonObject && (EntityJson.Str(n) is not { } name || RecordFields.Of(type, name) is null))
+            if (o[k] is { } n && n is not JsonArray && n is not JsonObject && !(k == "label" && RecordSearchTyped.LabelTemplate(EntityJson.Str(n)) is { } parts && parts.All(f => RecordSearchTyped.IsField(type, f)))
+                && (EntityJson.Str(n) is not { } name || RecordFields.Of(type, name) is null))
                 errors.Add(new($"/search/{k}", "unknown-field", "Def_Err_UnknownField", $"search.{k} is a field of the record type."));
         // SCRUM-1260: a model's hit opens its detail /m/x/{id} when url is left out
-        if ((o["url"] is not null || !type.IsModel) && (EntityJson.Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || System.Text.RegularExpressions.Regex.IsMatch(url, @"^/\{(?!id\})[^|}]*\}") || !(url.Contains("{id}", StringComparison.Ordinal) || UrlFields(url).Any(f => RecordFields.Of(type, f) is not null)) || UrlFields(url).Any(f => RecordFields.Of(type, f) is null) || url.Length > 300))
+        if (!RecordSearchTyped.OwnAddress(o, type) && (o["url"] is not null || !type.IsModel) && (EntityJson.Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || System.Text.RegularExpressions.Regex.IsMatch(url, @"^/\{(?!id\})[^|}]*\}") || !(url.Contains("{id}", StringComparison.Ordinal) || UrlFields(url).Any(f => RecordFields.Of(type, f) is not null)) || UrlFields(url).Any(f => RecordFields.Of(type, f) is null) || url.Length > 300))
             errors.Add(new("/search/url", "required", "Def_Err_Required", "search.url is a local address with {id} or {field} of the record type ({field|url} escaped; a raw {field} may not be the first part of the address, where a value could turn it into //host), for example /p/x-view?id={id}."));
         if (o["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, "/search/title", errors);
         if (o["where"] is null) return;
         if (o["where"] is not JsonObject where) { errors.Add(new("/search/where", "wrong-type", "Def_Err_Type", "search.where is an object: field to value.")); return; }
+        if (o["type"] is not null) { RecordSearchTyped.CheckWhere(where, type, errors); return; }   // SCRUM-1087: a typed search reads the conditions of a record source
         foreach (var (name, value) in where)
         {
             if (RecordFields.Of(type, name) is not { } field) { errors.Add(new($"/search/where/{name}", "unknown-field", "Def_Err_UnknownField", $"'{name}' is not a field of the record type.")); continue; }
@@ -177,114 +180,10 @@ public static class RecordSearch
     public static string Url(RecordSearchSpec spec, int id) => spec.Url.Replace("{id}", id.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
     /// <summary>SCRUM-1250: the address of a hit whose address also names fields: <paramref name="values"/> holds the row's text of each field of <see cref="UrlFields"/>.</summary>
-    public static string Url(RecordSearchSpec spec, int id, IReadOnlyDictionary<string, string> values)
-        => Slot.Replace(Url(spec, id), m => values.TryGetValue(m.Groups[1].Value, out var v) ? (m.Groups[2].Success ? Uri.EscapeDataString(v) : v) : m.Value);
-}
+    public static string Url(RecordSearchSpec spec, int id, IReadOnlyDictionary<string, string> values) => Fill(spec.Url, id, values);
 
-/// <summary>
-/// SCRUM-1014: the rows of every record type that declares <c>search</c>, in the existing global search. The central check lets any signed-in user ask; the provider itself answers only from record
-/// types the user may read, with their row access, active rows and fixed filter, so it is never wider than the record grid of the same type.
-/// </summary>
-public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUserContext currentUser, IHttpContextAccessor? http = null) : ISearchableEntityProvider
-{
-    private static string T(string fa, string en) => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
-
-    public string EntityType => "Record";
-    public string DisplayName => T("رکوردهای ماژول‌ها", "Module records");
-    public SearchAccessRule Access => SearchAccessRule.AnyUser(rowScope: "read permission, rowAccess, active rows and the search.where of each record type");
-
-    public async Task<(List<GlobalSearchResultItemDto> Items, int TotalCount)> SearchAsync(string query, int page, int pageSize, int? projectId)
-    {
-        var term = query?.Trim() ?? "";
-        if (term.Length < 2 || !currentUser.UserId.HasValue) return (new List<GlobalSearchResultItemDto>(), 0);
-        var ct = http?.HttpContext?.RequestAborted ?? CancellationToken.None;
-        var roles = currentUser.Roles;
-        var userName = http?.HttpContext?.User.Identity?.Name;
-        var culture = CultureInfo.CurrentUICulture.Name;
-        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        var db = services.GetRequiredService<PEMSDbContext>();
-        var hits = new List<GlobalSearchResultItemDto>();
-
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
-        foreach (var type in (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)))   // SCRUM-1260: the models [m].[x] that declare search too
-        {
-            if (type.Search is not { } spec) continue;
-            if (!await RecordAccess.CanReadAsync(services, type, roles, ct)) continue;
-            try
-            {
-                // SCRUM-1263: a field the reader may not read is not searched and shows nothing
-                var hidden = type.HiddenFrom(roles);
-                var searched = spec.Fields.Where(f => !hidden.Contains(f) && RecordFields.Of(type, f) is { IsText: true }).ToList();
-                // SCRUM-1250: "lookup.property" searches a property of the row a lookup field points to (as a grid's quick search does); the SQL value of each searched field is kept for the weights
-                var searchedVia = new List<string>();
-                var valueOf = new Dictionary<string, string>(StringComparer.Ordinal);
-                foreach (var name in spec.Fields)
-                {
-                    if (RecordGridProvider.LabelSort(name) is { } via && !hidden.Contains(via.Lookup) && await RecordGridProvider.SearchViaSqlAsync(services, type, via.Lookup, via.Field, roles, ct) is { } viaSql) { searchedVia.Add(viaSql); valueOf[name] = viaSql; }
-                    else if (searched.Contains(name)) valueOf[name] = RecordSql.Column(type, name);
-                }
-                if (searched.Count + searchedVia.Count == 0) continue;
-                var parameters = new List<object?>();
-                var filter = new RecordFilter(type, parameters);
-                RecordRowAccess.Apply(filter, await RecordRowAccess.BindAsync(services, type, roles, ct), roles, userName);   // SCRUM-1005; SCRUM-1324 (G-RA): bound to the reader (permission rules, entity memberships, grant)
-                filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
-                filter.Fixed(spec.Where, userName);
-                filter.Search(term, searched, searchedVia);
-                // SCRUM-1250 (E11): the project of the search narrows the rows by the field the search names (as the module providers did); without one the project is not used
-                if (projectId.HasValue && spec.Project is { } projectField && RecordFields.Of(type, projectField) is not null)
-                    filter.Add($"{RecordSql.Column(type, projectField)} = {filter.Param(projectId.Value)}");
-                // SCRUM-1250: a sub-label may be "lookup.property" (a property of the row a lookup field points to)
-                var viaShown = new Dictionary<string, string>(StringComparer.Ordinal);
-                var labelName = spec.LabelIn(language);   // SCRUM-1250: the field of the reader's language
-                var subLabelName = spec.SubLabelIn(language);
-                var urlFields = RecordSearch.UrlFields(spec.Url);
-                foreach (var name in (spec.SubLabels ?? [subLabelName]).Append(labelName).OfType<string>())
-                    if (RecordGridProvider.LabelSort(name) is { } subVia && !hidden.Contains(subVia.Lookup) && await RecordGridProvider.SearchViaSqlAsync(services, type, subVia.Lookup, subVia.Field, roles, ct) is { } subSql) viaShown[name] = subSql;
-                string Shown(string? name) => name is null || hidden.Contains(name) ? "NULL" : viaShown.GetValueOrDefault(name) ?? (RecordGridProvider.LabelSort(name) is null ? RecordFields.Shown(type, name, culture) : "NULL");
-                var label = Shown(labelName ?? spec.Fields[0]);
-                var subs = new List<string?>();
-                if (spec.SubLabels is { } many) subs.AddRange(many); else subs.Add(subLabelName);
-                var subNames = subs.Select((_, i) => "sub" + i.ToString(CultureInfo.InvariantCulture)).ToList();
-                var idColumn = RecordSql.Sys(type, "id");
-                // SCRUM-1250: with weights each searched field is read too, so the score counts where the text was found
-                var weighted = spec.Weights is { } weights ? spec.Fields.Select((f, i) => (Name: f, Weight: weights[i], Sql: valueOf.GetValueOrDefault(f))).Where(w => w.Sql is not null).ToList() : null;
-                var weightNames = weighted?.Select((_, i) => "w" + i.ToString(CultureInfo.InvariantCulture)).ToList() ?? [];
-                var weightColumns = weighted is null ? "" : ", " + string.Join(", ", weighted.Select(w => w.Sql));
-                var urlNames = urlFields.Select((_, i) => "u" + i.ToString(CultureInfo.InvariantCulture)).ToList();   // SCRUM-1250: the fields the address names
-                var urlColumns = urlFields.Count == 0 ? "" : ", " + string.Join(", ", urlFields.Select(Shown));
-                var sql = $"SELECT TOP ({RecordSearch.MaxRowsPerType}) {idColumn}, {label}, {string.Join(", ", subs.Select(Shown))}{weightColumns}{urlColumns} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {idColumn} DESC;";
-                var rows = await RecordDb.RowsAsync(db, sql, parameters, ["id", "label", .. subNames, .. weightNames, .. urlNames], ct);
-                var group = spec.Title?.Resolve(CultureInfo.CurrentUICulture);
-                var titles = spec.SubLabels is null ? null : await RecordSearch.SubLabelTitlesAsync(services, type, spec.SubLabels, culture, ct);
-                foreach (var row in rows)
-                {
-                    var id = Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
-                    var text = EntityJson.Show(row["label"]);
-                    var subText = titles is null ? EntityJson.Show(row[subNames[0]]) : RecordSearch.SubLabelText(spec.SubLabels!, subNames.Select(n => row[n]).ToList(), titles);
-                    var score = weighted is null ? SearchScoring.ComputeWeightedScore(term, (text, 1.0), (subText, 0.6))
-                        : SearchScoring.ComputeWeightedScore(term, weighted.Select((w, i) => (EntityJson.Show(row[weightNames[i]]), w.Weight)).ToArray());
-                    hits.Add(new GlobalSearchResultItemDto
-                    {
-                        EntityType = EntityType,
-                        Id = id,
-                        Label = text,
-                        HighlightedLabel = SearchScoring.Highlight(text, term),
-                        SubLabel = string.Join(" · ", new[] { group, subText }.Where(s => !string.IsNullOrWhiteSpace(s))),
-                        Url = urlFields.Count == 0 ? RecordSearch.Url(spec, id) : RecordSearch.Url(spec, id, urlFields.Select((f, i) => (f, v: EntityJson.Show(row[urlNames[i]]))).ToDictionary(x => x.f, x => x.v, StringComparer.Ordinal)),
-                        Icon = spec.Icon,
-                        Score = Math.Max(score, 1),   // matched in a searched field that is not the label
-                    });
-                }
-            }
-            catch (Exception ex) when (ex is GridQueryException or System.Data.Common.DbException)
-            {
-                // a record type whose table or fields are not set up yet answers nothing; the start-up log already names it
-            }
-        }
-
-        var ordered = hits.OrderByDescending(h => h.Score).ThenBy(h => h.Label, StringComparer.CurrentCulture).ToList();
-        page = Math.Max(page, 1);
-        pageSize = Math.Clamp(pageSize, 1, 100);
-        return (ordered.Skip((page - 1) * pageSize).Take(pageSize).ToList(), ordered.Count);
-    }
+    /// <summary>An address with its slots filled: {id}, {field} and {field|url}; a slot without a value stays.</summary>
+    public static string Fill(string url, int id, IReadOnlyDictionary<string, string> values)
+        => Slot.Replace(url.Replace("{id}", id.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal),
+            m => values.TryGetValue(m.Groups[1].Value, out var v) ? (m.Groups[2].Success ? Uri.EscapeDataString(v) : v) : m.Value);
 }
