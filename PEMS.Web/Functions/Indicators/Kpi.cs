@@ -42,9 +42,11 @@ public sealed class KpiFunctions(IKpiService kpi, PEMS.Web.Definitions.IDefinedR
         var rows = new List<ReportRow>();
         rows.AddRange(ReportReads.Flatten(cost, Label).Select(r => r with { Section = T("Rpt_Cost") }));
         rows.AddRange(ReportReads.Flatten(maintenance, Label).Select(r => r with { Section = T("Rpt_Maintenance") }));
-        rows.Add(new(T("Rpt_Reliability"), T("Rpt_EquipmentWithFailures"), ExecutiveKpiService.Number(fleet, "equipmentCount")?.ToString(Inv) ?? "", "Summary", ExecutiveKpiService.Number(fleet, "equipmentCount"), Field: "EquipmentWithFailuresCount"));
-        rows.Add(new(T("Rpt_Reliability"), T("Rpt_TotalFailureCount"), ExecutiveKpiService.Number(fleet, "failureCount")?.ToString(Inv) ?? "", "Summary", ExecutiveKpiService.Number(fleet, "failureCount"), Field: "TotalFailureCount"));
-        rows.Add(new(T("Rpt_Reliability"), T("Rpt_AverageAvailabilityPercent"), ExecutiveKpiService.Number(fleet, "availabilityPercent")?.ToString("N1", Inv) ?? "", "Summary", ExecutiveKpiService.Number(fleet, "availabilityPercent"), Field: "AverageAvailabilityPercent"));
+        foreach (var (label, column, format, field) in new[] { ("Rpt_EquipmentWithFailures", "equipmentCount", "0", "EquipmentWithFailuresCount"), ("Rpt_TotalFailureCount", "failureCount", "0", "TotalFailureCount"), ("Rpt_AverageAvailabilityPercent", "availabilityPercent", "N1", "AverageAvailabilityPercent") })
+        {
+            var number = (double?)ExecutiveKpiService.Number(fleet, column);
+            rows.Add(new(T("Rpt_Reliability"), T(label), number?.ToString(format, Inv) ?? "", "Summary", number, Field: field));
+        }
         // SCRUM-944: the two splits the baseline drew as donuts (cost by cost type, work mix), one row per slice under a stable key
         rows.Add(new(T("Rpt_Cost"), T("Labor Cost"), cost.LaborCost.ToString("N0", Inv), "CostSplit", (double)cost.LaborCost));
         rows.Add(new(T("Rpt_Cost"), T("Material Cost"), cost.MaterialCost.ToString("N0", Inv), "CostSplit", (double)cost.MaterialCost));

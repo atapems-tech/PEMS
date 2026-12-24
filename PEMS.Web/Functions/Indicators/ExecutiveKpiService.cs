@@ -122,32 +122,32 @@ public class ExecutiveKpiService : IExecutiveKpiService
     // ------------------------------------------------------------------ Reliability
 
     /// <summary>SCRUM-1090: one number of the row a module's source gives; null when the source gave nothing.</summary>
-    internal static double? Number(IReadOnlyDictionary<string, object?>? row, string column) => row?.GetValueOrDefault(column) is { } value ? Convert.ToDouble(value, CultureInfo.InvariantCulture) : null;
+    internal static decimal? Number(IReadOnlyDictionary<string, object?>? row, string column) => row?.GetValueOrDefault(column) is { } value ? Convert.ToDecimal(value, CultureInfo.InvariantCulture) : null;
 
     private async Task AddReliabilityAsync(Action<string, decimal?, string?> add, DateTime start, DateTime end)
     {
         var fleet = (await _defined.RowsOfRoleAsync("fleet-summary", null, 1)).FirstOrDefault();
 
         // میانگین ساده‌ی تجهیزهایی که داده‌ی کافی دارند؛ n در توضیح می‌آید تا «میانگین کل ناوگان» برداشت نشود
-        (decimal? value, string? detail) Mean(string count, string mean, int decimals)
-            => Number(fleet, count) is not > 0 || Number(fleet, mean) is not { } hours ? (null, null) : (Math.Round((decimal)hours, decimals), $"n={Number(fleet, count)} of {Number(fleet, "equipmentCount")} equipment with enough data (all-time)");
+        void Mean(string key, string count, string mean, int decimals)
+        {
+            var hours = Number(fleet, count) > 0 ? Number(fleet, mean) : null;
+            add(key, hours is null ? null : Math.Round(hours.Value, decimals), hours is null ? null : $"n={Number(fleet, count)} of {Number(fleet, "equipmentCount")} equipment with enough data (all-time)");
+        }
 
-        var (mtbf, mtbfDetail) = Mean("mtbfCount", "mtbfHours", 0);
-        var (mttr, mttrDetail) = Mean("mttrCount", "mttrHours", 1);
-        var (availability, availabilityDetail) = Mean("availabilityCount", "availabilityPercent", 1);
-        add("fleet_mtbf", mtbf, mtbfDetail);
-        add("fleet_mttr", mttr, mttrDetail);
-        add("fleet_availability", availability, availabilityDetail);
+        Mean("fleet_mtbf", "mtbfCount", "mtbfHours", 0);
+        Mean("fleet_mttr", "mttrCount", "mttrHours", 1);
+        Mean("fleet_availability", "availabilityCount", "availabilityPercent", 1);
         var hasFailures = Number(fleet, "equipmentCount") > 0;
-        add("failure_count", hasFailures ? (decimal?)Number(fleet, "failureCount") : null, hasFailures ? "all-time, active failure records" : null);
+        add("failure_count", hasFailures ? Number(fleet, "failureCount") : null, hasFailures ? "all-time, active failure records" : null);
 
         // the last day counts whole, so the end is handed over with its time
         string At(DateTime at) => at.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
         var repeats = (await _defined.RowsOfRoleAsync("repeat-failure-summary", [new("f.from", At(start)), new("f.to", At(end))], 1)).FirstOrDefault();
-        add("repeat_failure_groups", (decimal?)Number(repeats, "groupCount"), "90-day window");
+        add("repeat_failure_groups", Number(repeats, "groupCount"), "90-day window");
 
         var critical = (await _defined.RowsOfRoleAsync("critical-coverage", null, 1)).FirstOrDefault();
-        add("uncovered_critical_equipment", (decimal?)Number(critical, "uncoveredCount"),
+        add("uncovered_critical_equipment", Number(critical, "uncoveredCount"),
             critical is null ? null : $"class A equipment without an active maintenance strategy ({Number(critical, "equipmentCount")} class A in total)");
     }
 
