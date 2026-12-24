@@ -612,7 +612,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "irn-stock-materials"
+              "optionsFrom": "irn-stock-materials",
+              "searched": true
             },
             {
               "name": "receivedQuantity",

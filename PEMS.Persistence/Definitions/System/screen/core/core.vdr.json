@@ -2119,7 +2119,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "mdb-vendor-options"
+              "optionsFrom": "mdb-vendor-options",
+              "searched": true
             },
             {
               "name": "disciplineCodeRaw",
@@ -2140,7 +2141,8 @@
                 "fa": "تجهیز مرتبط (اختیاری)"
               },
               "kind": "select",
-              "optionsFrom": "mdb-equipment-options"
+              "optionsFrom": "mdb-equipment-options",
+              "searched": true
             },
             {
               "name": "documentTypeCode",

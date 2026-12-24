@@ -1454,6 +1454,7 @@
               },
               "kind": "select",
               "optionsFrom": "work-order-employee-options-opts",
+              "searched": true,
               "optionsArgs": {
                 "id": "workOrderId"
               },
@@ -1800,6 +1801,7 @@
               },
               "kind": "select",
               "optionsFrom": "work-order-employee-options-opts",
+              "searched": true,
               "optionsArgs": {
                 "id": "id"
               }
@@ -2657,7 +2659,6 @@
                 }
               ]
             },
-            "maxRows": 20000,
             "permission": "WorkOrder.View"
           },
           "permission": "WorkOrder.View"

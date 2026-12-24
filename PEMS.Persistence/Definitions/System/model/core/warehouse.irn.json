@@ -865,8 +865,7 @@
             "where": {
               "IsStockItem": true
             },
-            "orderBy": "MaterialCode",
-            "limit": 5000
+            "orderBy": "MaterialCode"
           }
         }
       }

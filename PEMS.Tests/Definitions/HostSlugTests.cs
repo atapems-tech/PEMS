@@ -12,7 +12,7 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public class HostSlugTests
 {
-    public static TheoryData<Type> Hosts => [typeof(PageHostController), typeof(FormHostController), typeof(ActionHostController), typeof(DataHostController), typeof(FileHostController), typeof(ModelApiController)];
+    public static TheoryData<Type> Hosts => [typeof(PageHostController), typeof(FormHostController), typeof(FormOptionsController), typeof(ActionHostController), typeof(DataHostController), typeof(FileHostController), typeof(ModelApiController)];
 
     [Theory]
     [MemberData(nameof(Hosts))]

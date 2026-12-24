@@ -153,8 +153,8 @@ public sealed class StockReadsShippedTests
 
     [Theory]
     [InlineData("irn-purchase-orders", "PurchaseOrder", 500)]
-    [InlineData("irn-stock-materials", "MaterialItem", 5000)]
-    public void The_choices_of_a_receipt_are_entity_options_read_with_the_create_permission(string source, string entity, int limit)
+    [InlineData("irn-stock-materials", "MaterialItem", null)]   // SCRUM-1384: searched on the server, without a number
+    public void The_choices_of_a_receipt_are_entity_options_read_with_the_create_permission(string source, string entity, int? limit)
     {
         var payload = ShippedDefinitions.Payload("data-source", source);
         Assert.Equal("entity-options", (string?)payload["provider"]);

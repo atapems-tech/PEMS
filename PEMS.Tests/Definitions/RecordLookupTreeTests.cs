@@ -96,7 +96,8 @@ public sealed class RecordLookupTreeTests
         Assert.Empty(new RecordOptionsProvider(null!).ValidateParameters(parameters));
         Assert.True(RecordLookupPaths.IsPath(parameters["path"]));
         Assert.Null(parameters["activeOnly"]);   // the active ones, as before
-        Assert.Equal(("WorkRequest.Create", RecordOptionRows.Most), ((string?)parameters["permission"], (int)parameters["maxRows"]!));
+        Assert.Equal("WorkRequest.Create", (string?)parameters["permission"]);
+        Assert.Null(parameters["maxRows"]);   // SCRUM-1384: the field is searched on the server
         Assert.Null(typeof(RecordLookupTree).Assembly.GetType("PEMS.Web.Functions.Work.WorkRequestFunctions"));
     }
 

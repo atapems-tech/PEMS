@@ -329,6 +329,8 @@ public static class FormEngine
                 errors.Add(new(at + "/searchSource", "pattern", "Def_Err_Pattern", "searchSource is the name of a search type (letters and digits)."));
             if (!string.IsNullOrEmpty(f.UploadUrl) && (f.Kind != FieldKind.RichText || !Regex.IsMatch(f.UploadUrl, "^/a/[a-z0-9][a-z0-9._-]{0,80}$")))
                 errors.Add(new(at + "/uploadUrl", "pattern", "Def_Err_Pattern", "uploadUrl belongs to a richText field and is the address of an action: /a/{key}."));
+            if (f.Searched && (f.Kind is not (FieldKind.Select or FieldKind.MultiSelect) || (string.IsNullOrEmpty(f.OptionsFrom) && f.OptionsSource is null) || !string.IsNullOrEmpty(f.SearchSource) || !string.IsNullOrEmpty(f.DependsOn) || f.Ordered || f.Tree is not null))
+                errors.Add(new(at + "/searched", "field-not-allowed", "Def_Err_Type", "searched belongs to a select or multiSelect field with optionsFrom or optionsSource, without searchSource, dependsOn, ordered and tree."));
             if (!string.IsNullOrEmpty(f.OptionsFrom) && f.Options is { Count: > 0 }) errors.Add(new(at + "/optionsFrom", "overlap", "Def_Err_Overlap", "A field takes its options from one place: options or optionsFrom, not both."));
             if (f.OptionsSource is not null)
             {

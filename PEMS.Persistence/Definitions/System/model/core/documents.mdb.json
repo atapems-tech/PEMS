@@ -989,7 +989,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "mdb-equipment-options"
+              "optionsFrom": "mdb-equipment-options",
+              "searched": true
             },
             {
               "name": "vendorId",
@@ -999,7 +1000,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "mdb-vendor-options"
+              "optionsFrom": "mdb-vendor-options",
+              "searched": true
             },
             {
               "name": "poId",
@@ -1008,7 +1010,8 @@
                 "fa": "سفارش خرید (اختیاری)"
               },
               "kind": "select",
-              "optionsFrom": "mdb-po-options"
+              "optionsFrom": "mdb-po-options",
+              "searched": true
             },
             {
               "name": "plannedFinalIssueDate",
@@ -1443,7 +1446,6 @@
             "entity": "PurchaseOrder",
             "value": "PoId",
             "label": "PoNumber",
-            "limit": 5000,
             "model": "documents.mdb",
             "field": "po-id"
           }
@@ -1517,7 +1519,6 @@
             "value": "EquipmentId",
             "label": "TagNumber",
             "active": "IsActive",
-            "limit": 5000,
             "model": "documents.mdb",
             "field": "equipment-id"
           }
@@ -1541,7 +1542,6 @@
             "value": "VendorId",
             "label": "Name",
             "active": "IsActive",
-            "limit": 5000,
             "model": "documents.mdb",
             "field": "vendor-id"
           }

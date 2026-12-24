@@ -86,8 +86,13 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         catch (UnauthorizedAccessException) { return Forbid(); }
         foreach (var (name, v) in Request.Query) if (values.ContainsKey(name)) values[name] = v.ToString();   // a link may pre-fill a field
         foreach (var f in loaded.Form.Fields) if (!string.IsNullOrEmpty(f.Default) && values.TryGetValue(f.Name, out var current0) && string.IsNullOrEmpty(current0)) values[f.Name] = f.Default;   // SCRUM-835: the starting value of a field nothing else filled
-        return await Show(key, loaded, values, new Dictionary<string, TranslatableText>(), []);
+        return await Show(key, await ChosenAsync(loaded, values, ct), values, new Dictionary<string, TranslatableText>(), []);
     }
+
+    /// <summary>SCRUM-1384: a searched field knows the options of its chosen values only.</summary>
+    private async Task<Loaded> ChosenAsync(Loaded loaded, IReadOnlyDictionary<string, string?> values, CancellationToken ct)
+        => loaded.Form!.Fields.Where(f => f.Searched).ToList() is { Count: > 0 } searched
+            ? loaded with { Options = await HttpContext.RequestServices.GetRequiredService<FormOptionsHydrator>().ChosenAsync(loaded.Form.Id, searched, loaded.Request!, loaded.Options, values, ct) } : loaded;
 
     /// <summary>A loaded value as the text of a field: a date field takes the date only; a text field keeps the time of a date and time.</summary>
     private static string? ShowLoaded(object? v, FieldKind kind) => v switch
@@ -112,6 +117,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         // the choices a Select accepts are the ones the data source gave this user, so the post is checked against the form as it was shown
         foreach (var fileField in form.Fields.Where(f => f.Kind == FieldKind.File))
             if (Request.HasFormContentType && Request.Form.Files.GetFile(fileField.Name) is { } uploaded) posted[fileField.Name] = uploaded.FileName;   // SCRUM-596: a chosen file is the value of its field (required, rules)
+        loaded = await ChosenAsync(loaded, posted, ct);
         var shown = FormEngine.Effective(form, FormEngine.Evaluate(form, posted, loaded.Context), loaded.Options);
         var validation = FormEngine.Validate(shown, posted, loaded.Context);
         if (!validation.IsValid) return await Show(key, loaded, posted, validation.Errors, validation.FormErrors);
@@ -145,7 +151,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         return target is not null && Url.IsLocalUrl(target) ? LocalRedirect(target) : RedirectToAction(nameof(Index), new { key, id });
     }
 
-    private sealed record Loaded(IActionResult? Early, FormDefinition? Form, FormRequestContext Context, IReadOnlyDictionary<string, IReadOnlyList<FieldOption>> Options, string? Title);
+    private sealed record Loaded(IActionResult? Early, FormDefinition? Form, FormRequestContext Context, IReadOnlyDictionary<string, IReadOnlyList<FieldOption>> Options, string? Title, PipelineRequest? Request = null);
 
     private async Task<Loaded> LoadAsync(string key, string? id, CancellationToken ct)
     {
@@ -167,7 +173,9 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
             foreach (var problem in problems) log.LogWarning("Form definition {Key}: {Problem}", key, problem);
         // SCRUM-1225: a form with modes has one title per mode (the payload's, after the mode was applied); the definition's own title names the form in the store
         var title = result.Resolved.Hydrated.ContainsKey(FormModes.Property) ? (form.PageTitle ?? form.Title).Resolve(CultureInfo.CurrentUICulture) : PageRenderer.TitleOf(result.Resolved.Source.TitleJson, CultureInfo.CurrentUICulture);
-        return new Loaded(null, form with { Id = key, Action = Url.Action(nameof(Submit), new { key, id })! + Request.QueryString.Value }, context, options, title);
+        var query = id is null ? Request.QueryString : Request.QueryString.Add("id", id);
+        var fields = form.Fields.Select(f => f.Searched ? f with { SearchUrl = Url.Content($"~/f/{key}/options/{f.Name}") + query } : f).ToList();
+        return new Loaded(null, form with { Id = key, Action = Url.Action(nameof(Submit), new { key, id })! + Request.QueryString.Value, Fields = fields }, context, options, title, request);
     }
 
     private async Task<IActionResult> Show(string key, Loaded loaded, IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, TranslatableText> errors, IReadOnlyList<TranslatableText> formErrors, bool stepUp = false)

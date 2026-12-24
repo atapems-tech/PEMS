@@ -277,7 +277,8 @@
                 "fa": "مکان عملکردی"
               },
               "kind": "select",
-              "optionsFrom": "work-request-locations"
+              "optionsFrom": "work-request-locations",
+              "searched": true
             },
             {
               "name": "reportedCondition",
@@ -1038,7 +1039,6 @@
             "value": "id",
             "label": "code",
             "path": true,
-            "maxRows": 20000,
             "permission": "WorkRequest.Create"
           }
         }
