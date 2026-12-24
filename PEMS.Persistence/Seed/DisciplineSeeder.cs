@@ -49,12 +49,6 @@ public static class DisciplineSeeder
     private static string NormalizeName(string? name)
         => new string((name ?? "").Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
 
-    /// <summary>برای Seederهای وابسته (MaintenanceGroupSeeder): دیسیپلین با همین کد، یا با همین کد در ImportAliases.</summary>
-    public static PEMS.Domain.Entities.Discipline? Resolve(IEnumerable<PEMS.Domain.Entities.Discipline> disciplines, string code)
-        => disciplines.FirstOrDefault(d => string.Equals(d.Code, code, StringComparison.OrdinalIgnoreCase))
-           ?? disciplines.FirstOrDefault(d => (d.ImportAliases ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                  .Contains(code, StringComparer.OrdinalIgnoreCase));
-
     public static async Task SeedAsync(IServiceProvider services)
     {
         var db = services.GetRequiredService<PEMSDbContext>();

@@ -927,6 +927,23 @@
       "query": { "description": { "en": "The name of a registered named query (module.query).", "fa": "نام یک پرس‌وجوی نام‌دار ثبت‌شده (module.query)." } },
       "args": { "description": { "en": "The arguments passed on: name to value or source.", "fa": "آرگومان‌هایی که فرستاده می‌شوند: نام به مقدار یا منبع." } }
     } },
+    "reference-data.table": { "type": "object", "description": { "en": "The platform table a reference list writes to.", "fa": "جدول سکو که یک فهرست مرجع در آن می‌نویسد." }, "properties": {
+      "entity": { "type": "string", "required": true, "description": { "en": "The entity of the table.", "fa": "موجودیت جدول." } },
+      "key": { "type": "string", "description": { "en": "The property that holds the key of a row.", "fa": "ویژگی‌ای که کلید ردیف را نگه می‌دارد." } },
+      "matchBy": { "type": "array", "description": { "en": "The values that find a row, for a table with no key.", "fa": "مقدارهایی که ردیف با آن‌ها پیدا می‌شود، برای جدولی که کلید ندارد." } },
+      "addOnly": { "type": "boolean", "description": { "en": "A missing row is added; a stored row is never changed or switched off.", "fa": "ردیف نبوده افزوده می‌شود؛ ردیف موجود هرگز تغییر نمی‌کند و خاموش نمی‌شود." } },
+      "whenNone": { "type": "string", "description": { "en": "With addOnly: a row is added only while the table has no row with its value of this property.", "fa": "همراه addOnly: ردیف فقط وقتی افزوده می‌شود که جدول هیچ ردیفی با همین مقدار این ویژگی نداشته باشد." } },
+      "defaults": { "type": "object", "description": { "en": "Values of a new row only.", "fa": "مقدارهایی که فقط ردیف تازه می‌گیرد." } },
+      "lookups": { "type": "object", "description": { "en": "The values that name a row of another table by its code: { value: target }.", "fa": "مقدارهایی که ردیف جدول دیگری را با کد آن نام می‌برند: { مقدار: هدف }." } },
+      "links": { "type": "object", "description": { "en": "The collections the links of a row fill: { collection: target }.", "fa": "مجموعه‌هایی که پیوندهای یک ردیف پر می‌کنند: { مجموعه: هدف }." } }
+    } },
+    "reference-data.table.target": { "type": "object", "description": { "en": "The row of another table a code names.", "fa": "ردیفی از جدول دیگر که یک کد آن را نام می‌برد." }, "properties": {
+      "entity": { "type": "string", "required": true, "description": { "en": "The entity of the other table.", "fa": "موجودیت جدول دیگر." } },
+      "code": { "type": "string", "default": "Code", "description": { "en": "The property that holds the code.", "fa": "ویژگی‌ای که کد را نگه می‌دارد." } },
+      "aliases": { "type": "string", "description": { "en": "A property with more codes of the row, separated by commas.", "fa": "ویژگی‌ای با کدهای دیگر ردیف، جداشده با ویرگول." } },
+      "active": { "type": "boolean", "description": { "en": "Active rows only.", "fa": "فقط ردیف‌های فعال." } },
+      "optional": { "type": "boolean", "description": { "en": "An unknown code is written as nothing; without it the row is left out and reported.", "fa": "کد ناشناخته خالی نوشته می‌شود؛ بدون آن ردیف کنار گذاشته و گزارش می‌شود." } }
+    } },
     "permission-set": { "type": "object", "description": { "en": "The inputs of permission-set.", "fa": "ورودی‌های permission-set." }, "properties": {
       "$schema": { "description": { "en": "The schema address of the file; not read by the engine.", "fa": "نشانی شِمای فایل؛ موتور آن را نمی‌خواند." } },
       "module": { "description": { "en": "The slug of the module that owns the part.", "fa": "نامک ماژولی که مالک این بخش است." } },

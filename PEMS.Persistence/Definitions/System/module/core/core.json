@@ -3732,6 +3732,13 @@
         "payload": {
           "list": "letter-template",
           "owner": "application",
+          "table": {
+            "entity": "LetterTemplate",
+            "matchBy": [
+              "name",
+              "letterType"
+            ]
+          },
           "rows": [
             {
               "key": "request",
@@ -3836,6 +3843,10 @@
               "key": "failure-mechanism",
               "list": "failure-mechanism",
               "owner": "platform",
+              "table": {
+                "entity": "FailureMechanism",
+                "key": "Code"
+              },
               "rows": [
                 {
                   "key": "GENERAL_CORROSION",
@@ -3971,6 +3982,10 @@
               "key": "maintenance-type",
               "list": "maintenance-type",
               "owner": "platform",
+              "table": {
+                "entity": "MaintenanceType",
+                "key": "Code"
+              },
               "rows": [
                 {
                   "key": "CORRECTIVE",
@@ -4122,6 +4137,10 @@
               "key": "material-uom",
               "list": "material-uom",
               "owner": "platform",
+              "table": {
+                "entity": "MaterialUOM",
+                "key": "Code"
+              },
               "rows": [
                 {
                   "key": "PCS",
@@ -4201,6 +4220,13 @@
               "key": "numbering-scheme",
               "list": "numbering-scheme",
               "owner": "application",
+              "table": {
+                "entity": "NumberingScheme",
+                "key": "DocumentType",
+                "defaults": {
+                  "createdBy": "system"
+                }
+              },
               "rows": [
                 {
                   "key": "MaterialRequisition",
@@ -4274,6 +4300,10 @@
               "key": "qc-discipline",
               "list": "qc-discipline",
               "owner": "platform",
+              "table": {
+                "entity": "QCDiscipline",
+                "key": "Code"
+              },
               "rows": [
                 {
                   "key": "NDT",
@@ -4329,6 +4359,10 @@
               "key": "standard-reference",
               "list": "standard-reference",
               "owner": "platform",
+              "table": {
+                "entity": "StandardReference",
+                "key": "Code"
+              },
               "rows": [
                 {
                   "key": "ISO-14224",

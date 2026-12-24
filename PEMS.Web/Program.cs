@@ -769,9 +769,6 @@ using (var scope = app.Services.CreateScope())
     // دپارتمان‌های پیش‌فرض
     await PEMS.Persistence.Seed.DepartmentSeeder.SeedAsync(scope.ServiceProvider);
 
-    // قالب‌های آماده‌ی نامه‌ی داخلی (افزودنی و Idempotent)
-    await PEMS.Persistence.Seed.LetterTemplateSeeder.SeedAsync(scope.ServiceProvider);
-
     // دیسیپلین‌های مهندسی پیش‌فرض - بدون این Seed، پس از پاک‌سازی دیتابیس Workspace دیسیپلین‌ها
     // خالی می‌شوند و UI مربوط به default items/discipline list هیچ آیتمی نشان نمی‌دهد.
     await PEMS.Persistence.Seed.DisciplineSeeder.SeedAsync(scope.ServiceProvider);
@@ -797,32 +794,11 @@ using (var scope = app.Services.CreateScope())
     // RoleAssignment) کپی می‌کند - باید بعد از دو Seed بالا اجرا شود
     await PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(scope.ServiceProvider);
 
-    // بازنگری CMMS: نقش‌های پیش‌فرض تعمیرونگهداری
-    await PEMS.Persistence.Seed.MaintenanceRoleSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.MaintenanceGroupSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.SkillSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.QualificationSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.CertificationSeeder.SeedAsync(scope.ServiceProvider);
-
-    // طبق «PEMS — Enterprise Maintenance Master Data & Standards Implementation»: تاکسونومی
-    // مرجع نگهداری - ترتیب مهم است (Type/StrategyType/EquipmentClass/StandardReference همه
-    // قبل از Activity، چون Activity به کدهای آن‌ها ارجاع می‌دهد)
-    // SCRUM-1250 (ERP round 1): the strategy types and the failure causes, effects and consequences are seed lists of the module maintenance now, added above by ModuleDataAppliers.
-    await PEMS.Persistence.Seed.MaintenanceTypeSeeder.SeedAsync(scope.ServiceProvider);
+    // SCRUM-1348: the reference lists of the definitions (each names its table) in the order they need each other, after the disciplines and the equipment classes they name and before the links of the failure taxonomy
     await PEMS.Persistence.Seed.EquipmentClassSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.StandardReferenceSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.ConditionPriorityMappingSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.MaintenanceActivitySeeder.SeedAsync(scope.ServiceProvider);
-
-    // طبق «PEMS Phase 2 — Equipment Classification + ISO 14224 Failure Taxonomy + PM/Job Plan
-    // Intelligence»: تاکسونومی خرابی (Cause/Mechanism قبل از پیوند Cause↔Mechanism؛ Mode آخر از
-    // همه چون هم به EquipmentClass هم به Effect/Consequence/Cause ارجاع می‌دهد)، سپس PMTemplate
-    // (به EquipmentClass/StrategyType/MaintenanceType/StandardReference نیاز دارد - همه قبلاً
-    // Seed شده‌اند) و در نهایت Backfill غیرمخرب طبقه‌بندی Equipment های موجود.
-    await PEMS.Persistence.Seed.FailureMechanismSeeder.SeedAsync(scope.ServiceProvider);
+    await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.FailureCauseMechanismSeeder.SeedAsync(scope.ServiceProvider);
     await PEMS.Persistence.Seed.FailureModeSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.PMTemplateSeeder.SeedAsync(scope.ServiceProvider);
 
     // SCRUM-1086: the rule tables that run at the start (record.apply-rules with start), after the coded lists they give a row of
     await PEMS.Web.Definitions.RuleTableRun.StartAsync(scope.ServiceProvider, app.Logger);
@@ -832,23 +808,12 @@ using (var scope = app.Services.CreateScope())
     // کاربری قابل اجرا نیست. Idempotent؛ هیچ Employee واقعی تخصیص داده نمی‌شود.
     await PEMS.Persistence.Seed.OperationsOrganizationSeeder.SeedAsync(scope.ServiceProvider);
 
-    // بخش QC/QA - دیسیپلین‌های استاندارد بازرسی
-    await PEMS.Persistence.Seed.QCDisciplineSeeder.SeedAsync(scope.ServiceProvider);
-
     // SCRUM-103: explicit binding for every module workflow (after all workflow seeders), so Workflow Management can edit them
     await PEMS.Persistence.Seed.WorkflowBindingBackfillSeeder.SeedAsync(scope.ServiceProvider);
-
-    // طبق سند Inventory & Material Management: انبارها از پیشوندهای واقعی MRS، دسته‌بندی و واحد پایه
-    await PEMS.Persistence.Seed.WarehouseSeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.MaterialCategorySeeder.SeedAsync(scope.ServiceProvider);
-    await PEMS.Persistence.Seed.MaterialUOMSeeder.SeedAsync(scope.ServiceProvider);
 
     // طبق CMMS Production Baseline v1 بند P0-04: شمارنده‌ی WorkOrder را از روی شماره‌های قدیمی
     // (پیش از NumberingService) Seed می‌کند تا شماره‌ی بعدی با آن‌ها برخورد نکند.
     await PEMS.Persistence.Seed.NumberingBackfillSeeder.SeedAsync(scope.ServiceProvider);
-    // SCRUM-40: الگوی فعال پیش‌فرض برای هر سند تدارکاتی که هنوز الگو ندارد (الگوی ویرایش‌شده‌ی مدیر دست نمی‌خورد)
-    await PEMS.Persistence.Seed.NumberingSchemeSeeder.SeedAsync(scope.ServiceProvider);
-
     });
 
     // SCRUM-590, B12 (SCRUM-1114, SCRUM-1142): every sidebar item is a published menu definition (the product sidebar is registered in code and the module sections are generated, SCRUM-1246); the ownership rule of the sync is unchanged

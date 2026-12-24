@@ -47,7 +47,7 @@ public sealed class ReplenishmentSendShippedTests
         Assert.Equal("ReplenishmentRecommendation.Edit", (string?)ShippedDefinitions.Payload("action", Send)["permission"]);
 
         Assert.Equal("literal:send", (string?)Step("workflow.transition")["values"]!["transition"]);
-        var send = ((JsonArray)ShippedDefinitions.Payload("flow", "warehouse.replenishment")["transitions"]!).Single(t => (string?)t!["slug"] == "send")!;
+        var send = ((JsonArray)ShippedDefinitions.ContainerPayload("flow", "warehouse.replenishment")["transitions"]!).Single(t => (string?)t!["slug"] == "send")!;
         Assert.Equal("converted", (string?)send["to"]);
         Assert.Equal("'SentToProcurement'", (string?)send["effects"]![0]!["values"]!["action"]);
     }

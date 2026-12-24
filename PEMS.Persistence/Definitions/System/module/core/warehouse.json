@@ -15,6 +15,146 @@
     "module": {
       "slug": "warehouse"
     },
+    "seed": {
+      "warehouse-warehouses": {
+        "version": 1,
+        "title": {
+          "en": "Warehouses",
+          "fa": "انبارها"
+        },
+        "payload": {
+          "list": "warehouse-warehouses",
+          "owner": "application",
+          "table": {
+            "entity": "Warehouse",
+            "key": "Code",
+            "addOnly": true
+          },
+          "rows": [
+            {
+              "key": "WH-EL",
+              "values": {
+                "name": "انبار الکتریکال"
+              }
+            },
+            {
+              "key": "WH-CH",
+              "values": {
+                "name": "انبار شیمیایی"
+              }
+            },
+            {
+              "key": "WH-HV",
+              "values": {
+                "name": "انبار عایق/HV"
+              }
+            },
+            {
+              "key": "WH-SF",
+              "values": {
+                "name": "انبار ایمنی"
+              }
+            },
+            {
+              "key": "WH-TANK",
+              "values": {
+                "name": "انبار تانک"
+              }
+            },
+            {
+              "key": "WH-ME",
+              "values": {
+                "name": "انبار مکانیکال"
+              }
+            },
+            {
+              "key": "WH-GEN",
+              "values": {
+                "name": "انبار عمومی"
+              }
+            },
+            {
+              "key": "WH-CV",
+              "values": {
+                "name": "انبار سیویل"
+              }
+            },
+            {
+              "key": "WH-IN",
+              "values": {
+                "name": "انبار ابزار دقیق"
+              }
+            }
+          ]
+        }
+      },
+      "warehouse-material-categories": {
+        "version": 1,
+        "title": {
+          "en": "Material categories",
+          "fa": "دسته‌بندی‌های کالا"
+        },
+        "payload": {
+          "list": "warehouse-material-categories",
+          "owner": "platform",
+          "table": {
+            "entity": "MaterialCategory",
+            "key": "Code",
+            "addOnly": true
+          },
+          "rows": [
+            {
+              "key": "MECH",
+              "values": {
+                "name": "Mechanical"
+              }
+            },
+            {
+              "key": "ELEC",
+              "values": {
+                "name": "Electrical"
+              }
+            },
+            {
+              "key": "INST",
+              "values": {
+                "name": "Instrumentation"
+              }
+            },
+            {
+              "key": "SAFT",
+              "values": {
+                "name": "Safety"
+              }
+            },
+            {
+              "key": "CHEM",
+              "values": {
+                "name": "Chemical"
+              }
+            },
+            {
+              "key": "CIVL",
+              "values": {
+                "name": "Civil"
+              }
+            },
+            {
+              "key": "GEN",
+              "values": {
+                "name": "General"
+              }
+            },
+            {
+              "key": "TANK",
+              "values": {
+                "name": "Tank & Storage"
+              }
+            }
+          ]
+        }
+      }
+    },
     "permissions": {
       "warehouse-access": {
         "version": 1,

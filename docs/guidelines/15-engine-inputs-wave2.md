@@ -1629,3 +1629,9 @@ Used by the global search, the semantic search, the assistant (`ai.file`) and th
   - `read`: `ask` (the AI) or `table` (a table of a PDF without AI, input `table`: `heading`, `columns`, `anchor`, `flags`, `moves`, `overlap`, `about`); `readWhen` chooses by a condition over `param`.
   - `part`: `head`, `warnings` or a list. The head has `success`, `error`, `described`, `read`, `usedOcr`, `pieces`, `understood`, `warningCount`, the fields of `about`, for each list `<list>Count`, `<list>Keys`, `<list>First`, and the columns of the input `head`.
   - `"setup": "scan-head"` takes the parameters of another such source, except its permission, so the parts of a file are written once: `{ "setup": "scan-head", "part": "items" }`.
+
+## B9 (SCRUM-1348, SCRUM-1377): lists that name their table
+
+- **`table` of a `reference-data` list** (a list without `recordType`): `{ "entity": "MaintenanceGroup", "key": "Code" }` (or `matchBy`: the values that find a row where the table has no key). The applier writes the rows; there is no line of C# per list any more. `addOnly` (a missing row is added, a stored one is never changed, retired or remembered), `whenNone` (with `addOnly`: only while the table has no row with this value), `defaults` (a new row only), `lookups` (`{ "disciplineId": { "entity": "Discipline", "code": "Code", "aliases": "ImportAliases", "active": true, "optional": true } }`) and `links` (the collections the `links` of a row fill, by code).
+- The active flag `IsActive`, the date `CreatedDate` and the mark `IsSystemDefault` are set where the entity has them: do not write them. A list is applied after the lists of the tables it names, so no order is written.
+- Used by: `core` (seven lists), `maintenance` (eight), `warehouse` (two).
