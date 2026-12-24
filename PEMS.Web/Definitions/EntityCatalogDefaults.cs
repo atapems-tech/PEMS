@@ -415,12 +415,14 @@ internal static class EntityCatalogDefaults
             .ReadFields("Reliability.View", "EquipmentId", "MaintenancePlanId", "WorkOrderNumber", "WorkOrderType", "Status", "IsActive", "CreatedDate", "DueDate", "StartDate", "CompletionDate", "DowntimeHours"))
         // SCRUM-1250 (ERP round 1): the task check-off, the required skills and the required materials of a work order are steps of the details page (read with WorkOrder.View, written with
         // WorkOrder.Edit, the permission the WorkOrderTask, WorkOrderSkill and WorkOrderMaterial operations checked); the store requisition rows only answer "does a live requisition supply this line"
-        .Add<WorkOrderTask>("WorkOrderTaskId", e => e.Read("WorkOrder.View").Edit("WorkOrder.Edit")
-            .Readable("WorkOrderId", "TaskNumber", "Title", "Description", "IsCompleted", "CompletedBy", "CompletedDate", "CreatedDate").Writable("IsCompleted", "CompletedBy", "CompletedDate"))
+        .Add<WorkOrderTask>("WorkOrderTaskId", e => e.Read("WorkOrder.View").Create("WorkOrder.Edit").Edit("WorkOrder.Edit")
+            .Readable("WorkOrderId", "TaskNumber", "Title", "Description", "IsCompleted", "CompletedBy", "CompletedDate", "CreatedDate")
+            // SCRUM-1350: the parent and the texts are written when the tasks of a job plan are copied to a generated work order (entity.createMany); no action changes them afterwards
+            .Writable("WorkOrderId", "TaskNumber", "Title", "Description", "IsCompleted", "CompletedBy", "CompletedDate"))
         .Add<RequiredSkill>("RequiredSkillId", e => e.Read("WorkOrder.View").Create("WorkOrder.Edit").Delete("WorkOrder.Edit")
             .Readable("WorkOrderId", "SkillId", "MinimumProficiencyLevel", "PlannedHours", "CreatedDate").Writable("WorkOrderId", "SkillId", "MinimumProficiencyLevel", "PlannedHours", "CreatedDate"))
         .Add<WorkOrderMaterial>("WorkOrderMaterialId", e => e.Read("WorkOrder.View").Create("WorkOrder.Edit").Delete("WorkOrder.Edit")
-            .Readable("WorkOrderId", "MaterialItemId", "RequiredQuantity", "UomId", "SupplyCode", "CreatedDate").Writable("WorkOrderId", "MaterialItemId", "RequiredQuantity", "CreatedDate"))
+            .Readable("WorkOrderId", "MaterialItemId", "RequiredQuantity", "UomId", "SupplyCode", "CreatedDate").Writable("WorkOrderId", "MaterialItemId", "RequiredQuantity", "UomId", "CreatedDate"))
         .Add<StoreRequisition>("StoreRequisitionId", e => e.Read("StoreRequisition.View").Readable("Status", "IsActive"))
         .Add<StoreRequisitionLine>("StoreRequisitionLineId", e => e.Read("StoreRequisition.View").Readable("StoreRequisitionId", "WorkOrderMaterialId", "IsActive"))
         .Add<MaintenanceSpareUsage>("MaintenanceSpareUsageId", e => e.Read("WorkOrder.View")

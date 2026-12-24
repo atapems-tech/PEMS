@@ -2704,8 +2704,9 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
             foreach (var p in source) if (!CatalogInputs.Of("action:entity.createMany.source").Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a source."));
             if (source["where"] is { } where)
             {
-                if (where is JsonObject w) errors.AddRange(EntityFilters.Validate(from, w, $"{at}/where", Catalog));
+                if (where is JsonObject w) errors.AddRange(EntityFilters.Validate(from, w, $"{at}/where", Catalog, allowParams: true));   // SCRUM-1350: param:name is a value of the step
                 else errors.Add(new($"{at}/where", "wrong-type", "Def_Err_Type", "where is an object, as in the entity grid."));
+                if (EntityFilters.HasLookup(where)) errors.Add(new($"{at}/where", "wrong-type", "Def_Err_Type", "A value read through another entity is allowed only in the where of an entity grid or options list."));
             }
             if (source["sort"] is { } sort && (EntityJson.Str(sort) is not { Length: > 0 } sortText || !from.Readable.Contains(sortText.TrimStart('-')) || from.ClrType.GetProperty(sortText.TrimStart('-')) is null))
                 errors.Add(new($"{at}/sort", "not-readable", "Def_Err_NotReadable", $"sort is a readable property of {from.Name}, with - for descending."));
@@ -2806,6 +2807,8 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
             var from = Catalog.Get(EntityJson.Str(source["entity"]));
             if (from is null || source["map"] is not JsonObject map) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
             if (!await MayReadSourceAsync(services, from, map, p, invocation, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+            var sourceWhere = EntityFilters.BindParams(source["where"] as JsonObject, name => invocation.Values.GetValueOrDefault(name));
+            if (sourceWhere is null && source["where"] is JsonObject) continue;   // SCRUM-1350: a required param:name without a value copies nothing (never every row)
             var references = EntityCreateManyInputs.References(map);
             var visible = await EntityRows.VisibleAsync(services, db, from, invocation.Roles, invocation.UserName, ct, catalog: Catalog);
             var take = Math.Min(source["limit"] is JsonValue slv && slv.TryGetValue<int>(out var sl) ? sl : int.MaxValue, cap - created.Count + 1);   // one more than room left tells "too many"
@@ -2813,7 +2816,7 @@ public sealed class EntityCreateManyAction(IServiceScopeFactory scopes, EntityCa
             try
             {
                 rows = await (Task<List<object>>)typeof(EntityCreateManyAction).GetMethod(nameof(ReadAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(from.ClrType)
-                    .Invoke(null, [db, from, visible, SourceFilters(source["where"] as JsonObject, user), EntityJson.Str(source["sort"]), take, Catalog, ct])!;
+                    .Invoke(null, [db, from, visible, SourceFilters(sourceWhere, user), EntityJson.Str(source["sort"]), take, Catalog, ct])!;
             }
             catch (GridQueryException) { return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است.")); }
             foreach (var sourceRow in rows)

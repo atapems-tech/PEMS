@@ -834,6 +834,101 @@
             }
           }
         }
+      },
+      "maintenance-plan-due": {
+        "version": 1,
+        "title": {
+          "fa": "برنامه‌های سررسیدشده‌ی بدون دستورکار باز",
+          "en": "Due plans without an open work order"
+        },
+        "description": {
+          "fa": "برنامه‌های سررسیدشده‌ی بدون دستورکار باز",
+          "en": "Due plans without an open work order"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "MaintenancePlan.Edit",
+          "parameters": {
+            "recordType": "work.pm-plan",
+            "permission": "MaintenancePlan.Edit",
+            "fields": [
+              "plan-number",
+              "next-due-date"
+            ],
+            "where": {
+              "is-active": true,
+              "$or": [
+                {
+                  "strategy-assignment": {
+                    "null": true
+                  }
+                },
+                {
+                  "strategy-assignment.is-active": true,
+                  "strategy-assignment.status": "Active"
+                }
+              ],
+              "strategy.strategy-type": {
+                "notIn": [
+                  "RunToFailure",
+                  "Corrective"
+                ]
+              },
+              "notExists": {
+                "model": "work.work-order",
+                "match": {
+                  "maintenance-plan": "id"
+                },
+                "expr": "row.status == 'Open' or row.status == 'Assigned' or row.status == 'InProgress' or row.status == 'OnHold' or row.status == 'Completed'"
+              },
+              "next-due-date": {
+                "lte": "$now"
+              }
+            },
+            "sort": [
+              "next-due-date"
+            ]
+          }
+        }
+      },
+      "maintenance-plan-floating": {
+        "version": 1,
+        "title": {
+          "fa": "برنامه‌های شناور با کار تکمیل‌شده",
+          "en": "Floating plans with completed work"
+        },
+        "description": {
+          "fa": "برنامه‌های شناور با کار تکمیل‌شده",
+          "en": "Floating plans with completed work"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "MaintenancePlan.Edit",
+          "parameters": {
+            "recordType": "work.pm-plan",
+            "permission": "MaintenancePlan.Edit",
+            "fields": [
+              "plan-number",
+              "next-due-date"
+            ],
+            "where": {
+              "is-active": true,
+              "schedule-mode": "Floating",
+              "exists": {
+                "model": "work.work-order",
+                "match": {
+                  "maintenance-plan": "id"
+                },
+                "expr": "(row.status == 'Completed' or row.status == 'Closed') and row['completion-date'] != null"
+              }
+            },
+            "sort": [
+              "plan-number"
+            ]
+          }
+        }
       }
     },
     "actions": {
@@ -1201,6 +1296,723 @@
             "en": "Maintenance plan created."
           },
           "redirect": "/p/maintenance-plans"
+        }
+      },
+      "maintenance-plan-generate-wo": {
+        "version": 1,
+        "title": {
+          "en": "Generate a work order",
+          "fa": "ساخت دستورکار"
+        },
+        "description": {
+          "en": "Generate a work order",
+          "fa": "ساخت دستورکار"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "MaintenancePlan.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "as": "asked",
+                "handler": "values.compute",
+                "values": {
+                  "posted": "field:planId",
+                  "row": "field:id"
+                },
+                "parameters": {
+                  "values": {
+                    "id": "if(isEmpty(values.posted), values.row, values.posted)"
+                  }
+                }
+              },
+              {
+                "as": "plan",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "work.pm-plan",
+                  "match": {
+                    "id": "plan"
+                  },
+                  "where": {
+                    "is-active": true,
+                    "$or": [
+                      {
+                        "strategy-assignment": {
+                          "null": true
+                        }
+                      },
+                      {
+                        "strategy-assignment.is-active": true,
+                        "strategy-assignment.status": "Active"
+                      }
+                    ],
+                    "strategy.strategy-type": {
+                      "notIn": [
+                        "RunToFailure",
+                        "Corrective"
+                      ]
+                    },
+                    "notExists": {
+                      "model": "work.work-order",
+                      "match": {
+                        "maintenance-plan": "id"
+                      },
+                      "expr": "row.status == 'Open' or row.status == 'Assigned' or row.status == 'InProgress' or row.status == 'OnHold' or row.status == 'Completed'"
+                    }
+                  },
+                  "missing": {
+                    "fa": "این Plan یا وجود ندارد یا از قبل یک Work Order فعال (تکمیل‌نشده) دارد - برای جلوگیری از تکرار، Work Order جدید ساخته نشد.",
+                    "en": "This plan does not exist or already has an active (not completed) Work Order; no new Work Order was made, so that there is no duplicate."
+                  },
+                  "permission": "MaintenancePlan.Edit"
+                },
+                "values": {
+                  "plan": "step:asked.id"
+                }
+              },
+              {
+                "as": "creator",
+                "handler": "person.read",
+                "values": {
+                  "employee": "context:employeeId"
+                }
+              },
+              {
+                "as": "assignment",
+                "handler": "record.read",
+                "when": "not isEmpty(steps.plan['strategy-assignment'])",
+                "parameters": {
+                  "recordType": "maintenance.strategy-assignment",
+                  "permission": "MaintenancePlan.Edit"
+                },
+                "values": {
+                  "id": "step:plan.strategy-assignment"
+                }
+              },
+              {
+                "as": "strategy",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "work.plan-strategy",
+                  "permission": "MaintenancePlan.Edit"
+                },
+                "values": {
+                  "id": "step:plan.strategy"
+                }
+              },
+              {
+                "as": "criticality",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "assets.equipment-criticality",
+                  "match": {
+                    "equipment": "equipment"
+                  },
+                  "where": {
+                    "is-active": true
+                  },
+                  "optional": true,
+                  "permission": "MaintenancePlan.Edit"
+                },
+                "values": {
+                  "equipment": "step:plan.equipment"
+                }
+              },
+              {
+                "as": "discipline",
+                "handler": "entity.read",
+                "when": "not isEmpty(steps.strategy['owner-discipline'])",
+                "parameters": {
+                  "entity": "Discipline",
+                  "optional": true,
+                  "permission": "MaintenancePlan.Edit"
+                },
+                "values": {
+                  "id": "step:strategy.owner-discipline"
+                }
+              },
+              {
+                "as": "base",
+                "handler": "values.compute",
+                "values": {
+                  "domain": "step:creator.domain",
+                  "own": "step:creator.discipline",
+                  "consequence": "step:strategy.consequence-category",
+                  "ostatus": "step:assignment.override-status",
+                  "ointerval": "step:assignment.override-interval-days",
+                  "onote": "step:assignment.override-task-note",
+                  "interval": "step:plan.interval-days",
+                  "due": "step:plan.next-due-date"
+                },
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "isEmpty(values.domain) or isEmpty(values.own)",
+                      "message": {
+                        "fa": "دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ Work Order های تولیدشده حاکمیتی نمی‌شوند و قابل پیشروی نخواهند بود.",
+                        "en": "Your organization domain / discipline is not defined; the generated Work Orders cannot be governed and will not be able to progress."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "now": "now()",
+                    "key": "replace(replace(replace(replace(lower(collapse(text(values.consequence))), ' ', ''), '-', ''), '_', ''), '‌', '')",
+                    "interval": "if(values.ostatus == 'Approved' and number(text(values.ointerval)) > 0, values.ointerval, values.interval)",
+                    "note": "if(values.ostatus == 'Approved', text(values.onote), '')",
+                    "from": "addHours(if(isEmpty(values.due), now(), values.due), 0)"
+                  }
+                }
+              },
+              {
+                "as": "next",
+                "handler": "values.compute",
+                "values": {
+                  "key": "step:base.key",
+                  "hidden": "step:strategy.is-hidden-failure",
+                  "class": "step:criticality.criticality-class",
+                  "mode": "step:plan.schedule-mode",
+                  "interval": "step:base.interval",
+                  "from": "step:base.from"
+                },
+                "parameters": {
+                  "values": {
+                    "level": "min(4, max(if(values.key in ['safety', 'ایمنی', 'environmental', 'environment', 'زیستمحیطی', 'محیطزیست', 'hidden', 'پنهان'], 3, if(values.key in ['economic', 'nonoperational', 'اقتصادی', 'غیرعملیاتی'], 1, 2)), if(values.hidden == 'true', 3, 1)) + if(values.class == 'A', 1, 0))",
+                    "moves": "values.mode != 'Floating' and number(text(values.interval)) > 0",
+                    "first": "if(values.mode != 'Floating' and number(text(values.interval)) > 0, addHours(values.from, 24 * number(values.interval)), '')"
+                  }
+                }
+              },
+              {
+                "as": "late",
+                "handler": "values.compute",
+                "values": {
+                  "first": "step:next.first",
+                  "now": "step:base.now"
+                },
+                "parameters": {
+                  "values": {
+                    "days": "if(isEmpty(values.first), 0, diffDays(values.now, values.first) - if(right(text(values.first), 8) > right(values.now, 8), 1, 0))"
+                  }
+                }
+              },
+              {
+                "as": "made",
+                "handler": "values.compute",
+                "values": {
+                  "level": "step:next.level",
+                  "moves": "step:next.moves",
+                  "first": "step:next.first",
+                  "now": "step:base.now",
+                  "days": "step:late.days",
+                  "interval": "step:base.interval",
+                  "due": "step:plan.next-due-date",
+                  "title": "step:plan.title",
+                  "text": "step:plan.description",
+                  "note": "step:base.note",
+                  "skills": "step:strategy.required-skills",
+                  "discipline": "step:discipline.id",
+                  "usable": "step:discipline.IsActive"
+                },
+                "parameters": {
+                  "values": {
+                    "priority": "if(values.level == '4', 'Critical', if(values.level == '3', 'High', if(values.level == '1', 'Low', 'Medium')))",
+                    "due": "if(values.moves != 'true', text(values.due), if(values.first > values.now, values.first, addHours(values.first, 24 * (number(values.days) - number(values.days) % number(values.interval) + number(values.interval)))))",
+                    "organization": "if(values.usable == 'true', 'Maintenance', '')",
+                    "description": "text(values.title) + if(text(values.text) == '', '', ' - ' + text(values.text)) + if(isEmpty(values.note), '', ' | ' + values.note) + if(isEmpty(values.skills), '', ' | Skills: ' + values.skills)",
+                    "discipline": "if(values.usable == 'true', text(values.discipline), '')"
+                  }
+                }
+              },
+              {
+                "as": "order",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "gate": "fromPlan",
+                  "map": {
+                    "equipment": "equipment",
+                    "plan": "maintenance-plan",
+                    "type": "work-order-type",
+                    "priority": "priority",
+                    "due": "due-date",
+                    "text": "description",
+                    "forDiscipline": "responsible-discipline",
+                    "forOrganization": "responsible-organization",
+                    "organization": "originating-organization",
+                    "ownDiscipline": "originating-discipline",
+                    "requestedBy": "originating-requested-by"
+                  },
+                  "defaults": {
+                    "status": "Open"
+                  }
+                },
+                "values": {
+                  "equipment": "step:plan.equipment",
+                  "plan": "step:plan.id",
+                  "type": "literal:Preventive",
+                  "priority": "step:made.priority",
+                  "due": "step:plan.next-due-date",
+                  "text": "step:made.description",
+                  "forDiscipline": "step:made.discipline",
+                  "forOrganization": "step:made.organization",
+                  "organization": "step:creator.domain",
+                  "ownDiscipline": "step:creator.discipline",
+                  "requestedBy": "step:creator.employee"
+                }
+              },
+              {
+                "as": "tasks",
+                "handler": "entity.createMany",
+                "when": "not isEmpty(steps.plan['job-plan'])",
+                "parameters": {
+                  "entity": "WorkOrderTask",
+                  "permission": "MaintenancePlan.Edit",
+                  "sources": [
+                    {
+                      "entity": "MaintenanceTask",
+                      "where": {
+                        "JobPlanId": "param:jobPlan",
+                        "IsActive": true
+                      },
+                      "sort": "TaskNumber",
+                      "map": {
+                        "WorkOrderId": {
+                          "input": "order"
+                        },
+                        "TaskNumber": {
+                          "from": "TaskNumber"
+                        },
+                        "Title": {
+                          "from": "Title"
+                        },
+                        "Description": {
+                          "from": "Description"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "jobPlan": "step:plan.job-plan",
+                  "order": "step:order.id"
+                }
+              },
+              {
+                "as": "skills",
+                "handler": "entity.createMany",
+                "when": "not isEmpty(steps.plan['job-plan'])",
+                "parameters": {
+                  "entity": "RequiredSkill",
+                  "permission": "MaintenancePlan.Edit",
+                  "sources": [
+                    {
+                      "entity": "JobPlanRequiredSkill",
+                      "where": {
+                        "JobPlanId": "param:jobPlan"
+                      },
+                      "map": {
+                        "WorkOrderId": {
+                          "input": "order"
+                        },
+                        "SkillId": {
+                          "from": "SkillId"
+                        },
+                        "MinimumProficiencyLevel": {
+                          "from": "MinimumProficiencyLevel"
+                        },
+                        "PlannedHours": {
+                          "from": "PlannedHours"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "jobPlan": "step:plan.job-plan",
+                  "order": "step:order.id"
+                }
+              },
+              {
+                "as": "materials",
+                "handler": "entity.createMany",
+                "when": "not isEmpty(steps.plan['job-plan'])",
+                "parameters": {
+                  "entity": "WorkOrderMaterial",
+                  "permission": "MaintenancePlan.Edit",
+                  "sources": [
+                    {
+                      "entity": "JobPlanRequiredMaterial",
+                      "where": {
+                        "JobPlanId": "param:jobPlan"
+                      },
+                      "map": {
+                        "WorkOrderId": {
+                          "input": "order"
+                        },
+                        "MaterialItemId": {
+                          "from": "MaterialItemId"
+                        },
+                        "RequiredQuantity": {
+                          "from": "RequiredQuantity"
+                        },
+                        "UomId": {
+                          "from": "UomId"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "jobPlan": "step:plan.job-plan",
+                  "order": "step:order.id"
+                }
+              },
+              {
+                "as": "started",
+                "handler": "workflow.start",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "module": "WorkOrder",
+                  "objectType": "WorkOrderLifecycle",
+                  "context": "Standard",
+                  "permission": "MaintenancePlan.Edit"
+                },
+                "values": {
+                  "recordId": "step:order.id"
+                }
+              },
+              {
+                "as": "history",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "work.work-order-status",
+                  "gate": "fromPlan",
+                  "map": {
+                    "order": "work-order",
+                    "from": "from-status",
+                    "to": "to-status",
+                    "reason": "reason"
+                  }
+                },
+                "values": {
+                  "order": "step:order.id",
+                  "from": "literal:",
+                  "to": "step:order.status",
+                  "reason": "literal:Governed after generation"
+                }
+              },
+              {
+                "as": "moved",
+                "handler": "record.update-where",
+                "parameters": {
+                  "recordType": "work.pm-plan",
+                  "where": {
+                    "id": "param:plan"
+                  },
+                  "set": {
+                    "last-execution-date": "values.now",
+                    "next-due-date": "values.due"
+                  },
+                  "permission": "MaintenancePlan.Edit"
+                },
+                "values": {
+                  "plan": "step:plan.id",
+                  "now": "step:base.now",
+                  "due": "step:made.due"
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The work order was generated from the plan; open it from the work orders.",
+            "fa": "دستورکار از برنامه ساخته شد؛ از فهرست دستورکارها باز کنید."
+          },
+          "redirect": "/p/maintenance-plans"
+        }
+      },
+      "maintenance-plan-generate-due": {
+        "version": 1,
+        "title": {
+          "en": "Generate every due work order",
+          "fa": "ساخت همه‌ی دستورکارهای سررسید"
+        },
+        "description": {
+          "en": "Generate every due work order",
+          "fa": "ساخت همه‌ی دستورکارهای سررسید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "MaintenancePlan.Edit",
+          "parameters": {
+            "transaction": false,
+            "steps": [
+              {
+                "as": "creator",
+                "handler": "person.read",
+                "values": {
+                  "employee": "context:employeeId"
+                }
+              },
+              {
+                "as": "followed",
+                "handler": "record.bulk",
+                "parameters": {
+                  "source": "maintenance-plan-floating",
+                  "maxRows": 20000,
+                  "action": "maintenance-plan-follow-completion",
+                  "label": {
+                    "column": "plan-number"
+                  }
+                }
+              },
+              {
+                "as": "waiting",
+                "handler": "record.measure",
+                "parameters": {
+                  "measures": [
+                    {
+                      "name": "plans",
+                      "recordType": "work.pm-plan",
+                      "where": {
+                        "is-active": true,
+                        "$or": [
+                          {
+                            "strategy-assignment": {
+                              "null": true
+                            }
+                          },
+                          {
+                            "strategy-assignment.is-active": true,
+                            "strategy-assignment.status": "Active"
+                          }
+                        ],
+                        "strategy.strategy-type": {
+                          "notIn": [
+                            "RunToFailure",
+                            "Corrective"
+                          ]
+                        },
+                        "notExists": {
+                          "model": "work.work-order",
+                          "match": {
+                            "maintenance-plan": "id"
+                          },
+                          "expr": "row.status == 'Open' or row.status == 'Assigned' or row.status == 'InProgress' or row.status == 'OnHold' or row.status == 'Completed'"
+                        },
+                        "next-due-date": {
+                          "lte": "$now"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "as": "check",
+                "handler": "values.compute",
+                "values": {
+                  "plans": "step:waiting.plans",
+                  "domain": "step:creator.domain",
+                  "own": "step:creator.discipline"
+                },
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.plans != '0' and (isEmpty(values.domain) or isEmpty(values.own))",
+                      "message": {
+                        "fa": "دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ Work Order های تولیدشده حاکمیتی نمی‌شوند و قابل پیشروی نخواهند بود.",
+                        "en": "Your organization domain / discipline is not defined; the generated Work Orders cannot be governed and will not be able to progress."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "plans": "values.plans"
+                  }
+                }
+              },
+              {
+                "as": "made",
+                "handler": "record.bulk",
+                "parameters": {
+                  "source": "maintenance-plan-due",
+                  "maxRows": 20000,
+                  "action": "maintenance-plan-generate-wo",
+                  "label": {
+                    "column": "plan-number"
+                  },
+                  "result": {
+                    "en": "The due work orders were generated.",
+                    "fa": "دستورکارهای سررسید ساخته شدند."
+                  },
+                  "partial": {
+                    "fa": "{done} دستورکار سررسید ساخته شد؛ برای {failed} برنامه ساخته نشد: {failedLabels}",
+                    "en": "{done} due work orders were generated; {failed} plans got none: {failedLabels}"
+                  }
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The due work orders were generated.",
+            "fa": "دستورکارهای سررسید ساخته شدند."
+          },
+          "redirect": "/p/maintenance-plans"
+        }
+      },
+      "maintenance-plan-follow-completion": {
+        "version": 1,
+        "title": {
+          "fa": "سررسید برنامه پس از تکمیل کار",
+          "en": "Move a plan on from the completed work"
+        },
+        "description": {
+          "fa": "سررسید برنامه پس از تکمیل کار",
+          "en": "Move a plan on from the completed work"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "permission": "MaintenancePlan.Edit",
+          "parameters": {
+            "steps": [
+              {
+                "as": "asked",
+                "handler": "values.compute",
+                "values": {
+                  "posted": "field:planId",
+                  "row": "field:id"
+                },
+                "parameters": {
+                  "values": {
+                    "id": "if(isEmpty(values.posted), values.row, values.posted)"
+                  }
+                }
+              },
+              {
+                "as": "plan",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "work.pm-plan",
+                  "match": {
+                    "id": "plan"
+                  },
+                  "where": {
+                    "is-active": true,
+                    "schedule-mode": "Floating"
+                  },
+                  "missing": {
+                    "fa": "برنامه‌ی نگهداری پیدا نشد.",
+                    "en": "The maintenance plan was not found."
+                  },
+                  "permission": "MaintenancePlan.Edit"
+                },
+                "values": {
+                  "plan": "step:asked.id"
+                }
+              },
+              {
+                "as": "assignment",
+                "handler": "record.read",
+                "when": "not isEmpty(steps.plan['strategy-assignment'])",
+                "parameters": {
+                  "recordType": "maintenance.strategy-assignment",
+                  "permission": "MaintenancePlan.Edit"
+                },
+                "values": {
+                  "id": "step:plan.strategy-assignment"
+                }
+              },
+              {
+                "as": "done",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "match": {
+                    "maintenance-plan": "plan"
+                  },
+                  "where": {
+                    "status": {
+                      "in": [
+                        "Completed",
+                        "Closed"
+                      ]
+                    },
+                    "completion-date": {
+                      "null": false
+                    }
+                  },
+                  "order": "completion-date",
+                  "desc": true,
+                  "optional": true,
+                  "permission": "MaintenancePlan.Edit"
+                },
+                "values": {
+                  "plan": "step:plan.id"
+                }
+              },
+              {
+                "as": "base",
+                "handler": "values.compute",
+                "values": {
+                  "done": "step:done.completion-date",
+                  "last": "step:plan.last-completion-date",
+                  "ostatus": "step:assignment.override-status",
+                  "ointerval": "step:assignment.override-interval-days",
+                  "interval": "step:plan.interval-days"
+                },
+                "parameters": {
+                  "values": {
+                    "done": "if(isEmpty(values.done), '', addHours(values.done, 0))",
+                    "last": "if(isEmpty(values.last), '', addHours(values.last, 0))",
+                    "interval": "if(values.ostatus == 'Approved' and number(text(values.ointerval)) > 0, values.ointerval, values.interval)"
+                  }
+                }
+              },
+              {
+                "as": "next",
+                "handler": "values.compute",
+                "values": {
+                  "done": "step:base.done",
+                  "last": "step:base.last",
+                  "interval": "step:base.interval"
+                },
+                "parameters": {
+                  "values": {
+                    "newer": "values.done > values.last and number(text(values.interval)) > 0",
+                    "due": "if(isEmpty(values.done) or not (number(text(values.interval)) > 0), '', addHours(values.done, 24 * number(values.interval)))"
+                  }
+                }
+              },
+              {
+                "as": "moved",
+                "handler": "record.update-where",
+                "when": "steps.next.newer == 'true'",
+                "parameters": {
+                  "recordType": "work.pm-plan",
+                  "where": {
+                    "id": "param:plan"
+                  },
+                  "set": {
+                    "last-completion-date": "values.done",
+                    "next-due-date": "values.due"
+                  },
+                  "permission": "MaintenancePlan.Edit"
+                },
+                "values": {
+                  "plan": "step:plan.id",
+                  "done": "step:base.done",
+                  "due": "step:next.due"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "سررسید برنامه به‌روز شد.",
+            "en": "The due date of the plan is up to date."
+          }
         }
       }
     }

@@ -44,7 +44,9 @@
           "failure-effect": "FailureEffect",
           "downtime-hours": "DowntimeHours",
           "failure-mode": "FailureModeId",
-          "failure-mode-code": "FailureModeCode"
+          "failure-mode-code": "FailureModeCode",
+          "maintenance-plan": "MaintenancePlanId",
+          "completion-date": "CompletionDate"
         },
         "system": {
           "is-active": "IsActive",
@@ -271,6 +273,23 @@
           "en": "Failure mode code"
         },
         "maxLength": 50
+      },
+      {
+        "slug": "maintenance-plan",
+        "type": "lookup",
+        "title": {
+          "fa": "برنامه‌ی نگهداری",
+          "en": "Maintenance plan"
+        },
+        "target": "work.pm-plan"
+      },
+      {
+        "slug": "completion-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ تکمیل",
+          "en": "Completed on"
+        }
       }
     ],
     "access": {
@@ -321,6 +340,9 @@
             "fa": "شما اختیار تخصیص مجری یا زمان‌بندی ندارید.",
             "en": "You do not have executor-assignment or scheduling authority."
           }
+        },
+        "fromPlan": {
+          "permission": "MaintenancePlan.Edit"
         }
       },
       "phaseAccess": {

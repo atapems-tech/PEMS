@@ -385,7 +385,7 @@
     } },
     "action:entity.createMany.source": { "type": "object", "description": { "en": "The inputs of action:entity.createMany.source.", "fa": "ورودی‌های action:entity.createMany.source." }, "properties": {
       "entity": { "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
-      "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
+      "where": { "description": { "en": "A condition on the rows: field to value or operator; param:name is a value of the step.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر؛ param:name یک مقدار گام است." } },
       "sort": { "description": { "en": "The default order: field names, with - for descending.", "fa": "ترتیب پیش‌فرض: نام فیلدها، با - برای نزولی." } },
       "limit": { "description": { "en": "The largest number of rows.", "fa": "بیشترین تعداد ردیف." } },
       "map": { "description": { "en": "A mapping from one name to another: posted value, column or option to field.", "fa": "نگاشت یک نام به نام دیگر: مقدار ارسالی، ستون یا گزینه به فیلد." } }
@@ -811,7 +811,12 @@
       "pass": { "type": "object", "description": { "en": "Values passed to the inner action: its value to the posted one.", "fa": "مقدارهایی که به کنش درونی داده می‌شوند: مقدار آن به مقدار ارسالی." } },
       "label": { "type": "object", "description": { "en": "The label shown to the user, in fa and en or a field that gives it.", "fa": "برچسبی که به کاربر نشان داده می‌شود، به فارسی و انگلیسی یا فیلدی که آن را می‌دهد." } },
       "result": { "type": "object", "description": { "en": "The message with the counts of done and refused rows.", "fa": "پیام با شمار ردیف‌های انجام‌شده و ردشده." } },
-      "unknown": { "type": "object", "description": { "en": "The message when the chosen action is not one of the list.", "fa": "پیام وقتی کنش انتخاب‌شده در فهرست نیست." } }
+      "unknown": { "type": "object", "description": { "en": "The message when the chosen action is not one of the list.", "fa": "پیام وقتی کنش انتخاب‌شده در فهرست نیست." } },
+      "source": { "type": "string", "description": { "en": "In place of ids: the key of the grid data source whose rows the action runs for.", "fa": "به‌جای ids: کلید منبع داده‌ی جدولی که کنش برای ردیف‌هایش اجرا می‌شود." } },
+      "args": { "type": "object", "description": { "en": "With source: a filter of the source to param:value (a value of the step), param:value? or literal:text.", "fa": "همراه source: فیلتر منبع به param:value (مقدار گام)، param:value? یا literal:text." } },
+      "maxRows": { "type": "integer", "description": { "en": "With source: the most rows of one run (500 when left out, at most 20000); more is refused.", "fa": "همراه source: بیشترین ردیف یک اجرا (بدون آن ۵۰۰، حداکثر ۲۰۰۰۰)؛ بیشتر رد می‌شود." } },
+      "action": { "type": "string", "description": { "en": "With source: the key of the action that runs for each row, each in a transaction of its own.", "fa": "همراه source: کلید کنشی که برای هر ردیف اجرا می‌شود، هر کدام در تراکنش خودش." } },
+      "partial": { "type": "object", "description": { "en": "With source: the message in place of result when a row failed, with {done}, {failed} and {failedLabels}.", "fa": "همراه source: پیامی که اگر ردیفی ناموفق باشد به‌جای result می‌آید، با {done}، {failed} و {failedLabels}." } }
     } },
     "pick": { "type": "object", "description": { "en": "The inputs of pick.", "fa": "ورودی‌های pick." }, "properties": {
       "model": { "description": { "en": "The model (module.slug) this part reads or writes.", "fa": "مدلی (module.slug) که این بخش می‌خواند یا می‌نویسد." } },

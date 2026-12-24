@@ -1193,3 +1193,10 @@ A page of one module may need a few values of a model its user may not open. The
 - **`record-options` parameter `permission`** (`RecordOptionsProvider`, `RecordData.cs`): `"permission": "Module.Action"` reads the options under that permission, without the row access of the model (the same input as `permission` of the step `record.read`). Use it when a form of one module offers the rows of another module's model; never add the other module's permission to the model's `rowAccess`, because that opens the model's own pages too. In a record grid the same is said by `allRows` (a where with a request parameter) and by `everyRow` of a count. Used by: `work-request-failure-modes`.
 - **`"<lookup>.exists"` / `"<lookup>.notExists"` in a record `where`** (`RecordWhere.cs`): the existence is asked of the row the lookup points to; `match` names the fields of the lookup's target. The
   children of every record that shares a value with one record: `"order.exists": { "model": "shop.order", "match": { "group": "group" }, "where": { "id": "param:id" } }`.
+
+## ERP round 1, e08 maintenance, run 3 (2026-12-24): one action for each row of a source, and the last limitations (SCRUM-1350, hamid)
+
+- **`record.bulk` over a `source`** (`RecordBulkSource.cs`; tests `RecordBulkSourceTests.cs`, `PmPlanGenerationShippedTests.cs`): "for every due plan run these steps", in place of selected ids. `source` with
+  `args` and `maxRows` (500, at most 20000) names a grid data source; `action` runs once per row with the row's id posted as `id`; `label: { "column": "plan-number" }` names a failed row; `partial` is the
+  answer when a row failed ({done}, {failed}, {failedLabels}), else `result`. Every row is a transaction of its own: the action.steps around it says `"transaction": false`.
+- **`param:name` in the `where` of an `entity.createMany` source**: a value of the step, so the children of one parent are copied to another. Without a value the source copies nothing.
