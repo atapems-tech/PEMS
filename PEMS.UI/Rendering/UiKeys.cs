@@ -76,6 +76,10 @@ public static class UiKeys
     public const string ContextDrawer = "context-drawer";
     public const string Image = "image";
     public const string ScriptIsland = "script-island";
+    public const string SecretReveal = "secret-reveal";
+    public const string LanguageSwitch = "language-switch";
+    public const string IconNotes = "icon-notes";
+    public const string SecurityKeyForm = "security-key-form";
     public const string Date = "date";
     public const string ButtonFrame = "button-frame";
     public const string DropdownMenu = "dropdown-menu";

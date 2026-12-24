@@ -96,6 +96,26 @@
       "outline": {
         "type": "boolean"
       },
+      "icon": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "busy": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        ]
+      },
       "css": {
         "type": [
           "string",
@@ -152,6 +172,8 @@
     "value",
     "href",
     "rowKey",
-    "confirm"
+    "confirm",
+    "icon",
+    "busy"
   ]
 }

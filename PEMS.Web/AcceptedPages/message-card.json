@@ -1,0 +1,22 @@
+{
+  "kind": "layout",
+  "key": "message-card",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "A message in the middle of a card",
+    "fa": "پیامی در میانه‌ی کارت"
+  },
+  "payload": {
+    "root": {
+      "tag": "div",
+      "css": "text-center",
+      "children": [
+        {
+          "region": "main",
+          "required": true
+        }
+      ]
+    }
+  }
+}

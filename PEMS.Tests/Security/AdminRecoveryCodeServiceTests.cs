@@ -76,25 +76,54 @@ public class AdminRecoveryCodeServiceTests
         var w = RecoveryTestWorld.Create("rc_page");
         var admin = await w.AddUser("admin1", true);
         // هر درخواست کنترلر تازه دارد (ModelState مشترک نیست)
-        RecoveryCodesController NewController() => new(Service(w), w.Users, new RecoveryTestWorld.PassThroughLocalizer())
+        RecoveryCodesController NewController() => new(Service(w), w.Users, new RecoveryTestWorld.PassThroughLocalizer(), CodePagesRig.Pages())
         {
             ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext { HttpContext = RecoveryTestWorld.SignedIn(admin) }
         };
 
-        var wrong = await NewController().Generate(new PEMS.Web.Models.Account.RecoveryCodesViewModel { CurrentPassword = "nope" }, default);
-        Assert.Equal("Index", Assert.IsType<Microsoft.AspNetCore.Mvc.ViewResult>(wrong).ViewName);
+        var wrong = await NewController().Generate(CodePagesRig.Post(("CurrentPassword", "nope")), default);
+        Assert.Contains("The current password is not correct.", CodePagesRig.Html(wrong));
+        Assert.DoesNotContain("nope", CodePagesRig.Html(wrong));
         Assert.Empty(await w.Ctx.AdminRecoveryCodes.ToListAsync());
 
         var controller = NewController();
-        var ok = Assert.IsType<Microsoft.AspNetCore.Mvc.ViewResult>(
-            await controller.Generate(new PEMS.Web.Models.Account.RecoveryCodesViewModel { CurrentPassword = RecoveryTestWorld.OldPassword }, default));
-        Assert.Equal("Codes", ok.ViewName);
-        Assert.Equal(10, Assert.IsType<RecoveryCodeSetResult>(ok.Model).Codes.Count);
+        var ok = CodePagesRig.Html(await controller.Generate(CodePagesRig.Post(("CurrentPassword", RecoveryTestWorld.OldPassword)), default));
+        var shown = System.Text.RegularExpressions.Regex.Match(ok, "data-secret-value>([^<]+)<").Groups[1].Value;
+        Assert.Equal(10, shown.Split('\n').Length);
+        Assert.DoesNotContain(RecoveryTestWorld.OldPassword, ok);
         Assert.Equal("no-store", controller.Response.Headers.CacheControl.ToString());
 
         // بازدید بعدی صفحه فقط تعداد را دارد
-        var index = Assert.IsType<Microsoft.AspNetCore.Mvc.ViewResult>(await NewController().Index(default));
-        Assert.Equal(10, Assert.IsType<PEMS.Web.Models.Account.RecoveryCodesViewModel>(index.Model).Remaining);
+        var index = CodePagesRig.Html(await NewController().Index(default));
+        Assert.Contains("<strong dir=\"auto\">10</strong>", index);
+        Assert.DoesNotContain(shown.Split('\n')[0], index);
+    }
+
+    [Fact]
+    public async Task RecoveryPage_WrongAndRightCode_ReachTheService_AndNeitherCodeNorPasswordComesBack()
+    {
+        var w = RecoveryTestWorld.Create("rc_web");
+        var admin = await w.AddUser("admin1", true);
+        var code = (await Service(w).GenerateAsync(admin.Id)).Codes[0];
+        AccountRecoveryController NewController() => new(Service(w), new RecoveryTestWorld.PassThroughLocalizer(), CodePagesRig.Pages())
+        {
+            ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext { HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext() }
+        };
+        Microsoft.AspNetCore.Http.IFormCollection Sent(string name, string typed) => CodePagesRig.Post(("UserName", name), ("Code", typed), ("NewPassword", RecoveryTestWorld.NewPassword), ("ConfirmPassword", RecoveryTestWorld.NewPassword));
+
+        var wrongCode = CodePagesRig.Html(await NewController().Index(Sent("admin1", "AAAA-BBBB-CCCC-DDDD"), default));
+        var wrongName = CodePagesRig.Html(await NewController().Index(Sent("nobody", "AAAA-BBBB-CCCC-DDDD"), default));
+        Assert.Contains("The user name or recovery code is not valid.", wrongCode);
+        Assert.Equal(wrongCode.Replace("admin1", "X"), wrongName.Replace("nobody", "X"));
+        Assert.DoesNotContain("AAAA-BBBB", wrongCode);
+        Assert.DoesNotContain(RecoveryTestWorld.NewPassword, wrongCode);
+
+        var controller = NewController();
+        var done = CodePagesRig.Html(await controller.Index(Sent("admin1", code), default));
+        Assert.Contains("<strong dir=\"auto\">9</strong>", done);
+        Assert.DoesNotContain(code, done);
+        Assert.Equal("no-store", controller.Response.Headers.CacheControl.ToString());
+        Assert.True(await w.Users.CheckPasswordAsync((await w.Users.FindByIdAsync(admin.Id.ToString()))!, RecoveryTestWorld.NewPassword));
     }
 
     [Fact]

@@ -15,6 +15,26 @@
           "null"
         ]
       },
+      "text": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "value": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
       "attributes": {
         "type": [
           "object",
@@ -62,6 +82,8 @@
     "size"
   ],
   "inputs": [
+    "text",
+    "value",
     "attributes"
   ]
 }

@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
-using PEMS.Application.Organization;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Web.Helpers;
@@ -18,7 +17,6 @@ public sealed class UserAdminPageService(
     PEMSDbContext db,
     IUserAuthorizationSummaryService summary,
     IUserRoleAssignmentSynchronizer roleSync,
-    IOrganizationHierarchyService hierarchy,
     IRecoveryEventService recoveryEvents,
     IAdminAccountService adminAccounts) : IUserAdminPageService
 {
@@ -163,10 +161,11 @@ public sealed class UserAdminPageService(
             FirstName = parts.Length > 0 ? parts[0] : m.FullName, LastName = parts.Length > 1 ? parts[1] : string.Empty, Position = title, Email = m.Email,
             DepartmentId = m.DepartmentId!.Value, DisciplineId = m.DisciplineId!.Value, IsActive = true, CreatedDate = DateTime.Now
         };
-        await db.Employees.AddAsync(employee);
-        await db.SaveChangesAsync();
+        db.Employees.Add(employee);
+        // the position was checked with the other values (ValidateEmployeeLinkAsync: active and free); the row is the primary assignment by default
         if (m.PositionId.HasValue)
-            await hierarchy.AssignAsync(new OrganizationAssignmentRequest(m.PositionId.Value, employee.EmployeeId, true, DateTime.Now, null, "Created from Administration/Users"));
+            db.EmployeeAssignments.Add(new PEMS.Domain.Entities.EmployeeAssignment { Employee = employee, PositionId = m.PositionId.Value, Notes = "Created from Administration/Users" });
+        await db.SaveChangesAsync();
         return employee.EmployeeId;
     }
 

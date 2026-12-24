@@ -1,11 +1,16 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Localization;
 using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
-using PEMS.Web.Models.Account;
+using PEMS.UI.Abstractions;
+using PEMS.UI.Components;
+using PEMS.UI;
+using PEMS.Web.Definitions;
 using PEMS.Web.Resources;
 using PEMS.Web.Security;
 
@@ -23,9 +28,11 @@ public class BreakGlassController : Controller
     private readonly IBreakGlassService _breakGlass;
     private readonly BreakGlassOptions _options;
     private readonly IStringLocalizer<SharedResource> _localizer;
+    private readonly CodePages _pages;   // SCRUM-1370: AcceptedPages/account-reset.json
 
-    public BreakGlassController(IBreakGlassService breakGlass, BreakGlassOptions options, IStringLocalizer<SharedResource> localizer)
+    public BreakGlassController(IBreakGlassService breakGlass, BreakGlassOptions options, IStringLocalizer<SharedResource> localizer, CodePages pages)
     {
+        _pages = pages;
         _breakGlass = breakGlass;
         _options = options;
         _localizer = localizer;
@@ -38,12 +45,12 @@ public class BreakGlassController : Controller
         var window = _breakGlass.GetWindow();
         if (!window.IsReachable) return NotFound();
 
-        return View(await Model(window, null, ct));
+        return await Page(window, null, null, ct);
     }
 
     [HttpPost("")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Index(BreakGlassViewModel input, CancellationToken ct)
+    public async Task<IActionResult> Index(IFormCollection form, CancellationToken ct)
     {
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
         if (!BreakGlassAccess.IsAllowed(HttpContext, _options))
@@ -53,29 +60,46 @@ public class BreakGlassController : Controller
         }
         var window = _breakGlass.GetWindow();
         if (!window.IsReachable) return NotFound();
-        if (input.TargetUserId is not int targetId)
-            return View(await Model(window, _localizer["Choose the administrator account to reset."], ct));
+        var posted = await _pages.ReadAsync("account-reset", form, new ModelStateDictionary());   // the service decides about the token, this action about the account
+        if (!int.TryParse(posted["TargetUserId"], NumberStyles.None, CultureInfo.InvariantCulture, out var targetId))
+            return await Page(window, _localizer["Choose the administrator account to reset."], null, ct);
 
-        var result = await _breakGlass.ResetAsync(targetId, window.IsOpen ? null : input.VendorToken, ip, ct);
+        var result = await _breakGlass.ResetAsync(targetId, window.IsOpen ? null : posted["VendorToken"], ip, ct);
         if (result.Succeeded)
         {
             Response.Headers.CacheControl = "no-store";
             Response.Headers.Pragma = "no-cache";
-            return View("Result", result);
+            SecretRevealItem[] items = [new() { Value = result.TemporaryPassword! }];
+            var shown = new Dictionary<string, string?> { ["user"] = result.TargetUserName, ["until"] = PemsDates.DateTime(result.ExpiresAtUtc) + " UTC" };
+            return await _pages.ShowAsync(this, "account-reset-done", new CodePageData { Values = shown, Parts = new Dictionary<string, object> { ["password"] = new { items } } });
         }
 
         // پنجره ممکن است با همین درخواست بسته شده باشد (مصرف یا انقضا)
         window = _breakGlass.GetWindow();
         if (!window.IsReachable) return NotFound();
-        return View(await Model(window, ErrorText(result.Status), ct));
+        return await Page(window, ErrorText(result.Status), posted["TargetUserId"], ct);
     }
 
-    private async Task<BreakGlassViewModel> Model(BreakGlassWindow window, string? error, CancellationToken ct) => new()
+    private async Task<ViewResult> Page(BreakGlassWindow window, string? error, string? chosen, CancellationToken ct)
     {
-        Window = window,
-        Admins = await _breakGlass.GetAdminsAsync(ct),
-        Error = error
-    };
+        var accounts = (await _breakGlass.GetAdminsAsync(ct)).Select(a => new FieldOption
+        {
+            Value = a.UserId.ToString(CultureInfo.InvariantCulture),
+            Label = TranslatableText.Literal(string.IsNullOrWhiteSpace(a.FullName) ? a.UserName : $"{a.UserName} ({a.FullName})")
+        }).ToList();
+        return await _pages.ShowAsync(this, "account-reset", new CodePageData
+        {
+            Values = new Dictionary<string, string?>
+            {
+                ["until"] = window.IsOpen ? PemsDates.Time(window.ExpiresAtUtc) + " UTC" : "",
+                ["error"] = error,
+                ["accounts"] = accounts.Count.ToString(CultureInfo.InvariantCulture)
+            },
+            Fields = new Dictionary<string, string?> { ["TargetUserId"] = chosen },
+            Options = new Dictionary<string, IReadOnlyList<FieldOption>> { ["TargetUserId"] = accounts },
+            Without = window.IsOpen ? ["VendorToken"] : []
+        });
+    }
 
     private string ErrorText(BreakGlassResetStatus status) => status switch
     {

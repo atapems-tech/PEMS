@@ -160,27 +160,6 @@ public class PersianMessagesAndTitlesTests
     }
 
     [Fact]
-    public void ChangePasswordValidation_UsesBilingualFieldAndMessageKeys()
-    {
-        var en = Resx("SharedResource.resx");
-        var fa = Resx("SharedResource.fa.resx");
-        var fields = typeof(PEMS.Web.Models.Account.ChangePasswordViewModel).GetProperties();
-        foreach (var field in fields)
-        {
-            var display = field.GetCustomAttributes(typeof(DisplayAttribute), false).Cast<DisplayAttribute>().Single();
-            Assert.True(en.ContainsKey(display.Name!), display.Name);
-            Assert.True(fa.ContainsKey(display.Name!), display.Name);
-            foreach (var validation in field.GetCustomAttributes(typeof(ValidationAttribute), false).Cast<ValidationAttribute>())
-            {
-                var key = validation.ErrorMessage ?? ValidationMessageKeys.KeyFor(validation);
-                if (key is null) continue;
-                Assert.True(en.ContainsKey(key), key);
-                Assert.True(fa.ContainsKey(key), key);
-            }
-        }
-    }
-
-    [Fact]
     public void DashboardCardsAndDocumentStatuses_HavePersianResources()
     {
         var fa = Resx("SharedResource.fa.resx");

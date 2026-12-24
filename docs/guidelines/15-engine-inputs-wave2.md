@@ -1722,3 +1722,18 @@ Read by `MenuSection.cs`, `MenuDefinitions.cs`, `MenuVisibility.cs`; spec tests 
 - The right is asked first with `not hasPermission('A.B')` as the first `refuse` of the first `values.compute`, when later refusals would tell more than the user should see.
 - A page that has nothing to show says why: a `record-view` without fields whose `notices` have `when`, over a `user-row` or `steps-row` source.
 - Nothing to write for: a step that is not available (names the status and where the step is taken from), a record that is gone (names the model), an action without the right (names the right).
+
+## SCRUM-1370: a page that ships with the program, and what it needed
+
+`CodeDefinitions.cs` reads `PEMS.Web/AcceptedPages/*.json` (resources of the assembly) and no database; `CodePages.cs` draws a page of it for a controller. Only for the [accepted pages](../design/ACCEPTED_HAND_WRITTEN_VIEWS.md); every other page stays in the database. The inputs below are general: a stored definition uses them the same way. Tests: `CodePagesTests.cs`, `AccountPagesTests.cs`, `DefinedPageInputsTests.cs`.
+
+```csharp
+var posted = await pages.ReadAsync("change-password", form, ModelState);   // only the declared fields, as typed; what the form refuses is a model error
+return await pages.ShowAsync(this, "change-password", new CodePageData { Values = ..., Fields = ..., Options = ..., Without = ..., Parts = ... });
+```
+
+- **`"frame"` of a page**: `card` (a small card alone on the screen) or `showcase` (the card beside the name and features of the product). Without it the page stands in the main frame.
+- **Form `submit`** `{ css, icon, busy }`: the look of the main button; with `busy` it shows that text and is disabled while the post is on its way. **`"titleHidden": true`**: the page has a heading of its own. **`"variant": "inline"`**: the button stands beside the field.
+- **Field `"secret": true`**: a code or token that is typed anew each time and never written back into the page, as a `password` never is. **Field `link`** `{ label, href }`: a path of this site at the end of the line of a check box.
+- **Texts from a definition**: `heading` (`text`, `icon`, `iconClass`, `value`), `text` (`text`, `value`), `link` (`text`, `href`, a path of this site); `value` is data shown in bold after the text. `button` takes `icon` and `busy`.
+- **Components** `secret-reveal`, `language-switch`, `icon-notes`, `security-key-form` ([chapter 02](02-ui-and-components.md)).

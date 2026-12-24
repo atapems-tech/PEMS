@@ -1,0 +1,22 @@
+{
+  "kind": "layout",
+  "key": "one-panel",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "One panel of text width",
+    "fa": "یک پنل به پهنای متن"
+  },
+  "payload": {
+    "root": {
+      "tag": "div",
+      "css": "content-card pems-maxw-720",
+      "children": [
+        {
+          "region": "main",
+          "required": true
+        }
+      ]
+    }
+  }
+}

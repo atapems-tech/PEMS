@@ -49,6 +49,7 @@ public sealed class PageHostController(DefinitionPipeline pipeline, PageRenderer
             foreach (var problem in page.Problems) log.LogWarning("Page definition {Key}: {Problem}", key, problem);
             ViewData["Title"] = page.Title ?? key;
             if (result.Resolved?.Payload["context"] is System.Text.Json.Nodes.JsonValue contextKey && contextKey.TryGetValue<string>(out var context) && !string.IsNullOrWhiteSpace(context)) ViewData["ContextKey"] = context;   // SCRUM-1250: the key the topbar context button asks the context drawer for
+            ViewData["Frame"] = (string?)result.Resolved?.Payload["frame"];   // SCRUM-1370
             return View("Index", page);
         }
         catch (Exception ex) when (isErrorReExecute || string.Equals(key, "status-page", StringComparison.OrdinalIgnoreCase))
