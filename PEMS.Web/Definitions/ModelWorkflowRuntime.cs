@@ -57,7 +57,7 @@ public static partial class ModelFlows
     private static FlowCheck NotSetUpCheck() => new(false, true, NotSetUpText);
 
     /// <summary>The registered function of that name, or null.</summary>
-    private static INamedFunction? Function(IServiceProvider services, string? name) => services.GetServices<INamedFunction>().FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.Ordinal));
+    internal static INamedFunction? Function(IServiceProvider services, string? name) => services.GetServices<INamedFunction>().FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.Ordinal));
 
     /// <summary>Why a function refused, in both languages.</summary>
     private static TranslatableText ReasonOf(NamedFunctionResult result) => Msg(result.ReasonEn ?? result.ReasonFa ?? "The step was refused.", result.ReasonFa ?? result.ReasonEn ?? "گام پذیرفته نشد.");
