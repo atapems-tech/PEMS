@@ -38,6 +38,7 @@
         ]
       }
     },
+    "menu": { "in": "services", "order": 51, "key": "services-cleaning-checklist" },
     "fields": [
       {
         "slug": "week-start",

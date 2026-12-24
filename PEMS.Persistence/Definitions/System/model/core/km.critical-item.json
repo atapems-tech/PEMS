@@ -31,6 +31,7 @@
         ]
       }
     },
+    "menu": { "in": "km", "order": 20, "icon": "bi-diagram-3" },
     "fields": [
       {
         "name": "code",

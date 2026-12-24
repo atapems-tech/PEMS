@@ -29,6 +29,22 @@
         ]
       }
     },
+    "menu": {
+      "links": [
+        {
+          "in": "corp-strategy",
+          "order": 44,
+          "key": "corp-strategy-action-step-link",
+          "page": "corp-strategy-action-step"
+        },
+        {
+          "in": "corp-strategy",
+          "order": 49,
+          "key": "corp-strategy-action-progress-link",
+          "page": "corp-strategy-action-progress"
+        }
+      ]
+    },
     "fields": [
       {
         "name": "actionId",

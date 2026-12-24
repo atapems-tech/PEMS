@@ -20,6 +20,7 @@
         "key": "material-requisitions"
       }
     },
+    "menu": { "in": "proc.sub.purchasing", "order": 10, "key": "proc.mr", "title": {"en": "Material Requisition", "fa": "درخواست مواد"}, "icon": "bi-cart-check" },
     "pages": {
       "material-requisitions": {
         "version": 1,

@@ -20,6 +20,25 @@
         "key": "corp-strategy-action"
       }
     },
+    "menu": {
+      "links": [
+        {
+          "in": "corp-strategy",
+          "order": 43,
+          "key": "corp-strategy-action-link"
+        },
+        {
+          "in": "km",
+          "order": 195,
+          "key": "km-roadmap",
+          "title": {
+            "en": "Knowledge roadmap (strategy actions)",
+            "fa": "نقشه‌ی راه دانش (اقدام‌های راهبردی)"
+          },
+          "icon": "bi-signpost-split"
+        }
+      ]
+    },
     "pages": {
       "corp-strategy-action": {
         "version": 1,

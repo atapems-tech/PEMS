@@ -20,6 +20,7 @@
         "key": "roles"
       }
     },
+    "menu": { "in": "admin.sub.access", "order": 20, "key": "admin.roles", "icon": "bi-shield-check" },
     "pages": {
       "roles": {
         "version": 1,

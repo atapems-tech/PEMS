@@ -20,6 +20,7 @@
         "key": "km-bank-review"
       }
     },
+    "menu": { "in": "km", "order": 100, "title": {"en": "Bank review dates", "fa": "بازنگری بانک دانش"}, "icon": "bi-clock-history" },
     "pages": {
       "km-bank-review": {
         "version": 1,

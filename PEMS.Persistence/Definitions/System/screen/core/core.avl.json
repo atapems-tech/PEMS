@@ -20,6 +20,16 @@
         "key": "avl"
       }
     },
+    "menu": {
+      "in": "proc.sub.avl",
+      "order": 10,
+      "key": "proc.avl.entries",
+      "title": {
+        "en": "Approved Vendor List (AVL)",
+        "fa": "فهرست تأمین‌کنندگان مجاز (AVL)"
+      },
+      "icon": "bi-patch-check"
+    },
     "pages": {
       "avl": {
         "version": 1,

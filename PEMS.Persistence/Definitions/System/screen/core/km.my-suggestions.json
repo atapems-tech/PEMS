@@ -20,6 +20,7 @@
         "key": "km-my-suggestions"
       }
     },
+    "menu": { "in": "km", "order": 120, "icon": "bi-chat-square-text" },
     "pages": {
       "km-my-suggestions": {
         "version": 1,

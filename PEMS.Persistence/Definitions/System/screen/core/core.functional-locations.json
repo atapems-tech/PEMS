@@ -20,6 +20,7 @@
         "key": "functional-locations"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 230, "key": "cmms.fl", "title": {"en": "Functional Locations", "fa": "محل‌های عملکردی"}, "icon": "bi-diagram-3" },
     "pages": {
       "functional-locations": {
         "version": 1,

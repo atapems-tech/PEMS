@@ -20,6 +20,7 @@
         "key": "relationship-explorer"
       }
     },
+    "menu": { "in": "admin.sub.ai", "order": 50, "key": "admin.relationship", "title": {"en": "Relationship Explorer", "fa": "کاوشگر روابط"}, "icon": "bi-diagram-3" },
     "pages": {
       "relationship-explorer": {
         "version": 1,

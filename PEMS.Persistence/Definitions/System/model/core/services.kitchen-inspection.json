@@ -48,6 +48,7 @@
         ]
       }
     },
+    "menu": { "in": "services", "order": 33, "key": "services-kitchen-inspection" },
     "fields": [
       {
         "slug": "inspection-date",

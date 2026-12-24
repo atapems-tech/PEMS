@@ -20,6 +20,7 @@
         "key": "engineering-dashboard"
       }
     },
+    "menu": { "in": "sec.eng", "order": 10, "key": "eng.dashboard", "icon": "bi-speedometer2", "permission": "EngineeringDocuments.View" },
     "pages": {
       "engineering-dashboard": {
         "version": 1,

@@ -20,6 +20,7 @@
         "key": "database-update"
       }
     },
+    "menu": { "in": "admin.sub.monitoring", "order": 25, "key": "admin.dbupdate", "title": {"en": "Database Update", "fa": "به‌روزرسانی پایگاه داده"}, "icon": "bi-database-up" },
     "pages": {
       "database-update": {
         "version": 1,

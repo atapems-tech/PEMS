@@ -20,6 +20,7 @@
         "key": "navigation-menu"
       }
     },
+    "menu": { "in": "admin.sub.access", "order": 35, "key": "admin.navmenu", "title": {"en": "Navigation Menu", "fa": "منوی ناوبری"}, "icon": "bi-menu-button-wide" },
     "pages": {
       "navigation-menu": {
         "version": 1,

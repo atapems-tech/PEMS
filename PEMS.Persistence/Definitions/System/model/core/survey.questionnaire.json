@@ -38,6 +38,7 @@
         ]
       }
     },
+    "menu": { "in": "survey", "order": 40, "key": "survey-questionnaire", "icon": "bi-list-check" },
     "fields": [
       {
         "slug": "title",

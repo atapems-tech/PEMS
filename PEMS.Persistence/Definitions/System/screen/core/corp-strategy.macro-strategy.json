@@ -20,6 +20,7 @@
         "key": "corp-strategy-macro-strategy"
       }
     },
+    "menu": { "in": "corp-strategy", "order": 13, "key": "corp-strategy-macro-strategy-link" },
     "pages": {
       "corp-strategy-macro-strategy": {
         "version": 1,

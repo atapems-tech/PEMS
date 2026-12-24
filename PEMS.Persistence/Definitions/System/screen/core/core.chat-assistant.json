@@ -20,6 +20,23 @@
         "key": "chat-assistant"
       }
     },
+    "menu": {
+      "in": "sec.ai",
+      "order": 40,
+      "key": "ai.chat",
+      "title": {
+        "en": "Engineering Chat Assistant",
+        "fa": "دستیار گفت‌وگوی مهندسی"
+      },
+      "icon": "bi-chat-dots",
+      "roles": [
+        "SystemAdmin",
+        "EngineeringManager",
+        "DisciplineEngineer",
+        "DocumentController",
+        "ContractManager"
+      ]
+    },
     "pages": {
       "chat-assistant": {
         "version": 1,

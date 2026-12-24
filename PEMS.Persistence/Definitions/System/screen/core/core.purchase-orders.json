@@ -20,6 +20,7 @@
         "key": "purchase-orders"
       }
     },
+    "menu": { "in": "proc.sub.purchasing", "order": 40, "key": "proc.po", "title": {"en": "Purchase Orders", "fa": "سفارش‌های خرید"}, "icon": "bi-receipt" },
     "pages": {
       "purchase-orders": {
         "version": 1,

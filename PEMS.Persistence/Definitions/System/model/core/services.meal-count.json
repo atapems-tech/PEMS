@@ -37,6 +37,7 @@
         ]
       }
     },
+    "menu": { "in": "services", "order": 32, "key": "services-meal-count" },
     "fields": [
       {
         "slug": "count-date",

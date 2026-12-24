@@ -20,6 +20,7 @@
         "key": "numbering"
       }
     },
+    "menu": { "in": "sec.admin", "order": 15, "key": "admin.numbering", "icon": "bi-123" },
     "pages": {
       "numbering": {
         "version": 1,

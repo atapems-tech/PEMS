@@ -31,6 +31,7 @@
         ]
       }
     },
+    "menu": { "in": "km", "order": 170, "title": {"en": "Exit checklist", "fa": "چک‌لیست خروج"}, "icon": "bi-check2-square" },
     "fields": [
       {
         "name": "code",

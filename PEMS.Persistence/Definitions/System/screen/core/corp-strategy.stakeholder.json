@@ -20,6 +20,7 @@
         "key": "corp-strategy-stakeholder"
       }
     },
+    "menu": { "in": "corp-strategy", "order": 21, "key": "corp-strategy-stakeholder-link" },
     "pages": {
       "corp-strategy-stakeholder": {
         "version": 1,

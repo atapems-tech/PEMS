@@ -24,31 +24,7 @@
         ]
       }
     },
-    "menu": {
-      "rule": "Always",
-      "order": 620,
-      "title": {
-        "fa": "مدارک سازندگان (VDR)",
-        "en": "Vendor documents (VDR)"
-      },
-      "icon": "bi-journal-check",
-      "menuTitle": {
-        "fa": "منوی مدارک سازندگان",
-        "en": "Vendor documents menu"
-      },
-      "hidden": true,
-      "items": [
-        {
-          "key": "eng.vdr",
-          "parent": "sec.eng",
-          "order": 70,
-          "titleKey": "VDR",
-          "icon": "bi-journal-check",
-          "rule": "Always",
-          "page": "vdr"
-        }
-      ]
-    },
+    "menu": { "title": {"en": "Vendor documents (VDR)", "fa": "مدارک سازندگان (VDR)"}, "icon": "bi-journal-check", "order": 620, "hidden": true },
     "permissions": {
       "vdr-defaults": {
         "version": 1,

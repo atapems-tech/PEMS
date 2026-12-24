@@ -43,6 +43,7 @@
         ]
       }
     },
+    "menu": { "in": "productivity", "order": 1, "key": "productivity-assessments", "title": {"en": "Self-assessments", "fa": "خودارزیابی‌ها"} },
     "fields": [
       {
         "slug": "code",

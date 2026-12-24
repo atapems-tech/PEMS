@@ -30,6 +30,7 @@
         ]
       }
     },
+    "menu": { "in": "erm", "order": 14, "key": "erm-programme-link" },
     "fields": [
       {
         "name": "code",

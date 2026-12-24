@@ -29,6 +29,7 @@
         ]
       }
     },
+    "menu": { "in": "erm", "order": 21, "key": "erm-checklist-item-link" },
     "fields": [
       {
         "name": "sortOrder",

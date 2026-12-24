@@ -20,6 +20,7 @@
         "key": "qc"
       }
     },
+    "menu": { "in": "sec.quality", "order": 10, "key": "quality.qc", "title": {"en": "QC / QA", "fa": "کنترل کیفیت / تضمین کیفیت"}, "icon": "bi-patch-check" },
     "pages": {
       "qc": {
         "version": 1,

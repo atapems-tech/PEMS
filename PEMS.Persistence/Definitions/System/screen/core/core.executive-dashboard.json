@@ -20,6 +20,7 @@
         "key": "executive-dashboard"
       }
     },
+    "menu": { "order": 15, "key": "exec.dashboard", "icon": "bi-graph-up-arrow" },
     "sources": {
       "executive-documents": {
         "version": 1,

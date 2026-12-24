@@ -20,6 +20,19 @@
         "key": "performance"
       }
     },
+    "menu": {
+      "in": "admin.sub.monitoring",
+      "order": 30,
+      "key": "admin.performance",
+      "title": {
+        "en": "Performance Testing",
+        "fa": "آزمون کارایی"
+      },
+      "icon": "bi-speedometer2",
+      "roles": [
+        "SystemAdmin"
+      ]
+    },
     "pages": {
       "performance": {
         "version": 1,

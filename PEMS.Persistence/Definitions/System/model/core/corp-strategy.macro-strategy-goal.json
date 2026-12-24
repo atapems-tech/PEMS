@@ -29,6 +29,7 @@
         ]
       }
     },
+    "menu": { "in": "corp-strategy", "order": 16, "key": "corp-strategy-macro-strategy-goal-link" },
     "fields": [
       {
         "name": "macroStrategyId",

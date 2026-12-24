@@ -20,6 +20,7 @@
         "key": "procurement-packages"
       }
     },
+    "menu": { "in": "proc.sub.purchasing", "order": 20, "key": "proc.package", "title": {"en": "Procurement Package", "fa": "پکیج خرید"}, "icon": "bi-folder2-open" },
     "pages": {
       "procurement-packages": {
         "version": 1,

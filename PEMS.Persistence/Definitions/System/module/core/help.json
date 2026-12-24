@@ -31,31 +31,7 @@
         "help.visual"
       ]
     },
-    "menu": {
-      "rule": "Always",
-      "order": 990,
-      "title": {
-        "fa": "راهنما",
-        "en": "Help"
-      },
-      "icon": "bi-life-preserver",
-      "hidden": true,
-      "items": [
-        {
-          "key": "admin.help",
-          "parent": "admin.sub.access",
-          "kind": "link",
-          "order": 40,
-          "title": {
-            "fa": "مدیریت راهنما",
-            "en": "Help Administration"
-          },
-          "icon": "bi-life-preserver",
-          "rule": "Module:Administration",
-          "page": "help-admin"
-        }
-      ]
-    },
+    "menu": { "title": {"en": "Help", "fa": "راهنما"}, "icon": "bi-life-preserver", "order": 990, "hidden": true },
     "permissions": {
       "help-access": {
         "version": 1,

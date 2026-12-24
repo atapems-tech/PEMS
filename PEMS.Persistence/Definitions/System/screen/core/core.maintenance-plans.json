@@ -20,6 +20,7 @@
         "key": "maintenance-plans"
       }
     },
+    "menu": { "in": "cmms.sub.planning", "order": 20, "key": "cmms.plan", "title": {"en": "Maintenance Plan", "fa": "برنامه نگهداری"}, "icon": "bi-calendar-check" },
     "pages": {
       "maintenance-plans": {
         "version": 1,

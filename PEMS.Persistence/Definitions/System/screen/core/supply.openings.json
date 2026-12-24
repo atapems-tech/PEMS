@@ -16,6 +16,7 @@
         "key": "supply-openings"
       }
     },
+    "menu": { "in": "supply", "order": 3 },
     "pages": {
       "supply-openings": {
         "version": 1,

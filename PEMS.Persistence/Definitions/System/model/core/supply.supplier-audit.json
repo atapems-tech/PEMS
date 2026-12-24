@@ -27,6 +27,7 @@
         ]
       }
     },
+    "menu": { "in": "supply", "order": 11 },
     "fields": [
       {
         "name": "code",

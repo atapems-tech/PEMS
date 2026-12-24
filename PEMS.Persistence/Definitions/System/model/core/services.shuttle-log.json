@@ -51,6 +51,7 @@
         ]
       }
     },
+    "menu": { "in": "services", "order": 15, "key": "services-shuttle-log" },
     "fields": [
       {
         "slug": "log-date",

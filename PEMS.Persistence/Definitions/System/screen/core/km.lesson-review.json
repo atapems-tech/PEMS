@@ -20,6 +20,7 @@
         "key": "km-lesson-review"
       }
     },
+    "menu": { "in": "km", "order": 80, "title": {"en": "Expert review", "fa": "ارزیابی خبرگان"}, "icon": "bi-star-half" },
     "pages": {
       "km-lesson-review": {
         "version": 1,

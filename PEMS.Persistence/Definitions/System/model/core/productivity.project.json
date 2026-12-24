@@ -50,6 +50,7 @@
         ]
       }
     },
+    "menu": { "in": "productivity", "order": 9, "key": "productivity-projects", "title": {"en": "Improvement projects", "fa": "پروژه‌های بهبود"} },
     "fields": [
       {
         "slug": "code",

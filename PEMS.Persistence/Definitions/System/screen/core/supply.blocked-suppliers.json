@@ -16,6 +16,7 @@
         "key": "supply-blocked-suppliers"
       }
     },
+    "menu": { "in": "supply", "order": 10 },
     "pages": {
       "supply-blocked-suppliers": {
         "version": 1,

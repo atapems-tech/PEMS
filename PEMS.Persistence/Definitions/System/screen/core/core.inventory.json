@@ -20,6 +20,7 @@
         "key": "inventory"
       }
     },
+    "menu": { "in": "proc.sub.warehouse", "order": 10, "key": "proc.wh.dashboard", "title": {"en": "Dashboard", "fa": "داشبورد"}, "icon": "bi-speedometer2" },
     "pages": {
       "inventory": {
         "version": 1,

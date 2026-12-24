@@ -20,6 +20,7 @@
         "key": "vdr"
       }
     },
+    "menu": { "in": "sec.eng", "order": 70, "key": "eng.vdr", "title": {"en": "Vendor Document Register (VDR)", "fa": "رجیستر مدارک فروشنده (VDR)"}, "icon": "bi-journal-check" },
     "pages": {
       "vdr": {
         "version": 1,

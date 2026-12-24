@@ -20,6 +20,7 @@
         "key": "teams"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 90, "key": "cmms.team", "title": {"en": "Teams", "fa": "تیم‌ها"}, "icon": "bi-people" },
     "pages": {
       "teams": {
         "version": 1,

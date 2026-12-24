@@ -20,6 +20,7 @@
         "key": "irn-receipts"
       }
     },
+    "menu": { "in": "proc.sub.warehouse", "order": 30, "key": "proc.wh.irn", "title": {"en": "Incoming Receipts (IRN)", "fa": "رسیدهای دریافت کالا (IRN)"}, "icon": "bi-truck" },
     "pages": {
       "irn-receipts": {
         "version": 1,

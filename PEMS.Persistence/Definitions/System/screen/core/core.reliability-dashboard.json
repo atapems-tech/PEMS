@@ -20,6 +20,7 @@
         "key": "reliability-dashboard"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 190, "key": "cmms.reliability", "title": {"en": "Reliability", "fa": "قابلیت اطمینان"}, "icon": "bi-graph-up-arrow" },
     "pages": {
       "reliability-dashboard": {
         "version": 1,

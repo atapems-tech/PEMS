@@ -66,6 +66,7 @@
         ]
       }
     },
+    "menu": { "in": "services", "order": 61, "key": "services-sport-activity-plan" },
     "fields": [
       {
         "slug": "number",

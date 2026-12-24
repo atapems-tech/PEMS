@@ -20,6 +20,7 @@
         "key": "strategy-list"
       }
     },
+    "menu": { "in": "cmms.sub.planning", "order": 10, "key": "cmms.strategy", "title": {"en": "Maintenance Strategy", "fa": "استراتژی نگهداری"}, "icon": "bi-diagram-2" },
     "pages": {
       "strategy-list": {
         "version": 1,

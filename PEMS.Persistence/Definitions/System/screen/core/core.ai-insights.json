@@ -20,6 +20,17 @@
         "key": "ai-insights"
       }
     },
+    "menu": {
+      "in": "sec.ai",
+      "order": 50,
+      "key": "ai.copilot",
+      "title": {
+        "en": "Engineering Copilot",
+        "fa": "دستیار مهندسی"
+      },
+      "icon": "bi-stars",
+      "permission": "EngineeringDocuments.View|VDR.View|Inspection.View"
+    },
     "pages": {
       "ai-insights": {
         "version": 1,

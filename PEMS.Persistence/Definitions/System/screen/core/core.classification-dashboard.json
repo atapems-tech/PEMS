@@ -20,6 +20,7 @@
         "key": "classification-dashboard"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 130, "key": "cmms.classification", "title": {"en": "Equipment Classification", "fa": "طبقه‌بندی تجهیز"}, "icon": "bi-diagram-3-fill" },
     "pages": {
       "classification-dashboard": {
         "version": 1,

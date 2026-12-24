@@ -20,6 +20,7 @@
         "key": "avl-imports"
       }
     },
+    "menu": { "in": "proc.sub.avl", "order": 30, "key": "proc.avl.imports", "title": {"en": "AVL Import History", "fa": "ایمپورت مرحله‌ای AVL"}, "icon": "bi-cloud-upload" },
     "pages": {
       "avl-imports": {
         "version": 1,

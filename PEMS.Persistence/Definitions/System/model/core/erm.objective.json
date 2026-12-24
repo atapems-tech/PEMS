@@ -30,6 +30,7 @@
         ]
       }
     },
+    "menu": { "in": "erm", "order": 3, "key": "erm-objective-link" },
     "fields": [
       {
         "name": "code",

@@ -26,6 +26,7 @@
         ]
       }
     },
+    "menu": { "in": "supply", "order": 12 },
     "fields": [
       {
         "name": "auditId",

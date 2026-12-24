@@ -20,6 +20,7 @@
         "key": "replenishment"
       }
     },
+    "menu": { "in": "proc.sub.warehouse", "order": 60, "key": "proc.wh.replenishment", "title": {"en": "Replenishment", "fa": "توصیه‌های تأمین"}, "icon": "bi-cart-plus" },
     "pages": {
       "replenishment": {
         "version": 1,

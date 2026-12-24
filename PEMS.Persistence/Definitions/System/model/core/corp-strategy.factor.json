@@ -31,6 +31,22 @@
         ]
       }
     },
+    "menu": {
+      "links": [
+        {
+          "in": "corp-strategy",
+          "order": 27,
+          "key": "corp-strategy-swot-link",
+          "page": "corp-strategy-swot"
+        },
+        {
+          "in": "corp-strategy",
+          "order": 28,
+          "key": "corp-strategy-ife-efe-link",
+          "page": "corp-strategy-ife-efe"
+        }
+      ]
+    },
     "fields": [
       {
         "name": "code",

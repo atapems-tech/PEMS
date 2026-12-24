@@ -20,6 +20,7 @@
         "key": "ocr-processing"
       }
     },
+    "menu": { "in": "admin.sub.ai", "order": 20, "key": "admin.ocr", "icon": "bi-badge-ad" },
     "pages": {
       "ocr-processing": {
         "version": 1,

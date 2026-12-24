@@ -20,6 +20,7 @@
         "key": "license"
       }
     },
+    "menu": { "in": "admin.sub.monitoring", "order": 26, "key": "admin.license", "icon": "bi-key" },
     "pages": {
       "license": {
         "version": 1,

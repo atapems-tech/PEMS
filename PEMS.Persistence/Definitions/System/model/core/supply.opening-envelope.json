@@ -26,6 +26,7 @@
         ]
       }
     },
+    "menu": { "in": "supply", "order": 4 },
     "fields": [
       {
         "name": "minutesId",

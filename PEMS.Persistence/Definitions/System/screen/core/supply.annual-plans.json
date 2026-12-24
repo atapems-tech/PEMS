@@ -16,6 +16,7 @@
         "key": "supply-annual-plans"
       }
     },
+    "menu": { "in": "supply", "order": 13 },
     "pages": {
       "supply-annual-plans": {
         "version": 1,

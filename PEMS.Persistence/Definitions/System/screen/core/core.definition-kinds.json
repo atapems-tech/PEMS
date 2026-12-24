@@ -20,6 +20,7 @@
         "key": "definition-kinds"
       }
     },
+    "menu": { "in": "definition-studio", "order": 30, "key": "definition-studio.kinds", "title": {"en": "Definition kinds", "fa": "انواع تعریف"}, "icon": "bi-collection" },
     "pages": {
       "definition-kinds": {
         "version": 1,

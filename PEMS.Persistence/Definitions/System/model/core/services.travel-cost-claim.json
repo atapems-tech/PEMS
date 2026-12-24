@@ -51,6 +51,7 @@
         ]
       }
     },
+    "menu": { "in": "services", "order": 16, "key": "services-travel-cost-claim" },
     "fields": [
       {
         "slug": "number",

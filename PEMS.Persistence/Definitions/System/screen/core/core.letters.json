@@ -20,6 +20,7 @@
         "key": "letters"
       }
     },
+    "menu": { "in": "sec.correspondence", "order": 10, "key": "corr.letters", "icon": "bi-envelope-paper" },
     "pages": {
       "letters": {
         "version": 1,

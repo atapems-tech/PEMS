@@ -20,6 +20,7 @@
         "key": "inventory-master-data"
       }
     },
+    "menu": { "in": "proc.sub.warehouse", "order": 70, "key": "proc.wh.masterdata", "title": {"en": "Master Data", "fa": "داده‌های پایه"}, "icon": "bi-collection" },
     "pages": {
       "inventory-master-data": {
         "version": 1,

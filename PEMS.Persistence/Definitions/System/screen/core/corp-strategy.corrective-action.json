@@ -20,6 +20,7 @@
         "key": "corp-strategy-corrective-action"
       }
     },
+    "menu": { "in": "corp-strategy", "order": 55, "key": "corp-strategy-corrective-action-link" },
     "pages": {
       "corp-strategy-corrective-action": {
         "version": 1,

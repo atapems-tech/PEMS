@@ -39,6 +39,16 @@
         ]
       }
     },
+    "menu": {
+      "in": "services",
+      "order": 91,
+      "key": "services-person-group",
+      "title": {
+        "en": "Person groups and flight quota",
+        "fa": "گروه‌های پرسنلی و سهمیه‌ی پرواز"
+      },
+      "icon": "bi-people"
+    },
     "fields": [
       {
         "slug": "code",

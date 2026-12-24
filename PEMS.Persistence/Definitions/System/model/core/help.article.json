@@ -17,6 +17,17 @@
       "slug": "article",
       "titleField": "code"
     },
+    "menu": {
+      "in": "admin.sub.access",
+      "order": 40,
+      "key": "admin.help",
+      "page": "help-admin",
+      "title": {
+        "en": "Help Administration",
+        "fa": "مدیریت راهنما"
+      },
+      "icon": "bi-life-preserver"
+    },
     "storage": {
       "adopt": {
         "table": {

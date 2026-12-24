@@ -20,6 +20,7 @@
         "key": "km-bank"
       }
     },
+    "menu": { "in": "km", "order": 90, "icon": "bi-archive" },
     "pages": {
       "km-bank": {
         "version": 1,

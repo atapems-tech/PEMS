@@ -116,6 +116,7 @@
           "page"
         ]
       }
-    }
+    },
+    "menu": { "in": "survey", "order": 30, "key": "survey-results", "icon": "bi-bar-chart" }
   }
 }

@@ -29,6 +29,7 @@
         ]
       }
     },
+    "menu": { "in": "corp-strategy", "order": 36, "key": "corp-strategy-map-link-link" },
     "fields": [
       {
         "name": "fromObjectiveId",

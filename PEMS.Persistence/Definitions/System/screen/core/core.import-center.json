@@ -20,6 +20,25 @@
         "key": "import-center"
       }
     },
+    "menu": {
+      "order": 40,
+      "key": "importcenter",
+      "title": {
+        "en": "Import Center",
+        "fa": "مرکز ورود اطلاعات"
+      },
+      "icon": "bi-cloud-arrow-up",
+      "roles": [
+        "SystemAdmin",
+        "EngineeringManager",
+        "DocumentController",
+        "MaintenanceEngineer",
+        "Viewer",
+        "EngineeringSupervisor",
+        "DisciplineEngineer",
+        "ContractManager"
+      ]
+    },
     "pages": {
       "import-center": {
         "version": 1,

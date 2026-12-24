@@ -20,6 +20,17 @@
         "key": "knowledge-base"
       }
     },
+    "menu": {
+      "in": "sec.ai",
+      "order": 20,
+      "key": "ai.kb",
+      "title": {
+        "en": "Knowledge Base Search",
+        "fa": "جستجوی پایگاه دانش"
+      },
+      "icon": "bi-stars",
+      "permission": "EngineeringDocuments.View|Correspondence.View"
+    },
     "pages": {
       "knowledge-base": {
         "version": 1,

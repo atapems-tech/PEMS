@@ -20,6 +20,16 @@
         "key": "avl-versions"
       }
     },
+    "menu": {
+      "in": "proc.sub.avl",
+      "order": 20,
+      "key": "proc.avl.versions",
+      "title": {
+        "en": "AVL Versions & Sources",
+        "fa": "نسخه‌ها و منابع رسمی AVL"
+      },
+      "icon": "bi-file-earmark-pdf"
+    },
     "pages": {
       "avl-versions": {
         "version": 1,

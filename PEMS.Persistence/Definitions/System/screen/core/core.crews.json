@@ -20,6 +20,7 @@
         "key": "crews"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 100, "key": "cmms.crew", "title": {"en": "Crews", "fa": "خدمه"}, "icon": "bi-people-fill" },
     "pages": {
       "crews": {
         "version": 1,

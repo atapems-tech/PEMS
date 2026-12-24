@@ -20,6 +20,7 @@
         "key": "erm-quarterly"
       }
     },
+    "menu": { "in": "erm", "order": 15, "key": "erm-quarterly-link" },
     "pages": {
       "erm-quarterly": {
         "version": 1,

@@ -20,6 +20,7 @@
         "key": "meetings"
       }
     },
+    "menu": { "in": "sec.projctrl", "order": 20, "key": "proj.meetings", "icon": "bi-people", "roles": ["SystemAdmin", "EngineeringManager", "ContractManager"] },
     "pages": {
       "meetings": {
         "version": 1,

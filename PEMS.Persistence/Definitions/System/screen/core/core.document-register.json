@@ -20,6 +20,7 @@
         "key": "document-register"
       }
     },
+    "menu": { "in": "sec.eng", "order": 40, "key": "eng.register", "title": {"en": "Document Register", "fa": "رجیستر مدارک"}, "icon": "bi-journal-bookmark" },
     "pages": {
       "document-register": {
         "version": 1,

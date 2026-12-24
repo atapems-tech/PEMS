@@ -41,6 +41,7 @@
         ]
       }
     },
+    "menu": { "in": "indicators", "order": 2, "key": "indicators-values", "title": {"en": "Values", "fa": "مقادیر"} },
     "fields": [
       {
         "slug": "indicator",

@@ -20,6 +20,7 @@
         "key": "work-requests"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 60, "key": "cmms.workrequest", "icon": "bi-clipboard-plus" },
     "pages": {
       "work-requests": {
         "version": 1,

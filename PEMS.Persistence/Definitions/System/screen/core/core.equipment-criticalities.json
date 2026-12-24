@@ -20,6 +20,7 @@
         "key": "equipment-criticalities"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 170, "key": "cmms.criticality", "title": {"en": "Criticality Analysis", "fa": "تحلیل بحرانیت"}, "icon": "bi-shield-exclamation" },
     "pages": {
       "equipment-criticalities": {
         "version": 1,

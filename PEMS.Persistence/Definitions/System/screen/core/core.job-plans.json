@@ -20,6 +20,7 @@
         "key": "job-plans"
       }
     },
+    "menu": { "in": "sec.cmms", "order": 50, "key": "cmms.jobplan", "title": {"en": "Job Plans", "fa": "برنامه‌های کار"}, "icon": "bi-list-check" },
     "pages": {
       "job-plans": {
         "version": 1,

@@ -18,6 +18,7 @@
       "titleField": "notes",
       "workflow": "mdb"
     },
+    "menu": { "in": "sec.eng", "order": 90, "key": "eng.mdb", "title": {"en": "MDB", "fa": "MDB"}, "icon": "bi-collection" },
     "storage": {
       "adopt": {
         "entity": "ManufacturerDataBook",

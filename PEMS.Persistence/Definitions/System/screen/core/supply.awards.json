@@ -16,6 +16,7 @@
         "key": "supply-awards"
       }
     },
+    "menu": { "in": "supply", "order": 5 },
     "pages": {
       "supply-awards": {
         "version": 1,

@@ -20,6 +20,7 @@
         "key": "pre-procurement"
       }
     },
+    "menu": { "in": "proc.sub.purchasing", "order": 5, "key": "proc.preprocurement", "icon": "bi-inbox" },
     "pages": {
       "pre-procurement": {
         "version": 1,

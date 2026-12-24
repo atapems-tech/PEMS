@@ -20,6 +20,7 @@
         "key": "corp-strategy-unit-strategy"
       }
     },
+    "menu": { "in": "corp-strategy", "order": 41, "key": "corp-strategy-unit-strategy-link" },
     "pages": {
       "corp-strategy-unit-strategy": {
         "version": 1,

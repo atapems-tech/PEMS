@@ -20,6 +20,7 @@
         "key": "migrator-history"
       }
     },
+    "menu": { "in": "definition-studio", "order": 70, "key": "definition-studio.migrator", "title": {"en": "Migrator center", "fa": "مرکز مهاجرت"}, "icon": "bi-box-seam" },
     "pages": {
       "migrator-history": {
         "version": 1,

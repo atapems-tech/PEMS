@@ -52,6 +52,7 @@
         ]
       }
     },
+    "menu": { "in": "productivity", "order": 6, "key": "productivity-benchmarks" },
     "fields": [
       {
         "slug": "code",

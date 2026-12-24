@@ -20,6 +20,7 @@
         "key": "eng-intel"
       }
     },
+    "menu": { "in": "sec.ai", "order": 10, "key": "ai.docintel", "title": {"en": "Document Intelligence", "fa": "هوشمندی مدرک"}, "icon": "bi-diagram-3-fill" },
     "pages": {
       "eng-intel": {
         "version": 1,

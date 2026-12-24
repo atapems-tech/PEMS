@@ -20,6 +20,7 @@
         "key": "erm-action"
       }
     },
+    "menu": { "in": "erm", "order": 9, "key": "erm-action-link" },
     "pages": {
       "erm-action": {
         "version": 1,

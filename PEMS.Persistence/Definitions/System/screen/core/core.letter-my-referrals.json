@@ -20,6 +20,7 @@
         "key": "letter-my-referrals"
       }
     },
+    "menu": { "in": "sec.correspondence", "order": 20, "key": "corr.referrals", "title": {"en": "My Referrals", "fa": "ارجاعات من"}, "icon": "bi-person-check" },
     "pages": {
       "letter-my-referrals": {
         "version": 1,
