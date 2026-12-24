@@ -32,7 +32,14 @@ public static class RecordLookups
     private static readonly System.Text.RegularExpressions.Regex Part = new(@"\{([^{}]*)\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <summary>SCRUM-1250 (wave 2, P6): a name a label or a column reads: a property (<c>Name</c>) or a field slug (<c>name-fa</c>).</summary>
-    public static bool IsName(string? name) => name is not null && (Label.IsMatch(name) || Slug.IsValid(name));
+    public static bool IsName(string? name) => name is not null && (Label.IsMatch(name) || Slug.IsValid(name) || IsPath(name));
+
+    /// <summary>SCRUM-1080: a property of the row a key property of the target points to: <c>EmployeeId.Position</c> (the user's employee, then its position). One step, platform entities only.</summary>
+    public static bool IsPath(string name) => name.Split('.') is [{ Length: > 2 } key, var property] && key.EndsWith("Id", StringComparison.Ordinal) && Label.IsMatch(key) && Label.IsMatch(property);
+
+    /// <summary>SCRUM-1080: a label without its paths, for the choices of a lookup, which read the target's own properties only.</summary>
+    public static string WithoutPaths(string label)
+        => Names(label) is var names && names.Any(IsPath) ? string.Join(" ", names.Where(n => !IsPath(n)).Select(n => "{" + n + "}")) : label;
 
     /// <summary>SCRUM-1250 (wave 2, P6): the names a label reads: itself, or the placeholders of a template (property names or field slugs).</summary>
     public static IReadOnlyList<string> Names(string label)
@@ -200,6 +207,8 @@ public static class RecordLookups
                 foreach (var row in rows) row[column] = row.GetValueOrDefault(source.Name) is string value ? texts.GetValueOrDefault(value) : null;
                 continue;
             }
+            // SCRUM-1080: the names of the ids of a link list that names its target
+            if (source is not null && RecordLinkTargets.Of(type, source.Name) is { } linkList) { await RecordLinkTargets.FillAsync(services, linkList, source.Name, column, rows, roles, ct); continue; }
             if (source?.Type != "lookup" || label.Length == 0) throw new GridQueryException($"The lookup '{column}' is not set up.");
             var ids = rows.Select(r => Id(r.GetValueOrDefault(source.Name))).OfType<int>().Distinct().Take(MaxIds).ToList();
             // SCRUM-1250 (wave 2, P6): a template label, more columns or the visible flag read the target rows once, by their own rule; a plain label reads as before

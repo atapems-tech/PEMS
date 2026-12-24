@@ -361,7 +361,7 @@ public sealed class ModelAdoptionWave2Tests
         var statements = RecordSideRows.LinkStatements(table, 9, new Dictionary<string, object?> { ["related"] = "12, 3" });
         Assert.Equal(new[]
         {
-            "DELETE FROM [dbo].[W2PaperLinks] WHERE [W2PaperId] = @p0;",
+            "DELETE FROM [dbo].[W2PaperLinks] WHERE [W2PaperId] = @p0 AND [OtherPaperId] IS NOT NULL;",
             "INSERT INTO [dbo].[W2PaperLinks] ([W2PaperId], [OtherPaperId], [Kind]) VALUES (@p0, @p1, N'see-also');",
             "INSERT INTO [dbo].[W2PaperLinks] ([W2PaperId], [OtherPaperId], [Kind]) VALUES (@p0, @p1, N'see-also');",
         }, statements.Select(s => s.Sql));

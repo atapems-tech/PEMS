@@ -189,11 +189,19 @@ public sealed record AdoptedLinks(string Links, string Key, string Value, bool E
     /// <summary>SCRUM-1250 (wave 2f): the plain join table (no EF entity); null: <see cref="Links"/> is a mapped entity. With it <see cref="Key"/>, <see cref="Value"/> and <see cref="Set"/> are plain column names.</summary>
     public string? Table { get; init; }
 
-    /// <summary>The map of a column entry <c>{ links, key, value, exceptSelf, set }</c>; null when it is not one.</summary>
+    /// <summary>SCRUM-1080: what the linked ids are, an entity of the catalog (<c>entity:Employee</c>), and the label of one; null: plain numbers (<see cref="RecordLinkTargets"/>).</summary>
+    public string? Target { get; init; }
+
+    public string? TargetLabel { get; init; }
+
+    /// <summary>SCRUM-1080: the most ids a save may list; null = no limit.</summary>
+    public int? Max { get; init; }
+
+    /// <summary>The map of a column entry <c>{ links, key, value, exceptSelf, set, target, targetLabel }</c>; null when it is not one.</summary>
     public static AdoptedLinks? Parse(JsonNode? node)
         => node is JsonObject o && EntityJson.Str(o["links"]) is { } links && EntityJson.Str(o["key"]) is { } key && EntityJson.Str(o["value"]) is { } value
             ? new AdoptedLinks(links, key, value, o["exceptSelf"] is JsonValue e && e.TryGetValue<bool>(out var except) && except,
-                (o["set"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal)) { Table = EntityJson.Str(o["table"]) }
+                (o["set"] as JsonObject ?? []).Where(p => EntityJson.Str(p.Value) is not null).ToDictionary(p => p.Key, p => EntityJson.Str(p.Value)!, StringComparer.Ordinal)) { Table = EntityJson.Str(o["table"]), Target = EntityJson.Str(o["target"]), TargetLabel = EntityJson.Str(o["targetLabel"]), Max = o["max"] is JsonValue m && m.TryGetValue<int>(out var max) ? max : null }
             : null;
 
     /// <summary>
@@ -467,7 +475,11 @@ public static class ModelAdoptions
         {
             var mapAt = $"{at}/columns/{slug}";
             foreach (var part in map)
-                if (!CatalogInputs.Of("model.adopt.linkList").Contains(part.Key)) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a link-list column map (links, key, value, exceptSelf, set, table)."));
+                if (!CatalogInputs.Of("model.adopt.linkList").Contains(part.Key)) errors.Add(new($"{mapAt}/{part.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{part.Key}' is not a property of a link-list column map (links, key, value, exceptSelf, set, table, target, targetLabel)."));
+            // SCRUM-1080: what the ids are and how one is named
+            if ((map["target"] is not null || map["targetLabel"] is not null) && (!RecordEntityLookups.EntityTarget.IsMatch(EntityJson.Str(map["target"]) ?? "") || !RecordLookups.IsLabel(EntityJson.Str(map["targetLabel"]))))
+                errors.Add(new(mapAt + "/target", "wrong-type", "Def_Err_Type", "target is a platform entity (entity:Name) and comes with its targetLabel, a readable property or a template of them."));
+            if (map["max"] is { } most && (map["target"] is null || !(most is JsonValue mv && mv.TryGetValue<int>(out var limit) && limit > 0))) errors.Add(new(mapAt + "/max", "wrong-type", "Def_Err_Type", "max is a whole number above zero, on a link list with a target."));   // SCRUM-1080
             if (map["table"] is not null && !IsName(EntityJson.Str(map["table"]))) errors.Add(new(mapAt + "/table", "wrong-type", "Def_Err_Type", "table is the plain name of the join table (instead of a mapped entity)."));
             if (!IsName(EntityJson.Str(map["links"])) || !IsName(EntityJson.Str(map["key"])) || !IsName(EntityJson.Str(map["value"])) || EntityJson.Str(map["key"]) == EntityJson.Str(map["value"]))
                 errors.Add(new(mapAt, "wrong-type", "Def_Err_Type", Both("A link-list field is { links (a mapped entity), key (its property with the record's id), value (its property with the linked id), exceptSelf, set }.", "فیلدِ فهرستِ پیوند به شکل { links, key, value, exceptSelf, set } است.")));
@@ -615,7 +627,7 @@ public static class ModelAdoptions
                 if (map.Table is { } joinTable)   // SCRUM-1250 (wave 2f): a plain join table, no EF entity
                 {
                     if (new[] { joinTable, map.Key, map.Value }.Concat(map.Set.Keys).Any(n => !AdoptedStore.IsIdentifier(n))) { problems.Add($"{where}: the join table of '{slug}' names something that is not a plain identifier."); continue; }
-                    var plain = new AdoptedLinks($"[dbo].{Bracket(joinTable)}", Bracket(map.Key), Bracket(map.Value), map.ExceptSelf, map.Set.ToDictionary(w => Bracket(w.Key), w => w.Value, StringComparer.Ordinal)) { Table = joinTable };
+                    var plain = new AdoptedLinks($"[dbo].{Bracket(joinTable)}", Bracket(map.Key), Bracket(map.Value), map.ExceptSelf, map.Set.ToDictionary(w => Bracket(w.Key), w => w.Value, StringComparer.Ordinal)) { Table = joinTable, Target = map.Target, TargetLabel = map.TargetLabel, Max = map.Max };
                     linkLists[slug] = plain;
                     columns[slug] = LinksReadSql(plain, ownKey);
                     continue;
@@ -623,7 +635,7 @@ public static class ModelAdoptions
                 if (Side(map.Links, slug) is not { } side) continue;
                 var fixedValues = map.Set.Select(w => (Column: side.Column(w.Key), w.Value)).ToList();
                 if (side.Column(map.Key) is not { } keyColumn || side.Column(map.Value) is not { } valueColumn || fixedValues.Any(w => w.Column is null)) continue;
-                var resolved = new AdoptedLinks(TableName(side.Type), keyColumn, valueColumn, map.ExceptSelf, fixedValues.ToDictionary(w => w.Column!, w => w.Value, StringComparer.Ordinal));
+                var resolved = new AdoptedLinks(TableName(side.Type), keyColumn, valueColumn, map.ExceptSelf, fixedValues.ToDictionary(w => w.Column!, w => w.Value, StringComparer.Ordinal)) { Target = map.Target, TargetLabel = map.TargetLabel, Max = map.Max };
                 linkLists[slug] = resolved;
                 columns[slug] = LinksReadSql(resolved, ownKey);
             }
