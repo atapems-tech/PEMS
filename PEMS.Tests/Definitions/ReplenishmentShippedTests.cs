@@ -80,6 +80,9 @@ public sealed class ReplenishmentShippedTests
     public void The_pages_ship_switched_off_and_the_warehouse_manager_alone_runs_and_decides()
     {
         Assert.False((bool)ShippedDefinitions.ContainerPayload("module", "replenishment")["module"]!["enabled"]!);
+        var module = new PublishedDefinition("module", "replenishment", "core", 1, ShippedDefinitions.Payload("module", "replenishment").ToJsonString(), "h");
+        Assert.Equal(new[] { "replenishment" }, ModuleSwitch.DisabledOf([module], _ => null));
+        Assert.Empty(ModuleSwitch.DisabledOf([module], name => name == "Features:ReplenishmentRecommendations:Enabled" ? "true" : null));   // an installation that had it on keeps it on
         var row = Assert.Single((JsonArray)ShippedDefinitions.Payload("permission-set", "warehouse-access")["matrix"]!)!;
         Assert.Equal("""{"role":"WH.Manager","module":"ReplenishmentRecommendation","create":true,"edit":true}""", row.ToJsonString());
         Assert.Equal("ReplenishmentRecommendation.Create", (string)ShippedDefinitions.Payload("action", "replenishment-run")["permission"]!);

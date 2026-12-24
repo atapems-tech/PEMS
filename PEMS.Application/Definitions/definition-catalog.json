@@ -140,7 +140,7 @@
       "type": "object",
       "properties": {
         "module": { "type": "object", "description": { "en": "The head of the module: slug, enabled and order.", "fa": "سرِ ماژول: نامک، فعال‌بودن و ترتیب." },
-          "properties": { "slug": { "type": "string" }, "enabled": { "type": "boolean" }, "order": { "type": "integer" }, "origin": { "type": "object" } } },
+          "properties": { "slug": { "type": "string" }, "enabled": { "type": "boolean" }, "enabledFrom": { "type": "string" }, "order": { "type": "integer" }, "origin": { "type": "object" } } },
         "contents": { "type": "object", "description": { "en": "The container keys of the module's models, flows and screens.", "fa": "کلید ظرف‌های مدل‌ها، گردش‌کارها و صفحه‌های ماژول." },
           "properties": { "models": { "type": "array" }, "flows": { "type": "array" }, "screens": { "type": "array" } } },
         "menu": { "type": "object", "description": { "en": "The module's sidebar section and its items.", "fa": "بخش نوار کناری ماژول و آیتم‌های آن." },
@@ -531,6 +531,7 @@
     } },
     "module": { "type": "object", "description": { "en": "The inputs of module.", "fa": "ورودی‌های module." }, "properties": {
       "enabled": { "description": { "en": "Whether the module is on.", "fa": "اینکه ماژول روشن است." } },
+      "enabledFrom": { "description": { "en": "The feature switch of the installation (Features:...) that also turns the module on while it is true.", "fa": "کلید قابلیتِ نصب (Features:...) که تا وقتی true است ماژول را هم روشن می‌کند." } },
       "order": { "description": { "en": "The order: a number, or the field rows are ordered by.", "fa": "ترتیب: یک عدد، یا فیلدی که ردیف‌ها با آن مرتب می‌شوند." } },
       "license": { "description": { "en": "The licence key of the module.", "fa": "کلید مجوز ماژول." } },
       "settings": { "$ref": "#/inputs/module.settings", "description": { "en": "The settings of the part: values fixed by the definition.", "fa": "تنظیمات این بخش: مقدارهایی که تعریف ثابت می‌کند." } }

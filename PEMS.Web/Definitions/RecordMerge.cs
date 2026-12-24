@@ -43,6 +43,9 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
+    /// <summary>The text a log row keeps: every language of it ("fa / en"), because whoever reads the row later may use another language than whoever ran it.</summary>
+    public static string? EveryLanguage(TranslatableText? text) => text is null || text.IsEmpty ? null : string.Join(" / ", text.Texts.OrderByDescending(t => t.Key, StringComparer.Ordinal).Select(t => t.Value).Distinct());
+
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     private static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
 
@@ -210,7 +213,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
                 }
             }
             if (outcome.Ok || ambient) return outcome;
-            var error = (outcome.FormError ?? outcome.FieldErrors?.Values.FirstOrDefault() ?? outcome.Message)?.Resolve(CultureInfo.GetCultureInfo("en"));
+            var error = EveryLanguage(outcome.FormError ?? outcome.FieldErrors?.Values.FirstOrDefault() ?? outcome.Message);
             var roots = new Dictionary<string, object?>(head, StringComparer.Ordinal) { ["run"] = started, ["error"] = error };
             await WriteLogAsync(logType, id, log["failed"], roots);
             return outcome;

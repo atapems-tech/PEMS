@@ -77,6 +77,14 @@ public sealed class RecordSetsTests
     }
 
     [Fact]
+    public void A_log_row_of_a_merge_keeps_the_text_in_every_language()
+    {
+        Assert.Equal("هیچ چیز تغییر نکرد / Nothing changed", RecordMergeAction.EveryLanguage(PEMS.UI.Abstractions.TranslatableText.Of(("en", "Nothing changed"), ("fa", "هیچ چیز تغییر نکرد"))));
+        Assert.Equal("A-1", RecordMergeAction.EveryLanguage("A-1"));
+        Assert.Null(RecordMergeAction.EveryLanguage(null));
+    }
+
+    [Fact]
     public void The_sample_is_valid_and_a_parameter_without_a_value_empties_the_where_only_when_it_is_required()
     {
         var errors = new List<DefinitionFieldError>();

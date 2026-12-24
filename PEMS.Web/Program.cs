@@ -122,7 +122,7 @@ var definitionOwnership = new PEMS.Application.Definitions.DefinitionOwnership(b
 definitionOwnership.EnsureAllowedIn(builder.Environment.IsDevelopment());   // SCRUM-1040: files ownership (hot reload) is Development only
 builder.Services.AddSingleton(definitionOwnership);
 // SCRUM-1023, SCRUM-1030: modules switched off in this installation, read from the module definitions (module/core/{module}.json, enabled); their definitions are hidden from the runtime
-builder.Services.AddSingleton(new PEMS.Application.Definitions.ModuleSwitch());
+builder.Services.AddSingleton(new PEMS.Application.Definitions.ModuleSwitch { Setting = name => builder.Configuration[name] });
 // one owner per kind: the routed store serves each kind from its owner (files, database) and nothing for the others
 // SCRUM-1235: {recordType}-options data sources with no stored definition are derived from the record type (a stored one wins)
 // SCRUM-1258: the list, detail, form, data sources, actions and options of a model m.x with no stored definition are derived from the model (a stored one and a written screen win)
