@@ -3,7 +3,6 @@ PEMS.Application/Common/ActorName.cs | clean | f109908ab1 |  |
 PEMS.Application/Common/AdminAccountRules.cs | clean | e8940ed30e |  | 
 PEMS.Application/Common/BreakGlassRules.cs | clean | 83df9b4d86 |  | 
 PEMS.Application/Common/DataGridPageSize.cs | clean | 3cc3a4d863 |  | 
-PEMS.Application/Common/EngineeringDocumentDefinitions.cs | clean | 19fa2539f8 |  | 
 PEMS.Application/Common/JalaliDate.cs | clean | 4ec0d9e085 |  | 
 PEMS.Application/Common/KpiCatalog.cs | clean | 280188b565 |  | 
 PEMS.Application/Common/KpiStatusCalculator.cs | clean | 5e0799f1c0 |  | 
