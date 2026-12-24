@@ -160,6 +160,7 @@ public static class RecordWhere
                     "in" or "notIn" => operand is JsonArray list && list.Count is >= 1 and <= 50 && list.All(Plain),
                     EntityFilters.IsNull => operand is JsonValue b && b.TryGetValue<bool>(out _),
                     RecordThreads.Key => !inOr && ops.Count == 1 && RecordThreads.IsShape(operand),   // SCRUM-1082
+                    RecordDateRange.Key => !inOr && ops.Count == 1 && RecordDateRange.IsShape(operand),   // SCRUM-1082
                     LinkedFrom or LinkedTo => ops.Count == 1 && operand is JsonObject link && RecordSql.IsModelKey(EntityJson.Str(link["model"]), out _, out _) && Slug.IsValid(EntityJson.Str(link["field"]))
                         && link.Count == 3 && (Plain(link["id"]) || link["id"] is JsonObject { Count: 1 } by && by["match"] is JsonObject { Count: >= 1 and <= 3 } found && found.All(m => Slug.IsValid(m.Key) && Plain(m.Value))),
                     _ => RecordFilter.WhereOperators.Contains(op) && Plain(operand),
@@ -179,7 +180,7 @@ public static class RecordWhere
         if (where is null) return null;
         where = RecordWhereWhen.Apply(where, parameter);   // SCRUM-1250 (ERP round 1): before the parameters are bound, the inner wheres may hold them
         where = ExpandByParam(where, parameter);   // SCRUM-1250 (wave 2c)
-        where = await RecordThreads.ResolveAsync(services, type, where, parameter, ct);   // SCRUM-1082
+        where = RecordDateRange.Resolve(await RecordThreads.ResolveAsync(services, type, where, parameter, ct), parameter, DateTime.Today);   // SCRUM-1082
         if (EntityFilters.HasParam(where) && (where = EntityFilters.BindParams(where, parameter ?? (_ => null))) is null)
         {
             filter.Add("1 = 0");

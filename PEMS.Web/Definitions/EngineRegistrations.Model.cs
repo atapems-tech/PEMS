@@ -28,6 +28,7 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordToggleAction>();
         // SCRUM-1250 (wave 2): engine parts of batch A
         services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.FlowOptionsProvider>();   // P7: the flows a help picture can be drawn from
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.OrganizationSubordinatesProvider>();   // SCRUM-1082: the people below the reader on the organization chart
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordAuditProvider>();   // P9: the audit history of one record
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordPairsProvider>();   // SCRUM-1250 (wave 2): the cells of a matrix of pairs
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.UserRowProvider>();   // SCRUM-1250 (wave 2): one row about the reader

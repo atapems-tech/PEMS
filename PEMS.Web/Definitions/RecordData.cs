@@ -778,6 +778,9 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
 /// </summary>
 public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
 {
+    /// <summary>SCRUM-1082: one row may hold the count of every folder of a list page.</summary>
+    public const int MaxMeasures = 20;
+
     /// <summary>SCRUM-1283: the read of the type, as the query asks it first; SCRUM-1301: and no field hidden from the reader in what the definition reads (<see cref="ReadsHidden"/>).</summary>
     public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
     {
@@ -944,7 +947,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         if (parameters?["months"] is { } monthsNode && (parameters["bucket"] is null || !(monthsNode is JsonValue mo && mo.TryGetValue<int>(out var months) && months is >= 1 and <= EntityAggregateProvider.MaxMonths)))
             errors.Add(new("/months", "range", "Def_Err_Range", $"months is a whole number from 1 to {EntityAggregateProvider.MaxMonths}, with bucket \"month\": the last months up to the current one, a month without rows counting 0."));
         if (parameters?["maxRows"] is { } mr && !(mr is JsonValue mv && mv.TryGetValue<int>(out var max) && max is >= 1 and <= EntityAggregateProvider.AbsoluteMaxRows)) errors.Add(new("/maxRows", "range", "Def_Err_Range", $"maxRows is a whole number from 1 to {EntityAggregateProvider.AbsoluteMaxRows}."));
-        if (parameters?["measures"] is not JsonArray measures || measures.Count is 0 or > 10) { errors.Add(new("/measures", "required", "Def_Err_Required", "measures is a list of 1 to 10 aggregates.")); return errors; }
+        if (parameters?["measures"] is not JsonArray measures || measures.Count is 0 or > MaxMeasures) { errors.Add(new("/measures", "required", "Def_Err_Required", $"measures is a list of 1 to {MaxMeasures} aggregates.")); return errors; }
         var names = new HashSet<string>(groups, StringComparer.Ordinal);
         var measured = new HashSet<string>(StringComparer.Ordinal);   // the plain measures a share or ratio may name
         for (var i = 0; i < measures.Count; i++)

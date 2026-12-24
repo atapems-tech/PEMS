@@ -929,6 +929,12 @@
       "taker": { "description": { "en": "The field with the user who takes over.", "fa": "فیلد کاربری که کار را می‌پذیرد." } },
       "expr": { "description": { "en": "An expression over the row: when the hand-over is in force.", "fa": "عبارتی روی ردیف: چه وقت سپردن کار برقرار است." } }
     } },
+    "where.range": { "type": "object", "description": { "en": "The inputs of range of a where: the period of a report.", "fa": "ورودی‌های range در where: بازه یک گزارش." }, "properties": {
+      "from": { "description": { "en": "The first day: param:name.", "fa": "روز نخست: param:name." } },
+      "to": { "description": { "en": "The last day: param:name; today when it is not given.", "fa": "روز پایانی: param:name؛ بدون مقدار، امروز." } },
+      "days": { "type": "number", "description": { "en": "How many days without a first day (90).", "fa": "تعداد روزها وقتی روز نخست داده نشده است (۹۰)." } },
+      "max": { "type": "number", "description": { "en": "The longest period in days.", "fa": "بلندترین بازه به روز." } }
+    } },
     "where.thread": { "type": "object", "description": { "en": "The inputs of thread of a where.", "fa": "ورودی‌های thread در where." }, "properties": {
       "parent": { "description": { "en": "The field with the row that is answered.", "fa": "فیلد ردیفی که به آن پاسخ داده شده است." } },
       "of": { "description": { "en": "A row of the thread: an id or param:name.", "fa": "یک ردیف رشته: یک شناسه یا param:name." } }
@@ -1588,6 +1594,7 @@
     "source:record-attachments": { "type": "object", "description": { "en": "The parameters of the data provider record-attachments.", "fa": "پارامترهای فراهم‌کننده داده record-attachments." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } }
     } },
+    "source:organization-subordinates": { "type": "object", "description": { "en": "The data provider organization-subordinates has no parameters.", "fa": "فراهم‌کننده داده organization-subordinates پارامتری ندارد." }, "properties": { } },
     "source:record-audit": { "type": "object", "description": { "en": "The parameters of the data provider record-audit.", "fa": "پارامترهای فراهم‌کننده داده record-audit." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "limit": { "type": "number", "description": { "en": "The largest number of rows.", "fa": "بیشترین تعداد ردیف." } },

@@ -44,66 +44,6 @@ public class CartableOpResult
     public static CartableOpResult Fail(string key) => new() { Success = false, ErrorKey = key };
 }
 
-/// <summary>گزارش شخصی کارتابل + SLA + (برای مدیران) عملکرد زیردستان از چارت سازمانی.</summary>
-public class CartableReportDto
-{
-    public DateTime FromDate { get; set; }
-    public DateTime ToDate { get; set; }
-
-    public int Received { get; set; }
-    public int Unread { get; set; }
-    public int Sent { get; set; }
-    public int OpenReferrals { get; set; }
-    public int OverdueReferrals { get; set; }
-    public int CompletedReferrals { get; set; }
-
-    // SLA پاسخ‌خواهی نامه‌های دریافتی
-    public int ResponseRequired { get; set; }
-    public int AnsweredOnTime { get; set; }
-    public int AnsweredLate { get; set; }
-    public int OpenOverdue { get; set; }
-    public int OpenWithinSla { get; set; }
-    public double? AvgResponseDays { get; set; }
-    public double? AvgReferralDays { get; set; }
-
-    public List<CartableBucketDto> ByDiscipline { get; set; } = new();
-    public List<CartableBucketDto> ByMonth { get; set; } = new();
-    public List<SubordinateReportRowDto> Subordinates { get; set; } = new();
-    public bool HasSubordinates { get; set; }
-
-    public double OnTimePercent => AnsweredOnTime + AnsweredLate + OpenOverdue == 0 ? 100
-        : Math.Round(100.0 * AnsweredOnTime / (AnsweredOnTime + AnsweredLate + OpenOverdue), 1);
-}
-
-public record CartableBucketDto(string Label, int Count);
-
-public class SubordinateReportRowDto
-{
-    public int EmployeeId { get; set; }
-    public string Name { get; set; } = "";
-    public string? Position { get; set; }
-    public int Depth { get; set; }
-    public int Received { get; set; }
-    public int Unread { get; set; }
-    public int OpenReferrals { get; set; }
-    public int OverdueReferrals { get; set; }
-    public int CompletedReferrals { get; set; }
-    public double? AvgReferralDays { get; set; }
-}
-
-/// <summary>یک رویداد گردش‌کار با نقش اقدام‌کننده نسبت به بیننده (برای فیلتر «من / مدیر / زیردستان»).</summary>
-public class WorkflowHistoryEventDto
-{
-    public DateTime Date { get; set; }
-    public string Kind { get; set; } = "";
-    public string Title { get; set; } = "";
-    public string? Detail { get; set; }
-    public string? ActorName { get; set; }
-    public int? ActorEmployeeId { get; set; }
-    /// <summary>Me | Manager | Subordinate | Other</summary>
-    public string ActorRelation { get; set; } = "Other";
-}
-
 /// <summary>یک پیام از گردش پیام‌های نامه (نامه‌ی اصلی، پاسخ‌ها و ارجاع‌ها) با متن کامل، به ترتیب زمان.</summary>
 public class ConversationMessageDto
 {

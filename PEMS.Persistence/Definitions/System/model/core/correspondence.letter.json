@@ -1741,8 +1741,17 @@
                   "ofReferral": "if(row.event == 'read-date', 'Referral read by ' + row.referral, if(row.event == 'completed-date', 'Referral completed by ' + row.referral + if(isEmpty(row.answer), '', ' — \"' + row.answer + '\"'), 'Referred to ' + row.referral + if(isEmpty(row.note), '', ' — \"' + row.note + '\"')))",
                   "ofResponse": "if(row.requiredNow == 'true', 'Response requirement set' + if(isEmpty(row.dueNow), '', ' - due ' + row.dueNow), if(!isEmpty(row.requiredNow), 'Response requirement removed', 'Response due date changed from ' + trim(before(row.due, ' -> ')) + ' to ' + row.dueNow))",
                   "description": "if(!isEmpty(row.changes), row.ofResponse, if(!isEmpty(row.recipient), row.ofRecipient, if(!isEmpty(row.referral), row.ofReferral, row.ofLetter)))",
-                  "order": "diffDays(row.when, '2000-01-01') * if(param.order == 'desc', -1, 1)",
-                  "one": "1"
+                  "start": "'2000-01-01'"
+                }
+              },
+              {
+                "compute": {
+                  "age": {
+                    "calc": "days",
+                    "from": "start",
+                    "to": "when"
+                  },
+                  "order": "row.age * if(param.order == 'desc', -1, 1)"
                 }
               },
               {
@@ -1752,8 +1761,7 @@
                   ],
                   "columns": {
                     "id": {
-                      "calc": "runningSum",
-                      "of": "one"
+                      "calc": "rank"
                     }
                   }
                 }
@@ -1922,8 +1930,7 @@
                   "category": "if(row.version != null, 'Version', if(!isEmpty(row.decision), 'Review', if(row.step != null, 'ApprovalStep', if(!isEmpty(row.recipient), if(row.event == 'read-date', 'Read', 'Recipient'), if(!isEmpty(row.referral), 'Referral', if(row.views != null, 'View', if(!isEmpty(row.action), 'Audit', 'Created')))))))",
                   "what": "if(row.version != null, 'Version ' + text(row.version) + ' (' + row.reason + ')', if(!isEmpty(row.decision), row.decision, if(row.step != null, 'Step ' + text(row.step) + ': ' + row.reason, if(!isEmpty(row.recipient), if(row.event == 'read-date', 'Read by recipient', 'Recipient added (' + row.reason + ')'), if(!isEmpty(row.referral), if(row.event == 'created-at', 'Referred', 'Referral completed'), if(row.views != null, 'Viewed (' + text(row.views) + 'x)', if(!isEmpty(row.action), row.action, 'Letter created')))))))",
                   "detail": "if(!isEmpty(row.recipient), if(row.event == 'read-date', row.reason, row.recipient), if(!isEmpty(row.referral), if(row.event == 'created-at', row.referral + if(isEmpty(row.note), '', ': ' + row.note), row.answer), if(row.views != null, 'first ' + left(row.first, 10) + ' ' + left(after(row.first, 'T'), 5), if(row.category == 'Created', row['letter-type'] + ' / ' + if(isEmpty(row.kindOfLetter), '-', row.kindOfLetter) + ' / ' + row['letter-number'], row.note))))",
-                  "actor": "if(!isEmpty(row.recipient) and row.event == 'read-date', row.recipient, if(!isEmpty(row.referral) and row.event == 'completed-date', row.referral, if(!isEmpty(row.actor), row.actor, if(row.category in ['Created', 'Recipient'], if(isEmpty(row.author), '-', row.author), if(row.category == 'Audit', 'system', '-')))))",
-                  "one": "1"
+                  "actor": "if(!isEmpty(row.recipient) and row.event == 'read-date', row.recipient, if(!isEmpty(row.referral) and row.event == 'completed-date', row.referral, if(!isEmpty(row.actor), row.actor, if(row.category in ['Created', 'Recipient'], if(isEmpty(row.author), '-', row.author), if(row.category == 'Audit', 'system', '-')))))"
                 }
               },
               {
@@ -1934,8 +1941,7 @@
                   ],
                   "columns": {
                     "id": {
-                      "calc": "runningSum",
-                      "of": "one"
+                      "calc": "rank"
                     }
                   }
                 }
@@ -3061,6 +3067,1711 @@
                       }
                     }
                   }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-dashboard-letters": {
+        "version": 1,
+        "title": {
+          "fa": "شمار نامه‌ها",
+          "en": "Letter counts"
+        },
+        "description": {
+          "fa": "شمار نامه‌های خواننده برای داشبورد.",
+          "en": "The counts of the reader's letters for the dashboard."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "where": {
+              "is-active": true
+            },
+            "measures": [
+              {
+                "name": "totalActive",
+                "fn": "count"
+              },
+              {
+                "name": "openLetters",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "notIn": [
+                      "Closed",
+                      "Rejected",
+                      "Issued"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "received30",
+                "fn": "count",
+                "where": {
+                  "letter-type": "Incoming",
+                  "$expr": "row['letter-date'] >= addDays(today(), -30)"
+                }
+              },
+              {
+                "name": "issued30",
+                "fn": "count",
+                "where": {
+                  "status": "Issued",
+                  "$expr": "row['issued-date'] >= addDays(today(), -30)"
+                }
+              },
+              {
+                "name": "overdueResponses",
+                "fn": "count",
+                "where": {
+                  "response-required": true,
+                  "response-due-date": {
+                    "lt": "$today"
+                  },
+                  "status": {
+                    "notIn": [
+                      "Closed",
+                      "Rejected"
+                    ]
+                  },
+                  "notExists": {
+                    "model": "correspondence.letter",
+                    "match": {
+                      "parent-letter": "id"
+                    },
+                    "where": {
+                      "is-active": true,
+                      "status": {
+                        "in": [
+                          "Issued",
+                          "Sent",
+                          "Acknowledged",
+                          "Closed",
+                          "Registered",
+                          "UnderReview",
+                          "Referred"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "name": "awaitingApproval",
+                "fn": "count",
+                "where": {
+                  "status": "PendingApproval"
+                }
+              },
+              {
+                "name": "myDrafts",
+                "fn": "count",
+                "where": {
+                  "status": "Draft",
+                  "registered-by": "$userId"
+                }
+              },
+              {
+                "name": "myReturned",
+                "fn": "count",
+                "where": {
+                  "status": "ReturnedForRevision",
+                  "registered-by": "$userId"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-dashboard": {
+        "version": 1,
+        "title": {
+          "fa": "داشبورد مکاتبات",
+          "en": "Correspondence dashboard"
+        },
+        "description": {
+          "fa": "یک ردیف با همه‌ی شمارنده‌های داشبورد.",
+          "en": "One row with every counter of the dashboard."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "source": "letter-dashboard-letters",
+            "stages": [
+              {
+                "join": {
+                  "source": "letter-dashboard-referrals",
+                  "columns": {
+                    "openReferrals": "openReferrals",
+                    "overdueReferrals": "overdueReferrals",
+                    "myOpenReferrals": "myOpenReferrals"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "compute": {
+                  "id": "1"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-dashboard-status": {
+        "version": 1,
+        "title": {
+          "fa": "نامه‌ها به تفکیک وضعیت",
+          "en": "Letters by status"
+        },
+        "description": {
+          "fa": "نامه‌ها به تفکیک وضعیت",
+          "en": "Letters by status"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "source": "letter-dashboard-status-counts",
+            "stages": [
+              {
+                "texts": {
+                  "key": {
+                    "of": "status",
+                    "texts": {
+                      "Draft": {
+                        "fa": "پیش‌نویس",
+                        "en": "Draft"
+                      },
+                      "PendingApproval": {
+                        "fa": "در انتظار تأیید",
+                        "en": "Pending approval"
+                      },
+                      "ReturnedForRevision": {
+                        "fa": "برگشت برای اصلاح",
+                        "en": "Returned for revision"
+                      },
+                      "Approved": {
+                        "fa": "تأیید شده",
+                        "en": "Approved"
+                      },
+                      "Rejected": {
+                        "fa": "رد شده",
+                        "en": "Rejected"
+                      },
+                      "Issued": {
+                        "fa": "صادرشده",
+                        "en": "Issued"
+                      },
+                      "Sent": {
+                        "fa": "ارسال شده",
+                        "en": "Sent"
+                      },
+                      "Acknowledged": {
+                        "fa": "اعلام وصول‌شده",
+                        "en": "Acknowledged"
+                      },
+                      "Registered": {
+                        "fa": "ثبت‌شده",
+                        "en": "Registered"
+                      },
+                      "UnderReview": {
+                        "fa": "در دست بررسی",
+                        "en": "Under review"
+                      },
+                      "Referred": {
+                        "fa": "ارجاع‌شده",
+                        "en": "Referred"
+                      },
+                      "Closed": {
+                        "fa": "بسته‌شده",
+                        "en": "Closed"
+                      },
+                      "Archived": {
+                        "fa": "بایگانی شده",
+                        "en": "Archived"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "select": {
+                  "key": "key",
+                  "count": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-dashboard-status-counts": {
+        "version": 1,
+        "title": {
+          "fa": "نامه‌ها به تفکیک وضعیت",
+          "en": "Letters by status"
+        },
+        "description": {
+          "fa": "نامه‌ها به تفکیک وضعیت",
+          "en": "Letters by status"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "where": {
+              "is-active": true
+            },
+            "groupBy": "status",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "letter-dashboard-type": {
+        "version": 1,
+        "title": {
+          "fa": "نامه‌ها به تفکیک نوع",
+          "en": "Letters by type"
+        },
+        "description": {
+          "fa": "نامه‌ها به تفکیک نوع",
+          "en": "Letters by type"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "source": "letter-dashboard-type-counts",
+            "stages": [
+              {
+                "texts": {
+                  "key": {
+                    "of": "letter-type",
+                    "texts": {
+                      "Incoming": {
+                        "fa": "وارده",
+                        "en": "Incoming"
+                      },
+                      "Outgoing": {
+                        "fa": "صادره",
+                        "en": "Outgoing"
+                      },
+                      "Internal": {
+                        "fa": "داخلی",
+                        "en": "Internal"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "select": {
+                  "key": "key",
+                  "count": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-dashboard-type-counts": {
+        "version": 1,
+        "title": {
+          "fa": "نامه‌ها به تفکیک نوع",
+          "en": "Letters by type"
+        },
+        "description": {
+          "fa": "نامه‌ها به تفکیک نوع",
+          "en": "Letters by type"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "where": {
+              "is-active": true
+            },
+            "groupBy": "letter-type",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "letter-dashboard-priority": {
+        "version": 1,
+        "title": {
+          "fa": "نامه‌ها به تفکیک اولویت",
+          "en": "Letters by priority"
+        },
+        "description": {
+          "fa": "نامه‌ها به تفکیک اولویت",
+          "en": "Letters by priority"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "source": "letter-dashboard-priority-counts",
+            "stages": [
+              {
+                "texts": {
+                  "key": {
+                    "of": "priority",
+                    "texts": {
+                      "Low": {
+                        "fa": "کم",
+                        "en": "Low"
+                      },
+                      "Normal": {
+                        "fa": "عادی",
+                        "en": "Normal"
+                      },
+                      "High": {
+                        "fa": "زیاد",
+                        "en": "High"
+                      },
+                      "Urgent": {
+                        "fa": "فوری",
+                        "en": "Urgent"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "select": {
+                  "key": "key",
+                  "count": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-dashboard-priority-counts": {
+        "version": 1,
+        "title": {
+          "fa": "نامه‌ها به تفکیک اولویت",
+          "en": "Letters by priority"
+        },
+        "description": {
+          "fa": "نامه‌ها به تفکیک اولویت",
+          "en": "Letters by priority"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "where": {
+              "is-active": true
+            },
+            "groupBy": "priority",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "letter-dashboard-aging-counts": {
+        "version": 1,
+        "title": {
+          "fa": "عمر نامه‌های باز",
+          "en": "Age of the open letters"
+        },
+        "description": {
+          "fa": "عمر نامه‌های باز",
+          "en": "Age of the open letters"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "where": {
+              "is-active": true,
+              "status": {
+                "notIn": [
+                  "Closed",
+                  "Rejected",
+                  "Issued"
+                ]
+              }
+            },
+            "measures": [
+              {
+                "name": "0-7",
+                "fn": "count",
+                "where": {
+                  "$expr": "row['letter-date'] >= addDays(today(), -7)"
+                }
+              },
+              {
+                "name": "8-30",
+                "fn": "count",
+                "where": {
+                  "$expr": "row['letter-date'] < addDays(today(), -7) and row['letter-date'] >= addDays(today(), -30)"
+                }
+              },
+              {
+                "name": "31-90",
+                "fn": "count",
+                "where": {
+                  "$expr": "row['letter-date'] < addDays(today(), -30) and row['letter-date'] >= addDays(today(), -90)"
+                }
+              },
+              {
+                "name": "90+",
+                "fn": "count",
+                "where": {
+                  "$expr": "row['letter-date'] < addDays(today(), -90)"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-dashboard-aging": {
+        "version": 1,
+        "title": {
+          "fa": "عمر نامه‌های باز",
+          "en": "Age of the open letters"
+        },
+        "description": {
+          "fa": "عمر نامه‌های باز",
+          "en": "Age of the open letters"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "source": "letter-dashboard-aging-counts",
+            "stages": [
+              {
+                "unpivot": {
+                  "columns": [
+                    "0-7",
+                    "8-30",
+                    "31-90",
+                    "90+"
+                  ],
+                  "name": "bucket",
+                  "value": "count"
+                }
+              },
+              {
+                "texts": {
+                  "key": {
+                    "of": "bucket",
+                    "texts": {
+                      "0-7": {
+                        "fa": "۰ تا ۷ روز",
+                        "en": "0 to 7 days"
+                      },
+                      "8-30": {
+                        "fa": "۸ تا ۳۰ روز",
+                        "en": "8 to 30 days"
+                      },
+                      "31-90": {
+                        "fa": "۳۱ تا ۹۰ روز",
+                        "en": "31 to 90 days"
+                      },
+                      "90+": {
+                        "fa": "بیش از ۹۰ روز",
+                        "en": "More than 90 days"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "select": {
+                  "key": "key",
+                  "count": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-attention-referrals": {
+        "version": 1,
+        "title": {
+          "fa": "نامه‌های با ارجاع معوق",
+          "en": "Letters with an overdue referral"
+        },
+        "description": {
+          "fa": "نامه‌های نیازمند پیگیری",
+          "en": "Letters that need attention"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "fields": [
+              "id",
+              "letter-number",
+              "subject"
+            ],
+            "where": {
+              "is-active": true,
+              "exists": {
+                "model": "correspondence.letter-referral",
+                "match": {
+                  "letter": "id"
+                },
+                "where": {
+                  "status": {
+                    "ne": "Completed"
+                  },
+                  "due-date": {
+                    "lt": "$now"
+                  }
+                }
+              }
+            },
+            "counts": [
+              {
+                "name": "due",
+                "recordType": "correspondence.letter-referral",
+                "parent": "letter",
+                "everyRow": true,
+                "measure": "min",
+                "field": "due-date",
+                "where": {
+                  "status": {
+                    "ne": "Completed"
+                  }
+                }
+              }
+            ],
+            "as": {
+              "number": "letter-number"
+            }
+          }
+        }
+      },
+      "letter-attention-responses": {
+        "version": 1,
+        "title": {
+          "fa": "نامه‌های با پاسخ معوق",
+          "en": "Letters with an overdue answer"
+        },
+        "description": {
+          "fa": "نامه‌های نیازمند پیگیری",
+          "en": "Letters that need attention"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "fields": [
+              "id",
+              "letter-number",
+              "subject",
+              "response-due-date"
+            ],
+            "where": {
+              "is-active": true,
+              "response-required": true,
+              "response-due-date": {
+                "lt": "$today"
+              },
+              "status": {
+                "notIn": [
+                  "Closed",
+                  "Rejected"
+                ]
+              },
+              "notExists": {
+                "model": "correspondence.letter",
+                "match": {
+                  "parent-letter": "id"
+                },
+                "where": {
+                  "is-active": true,
+                  "status": {
+                    "in": [
+                      "Issued",
+                      "Sent",
+                      "Acknowledged",
+                      "Closed",
+                      "Registered",
+                      "UnderReview",
+                      "Referred"
+                    ]
+                  }
+                }
+              }
+            },
+            "as": {
+              "number": "letter-number",
+              "due": "response-due-date"
+            }
+          }
+        }
+      },
+      "letter-attention": {
+        "version": 1,
+        "title": {
+          "fa": "نامه‌های نیازمند پیگیری",
+          "en": "Letters that need attention"
+        },
+        "description": {
+          "fa": "ده نامه‌ی معوق‌تر، با دلیل و شمار روزهای تأخیر.",
+          "en": "The ten latest letters with the reason and the days they are late."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "source": "letter-attention-referrals",
+            "stages": [
+              {
+                "compute": {
+                  "reasonKey": "'OverdueReferral'"
+                }
+              },
+              {
+                "union": {
+                  "source": "letter-attention-responses",
+                  "columns": {
+                    "id": "id",
+                    "number": "number",
+                    "subject": "subject",
+                    "due": "due"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "reasonKey": "if(isEmpty(row.reasonKey), 'OverdueResponse', row.reasonKey)",
+                  "daysOverdue": "max(1, diffDays(today(), row.due))"
+                }
+              },
+              {
+                "texts": {
+                  "reason": {
+                    "of": "reasonKey",
+                    "texts": {
+                      "OverdueReferral": {
+                        "fa": "ارجاع معوق",
+                        "en": "Overdue referral"
+                      },
+                      "OverdueResponse": {
+                        "fa": "پاسخ معوق",
+                        "en": "Overdue response"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "sort": [
+                  "-daysOverdue",
+                  "id"
+                ]
+              },
+              {
+                "limit": 10
+              },
+              {
+                "select": {
+                  "id": "id",
+                  "number": "number",
+                  "subject": "subject",
+                  "reason": "reason",
+                  "due": "due",
+                  "daysOverdue": "daysOverdue"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-my-referrals": {
+        "version": 1,
+        "title": {
+          "fa": "ارجاع‌های باز من",
+          "en": "My open referrals"
+        },
+        "description": {
+          "fa": "نامه‌هایی که به خواننده ارجاع شده و هنوز انجام نشده‌اند.",
+          "en": "The letters referred to the reader that are not completed yet."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "fields": [
+              "id",
+              "letter-number",
+              "subject",
+              "letter-type",
+              "letter-date",
+              "status"
+            ],
+            "where": {
+              "exists": {
+                "model": "correspondence.letter-referral",
+                "match": {
+                  "letter": "id"
+                },
+                "employee": "employee",
+                "where": {
+                  "status": {
+                    "ne": "Completed"
+                  }
+                }
+              }
+            },
+            "search": [
+              "letter-number",
+              "subject"
+            ],
+            "sort": [
+              "-letter-date",
+              "-id"
+            ],
+            "as": {
+              "number": "letter-number",
+              "type": "letter-type",
+              "date": "letter-date"
+            }
+          }
+        }
+      },
+      "letter-report-letters": {
+        "version": 1,
+        "title": {
+          "fa": "نامه‌های بازه",
+          "en": "Letters of the period"
+        },
+        "description": {
+          "fa": "نامه‌های دریافتی، نخوانده و ارسالی خواننده در بازه.",
+          "en": "The letters the reader received, has not read and sent in the period."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "where": {
+              "is-active": true,
+              "letter-date": {
+                "range": {
+                  "from": "param:from",
+                  "to": "param:to",
+                  "days": 90,
+                  "max": 730
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "received",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "notIn": [
+                      "Draft",
+                      "PendingApproval",
+                      "ReturnedForRevision",
+                      "Approved",
+                      "Rejected"
+                    ]
+                  },
+                  "$or": [
+                    {
+                      "receiver-employee": "$userEmployee"
+                    },
+                    {
+                      "exists": {
+                        "model": "correspondence.letter-recipient",
+                        "match": {
+                          "letter": "id"
+                        },
+                        "employee": "employee"
+                      }
+                    },
+                    {
+                      "exists": {
+                        "model": "correspondence.letter-recipient",
+                        "match": {
+                          "letter": "id"
+                        },
+                        "department": "department",
+                        "where": {
+                          "employee": null
+                        }
+                      }
+                    },
+                    {
+                      "exists": {
+                        "model": "correspondence.letter-referral",
+                        "match": {
+                          "letter": "id"
+                        },
+                        "employee": "employee"
+                      }
+                    }
+                  ],
+                  "notExists": {
+                    "model": "correspondence.letter-user-state",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "userId": "user",
+                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
+                  }
+                }
+              },
+              {
+                "name": "unread",
+                "fn": "count",
+                "where": {
+                  "$all": [
+                    {
+                      "status": {
+                        "notIn": [
+                          "Draft",
+                          "PendingApproval",
+                          "ReturnedForRevision",
+                          "Approved",
+                          "Rejected"
+                        ]
+                      },
+                      "$or": [
+                        {
+                          "receiver-employee": "$userEmployee"
+                        },
+                        {
+                          "exists": {
+                            "model": "correspondence.letter-recipient",
+                            "match": {
+                              "letter": "id"
+                            },
+                            "employee": "employee"
+                          }
+                        },
+                        {
+                          "exists": {
+                            "model": "correspondence.letter-recipient",
+                            "match": {
+                              "letter": "id"
+                            },
+                            "department": "department",
+                            "where": {
+                              "employee": null
+                            }
+                          }
+                        },
+                        {
+                          "exists": {
+                            "model": "correspondence.letter-referral",
+                            "match": {
+                              "letter": "id"
+                            },
+                            "employee": "employee"
+                          }
+                        }
+                      ],
+                      "notExists": {
+                        "model": "correspondence.letter-user-state",
+                        "match": {
+                          "letter": "id"
+                        },
+                        "userId": "user",
+                        "expr": "row.trashed == true or row.purged == true or row.archived == true"
+                      }
+                    },
+                    {
+                      "exists": {
+                        "model": "correspondence.letter-recipient",
+                        "match": {
+                          "letter": "id"
+                        },
+                        "employee": "employee",
+                        "where": {
+                          "is-read": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "sent",
+                "fn": "count",
+                "where": {
+                  "registered-by": "$userId",
+                  "status": {
+                    "notIn": [
+                      "Draft",
+                      "ReturnedForRevision"
+                    ]
+                  },
+                  "notExists": {
+                    "model": "correspondence.letter-user-state",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "userId": "user",
+                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-report-asked": {
+        "version": 1,
+        "title": {
+          "fa": "نامه‌های نیازمند پاسخ",
+          "en": "Letters that ask for an answer"
+        },
+        "description": {
+          "fa": "نامه‌های دریافتی با مهلت پاسخ و زمان نخستین پاسخ.",
+          "en": "The received letters with a due day and the time of the first answer."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "fields": [
+              "id",
+              "letter-date",
+              "response-due-date",
+              "status"
+            ],
+            "where": {
+              "is-active": true,
+              "letter-date": {
+                "range": {
+                  "from": "param:from",
+                  "to": "param:to",
+                  "days": 90,
+                  "max": 730
+                }
+              },
+              "status": {
+                "notIn": [
+                  "Draft",
+                  "PendingApproval",
+                  "ReturnedForRevision",
+                  "Approved",
+                  "Rejected"
+                ]
+              },
+              "$or": [
+                {
+                  "receiver-employee": "$userEmployee"
+                },
+                {
+                  "exists": {
+                    "model": "correspondence.letter-recipient",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "employee": "employee"
+                  }
+                },
+                {
+                  "exists": {
+                    "model": "correspondence.letter-recipient",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "department": "department",
+                    "where": {
+                      "employee": null
+                    }
+                  }
+                },
+                {
+                  "exists": {
+                    "model": "correspondence.letter-referral",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "employee": "employee"
+                  }
+                }
+              ],
+              "notExists": {
+                "model": "correspondence.letter-user-state",
+                "match": {
+                  "letter": "id"
+                },
+                "userId": "user",
+                "expr": "row.trashed == true or row.purged == true or row.archived == true"
+              },
+              "response-required": true,
+              "response-due-date": {
+                "null": false
+              }
+            },
+            "counts": [
+              {
+                "name": "answeredAt",
+                "recordType": "correspondence.letter",
+                "parent": "parent-letter",
+                "everyRow": true,
+                "measure": "min",
+                "field": "created-at",
+                "where": {
+                  "is-active": true,
+                  "status": {
+                    "in": [
+                      "Issued",
+                      "Sent",
+                      "Acknowledged",
+                      "Closed",
+                      "Registered",
+                      "UnderReview",
+                      "Referred"
+                    ]
+                  }
+                }
+              }
+            ],
+            "as": {
+              "date": "letter-date",
+              "due": "response-due-date"
+            }
+          }
+        }
+      },
+      "letter-report-answers": {
+        "version": 1,
+        "title": {
+          "fa": "پاسخ‌دهی در بازه",
+          "en": "Answers of the period"
+        },
+        "description": {
+          "fa": "یک ردیف: به‌موقع، با تأخیر، باز و میانگین روزهای پاسخ.",
+          "en": "One row: on time, late, open and the average days to an answer."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "source": "letter-report-asked",
+            "args": {
+              "from": "param:from?",
+              "to": "param:to?"
+            },
+            "stages": [
+              {
+                "compute": {
+                  "days": {
+                    "calc": "days",
+                    "from": "date",
+                    "to": "answeredAt"
+                  },
+                  "waited": "if(row.days == null, null, max(0, row.days))",
+                  "open": "isEmpty(row.answeredAt) and !(row.status in ['Closed', 'Rejected'])",
+                  "late": "left(row.due, 10) < left(if(isEmpty(row.answeredAt), today(), row.answeredAt), 10)"
+                }
+              },
+              {
+                "group": {
+                  "by": [],
+                  "measures": {
+                    "responseRequired": {
+                      "calc": "count"
+                    },
+                    "answeredOnTime": {
+                      "calc": "count",
+                      "when": "!isEmpty(row.answeredAt) and !row.late"
+                    },
+                    "answeredLate": {
+                      "calc": "count",
+                      "when": "!isEmpty(row.answeredAt) and row.late"
+                    },
+                    "openOverdue": {
+                      "calc": "count",
+                      "when": "row.open and row.late"
+                    },
+                    "openWithinSla": {
+                      "calc": "count",
+                      "when": "row.open and !row.late"
+                    },
+                    "avgResponse": {
+                      "calc": "avg",
+                      "of": "waited"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-report": {
+        "version": 1,
+        "title": {
+          "fa": "گزارش کارتابل",
+          "en": "Cartable report"
+        },
+        "description": {
+          "fa": "یک ردیف با شاخص‌های خواننده در بازه.",
+          "en": "One row with the reader's figures in the period."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "source": "letter-report-letters",
+            "args": {
+              "from": "param:from?",
+              "to": "param:to?"
+            },
+            "stages": [
+              {
+                "join": {
+                  "source": "letter-report-referrals",
+                  "args": {
+                    "from": "param:from?",
+                    "to": "param:to?"
+                  },
+                  "columns": {
+                    "openReferrals": "openReferrals",
+                    "overdueReferrals": "overdueReferrals",
+                    "completedReferrals": "completedReferrals",
+                    "avgReferral": "avgReferral"
+                  }
+                }
+              },
+              {
+                "join": {
+                  "source": "letter-report-answers",
+                  "args": {
+                    "from": "param:from?",
+                    "to": "param:to?"
+                  },
+                  "columns": {
+                    "responseRequired": "responseRequired",
+                    "answeredOnTime": "answeredOnTime",
+                    "answeredLate": "answeredLate",
+                    "openOverdue": "openOverdue",
+                    "openWithinSla": "openWithinSla",
+                    "avgResponse": "avgResponse"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "id": "1",
+                  "judged": "row.answeredOnTime + row.answeredLate + row.openOverdue",
+                  "avgReferralDays": "if(row.avgReferral == null, '-', if(contains(text(round(row.avgReferral, 1)), '.'), text(round(row.avgReferral, 1)), text(round(row.avgReferral, 1)) + '.0'))",
+                  "avgResponseDays": "if(row.avgResponse == null, '-', if(contains(text(round(row.avgResponse, 1)), '.'), text(round(row.avgResponse, 1)), text(round(row.avgResponse, 1)) + '.0'))",
+                  "onTimePercent": "if(row.responseRequired == 0, '-', if(row.judged == 0, '100', text(round(row.answeredOnTime * 100 / row.judged))))"
+                }
+              },
+              {
+                "select": {
+                  "id": "id",
+                  "received": "received",
+                  "unread": "unread",
+                  "sent": "sent",
+                  "openReferrals": "openReferrals",
+                  "overdueReferrals": "overdueReferrals",
+                  "completedReferrals": "completedReferrals",
+                  "avgReferralDays": "avgReferralDays",
+                  "responseRequired": "responseRequired",
+                  "avgResponseDays": "avgResponseDays",
+                  "onTimePercent": "onTimePercent",
+                  "answeredOnTime": "answeredOnTime",
+                  "answeredLate": "answeredLate",
+                  "openOverdue": "openOverdue",
+                  "openWithinSla": "openWithinSla"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-report-sla": {
+        "version": 1,
+        "title": {
+          "fa": "پاسخ‌دهی نسبت به مهلت",
+          "en": "Answers against the due day"
+        },
+        "description": {
+          "fa": "پاسخ‌دهی نسبت به مهلت",
+          "en": "Answers against the due day"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "source": "letter-report-answers",
+            "args": {
+              "from": "param:from?",
+              "to": "param:to?"
+            },
+            "stages": [
+              {
+                "unpivot": {
+                  "columns": [
+                    "answeredOnTime",
+                    "answeredLate",
+                    "openOverdue",
+                    "openWithinSla"
+                  ],
+                  "name": "kind",
+                  "value": "count"
+                }
+              },
+              {
+                "texts": {
+                  "label": {
+                    "of": "kind",
+                    "texts": {
+                      "answeredOnTime": {
+                        "fa": "پاسخ به‌موقع",
+                        "en": "Answered on time"
+                      },
+                      "answeredLate": {
+                        "fa": "پاسخ با تأخیر",
+                        "en": "Answered late"
+                      },
+                      "openOverdue": {
+                        "fa": "باز و عقب‌افتاده",
+                        "en": "Open and overdue"
+                      },
+                      "openWithinSla": {
+                        "fa": "باز در محدوده SLA",
+                        "en": "Open within the SLA"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "select": {
+                  "label": "label",
+                  "count": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-report-months-counts": {
+        "version": 1,
+        "title": {
+          "fa": "نامه‌های دریافتی به تفکیک ماه",
+          "en": "Received letters by month"
+        },
+        "description": {
+          "fa": "نامه‌های دریافتی به تفکیک ماه",
+          "en": "Received letters by month"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "where": {
+              "is-active": true,
+              "letter-date": {
+                "range": {
+                  "from": "param:from",
+                  "to": "param:to",
+                  "days": 90,
+                  "max": 730
+                }
+              },
+              "status": {
+                "notIn": [
+                  "Draft",
+                  "PendingApproval",
+                  "ReturnedForRevision",
+                  "Approved",
+                  "Rejected"
+                ]
+              },
+              "$or": [
+                {
+                  "receiver-employee": "$userEmployee"
+                },
+                {
+                  "exists": {
+                    "model": "correspondence.letter-recipient",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "employee": "employee"
+                  }
+                },
+                {
+                  "exists": {
+                    "model": "correspondence.letter-recipient",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "department": "department",
+                    "where": {
+                      "employee": null
+                    }
+                  }
+                },
+                {
+                  "exists": {
+                    "model": "correspondence.letter-referral",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "employee": "employee"
+                  }
+                }
+              ],
+              "notExists": {
+                "model": "correspondence.letter-user-state",
+                "match": {
+                  "letter": "id"
+                },
+                "userId": "user",
+                "expr": "row.trashed == true or row.purged == true or row.archived == true"
+              }
+            },
+            "groupBy": "letter-date",
+            "bucket": "month",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "letter-report-months": {
+        "version": 1,
+        "title": {
+          "fa": "نامه‌های دریافتی به تفکیک ماه",
+          "en": "Received letters by month"
+        },
+        "description": {
+          "fa": "نامه‌های دریافتی به تفکیک ماه",
+          "en": "Received letters by month"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "source": "letter-report-months-counts",
+            "args": {
+              "from": "param:from?",
+              "to": "param:to?"
+            },
+            "stages": [
+              {
+                "sort": [
+                  "letter-date"
+                ]
+              },
+              {
+                "select": {
+                  "label": "letter-date",
+                  "count": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-report-disciplines-counts": {
+        "version": 1,
+        "title": {
+          "fa": "نامه‌های دریافتی به تفکیک دیسیپلین",
+          "en": "Received letters by discipline"
+        },
+        "description": {
+          "fa": "نامه‌های دریافتی به تفکیک دیسیپلین",
+          "en": "Received letters by discipline"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "where": {
+              "is-active": true,
+              "letter-date": {
+                "range": {
+                  "from": "param:from",
+                  "to": "param:to",
+                  "days": 90,
+                  "max": 730
+                }
+              },
+              "status": {
+                "notIn": [
+                  "Draft",
+                  "PendingApproval",
+                  "ReturnedForRevision",
+                  "Approved",
+                  "Rejected"
+                ]
+              },
+              "$or": [
+                {
+                  "receiver-employee": "$userEmployee"
+                },
+                {
+                  "exists": {
+                    "model": "correspondence.letter-recipient",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "employee": "employee"
+                  }
+                },
+                {
+                  "exists": {
+                    "model": "correspondence.letter-recipient",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "department": "department",
+                    "where": {
+                      "employee": null
+                    }
+                  }
+                },
+                {
+                  "exists": {
+                    "model": "correspondence.letter-referral",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "employee": "employee"
+                  }
+                }
+              ],
+              "notExists": {
+                "model": "correspondence.letter-user-state",
+                "match": {
+                  "letter": "id"
+                },
+                "userId": "user",
+                "expr": "row.trashed == true or row.purged == true or row.archived == true"
+              }
+            },
+            "groupBy": "discipline",
+            "lookups": [
+              {
+                "name": "disciplineName",
+                "field": "discipline",
+                "label": "{Name}"
+              }
+            ],
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "letter-report-disciplines": {
+        "version": 1,
+        "title": {
+          "fa": "نامه‌های دریافتی به تفکیک دیسیپلین",
+          "en": "Received letters by discipline"
+        },
+        "description": {
+          "fa": "نامه‌های دریافتی به تفکیک دیسیپلین",
+          "en": "Received letters by discipline"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "source": "letter-report-disciplines-counts",
+            "args": {
+              "from": "param:from?",
+              "to": "param:to?"
+            },
+            "stages": [
+              {
+                "compute": {
+                  "label": "if(isEmpty(row.disciplineName), '—', row.disciplineName)"
+                }
+              },
+              {
+                "sort": [
+                  "-count"
+                ]
+              },
+              {
+                "limit": 8
+              },
+              {
+                "select": {
+                  "label": "label",
+                  "count": "count"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "letter-subordinates": {
+        "version": 1,
+        "title": {
+          "fa": "زیردستان من",
+          "en": "My subordinates"
+        },
+        "description": {
+          "fa": "افراد زیر خواننده در چارت سازمانی.",
+          "en": "The people below the reader on the organization chart."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "organization-subordinates",
+          "permission": "Correspondence.View"
+        }
+      },
+      "letter-report-subordinates": {
+        "version": 1,
+        "title": {
+          "fa": "کارتابل زیردستان",
+          "en": "Cartables of the subordinates"
+        },
+        "description": {
+          "fa": "شمار نامه‌ها و ارجاع‌های هر زیردست در بازه، از نامه‌هایی که خواننده می‌بیند.",
+          "en": "The letters and referrals of each subordinate in the period, of the letters the reader may see."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "source": "letter-subordinates",
+            "stages": [
+              {
+                "join": {
+                  "source": "letter-report-people-letters",
+                  "args": {
+                    "from": "param:from?",
+                    "to": "param:to?"
+                  },
+                  "match": {
+                    "id": "employee"
+                  },
+                  "columns": {
+                    "received": "received",
+                    "unread": "unread"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "join": {
+                  "source": "letter-report-people-referrals",
+                  "args": {
+                    "from": "param:from?",
+                    "to": "param:to?"
+                  },
+                  "match": {
+                    "id": "employee"
+                  },
+                  "columns": {
+                    "openReferrals": "openReferrals",
+                    "overdueReferrals": "overdueReferrals",
+                    "completedReferrals": "completedReferrals",
+                    "avgReferral": "avgReferral"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "openReferrals": "coalesce(row.openReferrals, 0)",
+                  "overdueReferrals": "coalesce(row.overdueReferrals, 0)",
+                  "completedReferrals": "coalesce(row.completedReferrals, 0)",
+                  "avgReferralDays": "if(row.avgReferral == null, '-', if(contains(text(round(row.avgReferral, 1)), '.'), text(round(row.avgReferral, 1)), text(round(row.avgReferral, 1)) + '.0'))",
+                  "name": "padLeft('', row.depth - 1, '-') + if(row.depth > 1, ' ', '') + row.name"
+                }
+              },
+              {
+                "select": {
+                  "id": "id",
+                  "name": "name",
+                  "position": "position",
+                  "received": "received",
+                  "unread": "unread",
+                  "openReferrals": "openReferrals",
+                  "overdueReferrals": "overdueReferrals",
+                  "completedReferrals": "completedReferrals",
+                  "avgReferralDays": "avgReferralDays"
                 }
               }
             ]

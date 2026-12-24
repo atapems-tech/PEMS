@@ -54,9 +54,3 @@ public interface ILetterRoutingRuleService
     /// </summary>
     Task<int> ApplyToArrivedLetterAsync(int letterId);
 }
-
-/// <summary>گزارش شخصی کارتابل، SLA و عملکرد زیردستان (چارت سازمانی).</summary>
-public interface ILetterReportService
-{
-    Task<CartableReportDto> GetAsync(int userId, DateTime fromDate, DateTime toDate, bool canViewConfidential);
-}

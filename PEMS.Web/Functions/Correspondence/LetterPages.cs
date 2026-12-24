@@ -8,8 +8,8 @@ using PEMS.Web.Services;
 
 namespace PEMS.Web.Functions.Correspondence;
 
-/// <summary>SCRUM-828: the letter list, counters, export, dashboard and my referrals as operations (see <c>ILetterPagesOperations</c> (removed, SCRUM-1324)).</summary>
-public sealed class LetterPagesFunctions(ILetterService letters, ILetterReferralService referrals, ILetterReportService reports, IPermissionService permissions, ICurrentUserService currentUser)
+/// <summary>SCRUM-828: the export of the letter list as an operation (see <c>ILetterPagesOperations</c> (removed, SCRUM-1324)).</summary>
+public sealed class LetterPagesFunctions(ILetterService letters, IPermissionService permissions, ICurrentUserService currentUser)
 {
     private static readonly string[] KnownPriorities = ["Low", "Normal", "High", "Urgent"];
     private static int? Int(string? s) => int.TryParse(s, out var v) ? v : null;
@@ -28,14 +28,6 @@ public sealed class LetterPagesFunctions(ILetterService letters, ILetterReferral
             ThreadRootsOnly = string.Equals(view, "thread", StringComparison.OrdinalIgnoreCase), SortDescending = true
         };
 
-    // SCRUM-845 / SCRUM-1249: as the baseline list, a letter I received (incoming, or I am a To/Cc recipient) shows its sender, any other its receiver; MyRole is my To/Cc chip; RowTone highlights overdue/trashed rows
-    private static LetterListRow Row(LetterDto l) => new(l.LetterId, l.LetterNumber, l.Subject, l.LetterType,
-        string.Equals(l.LetterType, "Incoming", StringComparison.OrdinalIgnoreCase) || !string.IsNullOrEmpty(l.MyRecipientType) ? (l.SenderName ?? l.Sender) : l.Receiver,
-        l.Status, l.Priority, l.IsStarred, l.IsUnread, l.ResponseDueDate ?? l.NextResponseDue, l.ResponseOverdue, l.LetterDate, l.DisciplineName, l.AttachmentsCount, l.LastActivityDate, l.Snippet,
-        string.IsNullOrEmpty(l.MyRecipientType) ? null : l.MyRecipientType == "To" ? "To" : "Cc",
-        l.IsTrashed ? "strikethrough" : (l.HasOverdueReferral || l.ResponseOverdue) ? "danger" : null,
-        l.ThreadCount);
-
     [PEMS.Application.Common.PemsOperation("LetterPage", "Export", "Correspondence.View")]
     public async Task<LetterFileResult> ExportAsync(string? format = null, string? letterType = null, string? letterNumber = null, string? subject = null, string? sender = null, string? receiver = null, string? projectId = null, string? disciplineId = null, string? status = null,
         string? fromDate = null, string? toDate = null, string? starred = null, string? priority = null, string? hasAttachments = null, string? hasReferrals = null, string? overdueReferral = null, string? overdueResponse = null, string? unread = null,
@@ -48,79 +40,4 @@ public sealed class LetterPagesFunctions(ILetterService letters, ILetterReferral
             ? new(true, null, LetterListExport.BuildCsv(items), $"Correspondence_{stamp}.csv", "text/csv; charset=utf-8")
             : new(true, null, LetterListExport.BuildExcel(items), $"Correspondence_{stamp}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     }
-
-    private async Task<LetterWorkspaceDashboardDto> WorkspaceAsync() { var review = await ConfidentialAsync(); return await letters.GetWorkspaceDashboardAsync(review, currentUser.UserId, review); }
-
-    [PEMS.Application.Common.PemsOperation("LetterPage", "Dashboard", "Correspondence.View")]
-    public async Task<List<LetterDashboardRow>> DashboardAsync()
-    {
-        var d = await WorkspaceAsync();
-        return [new LetterDashboardRow(1, d.TotalActive, d.OpenLetters, d.ReceivedLast30Days, d.IssuedLast30Days, d.OpenReferrals, d.OverdueReferrals, d.OverdueResponses, d.AwaitingApproval, d.MyDrafts, d.MyReturnedForRevision, d.MyOpenReferrals, currentUser.Roles.Contains("SystemAdmin"))];
-    }
-
-    private static bool IsFa() => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("fa", StringComparison.OrdinalIgnoreCase);
-
-    // SCRUM-1279: the dashboard labels (status, type, priority, aging, attention reason) are engine texts of default-texts.json (letters.dashboard.{key}); an unknown key shows as is
-    private static string LocalizeDashboardKey(string key)
-        => PEMS.UI.Abstractions.DefaultTexts.Find("letters.dashboard." + key) is { } text ? PEMS.UI.Abstractions.DefaultTexts.In(text, IsFa() ? "fa" : "en") : key;
-
-    [PEMS.Application.Common.PemsOperation("LetterPage", "DashboardStatus", "Correspondence.View")]
-    public async Task<List<LetterBreakdownRow>> DashboardStatusAsync() => (await WorkspaceAsync()).ByStatus.Select(x => new LetterBreakdownRow(LocalizeDashboardKey(x.Key), x.Value)).ToList();
-    [PEMS.Application.Common.PemsOperation("LetterPage", "DashboardType", "Correspondence.View")]
-    public async Task<List<LetterBreakdownRow>> DashboardTypeAsync() => (await WorkspaceAsync()).ByType.Select(x => new LetterBreakdownRow(LocalizeDashboardKey(x.Key), x.Value)).ToList();
-    [PEMS.Application.Common.PemsOperation("LetterPage", "DashboardPriority", "Correspondence.View")]
-    public async Task<List<LetterBreakdownRow>> DashboardPriorityAsync() => (await WorkspaceAsync()).ByPriority.OrderByDescending(x => x.Value).Select(x => new LetterBreakdownRow(LocalizeDashboardKey(x.Key), x.Value)).ToList();
-
-    [PEMS.Application.Common.PemsOperation("LetterPage", "DashboardAging", "Correspondence.View")]
-    public async Task<List<LetterBreakdownRow>> DashboardAgingAsync() => (await WorkspaceAsync()).Aging.Select(x => new LetterBreakdownRow(LocalizeDashboardKey(x.Key), x.Count)).ToList();
-    [PEMS.Application.Common.PemsOperation("LetterPage", "Attention", "Correspondence.View")]
-    public async Task<List<LetterAttentionRow>> AttentionAsync() => (await WorkspaceAsync()).NeedsAttention.Select(a => new LetterAttentionRow(a.LetterId, a.LetterNumber, a.Subject, LocalizeDashboardKey(a.Reason), a.DueDate, a.DaysOverdue)).ToList();
-
-    [PEMS.Application.Common.PemsOperation("LetterPage", "MyReferrals", "Correspondence.View")]
-    public async Task<List<LetterListRow>> MyReferralsAsync()
-        => currentUser.UserId == null ? [] : (await referrals.GetMyReferralsAsync(currentUser.UserId.Value)).Select(Row).ToList();
-
-    // ---------------------------------------------------------------- cartable report
-    private async Task<CartableReportDto> ReportDtoAsync(string? from, string? to)
-    {
-        var end = (Date(to) ?? DateTime.Today).Date;
-        var start = (Date(from) ?? end.AddDays(-89)).Date;
-        if (end < start) (start, end) = (end, start);
-        if ((end - start).TotalDays > 730) start = end.AddDays(-730);
-        return await reports.GetAsync(currentUser.UserId ?? 0, start, end, await ConfidentialAsync());
-    }
-
-    private static string Days(double? d) => d.HasValue ? d.Value.ToString("0.0", CultureInfo.InvariantCulture) : "-";
-
-    [PEMS.Application.Common.PemsOperation("LetterPage", "Report", "Correspondence.View")]
-    public async Task<List<LetterReportRow>> ReportAsync(string? from = null, string? to = null)
-    {
-        var r = await ReportDtoAsync(from, to);
-        return [new LetterReportRow(1, r.Received, r.Unread, r.Sent, r.OpenReferrals, r.OverdueReferrals, r.CompletedReferrals, Days(r.AvgReferralDays), r.ResponseRequired, Days(r.AvgResponseDays),
-            // SCRUM-845: like the baseline gauge, no rate while no letter asked for a response
-            r.ResponseRequired == 0 ? "-" : ((int)Math.Round(r.OnTimePercent)).ToString(System.Globalization.CultureInfo.InvariantCulture), r.AnsweredOnTime, r.AnsweredLate, r.OpenOverdue, r.OpenWithinSla)];
-    }
-
-    [PEMS.Application.Common.PemsOperation("LetterPage", "ReportMonths", "Correspondence.View")]
-    public async Task<List<LetterBucketRow>> ReportMonthsAsync(string? from = null, string? to = null) => (await ReportDtoAsync(from, to)).ByMonth.Select(b => new LetterBucketRow(b.Label, b.Count)).ToList();
-    [PEMS.Application.Common.PemsOperation("LetterPage", "ReportDisciplines", "Correspondence.View")]
-    public async Task<List<LetterBucketRow>> ReportDisciplinesAsync(string? from = null, string? to = null) => (await ReportDtoAsync(from, to)).ByDiscipline.Select(b => new LetterBucketRow(b.Label, b.Count)).ToList();
-
-    [PEMS.Application.Common.PemsOperation("LetterPage", "ReportSla", "Correspondence.View")]
-    public async Task<List<LetterBucketRow>> ReportSlaAsync(string? from = null, string? to = null, string? culture = null)
-    {
-        var r = await ReportDtoAsync(from, to);
-        var fa = string.Equals(culture, "fa", StringComparison.OrdinalIgnoreCase);
-        return
-        [
-            new(fa ? "پاسخ به‌موقع" : "Answered on time", r.AnsweredOnTime),
-            new(fa ? "پاسخ با تأخیر" : "Answered late", r.AnsweredLate),
-            new(fa ? "باز و عقب‌افتاده" : "Open and overdue", r.OpenOverdue),
-            new(fa ? "باز در محدوده SLA" : "Open within the SLA", r.OpenWithinSla)
-        ];
-    }
-
-    [PEMS.Application.Common.PemsOperation("LetterPage", "ReportSubordinates", "Correspondence.View")]
-    public async Task<List<LetterSubordinateRow>> ReportSubordinatesAsync(string? from = null, string? to = null)
-        => (await ReportDtoAsync(from, to)).Subordinates.Select(s => new LetterSubordinateRow(s.EmployeeId, new string('-', Math.Max(0, s.Depth - 1)) + (s.Depth > 1 ? " " : "") + s.Name, s.Position, s.Received, s.Unread, s.OpenReferrals, s.OverdueReferrals, s.CompletedReferrals, Days(s.AvgReferralDays))).ToList();
 }

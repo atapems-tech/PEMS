@@ -297,6 +297,64 @@
           },
           "permission": "Correspondence.View"
         }
+      },
+      "letter-report-people-letters": {
+        "version": 1,
+        "title": {
+          "fa": "نامه‌های هر کارمند در بازه",
+          "en": "Letters of each employee in the period"
+        },
+        "description": {
+          "fa": "شمار نامه‌هایی که به هر کارمند رسیده و نخوانده‌ها.",
+          "en": "How many letters each employee got, and how many are unread."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "Correspondence.View",
+          "parameters": {
+            "recordType": "correspondence.letter-recipient",
+            "where": {
+              "employee": {
+                "null": false
+              },
+              "letter.is-active": true,
+              "letter.letter-date": {
+                "range": {
+                  "from": "param:from",
+                  "to": "param:to",
+                  "days": 90,
+                  "max": 730
+                }
+              },
+              "letter.status": {
+                "notIn": [
+                  "Draft",
+                  "PendingApproval",
+                  "ReturnedForRevision",
+                  "Approved",
+                  "Rejected"
+                ]
+              }
+            },
+            "groupBy": "employee",
+            "measures": [
+              {
+                "name": "received",
+                "fn": "countDistinct",
+                "field": "letter"
+              },
+              {
+                "name": "unread",
+                "fn": "countDistinct",
+                "field": "letter",
+                "where": {
+                  "is-read": false
+                }
+              }
+            ]
+          }
+        }
       }
     }
   }
