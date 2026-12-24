@@ -137,6 +137,26 @@ public sealed class EntityFlowCutoverTests
     }
 
     [Fact]
+    public void The_person_of_the_open_step_is_read_from_the_steps_of_the_record()   // SCRUM-1386
+    {
+        static JsonObject Block(string assigned) { var o = JsonNode.Parse(Moc)!.AsObject(); o["unstarted"] = new JsonObject { ["otherwise"] = "approved", ["assigned"] = JsonNode.Parse(assigned) }; return o; }
+        var block = Block("""{ "model": "desk.step", "match": "change", "employee": "assigned-to", "where": { "status": "Active" } }""");
+        Assert.Empty(EntityFlowCutover.Check(block, MocStatuses));
+        var assigned = EntityFlowCutover.Parse(block)!.Unstarted!.Assigned!;
+        Assert.Equal(("desk.step", "change", "assigned-to"), (assigned.Model, assigned.Match, assigned.Employee));
+        foreach (var wrong in new[] { """{ "model": "desk.step", "match": "change" }""", """{ "model": "x", "match": "change", "employee": "e" }""", """{ "model": "desk.step", "match": "change", "employee": "e", "who": 1 }""", "1" })
+            Assert.Contains(EntityFlowCutover.Check(Block(wrong), MocStatuses), e => e.Pointer == "/legacy/unstarted/assigned");
+    }
+
+    [Fact]
+    public void A_row_on_a_stage_an_administrator_added_keeps_the_status_of_its_column()   // SCRUM-1386
+    {
+        var legacy = Parse(Moc);
+        Assert.Equal(("pending-approval", (string?)null), (EntityFlowCutover.DecideAdded(legacy, "PendingApproval", "RiskAssessment").Status, EntityFlowCutover.DecideAdded(legacy, "PendingApproval", "RiskAssessment").Report));
+        Assert.Equal("pending-risk-assessment", EntityFlowCutover.DecideAdded(legacy, "LegalCheck", "RiskAssessment").Status);   // the added stage wrote its own value
+    }
+
+    [Fact]
     public void An_entity_without_a_platform_flow_imports_its_values_and_history_and_has_no_instance_step()
     {
         var legacy = Parse(Isolation);

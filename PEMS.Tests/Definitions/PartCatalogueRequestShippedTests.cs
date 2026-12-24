@@ -136,6 +136,7 @@ public sealed partial class PartCatalogueRequestShippedTests
         Assert.Empty(EntityFlowCutover.Check(root["legacy"], Flow().Statuses.Select(s => s.Slug).ToList()));
         var unstarted = EntityFlowCutover.Parse(root["legacy"])!.Unstarted!;
         Assert.Equal(("requester", "blocked"), (unstarted.Initiator, unstarted.Otherwise));
+        Assert.Equal(("part-catalogue.request-step", "request", "assigned-employee", "Active"), (unstarted.Assigned!.Model, unstarted.Assigned.Match, unstarted.Assigned.Employee, unstarted.Assigned.Where!["status"]!.GetValue<string>()));   // SCRUM-1386
         Assert.All(unstarted.Set.Keys, name => Assert.Contains(Model["fields"]!.AsArray(), f => f!["slug"]!.GetValue<string>() == name));
     }
 

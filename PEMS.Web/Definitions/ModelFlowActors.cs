@@ -40,7 +40,12 @@ public sealed record FlowTask(int Id, string Status, DateTime EnteredAt, IReadOn
 public enum FlowResolutionKind { Resolved, Skipped, Failed }
 
 /// <summary>SCRUM-1304: the actors of a responsible status as the old hook maps the resolver's answer; <paramref name="Skip"/> is the transition a Skipped resolution takes.</summary>
-public sealed record FlowResolution(FlowResolutionKind Kind, string State, IReadOnlyList<FlowCandidate> Candidates, string? SkipReason = null, string? Details = null, string? Skip = null);
+public sealed record FlowResolution(FlowResolutionKind Kind, string State, IReadOnlyList<FlowCandidate> Candidates, string? SkipReason = null, string? Details = null, string? Skip = null)
+{
+    /// <summary>SCRUM-1386: the same with one more <paramref name="employee"/> who may take the step; alone when the rule found nobody or would leave the step out.</summary>
+    public FlowResolution With(int? employee) => employee is not { } e || Candidates.Any(c => c.Employee == e && c.Selected) && Kind == FlowResolutionKind.Resolved ? this
+        : new(FlowResolutionKind.Resolved, PEMS.Application.ActorResolution.ActorResolutionStates.Resolved, [.. Candidates.Where(c => c.Employee != e), new FlowCandidate(e, true, "Assigned")], null, Details, Skip);
+}
 
 /// <summary>SCRUM-1304: what an entry into a status does to the database, so that <see cref="ModelFlowActors.EnterAsync"/> is tested over a fake.</summary>
 /// <summary>SCRUM-1304 (E1-B11): one participant's vote on a vote status's open task.</summary>

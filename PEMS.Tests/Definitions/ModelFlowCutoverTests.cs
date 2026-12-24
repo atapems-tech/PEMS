@@ -76,7 +76,7 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
     private static readonly RecordType Type = ModelRecords.Parse("desk", "request", ModelPayload);
 
     private readonly WorkflowVersion _v1, _v2;
-    private readonly WorkflowStage _review, _head, _oldReview, _oldHead;
+    private readonly WorkflowStage _review, _head, _oldReview, _oldHead, _added;
 
     public ModelFlowCutoverTests()
     {
@@ -92,7 +92,8 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
         _head = new WorkflowStage { WorkflowVersionId = _v2.WorkflowVersionId, Name = "Head approval", StageOrder = 2 };   // no business status: the record stored its name
         _oldReview = new WorkflowStage { WorkflowVersionId = _v1.WorkflowVersionId, Name = "Review", StageOrder = 1, ResponsibleRole = "RoleA" };
         _oldHead = new WorkflowStage { WorkflowVersionId = _v1.WorkflowVersionId, Name = "Head of unit approval", StageOrder = 2, BusinessStatus = "head-approval" };
-        Ctx.WorkflowStages.AddRange(_review, _head, _oldReview, _oldHead);
+        _added = new WorkflowStage { WorkflowVersionId = _v2.WorkflowVersionId, Name = "Legal check", StageOrder = 3 };   // SCRUM-1386: added on the administration page
+        Ctx.WorkflowStages.AddRange(_review, _head, _oldReview, _oldHead, _added);
         Ctx.SaveChanges();
         _v1.Status = "Retired";
         _v2.Status = "Published";
@@ -120,6 +121,8 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
         public Task<int> OpenTaskAsync(int id, string status, DateTime enteredAtUtc, string? state, string? details, CancellationToken ct) { Tasks.Add((id, status, enteredAtUtc, state)); return Task.FromResult(Tasks.Count); }
         public Task AddCandidateAsync(int task, FlowCandidate candidate, CancellationToken ct) { Candidates.Add((task, candidate)); return Task.CompletedTask; }
         public Task<ActionOutcome?> StartAsync(Dictionary<string, object?> row, string userName, CancellationToken ct) { Starts.Add((Convert.ToInt32(row["id"], CultureInfo.InvariantCulture), userName)); return Task.FromResult(StartRefusal); }
+        public List<(int Id, string Status, int? Initiator)> Entered { get; } = [];
+        public Task<ActionOutcome?> EnterAsync(Dictionary<string, object?> row, string status, int? initiator, CancellationToken ct) { Entered.Add((Convert.ToInt32(row["id"], CultureInfo.InvariantCulture), status, initiator)); return Task.FromResult<ActionOutcome?>(null); }
         public Task LedgerAsync(CutoverReport report, CancellationToken ct) { Ledger = report; Done = true; return Task.CompletedTask; }
     }
 
@@ -372,6 +375,27 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
         Assert.All(Ctx.WorkflowInstanceStages.Where(s => s.WorkflowInstanceId == instance.WorkflowInstanceId), s => Assert.Equal("Migrated", s.Status));
         Assert.Single(Ctx.WorkflowHistories, h => h.WorkflowInstanceId == instance.WorkflowInstanceId && h.ActionType == "Migrate");
         Assert.Equal((1, 1), (report.Tasks, report.Closed));
+    }
+
+    [Fact]
+    public async Task A_record_on_a_stage_an_administrator_added_goes_on_from_the_step_before_it()   // SCRUM-1386
+    {
+        var instance = Instance(1, "Running", _added);
+        History(instance, null, _review, "Start", 7);
+        History(instance, _review, _added, "Approve", 21);
+        Ctx.WorkflowInstanceStages.Add(new WorkflowInstanceStage { WorkflowInstanceId = instance.WorkflowInstanceId, WorkflowStageId = _added.WorkflowStageId, Status = "Pending", AssignedToRole = "Legal", AssignedDate = Now });
+        Ctx.SaveChanges();
+        var target = new Target(Record(1, "Legal check"));
+
+        var report = await RunAsync(target);
+        Assert.True((await RunAsync(target)).AlreadyDone);
+
+        Assert.True(report.Complete);
+        Assert.Contains("Legal check", Assert.Single(report.Added));
+        Assert.Equal(new[] { (1, "review") }, target.Statuses);
+        Assert.Equal(new[] { (1, "review", (int?)7) }, target.Entered);   // its people by the rule of the step, not those of the added stage
+        Assert.Empty(target.Tasks);
+        Assert.Equal("Migrated", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == instance.WorkflowInstanceId).Status);
     }
 
     [Fact]

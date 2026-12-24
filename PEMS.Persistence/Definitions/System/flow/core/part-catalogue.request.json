@@ -2739,6 +2739,14 @@
           "status": "OrgResolution",
           "current-step-key": null,
           "routing-block-reason": "LegacyRoute"
+        },
+        "assigned": {
+          "model": "part-catalogue.request-step",
+          "match": "request",
+          "employee": "assigned-employee",
+          "where": {
+            "status": "Active"
+          }
         }
       }
     }
