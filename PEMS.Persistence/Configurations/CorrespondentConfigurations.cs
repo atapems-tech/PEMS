@@ -8,7 +8,7 @@ public class CorrespondentPartyConfiguration : IEntityTypeConfiguration<Correspo
 {
     public void Configure(EntityTypeBuilder<CorrespondentParty> builder)
     {
-        builder.HasOne(x => x.Vendor).WithMany().HasForeignKey(x => x.VendorId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Vendor);
         builder.HasIndex(x => x.Name);
         builder.HasIndex(x => x.VendorId);
     }

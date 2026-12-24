@@ -19,10 +19,7 @@ public class DepartmentConfiguration : IEntityTypeConfiguration<Department>
 
         // طبق سند RBAC-ABAC Authorization Architecture بخش ۲: سلسله‌مراتب خودارجاع - Restrict
         // تا حذف یک دپارتمان والد، زیرمجموعه‌هایش را یتیم/آبشاری حذف نکند
-        builder.HasOne(x => x.ParentDepartment)
-            .WithMany()
-            .HasForeignKey(x => x.ParentDepartmentId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.ParentDepartment);
     }
 }
 
@@ -53,15 +50,7 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
 
         // Department and Discipline are master data. Their removal must never
         // cascade into historical Employee records.
-        builder.HasOne(x => x.Department)
-            .WithMany()
-            .HasForeignKey(x => x.DepartmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Discipline)
-            .WithMany()
-            .HasForeignKey(x => x.DisciplineId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Department, x => x.Discipline);
 
         // طبق سند RBAC-ABAC Authorization Architecture بخش ۳: لینک اختیاری به رکورد واقعی Position
         builder.HasOne(x => x.PositionRef)
@@ -86,10 +75,7 @@ public class PositionConfiguration : IEntityTypeConfiguration<Position>
         builder.HasOne(x => x.ParentPosition).WithMany(x => x.ChildPositions).HasForeignKey(x => x.ParentPositionId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(x => x.ParentPositionId);
 
-        builder.HasOne(x => x.Department)
-            .WithMany()
-            .HasForeignKey(x => x.DepartmentId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Department);
 
         // طبق «PEMS Dynamic Maintenance Organization» بخش ۱۴-۱۶: یک سمت معمولاً جای مشخصی در
         // سلسله‌مراتب تعمیرونگهداری دارد (مثلاً «سرگروه»/«سرشیفت» زیر یک Team). Null یعنی سمت

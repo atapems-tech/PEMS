@@ -16,11 +16,7 @@ public class IrnReceiptConfiguration : IEntityTypeConfiguration<IrnReceipt>
 
         builder.HasIndex(x => x.IrnNumber).IsUnique();
 
-        builder.HasOne(x => x.Vendor).WithMany().HasForeignKey(x => x.VendorId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.Warehouse).WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.PurchaseOrder).WithMany().HasForeignKey(x => x.PurchaseOrderId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.MrsImportBatch).WithMany().HasForeignKey(x => x.MrsImportBatchId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.ReceivedBy).WithMany().HasForeignKey(x => x.ReceivedById).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Vendor, x => x.Warehouse, x => x.PurchaseOrder, x => x.MrsImportBatch, x => x.ReceivedBy);
     }
 }
 
@@ -48,9 +44,7 @@ public class IrnReceiptLineConfiguration : IEntityTypeConfiguration<IrnReceiptLi
         builder.HasIndex(x => x.PurchaseOrderLineId);
 
         builder.HasOne(x => x.IrnReceipt).WithMany(x => x.Lines).HasForeignKey(x => x.IrnReceiptId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasOne(x => x.MaterialItem).WithMany().HasForeignKey(x => x.MaterialItemId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.Uom).WithMany().HasForeignKey(x => x.UomId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.StorageLocation).WithMany().HasForeignKey(x => x.StorageLocationId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaterialItem, x => x.Uom, x => x.StorageLocation);
     }
 }
 
@@ -65,7 +59,7 @@ public class IrnReceiptStatusHistoryConfiguration : IEntityTypeConfiguration<Irn
         builder.Property(x => x.ToStatus).HasMaxLength(30).IsRequired();
 
         builder.HasOne(x => x.IrnReceipt).WithMany().HasForeignKey(x => x.IrnReceiptId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasOne(x => x.ChangedBy).WithMany().HasForeignKey(x => x.ChangedById).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.ChangedBy);
     }
 }
 
@@ -80,7 +74,6 @@ public class IrnDispositionRecordConfiguration : IEntityTypeConfiguration<IrnDis
         builder.Property(x => x.WorkflowOutcome).HasMaxLength(30).IsRequired();
 
         builder.HasOne(x => x.IrnReceipt).WithMany().HasForeignKey(x => x.IrnReceiptId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasOne(x => x.DispositionedBy).WithMany().HasForeignKey(x => x.DispositionedById).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.NonConformanceReport).WithMany().HasForeignKey(x => x.NonConformanceReportId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.DispositionedBy, x => x.NonConformanceReport);
     }
 }

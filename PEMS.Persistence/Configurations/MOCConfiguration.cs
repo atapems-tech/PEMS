@@ -18,19 +18,6 @@ public class MOCConfiguration : IEntityTypeConfiguration<MOC>
 
         builder.HasIndex(x => new { x.ProjectId, x.MOCNumber }).IsUnique();
 
-        builder.HasOne(x => x.Discipline)
-            .WithMany()
-            .HasForeignKey(x => x.DisciplineId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.RelatedDocument)
-            .WithMany()
-            .HasForeignKey(x => x.RelatedDocumentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.RelatedEquipment)
-            .WithMany()
-            .HasForeignKey(x => x.RelatedEquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Discipline, x => x.RelatedDocument, x => x.RelatedEquipment);
     }
 }

@@ -8,25 +8,14 @@ public class ContractConfiguration : IEntityTypeConfiguration<Contract>
 {
     public void Configure(EntityTypeBuilder<Contract> builder)
     {
-        builder.HasOne(x => x.Project)
-            .WithMany()
-            .HasForeignKey(x => x.ProjectId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Project);
 
         builder.HasOne(x => x.Vendor)
             .WithMany(x => x.Contracts)
             .HasForeignKey(x => x.VendorId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.ApprovedBy)
-            .WithMany()
-            .HasForeignKey(x => x.ApprovedById)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.SignedBy)
-            .WithMany()
-            .HasForeignKey(x => x.SignedById)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.ApprovedBy, x => x.SignedBy);
 
         builder.Property(x => x.ContractValue)
             .HasPrecision(18, 2);
@@ -45,15 +34,7 @@ public class ContractRevisionConfiguration : IEntityTypeConfiguration<ContractRe
             .HasForeignKey(x => x.ContractId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(x => x.RequestedBy)
-            .WithMany()
-            .HasForeignKey(x => x.RequestedById)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.ApprovedBy)
-            .WithMany()
-            .HasForeignKey(x => x.ApprovedById)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.RequestedBy, x => x.ApprovedBy);
 
         builder.Property(x => x.PreviousValue).HasPrecision(18, 2);
         builder.Property(x => x.NewValue).HasPrecision(18, 2);
@@ -71,10 +52,7 @@ public class ContractDisciplineReviewConfiguration : IEntityTypeConfiguration<Co
             .HasForeignKey(x => x.ContractId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(x => x.Reviewer)
-            .WithMany()
-            .HasForeignKey(x => x.ReviewerId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Reviewer);
 
         builder.HasIndex(x => new { x.ContractId, x.DisciplineRole }).IsUnique();
     }
@@ -98,9 +76,6 @@ public class VendorQualificationHistoryConfiguration : IEntityTypeConfiguration<
             .HasForeignKey(x => x.VendorId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(x => x.ChangedBy)
-            .WithMany()
-            .HasForeignKey(x => x.ChangedById)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.ChangedBy);
     }
 }

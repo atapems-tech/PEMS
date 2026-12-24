@@ -18,9 +18,6 @@ public class DocumentIdcReferralConfiguration : IEntityTypeConfiguration<Documen
         builder.Property(x => x.CreatedDate).HasDefaultValueSql("GETDATE()");
         builder.Property(x => x.Comment).HasMaxLength(2000);
 
-        builder.HasOne(x => x.Discipline)
-            .WithMany()
-            .HasForeignKey(x => x.DisciplineId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Discipline);
     }
 }

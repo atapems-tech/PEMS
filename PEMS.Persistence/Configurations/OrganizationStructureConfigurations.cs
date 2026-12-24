@@ -37,9 +37,6 @@ public class EmployeeAssignmentConfiguration : IEntityTypeConfiguration<Employee
             .HasForeignKey(x => x.PositionId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.Employee)
-            .WithMany()
-            .HasForeignKey(x => x.EmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Employee);
     }
 }

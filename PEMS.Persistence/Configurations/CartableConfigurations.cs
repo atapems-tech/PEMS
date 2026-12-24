@@ -44,8 +44,7 @@ public class LetterContactGroupMemberConfiguration : IEntityTypeConfiguration<Le
 {
     public void Configure(EntityTypeBuilder<LetterContactGroupMember> builder)
     {
-        builder.HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmployeeId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.CorrespondentParty).WithMany().HasForeignKey(x => x.CorrespondentPartyId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Employee, x => x.CorrespondentParty);
         builder.HasIndex(x => new { x.LetterContactGroupId, x.EmployeeId, x.CorrespondentPartyId }).IsUnique();
     }
 }
@@ -63,7 +62,7 @@ public class TagTreeConfiguration : IEntityTypeConfiguration<Tag>
 {
     public void Configure(EntityTypeBuilder<Tag> builder)
     {
-        builder.HasOne(x => x.ParentTag).WithMany().HasForeignKey(x => x.ParentTagId).OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.ParentTag);
         builder.HasIndex(x => new { x.OwnerUserId, x.ParentTagId });
     }
 }

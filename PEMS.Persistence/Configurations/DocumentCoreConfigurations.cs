@@ -17,15 +17,7 @@ public class DocumentConfiguration : IEntityTypeConfiguration<Document>
 
         // فیلدهای مشترک (Project, Discipline) این‌جا تنظیم می‌شوند و خودکار برای همه‌ی
         // زیرکلاس‌ها (the document kinds) اعمال می‌شوند
-        builder.HasOne(x => x.Project)
-            .WithMany()
-            .HasForeignKey(x => x.ProjectId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Discipline)
-            .WithMany()
-            .HasForeignKey(x => x.DisciplineId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Project, x => x.Discipline);
 
         builder.HasOne(x => x.FrozenByEmployee)
             .WithMany()
@@ -77,15 +69,7 @@ public class TransmittalItemConfiguration : IEntityTypeConfiguration<Transmittal
 {
     public void Configure(EntityTypeBuilder<TransmittalItem> builder)
     {
-        builder.HasOne(x => x.DocumentRevision)
-            .WithMany()
-            .HasForeignKey(x => x.DocumentRevisionId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.DocumentAttachment)
-            .WithMany()
-            .HasForeignKey(x => x.DocumentAttachmentId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.DocumentRevision, x => x.DocumentAttachment);
     }
 }
 
@@ -93,10 +77,7 @@ public class TransmittalRecipientConfiguration : IEntityTypeConfiguration<Transm
 {
     public void Configure(EntityTypeBuilder<TransmittalRecipient> builder)
     {
-        builder.HasOne(x => x.AcknowledgedBy)
-            .WithMany()
-            .HasForeignKey(x => x.AcknowledgedById)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.AcknowledgedBy);
     }
 }
 
@@ -152,10 +133,7 @@ public class ContractDocumentConfiguration : IEntityTypeConfiguration<ContractDo
     {
         builder.ToTable("ContractDocuments");
 
-        builder.HasOne(x => x.Contract)
-            .WithMany()
-            .HasForeignKey(x => x.ContractId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Contract);
     }
 }
 
@@ -165,15 +143,7 @@ public class MaintenanceDocumentConfiguration : IEntityTypeConfiguration<Mainten
     {
         builder.ToTable("MaintenanceDocuments");
 
-        builder.HasOne(x => x.Equipment)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.WorkOrder)
-            .WithMany()
-            .HasForeignKey(x => x.WorkOrderId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Equipment, x => x.WorkOrder);
     }
 }
 
@@ -202,9 +172,6 @@ public class DocumentRevisionClientReviewConfiguration : IEntityTypeConfiguratio
 {
     public void Configure(EntityTypeBuilder<DocumentRevision> builder)
     {
-        builder.HasOne(x => x.ClientReviewLetter)
-            .WithMany()
-            .HasForeignKey(x => x.ClientReviewLetterId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.ClientReviewLetter);
     }
 }

@@ -16,15 +16,7 @@ public class ProductionWorkCenterConfiguration : IEntityTypeConfiguration<Produc
 
         builder.HasIndex(x => x.Code).IsUnique();
 
-        builder.HasOne(x => x.FunctionalLocation)
-            .WithMany()
-            .HasForeignKey(x => x.FunctionalLocationId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Equipment)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.FunctionalLocation, x => x.Equipment);
     }
 }
 
@@ -59,30 +51,7 @@ public class ProductionOrderConfiguration : IEntityTypeConfiguration<ProductionO
         builder.HasIndex(x => x.Status);
         builder.HasIndex(x => x.MaterialItemId);
 
-        builder.HasOne(x => x.MaterialItem)
-            .WithMany()
-            .HasForeignKey(x => x.MaterialItemId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Uom)
-            .WithMany()
-            .HasForeignKey(x => x.UomId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.ProductionWorkCenter)
-            .WithMany()
-            .HasForeignKey(x => x.ProductionWorkCenterId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Equipment)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.ResponsibleEmployee)
-            .WithMany()
-            .HasForeignKey(x => x.ResponsibleEmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaterialItem, x => x.Uom, x => x.ProductionWorkCenter, x => x.Equipment, x => x.ResponsibleEmployee);
     }
 }
 
@@ -105,25 +74,7 @@ public class ProductionRunConfiguration : IEntityTypeConfiguration<ProductionRun
             .HasForeignKey(x => x.ProductionOrderId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.ProductionWorkCenter)
-            .WithMany()
-            .HasForeignKey(x => x.ProductionWorkCenterId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Equipment)
-            .WithMany()
-            .HasForeignKey(x => x.EquipmentId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.OperatorEmployee)
-            .WithMany()
-            .HasForeignKey(x => x.OperatorEmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.ShiftDefinition)
-            .WithMany()
-            .HasForeignKey(x => x.ShiftDefinitionId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.ProductionWorkCenter, x => x.Equipment, x => x.OperatorEmployee, x => x.ShiftDefinition);
     }
 }
 
@@ -143,30 +94,7 @@ public class ProductionBatchConfiguration : IEntityTypeConfiguration<ProductionB
         builder.HasIndex(x => x.MaterialItemId);
         builder.HasIndex(x => x.QualityStatus);
 
-        builder.HasOne(x => x.ProductionOrder)
-            .WithMany()
-            .HasForeignKey(x => x.ProductionOrderId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.ProductionRun)
-            .WithMany()
-            .HasForeignKey(x => x.ProductionRunId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.MaterialItem)
-            .WithMany()
-            .HasForeignKey(x => x.MaterialItemId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Uom)
-            .WithMany()
-            .HasForeignKey(x => x.UomId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.QualityStatusChangedBy)
-            .WithMany()
-            .HasForeignKey(x => x.QualityStatusChangedById)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.ProductionOrder, x => x.ProductionRun, x => x.MaterialItem, x => x.Uom, x => x.QualityStatusChangedBy);
     }
 }
 
@@ -186,30 +114,14 @@ public class ProductionInputConfiguration : IEntityTypeConfiguration<ProductionI
             .HasForeignKey(x => x.ProductionRunId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.MaterialItem)
-            .WithMany()
-            .HasForeignKey(x => x.MaterialItemId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Uom)
-            .WithMany()
-            .HasForeignKey(x => x.UomId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaterialItem, x => x.Uom);
 
         builder.HasOne(x => x.SourceProductionBatch)
             .WithMany(x => x.ConsumedAsSourceIn)
             .HasForeignKey(x => x.SourceProductionBatchId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.InventoryTransaction)
-            .WithMany()
-            .HasForeignKey(x => x.InventoryTransactionId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Employee)
-            .WithMany()
-            .HasForeignKey(x => x.EmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.InventoryTransaction, x => x.Employee);
     }
 }
 
@@ -231,30 +143,14 @@ public class ProductionOutputConfiguration : IEntityTypeConfiguration<Production
             .HasForeignKey(x => x.ProductionRunId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.MaterialItem)
-            .WithMany()
-            .HasForeignKey(x => x.MaterialItemId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.MaterialItem);
 
         builder.HasOne(x => x.ProductionBatch)
             .WithMany(x => x.Outputs)
             .HasForeignKey(x => x.ProductionBatchId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.Uom)
-            .WithMany()
-            .HasForeignKey(x => x.UomId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.InventoryTransaction)
-            .WithMany()
-            .HasForeignKey(x => x.InventoryTransactionId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Employee)
-            .WithMany()
-            .HasForeignKey(x => x.EmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Uom, x => x.InventoryTransaction, x => x.Employee);
     }
 }
 
@@ -275,15 +171,7 @@ public class ProductionLossConfiguration : IEntityTypeConfiguration<ProductionLo
             .HasForeignKey(x => x.ProductionRunId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.Uom)
-            .WithMany()
-            .HasForeignKey(x => x.UomId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(x => x.Employee)
-            .WithMany()
-            .HasForeignKey(x => x.EmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Uom, x => x.Employee);
     }
 }
 
@@ -299,19 +187,13 @@ public class ProductionEventConfiguration : IEntityTypeConfiguration<ProductionE
         builder.HasIndex(x => x.ProductionOrderId);
         builder.HasIndex(x => x.ProductionRunId);
 
-        builder.HasOne(x => x.ProductionOrder)
-            .WithMany()
-            .HasForeignKey(x => x.ProductionOrderId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.ProductionOrder);
 
         builder.HasOne(x => x.ProductionRun)
             .WithMany(x => x.Events)
             .HasForeignKey(x => x.ProductionRunId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.Employee)
-            .WithMany()
-            .HasForeignKey(x => x.EmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Restrict(x => x.Employee);
     }
 }
