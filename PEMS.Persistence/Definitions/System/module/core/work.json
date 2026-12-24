@@ -2519,57 +2519,6 @@
               }
             }
           ],
-          "roles": [
-            {
-              "name": "MNT.Manager",
-              "title": {
-                "en": "Maintenance manager",
-                "fa": "مدیر نگهداری و تعمیرات"
-              }
-            },
-            {
-              "name": "MNT.PlanningHead",
-              "title": {
-                "en": "Head of maintenance planning",
-                "fa": "رئیس برنامه‌ریزی نگهداری"
-              }
-            },
-            {
-              "name": "MNT.PlanningExpert",
-              "title": {
-                "en": "Maintenance planner",
-                "fa": "کارشناس برنامه‌ریزی نگهداری"
-              }
-            },
-            {
-              "name": "MNT.DisciplineHead",
-              "title": {
-                "en": "Head of a maintenance discipline",
-                "fa": "سرگروه دیسیپلین نگهداری"
-              }
-            },
-            {
-              "name": "MNT.SeniorExpert",
-              "title": {
-                "en": "Senior maintenance expert",
-                "fa": "کارشناس ارشد نگهداری"
-              }
-            },
-            {
-              "name": "MNT.Expert",
-              "title": {
-                "en": "Maintenance expert",
-                "fa": "کارشناس نگهداری"
-              }
-            },
-            {
-              "name": "OPS.IssueAuthority",
-              "title": {
-                "en": "Operations issue authority",
-                "fa": "مرجع صدور عملیات"
-              }
-            }
-          ],
           "grants": [
             {
               "permission": "WorkOrder.View",

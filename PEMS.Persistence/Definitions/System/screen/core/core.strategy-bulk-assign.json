@@ -284,10 +284,7 @@
             "groupBy": "Area",
             "where": {
               "IsActive": true,
-              "Area": {
-                "null": false,
-                "ne": ""
-              }
+              "$expr": "Area != null and Area != ''"
             },
             "measures": [
               {
@@ -318,10 +315,7 @@
             "groupBy": "Plant",
             "where": {
               "IsActive": true,
-              "Plant": {
-                "null": false,
-                "ne": ""
-              }
+              "$expr": "Plant != null and Plant != ''"
             },
             "measures": [
               {
@@ -352,10 +346,7 @@
             "groupBy": "EquipmentType",
             "where": {
               "IsActive": true,
-              "EquipmentType": {
-                "null": false,
-                "ne": ""
-              }
+              "$expr": "EquipmentType != null and EquipmentType != ''"
             },
             "measures": [
               {
@@ -386,10 +377,7 @@
             "groupBy": "Unit",
             "where": {
               "IsActive": true,
-              "Unit": {
-                "null": false,
-                "ne": ""
-              }
+              "$expr": "Unit != null and Unit != ''"
             },
             "measures": [
               {

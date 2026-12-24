@@ -282,7 +282,8 @@ public sealed class RecordReadPermissionTests
         var runtime = new FakeWorkflowRuntime();
         await using var services = new ServiceCollection().AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().AddSingleton<IWorkflowRuntime>(runtime)
             .AddSingleton<IDefinitionAccess>(new Grants(("Reader", permission)))
-            .AddScoped(_ => new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(new OneRowConnection()).Options)).BuildServiceProvider();
+            .AddScoped(_ => new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(new OneRowConnection()).Options))
+            .AddScoped<IWorkflowBindingService>(s => new PEMS.WorkflowPlatform.Services.WorkflowBindingService(s.GetRequiredService<PEMSDbContext>())).BuildServiceProvider();
         using (var scope = services.CreateScope())   // the columns of the adopted model, as the start of the application resolves them
         {
             var record = (await services.GetRequiredService<RecordTypeRegistry>().GetAsync((string)step["parameters"]!["recordType"]!, default))!;

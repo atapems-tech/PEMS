@@ -464,336 +464,338 @@
         "target": "maintenance.strategy"
       }
     ],
-    "rules": [
-      {
-        "set": "content",
-        "when": "not (values['strategy-type'] in ['Preventive', 'Predictive', 'CBM', 'Corrective', 'RunToFailure', 'FailureFinding', 'Redesign'])",
-        "message": {
-          "en": "The strategy type is not valid.",
-          "fa": "نوع استراتژی معتبر نیست."
+    "rules": {
+      "validation": [
+        {
+          "set": "content",
+          "when": "not (values['strategy-type'] in ['Preventive', 'Predictive', 'CBM', 'Corrective', 'RunToFailure', 'FailureFinding', 'Redesign'])",
+          "message": {
+            "en": "The strategy type is not valid.",
+            "fa": "نوع استراتژی معتبر نیست."
+          },
+          "field": "strategy-type"
         },
-        "field": "strategy-type"
-      },
-      {
-        "set": "content",
-        "when": "not (values['consequence-category'] in ['Hidden', 'Safety', 'Environmental', 'Operational', 'NonOperational'])",
-        "message": {
-          "en": "The consequence category is not valid.",
-          "fa": "طبقه‌ی پیامد معتبر نیست."
+        {
+          "set": "content",
+          "when": "not (values['consequence-category'] in ['Hidden', 'Safety', 'Environmental', 'Operational', 'NonOperational'])",
+          "message": {
+            "en": "The consequence category is not valid.",
+            "fa": "طبقه‌ی پیامد معتبر نیست."
+          },
+          "field": "consequence-category"
         },
-        "field": "consequence-category"
-      },
-      {
-        "set": "content",
-        "when": "isEmpty(values['failure-mode'])",
-        "message": {
-          "en": "A failure mode from the ISO 14224 catalogue is required for every strategy.",
-          "fa": "برای هر استراتژی، حالت خرابی از کاتالوگ ISO 14224 الزامی است."
+        {
+          "set": "content",
+          "when": "isEmpty(values['failure-mode'])",
+          "message": {
+            "en": "A failure mode from the ISO 14224 catalogue is required for every strategy.",
+            "fa": "برای هر استراتژی، حالت خرابی از کاتالوگ ISO 14224 الزامی است."
+          },
+          "field": "failure-mode"
         },
-        "field": "failure-mode"
-      },
-      {
-        "set": "content",
-        "when": "len(trim(coalesce(values.justification, ''))) < 20",
-        "message": {
-          "en": "The justification is mandatory and must be at least 20 characters.",
-          "fa": "توجیه الزامی است و باید حداقل 20 نویسه باشد."
+        {
+          "set": "content",
+          "when": "len(trim(coalesce(values.justification, ''))) < 20",
+          "message": {
+            "en": "The justification is mandatory and must be at least 20 characters.",
+            "fa": "توجیه الزامی است و باید حداقل 20 نویسه باشد."
+          },
+          "field": "justification"
         },
-        "field": "justification"
-      },
-      {
-        "set": "content",
-        "when": "not isEmpty(values['frequency']) and not (values['frequency'] in ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'SemiAnnual', 'Yearly'])",
-        "message": {
-          "en": "The frequency is not valid.",
-          "fa": "تناوب معتبر نیست."
+        {
+          "set": "content",
+          "when": "not isEmpty(values['frequency']) and not (values['frequency'] in ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'SemiAnnual', 'Yearly'])",
+          "message": {
+            "en": "The frequency is not valid.",
+            "fa": "تناوب معتبر نیست."
+          },
+          "field": "frequency"
         },
-        "field": "frequency"
-      },
-      {
-        "set": "content",
-        "when": "not isEmpty(values['recommended-trigger-type']) and not (values['recommended-trigger-type'] in ['Calendar', 'Meter', 'Both'])",
-        "message": {
-          "en": "The trigger type is not valid.",
-          "fa": "نوع تریگر معتبر نیست."
+        {
+          "set": "content",
+          "when": "not isEmpty(values['recommended-trigger-type']) and not (values['recommended-trigger-type'] in ['Calendar', 'Meter', 'Both'])",
+          "message": {
+            "en": "The trigger type is not valid.",
+            "fa": "نوع تریگر معتبر نیست."
+          },
+          "field": "recommended-trigger-type"
         },
-        "field": "recommended-trigger-type"
-      },
-      {
-        "set": "content",
-        "when": "not isEmpty(values['task-type']) and not (values['task-type'] in ['Inspection', 'Lubrication', 'Calibration', 'FunctionTest', 'Restoration', 'Replacement', 'ConditionMonitoring', 'Overhaul'])",
-        "message": {
-          "en": "The task type is not valid.",
-          "fa": "نوع کار معتبر نیست."
+        {
+          "set": "content",
+          "when": "not isEmpty(values['task-type']) and not (values['task-type'] in ['Inspection', 'Lubrication', 'Calibration', 'FunctionTest', 'Restoration', 'Replacement', 'ConditionMonitoring', 'Overhaul'])",
+          "message": {
+            "en": "The task type is not valid.",
+            "fa": "نوع کار معتبر نیست."
+          },
+          "field": "task-type"
         },
-        "field": "task-type"
-      },
-      {
-        "set": "content",
-        "when": "not isEmpty(values['source']) and not (values['source'] in ['OEM', 'RcmStudy', 'History', 'Standard', 'Regulation'])",
-        "message": {
-          "en": "The source is not valid.",
-          "fa": "منبع معتبر نیست."
+        {
+          "set": "content",
+          "when": "not isEmpty(values['source']) and not (values['source'] in ['OEM', 'RcmStudy', 'History', 'Standard', 'Regulation'])",
+          "message": {
+            "en": "The source is not valid.",
+            "fa": "منبع معتبر نیست."
+          },
+          "field": "source"
         },
-        "field": "source"
-      },
-      {
-        "set": "content",
-        "when": "not isEmpty(values['start-date']) and diffDays(values['start-date'], today()) < 0 and left(coalesce(values['start-date'], ''), 10) != left(coalesce(row['start-date'], ''), 10) and counts.held == 0",
-        "message": {
-          "en": "The start date cannot be in the past.",
-          "fa": "تاریخ شروع نمی‌تواند در گذشته باشد."
-        },
-        "field": "start-date",
-        "counts": {
-          "held": {
-            "recordType": "maintenance.strategy",
-            "match": {
-              "family-id": "family-id",
-              "start-date": "start-date"
+        {
+          "set": "content",
+          "when": "not isEmpty(values['start-date']) and diffDays(values['start-date'], today()) < 0 and left(coalesce(values['start-date'], ''), 10) != left(coalesce(row['start-date'], ''), 10) and counts.held == 0",
+          "message": {
+            "en": "The start date cannot be in the past.",
+            "fa": "تاریخ شروع نمی‌تواند در گذشته باشد."
+          },
+          "field": "start-date",
+          "counts": {
+            "held": {
+              "recordType": "maintenance.strategy",
+              "match": {
+                "family-id": "family-id",
+                "start-date": "start-date"
+              }
             }
           }
-        }
-      },
-      {
-        "set": "content",
-        "when": "not isEmpty(values['default-interval-days']) and values['default-interval-days'] <= 0",
-        "message": {
-          "en": "The interval must be greater than zero.",
-          "fa": "تناوب باید بزرگ‌تر از صفر باشد."
         },
-        "field": "default-interval-days"
-      },
-      {
-        "set": "content",
-        "when": "not isEmpty(values['estimated-duration-hours']) and values['estimated-duration-hours'] < 0",
-        "message": {
-          "en": "The value cannot be negative.",
-          "fa": "مقدار نمی‌تواند منفی باشد."
+        {
+          "set": "content",
+          "when": "not isEmpty(values['default-interval-days']) and values['default-interval-days'] <= 0",
+          "message": {
+            "en": "The interval must be greater than zero.",
+            "fa": "تناوب باید بزرگ‌تر از صفر باشد."
+          },
+          "field": "default-interval-days"
         },
-        "field": "estimated-duration-hours"
-      },
-      {
-        "set": "content",
-        "when": "values['strategy-type'] == 'RunToFailure' and (values['is-hidden-failure'] == true or values['consequence-category'] in ['Safety', 'Environmental', 'Hidden'])",
-        "message": {
-          "en": "Run-to-failure is not permitted when the consequence is {consequence-category}. Select a proactive task or a redesign recommendation.",
-          "fa": "اجرا تا خرابی برای پیامد {consequence-category} مجاز نیست. کار پیشگیرانه یا توصیه‌ی بازطراحی را انتخاب کنید."
+        {
+          "set": "content",
+          "when": "not isEmpty(values['estimated-duration-hours']) and values['estimated-duration-hours'] < 0",
+          "message": {
+            "en": "The value cannot be negative.",
+            "fa": "مقدار نمی‌تواند منفی باشد."
+          },
+          "field": "estimated-duration-hours"
         },
-        "field": "strategy-type"
-      },
-      {
-        "set": "content",
-        "when": "values['strategy-type'] == 'Corrective' and (values['is-hidden-failure'] == true or values['consequence-category'] in ['Safety', 'Environmental', 'Hidden'])",
-        "message": {
-          "en": "A corrective-only strategy is not permitted for a {consequence-category} consequence. A proactive task or redesign is required.",
-          "fa": "برای پیامد {consequence-category} استراتژی صرفاً اصلاحی مجاز نیست. کار پیشگیرانه یا بازطراحی الزامی است."
+        {
+          "set": "content",
+          "when": "values['strategy-type'] == 'RunToFailure' and (values['is-hidden-failure'] == true or values['consequence-category'] in ['Safety', 'Environmental', 'Hidden'])",
+          "message": {
+            "en": "Run-to-failure is not permitted when the consequence is {consequence-category}. Select a proactive task or a redesign recommendation.",
+            "fa": "اجرا تا خرابی برای پیامد {consequence-category} مجاز نیست. کار پیشگیرانه یا توصیه‌ی بازطراحی را انتخاب کنید."
+          },
+          "field": "strategy-type"
         },
-        "field": "strategy-type"
-      },
-      {
-        "set": "content",
-        "when": "values['strategy-type'] in ['Preventive', 'FailureFinding'] and isEmpty(values.frequency) and isEmpty(values['default-interval-days'])",
-        "message": {
-          "en": "A frequency or a default interval is required for this strategy type.",
-          "fa": "برای این نوع استراتژی، تناوب یا فاصله‌ی پیش‌فرض الزامی است."
+        {
+          "set": "content",
+          "when": "values['strategy-type'] == 'Corrective' and (values['is-hidden-failure'] == true or values['consequence-category'] in ['Safety', 'Environmental', 'Hidden'])",
+          "message": {
+            "en": "A corrective-only strategy is not permitted for a {consequence-category} consequence. A proactive task or redesign is required.",
+            "fa": "برای پیامد {consequence-category} استراتژی صرفاً اصلاحی مجاز نیست. کار پیشگیرانه یا بازطراحی الزامی است."
+          },
+          "field": "strategy-type"
         },
-        "field": "frequency"
-      },
-      {
-        "set": "content",
-        "when": "values['strategy-type'] in ['CBM', 'Predictive'] and isEmpty(values['cbm-parameter'])",
-        "message": {
-          "en": "The measured parameter is required for condition-based strategies.",
-          "fa": "پارامتر اندازه‌گیری‌شده برای استراتژی‌های مبتنی بر وضعیت الزامی است."
+        {
+          "set": "content",
+          "when": "values['strategy-type'] in ['Preventive', 'FailureFinding'] and isEmpty(values.frequency) and isEmpty(values['default-interval-days'])",
+          "message": {
+            "en": "A frequency or a default interval is required for this strategy type.",
+            "fa": "برای این نوع استراتژی، تناوب یا فاصله‌ی پیش‌فرض الزامی است."
+          },
+          "field": "frequency"
         },
-        "field": "cbm-parameter"
-      },
-      {
-        "set": "content",
-        "when": "values['strategy-type'] in ['CBM', 'Predictive'] and isEmpty(values['inspection-interval-days']) and isEmpty(values.frequency) and isEmpty(values['default-interval-days'])",
-        "message": {
-          "en": "An inspection interval (or frequency) is required for condition-based strategies.",
-          "fa": "فاصله‌ی بازرسی (یا تناوب) برای استراتژی‌های مبتنی بر وضعیت الزامی است."
+        {
+          "set": "content",
+          "when": "values['strategy-type'] in ['CBM', 'Predictive'] and isEmpty(values['cbm-parameter'])",
+          "message": {
+            "en": "The measured parameter is required for condition-based strategies.",
+            "fa": "پارامتر اندازه‌گیری‌شده برای استراتژی‌های مبتنی بر وضعیت الزامی است."
+          },
+          "field": "cbm-parameter"
         },
-        "field": "inspection-interval-days"
-      },
-      {
-        "set": "content",
-        "when": "not isEmpty(values['pf-interval-days']) and values['pf-interval-days'] <= 0",
-        "message": {
-          "en": "The interval must be greater than zero.",
-          "fa": "تناوب باید بزرگ‌تر از صفر باشد."
+        {
+          "set": "content",
+          "when": "values['strategy-type'] in ['CBM', 'Predictive'] and isEmpty(values['inspection-interval-days']) and isEmpty(values.frequency) and isEmpty(values['default-interval-days'])",
+          "message": {
+            "en": "An inspection interval (or frequency) is required for condition-based strategies.",
+            "fa": "فاصله‌ی بازرسی (یا تناوب) برای استراتژی‌های مبتنی بر وضعیت الزامی است."
+          },
+          "field": "inspection-interval-days"
         },
-        "field": "pf-interval-days"
-      },
-      {
-        "set": "content",
-        "when": "not isEmpty(values['inspection-interval-days']) and values['inspection-interval-days'] <= 0",
-        "message": {
-          "en": "The interval must be greater than zero.",
-          "fa": "تناوب باید بزرگ‌تر از صفر باشد."
+        {
+          "set": "content",
+          "when": "not isEmpty(values['pf-interval-days']) and values['pf-interval-days'] <= 0",
+          "message": {
+            "en": "The interval must be greater than zero.",
+            "fa": "تناوب باید بزرگ‌تر از صفر باشد."
+          },
+          "field": "pf-interval-days"
         },
-        "field": "inspection-interval-days"
-      },
-      {
-        "set": "content",
-        "when": "not isEmpty(values['pf-interval-days']) and not isEmpty(values['inspection-interval-days']) and values['inspection-interval-days'] > values['pf-interval-days']",
-        "message": {
-          "en": "The inspection interval cannot exceed the P-F interval.",
-          "fa": "فاصله‌ی بازرسی نمی‌تواند از فاصله‌ی P-F بیشتر باشد."
+        {
+          "set": "content",
+          "when": "not isEmpty(values['inspection-interval-days']) and values['inspection-interval-days'] <= 0",
+          "message": {
+            "en": "The interval must be greater than zero.",
+            "fa": "تناوب باید بزرگ‌تر از صفر باشد."
+          },
+          "field": "inspection-interval-days"
         },
-        "field": "inspection-interval-days"
-      },
-      {
-        "set": "content",
-        "when": "isEmpty(values['equipment-class']) and isEmpty(values.equipment)",
-        "message": {
-          "en": "The equipment class is required.",
-          "fa": "کلاس تجهیز الزامی است."
+        {
+          "set": "content",
+          "when": "not isEmpty(values['pf-interval-days']) and not isEmpty(values['inspection-interval-days']) and values['inspection-interval-days'] > values['pf-interval-days']",
+          "message": {
+            "en": "The inspection interval cannot exceed the P-F interval.",
+            "fa": "فاصله‌ی بازرسی نمی‌تواند از فاصله‌ی P-F بیشتر باشد."
+          },
+          "field": "inspection-interval-days"
         },
-        "field": "equipment-class"
-      },
-      {
-        "set": "content",
-        "when": "not isEmpty(values['equipment-class']) and counts.active == 0",
-        "message": {
-          "en": "The equipment class was not found or is inactive.",
-          "fa": "کلاس تجهیز یافت نشد یا غیرفعال است."
+        {
+          "set": "content",
+          "when": "isEmpty(values['equipment-class']) and isEmpty(values.equipment)",
+          "message": {
+            "en": "The equipment class is required.",
+            "fa": "کلاس تجهیز الزامی است."
+          },
+          "field": "equipment-class"
         },
-        "field": "equipment-class",
-        "counts": {
-          "active": {
-            "entity": "EquipmentClass",
-            "match": {
-              "EquipmentClassId": "equipment-class"
-            },
-            "where": {
-              "IsActive": true
+        {
+          "set": "content",
+          "when": "not isEmpty(values['equipment-class']) and counts.active == 0",
+          "message": {
+            "en": "The equipment class was not found or is inactive.",
+            "fa": "کلاس تجهیز یافت نشد یا غیرفعال است."
+          },
+          "field": "equipment-class",
+          "counts": {
+            "active": {
+              "entity": "EquipmentClass",
+              "match": {
+                "EquipmentClassId": "equipment-class"
+              },
+              "where": {
+                "IsActive": true
+              }
             }
           }
-        }
-      },
-      {
-        "set": "content",
-        "when": "not isEmpty(values['failure-mode']) and counts.active == 0",
-        "message": {
-          "en": "The failure mode was not found in the catalogue or is inactive.",
-          "fa": "حالت خرابی در کاتالوگ یافت نشد یا غیرفعال است."
         },
-        "field": "failure-mode",
-        "counts": {
-          "active": {
-            "entity": "FailureMode",
-            "match": {
-              "FailureModeId": "failure-mode"
-            },
-            "where": {
-              "IsActive": true
+        {
+          "set": "content",
+          "when": "not isEmpty(values['failure-mode']) and counts.active == 0",
+          "message": {
+            "en": "The failure mode was not found in the catalogue or is inactive.",
+            "fa": "حالت خرابی در کاتالوگ یافت نشد یا غیرفعال است."
+          },
+          "field": "failure-mode",
+          "counts": {
+            "active": {
+              "entity": "FailureMode",
+              "match": {
+                "FailureModeId": "failure-mode"
+              },
+              "where": {
+                "IsActive": true
+              }
             }
           }
-        }
-      },
-      {
-        "set": "content",
-        "when": "not isEmpty(values['failure-mode']) and not isEmpty(values['equipment-class']) and counts.fits == 0",
-        "message": {
-          "en": "The failure mode does not belong to the selected equipment class.",
-          "fa": "حالت خرابی متعلق به کلاس تجهیز انتخاب‌شده نیست."
         },
-        "field": "failure-mode",
-        "counts": {
-          "fits": {
-            "recordType": "maintenance.failure-mode",
-            "where": {
-              "id": "param:failure-mode",
-              "equipment-class": {
-                "inTree": {
-                  "entity": "EquipmentClass",
-                  "parent": "ParentEquipmentClassId",
-                  "of": "param:equipment-class",
-                  "side": "up",
-                  "orEmpty": true
+        {
+          "set": "content",
+          "when": "not isEmpty(values['failure-mode']) and not isEmpty(values['equipment-class']) and counts.fits == 0",
+          "message": {
+            "en": "The failure mode does not belong to the selected equipment class.",
+            "fa": "حالت خرابی متعلق به کلاس تجهیز انتخاب‌شده نیست."
+          },
+          "field": "failure-mode",
+          "counts": {
+            "fits": {
+              "recordType": "maintenance.failure-mode",
+              "where": {
+                "id": "param:failure-mode",
+                "equipment-class": {
+                  "inTree": {
+                    "entity": "EquipmentClass",
+                    "parent": "ParentEquipmentClassId",
+                    "of": "param:equipment-class",
+                    "side": "up",
+                    "orEmpty": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "set": "content",
+          "when": "not isEmpty(values['failure-cause']) and counts.active == 0",
+          "message": {
+            "en": "The failure cause was not found or is inactive.",
+            "fa": "علت خرابی یافت نشد یا غیرفعال است."
+          },
+          "field": "failure-cause",
+          "counts": {
+            "active": {
+              "entity": "FailureCause",
+              "match": {
+                "FailureCauseId": "failure-cause"
+              },
+              "where": {
+                "IsActive": true
+              }
+            }
+          }
+        },
+        {
+          "set": "content",
+          "when": "not isEmpty(values['owner-discipline']) and counts.active == 0",
+          "message": {
+            "en": "The discipline was not found or is inactive.",
+            "fa": "رشته یافت نشد یا غیرفعال است."
+          },
+          "field": "owner-discipline",
+          "counts": {
+            "active": {
+              "entity": "Discipline",
+              "match": {
+                "DisciplineId": "owner-discipline"
+              },
+              "where": {
+                "IsActive": true
+              }
+            }
+          }
+        },
+        {
+          "set": "content",
+          "when": "counts.same > 0",
+          "message": {
+            "en": "An active strategy with the same class, failure mode and type already exists.",
+            "fa": "استراتژی فعالی با همین کلاس، حالت خرابی و نوع از قبل وجود دارد."
+          },
+          "field": "failure-mode",
+          "counts": {
+            "same": {
+              "recordType": "maintenance.strategy",
+              "match": {
+                "equipment-class": "equipment-class",
+                "failure-mode": "failure-mode",
+                "strategy-type": "strategy-type"
+              },
+              "where": {
+                "is-active": true,
+                "status": {
+                  "in": [
+                    "Draft",
+                    "InReview",
+                    "Approved",
+                    "Active"
+                  ]
+                },
+                "family-id": {
+                  "ne": "param:family-id"
                 }
               }
             }
           }
         }
-      },
-      {
-        "set": "content",
-        "when": "not isEmpty(values['failure-cause']) and counts.active == 0",
-        "message": {
-          "en": "The failure cause was not found or is inactive.",
-          "fa": "علت خرابی یافت نشد یا غیرفعال است."
-        },
-        "field": "failure-cause",
-        "counts": {
-          "active": {
-            "entity": "FailureCause",
-            "match": {
-              "FailureCauseId": "failure-cause"
-            },
-            "where": {
-              "IsActive": true
-            }
-          }
-        }
-      },
-      {
-        "set": "content",
-        "when": "not isEmpty(values['owner-discipline']) and counts.active == 0",
-        "message": {
-          "en": "The discipline was not found or is inactive.",
-          "fa": "رشته یافت نشد یا غیرفعال است."
-        },
-        "field": "owner-discipline",
-        "counts": {
-          "active": {
-            "entity": "Discipline",
-            "match": {
-              "DisciplineId": "owner-discipline"
-            },
-            "where": {
-              "IsActive": true
-            }
-          }
-        }
-      },
-      {
-        "set": "content",
-        "when": "counts.same > 0",
-        "message": {
-          "en": "An active strategy with the same class, failure mode and type already exists.",
-          "fa": "استراتژی فعالی با همین کلاس، حالت خرابی و نوع از قبل وجود دارد."
-        },
-        "field": "failure-mode",
-        "counts": {
-          "same": {
-            "recordType": "maintenance.strategy",
-            "match": {
-              "equipment-class": "equipment-class",
-              "failure-mode": "failure-mode",
-              "strategy-type": "strategy-type"
-            },
-            "where": {
-              "is-active": true,
-              "status": {
-                "in": [
-                  "Draft",
-                  "InReview",
-                  "Approved",
-                  "Active"
-                ]
-              },
-              "family-id": {
-                "ne": "param:family-id"
-              }
-            }
-          }
-        }
-      }
-    ],
+      ]
+    },
     "access": {
       "everyone": [
         "read",

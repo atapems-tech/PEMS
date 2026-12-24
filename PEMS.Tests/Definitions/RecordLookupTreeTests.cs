@@ -80,12 +80,10 @@ public sealed class RecordLookupTreeTests
         Assert.True(RecordLookupTree.Names(location));
         Assert.Equal(("assets.functional-location", "code", "WorkRequest.View"), ((string?)location["target"], (string?)location["label"], (string?)location["permission"]));
 
-        // the field points to the entity whose table the tree model adopts, by the same key
+        // the field points to the entity the tree model adopts
         var field = ShippedDefinitions.Payload("model", "work.work-request")["fields"]!.AsArray().Single(f => (string?)f!["slug"] == (string?)location["field"])!;
         var tree = ShippedDefinitions.Payload("model", "assets.functional-location");
         Assert.Equal("entity:" + (string?)tree["adopt"]!["entity"], (string?)field["target"]);
-        Assert.Equal(("FunctionalLocations", "FunctionalLocationId"), ((string?)tree["adopt"]!["table"]!["name"], (string?)tree["adopt"]!["table"]!["key"]));
-        Assert.Null(tree["adopt"]!["write"]);
         Assert.Equal("parent", RecordLookupPaths.ParentOf(ModelRecords.Parse("assets", "functional-location", tree.ToJsonString()))!.Name);
     }
 

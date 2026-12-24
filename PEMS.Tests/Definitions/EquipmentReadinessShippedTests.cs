@@ -118,7 +118,7 @@ public sealed class EquipmentReadinessShippedTests
     public void The_backlog_leaves_out_classes_without_equipment_and_ranks_a_class_with_a_basis_first()
     {
         var rows = Rows(("class-rows", [Class(1, "With template"), Class(2, "Without basis"), Class(3, "Empty")]), ("class-all-rows", [Class(1, "With template"), Class(2, "Without basis"), Class(3, "Empty")]),
-            ("rcm-class-equipment", [Row(("equipmentClassId", 1), ("count", 2)), Row(("equipmentClassId", 2), ("count", 20))]), ("class-pm-template-rows", [Row(("id", 20), ("equipmentClassId", 1))]),
+            ("rcm-class-equipment", [Row(("equipmentClassId", 1), ("count", 2)), Row(("equipmentClassId", 2), ("count", 20))]), ("class-pm-template-rows", [Row(("pMTemplateId", 20), ("equipmentClassId", 1))]),
             Units(Unit(1), Unit(2)), Assessed).Read("cmms-readiness-classes");
 
         Assert.Equal(["WITH_TEMPLATE", "WITHOUT_BASIS"], rows.Select(r => (string)r["code"]!));

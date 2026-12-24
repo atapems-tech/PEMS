@@ -239,7 +239,7 @@ public sealed class PmPlanGenerationShippedTests
         Assert.DoesNotContain(map, m => (string?)m.Value == "work-order-number");
         Assert.DoesNotContain(Parameters(Generate)["steps"]!.AsArray(), s => (string?)s!["handler"] == "workflow.start");
         var history = Step(Generate, "history");
-        Assert.Equal(("step:order.status", "literal:Governed after generation"), ((string?)history["values"]!["to"], (string?)history["values"]!["reason"]));
+        Assert.Equal(("literal:Open", "literal:Governed after generation"), ((string?)history["values"]!["to"], (string?)history["values"]!["reason"]));
         foreach (var model in new[] { "work.work-order", "work.work-order-status" })
             Assert.Equal(Edit, (string?)ShippedDefinitions.Payload("model", model)["gates"]!["fromPlan"]!["permission"]);
 
@@ -267,7 +267,7 @@ public sealed class PmPlanGenerationShippedTests
         Assert.Equal(("step:plan.job-plan", "step:order.id"), ((string?)step["values"]!["jobPlan"], (string?)step["values"]!["parentId"]));
 
         // record.createFrom copies the active rows only: a task has the flag, a skill and a material have none (every row counts as active)
-        var adopt = ShippedDefinitions.Payload("model", from)["storage"]!["adopt"]!;
+        var adopt = ShippedDefinitions.Payload("model", from)["adopt"]!;
         Assert.Equal(name == "tasks" ? "IsActive" : null, (string?)adopt["system"]!["is-active"]);
         Assert.False((bool)adopt["write"]!);
         var (own, copied) = (Type(target), Type(from));
@@ -309,8 +309,8 @@ public sealed class PmPlanGenerationShippedTests
     public void The_strategy_of_a_plan_is_a_read_only_view_for_the_generation()
     {
         var model = ShippedDefinitions.Payload("model", "work.plan-strategy");
-        Assert.Equal("MaintenanceStrategies", (string?)model["storage"]!["adopt"]!["table"]!["name"]);
-        Assert.Null(model["storage"]!["adopt"]!["write"]);
+        Assert.Equal("MaintenanceStrategies", (string?)model["adopt"]!["table"]!["name"]);
+        Assert.Null(model["adopt"]!["write"]);
         Assert.Equal([Edit], model["rowAccess"]!["rules"]!.AsArray().Select(r => (string?)r!["permission"]));
     }
 }

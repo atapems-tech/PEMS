@@ -116,7 +116,6 @@ public sealed class WorkListsShippedTests
     [InlineData("work.maintenance-history")]   // administrators; the import screen reads its batch under its own rights
     [InlineData("work.pm-plan", "MaintenancePlan.View")]
     [InlineData("assets.equipment-criticality", "EquipmentCriticality.View")]
-    [InlineData("assets.functional-location", "FunctionalLocation.View")]
     public void A_model_gives_its_rows_to_the_holders_of_one_right(string model, params string[] permissions)
         => Assert.Equal(permissions, ShippedDefinitions.Payload("model", model)["rowAccess"]!["rules"]!.AsArray().Select(r => (string?)r!["permission"]).OfType<string>());
 

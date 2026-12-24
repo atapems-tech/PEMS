@@ -2136,6 +2136,7 @@
                 "handler": "record.update-where",
                 "parameters": {
                   "recordType": "maintenance.strategy-assignment",
+                  "permission": "MaintenanceStrategy.Approve",
                   "where": {
                     "id": "param:assignmentId",
                     "is-active": true,
@@ -2303,6 +2304,7 @@
                 "handler": "record.update-where",
                 "parameters": {
                   "recordType": "maintenance.strategy-assignment",
+                  "permission": "MaintenanceStrategy.Approve",
                   "where": {
                     "id": "param:assignmentId",
                     "is-active": true,
@@ -2506,6 +2508,7 @@
                 "handler": "record.update-where",
                 "parameters": {
                   "recordType": "maintenance.strategy-assignment",
+                  "permission": "MaintenanceStrategy.Edit",
                   "where": {
                     "id": "param:assignmentId",
                     "is-active": true
@@ -2593,6 +2596,7 @@
                 "handler": "record.update-where",
                 "parameters": {
                   "recordType": "maintenance.strategy",
+                  "permission": "MaintenanceStrategy.Approve",
                   "where": {
                     "id": "param:id",
                     "is-active": true
@@ -2627,6 +2631,7 @@
                 "handler": "record.update-where",
                 "parameters": {
                   "recordType": "maintenance.strategy-assignment",
+                  "permission": "MaintenanceStrategy.Approve",
                   "where": {
                     "strategy": "param:id",
                     "is-active": true
@@ -3079,6 +3084,7 @@
                 "handler": "record.update-where",
                 "parameters": {
                   "recordType": "maintenance.strategy-assignment",
+                  "permission": "MaintenanceStrategy.Approve",
                   "where": {
                     "id": "param:assignmentId",
                     "is-active": true

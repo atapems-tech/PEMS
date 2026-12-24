@@ -832,7 +832,7 @@ public static class ModelRecords
                     // SCRUM-1284: a numbered text field, filled inside the insert as a record type's (RecordNumbering); a pattern that does not validate is never read, so the insert never works out a wrong prefix
                     Numbering = type == "text" && EntityJson.Str(f["numbering"]) is { } numbering && (RecordNumbering.ModelPattern.IsMatch(numbering) || RecordNumbers.IsComposed(numbering)) ? numbering : null,   // SCRUM-1302 (A9): with lookup tokens
                     NumberingCases = type == "text" && f["numbering"] is not null ? FieldNormalize.NumberingCases(f["numberingWhen"]) : null,   // SCRUM-1130
-                    Scheme = type == "text" && f["numbering"] is null ? RecordNumberScheme.Parse(f[RecordNumberScheme.Property]) : null,   // SCRUM-1250 (ERP round 1)
+                    Scheme = type == "text" ? RecordNumberScheme.Parse(f[RecordNumberScheme.Property]) : null,   // SCRUM-1250 (ERP round 1)
                     NumberingScope = type == "text" && EntityJson.Str(f["numbering"]) is { } scoped && RecordNumbering.ModelPattern.IsMatch(scoped) ? FieldNormalize.NumberingScope(f["numberingScope"]) : null,   // SCRUM-1250: the sequence per value of these fields
                     // SCRUM-1302 (A13): the field formats of stream E's components (rich text, file, rank)
                     Format = type == "text" && RecordHtml.IsHtml(EntityJson.Str(f["format"])) ? RecordHtml.Format : null,

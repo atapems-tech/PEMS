@@ -50,8 +50,9 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         Ctx.SaveChanges();
         EquipmentId = Ctx.Equipments.First().EquipmentId;
 
-        // the roles of the other modules the shipped set grants to; its own roles (MNT.*, OPS.*) are made by the set
-        foreach (var r in new[] { SystemRoles.DisciplineEngineer, SystemRoles.EngineeringSupervisor, SystemRoles.EngineeringManager, SystemRoles.MaintenanceEngineer, "Viewer" })
+        // the roles the shipped set grants to: the role catalog makes them at start
+        foreach (var r in new[] { "MNT.Manager", "MNT.PlanningHead", "MNT.PlanningExpert", "MNT.DisciplineHead", "MNT.SeniorExpert", "MNT.Expert", "OPS.IssueAuthority",
+            SystemRoles.DisciplineEngineer, SystemRoles.EngineeringSupervisor, SystemRoles.EngineeringManager, SystemRoles.MaintenanceEngineer, "Viewer" })
             Ctx.Roles.Add(new ApplicationRole { Name = r, NormalizedName = r.ToUpperInvariant() });
         Ctx.SaveChanges();
         ShippedPermissionSets.ApplyAsync(Ctx, AccessSet).GetAwaiter().GetResult();
@@ -277,12 +278,13 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
                 var catalog = PEMS.Web.Definitions.EntityCatalog.Default();
                 return [new PEMS.Web.Definitions.EntityCreateAction(scopes, catalog), new PEMS.Web.Definitions.EntityUpdateAction(scopes, catalog), new PEMS.Web.Definitions.EntityDeleteAction(scopes, catalog),
                     new PEMS.Web.Definitions.EntityReadAction(scopes, catalog), new PEMS.Web.Definitions.PhaseCheckStep(scopes), new PEMS.Web.Definitions.PhaseRecordStep(scopes),
-                    new PEMS.Web.Definitions.ValuesComputeStep(), new PEMS.Web.Definitions.PersonReadStep(scopes), new PEMS.Web.Definitions.WorkflowExecuteAction(scopes), .. PEMS.Tests.TestSupport.InMemoryRecordSteps.All(scopes)];
+                    new PEMS.Web.Definitions.ValuesComputeStep(), new PEMS.Web.Definitions.PersonReadStep(scopes), .. PEMS.Tests.TestSupport.InMemoryRecordSteps.All(scopes)];
             })
             .BuildServiceProvider();
         PEMS.Web.Definitions.IActionHandler handler = (string?)payload["handler"] == "action.steps"
             ? new PEMS.Web.Definitions.StepsAction(services, new NoTransaction())
-            : new PEMS.Web.Definitions.OperationInvokeAction(services.GetRequiredService<IServiceScopeFactory>(),
+            : services.GetRequiredService<IEnumerable<PEMS.Web.Definitions.IActionHandler>>().FirstOrDefault(h => h.Key == (string?)payload["handler"])   // an action that is one step
+            ?? new PEMS.Web.Definitions.OperationInvokeAction(services.GetRequiredService<IServiceScopeFactory>(),
                 PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));
         return await handler.ExecuteAsync(new PEMS.Web.Definitions.ActionInvocation(
             values.ToDictionary(v => v.Name, v => v.Value), "en", who.Roles.ToList(), userName, parameters, "10.0.0.9", null), CancellationToken.None);

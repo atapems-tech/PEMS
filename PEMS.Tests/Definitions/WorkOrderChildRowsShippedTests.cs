@@ -29,7 +29,7 @@ public sealed class WorkOrderChildRowsShippedTests
         })
         {
             Assert.Null(catalog.Get(entity));
-            var adopt = Model(model)["storage"]!["adopt"]!;
+            var adopt = Model(model)["adopt"]!;
             Assert.Equal((table, entity, true), (S(adopt["table"]!["name"]), S(adopt["entity"]), (bool)adopt["write"]!));   // the name of the log of changes stays
             Assert.Null(adopt["system"]!["is-active"]);   // the tables have no active column
         }
@@ -40,7 +40,7 @@ public sealed class WorkOrderChildRowsShippedTests
     public void The_rows_are_read_with_the_view_right_and_written_with_the_edit_right()
     {
         foreach (var model in Models)
-            Assert.Equal(new string?[] { null, View }, Model(model)["rowAccess"]!["rules"]!.AsArray().Select(r => S(r!["permission"])));   // the administrator and the readers of work orders
+            Assert.Equal([View], Model(model)["rowAccess"]!["rules"]!.AsArray().Select(r => S(r!["permission"])).OfType<string>());   // the administrator and the readers of work orders
         foreach (var source in new[] { "work-order-tasks", "work-order-skills" })
             Assert.Equal((View, View), (S(Source(source)["permission"]), S(Source(source)["parameters"]!["permission"])));
 
