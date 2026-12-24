@@ -62,7 +62,7 @@ public class StoreRequisitionLineConfiguration : IEntityTypeConfiguration<StoreR
         builder.HasOne(x => x.MaterialItem).WithMany().HasForeignKey(x => x.MaterialItemId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(x => x.Uom).WithMany().HasForeignKey(x => x.UomId).OnDelete(DeleteBehavior.Restrict);
         // SCRUM-472: NoAction in the database (a cascade/set-null would give SQL Server two paths from WorkOrders);
-        // removing a work-order material line that a requisition already supplies is refused in WarehouseIntakeService.
+        // removing a work-order material line that a requisition already supplies is refused in WorkOrderChildService.
         builder.HasOne(x => x.WorkOrderMaterial).WithMany().HasForeignKey(x => x.WorkOrderMaterialId).OnDelete(DeleteBehavior.ClientSetNull);
         builder.HasIndex(x => x.WorkOrderMaterialId);
     }

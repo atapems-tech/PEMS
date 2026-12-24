@@ -76,9 +76,23 @@ public static class RecordSideRows
             var links = table.Links[slug];
             statements.Add(new SideStatement($"DELETE FROM {links.Links} WHERE {links.Key} = @p0 AND {links.Value} IS NOT NULL;", [id]));
             var fixedValues = links.Set.OrderBy(w => w.Key, StringComparer.Ordinal).ToList();
+            var place = 0;
+            if (links.Text is { } text)   // SCRUM-1069: named texts, one line each
+            {
+                foreach (var (name, value) in links.Lines(posted))
+                {
+                    place++;
+                    statements.Add(new SideStatement($"INSERT INTO {links.Links} ({links.Key}, {links.Value}, {text}{(links.Order is null ? "" : ", " + links.Order)}{string.Concat(fixedValues.Select(w => ", " + w.Key))}) VALUES (@p0, @p1, @p2{(links.Order is null ? "" : ", " + place.ToString(CultureInfo.InvariantCulture))}{string.Concat(fixedValues.Select(w => ", " + ModelAdoptions.Literal(w.Value)))});",
+                        [id, name, value]));
+                }
+                continue;
+            }
             foreach (var linked in links.Ids(posted, id))
-                statements.Add(new SideStatement($"INSERT INTO {links.Links} ({links.Key}, {links.Value}{string.Concat(fixedValues.Select(w => ", " + w.Key))}) VALUES (@p0, @p1{string.Concat(fixedValues.Select(w => ", " + (w.Value == "{now}" ? "SYSDATETIME()" : ModelAdoptions.Literal(w.Value))))});",   // SCRUM-1080: {now}, the time of the link
+            {
+                place++;   // SCRUM-1067: a list that keeps its order writes the place of each id
+                statements.Add(new SideStatement($"INSERT INTO {links.Links} ({links.Key}, {links.Value}{(links.Order is null ? "" : ", " + links.Order)}{string.Concat(fixedValues.Select(w => ", " + w.Key))}) VALUES (@p0, @p1{(links.Order is null ? "" : ", " + place.ToString(CultureInfo.InvariantCulture))}{string.Concat(fixedValues.Select(w => ", " + (w.Value == "{now}" ? "SYSDATETIME()" : ModelAdoptions.Literal(w.Value))))});",
                     [id, linked]));
+            }
         }
         return statements;
     }

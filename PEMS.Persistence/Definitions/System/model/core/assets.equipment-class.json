@@ -1,0 +1,126 @@
+{
+  "kind": "model",
+  "key": "assets.equipment-class",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Equipment class",
+    "fa": "کلاس تجهیز"
+  },
+  "description": {
+    "en": "The reference list of equipment classes on the EquipmentClasses table; read only here (its seeder and master data page write it).",
+    "fa": "فهرست مرجع کلاس‌های تجهیز روی جدول EquipmentClasses؛ در این مدل فقط خواندنی است."
+  },
+  "payload": {
+    "model": {
+      "module": "assets",
+      "slug": "equipment-class",
+      "titleField": "name"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "EquipmentClass",
+        "table": {
+          "name": "EquipmentClasses",
+          "key": "EquipmentClassId"
+        },
+        "write": false,
+        "columns": {
+          "code": "Code",
+          "name": "Name",
+          "name-fa": "NameFa",
+          "description": "Description",
+          "parent": "ParentEquipmentClassId",
+          "display-order": "DisplayOrder"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 50,
+        "required": true
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "name-fa",
+        "type": "text",
+        "title": {
+          "en": "Persian name",
+          "fa": "نام فارسی"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "parent",
+        "type": "lookup",
+        "title": {
+          "en": "Parent class",
+          "fa": "کلاس والد"
+        },
+        "target": "assets.equipment-class",
+        "tree": true,
+        "maxDepth": 20
+      },
+      {
+        "slug": "display-order",
+        "type": "number",
+        "title": {
+          "en": "Order",
+          "fa": "ترتیب"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "MaintenanceMasterData.View"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -86,6 +86,12 @@ public class CartableSettingsServicesTests
     // ------------------------------------------------------------------ routing rules
     private static LetterRoutingRuleService Rules(PEMSDbContext ctx) => new(ctx, Org(ctx), new RecordingReferrals(ctx));
 
+    private static async Task StoreAsync(PEMSDbContext ctx, LetterRoutingRule rule)
+    {
+        ctx.LetterRoutingRules.Add(rule);
+        await ctx.SaveChangesAsync();
+    }
+
     private sealed class RecordingReferrals : PEMS.Application.Interfaces.ILetterReferralService
     {
         private readonly PEMSDbContext _ctx;
@@ -103,41 +109,13 @@ public class CartableSettingsServicesTests
     }
 
     [Fact]
-    public async Task RoutingRule_SaveValidatesConditionsActionsAndSubordinateTarget()
-    {
-        var ctx = World(nameof(RoutingRule_SaveValidatesConditionsActionsAndSubordinateTarget));
-        ctx.Tags.AddRange(new Tag { TagId = 1, Name = "Org" }, new Tag { TagId = 2, Name = "Theirs", OwnerUserId = U1 });
-        await ctx.SaveChangesAsync();
-        var svc = Rules(ctx);
-
-        Assert.Equal("Rule_Err_Name", (await svc.SaveAsync(new LetterRoutingRuleDto { MatchPriority = "Urgent", StarLetter = true }, U2)).ErrorKey);
-        Assert.Equal("Rule_Err_NoCondition", (await svc.SaveAsync(new LetterRoutingRuleDto { Name = "r", StarLetter = true }, U2)).ErrorKey);
-        Assert.Equal("Rule_Err_NoAction", (await svc.SaveAsync(new LetterRoutingRuleDto { Name = "r", MatchPriority = "Urgent" }, U2)).ErrorKey);
-        Assert.Equal("Rule_Err_Tag", (await svc.SaveAsync(new LetterRoutingRuleDto { Name = "r", MatchPriority = "Urgent", ApplyTagId = 2 }, U2)).ErrorKey);   // برچسب شخصی دیگری
-        // ارجاع فقط به زیردست: کارمند 2 زیردست 3 را دارد، ولی مدیر (1) زیردست 2 نیست از دید 2
-        Assert.Equal("Rule_Err_NotSubordinate", (await svc.SaveAsync(new LetterRoutingRuleDto { Name = "r", MatchPriority = "Urgent", ReferToEmployeeId = 1 }, U2)).ErrorKey);
-        Assert.Equal("Rule_Err_NotSubordinate", (await svc.SaveAsync(new LetterRoutingRuleDto { Name = "r", MatchPriority = "Urgent", ReferToEmployeeId = 5 }, U2)).ErrorKey);
-        var ok = await svc.SaveAsync(new LetterRoutingRuleDto { Name = "urgent to 3", MatchPriority = "Urgent", ReferToEmployeeId = 3, ApplyTagId = 1, StarLetter = true }, U2);
-        Assert.True(ok.Success);
-
-        var list = await svc.GetAsync(U2);
-        Assert.Equal("Org", Assert.Single(list).ApplyTagName);
-        Assert.Empty(await svc.GetAsync(U3));
-        Assert.False((await svc.SetActiveAsync(ok.Id, false, U3)).Success);   // قانون شخصی دیگری
-        Assert.False((await svc.DeleteAsync(ok.Id, U3)).Success);
-        Assert.True((await svc.SetActiveAsync(ok.Id, false, U2)).Success);
-        Assert.True((await svc.DeleteAsync(ok.Id, U2)).Success);
-    }
-
-    [Fact]
     public async Task RoutingRule_AppliesTagStarAndReferralToSubordinate_OnlyWhenMatching()
     {
         var ctx = World(nameof(RoutingRule_AppliesTagStarAndReferralToSubordinate_OnlyWhenMatching));
         ctx.Tags.Add(new Tag { TagId = 1, Name = "Urgent-inbox" });
         await ctx.SaveChangesAsync();
         var svc = Rules(ctx);
-        var rule = await svc.SaveAsync(new LetterRoutingRuleDto { Name = "urgent", MatchPriority = "Urgent", ApplyTagId = 1, StarLetter = true, ReferToEmployeeId = 3, ReferInstruction = "بررسی شود" }, U2);
-        Assert.True(rule.Success);
+        await StoreAsync(ctx, new LetterRoutingRule { Name = "urgent", MatchPriority = "Urgent", ApplyTagId = 1, StarLetter = true, ReferToEmployeeId = 3, ReferInstruction = "بررسی شود", OwnerUserId = U2 });
 
         var normal = Sent(ctx, U1, new[] { 2 }, priority: "Normal");
         Assert.Equal(0, await svc.ApplyToArrivedLetterAsync(normal.LetterId));
@@ -162,7 +140,7 @@ public class CartableSettingsServicesTests
     {
         var ctx = World(nameof(RoutingRule_DoesNotRunForPreSendOrInvisibleOrNotRecipient_AndNeverThrows));
         var svc = Rules(ctx);
-        await svc.SaveAsync(new LetterRoutingRuleDto { Name = "all urgent", MatchPriority = "Urgent", StarLetter = true }, U2);
+        await StoreAsync(ctx, new LetterRoutingRule { Name = "all urgent", MatchPriority = "Urgent", StarLetter = true, OwnerUserId = U2 });
 
         var draft = Sent(ctx, U1, new[] { 2 }, priority: "Urgent", status: "Draft");
         var otherRecipient = Sent(ctx, U1, new[] { 5 }, priority: "Urgent");
@@ -177,28 +155,10 @@ public class CartableSettingsServicesTests
     {
         var ctx = World(nameof(RoutingRule_RespectsConfidentialityOfOwner));
         var svc = Rules(ctx);
-        await svc.SaveAsync(new LetterRoutingRuleDto { Name = "mark", MatchPriority = "Urgent", StarLetter = true }, U2);
+        await StoreAsync(ctx, new LetterRoutingRule { Name = "mark", MatchPriority = "Urgent", StarLetter = true, OwnerUserId = U2 });
         // کاربر ۲ گیرنده‌ی نامه‌ی محرمانه است → می‌بیند → اجرا می‌شود (گیرنده بودن اجازه‌ی دیدن می‌دهد)
         var secret = Sent(ctx, U1, new[] { 2 }, priority: "Urgent", conf: "Restricted");
         Assert.Equal(1, await svc.ApplyToArrivedLetterAsync(secret.LetterId));
-    }
-
-    // ------------------------------------------------------------------ settings
-    [Fact]
-    public async Task UserSettings_PersistSanitized_PerUser()
-    {
-        var ctx = World(nameof(UserSettings_PersistSanitized_PerUser));
-        var svc = new LetterUserSettingsService(ctx);
-        Assert.Equal("flat", (await svc.GetAsync(U1)).View);
-
-        await svc.SaveAsync(U1, new LetterUserSettingsRules.Settings { View = "thread", Density = "dense", HiddenColumns = new() { "priority", "evil" }, PageSize = 100 });
-        var s = await svc.GetAsync(U1);
-        Assert.Equal("thread", s.View);
-        Assert.Equal(new[] { "priority" }, s.HiddenColumns);
-        Assert.Equal("flat", (await svc.GetAsync(U2)).View);
-
-        await svc.SaveAsync(U1, new LetterUserSettingsRules.Settings { View = "flat" });
-        Assert.Single(ctx.LetterUserSettings);   // upsert، نه ردیف جدید
     }
 
     // ------------------------------------------------------------------ report / SLA

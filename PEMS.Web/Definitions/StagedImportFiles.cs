@@ -54,7 +54,7 @@ public static class StagedImportFiles
     /// then the <c>template.example</c> row (field to value) when given. A column fixed by position goes to that column; the others fill the
     /// free columns in order (the order of <c>template.order</c> when given, a list of fields or headers). The sheet is named by <c>sheets.name</c>, else "Import". Null when the profile has no usable column.
     /// </summary>
-    public static byte[]? Template(JsonObject parameters)
+    public static byte[]? Template(JsonObject parameters, IReadOnlyList<StagedImportRelations.Sheet>? references = null)
     {
         var columns = Columns(parameters);
         if (columns.Count == 0) return null;
@@ -83,6 +83,14 @@ public static class StagedImportFiles
         }
         ws.Row(headerRow).Style.Font.Bold = true;
         ws.Columns().AdjustToContents();
+        foreach (var reference in references ?? [])   // SCRUM-1111 (ERP finish B3): the lists the file may name, for the one who fills it
+        {
+            var sheet = wb.AddWorksheet(SheetName(reference.Name) ?? "Reference");
+            for (var c = 0; c < reference.Headers.Count; c++) sheet.Cell(1, c + 1).Value = reference.Headers[c];
+            sheet.Row(1).Style.Font.Bold = true;
+            for (var r = 0; r < reference.Rows.Count; r++)
+                for (var c = 0; c < reference.Rows[r].Count; c++) sheet.Cell(r + 2, c + 1).Value = reference.Rows[r][c];
+        }
         return Save(wb);
     }
 
@@ -257,12 +265,12 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : IA
         var (target, profile, refusal, may) = await StagedImportFileActions.OpenAsync(scope.ServiceProvider, invocation, ct);
         if (refusal is not null) return ActionOutcome.Refused(refusal);
         if (!may) return ActionOutcome.Refused(StagedImportFileActions.Msg("You do not have permission to import into this register.", "اجازه‌ی ایمپورت در این فهرست را ندارید."));
-        return Download(p!, profile!, target!.Key);
+        return Download(p!, profile!, target!.Key, await StagedImportRelations.ReferencesAsync(scope.ServiceProvider, profile!, invocation, ct));
     }
 
-    private static ActionOutcome Download(JsonObject p, JsonObject profile, string? targetKey)
+    private static ActionOutcome Download(JsonObject p, JsonObject profile, string? targetKey, IReadOnlyList<StagedImportRelations.Sheet>? references = null)
     {
-        if (StagedImportFiles.Template(profile) is not { } bytes)
+        if (StagedImportFiles.Template(profile, references) is not { } bytes)
             return ActionOutcome.Refused(StagedImportFileActions.Msg("The import has no columns for a template.", "ایمپورت ستونی برای قالب ندارد."));
         var name = EntityJson.Str(p["fileName"]) is { } fileName ? fileName + ".xlsx" : (EntityJson.Str(p["profile"]) ?? targetKey ?? "import") + "-template.xlsx";
         return ActionOutcome.Download(new FileResult(bytes, name, XlsxType));

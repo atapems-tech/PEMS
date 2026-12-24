@@ -93,6 +93,29 @@ public sealed class ModuleSwitchTests
         Assert.Equal(new[] { "supply", "km" }, ModuleSwitch.DisabledOf(defs));
     }
 
+    [Theory]
+    [InlineData("true", true)]
+    [InlineData("True", true)]
+    [InlineData("false", false)]
+    [InlineData("1", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void A_module_that_ships_off_stays_on_where_its_earlier_feature_switch_is_true(string? value, bool on)   // SCRUM-1066: enabledFrom
+    {
+        var defs = new[] { new PublishedDefinition("module", "supply", "core", 1, """{ "enabled": false, "enabledFrom": "Features:Supply:Enabled" }""", "h") };
+        Assert.Equal(on, ModuleSwitch.DisabledOf(defs, name => name == "Features:Supply:Enabled" ? value : null).Count == 0);
+        Assert.Equal(new[] { "supply" }, ModuleSwitch.DisabledOf(defs));   // no settings to read: the definition decides
+    }
+
+    [Fact]
+    public void Only_a_feature_switch_is_ever_read()
+    {
+        var asked = new List<string>();
+        var defs = new[] { new PublishedDefinition("module", "supply", "core", 1, """{ "enabled": false, "enabledFrom": "Other:Setting" }""", "h") };
+        Assert.Equal(new[] { "supply" }, ModuleSwitch.DisabledOf(defs, name => { asked.Add(name); return "true"; }));
+        Assert.Empty(asked);
+    }
+
     [Fact]
     public async Task The_switch_is_read_from_the_module_definitions_and_a_module_definition_is_never_hidden()
     {
@@ -122,6 +145,9 @@ public sealed class ModuleSwitchTests
     [InlineData("""{ "enabled": true, "color": "red" }""", false)]
     [InlineData("""{ "enabled": true, "order": 2, "license": "km" }""", true)]   // SCRUM-1252: a module of the redesign
     [InlineData("""{ "enabled": true, "order": -1 }""", false)]
+    [InlineData("""{ "enabled": false, "enabledFrom": "Features:Supply:Enabled" }""", true)]
+    [InlineData("""{ "enabled": false, "enabledFrom": "Other:Setting" }""", false)]
+    [InlineData("""{ "enabled": false, "enabledFrom": true }""", false)]
     public void A_module_definition_has_only_enabled(string payload, bool valid)
         => Assert.Equal(valid, new ModuleDefinitionKind().Validate(payload, new DefinitionLimits()).Count == 0);
 

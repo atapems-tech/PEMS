@@ -1,0 +1,140 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گام مسیر",
+    "en": "Route step"
+  },
+  "description": {
+    "fa": "گام‌های مسیر تأیید درخواست کاتالوگ قطعه، روی جدول PartCatalogueWorkflowSteps.",
+    "en": "The steps of the approval route of a part catalogue request, on the table PartCatalogueWorkflowSteps."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "step",
+      "titleField": "name-en"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueWorkflowStep",
+        "table": {
+          "name": "PartCatalogueWorkflowSteps",
+          "key": "WorkflowStepId"
+        },
+        "columns": {
+          "step-key": "StepKey",
+          "step-order": "StepOrder",
+          "name-en": "NameEn",
+          "name-fa": "NameFa",
+          "kind": "Kind",
+          "approver-source": "ApproverSource",
+          "condition-key": "ConditionKey",
+          "needs-confirmation": "NeedsConfirmation"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "step-key",
+        "type": "text",
+        "title": {
+          "fa": "کلید گام",
+          "en": "Step key"
+        },
+        "maxLength": 40,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "step-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "required": true
+      },
+      {
+        "slug": "name-en",
+        "type": "text",
+        "title": {
+          "fa": "نام",
+          "en": "Name"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "name-fa",
+        "type": "text",
+        "title": {
+          "fa": "نام فارسی",
+          "en": "Persian name"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "kind",
+        "type": "text",
+        "title": {
+          "fa": "نوع",
+          "en": "Kind"
+        },
+        "maxLength": 20
+      },
+      {
+        "slug": "approver-source",
+        "type": "text",
+        "title": {
+          "fa": "منبع تأییدکننده",
+          "en": "Approver source"
+        },
+        "maxLength": 20
+      },
+      {
+        "slug": "condition-key",
+        "type": "text",
+        "title": {
+          "fa": "شرط",
+          "en": "Condition"
+        },
+        "maxLength": 40
+      },
+      {
+        "slug": "needs-confirmation",
+        "type": "bool",
+        "title": {
+          "fa": "نیازمند تایید",
+          "en": "Needs confirmation"
+        },
+        "default": false
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "edit"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

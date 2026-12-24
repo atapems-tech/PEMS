@@ -114,6 +114,29 @@ public sealed class EntityFlowCutoverTests
     }
 
     [Fact]
+    public void A_row_without_a_running_instance_is_taken_up_only_when_the_block_says_so()
+    {
+        static JsonObject Block(string unstarted) { var o = JsonNode.Parse(Moc)!.AsObject(); o["unstarted"] = JsonNode.Parse(unstarted); return o; }
+        var block = Block("""{ "initiator": "requester", "otherwise": "approved", "set": { "reason": "Old", "step": null } }""");
+        Assert.Empty(EntityFlowCutover.Check(block, MocStatuses));
+        var legacy = EntityFlowCutover.Parse(block)!;
+        Assert.Equal(("requester", "approved", "Old", (string?)null), (legacy.Unstarted!.Initiator, legacy.Unstarted.Otherwise, legacy.Unstarted.Set["reason"], legacy.Unstarted.Set["step"]));
+        var flow = ModelFlow.Parse("desk.change", """
+            { "flow": { "slug": "change", "model": "change" },
+              "statuses": [ { "slug": "pending-approval", "title": { "fa": "ا", "en": "A" }, "initial": true, "responsible": { "kind": "responsibility", "key": "Approver" } }, { "slug": "approved", "title": { "fa": "ب", "en": "B" } } ],
+              "transitions": [ { "slug": "approve", "title": { "fa": "ت", "en": "C" }, "from": ["pending-approval"], "to": "approved" } ] }
+            """)!;
+        var waiting = EntityFlowCutover.Decide(legacy, "PendingApproval", null, null);
+        Assert.True(EntityFlowCutover.TakesUp(legacy, flow, waiting, running: false));
+        Assert.False(EntityFlowCutover.TakesUp(legacy, flow, waiting, running: true));
+        Assert.False(EntityFlowCutover.TakesUp(Parse(Moc), flow, waiting, running: false));                                       // no unstarted: as before
+        Assert.False(EntityFlowCutover.TakesUp(legacy, flow, EntityFlowCutover.Decide(legacy, "Approved", null, null), false));   // nobody is waited for
+        Assert.Contains(EntityFlowCutover.Check(Block("""{ "otherwise": "nowhere" }"""), MocStatuses), e => e.Pointer == "/legacy/unstarted/otherwise");
+        Assert.Contains(EntityFlowCutover.Check(Block("""{ "otherwise": "approved", "set": { "reason": 1 } }"""), MocStatuses), e => e.Pointer == "/legacy/unstarted/set");
+        Assert.Contains(EntityFlowCutover.Check(Block("""{ "otherwise": "approved", "who": "x" }"""), MocStatuses), e => e.Pointer == "/legacy/unstarted/who");
+    }
+
+    [Fact]
     public void An_entity_without_a_platform_flow_imports_its_values_and_history_and_has_no_instance_step()
     {
         var legacy = Parse(Isolation);

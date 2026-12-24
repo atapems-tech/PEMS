@@ -123,7 +123,6 @@
         "core.document-revisions",
         "core.document-workflow",
         "core.efla",
-        "core.efla-review",
         "core.employee-details",
         "core.employees",
         "core.eng-doc-details",
@@ -134,14 +133,12 @@
         "core.equipment-criticalities",
         "core.equipment-hierarchy",
         "core.equipment-import",
-        "core.equipment-import-review",
         "core.equipment-passport",
         "core.equipments",
         "core.executive-dashboard",
         "core.failure-mode-catalog",
         "core.findings",
         "core.fl-import",
-        "core.fl-import-review",
         "core.functional-locations",
         "core.global-search",
         "core.history-import",
@@ -1222,7 +1219,18 @@
             },
             {
               "pattern": "EquipmentFunctionalLocationAssignment/Review",
-              "target": "/p/efla-review"
+              "target": "/p/staged-import-review?import=efla"
+            },
+            {
+              "pattern": "p/efla-review",
+              "fromQuery": [
+                "batchId"
+              ],
+              "target": "/p/staged-import-review?batchId={batchId}&import=efla"
+            },
+            {
+              "pattern": "p/efla-review",
+              "target": "/p/staged-import-review?import=efla"
             },
             {
               "pattern": "EquipmentFunctionalLocationAssignment/Upload",
@@ -1294,7 +1302,18 @@
             },
             {
               "pattern": "EquipmentImport/Review",
-              "target": "/p/equipment-import-review"
+              "target": "/p/staged-import-review?import=equipment-import"
+            },
+            {
+              "pattern": "p/equipment-import-review",
+              "fromQuery": [
+                "batchId"
+              ],
+              "target": "/p/staged-import-review?batchId={batchId}&import=equipment-import"
+            },
+            {
+              "pattern": "p/equipment-import-review",
+              "target": "/p/staged-import-review?import=equipment-import"
             },
             {
               "pattern": "EquipmentImport/ScanPdfForm",
@@ -1318,7 +1337,18 @@
             },
             {
               "pattern": "FunctionalLocationImport/Review",
-              "target": "/p/fl-import-review"
+              "target": "/p/staged-import-review?import=fl-import"
+            },
+            {
+              "pattern": "p/fl-import-review",
+              "fromQuery": [
+                "batchId"
+              ],
+              "target": "/p/staged-import-review?batchId={batchId}&import=fl-import"
+            },
+            {
+              "pattern": "p/fl-import-review",
+              "target": "/p/staged-import-review?import=fl-import"
             },
             {
               "pattern": "FunctionalLocationImport/Upload",
@@ -1499,12 +1529,8 @@
               "target": "/p/pc-admin"
             },
             {
-              "pattern": "Warehouse/PartCatalogueAdmin/CommodityGroups",
-              "target": "/x/pc-admin-commodity-groups"
-            },
-            {
               "pattern": "Warehouse/PartCatalogueAdmin/Employees",
-              "target": "/x/pc-admin-employees"
+              "target": "/p/pc-admin"
             },
             {
               "pattern": "Warehouse/PartCatalogueAdmin/Index",
@@ -1512,35 +1538,7 @@
             },
             {
               "pattern": "Warehouse/PartCatalogueAdmin/Preview",
-              "target": "/x/pc-admin-preview"
-            },
-            {
-              "pattern": "Warehouse/PartCatalogueLookup/CheckManufacturer",
-              "target": "/x/pc-check-manufacturer"
-            },
-            {
-              "pattern": "Warehouse/PartCatalogueDedup/DuplicateCandidates",
-              "target": "/x/pc-duplicate-candidates"
-            },
-            {
-              "pattern": "Warehouse/PartCatalogueLookup/Equipment",
-              "target": "/x/pc-equipment"
-            },
-            {
-              "pattern": "Warehouse/PartCatalogueDedup/ExistingParts",
-              "target": "/x/pc-existing-parts"
-            },
-            {
-              "pattern": "Warehouse/PartCatalogueLookup/Group1",
-              "target": "/x/pc-group1"
-            },
-            {
-              "pattern": "Warehouse/PartCatalogueLookup/Group2",
-              "target": "/x/pc-group2"
-            },
-            {
-              "pattern": "Warehouse/PartCatalogueLookup/Manufacturers",
-              "target": "/x/pc-manufacturers"
+              "target": "/p/pc-admin-diagnose"
             },
             {
               "pattern": "Warehouse/PartCatalogueReport",
@@ -1585,22 +1583,6 @@
             {
               "pattern": "Warehouse/PartCatalogueRequest/Index",
               "target": "/p/pc-requests"
-            },
-            {
-              "pattern": "Warehouse/PartCatalogueLookup/ResolveTechnicalClass",
-              "target": "/x/pc-resolve-technical-class"
-            },
-            {
-              "pattern": "Warehouse/PartCatalogueLookup/Suppliers",
-              "target": "/x/pc-suppliers"
-            },
-            {
-              "pattern": "Warehouse/PartCatalogueLookup/TechnicalClass",
-              "target": "/x/pc-technical-class"
-            },
-            {
-              "pattern": "Warehouse/PartCatalogueLookup/TechnicalClasses",
-              "target": "/x/pc-technical-classes"
             },
             {
               "pattern": "ProductionRun/BatchDetails/{id}",

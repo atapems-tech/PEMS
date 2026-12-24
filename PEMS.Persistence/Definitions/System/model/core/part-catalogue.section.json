@@ -1,0 +1,109 @@
+{
+  "kind": "model",
+  "key": "part-catalogue.section",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بخش",
+    "en": "Section"
+  },
+  "description": {
+    "fa": "بخش‌های درخواست‌کننده‌ی کاتالوگ قطعه و نیاز آن‌ها به بررسی قطعات یدکی، روی جدول PartCatalogueSections.",
+    "en": "The requesting sections of the part catalogue and whether they need a spare parts review, on the table PartCatalogueSections."
+  },
+  "payload": {
+    "model": {
+      "module": "part-catalogue",
+      "slug": "section",
+      "titleField": "code"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "PartCatalogueSection",
+        "table": {
+          "name": "PartCatalogueSections",
+          "key": "SectionId"
+        },
+        "columns": {
+          "code": "Code",
+          "name-fa": "NameFa",
+          "sort-order": "SortOrder",
+          "requires-spare-parts-review": "RequiresSparePartsReview",
+          "routing-needs-confirmation": "RoutingNeedsConfirmation"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": null,
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy"
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 60,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "name-fa",
+        "type": "text",
+        "title": {
+          "fa": "نام فارسی",
+          "en": "Persian name"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "sort-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Sort order"
+        },
+        "default": 0
+      },
+      {
+        "slug": "requires-spare-parts-review",
+        "type": "bool",
+        "title": {
+          "fa": "نیازمند بررسی قطعات یدکی",
+          "en": "Requires spare parts review"
+        },
+        "default": true
+      },
+      {
+        "slug": "routing-needs-confirmation",
+        "type": "bool",
+        "title": {
+          "fa": "مسیر نیازمند تایید",
+          "en": "Routing needs confirmation"
+        },
+        "default": false
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "edit"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

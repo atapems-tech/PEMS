@@ -32,7 +32,7 @@ public sealed class UsersFacade(UserAdminPageService service, int actorId, strin
     {
         var recovery = events ?? new RecoveryEventService(ctx, users);
         var service = new UserAdminPageService(users, roles, ctx, null!, new UserRoleAssignmentSynchronizer(ctx),
-            new OrganizationHierarchyService(ctx, new OrganizationValidationService(ctx)), recovery, admins ?? new AdminAccountService(ctx, users, recovery));
+            new OrganizationHierarchyService(ctx), recovery, admins ?? new AdminAccountService(ctx, users, recovery));
         return new UsersFacade(service, actorId, actorName);
     }
 

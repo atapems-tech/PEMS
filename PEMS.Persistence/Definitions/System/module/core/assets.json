@@ -15,6 +15,129 @@
     "module": {
       "slug": "assets"
     },
+    "contents": {
+      "models": [
+        "assets.alarm",
+        "assets.asset",
+        "assets.calibration",
+        "assets.cause-effect",
+        "assets.classification-suggestion",
+        "assets.control-loop",
+        "assets.equipment",
+        "assets.equipment-class",
+        "assets.equipment-criticality",
+        "assets.functional-location",
+        "assets.inspection",
+        "assets.instrument",
+        "assets.mechanical-equipment",
+        "assets.rotating-equipment",
+        "assets.static-equipment"
+      ]
+    },
+    "permissions": {
+      "assets-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Assets default access",
+          "fa": "دسترسی پیش‌فرض دارایی‌ها"
+        },
+        "description": {
+          "en": "The default rows of the permission matrix of the equipment, functional location, equipment import, location import and location assignment modules. Added only for a role that has no row of that module.",
+          "fa": "ردیف‌های پیش‌فرض ماتریس مجوز ماژول‌های تجهیز، محل عملکردی، ورود تجهیزات، ورود محل‌ها و تخصیص محل. فقط برای نقشی که در آن ماژول ردیفی ندارد افزوده می‌شود."
+        },
+        "payload": {
+          "module": "Assets",
+          "matrix": [
+            {
+              "role": "MaintenanceEngineer",
+              "module": "Equipment",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "FunctionalLocation",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "EngineeringSupervisor",
+              "module": "FunctionalLocation",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "FunctionalLocation",
+              "create": true,
+              "edit": true
+            },
+            {
+              "role": "DisciplineEngineer",
+              "module": "FunctionalLocation"
+            },
+            {
+              "role": "Viewer",
+              "module": "FunctionalLocation"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "EquipmentImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "EquipmentImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "EquipmentImport"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "EquipmentFunctionalLocationAssignment",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "EquipmentFunctionalLocationAssignment",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "EquipmentFunctionalLocationAssignment"
+            },
+            {
+              "role": "MaintenanceEngineer",
+              "module": "FunctionalLocationImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "FunctionalLocationImport",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "FunctionalLocationImport"
+            }
+          ]
+        }
+      }
+    },
     "forms": {
       "asset": {
         "version": 1,
@@ -383,8 +506,7 @@
               },
               "actionKey": "equipment-edit",
               "load": {
-                "model": "EquipmentPage",
-                "action": "GetForEdit",
+                "source": "equipment-for-edit",
                 "args": {
                   "id": "param:id"
                 }
@@ -1064,27 +1186,6 @@
       }
     },
     "sources": {
-      "asset-location-options": {
-        "version": 1,
-        "title": {
-          "en": "Functional location choices",
-          "fa": "گزینه‌های محل عملکردی"
-        },
-        "description": {
-          "en": "Functional location choices",
-          "fa": "گزینه‌های محل عملکردی"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "Asset",
-            "action": "LocationOptions",
-            "value": "value",
-            "label": "label"
-          }
-        }
-      },
       "equipment-discipline-options": {
         "version": 1,
         "title": {
@@ -1097,12 +1198,14 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "entity-options",
           "parameters": {
-            "model": "EquipmentPage",
-            "action": "DisciplineOptions",
-            "value": "value",
-            "label": "label"
+            "entity": "Discipline",
+            "value": "DisciplineId",
+            "label": "Name",
+            "active": "IsActive",
+            "model": "assets.equipment",
+            "field": "discipline"
           }
         }
       },
@@ -1138,37 +1241,14 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "entity-options",
           "parameters": {
-            "model": "EquipmentPage",
-            "action": "ProjectOptions",
-            "value": "value",
-            "label": "label"
-          }
-        }
-      },
-      "functional-location-tree-nodes": {
-        "version": 1,
-        "title": {
-          "en": "Functional location tree nodes",
-          "fa": "گره‌های درخت محل عملکردی"
-        },
-        "description": {
-          "en": "Functional location tree nodes",
-          "fa": "گره‌های درخت محل عملکردی"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "FunctionalLocation",
-            "action": "TreeNodes",
-            "args": {
-              "parentId": "param:parentId",
-              "q": "param:q",
-              "page": "param:page"
-            },
-            "disposition": "inline"
+            "entity": "Project",
+            "value": "ProjectId",
+            "label": "ProjectName",
+            "active": "IsActive",
+            "model": "assets.equipment",
+            "field": "project"
           }
         }
       }
@@ -1289,35 +1369,6 @@
           "redirect": "/p/assets"
         }
       },
-      "classification-accept": {
-        "version": 1,
-        "title": {
-          "en": "Accept classification",
-          "fa": "تأیید طبقه‌بندی"
-        },
-        "description": {
-          "en": "Accept classification",
-          "fa": "تأیید طبقه‌بندی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EquipmentClassification",
-            "action": "Accept",
-            "args": {
-              "id": "field:id",
-              "comment": "field:comment"
-            }
-          },
-          "success": {
-            "en": "طبقه‌بندی تایید و اعمال شد.",
-            "fa": "طبقه‌بندی تایید و اعمال شد."
-          },
-          "redirect": "/p/classification-review-queue",
-          "redirectBack": true
-        }
-      },
       "equipment-create": {
         "version": 1,
         "title": {
@@ -1330,80 +1381,37 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
+          "permission": "Equipment.Create",
           "parameters": {
-            "entity": "Equipment",
+            "recordType": "assets.equipment",
             "map": {
-              "tagNumber": "TagNumber",
-              "name": "Name",
-              "equipmentType": "EquipmentType",
-              "projectId": "ProjectId",
-              "disciplineId": "DisciplineId",
-              "manufacturer": "Manufacturer",
-              "model": "Model",
-              "serialNumber": "SerialNumber",
-              "description": "Description"
+              "tagNumber": "tag-number",
+              "name": "name",
+              "equipmentType": "equipment-type",
+              "projectId": "project",
+              "disciplineId": "discipline",
+              "manufacturer": "manufacturer",
+              "model": "model",
+              "serialNumber": "serial-number",
+              "description": "description"
             },
             "required": [
-              "TagNumber",
-              "Name",
-              "EquipmentType",
-              "ProjectId",
-              "DisciplineId"
+              "tag-number",
+              "name",
+              "equipment-type",
+              "project",
+              "discipline"
             ],
             "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now",
-              "Status": "Active"
-            },
-            "unique": []
+              "status": "Active"
+            }
           },
           "success": {
             "en": "Equipment created.",
             "fa": "تجهیز ایجاد شد."
           },
           "redirect": "/p/equipments"
-        }
-      },
-      "equipment-edit": {
-        "version": 1,
-        "title": {
-          "en": "Edit equipment details",
-          "fa": "ویرایش جزئیات تجهیز"
-        },
-        "description": {
-          "en": "Updates all details of an equipment record.",
-          "fa": "به‌روزرسانی کامل مشخصات تجهیز."
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Equipment",
-            "action": "UpdateDetails",
-            "args": {
-              "equipmentId": "field:equipmentId",
-              "tagNumber": "field:tagNumber",
-              "name": "field:name",
-              "equipmentType": "field:equipmentType",
-              "projectId": "field:projectId",
-              "disciplineId": "field:disciplineId",
-              "manufacturer": "field:manufacturer",
-              "model": "field:model",
-              "status": "field:status",
-              "area": "field:area",
-              "pidNumber": "field:pidNumber",
-              "functionalLocationId": "field:functionalLocationId",
-              "parentEquipmentId": "field:parentEquipmentId",
-              "installationDate": "field:installationDate",
-              "description": "field:description"
-            }
-          },
-          "success": {
-            "en": "Equipment details updated.",
-            "fa": "مشخصات تجهیز به‌روزرسانی شد."
-          },
-          "redirect": "/p/equipment-passport?id={equipmentId}"
         }
       },
       "instrument-edit": {
@@ -1418,48 +1426,47 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "Instrument",
+            "recordType": "assets.instrument",
             "map": {
-              "instrumentType": "InstrumentType",
-              "rangeMin": "RangeMin",
-              "rangeMax": "RangeMax",
-              "alarmSetpoint": "AlarmSetpoint",
-              "tripSetpoint": "TripSetpoint",
-              "calibrationInterval": "CalibrationInterval",
-              "loopNumber": "LoopNumber",
-              "system": "System",
-              "signalClass": "SignalClass",
-              "unit": "Unit",
-              "signalType": "SignalType",
-              "processVariable": "ProcessVariable",
-              "accuracy": "Accuracy",
-              "outputSignal": "OutputSignal",
-              "powerSupply": "PowerSupply",
-              "communication": "Communication",
-              "ipRating": "IPRating",
-              "processConnection": "ProcessConnection",
-              "electricalConnection": "ElectricalConnection",
-              "hazardousArea": "HazardousArea",
-              "exProtection": "ExProtection",
-              "zone": "Zone",
-              "gasGroup": "GasGroup",
-              "tempClass": "TempClass",
-              "failAction": "FailAction",
-              "sil": "SIL",
-              "junctionBox": "JunctionBox",
-              "marshallingCabinet": "MarshallingCabinet",
-              "cableNumber": "CableNumber",
-              "barrierRelay": "BarrierRelay",
-              "ioCardChannel": "IOCardChannel",
-              "systemCabinet": "SystemCabinet",
-              "currentStatus": "CurrentStatus"
+              "instrumentType": "instrument-type",
+              "rangeMin": "range-min",
+              "rangeMax": "range-max",
+              "alarmSetpoint": "alarm-setpoint",
+              "tripSetpoint": "trip-setpoint",
+              "calibrationInterval": "calibration-interval",
+              "loopNumber": "loop-number",
+              "system": "system",
+              "signalClass": "signal-class",
+              "unit": "unit",
+              "signalType": "signal-type",
+              "processVariable": "process-variable",
+              "accuracy": "accuracy",
+              "outputSignal": "output-signal",
+              "powerSupply": "power-supply",
+              "communication": "communication",
+              "ipRating": "ip-rating",
+              "processConnection": "process-connection",
+              "electricalConnection": "electrical-connection",
+              "hazardousArea": "hazardous-area",
+              "exProtection": "ex-protection",
+              "zone": "zone",
+              "gasGroup": "gas-group",
+              "tempClass": "temp-class",
+              "failAction": "fail-action",
+              "sil": "sil",
+              "junctionBox": "junction-box",
+              "marshallingCabinet": "marshalling-cabinet",
+              "cableNumber": "cable-number",
+              "barrierRelay": "barrier-relay",
+              "ioCardChannel": "io-card-channel",
+              "systemCabinet": "system-cabinet",
+              "currentStatus": "current-status"
             },
             "required": [
-              "InstrumentType"
-            ],
-            "unique": []
+              "instrument-type"
+            ]
           },
           "success": {
             "en": "Instrument updated.",
@@ -1512,29 +1519,25 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "MechanicalEquipment",
+            "recordType": "assets.mechanical-equipment",
             "map": {
-              "equipmentId": "EquipmentId",
-              "tagNumber": "TagNumber",
-              "equipmentType": "EquipmentType",
-              "manufacturer": "Manufacturer",
-              "model": "Model",
-              "description": "Description"
+              "equipmentId": "equipment",
+              "tagNumber": "tag-number",
+              "equipmentType": "equipment-type",
+              "manufacturer": "manufacturer",
+              "model": "model",
+              "description": "description"
             },
             "required": [
-              "TagNumber",
-              "EquipmentType"
+              "tag-number",
+              "equipment-type"
             ],
-            "defaults": {
-              "IsActive": true,
-              "CreatedDate": "$now"
-            },
             "unique": [
               {
                 "fields": [
-                  "EquipmentId"
+                  "equipment"
                 ],
                 "message": {
                   "en": "This equipment already has a mechanical equipment profile.",
@@ -1563,24 +1566,23 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "MechanicalEquipment",
+            "recordType": "assets.mechanical-equipment",
             "map": {
-              "equipmentType": "EquipmentType",
-              "manufacturer": "Manufacturer",
-              "model": "Model",
-              "material": "Material",
-              "designPressure": "DesignPressure",
-              "designTemperature": "DesignTemperature",
-              "operatingPressure": "OperatingPressure",
-              "operatingTemperature": "OperatingTemperature",
-              "description": "Description"
+              "equipmentType": "equipment-type",
+              "manufacturer": "manufacturer",
+              "model": "model",
+              "material": "material",
+              "designPressure": "design-pressure",
+              "designTemperature": "design-temperature",
+              "operatingPressure": "operating-pressure",
+              "operatingTemperature": "operating-temperature",
+              "description": "description"
             },
             "required": [
-              "EquipmentType"
-            ],
-            "unique": []
+              "equipment-type"
+            ]
           },
           "success": {
             "en": "Mechanical equipment updated.",

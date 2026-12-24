@@ -13,33 +13,8 @@ public class AssetsReliabilityHomeTests
 {
     public static TheoryData<string, string, string?, string?> Operations => new()
     {
-        { "EquipmentPage", "List", null, null },
         { "EquipmentPage", "Passport", null, null },
-        { "EquipmentPage", "Inspections", null, null },
-        { "EquipmentPage", "ClassificationSuggestion", null, null },
-        { "EquipmentPage", "ClassificationExplanation", null, null },
         { "EquipmentPage", "MaintenanceIntelligence", null, null },
-        { "EquipmentPage", "ProjectOptions", null, null },
-        { "EquipmentPage", "DisciplineOptions", null, null },
-        { "EquipmentPage", "DisciplineCounts", null, null },
-        { "EquipmentPage", "ByFunctionalLocation", null, null },
-        { "EquipmentPage", "Hierarchy", null, null },
-        { "EquipmentPage", "GetForEdit", null, null },
-        { "FunctionalLocationImport", "Batches", "FunctionalLocationImport.View", null },
-        { "FunctionalLocationImport", "Batch", "FunctionalLocationImport.View", null },
-        { "FunctionalLocationImport", "Rows", "FunctionalLocationImport.View", null },
-        { "FunctionalLocationImport", "Upload", "FunctionalLocationImport.Create", null },
-        { "FunctionalLocationImport", "ToggleRow", "FunctionalLocationImport.Create", null },
-        { "FunctionalLocationImport", "Commit", "FunctionalLocationImport.Approve", null },
-        { "FunctionalLocationImport", "Discard", "FunctionalLocationImport.Delete", null },
-        { "EquipmentFunctionalLocationAssignment", "Batches", "EquipmentFunctionalLocationAssignment.View", null },
-        { "EquipmentFunctionalLocationAssignment", "Batch", "EquipmentFunctionalLocationAssignment.View", null },
-        { "EquipmentFunctionalLocationAssignment", "Rows", "EquipmentFunctionalLocationAssignment.View", null },
-        { "EquipmentFunctionalLocationAssignment", "Upload", "EquipmentFunctionalLocationAssignment.Create", null },
-        { "EquipmentFunctionalLocationAssignment", "ToggleRow", "EquipmentFunctionalLocationAssignment.Create", null },
-        { "EquipmentFunctionalLocationAssignment", "ReplaceExisting", "EquipmentFunctionalLocationAssignment.Approve", null },
-        { "EquipmentFunctionalLocationAssignment", "Commit", "EquipmentFunctionalLocationAssignment.Approve", null },
-        { "EquipmentFunctionalLocationAssignment", "Discard", "EquipmentFunctionalLocationAssignment.Delete", null },
         { "RelationshipPage", "Explore", "Relationship.View", null },
         { "RelationshipPage", "GapReport", "Relationship.View", null },
         { "RelationshipPage", "Suggested", "Relationship.View", null },
@@ -96,11 +71,7 @@ public class AssetsReliabilityHomeTests
     public static TheoryData<Type, Type> Services => new()
     {
         { typeof(PEMS.Web.Functions.Assets.EquipmentService), typeof(IEquipmentService) },
-        { typeof(PEMS.Web.Functions.Assets.EquipmentClassificationService), typeof(IEquipmentClassificationService) },
-        { typeof(PEMS.Web.Functions.Assets.EquipmentFunctionalLocationAssignmentService), typeof(IEquipmentFunctionalLocationAssignmentService) },
-        { typeof(PEMS.Web.Functions.Assets.FunctionalLocationImportService), typeof(IFunctionalLocationImportService) },
         { typeof(PEMS.Web.Functions.Assets.FunctionalLocationService), typeof(IFunctionalLocationService) },
-        { typeof(PEMS.Web.Functions.Assets.InspectionService), typeof(IInspectionService) },
         { typeof(PEMS.Web.Functions.Reliability.ConditionMonitoringService), typeof(IConditionMonitoringService) },
         { typeof(PEMS.Web.Functions.Reliability.MaintenanceIntelligenceService), typeof(IMaintenanceIntelligenceService) },
         { typeof(PEMS.Web.Functions.Reliability.EquipmentIntelligenceService), typeof(IEquipmentIntelligenceService) },
@@ -128,19 +99,5 @@ public class AssetsReliabilityHomeTests
 
         Assert.Contains(service, home);
         Assert.Contains(contract, EngineRegistrations.ModuleContracts(service));
-    }
-
-    [Fact]
-    public void SCRUM_1339_the_inspection_operations_stay_on_their_service_interface()
-    {
-        var catalog = OperationCatalog.Scan(typeof(PemsOperationAttribute).Assembly);
-        var marked = typeof(IInspectionService).GetMethods().Where(m => m.IsDefined(typeof(PemsOperationAttribute), false)).ToList();
-
-        Assert.NotEmpty(marked);
-        foreach (var method in marked)
-        {
-            var attr = (PemsOperationAttribute)method.GetCustomAttributes(typeof(PemsOperationAttribute), false)[0];
-            Assert.Equal(typeof(IInspectionService), catalog.Get(attr.Model, attr.Action)!.ServiceType);
-        }
     }
 }

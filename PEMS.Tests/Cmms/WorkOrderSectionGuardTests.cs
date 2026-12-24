@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
@@ -11,7 +12,6 @@ using PEMS.Persistence.Services;
 using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
-using PEMS.Web.Functions.Organization;
 using PEMS.Web.Functions.Work;
 
 namespace PEMS.Tests.Cmms;
@@ -215,7 +215,7 @@ public class WorkOrderSectionGuardTests : WorkOrderGovernanceTestBase
         var permissionService = new PermissionService(Ctx, accessControl);
         var currentUser = new FakeCurrentUserService { UserId = userId, UserName = "tester", Roles = who.Roles.ToList() };
         var controller = new WorkOrderController(Ctx, new WorkOrderReviewService(Ctx, new PEMS.WorkflowPlatform.Services.WorkflowRuntimeService(Ctx)), currentUser, permissionService,
-            new WorkOrderLaborService(Ctx, accessControl), Svc, new CrewService(Ctx), null!, null!, _guard).WithTempData();
+            new WorkOrderLaborService(Ctx, accessControl), Svc, null!, null!, _guard).WithTempData();
         controller.ControllerContext.HttpContext.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("10.0.0.9");
         if (ajax) controller.ControllerContext.HttpContext.Request.Headers["X-Requested-With"] = "XMLHttpRequest";
         return controller.As(this, who);
@@ -374,78 +374,73 @@ public class WorkOrderSectionGuardTests : WorkOrderGovernanceTestBase
         Assert.True(await Ctx.WorkOrderChangeLogs.CountAsync(l => l.WorkOrderId == closed && l.Outcome == "Denied" && l.IsSecurityEvent) >= 6);
     }
 
+    // SCRUM-1250: the crew writes are steps over the models organization.crew and organization.crew-member; the guard is asked by the step section-guard.check and the change line is
+    // written by section-guard.record. The steps of the shipped actions run here against the real guard; the record steps between them need SQL Server (converted, not verified here).
+    private async Task<PEMS.Web.Definitions.ActionOutcome> RunGuardStepAsync(WorkOrderActor who, string action, int step, params (string Name, string? Value)[] values)
+    {
+        var userName = "section-" + who.EmployeeId;
+        if (!await Ctx.Users.AnyAsync(u => u.UserName == userName))
+        {
+            Ctx.Users.Add(new ApplicationUser { UserName = userName, NormalizedUserName = userName.ToUpperInvariant(), EmployeeId = who.EmployeeId });
+            await Ctx.SaveChangesAsync();
+        }
+        var node = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]![step]!.AsObject();
+        var scopes = new Microsoft.Extensions.DependencyInjection.ServiceCollection().AddSingleton(Ctx).AddSingleton<IWorkOrderSectionGuard>(_guard)
+            .BuildServiceProvider().GetRequiredService<Microsoft.Extensions.DependencyInjection.IServiceScopeFactory>();
+        PEMS.Web.Definitions.IActionHandler handler = node["handler"]!.GetValue<string>() == PEMS.Web.Definitions.SectionGuardCheckStep.HandlerKey
+            ? new PEMS.Web.Definitions.SectionGuardCheckStep(scopes) : new PEMS.Web.Definitions.SectionGuardRecordStep(scopes);
+        Assert.Equal(handler.Key, node["handler"]!.GetValue<string>());
+        Assert.Empty(handler.ValidateParameters(node["parameters"] as System.Text.Json.Nodes.JsonObject));
+        return await handler.ExecuteAsync(new PEMS.Web.Definitions.ActionInvocation(values.ToDictionary(v => v.Name, v => v.Value), "en", who.Roles.ToList(), userName,
+            node["parameters"] as System.Text.Json.Nodes.JsonObject, "10.0.0.9", null), CancellationToken.None);
+    }
+
     [Fact]
     public async Task Crew_action_is_refused_on_a_closed_work_order_with_the_policy_message_and_recorded_on_an_open_one()
     {
-        // SCRUM-437: CreateCrewForWorkOrder is the action definition work-order-create-crew (operation Crew.Create + sectionGuard Crew/Add), run here through the generic handler.
         var closed = await CreateAsync("Corrective"); await RunToVerificationAsync(closed); await Do(closed, "Approve", Verifier); await Do(closed, "Approve", Approver);
-        var ctl = BuildController(DisciplineHead);
 
-        var result = await RunSectionActionAsync(ctl, DisciplineHead, "work-order-create-crew", ("workOrderId", closed.ToString()), ("code", "AUDITCREW"), ("name", "Audit crew"));
+        var refused = await RunGuardStepAsync(DisciplineHead, "work-order-create-crew", 0, ("workOrderId", closed.ToString()), ("recordRef", "AUDITCREW"));
 
-        Assert.IsType<RedirectToActionResult>(result);
-        Assert.Contains("immutable", (string)ctl.TempData["Error"]!, StringComparison.OrdinalIgnoreCase);
-        Assert.Empty(Ctx.Crews.Where(x => x.Code == "AUDITCREW"));
+        Assert.False(refused.Ok);
+        Assert.Contains("immutable", refused.FormError!.Resolve(new System.Globalization.CultureInfo("en")), StringComparison.OrdinalIgnoreCase);
 
         var open = await CreateAsync();
-        var ok = BuildController(DisciplineHead);
-        await RunSectionActionAsync(ok, DisciplineHead, "work-order-create-crew", ("workOrderId", open.ToString()), ("code", "OPENCREW"), ("name", "Open crew"));
-        var crew = await Ctx.Crews.SingleAsync(x => x.Code == "OPENCREW");
-        Assert.Equal(open, crew.WorkOrderId);
-        Assert.True(await Ctx.WorkOrderChangeLogs.AnyAsync(l => l.WorkOrderId == open && l.Outcome != "Denied" && l.RecordRef == crew.CrewId.ToString()));      // the audit row carries the id of the created crew
+        Assert.True((await RunGuardStepAsync(DisciplineHead, "work-order-create-crew", 0, ("workOrderId", open.ToString()), ("recordRef", "OPENCREW"))).Ok);
+        Assert.True((await RunGuardStepAsync(DisciplineHead, "work-order-create-crew", 2, ("workOrderId", open.ToString()), ("recordRef", "4711"), ("code", "OPENCREW"), ("name", "Open crew"))).Ok);
+        var line = await Ctx.WorkOrderChangeLogs.SingleAsync(l => l.WorkOrderId == open && l.Outcome != "Denied" && l.RecordRef == "4711");      // the change line carries the id of the created crew
+        Assert.Equal("Code=OPENCREW; Name=Open crew", line.AfterValue);
+
+        // on the work order page the work order is required: without one the step refuses, it does not pass
+        Assert.False((await RunGuardStepAsync(DisciplineHead, "work-order-create-crew", 0, ("workOrderId", null), ("recordRef", "X"))).Ok);
     }
 
     [Fact]
-    public async Task Crew_on_a_closed_work_order_fails_through_the_crew_operations_too()
+    public async Task Crew_on_a_closed_work_order_fails_through_the_crew_actions_too()
     {
         var closed = await CreateAsync("Corrective"); await RunToVerificationAsync(closed); await Do(closed, "Approve", Verifier); await Do(closed, "Approve", Approver);
         var open = await CreateAsync();
-        var crewOnOpen = new Crew { Code = "OPEN-CREW", Name = "c", WorkOrderId = open, IsActive = true };
-        var crewOnClosed = new Crew { Code = "OLD-CREW", Name = "c", WorkOrderId = closed, IsActive = true };
-        Ctx.Crews.AddRange(crewOnOpen, crewOnClosed);
-        await Ctx.SaveChangesAsync();
+        var admin = Executor with { Roles = [SystemRoles.SystemAdmin] };   // SystemAdmin passes the crew permissions; the work order matrix (phase) holds for him too: the point of this test
 
-        // SystemAdmin: بایپس سراسری مجوز ماژول Crew؛ ماتریس Work Order (فاز) برای او هم اعمال می‌شود - همین نکته‌ی تست است
-                var ops = new PEMS.Web.Functions.Organization.CrewFunctions(Ctx, new CrewService(Ctx), _guard);
-        var roles = new List<string> { SystemRoles.SystemAdmin };
-        int? uid = null; var uname = "tester";
-
-        // ایجاد Crew جدید روی WO بسته → رد
-        var created = await ops.CreateCrewAsync(uid, uname, Executor.EmployeeId, roles, null, "AUDITCREW", "Audit", closed);
-        Assert.False(created.Success);
-        Assert.Empty(Ctx.Crews.Where(x => x.Code == "AUDITCREW"));
-
-        // افزودن عضو به Crew وصل به WO بسته → رد؛ در WO باز (Created) → مجاز
-        var emp = Executor.EmployeeId!.Value;
-        var memberRole = new MaintenanceRole { Name = "Fitter", IsActive = true }; Ctx.MaintenanceRoles.Add(memberRole); await Ctx.SaveChangesAsync();
-        await ops.AddMemberAsync(uid, uname, Executor.EmployeeId, roles, null, crewOnClosed.CrewId, emp, memberRole.MaintenanceRoleId);
-        Assert.Empty(Ctx.CrewMembers.Where(m => m.CrewId == crewOnClosed.CrewId));
-
-        await ops.AddMemberAsync(uid, uname, Executor.EmployeeId, roles, null, crewOnOpen.CrewId, emp, memberRole.MaintenanceRoleId);
-        Assert.Single(Ctx.CrewMembers.Where(m => m.CrewId == crewOnOpen.CrewId));
-
-        // خروج عضو از Crew وصل به WO بسته → رد (و Crew مستقل بدون WO همچنان آزاد است)
-        var oldMember = new CrewMember { CrewId = crewOnClosed.CrewId, EmployeeId = emp, RoleId = memberRole.MaintenanceRoleId, IsActive = true, JoinedDate = DateTime.Now };
-        Ctx.CrewMembers.Add(oldMember); await Ctx.SaveChangesAsync();
-        await ops.RemoveMemberAsync(uid, uname, Executor.EmployeeId, roles, null, oldMember.CrewMemberId);
-        Assert.True(Ctx.CrewMembers.AsNoTracking().Single(m => m.CrewMemberId == oldMember.CrewMemberId).IsActive);
-
-        var standalone = await ops.CreateCrewAsync(uid, uname, Executor.EmployeeId, roles, null, "STANDALONE", "no work order", null);
-        Assert.True(standalone.Success);
-        Assert.Single(Ctx.Crews.Where(x => x.Code == "STANDALONE"));
+        // a new crew, a new member and a member leaving, each on the closed work order: refused; on the open one: allowed; with no work order: not guarded
+        foreach (var (action, step) in new[] { ("crew-create", 0), ("crew-add-member", 1), ("crew-remove-member", 2) })
+        {
+            Assert.False((await RunGuardStepAsync(admin, action, step, ("workOrderId", closed.ToString()), ("recordRef", "1"))).Ok);
+            Assert.True((await RunGuardStepAsync(admin, action, step, ("workOrderId", open.ToString()), ("recordRef", "1"))).Ok);
+            Assert.True((await RunGuardStepAsync(admin, action, step, ("workOrderId", null), ("recordRef", "1"))).Ok);
+        }
+        Assert.Equal(3, await Ctx.WorkOrderChangeLogs.CountAsync(l => l.WorkOrderId == closed && l.Outcome == "Denied" && l.Section == "Crew"));
     }
 
     [Fact]
-    public async Task Crew_service_rejects_a_work_order_that_does_not_exist()
+    public void Crew_model_refuses_a_work_order_that_does_not_exist()
     {
-        var (ok, error, id) = await new CrewService(Ctx).CreateAsync("GHOST", "ghost", 424242);
-        Assert.False(ok); Assert.Null(id); Assert.False(string.IsNullOrWhiteSpace(error));
-        Assert.Empty(Ctx.Crews);
+        var field = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("model", "organization.crew")["fields"]!.AsArray().Single(f => f!["slug"]!.GetValue<string>() == "work-order")!;
+
+        Assert.Equal("entity:WorkOrder", field["target"]!.GetValue<string>());
+        Assert.NotNull(field["mustExist"]!["message"]!["fa"]);
     }
 
-    // ==============================================================================================================
-    //  H27-H31 رفتار پایان‌به‌پایان: ثبت مجاز، ممیزی قبل/بعد، اصلاح، منجمد‌شدن هزینه، Reopen
-    // ==============================================================================================================
     private async Task<int> SeedRateAsync(int employeeId, decimal rate = 100, decimal overtime = 150)
     {
         Ctx.EmployeeLaborRates.AddRange(

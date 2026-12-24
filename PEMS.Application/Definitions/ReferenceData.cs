@@ -40,7 +40,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
     /// value that switch a row the product stopped shipping off; without it the system column is-active), <c>defaults</c> (field to value, written only when a row is inserted), <c>ensure</c> (rows of a
     /// model that must exist before the rows, added when missing and never changed), <c>legacy</c> (<c>{ "list", "names", "keys" }</c>: the list key and the value names the rows were remembered under
     /// before the list moved here, so a row nobody edited keeps being the product's), <c>addMissing</c> (field slugs: the rows are only added, a row whose values of these fields match a stored row is
-    /// skipped, nothing is changed, retired or remembered). A row may also carry <c>fill</c> (values written only into fields that are still empty) and <c>links</c> (link-list field to the keys of the rows it links to).
+    /// skipped, nothing is changed, retired or remembered), <c>onlyEmpty</c> (the list is applied only while the table has no row), <c>file</c> (the rows come from a shipped data file, in place of <c>rows</c>). A row may also carry <c>fill</c> (values written only into fields that are still empty) and <c>links</c> (link-list field to the keys of the rows it links to).
     /// </summary>
     public static SeedOptions Options(string payloadJson)
     {
@@ -53,7 +53,11 @@ public sealed class ReferenceDataKind : IDefinitionKind
             Texts(root["defaults"]),
             (root["ensure"] as JsonArray ?? []).OfType<JsonObject>().Select(e => new SeedEnsure(Str(e["recordType"]) ?? "", Str(e["key"]) ?? "", Texts(e["values"]))).ToList(),
             legacy is null ? null : new SeedLegacy(Str(legacy["list"]) ?? "", Texts(legacy["names"])!, (legacy["keys"] as JsonArray ?? []).Select(Str).OfType<string>().ToList()),
-            root["addMissing"] is JsonArray am ? am.Select(Str).OfType<string>().ToList() : null);
+            root["addMissing"] is JsonArray am ? am.Select(Str).OfType<string>().ToList() : null)
+        {
+            OnlyEmpty = root["onlyEmpty"] is JsonValue oe && oe.TryGetValue<bool>(out var only) && only,
+            File = root["file"] is JsonObject file ? new SeedFile(Str(file["name"]) ?? "", (file["columns"] as JsonArray ?? []).Select(Str).OfType<string>().ToList()) : null,
+        };
     }
 
     public string Key => "reference-data";
@@ -114,7 +118,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
     private static List<DefinitionFieldError> ValidateList(JsonObject root, string prefix)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var p in root) if (p.Key is not ("$schema" or "list" or "owner" or "rows" or "recordType" or "keyField" or "sample" or "retire" or "defaults" or "ensure" or "legacy" or "addMissing")) errors.Add(new(prefix + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a reference data list."));
+        foreach (var p in root) if (p.Key is not ("$schema" or "list" or "owner" or "rows" or "recordType" or "keyField" or "sample" or "retire" or "defaults" or "ensure" or "legacy" or "addMissing" or "onlyEmpty" or "file")) errors.Add(new(prefix + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a reference data list."));
         ValidateSeedInputs(root, prefix, errors);
         // SCRUM-1001 (ADR-0017): the rows of a list may go to a record type of a module (no catalog line), and a list may be synthetic sample data (applied only where samples are switched on)
         // SCRUM-1303 (G-RD): or to a model (m.x), keyed by its unique field (keyField, else the model's only unique field)
@@ -126,6 +130,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
 
         if (Str(root["list"]) is not { } list || !KeyShape.IsMatch(list) || list.Length > 80) errors.Add(new(prefix + "/list", "invalid-key", "Def_Err_Key", "list is the key of the list (letters, digits and . _ -)."));
         if (!DataOwners.IsOwner(Str(root["owner"]))) errors.Add(new(prefix + "/owner", "unknown-owner", "Def_Err_Type", "owner is platform or application."));
+        if (root["file"] is not null && root["rows"] is null) return errors;   // SCRUM-1070: the rows come from the file
         if (root["rows"] is not JsonArray rows || rows.Count == 0) { errors.Add(new(prefix + "/rows", "required", "Def_Err_Required", "A list ships at least one row.")); return errors; }
         if (rows.Count > MaxRows) errors.Add(new(prefix + "/rows", "too-many", "Def_Err_Range", $"A list definition has at most {MaxRows} rows."));
 
@@ -155,7 +160,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
     private static void ValidateSeedInputs(JsonObject root, string prefix, List<DefinitionFieldError> errors)
     {
         var isModel = Str(root["recordType"]) is { } rt && rt.Contains('.');
-        foreach (var input in new[] { "retire", "defaults", "ensure", "legacy", "addMissing" })
+        foreach (var input in new[] { "retire", "defaults", "ensure", "legacy", "addMissing", "onlyEmpty", "file" })
             if (root[input] is not null && !isModel) errors.Add(new(prefix + "/" + input, "needs-model", "Def_Err_Type", $"{input} is for a list whose recordType is a model (module.model)."));
         if (root["retire"] is { } retire && (retire is not JsonObject r || Str(r["field"]) is not { } rf || !Slug.IsValid(rf) || r["value"] is not JsonValue || r.Any(p => p.Key is not ("field" or "value"))))
             errors.Add(new(prefix + "/retire", "wrong-type", "Def_Err_Type", "retire is { field (a field slug), value (the value that switches a row off) }."));
@@ -172,6 +177,9 @@ public sealed class ReferenceDataKind : IDefinitionKind
             errors.Add(new(prefix + "/legacy", "wrong-type", "Def_Err_Type", "legacy is { list (the old list key), names (field slug to the value name it was remembered under), keys (lookup slugs remembered by the key of their target) }."));
         if (root["addMissing"] is { } add && (add is not JsonArray fields || fields.Count == 0 || fields.Any(f => Str(f) is not { } fs || !Slug.IsValid(fs))))
             errors.Add(new(prefix + "/addMissing", "wrong-type", "Def_Err_Type", "addMissing is the list of field slugs that identify a row (a row whose values of them match a stored row is skipped)."));
+        if (root["onlyEmpty"] is { } onlyEmpty && !(onlyEmpty is JsonValue oev && oev.TryGetValue<bool>(out _))) errors.Add(new(prefix + "/onlyEmpty", "wrong-type", "Def_Err_Type", "onlyEmpty is true or false."));
+        if (root["file"] is { } file && (file is not JsonObject fo || Str(fo["name"]) is not { Length: > 0 } || fo["columns"] is not JsonArray { Count: > 0 } fileColumns || fileColumns.Any(c => Str(c) is not { } cs || !Slug.IsValid(cs)) || fo.Any(p => p.Key is not ("name" or "columns")) || root["addMissing"] is null || root["rows"] is not null))
+            errors.Add(new(prefix + "/file", "wrong-type", "Def_Err_Type", "file is { name (a shipped data file), columns (the field of each column) }; it stands in place of rows and needs addMissing."));
         if (root["rows"] is JsonArray rows)
             for (var i = 0; i < rows.Count; i++)
             {
@@ -216,7 +224,17 @@ public sealed record ShippedRow(string Key, string Owner, IReadOnlyDictionary<st
 }
 
 /// <summary>SCRUM-1250 (wave 2f): the seed inputs of a list (see <see cref="ReferenceDataKind.Options"/>).</summary>
-public sealed record SeedOptions(string? RetireField, string? RetireValue, IReadOnlyDictionary<string, string?> Defaults, IReadOnlyList<SeedEnsure> Ensure, SeedLegacy? Legacy, IReadOnlyList<string>? AddMissing);
+public sealed record SeedOptions(string? RetireField, string? RetireValue, IReadOnlyDictionary<string, string?> Defaults, IReadOnlyList<SeedEnsure> Ensure, SeedLegacy? Legacy, IReadOnlyList<string>? AddMissing)
+{
+    /// <summary>SCRUM-1070: the list is applied only while the table has no row (the first start; after that the list is the customer's).</summary>
+    public bool OnlyEmpty { get; init; }
+
+    /// <summary>SCRUM-1070: the shipped data file the rows come from.</summary>
+    public SeedFile? File { get; init; }
+}
+
+/// <summary>SCRUM-1070: a shipped data file and the field of each of its columns.</summary>
+public sealed record SeedFile(string Name, IReadOnlyList<string> Columns);
 
 /// <summary>A row of another model (or the same) that must exist before the rows of the list.</summary>
 public sealed record SeedEnsure(string RecordType, string Key, IReadOnlyDictionary<string, string?> Values);

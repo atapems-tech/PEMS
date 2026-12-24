@@ -23,7 +23,7 @@ public class EquipmentCriticalityConcurrencyTests
     private const string IsolatedDbName = "PEMSDB_ConcurrencyTest";
 
     private static PEMS.Web.Functions.Reliability.ReliabilityRegisterFunctions CreateOperations(PEMS.Persistence.Context.PEMSDbContext ctx)
-        => new(ctx, null!, null!, new FakeCurrentUserService { Roles = new List<string> { SystemRoles.SystemAdmin } });
+        => new(ctx, null!);
 
     [Fact]
     public async Task Assess_TenConcurrentRequestsSameEquipment_ExactlyOneActiveRecordPersisted()

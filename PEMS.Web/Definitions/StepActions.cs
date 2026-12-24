@@ -119,7 +119,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
 
     public const string HandlerKey = "action.steps";
     /// <summary>SCRUM-1250 (wave 2): the signed-in user's employee id / user id as a step value source (a key of a record.save that is the actor).</summary>
-    public const string ContextEmployee = "context:employeeId", ContextUserId = "context:userId";
+    public const string ContextEmployee = "context:employeeId", ContextUserId = "context:userId", ContextUserName = "context:userName";
     public const int MaxSteps = 20;
     private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_]*$", RegexOptions.Compiled);
     private static readonly CatalogInputs StepProperties = CatalogInputs.Of("action:action.steps.step");
@@ -197,8 +197,8 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
                         foreach (var unknown in StepTexts.Steps(text).Where(n => !earlier.ContainsKey(n)))
                             errors.Add(new($"{at}/values/{target}", "unknown-step", "Def_Err_UnknownField", $"'{unknown}' is not an earlier step (a step can only use the result of a step before it)."));
                     }
-                    else if (!(text.StartsWith("field:", StringComparison.Ordinal) && text.Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal) || text is ContextEmployee or ContextUserId))   // SCRUM-1250 (wave 2): context:employeeId, context:userId
-                        errors.Add(new($"{at}/values/{target}", "wrong-source", "Def_Err_Type", "A source is field:name, literal:text, text:line, step:name.key, context:employeeId or context:userId."));
+                    else if (!(text.StartsWith("field:", StringComparison.Ordinal) && text.Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal) || text is ContextEmployee or ContextUserId or ContextUserName))   // SCRUM-1250 (wave 2): context:employeeId, context:userId
+                        errors.Add(new($"{at}/values/{target}", "wrong-source", "Def_Err_Type", "A source is field:name, literal:text, text:line, step:name.key, context:employeeId, context:userId or context:userName."));
                 }
             else if (step["values"] is not null) errors.Add(new($"{at}/values", "wrong-type", "Def_Err_Type", "values is an object."));
             // SCRUM-1250 (wave 2, P14): a step with a when runs only when it holds
@@ -239,6 +239,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
         {
             var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
             ActionOutcome? last = null;
+            ActionSecret? secret = null;   // SCRUM-1111 (ERP finish B3): the value a step shows once is shown by the action
             foreach (var node in steps.OfType<JsonObject>())
             {
                 var handler = handlers[DataSourceDefinitionKind.Str(node["handler"])!];
@@ -253,6 +254,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
                     values[target] = text.StartsWith("literal:", StringComparison.Ordinal) ? text[8..]
                         : StepTexts.Is(text) ? StepTexts.Compose(text, invocation.Values, returned)
                         : text.StartsWith("step:", StringComparison.Ordinal) ? returned.GetValueOrDefault(text[5..])
+                        : text == ContextUserName ? invocation.UserName
                         : text is ContextEmployee or ContextUserId ? await ActorAsync(text, invocation.UserName, ct)
                         : invocation.Values.GetValueOrDefault(text[6..]);
                 }
@@ -262,8 +264,9 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
                 if (alias is not null && outcome.Returned is not null)
                     foreach (var (key, value) in outcome.Returned) returned[alias + "." + key] = value;
                 last = outcome;
+                secret ??= outcome.Secret;
             }
-            return ActionOutcome.Done(last?.Message, last?.Redirect, returned);
+            return ActionOutcome.Done(last?.Message, last?.Redirect, returned) with { Secret = secret };
         }
 
         return useTransaction ? await transaction.RunAsync(RunSteps, ct) : await RunSteps();

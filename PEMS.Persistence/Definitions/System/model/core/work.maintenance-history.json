@@ -1,0 +1,295 @@
+{
+  "kind": "model",
+  "key": "work.maintenance-history",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سابقه‌ی نگهداری",
+    "en": "Maintenance history"
+  },
+  "description": {
+    "fa": "یک ردیف سابقه‌ی نگهداری یک تجهیز روی جدول MaintenanceHistories؛ ورود فایل اکسل سوابق (history-import) روی ایمپورت مرحله‌ای عمومی.",
+    "en": "One maintenance history row of an equipment, on the table MaintenanceHistories; the workbook import of old history (history-import) runs on the generic staged import."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "maintenance-history",
+      "titleField": "action-taken"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "MaintenanceHistory",
+        "table": {
+          "name": "MaintenanceHistories",
+          "key": "MaintenanceHistoryId"
+        },
+        "columns": {
+          "equipment": "EquipmentId",
+          "work-order": "WorkOrderId",
+          "execution-date": "ExecutionDate",
+          "finding": "Finding",
+          "action-taken": "ActionTaken",
+          "technician": "Technician",
+          "duration-hours": "DurationHours",
+          "cost": "Cost",
+          "description": "Description"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "fa": "تجهیز",
+          "en": "Equipment"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model",
+        "required": true
+      },
+      {
+        "slug": "work-order",
+        "type": "lookup",
+        "title": {
+          "fa": "دستور کار",
+          "en": "Work order"
+        },
+        "target": "entity:WorkOrder",
+        "targetLabel": "WorkOrderNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "execution-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ انجام",
+          "en": "Execution date"
+        },
+        "required": true
+      },
+      {
+        "slug": "finding",
+        "type": "text",
+        "title": {
+          "fa": "یافته",
+          "en": "Finding"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "action-taken",
+        "type": "text",
+        "title": {
+          "fa": "اقدام انجام‌شده",
+          "en": "Action taken"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "technician",
+        "type": "text",
+        "title": {
+          "fa": "تکنسین",
+          "en": "Technician"
+        }
+      },
+      {
+        "slug": "duration-hours",
+        "type": "decimal",
+        "title": {
+          "fa": "مدت (ساعت)",
+          "en": "Duration (hours)"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "cost",
+        "type": "decimal",
+        "title": {
+          "fa": "هزینه",
+          "en": "Cost"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "multiline": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "MaintenanceHistoryImport.View"
+          }
+        ]
+      }
+    },
+    "import": {
+      "history-import": {
+        "label": {
+          "fa": "سوابق نگهداری",
+          "en": "maintenance history"
+        },
+        "stage": {
+          "file": "file",
+          "folder": "work/history-imports",
+          "maxRows": 5000,
+          "mappingVersion": "maintenance-history-v1",
+          "sheets": {
+            "mode": "first"
+          },
+          "header": {
+            "detect": {
+              "scan": 6,
+              "keys": [
+                "tag",
+                "date",
+                "workorder",
+                "action"
+              ],
+              "match": "contains"
+            }
+          },
+          "columns": {
+            "equipment": [
+              "equipmenttag",
+              "tag",
+              "tagnumber",
+              "equipment"
+            ],
+            "execution-date": [
+              "executiondate",
+              "date",
+              "maintenancedate",
+              "servicedate"
+            ],
+            "work-order": [
+              "workordernumber",
+              "workorder",
+              "wo",
+              "wonumber"
+            ],
+            "finding": [
+              "finding"
+            ],
+            "action-taken": [
+              "actiontaken",
+              "action"
+            ],
+            "technician": [
+              "technician",
+              "performedby",
+              "executedby"
+            ],
+            "duration-hours": [
+              "durationhours",
+              "duration"
+            ],
+            "cost": [
+              "cost"
+            ],
+            "description": [
+              "description",
+              "remarks",
+              "notes"
+            ]
+          },
+          "required": [
+            "equipment",
+            "execution-date"
+          ],
+          "normalizers": {
+            "finding": "trim",
+            "action-taken": "trim",
+            "technician": "trim",
+            "description": "trim"
+          },
+          "lenient": [
+            "duration-hours",
+            "cost"
+          ],
+          "identityKey": [
+            "equipment",
+            {
+              "date": "execution-date"
+            },
+            "action-taken",
+            "technician"
+          ],
+          "inFileDuplicate": "warn",
+          "lookups": {
+            "equipment": {
+              "match": [
+                "code"
+              ],
+              "code": "TagNumber",
+              "name": "TagNumber"
+            },
+            "work-order": {
+              "match": [
+                "code"
+              ],
+              "code": "WorkOrderNumber",
+              "name": "WorkOrderNumber",
+              "missing": "warn"
+            }
+          },
+          "statuses": {
+            "new": "New",
+            "invalid": "ValidationError",
+            "duplicateInFile": "Duplicate",
+            "duplicateExisting": "Duplicate"
+          },
+          "permissions": {
+            "stage": "MaintenanceHistoryImport.Create",
+            "commit": "MaintenanceHistoryImport.Approve",
+            "discard": "MaintenanceHistoryImport.Delete",
+            "reject": "MaintenanceHistoryImport.Approve",
+            "read": "MaintenanceHistoryImport.View"
+          }
+        },
+        "success": {
+          "fa": "فایل برای بازبینی مرحله‌بندی شد.",
+          "en": "The workbook was staged for review."
+        },
+        "back": "/p/history-import"
+      }
+    }
+  }
+}

@@ -129,6 +129,7 @@ public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> pr
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A data source is an object.")];
         foreach (var p in root) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a data source."));
+        DefinitionRoles.Check(root, errors);
         var kind = Str(root["kind"]);
         switch (kind)
         {
@@ -193,6 +194,7 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "An action is an object.")];
         foreach (var p in root) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of an action."));
+        DefinitionRoles.Check(root, errors);
         var kind = DataSourceDefinitionKind.Str(root["kind"]);
         var handler = DataSourceDefinitionKind.Str(root["handler"]);
         if (kind == ActionConventions.Kind) ValidateOverride(root, errors);   // SCRUM-1236: only what differs from the conventional action of the key
@@ -270,6 +272,7 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
     /// <summary>SCRUM-1283: the executor's own decision before a run: the definition's permission (with its grants) and the handler's roles. <see cref="RunAsync"/> asks it.</summary>
     private async Task<bool> AllowedAsync(string key, JsonObject root, IActionHandler handler, IReadOnlyCollection<string> roles, CancellationToken ct)
         => await access.CanOpenAsync("action", key, DataSourceDefinitionKind.Str(root["permission"]), roles, ct)
+            && DefinitionRoles.Allow(root, roles)
             && (handler.AllowedRoles is null || handler.AllowedRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)));
 
     /// <summary>
@@ -393,7 +396,7 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
             : new PublishedDefinition("data-source", key, request.AppKey, 1, inline.ToJsonString(), Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(inline.ToJsonString()))));
         if (published is null) return (OptionsAccess.Missing, null, null, null);
         var root = (JsonObject)JsonNode.Parse(published.PayloadJson)!;
-        if (!await access.CanOpenAsync("data-source", key, DataSourceDefinitionKind.Str(root["permission"]), request.Roles, ct)) return (OptionsAccess.Forbidden, published, root, null);
+        if (!await access.CanOpenAsync("data-source", key, DataSourceDefinitionKind.Str(root["permission"]), request.Roles, ct) || !DefinitionRoles.Allow(root, request.Roles)) return (OptionsAccess.Forbidden, published, root, null);
         if (DataSourceDefinitionKind.Str(root["kind"]) == "grid") return (OptionsAccess.NotOptions, published, root, null);
         if (DataSourceDefinitionKind.Str(root["kind"]) == "static") return (OptionsAccess.Allowed, published, root, null);
         var providerKey = DataSourceDefinitionKind.Str(root["provider"]);
@@ -467,6 +470,7 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
     /// <summary>SCRUM-1283: the executor's own decision before a read: the definition's permission (with its grants) and the provider's roles. <see cref="QueryAsync"/> asks it.</summary>
     private async Task<bool> AllowedAsync(string key, JsonObject root, IGridDataProvider provider, IReadOnlyCollection<string> roles, CancellationToken ct)
         => await access.CanOpenAsync("data-source", key, DataSourceDefinitionKind.Str(root["permission"]), roles, ct)
+            && DefinitionRoles.Allow(root, roles)
             && (provider.AllowedRoles is null || provider.AllowedRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)));
 
     /// <summary>

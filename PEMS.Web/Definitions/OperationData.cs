@@ -152,26 +152,10 @@ public sealed class OperationGridProvider(OperationReader reader) : IGridDataPro
         var searchGoesToOperation = request.Parameters.GetValueOrDefault("args") is { } argsJson && argsJson.Contains("\"param:search\"", StringComparison.Ordinal);
         if (searchGoesToOperation && !string.IsNullOrWhiteSpace(request.Grid.Search)) typed["search"] = request.Grid.Search.Trim();
         var rows = await reader.ReadAsync(request.Parameters, request.Culture, request.Roles, request.UserName, ct, typed) ?? throw new UnauthorizedAccessException();
-        IEnumerable<IDictionary<string, object?>> query = rows;
-        if (!searchGoesToOperation && !string.IsNullOrWhiteSpace(request.Grid.Search))
-        {
-            var q = request.Grid.Search.Trim();
-            query = query.Where(r => r.Values.Any(v => v is string s && s.Contains(q, StringComparison.OrdinalIgnoreCase)));
-        }
-        var argumentFilters = ArgumentParameters(request.Parameters.GetValueOrDefault("args"));   // filters the service already took as arguments (a page passes them in the url of the grid)
-        foreach (var f in request.Grid.Filters.Where(f => !argumentFilters.Contains(f.Field)))
-        {
-            var field = f.Field; var value = f.Value;
-            query = f.Op == "eq" ? query.Where(r => string.Equals(Text(r, field), value, StringComparison.OrdinalIgnoreCase)) : query.Where(r => (Text(r, field) ?? "").Contains(value, StringComparison.OrdinalIgnoreCase));
-        }
         // batch 5: fixed equality filters of the definition (<c>"where": { "key": "ByDiscipline" }</c>): one operation answers several charts, each source keeps the rows of one stable key
-        if (request.Parameters.GetValueOrDefault("where") is { } whereJson && JsonNode.Parse(whereJson) is JsonObject where)
-            foreach (var (field, expected) in where) { var f2 = field; var v2 = EntityJson.Str(expected); query = query.Where(r => string.Equals(Text(r, f2), v2, StringComparison.OrdinalIgnoreCase)); }
-        var list = query.ToList();
-        if (request.Grid.Sort.FirstOrDefault(s => list.Count > 0 && list[0].ContainsKey(s.Field)) is { } sort)
-            list = (sort.Descending ? list.OrderByDescending(r => r[sort.Field], Comparer<object?>.Create(Compare)) : list.OrderBy(r => r[sort.Field], Comparer<object?>.Create(Compare))).ToList();
-        var page = Math.Max(1, request.Grid.Page);
-        return (list.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).Cast<object>().ToList(), list.Count);
+        var where = JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject ?? [];
+        // the filters the service already took as arguments (a page passes them in the url of the grid) and a search it already made are not asked of the rows again
+        return GridRows.Page(rows, request.Grid, ArgumentParameters(request.Parameters.GetValueOrDefault("args")), !searchGoesToOperation, where.Select(w => KeyValuePair.Create(w.Key, EntityJson.Str(w.Value))));
     }
 
     /// <summary>The names after <c>param:</c> in the arguments of the operation (the filters and the search the service handles itself).</summary>
@@ -182,11 +166,6 @@ public sealed class OperationGridProvider(OperationReader reader) : IGridDataPro
         foreach (var (_, source) in args) if (EntityJson.Str(source) is { } text && text.StartsWith("param:", StringComparison.Ordinal)) names.Add(text[6..]);
         return names;
     }
-
-    private static string? Text(IDictionary<string, object?> row, string field) => row.TryGetValue(field, out var v) ? Convert.ToString(v, CultureInfo.InvariantCulture) : null;
-
-    private static int Compare(object? a, object? b)
-        => a is IComparable ca && b is not null && a.GetType() == b.GetType() ? ca.CompareTo(b) : string.Compare(Convert.ToString(a, CultureInfo.InvariantCulture), Convert.ToString(b, CultureInfo.InvariantCulture), StringComparison.CurrentCultureIgnoreCase);
 }
 
 /// <summary>Choices from a read operation (parameters: model, action, args, path, and value and label unless the answer is a list of text).</summary>

@@ -120,8 +120,8 @@ public sealed class KpiFunctions(IKpiService kpi, IReliabilityService reliabilit
     public async Task<KpiSaveResult> SaveTargetAsync(string key, string? target = null, string? warn = null)
     {
         if (!TryParse(target, out var targetValue) || !TryParse(warn, out var warnValue)) return new(false, "Kpi_Err_NotANumber");
-        var result = await targets.SaveAsync(key, targetValue, warnValue);
-        return result.Success ? new(true, null) : new(false, result.Errors[0].Key);
+        var refused = await targets.SaveAsync(key, targetValue, warnValue);
+        return new(refused is null, refused);
     }
 
     private string Label(string name) { var text = loc["Rpt_" + name]; return text.ResourceNotFound ? name : text.Value; }

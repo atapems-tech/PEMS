@@ -1,0 +1,201 @@
+{
+  "kind": "model",
+  "key": "warehouse.replenishment-history",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تاریخچه‌ی توصیه‌ی تأمین",
+    "en": "Replenishment recommendation history"
+  },
+  "description": {
+    "fa": "یک رویداد توصیه‌ی تأمین روی جدول ReplenishmentRecommendationHistories که اجرا و گام‌های گردش می‌نویسند.",
+    "en": "One event of a recommendation on the table ReplenishmentRecommendationHistories, written by the run and the steps of the flow."
+  },
+  "payload": {
+    "model": {
+      "module": "warehouse",
+      "slug": "replenishment-history",
+      "titleField": "action"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "ReplenishmentRecommendationHistory",
+        "table": {
+          "name": "ReplenishmentRecommendationHistories",
+          "key": "ReplenishmentRecommendationHistoryId"
+        },
+        "write": true,
+        "columns": {
+          "replenishment": "ReplenishmentRecommendationId",
+          "revision": "Revision",
+          "action": "Action",
+          "from-status": "FromStatus",
+          "to-status": "ToStatus",
+          "shortage-quantity": "ShortageQuantity",
+          "usable-quantity": "UsableQuantity",
+          "unreserved-demand": "UnreservedDemand",
+          "input-fingerprint": "InputFingerprint",
+          "run": "RunId",
+          "actor": "ActorEmployeeId",
+          "note": "Note",
+          "occurred-at": "OccurredAt"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": null,
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "replenishment",
+        "type": "lookup",
+        "title": {
+          "fa": "توصیه",
+          "en": "Recommendation"
+        },
+        "target": "warehouse.replenishment",
+        "required": true
+      },
+      {
+        "slug": "revision",
+        "type": "number",
+        "title": {
+          "fa": "بازنگری",
+          "en": "Revision"
+        }
+      },
+      {
+        "slug": "action",
+        "type": "text",
+        "title": {
+          "fa": "اقدام",
+          "en": "Action"
+        },
+        "maxLength": 30,
+        "required": true
+      },
+      {
+        "slug": "from-status",
+        "type": "text",
+        "title": {
+          "fa": "از",
+          "en": "From"
+        },
+        "maxLength": 20
+      },
+      {
+        "slug": "to-status",
+        "type": "text",
+        "title": {
+          "fa": "به",
+          "en": "To"
+        },
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "slug": "shortage-quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "کمبود",
+          "en": "Shortage"
+        },
+        "precision": 18,
+        "scale": 3
+      },
+      {
+        "slug": "usable-quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "قابل استفاده",
+          "en": "Usable"
+        },
+        "precision": 18,
+        "scale": 3
+      },
+      {
+        "slug": "unreserved-demand",
+        "type": "decimal",
+        "title": {
+          "fa": "تقاضای رزروشده‌نشده",
+          "en": "Unreserved demand"
+        },
+        "precision": 18,
+        "scale": 3
+      },
+      {
+        "slug": "input-fingerprint",
+        "type": "text",
+        "title": {
+          "fa": "اثر ورودی‌ها",
+          "en": "Input fingerprint"
+        },
+        "maxLength": 64
+      },
+      {
+        "slug": "run",
+        "type": "number",
+        "title": {
+          "fa": "اجرا",
+          "en": "Run"
+        }
+      },
+      {
+        "slug": "actor",
+        "type": "lookup",
+        "title": {
+          "fa": "توسط",
+          "en": "By"
+        },
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model"
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت",
+          "en": "Note"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "occurred-at",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "ReplenishmentRecommendation.View"
+          }
+        ]
+      }
+    }
+  }
+}

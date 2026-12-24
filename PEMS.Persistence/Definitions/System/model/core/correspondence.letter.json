@@ -246,14 +246,17 @@
     },
     "access": {
       "everyone": [
+        "read",
         "create"
       ],
       "derivedOff": [
         "create",
         "edit",
         "delete",
+        "export",
         "toggle",
-        "transition"
+        "transition",
+        "read"
       ],
       "rowAccess": {
         "default": "none",
@@ -273,7 +276,7 @@
             }
           },
           {
-            "everyone": true,
+            "permission": "Correspondence.View",
             "where": {
               "exists": {
                 "entity": "LetterApprovalStep",
@@ -285,7 +288,7 @@
             }
           },
           {
-            "everyone": true,
+            "permission": "Correspondence.View",
             "where": {
               "status": {
                 "notIn": [
@@ -305,7 +308,7 @@
             }
           },
           {
-            "everyone": true,
+            "permission": "Correspondence.View",
             "where": {
               "status": {
                 "notIn": [
@@ -326,7 +329,7 @@
             }
           },
           {
-            "everyone": true,
+            "permission": "Correspondence.View",
             "where": {
               "status": {
                 "notIn": [

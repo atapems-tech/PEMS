@@ -45,21 +45,9 @@ public interface ILetterTagTreeService
     Task<CartableOpResult> ApplyAsync(int tagId, IReadOnlyCollection<int> letterIds, bool attach, int userId, bool canViewConfidential);
 }
 
-/// <summary>تنظیمات شخصی کارتابل (نمایشی).</summary>
-public interface ILetterUserSettingsService
-{
-    Task<PEMS.Application.Common.LetterUserSettingsRules.Settings> GetAsync(int userId);
-    Task SaveAsync(int userId, PEMS.Application.Common.LetterUserSettingsRules.Settings settings);
-}
-
 /// <summary>قوانین مسیریابی خودکار شخصی.</summary>
 public interface ILetterRoutingRuleService
 {
-    Task<List<LetterRoutingRuleDto>> GetAsync(int userId);
-    Task<CartableOpResult> SaveAsync(LetterRoutingRuleDto rule, int userId);
-    Task<CartableOpResult> SetActiveAsync(int ruleId, bool active, int userId);
-    Task<CartableOpResult> DeleteAsync(int ruleId, int userId);
-
     /// <summary>
     /// قوانین گیرندگان یک نامه‌ی تازه‌رسیده را اجرا می‌کند (برچسب، ستاره، ارجاع به زیردست). هرگز استثنا نمی‌دهد
     /// و ارسال/ثبت نامه را متوقف نمی‌کند. تعداد قانون‌های اجراشده را برمی‌گرداند.
