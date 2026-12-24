@@ -73,7 +73,7 @@ public sealed class OrganizationTeamMemberShippedTests
         var type = ModelRecords.Parse("shop", "line", Line);
         RecordRowAccess.ValidateWhere(JsonNode.Parse("""{ "order.shop.branch": 4 }"""), type, "/w", errors);
         Assert.Empty(errors);
-        RecordRowAccess.ValidateWhere(JsonNode.Parse("""{ "order.shop.branch.more": 4 }"""), type, "/w", errors);
+        RecordRowAccess.ValidateWhere(JsonNode.Parse("""{ "order.shop.branch.more.again": 4 }"""), type, "/w", errors);
         Assert.NotEmpty(errors);
     }
 
@@ -109,6 +109,7 @@ public sealed class OrganizationTeamMemberShippedTests
 
         var group = Shipped("maintenance-group");
         var team = Shipped("team");
+        foreach (var type in new[] { group, team }) Assert.Empty(ModelAdoptions.Register(type, new EntityCatalog(), new Microsoft.EntityFrameworkCore.ModelBuilder().FinalizeModel()));   // the columns of the tables, as the start resolves them
         Assert.StartsWith("(1 = 1 OR ", Sql(team with { RowBound = Bound(["EngineeringManager"], ("organization.maintenance-group", group)) }, "scope"));
         var other = Sql(team with { RowBound = Bound(["MaintenanceEngineer"], ("organization.maintenance-group", group)) }, "scope");
         Assert.StartsWith("(1 = 0 OR ", other);

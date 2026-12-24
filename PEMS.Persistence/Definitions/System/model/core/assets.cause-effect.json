@@ -131,6 +131,7 @@
             "recordType": "assets.cause-effect",
             "fields": [
               "id",
+              "alarm",
               "cause",
               "effect",
               "action-type",

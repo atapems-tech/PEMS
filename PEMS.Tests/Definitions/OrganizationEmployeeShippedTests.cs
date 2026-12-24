@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
@@ -40,6 +41,9 @@ public sealed class OrganizationEmployeeShippedTests
     public void Every_employee_action_is_of_the_two_organization_roles_and_its_parameters_are_valid(string key)
     {
         var handlers = ShippedKinds.ActionHandlers().ToDictionary(h => h.Key);
+        var services = new ServiceCollection();
+        foreach (var handler in handlers.Values) services.AddSingleton(handler);
+        handlers["action.steps"] = new StepsAction(services.BuildServiceProvider(), null!);
         Assert.Equal(Both, Texts(Action(key)["roles"]));
         Assert.Empty(handlers[(string)Action(key)["handler"]!].ValidateParameters((JsonObject)Action(key)["parameters"]!));
         if ((string?)Action(key)["handler"] == "action.steps")

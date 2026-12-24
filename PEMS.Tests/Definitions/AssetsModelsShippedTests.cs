@@ -76,7 +76,7 @@ public sealed class AssetsModelsShippedTests
         Assert.Equal("record.save", payload["handler"]!.GetValue<string>());
         Assert.Equal(model, parameters["recordType"]!.GetValue<string>());
         Assert.Equal(new[] { "mechanical-equipment" }, parameters["key"]!.AsArray().Select(k => k!.GetValue<string>()).ToArray());
-        var rule = ShippedDefinitions.Payload("model", model)["rules"]!["validation"]![0]!;
+        var rule = ShippedDefinitions.Payload("model", model)["rules"]![0]!;
         Assert.Equal("counts.other > 0", rule["when"]!.GetValue<string>());
         Assert.Equal("assets." + other, rule["counts"]!["other"]!["recordType"]!.GetValue<string>());
         Assert.True(ShippedDefinitions.Exists("form", action), action);

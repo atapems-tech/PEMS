@@ -143,7 +143,7 @@ public sealed class AssetsClassificationShippedTests
 
         var rows = RowsPipelineStages.Run(stages, tags, new Dictionary<int, List<Dictionary<string, object?>>>(), new Dictionary<string, object?>(), new DateTime(2026, 12, 23));
 
-        Assert.Equal(new[] { "(بدون الگوی مشخص)", "PSH" }, rows.Select(r => (string)r["key"]!).Order(StringComparer.Ordinal).Reverse());
+        Assert.Equal(new[] { "PSH", "(بدون الگوی مشخص)" }, rows.Select(r => (string)r["key"]!));
         Assert.Equal(new[] { 3, 2 }, rows.Select(r => Convert.ToInt32(r["count"])));   // PSH three times (an empty part is skipped), two tags without a pattern; a blank tag is left out
         Assert.All(rows, r => Assert.Equal("Top unclassified tag patterns", r["group"]));
     }

@@ -161,8 +161,10 @@ public static class StagedImportRelations
     internal static async Task<IReadOnlyList<Sheet>> ReferencesAsync(IServiceProvider services, JsonObject profile, ActionInvocation invocation, CancellationToken ct)
     {
         var sheets = new List<Sheet>();
+        var specs = ((profile["template"] as JsonObject)?["references"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        if (specs.Count == 0) return sheets;
         var executor = services.GetRequiredService<DataSourceExecutor>();
-        foreach (var spec in ((profile["template"] as JsonObject)?["references"] as JsonArray ?? []).OfType<JsonObject>())
+        foreach (var spec in specs)
         {
             var columns = (spec["columns"] as JsonArray ?? []).OfType<JsonObject>().Select(c => (Field: EntityJson.Str(c["field"]) ?? "", Header: EntityJson.Str(c["header"]) ?? "")).ToList();
             var rows = new List<IReadOnlyList<string>>();

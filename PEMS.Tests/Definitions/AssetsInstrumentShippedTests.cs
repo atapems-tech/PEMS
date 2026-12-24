@@ -52,7 +52,7 @@ public sealed class AssetsInstrumentShippedTests
         Assert.Empty(step.ValidateParameters(parameters));
         var refused = await step.ExecuteAsync(Invocation(parameters, ("actor", "")), default);
         Assert.False(refused.Ok);
-        Assert.Equal("No actor.", refused.Message!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
+        Assert.Equal("No actor.", refused.FormError!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
         Assert.True((await step.ExecuteAsync(Invocation(parameters, ("actor", "7")), default)).Ok);
     }
 
@@ -199,7 +199,7 @@ public sealed class AssetsInstrumentShippedTests
     [Fact]
     public void An_instrument_has_at_most_one_active_control_loop()
     {
-        var rule = Model("control-loop")["rules"]!["validation"]![0]!;
+        var rule = Model("control-loop")["rules"]![0]!;
 
         Assert.Equal("create", rule["on"]!.GetValue<string>());
         Assert.Equal("counts.active > 0", rule["when"]!.GetValue<string>());

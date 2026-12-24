@@ -2247,7 +2247,7 @@
           "header": {
             "row": 1,
             "required": [
-              "PositionCode"
+              "position-code"
             ]
           },
           "columns": {

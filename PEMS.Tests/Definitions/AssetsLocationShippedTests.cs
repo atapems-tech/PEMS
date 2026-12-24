@@ -97,7 +97,7 @@ public sealed class AssetsLocationShippedTests
         var type = ModelRecords.Parse("assets", "functional-location", Model("functional-location").ToJsonString());
 
         Assert.Equal("parent", RecordLookupPaths.ParentOf(type)!.Name);
-        Assert.Equal("code", Model("functional-location")["rules"]!["unique"]![0]!["fields"]![0]!.GetValue<string>());
+        Assert.Equal("code", Model("functional-location")["unique"]![0]!["fields"]![0]!.GetValue<string>());
         Assert.Equal("parent-equipment", RecordLookupPaths.ParentOf(ModelRecords.Parse("assets", "equipment", Model("equipment").ToJsonString()))!.Name);
         Assert.Null(RecordLookupPaths.ParentOf(ModelRecords.Parse("assets", "asset", Model("asset").ToJsonString())));
     }

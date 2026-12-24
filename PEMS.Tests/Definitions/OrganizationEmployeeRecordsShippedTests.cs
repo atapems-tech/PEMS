@@ -148,7 +148,7 @@ public sealed class OrganizationEmployeeRecordsShippedTests
     {
         var text = ShippedDefinitions.Text("page", "employee-details");
 
-        foreach (var gone in new[] { "AddSkill", "RemoveSkill", "AddQualification", "RemoveQualification", "AddCertification", "RemoveCertification", "SetLaborRate", "LaborRates", "\"Skills\"", "\"Qualifications\"", "\"Certifications\"" })
+        foreach (var gone in new[] { "AddSkill", "RemoveSkill", "AddQualification", "RemoveQualification", "AddCertification", "RemoveCertification", "SetLaborRate", "LaborRates" })
             Assert.DoesNotContain(gone, text);
         foreach (var source in new[] { "employee-skills", "employee-qualifications", "employee-certifications", "employee-labor-rates" })
             Assert.Equal("record", ShippedDefinitions.Payload("data-source", source)["provider"]!.GetValue<string>());

@@ -1235,6 +1235,7 @@
               "project",
               "discipline",
               "status",
+              "serial-number",
               "manufacturer",
               "model",
               "area",
@@ -1627,6 +1628,7 @@
           "en": "Equipment tags in a PDF",
           "fa": "تگ‌های تجهیز در PDF"
         },
+        "back": "/p/equipment-import",
         "stage": {
           "file": "file",
           "folder": "equipment/scans",
@@ -1660,7 +1662,6 @@
           ],
           "existing": "skip",
           "previewTitle": "{tag-number}",
-          "redirect": "/p/staged-import-review?batchId={id}&import=equipment-scan",
           "permissions": {
             "stage": "EquipmentImport.Create",
             "commit": "EquipmentImport.Approve",
