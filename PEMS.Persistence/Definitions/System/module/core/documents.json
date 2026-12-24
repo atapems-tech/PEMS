@@ -246,8 +246,7 @@
           "actionKey": "eng-doc-edit",
           "columns": 2,
           "load": {
-            "model": "EngDocForm",
-            "action": "One",
+            "source": "eng-doc-edit-row",
             "args": {
               "id": "param:id"
             }
@@ -490,16 +489,7 @@
                 "fa": "درخواست خرید مرتبط"
               },
               "kind": "select",
-              "optionsSource": {
-                "kind": "provider",
-                "provider": "operation-options",
-                "parameters": {
-                  "model": "EngDocForm",
-                  "action": "MaterialRequisitions",
-                  "value": "value",
-                  "label": "label"
-                }
-              }
+              "optionsFrom": "eng-doc-form-requisitions-opts"
             }
           ]
         }
@@ -522,55 +512,6 @@
           "parameters": {
             "target": "document",
             "id": "param:id"
-          }
-        }
-      },
-      "document-register-export": {
-        "version": 1,
-        "title": {
-          "en": "Document register export",
-          "fa": "خروجی ثبت مدارک"
-        },
-        "description": {
-          "en": "Document register export",
-          "fa": "خروجی ثبت مدارک"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "RegisterExport",
-            "disposition": "attachment",
-            "args": {
-              "project": "param:project",
-              "disciplines": "param:disciplines",
-              "status": "param:status",
-              "q": "param:q"
-            }
-          }
-        }
-      },
-      "document-register-export-selected": {
-        "version": 1,
-        "title": {
-          "en": "Document register export of the selected rows",
-          "fa": "خروجی ردیف‌های انتخاب‌شده"
-        },
-        "description": {
-          "en": "Document register export of the selected rows",
-          "fa": "خروجی ردیف‌های انتخاب‌شده"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "RegisterExportSelected",
-            "disposition": "attachment",
-            "args": {
-              "ids": "param:ids"
-            }
           }
         }
       },
@@ -625,34 +566,6 @@
             "sort": [
               "ProjectName"
             ]
-          }
-        }
-      },
-      "eng-docs-export": {
-        "version": 1,
-        "title": {
-          "en": "Engineering documents export",
-          "fa": "خروجی مدارک مهندسی"
-        },
-        "description": {
-          "en": "Engineering documents export",
-          "fa": "خروجی مدارک مهندسی"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "EngDocsExport",
-            "disposition": "attachment",
-            "args": {
-              "search": "param:search",
-              "projectId": "param:projectId",
-              "disciplineId": "param:disciplineId",
-              "status": "param:status",
-              "area": "param:area",
-              "minRevisionCount": "param:minRevisionCount"
-            }
           }
         }
       },
@@ -816,47 +729,6 @@
             "fa": "بارگذاری شد."
           },
           "redirect": "/p/intake"
-        }
-      },
-      "eng-doc-edit": {
-        "version": 1,
-        "title": {
-          "en": "Edit the document",
-          "fa": "ویرایش مدرک"
-        },
-        "description": {
-          "en": "Edit the document",
-          "fa": "ویرایش مدرک"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EngDocForm",
-            "action": "Edit",
-            "args": {
-              "id": "field:id",
-              "documentNo": "field:documentNo",
-              "documentType": "field:documentType",
-              "title": "field:title",
-              "description": "field:description",
-              "projectId": "field:projectId",
-              "disciplineId": "field:disciplineId",
-              "area": "field:area",
-              "issuePurpose": "field:issuePurpose",
-              "preparedBy": "field:preparedBy",
-              "checkedBy": "field:checkedBy",
-              "approvedBy": "field:approvedBy",
-              "equipmentId": "field:equipmentId",
-              "contractId": "field:contractId",
-              "relatedMRId": "field:relatedMRId"
-            }
-          },
-          "success": {
-            "en": "Document updated successfully",
-            "fa": "مدرک با موفقیت به‌روزرسانی شد."
-          },
-          "redirect": "/p/eng-doc-details?id={id}"
         }
       },
       "ocr-retry": {

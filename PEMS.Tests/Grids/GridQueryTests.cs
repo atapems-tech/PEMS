@@ -147,4 +147,18 @@ public sealed class GridQueryTests
         Assert.Contains("'=SUM(A1),", text);
         Assert.Contains("2026-03-05 14:30,5.5", text);
     }
+
+    /// <summary>SCRUM-1133: a page link sends a filter of any operator with a parameter that may be blank.</summary>
+    [Theory]
+    [InlineData("opt-gt:2", "gt", "2")]
+    [InlineData("opt-contains: Hall ", "contains", "Hall")]
+    [InlineData("opt-gt:", null, null)]
+    [InlineData("opt-other:2", "", "opt-other:2")]
+    public void An_optional_operator_filters_when_a_value_is_given_and_not_when_it_is_blank(string text, string? op, string? value)
+    {
+        var filters = GridRequest.FromQuery([new("f.revisions", text)]).Filters;
+
+        if (op is null) Assert.Empty(filters);
+        else Assert.Equal(new GridFilter("revisions", op, value), Assert.Single(filters));
+    }
 }

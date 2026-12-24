@@ -1,10 +1,5 @@
 namespace PEMS.Application.Interfaces;
 
-public sealed record DocFileResult(bool Success, string? Error, byte[] Bytes, string FileName, string ContentType);
-public sealed record DocChoice(string Value, string Label);
-public sealed record DocRegisterRow(int Id, string DocumentNo, string Title, string? DocumentType, string? Area, string Discipline, string Project, string Revision, string Status, bool Frozen, string? CommentStatus, int? DelayDays, DateTime? Created);
-public sealed record EngDocRow(int Id, string DocumentNo, string Title, string? Project, string? Area, string? CommentStatus, string? Type, string Discipline, string Revision, string Status, bool Frozen, int? DelayDays, DateTime Created);
-public sealed record EngDocCountsRow(int Id, int Total, int Approved, int Pending, int Rejected, int Frozen, int Overdue);
 public sealed record ReviewHeadRow(int Id, string DocumentNo, string Title, string Stage, string Status, string? AiStatus);
 public sealed record ReviewStageRow(string Stage, bool Current);
 public sealed record ReviewClassificationRow(int Id, string Confidence, string Status, string? Discipline, string? Vendor, string? Mr, string? Revision, string? Purpose, string? Type, bool CanReview, string HasVendor, string HasMr, string HasRevision, string HasPurpose);

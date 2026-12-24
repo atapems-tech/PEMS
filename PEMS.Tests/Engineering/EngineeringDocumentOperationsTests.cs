@@ -19,7 +19,7 @@ public class EngineeringDocumentOperationsTests
     {
         var ctx = PemsDbContextFactory.CreateInMemory("EngDocOps_" + name);
         // a refused rule never reaches a service, so the services are not needed here
-        return (new EngineeringDocumentFunctions(ctx, null!, null!, null!, null!), ctx);
+        return (new EngineeringDocumentFunctions(ctx, null!, null!), ctx);
     }
 
     private static async Task<int> AddAsync(PEMS.Persistence.Context.PEMSDbContext ctx, string status)
@@ -73,12 +73,10 @@ public class EngineeringDocumentOperationsTests
     }
 
     [Fact]
-    public async Task A_freeze_needs_its_reason_and_an_idc_answer_needs_an_employee_with_a_discipline()
+    public async Task An_idc_answer_needs_an_employee_with_a_discipline()
     {
-        var (ops, _) = Create(nameof(A_freeze_needs_its_reason_and_an_idc_answer_needs_an_employee_with_a_discipline));
+        var (ops, _) = Create(nameof(An_idc_answer_needs_an_employee_with_a_discipline));
 
-        Assert.False((await ops.FreezeAsync(1, "  ", 1)).Success);
-        Assert.False((await ops.UnfreezeAsync(1, null, 1)).Success);
         Assert.False((await ops.IdcRespondAsync(1, "Approve", null, null, 4, null, null)).Success);
         Assert.False((await ops.IdcRespondAsync(1, "Approve", null, 1, null, null, null)).Success);
     }
@@ -87,8 +85,6 @@ public class EngineeringDocumentOperationsTests
     private static readonly OperationCatalog Catalog = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
 
     [Theory]
-    [InlineData("Freeze", "EngineeringDocuments.Freeze")]
-    [InlineData("Unfreeze", "EngineeringDocuments.Unfreeze")]
     [InlineData("Approve", "EngineeringDocuments.Approve")]
     public void TheOperationsKeepTheFloorOfTheOldController(string action, string permission)
         => Assert.Equal(permission, Catalog.Get("EngineeringDocument", action)!.Permission);

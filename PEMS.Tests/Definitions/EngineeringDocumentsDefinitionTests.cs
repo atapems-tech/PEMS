@@ -15,15 +15,15 @@ public sealed class EngineeringDocumentsDefinitionTests
 
         Assert.Equal("def:entity-list", (string?)list["component"]);
         Assert.StartsWith("/d/eng-docs-list", (string?)options["url"]);
-        Assert.StartsWith("/x/eng-docs-export", (string?)options["exportUrl"]);
+        Assert.StartsWith("/a/eng-docs-export", (string?)options["exportUrl"]);
         Assert.Equal(50, (int?)options["pageSize"]);
         Assert.Equal(44, (int?)options["rowHeight"]);
         Assert.Contains(columns, c => (string?)c["key"] == "documentNo");
         Assert.Contains(columns, c => (string?)c["key"] == "title");
-        Assert.Contains(columns, c => (string?)c["key"] == "type");
-        Assert.Contains(columns, c => (string?)c["key"] == "discipline");
+        Assert.Contains(columns, c => (string?)c["key"] == "documentType");
+        Assert.Contains(columns, c => (string?)c["key"] == "disciplineName");
         Assert.Contains(columns, c => (string?)c["key"] == "revision");
-        Assert.Contains(columns, c => (string?)c["key"] == "status" && (string?)c["type"] == "badge");
+        Assert.Contains(columns, c => (string?)c["key"] == "statusText" && (string?)c["type"] == "badge");
         Assert.Contains(columns, c => (string?)c["key"] == "delayDays");
         Assert.Contains(columns, c => (string?)c["key"] == "created");
         Assert.Contains(columns, c => (string?)c["key"] == "_actions");

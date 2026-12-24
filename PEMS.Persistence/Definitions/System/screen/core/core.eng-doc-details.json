@@ -411,7 +411,7 @@
                       }
                     },
                     {
-                      "key": "revision",
+                      "key": "revisionNo",
                       "width": 90,
                       "header": {
                         "en": "Revision",
@@ -427,7 +427,7 @@
                       }
                     },
                     {
-                      "key": "official",
+                      "key": "officialText",
                       "width": 90,
                       "header": {
                         "en": "Official",
@@ -584,7 +584,7 @@
                       }
                     },
                     {
-                      "key": "status",
+                      "key": "statusText",
                       "width": 120,
                       "header": {
                         "en": "Revision status",
@@ -604,7 +604,7 @@
                       }
                     },
                     {
-                      "key": "reviewer",
+                      "key": "reviewerName",
                       "width": 140,
                       "header": {
                         "en": "Reviewer",
@@ -3314,56 +3314,6 @@
           "permission": "EngineeringDocuments.View"
         }
       },
-      "eng-doc-files": {
-        "version": 1,
-        "title": {
-          "en": "Files",
-          "fa": "فایل‌ها"
-        },
-        "description": {
-          "en": "Files",
-          "fa": "فایل‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EngDocDetail",
-            "action": "Files",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "eng-doc-form-revisions-opts": {
-        "version": 1,
-        "title": {
-          "en": "Revisions of the document",
-          "fa": "ویرایش‌های مدرک"
-        },
-        "description": {
-          "en": "Revisions of the document",
-          "fa": "ویرایش‌های مدرک"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "entity-options",
-          "parameters": {
-            "entity": "DocumentRevision",
-            "value": "RevisionId",
-            "label": "Rev {RevisionNo} ({Status})",
-            "where": {
-              "DocumentId": "param:documentId",
-              "IsActive": true
-            },
-            "orderBy": [
-              "-RevisionId"
-            ]
-          },
-          "permission": "EngineeringDocuments.Edit"
-        }
-      },
       "eng-doc-head": {
         "version": 1,
         "title": {
@@ -3499,15 +3449,15 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "rows-options",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
-            "model": "EngDocDetail",
-            "action": "IncomingLetters",
-            "value": "value",
-            "label": "label",
+            "source": "eng-doc-incoming-letters",
             "args": {
               "id": "param:id"
-            }
+            },
+            "value": "id",
+            "label": "label"
           }
         }
       },
@@ -3523,12 +3473,58 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
-            "model": "EngDocDetail",
-            "action": "Letters",
-            "args": {
-              "id": "param:id"
+            "recordType": "correspondence.letter",
+            "permission": "EngineeringDocuments.View",
+            "fields": [
+              "id",
+              "letter-type",
+              "letter-number",
+              "subject",
+              "letter-date",
+              "status"
+            ],
+            "where": {
+              "related-document": "param:id",
+              "is-active": true,
+              "related-document.is-active": true,
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      {
+                        "related-document.discipline": "$userDisciplines"
+                      },
+                      {
+                        "related-document.discipline": null
+                      },
+                      {
+                        "notExists": {
+                          "entity": "Employee",
+                          "employee": "EmployeeId",
+                          "where": {
+                            "EmployeeId": {
+                              "ne": 0
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "sort": [
+              "-letter-date"
+            ],
+            "limit": 5000,
+            "as": {
+              "type": "letter-type",
+              "number": "letter-number",
+              "date": "letter-date"
             }
           }
         }
@@ -3612,50 +3608,6 @@
           }
         }
       },
-      "eng-doc-preview": {
-        "version": 1,
-        "title": {
-          "en": "Viewer file",
-          "fa": "فایل نمایش"
-        },
-        "description": {
-          "en": "Viewer file",
-          "fa": "فایل نمایش"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EngDocDetail",
-            "action": "Preview",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "eng-doc-revisions": {
-        "version": 1,
-        "title": {
-          "en": "Revisions",
-          "fa": "ویرایش‌ها"
-        },
-        "description": {
-          "en": "Revisions",
-          "fa": "ویرایش‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "EngDocDetail",
-            "action": "Revisions",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
       "eng-doc-stages": {
         "version": 1,
         "title": {
@@ -3722,6 +3674,54 @@
               "EngineeringDocument"
             ],
             "least": 0.6
+          }
+        }
+      },
+      "eng-doc-incoming-letters": {
+        "version": 1,
+        "title": {
+          "en": "Incoming letters a client response may name",
+          "fa": "نامه‌های وارده‌ی قابل انتخاب برای پاسخ کارفرما"
+        },
+        "description": {
+          "en": "Incoming letters a client response may name",
+          "fa": "نامه‌های وارده‌ی قابل انتخاب برای پاسخ کارفرما"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "EngineeringDocuments.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "permission": "EngineeringDocuments.View",
+            "fields": [
+              "id",
+              "letter-number",
+              "subject",
+              "letter-date"
+            ],
+            "where": {
+              "letter-type": "Incoming",
+              "is-active": true,
+              "$or": [
+                {
+                  "related-document": null
+                },
+                {
+                  "related-document": "param:id"
+                }
+              ]
+            },
+            "sort": [
+              "-letter-date"
+            ],
+            "limit": 30,
+            "computed": [
+              {
+                "name": "label",
+                "expression": "row['letter-number'] + ' - ' + row.subject + ' (' + left(text(row['letter-date']), 10) + ')'"
+              }
+            ]
           }
         }
       }
@@ -4232,94 +4232,6 @@
           "redirect": "/p/eng-doc-details?id={documentId}"
         }
       },
-      "eng-doc-create-revision": {
-        "version": 1,
-        "title": {
-          "en": "Create a new revision",
-          "fa": "ایجاد رویژن جدید"
-        },
-        "description": {
-          "en": "Create a new revision",
-          "fa": "ایجاد رویژن جدید"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EngineeringDocument",
-            "action": "CreateRevision",
-            "args": {
-              "id": "field:id",
-              "reason": "field:reason",
-              "changeDescription": "field:changeDescription",
-              "vendorComment": "field:vendorComment",
-              "triggeringCommentId": "field:triggeringCommentId",
-              "actorEmployeeId": "context:employeeId"
-            }
-          },
-          "success": {
-            "en": "The new revision was created.",
-            "fa": "رویژن جدید ایجاد شد."
-          },
-          "redirect": "/p/eng-doc-details?id={id}"
-        }
-      },
-      "eng-doc-delete-attachment": {
-        "version": 1,
-        "title": {
-          "en": "Delete an attachment",
-          "fa": "حذف پیوست"
-        },
-        "description": {
-          "en": "Delete an attachment",
-          "fa": "حذف پیوست"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EngineeringDocument",
-            "action": "DeleteAttachment",
-            "args": {
-              "attachmentId": "field:attachmentId"
-            }
-          },
-          "success": {
-            "en": "The file was deleted.",
-            "fa": "فایل حذف شد."
-          },
-          "redirect": "/p/eng-doc-details?id={documentId}"
-        }
-      },
-      "eng-doc-freeze": {
-        "version": 1,
-        "title": {
-          "en": "Freeze the document",
-          "fa": "انجماد مدرک"
-        },
-        "description": {
-          "en": "Freeze the document",
-          "fa": "انجماد مدرک"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EngineeringDocument",
-            "action": "Freeze",
-            "args": {
-              "id": "field:id",
-              "reason": "field:reason",
-              "actorEmployeeId": "context:employeeId"
-            }
-          },
-          "success": {
-            "en": "The document is frozen.",
-            "fa": "مدرک منجمد (Frozen) شد."
-          },
-          "redirect": "/p/eng-doc-details?id={id}"
-        }
-      },
       "eng-doc-hold": {
         "version": 1,
         "title": {
@@ -4671,35 +4583,6 @@
           "success": {
             "en": "The document was submitted for review.",
             "fa": "مدرک برای بازبینی ارسال شد."
-          },
-          "redirect": "/p/eng-doc-details?id={id}"
-        }
-      },
-      "eng-doc-unfreeze": {
-        "version": 1,
-        "title": {
-          "en": "Unfreeze the document",
-          "fa": "رفع انجماد مدرک"
-        },
-        "description": {
-          "en": "Unfreeze the document",
-          "fa": "رفع انجماد مدرک"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "EngineeringDocument",
-            "action": "Unfreeze",
-            "args": {
-              "id": "field:id",
-              "reason": "field:reason",
-              "actorEmployeeId": "context:employeeId"
-            }
-          },
-          "success": {
-            "en": "The document is unfrozen.",
-            "fa": "انجماد مدرک برداشته شد."
           },
           "redirect": "/p/eng-doc-details?id={id}"
         }

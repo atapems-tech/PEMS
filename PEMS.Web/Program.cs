@@ -522,11 +522,6 @@ builder.Services.AddScoped<PEMS.Application.Interfaces.ICurrentUserContext, PEMS
 
 builder.Services.AddScoped<IProjectService, ProjectService>();
 
-
-
-builder.Services.AddScoped<IExcelExportService, ExcelExportService>();
-
-
 PEMS.Web.Definitions.EngineRegistrations.AddModelEngineSearch(builder.Services);   // SCRUM-1286: the engines' search providers (record types that declare search), after the module providers
 
 

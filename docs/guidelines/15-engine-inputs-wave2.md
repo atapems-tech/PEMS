@@ -1587,3 +1587,10 @@ Used by the assistant, the insights, the semantic search page and the links prop
 - **`text.generate` with `optional: true`**: a missing answer does not refuse; `text` is the text of `noAnswer` or `failure`, and `answered` is `false`.
 - **`rows.read` with `optional: true`**: a source the user may not read, or that cannot be read, gives no rows.
 - **`steps-row` may use `rows.read` and `text.generate`**: a row of figures with a written summary. Read the figures of a page from a pipeline of their own, so only the summary waits for the model.
+
+## Page filters that may be blank, and the texts of all fitting records (SCRUM-1133)
+
+Used by the list of the engineering documents (`documents.item`, page `core.eng-docs`); spec tests `EngineeringDocumentAccessShippedTests.cs`, `GridQueryTests.cs`, `RecordNearestTests.cs`.
+
+- **Filter `opt-<operator>:`** (`GridQuery.cs`): `f.revisions=opt-gt:{{params.least|url}}` filters with the operator when the parameter has a value and not at all when it is blank. `opt:` stays the short form of `opt-eq:`.
+- **`nearest` with `list`** (`RecordNearest.cs`): `{ "name": "pidOf", "field": "document-no", "recordType": "assets.equipment", "code": "pid-number", "list": "tag", "match": { "project": "project" } }` gives the texts of a field of every record whose number fits, joined with ", ", in place of the id of the nearest one. It lists only records the reader may see, so it does not go with `everyRow`.

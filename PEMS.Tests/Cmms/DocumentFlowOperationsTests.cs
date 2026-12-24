@@ -158,8 +158,6 @@ public class DocumentFlowOperationsTests
 
     /// <summary>SCRUM-1320: the three screens read the named queries (the shipped sources name them).</summary>
     [Theory]
-    [InlineData("document-revisions", "documents.revisions")]
-    [InlineData("document-revisions-documents-filter", "documents.revision-documents")]
     [InlineData("document-pending", "documents.pending")]
     [InlineData("document-history", "documents.workflow-history")]
     [InlineData("ocr-queue", "documents.ocr-queue")]

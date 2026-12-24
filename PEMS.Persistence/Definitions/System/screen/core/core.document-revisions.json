@@ -174,49 +174,6 @@
           }
         }
       }
-    },
-    "sources": {
-      "document-revisions": {
-        "version": 1,
-        "title": {
-          "en": "Document revisions",
-          "fa": "Revision های مدارک"
-        },
-        "description": {
-          "en": "Document revisions",
-          "fa": "Revision های مدارک"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "computed",
-          "parameters": {
-            "query": "documents.revisions",
-            "args": {
-              "documentId": "param:documentId?"
-            },
-            "filterRows": true
-          }
-        }
-      },
-      "document-revisions-documents-filter": {
-        "version": 1,
-        "title": {
-          "en": "Documents",
-          "fa": "مدارک"
-        },
-        "description": {
-          "en": "Documents",
-          "fa": "مدارک"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "computed",
-          "parameters": {
-            "query": "documents.revision-documents",
-            "filterRows": true
-          }
-        }
-      }
     }
   }
 }

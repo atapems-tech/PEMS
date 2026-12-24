@@ -15,7 +15,7 @@ namespace PEMS.Web.Functions.Documents;
 /// Was: SCRUM-838: the engineering document page as read operations over the services of EngineeringDocumentsController.Details.
 /// Contract: SCRUM-838: the reads of the engineering document page (EngineeringDocumentsController.Details), with the discipline scope the controller applied, and the pin of the viewer, as operations.
 /// </summary>
-public sealed class EngDocDetailsFunctions(IEngineeringDocumentService documents, IDocumentWorkflowService workflow, IRecordRows rows,
+public sealed class EngDocDetailsFunctions(IEngineeringDocumentService documents, IDocumentWorkflowService workflow,
     IAccessControlService access, IPermissionService permissions, ICurrentUserService currentUser, PEMSDbContext context, IStringLocalizer<SharedResource> localizer)
 {
     private static readonly string[] StageOrder = ["Draft", "Submitted", "IDC Review", "Checked", "Approved", "Issued", "ClientReview"];
@@ -82,18 +82,9 @@ public sealed class EngDocDetailsFunctions(IEngineeringDocumentService documents
         return StageOrder.Select((key, i) => new EngDocStageRow(key, rejected && i > current ? "rejected" : i < current ? "done" : i == current ? "current" : "upcoming", $"{StageLabel[key]} - {StageRole[key]}", StageLabel[key], StageRole[key])).ToList();
     }
 
-    [PEMS.Application.Common.PemsOperation("EngDocDetail", "Files", "EngineeringDocuments.View")]
-    public async Task<List<EngDocFileRow>> FilesAsync(int id)
-        => await VisibleAsync(id) is { } d ? (d.Attachments ?? []).Select(a => new EngDocFileRow(a.AttachmentId, a.FileName, a.RevisionNo, a.FileRole, a.IsOfficial ? "Official" : "", $"{a.FileSize / 1024} KB", a.AIStatus, a.UploadDate, a.AIStatus == "Completed", string.IsNullOrEmpty(a.FileHash) ? "" : "SHA-256 " + a.FileHash[..Math.Min(8, a.FileHash.Length)])).ToList() : [];
-
     [PEMS.Application.Common.PemsOperation("EngDocDetail", "Idc", "EngineeringDocuments.View")]
     public async Task<List<EngDocIdcRow>> IdcAsync(int id)
         => await VisibleAsync(id) == null ? [] : (await workflow.GetIdcStatusAsync(id)).Select(x => new EngDocIdcRow(x.DisciplineId, x.DisciplineName, x.Status, x.Comment, x.RespondedByName, x.RespondedDate)).ToList();
-
-    [PEMS.Application.Common.PemsOperation("EngDocDetail", "Revisions", "EngineeringDocuments.View")]
-    public async Task<List<EngDocRevisionRow>> RevisionsAsync(int id)
-        => await VisibleAsync(id) is { } d ? (d.Revisions ?? []).OrderByDescending(r => r.RevisionId).Select(r => new EngDocRevisionRow(r.RevisionId, r.RevisionNo, StatusText(r.Status), r.Reason, r.CreatedByName, r.ReviewerName, r.ApprovedBy, r.CreatedDate, r.IssuedDate, r.EffectiveDate, r.SupersededRevisionNo, r.ChangeDescription, r.VendorComment,
-            string.IsNullOrEmpty(r.ClientReviewStatus) ? null : $"{r.ClientReviewStatus} {r.ClientReviewComment}".Trim())).ToList() : [];
 
     [PEMS.Application.Common.PemsOperation("EngDocDetail", "History", "EngineeringDocuments.View")]
     public async Task<List<EngDocHistoryRow>> HistoryAsync(int id)
@@ -103,27 +94,10 @@ public sealed class EngDocDetailsFunctions(IEngineeringDocumentService documents
         return (await workflow.GetWorkflowHistoryAsync(id)).OrderByDescending(h => h.ActionDate).Select(h => new EngDocHistoryRow(++n, h.ActionDate, h.ActionType, h.FromStageName, h.ToStageName, h.Decision, h.ActorName, h.Comment)).ToList();
     }
 
-    [PEMS.Application.Common.PemsOperation("EngDocDetail", "Letters", "EngineeringDocuments.View")]
-    public async Task<List<EngDocLetterRow>> LettersAsync(int id)
-        => await VisibleAsync(id) == null ? [] : (await rows.RowsAsync("correspondence.letter", ["letter-type", "letter-number", "subject", "letter-date", "status"], new System.Text.Json.Nodes.JsonObject { ["related-document"] = id, ["is-active"] = true }, "-letter-date"))
-            .Select(l => new EngDocLetterRow(Convert.ToInt32(l["id"]), Convert.ToString(l["letter-type"]) ?? "", Convert.ToString(l["letter-number"]) ?? "", Convert.ToString(l["subject"]) ?? "", Convert.ToDateTime(l["letter-date"]), Convert.ToString(l["status"]) ?? "")).ToList();   // SCRUM-1080: the rows of the letter model
-
-    [PEMS.Application.Common.PemsOperation("EngDocDetail", "Preview", "EngineeringDocuments.View")]
-    public async Task<List<EngDocPreviewRow>> PreviewAsync(int id)
-    {
-        var a = (await VisibleAsync(id))?.Attachments?.Where(x => x.FileExtension.Equals(".pdf", StringComparison.OrdinalIgnoreCase)).OrderByDescending(x => x.UploadDate).FirstOrDefault();
-        return a == null ? [] : [new EngDocPreviewRow(a.AttachmentId, $"/Files/Preview/{a.AttachmentId}", a.FileName)];
-    }
-
     [PEMS.Application.Common.PemsOperation("EngDocDetail", "SubmitDisciplines", "EngineeringDocuments.View")]
     public async Task<List<EngDocOption>> SubmitDisciplinesAsync(int id)
     {
         var d = await VisibleAsync(id);
         return d == null ? [] : await context.Disciplines.AsNoTracking().Where(x => x.IsActive && x.DisciplineId != d.DisciplineId).OrderBy(x => x.Name).Select(x => new EngDocOption(x.DisciplineId.ToString(), x.Name)).ToListAsync();
     }
-
-    [PEMS.Application.Common.PemsOperation("EngDocDetail", "IncomingLetters", "EngineeringDocuments.View")]
-    public async Task<List<EngDocOption>> IncomingLettersAsync(int id)
-        => (await context.Letters.AsNoTracking().Where(l => l.IsActive && l.LetterType == "Incoming" && (l.RelatedDocumentId == null || l.RelatedDocumentId == id)).OrderByDescending(l => l.LetterDate).Take(30).ToListAsync())
-            .Select(l => new EngDocOption(l.LetterId.ToString(), $"{l.LetterNumber} - {l.Subject} ({l.LetterDate:yyyy-MM-dd})")).ToList();
 }

@@ -2821,7 +2821,8 @@
       "code": {"type": "string", "description": {"en": "The field of that record that holds its number.", "fa": "فیلدی از آن رکورد که شماره‌اش را دارد."}},
       "match": {"type": "object", "description": {"en": "Fields of that record that must equal a field of the row.", "fa": "فیلدهایی از آن رکورد که باید با فیلدی از ردیف برابر باشند."}},
       "where": {"type": "object", "description": {"en": "A condition on the records that are looked at: field to value or operator.", "fa": "شرطی روی رکوردهای بررسی‌شده: فیلد به مقدار یا عملگر."}},
-      "everyRow": {"type": "boolean", "description": {"en": "Also a record the reader may not see; only its id is given.", "fa": "رکوردی که خواننده نمی‌بیند هم؛ فقط شناسه‌اش داده می‌شود."}}
+      "everyRow": {"type": "boolean", "description": {"en": "Also a record the reader may not see; only its id is given.", "fa": "رکوردی که خواننده نمی‌بیند هم؛ فقط شناسه‌اش داده می‌شود."}},
+      "list": {"type": "string", "description": {"en": "The field of the other records whose texts are shown for every record whose number fits, in place of the id of the nearest one.", "fa": "فیلدی از رکوردهای دیگر که متنش برای همه‌ی رکوردهای هم‌شماره نشان داده می‌شود، به جای شناسه‌ی نزدیک‌ترین رکورد."}}
     } },
     "model.follows": { "type": "object", "description": {"en": "The inputs of model.follows.", "fa": "ورودی‌های model.follows."}, "properties": {
       "entity": {"type": "string", "description": {"en": "The platform table whose rows are followed.", "fa": "جدول سکو که ردیف‌هایش دنبال می‌شود."}},

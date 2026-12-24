@@ -12,7 +12,7 @@ namespace PEMS.Tests.Engineering;
 /// طبق Phase E-05C (E-05B §9 Quality Model): تست‌های EngineeringDocumentRepository.
 /// GetRevisionQualityAsync - شامل RevisionCount (منهای رویژن ۰۰)، RejectionCount، ادغام
 /// First-Pass Approval (Gate اعتبارسنجی‌شده)، محدودیت دیسیپلین (همون الگوی دقیق E-03) و
-/// فیلتر MinRevisionCount هم روی خودِ Quality Query هم روی GetPagedAsync (Drilldown، ADR-5).
+/// فیلتر MinRevisionCount روی خودِ Quality Query.
 /// SQL Server واقعی لازم است چون FirstPassApproved به همون Query تایید-شده در
 /// FirstPassApprovalPrototypeTests وابسته است.
 /// </summary>
@@ -187,26 +187,5 @@ public class EngineeringRevisionQualityTests
 
         Assert.Single(results);
         Assert.Equal(highRevision.DocumentId, results[0].DocumentId);
-    }
-
-    [Fact]
-    public async Task GetPagedAsync_MinRevisionCountFilter_DrilldownWiring_Works()
-    {
-        var (repo, ctx, project, disc) = await SetupAsync(nameof(GetPagedAsync_MinRevisionCountFilter_DrilldownWiring_Works));
-        var lowRevision = NewDoc(project, disc, "H1");
-        var highRevision = NewDoc(project, disc, "H2");
-        ctx.EngineeringDocuments.AddRange(lowRevision, highRevision);
-        await ctx.SaveChangesAsync();
-
-        ctx.DocumentRevisions.Add(new DocumentRevision { DocumentId = lowRevision.DocumentId, RevisionNo = "00", RevisionDate = DateTime.Now, IsActive = true });
-        for (var i = 0; i <= 2; i++)
-            ctx.DocumentRevisions.Add(new DocumentRevision { DocumentId = highRevision.DocumentId, RevisionNo = i.ToString("00"), RevisionDate = DateTime.Now, IsActive = true });
-        await ctx.SaveChangesAsync();
-
-        var filter = new PEMS.Application.DTOs.EngineeringDocumentListFilter { MinRevisionCount = 1, ProjectId = project.ProjectId };
-        var paged = await repo.GetPagedAsync(filter, false, null);
-
-        Assert.Single(paged.Items);
-        Assert.Equal(highRevision.DocumentId, paged.Items[0].DocumentId);
     }
 }

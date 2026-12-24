@@ -1193,7 +1193,7 @@
             },
             {
               "pattern": "DocumentRegister/ExportExcel",
-              "target": "/x/document-register-export"
+              "target": "/a/document-register-export"
             },
             {
               "pattern": "DocumentRegister/Open/{id}",
@@ -1260,7 +1260,7 @@
             },
             {
               "pattern": "EngineeringDocuments/Export",
-              "target": "/x/eng-docs-export"
+              "target": "/a/eng-docs-export"
             },
             {
               "pattern": "EngineeringDocuments/Index",

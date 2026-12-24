@@ -55,4 +55,16 @@ public sealed class RecordNearestTests
         Assert.Equal("/sourceCounts/0/match", Assert.Single(Count("""{ "name": "n", "source": "customer-orders", "match": { "id": "id" }, "column": "customerId" }""")).Pointer);
         Assert.Equal("/sourceCounts/0/column", Assert.Single(Count("""{ "name": "n", "source": "customer-orders" }""")).Pointer);
     }
+
+    /// <summary>SCRUM-1133: the equipment drawn on a drawing: every record whose number fits the drawing number gives its text.</summary>
+    [Fact]
+    public void A_list_gives_the_texts_of_every_record_whose_number_fits_and_nothing_when_none_does()
+    {
+        RecordNearest.Candidate[] equipment = [new(1, "PID-100", "P-101"), new(2, "pid-100", "P-102"), new(3, "XY-7", "V-1"), new(4, "PID-100", null), new(5, null, "T-1")];
+
+        Assert.Equal("P-101, P-102", RecordNearest.ListOf(equipment, "PID-100"));
+        Assert.Null(RecordNearest.ListOf(equipment, "ZZ-9"));
+        Assert.Empty(Nearest("""{ "name": "pidOf", "field": "drawing-no", "recordType": "shop.drawing", "code": "number", "list": "tag" }"""));
+        Assert.Equal("/nearest/0/everyRow", Assert.Single(Nearest("""{ "name": "pidOf", "field": "drawing-no", "recordType": "shop.drawing", "code": "number", "list": "tag", "everyRow": true }""")).Pointer);
+    }
 }
