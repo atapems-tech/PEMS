@@ -800,6 +800,9 @@
               {
                 "join": {
                   "source": "strategy-active-assignments",
+                  "args": {
+                    "equipmentId": "rows:equipmentId"
+                  },
                   "match": {
                     "equipmentId": "equipmentId",
                     "familyId": "familyId"
@@ -812,6 +815,9 @@
               {
                 "join": {
                   "source": "strategy-active-assignments",
+                  "args": {
+                    "equipmentId": "rows:equipmentId"
+                  },
                   "match": {
                     "equipmentId": "equipmentId",
                     "modeId": "modeId"
@@ -824,6 +830,9 @@
               {
                 "join": {
                   "source": "equipment-published-criticality",
+                  "args": {
+                    "equipmentId": "rows:equipmentId"
+                  },
                   "match": {
                     "equipmentId": "equipmentId"
                   },

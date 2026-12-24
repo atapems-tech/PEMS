@@ -40,8 +40,8 @@ public static class RecordLabelColumns
             case "" or "contains" or "startsWith" or "endsWith": return $"{sql} LIKE {param(RecordSql.Like(text, f.Op != "startsWith", f.Op != "endsWith"))} ESCAPE '\\'";
             case "empty": return $"({sql} IS NULL OR {sql} = N'')";
             case "in":
-                var items = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(50).ToList();
-                if (items.Count == 0) throw new GridQueryException("in needs at least one value.");
+                var items = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                if (items.Length is 0 or > RecordFilter.MaxListed) throw new GridQueryException($"in takes 1 to {RecordFilter.MaxListed} values.");
                 return $"{sql} IN ({string.Join(", ", items.Select(i => param(i)))})";
             default: throw new GridQueryException($"'{f.Op}' is not a filter operator of a text column.");
         }

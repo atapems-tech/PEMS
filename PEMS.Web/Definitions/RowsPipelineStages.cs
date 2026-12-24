@@ -124,7 +124,7 @@ public static class RowsPipelineStages
 
     // SCRUM-1067: the rows of a second source below the first ones
     private static List<Dictionary<string, object?>> Union(List<Dictionary<string, object?>> rows, List<Dictionary<string, object?>> others, JsonObject stage)
-        => rows.Concat(others.Select(o => stage["columns"] is JsonObject columns ? columns.ToDictionary(c => c.Key, c => o.GetValueOrDefault(EntityJson.Str(c.Value)!), StringComparer.Ordinal) : o)).ToList();
+        => rows.Concat(others.Select(o => stage["columns"] is JsonObject columns ? columns.ToDictionary(c => c.Key, c => o.GetValueOrDefault(EntityJson.Str(c.Value)!), StringComparer.Ordinal) : new(o, StringComparer.Ordinal))).ToList();
 
     // SCRUM-1067: a row of totals as the rows of a list
     private static List<Dictionary<string, object?>> Unpivot(List<Dictionary<string, object?>> rows, JsonObject stage)

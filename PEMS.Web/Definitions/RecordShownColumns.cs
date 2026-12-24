@@ -123,8 +123,8 @@ public static class RecordShownColumns
             case "lt": return $"{sql} < {Value(f.Value)}";
             case "lte": return $"{sql} <= {Value(f.Value)}";
             case "in":
-                var items = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(50).ToList();
-                if (items.Count == 0) throw new GridQueryException("in needs at least one value.");
+                var items = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                if (items.Length is 0 or > RecordFilter.MaxListed) throw new GridQueryException($"in takes 1 to {RecordFilter.MaxListed} values.");
                 return $"{sql} IN ({string.Join(", ", items.Select(Value))})";
             case "range":
                 var parts = f.Value.Split("..");

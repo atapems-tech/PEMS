@@ -1363,15 +1363,15 @@
           }
         }
       },
-      "condition-trend-readings": {
+      "condition-trend-total": {
         "version": 1,
         "title": {
-          "en": "The readings in the dates of a trend",
-          "fa": "قرائت‌های بازه‌ی یک روند"
+          "en": "Number of readings in the dates of a trend",
+          "fa": "شمار قرائت‌های بازه‌ی یک روند"
         },
         "description": {
-          "en": "The readings in the dates of a trend",
-          "fa": "قرائت‌های بازه‌ی یک روند"
+          "en": "Number of readings in the dates of a trend",
+          "fa": "شمار قرائت‌های بازه‌ی یک روند"
         },
         "payload": {
           "kind": "grid",
@@ -1382,7 +1382,6 @@
             "args": {
               "pointId": "param:pointId"
             },
-            "maxRows": 50000,
             "stages": [
               {
                 "join": {
@@ -1402,39 +1401,6 @@
               {
                 "where": "row.readingDate >= row.fromDate and row.readingDate <= row.toDate"
               },
-              {
-                "sort": [
-                  "readingDate"
-                ]
-              }
-            ]
-          }
-        }
-      },
-      "condition-trend-total": {
-        "version": 1,
-        "title": {
-          "en": "Number of readings in the dates of a trend",
-          "fa": "شمار قرائت‌های بازه‌ی یک روند"
-        },
-        "description": {
-          "en": "Number of readings in the dates of a trend",
-          "fa": "شمار قرائت‌های بازه‌ی یک روند"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "condition-trend-readings",
-            "args": {
-              "pointId": "param:pointId",
-              "range": "param:range?",
-              "from": "param:from?",
-              "to": "param:to?"
-            },
-            "maxRows": 50000,
-            "stages": [
               {
                 "group": {
                   "by": [],
@@ -1511,15 +1477,29 @@
           "provider": "rows-pipeline",
           "permission": "Reliability.View",
           "parameters": {
-            "source": "condition-trend-readings",
+            "source": "condition-reading-rows",
             "args": {
-              "pointId": "param:pointId",
-              "range": "param:range?",
-              "from": "param:from?",
-              "to": "param:to?"
+              "pointId": "param:pointId"
             },
-            "maxRows": 50000,
             "stages": [
+              {
+                "join": {
+                  "source": "condition-trend-range",
+                  "args": {
+                    "pointId": "param:pointId",
+                    "range": "param:range?",
+                    "from": "param:from?",
+                    "to": "param:to?"
+                  },
+                  "columns": {
+                    "fromDate": "fromDate",
+                    "toDate": "toDate"
+                  }
+                }
+              },
+              {
+                "where": "row.readingDate >= row.fromDate and row.readingDate <= row.toDate"
+              },
               {
                 "limit": 2000
               }

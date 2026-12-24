@@ -15,8 +15,9 @@ namespace PEMS.Web.Definitions;
 //                   { "compute": { "share": "round(row.running * 100 / row.all, 1)" } }, { "sort": ["-count"] }, { "limit": 10 } ] } }
 // Every source is read as the signed-in user, with its own permission, gate, row access and filters; when one is refused the answer is refused (a figure over half of the rows would mislead).
 // args: the filters handed to a source, by its own names: param:name is a parameter of the request (none given: no rows; "param:name?": the filter is left out), literal:text a fixed text.
-// A join or union stage may also hand on a value of its rows, row:column (RowsPipelineEach.cs).
-// pass: request parameters handed on as they came. maxRows: the most rows read of one source (5000 when left out, at most 50000); more is refused, never cut. The other filters of the
+// A join or union stage may also hand on a value of its rows, row:column, a join the values of all its rows, rows:column (RowsPipelineEach.cs).
+// pass: request parameters handed on as they came. maxRows: the most rows held at once (5000 when left out, at most 50000); more is refused, never cut. SCRUM-1384: the base source is
+// read page by page, whatever its size (RowsPipelineBatches.cs); the rows of a join or union source are held. The other filters of the
 // request, its search, sort and page work on the finished rows (GridRows), as for the rows of an operation.
 // needs (SCRUM-1350): names of request parameters of which at least one must be given; without one there are no rows and nothing is read (a search over a large table that waits for a filter):
 //   "needs": ["classId", "area", "tag"]
@@ -61,8 +62,8 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
         void Source(JsonObject node, string at, bool stage = false)
         {
             if (!Slug.IsValid(EntityJson.Str(node["source"]))) errors.Add(new(at + "/source", "required", "Def_Err_Required", "source is the key of a grid data source."));
-            if (node["args"] is { } args && (args is not JsonObject map || map.Any(a => EntityJson.Str(a.Value) is not { } text || !(text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal) || stage && RowsPipelineEach.IsRow(text) && Column.IsMatch(text[RowsPipelineEach.Prefix.Length..])))))
-                Wrong(at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text" + (stage ? ", or row:column of the rows at this stage." : "."));
+            if (node["args"] is { } args && (args is not JsonObject map || map.Any(a => EntityJson.Str(a.Value) is not { } text || !(text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal) || stage && RowsPipelineEach.IsRow(text) && Column.IsMatch(text[RowsPipelineEach.Prefix.Length..]) || node["columns"] is not null && node["match"] is not null && RowsPipelineEach.AllOf(text) is { } all && Column.IsMatch(all)))))
+                Wrong(at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text" + (stage ? ", or row:column of the rows at this stage (rows:column of a join with a match)." : "."));
         }
 
         if (parameters is null) { errors.Add(new("/source", "required", "Def_Err_Required", "source is required.")); return errors; }
@@ -208,25 +209,40 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
     public static bool Given(string? needs, IReadOnlyDictionary<string, string?> given)
         => string.IsNullOrEmpty(needs) || EntityJson.Names(JsonNode.Parse(needs)).Any(n => !string.IsNullOrWhiteSpace(given.GetValueOrDefault(n)));
 
-    /// <summary>Every row of a grid data source as the user sees it: a refused source throws <see cref="UnauthorizedAccessException"/>, more than <paramref name="maxRows"/> rows a <see cref="GridQueryException"/>.</summary>
-    internal static async Task<List<Dictionary<string, object?>>> ReadAsync(DataSourceExecutor executor, string source, List<KeyValuePair<string, string?>> filters, int maxRows, string culture, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct, string? under = null)
+    /// <summary>Every row of a grid data source as the user sees it: a refused source throws <see cref="UnauthorizedAccessException"/>, more than <paramref name="maxRows"/> rows a <see cref="GridQueryException"/>. <paramref name="own"/> false: the rows kept for the request themselves, for a caller that does not write into them.</summary>
+    internal static async Task<List<Dictionary<string, object?>>> ReadAsync(DataSourceExecutor executor, string source, List<KeyValuePair<string, string?>> filters, int maxRows, string culture, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct, string? under = null, bool own = true)
     {
         var run = Run.Value ??= new(StringComparer.Ordinal);
         var key = $"{source}\n{under}\n{maxRows}\n{string.Join('\n', filters.Select(f => f.Key + "=" + f.Value))}";
-        if (run.GetValueOrDefault(key) is { } read) return read.Select(GridRows.Of).ToList();   // a copy: a stage writes into its rows
+        if (run.GetValueOrDefault(key) is { } read) return own ? read.Select(GridRows.Of).ToList() : read;
         var rows = new List<Dictionary<string, object?>>();
         for (var page = 1; ; page++)
         {
-            var query = filters.Append(new("pageSize", GridRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture))).Append(new("page", page.ToString(CultureInfo.InvariantCulture)));
-            var result = await executor.QueryAsync(source, query, culture, roles, userName, "core", ct, under);
-            if (result.Status == DataStatus.Forbidden) throw new UnauthorizedAccessException();
-            if (result.Status != DataStatus.Ok || result.Items is not { } items) throw new GridQueryException(result.Error ?? $"The data source '{source}' could not be read.");
-            if (result.Total > maxRows) throw new GridQueryException($"The data source '{source}' has more than {maxRows} rows; narrow the request.");
-            rows.AddRange(items.Select(GridRows.Of));
-            if (items.Count > 0 && rows.Count < result.Total) continue;
-            run[key] = rows.Select(GridRows.Of).ToList();
+            var (items, total) = await PageAsync(executor, source, filters, page, GridRequest.MaxPageSize, culture, roles, userName, ct, under);
+            if (total > maxRows) throw new GridQueryException($"The data source '{source}' has more than {maxRows} rows; narrow the request.");
+            rows.AddRange(items);
+            if (items.Count > 0 && rows.Count < total) continue;
+            Keep(run, source + "\n", key, own ? rows.Select(GridRows.Of).ToList() : rows, filters);
             return rows;
         }
+    }
+
+    // SCRUM-1384: an answer for the values of one page of rows takes the place of the one before it, so a read in pages does not fill the memory with them
+    private static void Keep(Dictionary<string, List<Dictionary<string, object?>>> run, string of, string key, List<Dictionary<string, object?>> rows, List<KeyValuePair<string, string?>> filters)
+    {
+        if (RowsPipelineEach.AsksMany(filters)) foreach (var old in run.Keys.Where(k => k.StartsWith(of, StringComparison.Ordinal)).ToList()) run.Remove(old);
+        run[key] = rows;
+    }
+
+    /// <summary>One page of a grid data source as the user sees it, and how many rows there are; refused as <see cref="ReadAsync"/>.</summary>
+    private static async Task<(List<Dictionary<string, object?>> Rows, int Total)> PageAsync(DataSourceExecutor executor, string source, List<KeyValuePair<string, string?>> filters, int page, int size, string culture,
+        IReadOnlyCollection<string> roles, string? userName, CancellationToken ct, string? under)
+    {
+        var query = filters.Append(new("pageSize", size.ToString(CultureInfo.InvariantCulture))).Append(new("page", page.ToString(CultureInfo.InvariantCulture)));
+        var result = await executor.QueryAsync(source, query, culture, roles, userName, "core", ct, under);
+        if (result.Status == DataStatus.Forbidden) throw new UnauthorizedAccessException();
+        if (result.Status != DataStatus.Ok || result.Items is not { } items) throw new GridQueryException(result.Error ?? $"The data source '{source}' could not be read.");
+        return (items.Select(GridRows.Of).ToList(), result.Total);
     }
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -251,16 +267,30 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
             var taken = new HashSet<string>(pass, StringComparer.OrdinalIgnoreCase);
             foreach (var used in Regex.Matches((args?.ToJsonString() ?? "") + stages.ToJsonString(), @"\bparam[:.]([A-Za-z][A-Za-z0-9_-]*)").Select(m => m.Groups[1].Value)) taken.Add(used);
             var run = Run.Value ??= new(StringComparer.Ordinal);
-            var finishedKey = "finished\n" + string.Join('\n', request.Parameters.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + "=" + p.Value).Concat(filters.Concat(given).Select(f => f.Key + "=" + f.Value)));
+            var latest = "finished\n" + request.Parameters.GetValueOrDefault("source") + "\n";
+            var finishedKey = latest + string.Join('\n', request.Parameters.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + "=" + p.Value).Concat(filters.Concat(given).Select(f => f.Key + "=" + f.Value)));
             if (run.GetValueOrDefault(finishedKey) is { } done) return GridRows.Page(done, request.Grid, taken, search: !pass.Contains("q"));
 
             using var scope = ActionScope.Open(scopes);
             var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
             var under = request.Parameters.GetValueOrDefault(RecordAccess.Permission);
-            var rows = await ReadAsync(executor, request.Parameters.GetValueOrDefault("source")!, filters, maxRows, request.Culture, request.Roles, request.UserName, ct, under);
-            var finished = RowsPipelineStages.Shown(await RowsPipelineEach.RunAsync(stages, rows, given, DateTime.Now, maxRows,
-                (source, narrowed) => ReadAsync(executor, source, narrowed, maxRows, request.Culture, request.Roles, request.UserName, ct, under), request.Culture));
-            run[finishedKey] = finished.ToList();
+            var now = DateTime.Now;
+            Task<(List<Dictionary<string, object?>> Rows, int Total)> Base(int page, int size)
+                => PageAsync(executor, request.Parameters.GetValueOrDefault("source")!, filters, page, size, request.Culture, request.Roles, request.UserName, ct, under);
+            Task<List<Dictionary<string, object?>>> Through(JsonArray some, List<Dictionary<string, object?>> over) => RowsPipelineEach.RunAsync(some, over, given, now, maxRows,
+                (source, narrowed) => ReadAsync(executor, source, narrowed, maxRows, request.Culture, request.Roles, request.UserName, ct, under, own: false), request.Culture);
+            // SCRUM-1384: a row for each row of the source, and nothing asked of the finished rows: the page is the same page of the source
+            if (request.Grid.Sort.Count == 0 && (string.IsNullOrWhiteSpace(request.Grid.Search) || pass.Contains("q")) && request.Grid.Filters.All(f => taken.Contains(f.Field)) && RowsPipelineBatches.RowForRow(stages))
+            {
+                var (rows, total) = await Base(request.Grid.Page, request.Grid.PageSize);
+                return (RowsPipelineStages.Shown(await Through(stages, rows)).Cast<object>().ToList(), total);
+            }
+            var finished = RowsPipelineStages.Shown(await RowsPipelineBatches.RunAsync(stages, maxRows, async page =>
+            {
+                var (rows, total) = await Base(page, GridRequest.MaxPageSize);
+                return (rows, rows.Count > 0 && total > page * GridRequest.MaxPageSize);
+            }, Through));
+            Keep(run, latest, finishedKey, finished, filters);
             return GridRows.Page(finished, request.Grid, taken, search: !pass.Contains("q"));
         }
         finally { Depth.Value--; }
