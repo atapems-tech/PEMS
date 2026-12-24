@@ -41,6 +41,219 @@
             }
           ]
         }
+      },
+      "admin-entities": {
+        "version": 1,
+        "title": {
+          "en": "Entities of the module: who reads and writes which fields",
+          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
+        },
+        "payload": {
+          "module": "Admin",
+          "entities": {
+            "ApplicationRole": {
+              "key": "Id",
+              "roles": {
+                "read": [
+                  "SystemAdmin"
+                ],
+                "write": [
+                  "SystemAdmin"
+                ]
+              },
+              "fields": {
+                "Name": "read-write",
+                "DisplayName": "read-write",
+                "Description": "read-write",
+                "Domain": "read",
+                "Category": "read",
+                "IsSystemRole": "read",
+                "SortOrder": "read"
+              }
+            },
+            "SecurityEvent": {
+              "key": "SecurityEventId",
+              "roles": {
+                "read": [
+                  "SystemAdmin"
+                ]
+              },
+              "fields": {
+                "EventType": "read",
+                "Method": "read",
+                "Result": "read",
+                "FailureReason": "read",
+                "ActorUserName": "read",
+                "TargetUserName": "read",
+                "IpAddress": "read",
+                "OccurredAtUtc": "read",
+                "ForwardedToSiemAt": "read"
+              }
+            },
+            "AuditLog": {
+              "key": "AuditLogId",
+              "roles": {
+                "read": [
+                  "SystemAdmin"
+                ]
+              },
+              "fields": {
+                "EntityName": "read",
+                "EntityKeyValue": "read",
+                "Action": "read",
+                "ChangedFieldsSummary": "read",
+                "UserId": "read",
+                "UserName": "read",
+                "Timestamp": "read",
+                "IsAIAssisted": "read"
+              }
+            },
+            "AuthorizationAuditLog": {
+              "key": "AuthorizationAuditLogId",
+              "roles": {
+                "read": [
+                  "SystemAdmin"
+                ]
+              },
+              "fields": {
+                "UserId": "read",
+                "ResourceName": "read",
+                "ActionName": "read",
+                "ResourceId": "read",
+                "ScopeType": "read",
+                "ScopeValue": "read",
+                "Decision": "read",
+                "Reason": "read",
+                "Timestamp": "read",
+                "IpAddress": "read"
+              }
+            },
+            "SoDPolicy": {
+              "key": "SoDPolicyId",
+              "roles": {
+                "read": [
+                  "SystemAdmin"
+                ],
+                "write": [
+                  "SystemAdmin"
+                ]
+              },
+              "fields": {
+                "PermissionAId": "read-write",
+                "PermissionBId": "read-write",
+                "Description": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              }
+            },
+            "StorageRoute": {
+              "key": "StorageRouteId",
+              "roles": {
+                "read": [
+                  "SystemAdmin"
+                ]
+              },
+              "fields": {
+                "Module": "read",
+                "DocumentType": "read",
+                "StorageProviderId": "read",
+                "RelativeRootPath": "read",
+                "IsEnabled": "read",
+                "IsDefault": "read",
+                "Priority": "read",
+                "IsActive": "read"
+              }
+            },
+            "StorageProvider": {
+              "key": "StorageProviderId",
+              "roles": {
+                "read": [
+                  "SystemAdmin"
+                ]
+              },
+              "fields": {
+                "Name": "read",
+                "Code": "read",
+                "ProviderType": "read",
+                "Host": "read",
+                "Port": "read",
+                "Username": "read",
+                "RootPath": "read",
+                "BaseUrl": "read",
+                "UseSsl": "read",
+                "UsePassiveMode": "read",
+                "AllowRead": "read",
+                "AllowWrite": "read",
+                "AllowDelete": "read",
+                "IsEnabled": "read",
+                "IsDefault": "read",
+                "LastHealthStatus": "read",
+                "LastHealthCheckAt": "read"
+              }
+            },
+            "ApplicationUser": {
+              "key": "Id",
+              "roles": {
+                "read": [
+                  "SystemAdmin"
+                ]
+              },
+              "fields": {
+                "UserName": "read",
+                "FullName": "read",
+                "EmployeeId": "read"
+              }
+            },
+            "Permission": {
+              "key": "PermissionId",
+              "roles": {
+                "read": [
+                  "SystemAdmin"
+                ]
+              },
+              "fields": {
+                "Name": "read",
+                "IsActive": "read"
+              }
+            },
+            "IdentityUserRole": {
+              "key": "RoleId",
+              "roles": {
+                "read": [
+                  "SystemAdmin"
+                ]
+              },
+              "fields": {
+                "UserId": "read",
+                "RoleId": "read"
+              }
+            },
+            "RolePermissionGrant": {
+              "key": "RolePermissionGrantId",
+              "roles": {
+                "read": [
+                  "SystemAdmin"
+                ]
+              },
+              "fields": {
+                "RoleId": "read",
+                "IsActive": "read"
+              }
+            },
+            "RolePermission": {
+              "key": "RolePermissionId",
+              "roles": {
+                "read": [
+                  "SystemAdmin"
+                ]
+              },
+              "fields": {
+                "RoleName": "read",
+                "ModuleName": "read"
+              }
+            }
+          }
+        }
       }
     },
     "contents": {

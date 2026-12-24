@@ -62,7 +62,7 @@ public sealed class PermissionSetKind : IDefinitionKind
         if (root["permissions"] is not JsonArray permissions || permissions.Count == 0)
         {
             if (root["permissions"] is { } notList && notList is not JsonArray) errors.Add(new("/permissions", "wrong-type", "Def_Err_Type", "permissions is a list."));
-            else if (root["grants"] is not JsonArray { Count: > 0 } && root["matrix"] is not JsonArray { Count: > 0 } && root["actions"] is not JsonArray { Count: > 0 }) errors.Add(new("/permissions", "required", "Def_Err_Required", "A permission set declares at least one permission, grants the permissions its module's models derive, or gives default rows (matrix, actions)."));
+            else if (!new[] { "grants", "matrix", "actions" }.Any(s => root[s] is JsonArray { Count: > 0 }) && root["entities"] is not JsonObject { Count: > 0 }) errors.Add(new("/permissions", "required", "Def_Err_Required", "A permission set declares at least one permission, grants the permissions its module's models derive, or gives default rows (matrix, actions)."));
         }
         else for (var i = 0; i < permissions.Count; i++)
         {
@@ -111,6 +111,7 @@ public sealed class PermissionSetKind : IDefinitionKind
         }
 
         PermissionDefaults.Check(root, errors);
+        EntityCatalogDefaults.Check(root, errors);
 
         // SCRUM-1270: the old permissions of the module and the permissions that replace them (declared by the set or derived by its models)
         if (root["replaces"] is { } rp)

@@ -563,6 +563,204 @@
             }
           ]
         }
+      },
+      "supply-entities": {
+        "version": 1,
+        "title": {
+          "en": "Entities of the module: who reads and writes which fields",
+          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
+        },
+        "payload": {
+          "module": "Supply",
+          "entities": {
+            "ContractApprovalAuthorityRule": {
+              "key": "ContractApprovalAuthorityRuleId",
+              "roles": {
+                "read": [
+                  "SystemAdmin"
+                ],
+                "write": [
+                  "SystemAdmin"
+                ]
+              },
+              "fields": {
+                "MinValue": "read-write",
+                "MaxValue": "read-write",
+                "CriticalityClass": "read-write",
+                "RequiredApproverRole": "read-write",
+                "Description": "read-write",
+                "Priority": "read-write",
+                "IsActive": "read-write"
+              }
+            },
+            "MaterialRequisitionQuotation": {
+              "key": "MRQId",
+              "permissions": {
+                "read": "MaterialRequisition.View"
+              },
+              "fields": {
+                "MRId": "read-write",
+                "MRQNumber": "read-write",
+                "ProcurementPackageId": "read",
+                "VendorName": "read-write",
+                "QuotedAmount": "read",
+                "QuotationStatus": "read-write",
+                "ApprovalStatus": "read",
+                "IsActive": "write",
+                "CreatedDate": "write"
+              },
+              "grants": [
+                {
+                  "permission": "ProcurementPackage.View",
+                  "fields": [
+                    "MRId",
+                    "MRQNumber",
+                    "ProcurementPackageId",
+                    "VendorName",
+                    "QuotedAmount",
+                    "QuotationStatus",
+                    "ApprovalStatus"
+                  ]
+                }
+              ]
+            },
+            "MaterialRequisition": {
+              "key": "MRId",
+              "permissions": {
+                "read": "MaterialRequisition.View"
+              },
+              "fields": {
+                "MRNumber": "read-write",
+                "ProjectId": "read-write",
+                "ProcurementPackageId": "read-write",
+                "DisciplineId": "read-write",
+                "EquipmentTagNumber": "read",
+                "Description": "read-write",
+                "RequiredDate": "read",
+                "ResponsibleEngineerId": "read",
+                "Status": "read-write",
+                "RelatedDocumentId": "read",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "permission": "Relationship.View",
+                  "fields": [
+                    "MRNumber",
+                    "EquipmentTagNumber"
+                  ]
+                },
+                {
+                  "permission": "PreProcurement.View",
+                  "fields": [
+                    "MRNumber",
+                    "Description",
+                    "Status",
+                    "IsActive",
+                    "ProcurementPackageId"
+                  ]
+                },
+                {
+                  "permission": "ProcurementPackage.Edit",
+                  "fields": [
+                    "MRNumber",
+                    "Description",
+                    "Status",
+                    "IsActive",
+                    "ProcurementPackageId"
+                  ]
+                },
+                {
+                  "permission": "ProcurementPackage.View",
+                  "fields": [
+                    "MRNumber",
+                    "Description",
+                    "Status",
+                    "RequiredDate",
+                    "IsActive",
+                    "ProcurementPackageId"
+                  ]
+                },
+                {
+                  "permission": "DisciplineWorkspace.View",
+                  "fields": [
+                    "DisciplineId",
+                    "ProjectId",
+                    "MRNumber",
+                    "Status"
+                  ]
+                },
+                {
+                  "permission": "Correspondence.Create",
+                  "fields": [
+                    "MRNumber",
+                    "CreatedDate"
+                  ]
+                }
+              ]
+            },
+            "Contract": {
+              "key": "ContractId",
+              "permissions": {
+                "read": "Contracts.View"
+              },
+              "fields": {
+                "ContractNo": "read",
+                "ProjectId": "read",
+                "VendorId": "read",
+                "ScopeOfWork": "read",
+                "ContractValue": "read",
+                "Currency": "read",
+                "StartDate": "read",
+                "EndDate": "read",
+                "Status": "read",
+                "RequiresInspection": "read",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              },
+              "grants": [
+                {
+                  "permission": "Vendors.View",
+                  "fields": [
+                    "VendorId"
+                  ]
+                }
+              ]
+            },
+            "ContractNTP": {
+              "key": "ContractNTPId",
+              "permissions": {
+                "read": "Contracts.View"
+              },
+              "fields": {
+                "ContractId": "read",
+                "NTPNumber": "read",
+                "IssuedDate": "read",
+                "EffectiveStartDate": "read",
+                "Status": "read"
+              }
+            },
+            "ContractDocument": {
+              "key": "DocumentId",
+              "permissions": {
+                "read": "Contracts.View",
+                "create": "Contracts.Edit"
+              },
+              "fields": {
+                "ContractId": "read-write",
+                "DocumentNo": "read-write",
+                "Title": "read-write",
+                "DocumentType": "read-write",
+                "ClauseReference": "read-write",
+                "Status": "read-write",
+                "CreatedDate": "read",
+                "ProjectId": "write",
+                "DocumentKind": "write"
+              }
+            }
+          }
+        }
       }
     },
     "seed": {

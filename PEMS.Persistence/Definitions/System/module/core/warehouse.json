@@ -400,6 +400,253 @@
             }
           ]
         }
+      },
+      "warehouse-entities": {
+        "version": 1,
+        "title": {
+          "en": "Entities of the module: who reads and writes which fields",
+          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
+        },
+        "payload": {
+          "module": "Warehouse",
+          "entities": {
+            "MaterialUOM": {
+              "key": "MaterialUOMId",
+              "permissions": {
+                "create": "InventoryMasterData.Create",
+                "edit": "InventoryMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "Description": "read-write",
+                "ConversionFactor": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              }
+            },
+            "MaterialCategory": {
+              "key": "MaterialCategoryId",
+              "permissions": {
+                "create": "InventoryMasterData.Create",
+                "edit": "InventoryMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "Description": "read-write",
+                "ParentCategoryId": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              }
+            },
+            "StorageLocation": {
+              "key": "StorageLocationId",
+              "permissions": {
+                "create": "InventoryMasterData.Create",
+                "edit": "InventoryMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "WarehouseId": "read-write",
+                "ParentLocationId": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              }
+            },
+            "MaterialItem": {
+              "key": "MaterialItemId",
+              "permissions": {
+                "read": "MaterialItem.View"
+              },
+              "fields": {
+                "MaterialCode": "read",
+                "MaterialType": "read",
+                "Description": "read",
+                "LongDescription": "read",
+                "CategoryId": "read",
+                "DisciplineId": "read",
+                "UomId": "read",
+                "VendorId": "read",
+                "Manufacturer": "read",
+                "ManufacturerPartNumber": "read",
+                "Model": "read",
+                "Size": "read",
+                "MaterialGrade": "read",
+                "Specification": "read",
+                "IsStockItem": "read",
+                "IsCritical": "read",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              },
+              "grants": [
+                {
+                  "permission": "IRN.Create",
+                  "fields": [
+                    "MaterialCode",
+                    "Description",
+                    "IsStockItem",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "JobPlan.View",
+                  "fields": [
+                    "MaterialCode",
+                    "Description",
+                    "IsStockItem",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "Production.View",
+                  "fields": [
+                    "MaterialCode",
+                    "Description",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "StoreRequisition.View",
+                  "fields": [
+                    "MaterialCode",
+                    "Description",
+                    "IsStockItem",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "MrsImport.View",
+                  "fields": [
+                    "MaterialCode"
+                  ]
+                },
+                {
+                  "permission": "WorkOrder.View",
+                  "fields": [
+                    "MaterialCode",
+                    "Description",
+                    "IsStockItem",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "SparePart": {
+              "key": "SparePartId",
+              "fields": {
+                "PartNumber": "read-write",
+                "PartName": "read-write",
+                "Manufacturer": "read-write",
+                "Model": "read-write",
+                "Unit": "read-write",
+                "Description": "read-write",
+                "QuantityOnHand": "read-write",
+                "MinStockLevel": "read-write",
+                "ReorderPoint": "read-write",
+                "StorageLocation": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              }
+            },
+            "Warehouse": {
+              "key": "WarehouseId",
+              "permissions": {
+                "create": "InventoryMasterData.Create",
+                "edit": "InventoryMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "Description": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              }
+            },
+            "MaterialStock": {
+              "key": "MaterialStockId",
+              "permissions": {
+                "read": "MaterialItem.View"
+              },
+              "fields": {
+                "MaterialItemId": "read",
+                "WarehouseId": "read",
+                "StorageLocationId": "read",
+                "OnHandQuantity": "read",
+                "ReservedQuantity": "read",
+                "MinimumQuantity": "read",
+                "MaximumQuantity": "read",
+                "ReorderPoint": "read",
+                "ReorderQuantity": "read",
+                "LastUpdated": "read",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              }
+            },
+            "InventoryTransaction": {
+              "key": "InventoryTransactionId",
+              "permissions": {
+                "read": "MaterialItem.View"
+              },
+              "fields": {
+                "MaterialItemId": "read",
+                "WarehouseId": "read",
+                "StorageLocationId": "read",
+                "TransactionType": "read",
+                "Quantity": "read",
+                "UomId": "read",
+                "ReferenceType": "read",
+                "ReferenceId": "read",
+                "WorkOrderId": "read",
+                "StoreRequisitionLineId": "read",
+                "MaterialReservationId": "read",
+                "EmployeeId": "read",
+                "TransactionDate": "read",
+                "Reason": "read",
+                "ProductionBatchId": "read"
+              }
+            },
+            "MrsImportBatch": {
+              "key": "MrsImportBatchId",
+              "permissions": {
+                "read": "MrsImport.View"
+              },
+              "fields": {
+                "SourceFileName": "read",
+                "SourceSheet": "read",
+                "Status": "read",
+                "TotalRows": "read",
+                "ImportDate": "read"
+              }
+            },
+            "MrsImportRow": {
+              "key": "MrsImportRowId",
+              "permissions": {
+                "read": "MrsImport.View"
+              },
+              "fields": {
+                "MrsImportRowId": "read",
+                "MrsImportBatchId": "read",
+                "RawMrsNo": "read",
+                "RawItemCode": "read",
+                "RawSupplier": "read",
+                "RawPoNo": "read",
+                "RawDescription": "read",
+                "RawUom": "read",
+                "RawQtyReceived": "read",
+                "RawQtyIssued": "read",
+                "RawInventory": "read",
+                "RawDateReceived": "read",
+                "ResolvedWarehouseCode": "read",
+                "MatchStatus": "read",
+                "MatchedMaterialItemId": "read",
+                "ReviewStatus": "read",
+                "ErrorMessage": "read"
+              }
+            }
+          }
+        }
       }
     },
     "forms": {

@@ -71,6 +71,378 @@
             }
           ]
         }
+      },
+      "maintenance-entities": {
+        "version": 1,
+        "title": {
+          "en": "Entities of the module: who reads and writes which fields",
+          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
+        },
+        "payload": {
+          "module": "Maintenance",
+          "entities": {
+            "Skill": {
+              "key": "SkillId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Name": "read-write",
+                "DisciplineId": "read-write",
+                "Description": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "permission": "JobPlan.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "WorkOrder.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "roles": [
+                    "SystemAdmin",
+                    "EngineeringManager"
+                  ],
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "Qualification": {
+              "key": "QualificationId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Name": "read-write",
+                "DisciplineId": "read-write",
+                "Description": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "roles": [
+                    "SystemAdmin",
+                    "EngineeringManager"
+                  ],
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "MaintenanceType": {
+              "key": "MaintenanceTypeId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "NameFa": "read-write",
+                "Description": "read-write",
+                "IsSystemDefault": "read-write",
+                "IsActive": "read-write",
+                "DisplayOrder": "read",
+                "CreatedDate": "read-write"
+              }
+            },
+            "MaintenanceStrategyType": {
+              "key": "MaintenanceStrategyTypeId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "NameFa": "read-write",
+                "Description": "read-write",
+                "IsSystemDefault": "read-write",
+                "IsActive": "read-write",
+                "DisplayOrder": "read",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "permission": "RCMFMEA.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "MaintenanceActivity": {
+              "key": "MaintenanceActivityId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "NameFa": "read-write",
+                "Description": "read-write",
+                "MaintenanceGroupId": "read-write",
+                "MaintenanceTypeId": "read-write",
+                "IsSystemDefault": "read-write",
+                "IsActive": "read-write",
+                "DisplayOrder": "read",
+                "CreatedDate": "read-write"
+              }
+            },
+            "FailureMode": {
+              "key": "FailureModeId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "NameFa": "read-write",
+                "Description": "read-write",
+                "EquipmentClassId": "read-write",
+                "FailureEffectId": "read",
+                "FailureConsequenceId": "read",
+                "IsSystemDefault": "read-write",
+                "IsActive": "read-write",
+                "DisplayOrder": "read",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "permission": "CMFinding.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "RCMFMEA.View",
+                  "fields": [
+                    "Name",
+                    "IsActive",
+                    "EquipmentClassId"
+                  ]
+                }
+              ]
+            },
+            "PMTemplate": {
+              "key": "PMTemplateId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read",
+                "Name": "read",
+                "NameFa": "read",
+                "Description": "read",
+                "EquipmentClassId": "read",
+                "MaintenanceStrategyTypeId": "read",
+                "MaintenanceTypeId": "read",
+                "JobPlanId": "read",
+                "TriggerType": "read",
+                "IntervalDays": "read",
+                "MeterType": "read",
+                "MeterInterval": "read",
+                "ApplicableCriticalityClasses": "read",
+                "StandardReferenceId": "read",
+                "IsSystemDefault": "read",
+                "IsActive": "read-write",
+                "DisplayOrder": "read",
+                "CreatedDate": "read"
+              },
+              "grants": [
+                {
+                  "permission": "RCMFMEA.View",
+                  "fields": [
+                    "Name",
+                    "IsActive",
+                    "EquipmentClassId"
+                  ]
+                },
+                {
+                  "permission": "Equipment.View",
+                  "fields": [
+                    "EquipmentClassId",
+                    "Code",
+                    "Name",
+                    "TriggerType",
+                    "IntervalDays",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "StandardReference": {
+              "key": "StandardReferenceId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Organization": "read-write",
+                "StandardNumber": "read-write",
+                "Title": "read-write",
+                "TitleFa": "read",
+                "Category": "read-write",
+                "Description": "read-write",
+                "IsSystemDefault": "read-write",
+                "IsActive": "read-write",
+                "Edition": "read",
+                "PublishedDate": "read",
+                "EffectiveFrom": "read",
+                "EffectiveTo": "read",
+                "Status": "read",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "permission": "Equipment.View",
+                  "fields": [
+                    "Code",
+                    "Title"
+                  ]
+                }
+              ]
+            },
+            "Certification": {
+              "key": "CertificationId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Name": "read-write",
+                "DisciplineId": "read-write",
+                "Description": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "roles": [
+                    "SystemAdmin",
+                    "EngineeringManager"
+                  ],
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "EvaluationProfile": {
+              "key": "EvaluationProfileId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Code": "read-write",
+                "Name": "read-write",
+                "NameFa": "read-write",
+                "StandardReferenceId": "read-write",
+                "EquipmentClassId": "read-write",
+                "VariableType": "read-write",
+                "OperatingCondition": "read-write",
+                "Version": "read-write",
+                "EffectiveFrom": "read-write",
+                "EffectiveTo": "read",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              }
+            },
+            "EvaluationLimit": {
+              "key": "EvaluationLimitId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "EvaluationProfileId": "read-write",
+                "Status": "read-write",
+                "LowValue": "read-write",
+                "HighValue": "read-write",
+                "LowInclusive": "read-write",
+                "HighInclusive": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              }
+            },
+            "ConditionPriorityMapping": {
+              "key": "ConditionPriorityMappingId",
+              "permissions": {
+                "read": "MaintenanceMasterData.View",
+                "create": "MaintenanceMasterData.Create",
+                "edit": "MaintenanceMasterData.Edit"
+              },
+              "fields": {
+                "Condition": "read-write",
+                "Priority": "read-write",
+                "IsSystemDefault": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              }
+            },
+            "MaintenanceRole": {
+              "key": "MaintenanceRoleId",
+              "permissions": {
+                "read": "Crew.View"
+              },
+              "fields": {
+                "Name": "read",
+                "DisciplineId": "read",
+                "Level": "read",
+                "IsCrewLeadRole": "read",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              },
+              "grants": [
+                {
+                  "permission": "Team.View",
+                  "fields": [
+                    "Name",
+                    "DisciplineId",
+                    "IsActive"
+                  ]
+                }
+              ]
+            }
+          }
+        }
       }
     },
     "contents": {

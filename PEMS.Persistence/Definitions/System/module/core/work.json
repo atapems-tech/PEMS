@@ -2830,6 +2830,288 @@
             }
           ]
         }
+      },
+      "work-entities": {
+        "version": 1,
+        "title": {
+          "en": "Entities of the module: who reads and writes which fields",
+          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
+        },
+        "payload": {
+          "module": "Work",
+          "entities": {
+            "WorkRequest": {
+              "key": "WorkRequestId",
+              "roles": {
+                "read": [
+                  "SystemAdmin"
+                ]
+              },
+              "fields": {
+                "Status": "read",
+                "IsActive": "read"
+              },
+              "grants": [
+                {
+                  "permission": "WorkOrder.View",
+                  "fields": [
+                    "Status",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "ShiftHandoverItem": {
+              "key": "ShiftHandoverItemId",
+              "permissions": {
+                "read": "ShiftHandover.View",
+                "create": "ShiftHandover.Prepare"
+              },
+              "fields": {
+                "ShiftHandoverId": "read-write",
+                "ItemType": "read-write",
+                "ReferenceType": "read-write",
+                "ReferenceId": "read-write",
+                "Description": "read-write",
+                "CreatedDate": "read"
+              }
+            },
+            "ShiftHandover": {
+              "key": "ShiftHandoverId",
+              "permissions": {
+                "read": "ShiftHandover.View",
+                "create": "ShiftHandover.Create",
+                "edit": "ShiftHandover.Prepare"
+              },
+              "fields": {
+                "OutgoingEmployeeId": "read-write",
+                "IncomingEmployeeId": "read-write",
+                "ShiftLabel": "read-write",
+                "HandoverDate": "read-write",
+                "Notes": "read-write",
+                "Status": "read-write",
+                "PreparedDate": "read-write",
+                "AcknowledgedDate": "read-write",
+                "CompletedDate": "read-write",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              }
+            },
+            "ShiftHandoverStatusHistory": {
+              "key": "ShiftHandoverStatusHistoryId",
+              "permissions": {
+                "read": "ShiftHandover.View",
+                "create": "ShiftHandover.Create"
+              },
+              "fields": {
+                "ShiftHandoverId": "read-write",
+                "FromStatus": "read-write",
+                "ToStatus": "read-write",
+                "ChangedById": "read-write",
+                "ChangedDate": "read",
+                "Reason": "read-write"
+              }
+            },
+            "WorkOrderLabor": {
+              "key": "WorkOrderLaborId",
+              "permissions": {
+                "read": "WorkOrder.View"
+              },
+              "fields": {
+                "WorkOrderId": "read",
+                "EmployeeId": "read",
+                "TeamId": "read",
+                "WorkDate": "read",
+                "RegularHours": "read",
+                "OvertimeHours": "read",
+                "LaborCost": "read",
+                "Notes": "read",
+                "IsActive": "read"
+              }
+            },
+            "MaintenanceTask": {
+              "key": "MaintenanceTaskId",
+              "permissions": {
+                "read": "JobPlan.View",
+                "create": "JobPlan.Edit",
+                "edit": "JobPlan.Edit",
+                "delete": "JobPlan.Edit"
+              },
+              "fields": {
+                "JobPlanId": "read-write",
+                "TaskNumber": "read-write",
+                "Title": "read-write",
+                "Description": "read-write",
+                "EstimatedDurationMinutes": "read-write",
+                "IsActive": "read-write"
+              }
+            },
+            "JobPlanRequiredSkill": {
+              "key": "JobPlanRequiredSkillId",
+              "permissions": {
+                "read": "JobPlan.View",
+                "create": "JobPlan.Edit",
+                "edit": "JobPlan.Edit",
+                "delete": "JobPlan.Edit"
+              },
+              "fields": {
+                "JobPlanId": "read-write",
+                "SkillId": "read-write",
+                "MinimumProficiencyLevel": "read-write",
+                "PlannedHours": "read-write",
+                "CreatedDate": "read"
+              }
+            },
+            "JobPlanRequiredMaterial": {
+              "key": "JobPlanRequiredMaterialId",
+              "permissions": {
+                "read": "JobPlan.View",
+                "create": "JobPlan.Edit",
+                "edit": "JobPlan.Edit",
+                "delete": "JobPlan.Edit"
+              },
+              "fields": {
+                "JobPlanId": "read-write",
+                "MaterialItemId": "read-write",
+                "RequiredQuantity": "read-write",
+                "UomId": "read",
+                "CreatedDate": "read"
+              }
+            },
+            "JobPlan": {
+              "key": "JobPlanId",
+              "permissions": {
+                "read": "JobPlan.View"
+              },
+              "fields": {
+                "JobPlanNumber": "read",
+                "Title": "read",
+                "Scope": "read",
+                "EstimatedDurationHours": "read",
+                "SafetyRequirements": "read",
+                "EquipmentClassId": "read",
+                "PermitRequired": "read",
+                "LOTORequired": "read",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              },
+              "grants": [
+                {
+                  "permission": "MaintenancePlan.Create",
+                  "fields": [
+                    "JobPlanNumber",
+                    "Title",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "MaintenanceMasterData.View",
+                  "fields": [
+                    "EquipmentClassId",
+                    "JobPlanNumber",
+                    "Title",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "MaintenancePlan": {
+              "key": "MaintenancePlanId",
+              "permissions": {
+                "read": "MaintenancePlan.View"
+              },
+              "fields": {
+                "JobPlanId": "read",
+                "IsActive": "read"
+              },
+              "grants": [
+                {
+                  "permission": "JobPlan.View",
+                  "fields": [
+                    "JobPlanId",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "WorkOrder": {
+              "key": "WorkOrderId",
+              "permissions": {
+                "read": "WorkOrder.View"
+              },
+              "fields": {
+                "EquipmentId": "read",
+                "MaintenancePlanId": "read",
+                "DueDate": "read",
+                "SourceWorkRequestId": "read",
+                "WorkOrderNumber": "read",
+                "WorkOrderType": "read",
+                "Priority": "read",
+                "Status": "read",
+                "AssignedTo": "read",
+                "AssignedTeamId": "read",
+                "AssignedEmployeeId": "read",
+                "FailureModeCode": "read",
+                "FailureCauseCode": "read",
+                "FailureModeId": "read",
+                "FailureCauseId": "read",
+                "RootCause": "read",
+                "FailureEffect": "read",
+                "IsHseRelated": "read",
+                "DowntimeHours": "read",
+                "ContractorCost": "read",
+                "ContractorName": "read",
+                "StartDate": "read",
+                "CompletionDate": "read",
+                "PlannedStart": "read",
+                "PlannedFinish": "read",
+                "Description": "read",
+                "CreatedDate": "read",
+                "IsActive": "read",
+                "OriginatingOrganization": "read",
+                "OriginatingDisciplineId": "read",
+                "OriginatingRequestedById": "read",
+                "ResponsibleOrganization": "read",
+                "ResponsibleDisciplineId": "read"
+              },
+              "grants": [
+                {
+                  "permission": "Crew.View",
+                  "fields": [
+                    "WorkOrderNumber",
+                    "Status",
+                    "IsActive",
+                    "CreatedDate"
+                  ]
+                },
+                {
+                  "permission": "Relationship.View",
+                  "fields": [
+                    "EquipmentId"
+                  ]
+                }
+              ]
+            },
+            "MaintenanceSpareUsage": {
+              "key": "MaintenanceSpareUsageId",
+              "permissions": {
+                "read": "WorkOrder.View"
+              },
+              "fields": {
+                "WorkOrderId": "read",
+                "MaterialItemId": "read",
+                "Quantity": "read",
+                "UnitCost": "read",
+                "TotalCost": "read",
+                "ReturnedQuantity": "read",
+                "UsageDate": "read",
+                "Description": "read",
+                "CreatedDate": "read",
+                "IsActive": "read"
+              }
+            }
+          }
+        }
       }
     },
     "settings": {

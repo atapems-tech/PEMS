@@ -999,6 +999,285 @@
             }
           ]
         }
+      },
+      "core-entities": {
+        "version": 1,
+        "title": {
+          "en": "Entities of the module: who reads and writes which fields",
+          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
+        },
+        "payload": {
+          "module": "Core",
+          "entities": {
+            "Project": {
+              "key": "ProjectId",
+              "fields": {
+                "ProjectCode": "read-write",
+                "ProjectName": "read-write",
+                "ClientName": "read-write",
+                "Location": "read-write",
+                "StartDate": "read-write",
+                "EndDate": "read-write",
+                "Status": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write",
+                "PlantCode": "read-write",
+                "UnitCode": "read-write",
+                "JobNumber": "read-write"
+              }
+            },
+            "Vendor": {
+              "key": "VendorId",
+              "permissions": {
+                "read": "Vendors.View",
+                "create": "Vendors.Create",
+                "edit": "Vendors.Edit"
+              },
+              "fields": {
+                "Name": "read-write",
+                "VendorCode": "read-write",
+                "Country": "read-write",
+                "ContactName": "read-write",
+                "ContactEmail": "read-write",
+                "ContactPhone": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write",
+                "RiskLevel": "read-write",
+                "RiskScore": "read-write",
+                "RiskAssessedDate": "read-write",
+                "QualificationStatus": "read",
+                "QualificationCategory": "read",
+                "QualificationEffectiveDate": "read",
+                "QualificationExpiryDate": "read",
+                "QualificationEvidenceReference": "read",
+                "QualificationNotes": "read"
+              },
+              "grants": [
+                {
+                  "permission": "PurchaseOrder.Create",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "IRN.Create",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "ProcurementPackage.Edit",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "Tender.Edit",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "Tender.View",
+                  "fields": [
+                    "Name"
+                  ]
+                },
+                {
+                  "permission": "MDB.View",
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                },
+                {
+                  "permission": "VDR.View",
+                  "fields": [
+                    "Name"
+                  ]
+                },
+                {
+                  "permission": "MaterialItem.View",
+                  "fields": [
+                    "Name"
+                  ]
+                },
+                {
+                  "roles": [
+                    "SystemAdmin",
+                    "EngineeringManager"
+                  ],
+                  "fields": [
+                    "Name",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "QCDiscipline": {
+              "key": "QCDisciplineId",
+              "fields": {
+                "Code": "read",
+                "Name": "read",
+                "IsActive": "read"
+              }
+            },
+            "PurchaseOrder": {
+              "key": "PoId",
+              "permissions": {
+                "read": "PurchaseOrder.View"
+              },
+              "fields": {
+                "PoNumber": "read-write",
+                "ProjectId": "read-write",
+                "VendorId": "read-write",
+                "ContractId": "read",
+                "Description": "read",
+                "Value": "read",
+                "Currency": "read",
+                "Status": "read-write",
+                "IsActive": "read-write",
+                "CreatedDate": "read-write"
+              },
+              "grants": [
+                {
+                  "permission": "Relationship.View",
+                  "fields": [
+                    "PoNumber"
+                  ]
+                },
+                {
+                  "permission": "IRN.Create",
+                  "fields": [
+                    "PoNumber",
+                    "VendorId",
+                    "Status",
+                    "IsActive"
+                  ]
+                }
+              ]
+            },
+            "ProcurementPackage": {
+              "key": "ProcurementPackageId",
+              "permissions": {
+                "read": "ProcurementPackage.View"
+              },
+              "fields": {
+                "PackageNumber": "read",
+                "ProjectId": "read",
+                "DisciplineId": "read",
+                "Title": "read",
+                "Stage": "read",
+                "Status": "read",
+                "IsActive": "read",
+                "CreatedDate": "read"
+              }
+            },
+            "ProcurementApproval": {
+              "key": "ProcurementApprovalId",
+              "permissions": {
+                "read": "ProcurementPackage.View"
+              },
+              "fields": {
+                "ProcurementPackageId": "read",
+                "ApproverName": "read",
+                "Decision": "read",
+                "Comment": "read",
+                "ApprovalDate": "read"
+              }
+            },
+            "Tender": {
+              "key": "TenderId",
+              "permissions": {
+                "read": "Tender.View"
+              },
+              "fields": {
+                "TenderNumber": "read",
+                "ProcurementPackageId": "read",
+                "Title": "read",
+                "IssueDate": "read",
+                "ResponseDeadline": "read",
+                "RequiresVendorQualification": "read",
+                "Status": "read",
+                "AwardedBidId": "read",
+                "AwardedDate": "read",
+                "ContractId": "read",
+                "IsActive": "read"
+              },
+              "grants": [
+                {
+                  "permission": "ProcurementPackage.View",
+                  "fields": [
+                    "TenderNumber",
+                    "ProcurementPackageId",
+                    "Title",
+                    "Status",
+                    "AwardedBidId",
+                    "AwardedDate",
+                    "ContractId"
+                  ]
+                }
+              ]
+            },
+            "TenderInvitedVendor": {
+              "key": "TenderInvitedVendorId",
+              "permissions": {
+                "read": "Tender.View"
+              },
+              "fields": {
+                "TenderId": "read",
+                "VendorId": "read",
+                "InvitedDate": "read",
+                "QualificationConfirmed": "read",
+                "IsActive": "read"
+              }
+            },
+            "Bid": {
+              "key": "BidId",
+              "permissions": {
+                "read": "Tender.View"
+              },
+              "fields": {
+                "BidNumber": "read",
+                "TenderId": "read",
+                "VendorId": "read",
+                "SubmittedDate": "read",
+                "OriginalValue": "read",
+                "Currency": "read",
+                "NegotiatedValue": "read",
+                "FinalValue": "read",
+                "Status": "read",
+                "IsActive": "read"
+              },
+              "grants": [
+                {
+                  "permission": "ProcurementPackage.View",
+                  "fields": [
+                    "BidNumber"
+                  ]
+                }
+              ]
+            },
+            "BidEvaluation": {
+              "key": "BidEvaluationId",
+              "permissions": {
+                "read": "Tender.View"
+              },
+              "fields": {
+                "BidId": "read",
+                "EvaluationType": "read",
+                "DisciplineRole": "read",
+                "Decision": "read",
+                "EvaluationDate": "read",
+                "IsActive": "read"
+              }
+            }
+          }
+        }
       }
     },
     "routes": {
