@@ -2020,7 +2020,11 @@
         "payload": {
           "kind": "provider",
           "provider": "user-options",
+          "permission": "Correspondence.View",
           "parameters": {
+            "readers": [
+              "SystemAdmin"
+            ],
             "value": "id",
             "withEmployee": true,
             "firstWithPermission": "Correspondence.Approve"
