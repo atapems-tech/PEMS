@@ -1,0 +1,4 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Application/Inventory/IncomingSupply.cs | fix | e0e034bcda | module-code 75 | 
+PEMS.Application/Inventory/NetDemandCalculator.cs | fix | 6405be64e7 | module-code 126 | 
+PEMS.Application/Inventory/NetDemandModels.cs | fix | 403d80aff6 | module-code 153 | 

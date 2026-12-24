@@ -7,6 +7,7 @@ Checks of every pull request, run by `.github/workflows/module-guard.yml`. Stand
 | `plan_check.py <plan or module key>` | `module-guard` (self-test) | before coding: the pattern for each need of a task, or for each C# operation of a module; never "write module C#" |
 | `module_code.py --base origin/main` | `module-code-lock` | the module code lock (guideline 10 section 4a): engines grow freely; no new module C# name or call target, module places only shrink; every refusal teaches the pattern |
 | `guard.py --base origin/main` | `module-guard` | no new module-code file (MODULE_PLACES), a note for an undeclared engine change, every definition valid and bilingual (guideline 10 section 6) |
+| `file_audit.py --check` | `module-guard` | the stored audit of every product file (`docs/audits/files/`, guideline 10 section 0.2c): an ok file never goes backward; `<files>` before an edit, `--changed` after it, `--ok` marks a file that was read |
 | `g3_literals.py` | `module-guard` | no new Persian-only string literal in C# (`g3-baseline.json` only goes down) |
 
 Each has `--self-test`. `patterns.json` is the one table of needs and patterns that the plan check answers from and the lock teaches from.

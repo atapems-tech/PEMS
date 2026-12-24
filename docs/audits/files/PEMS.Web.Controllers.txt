@@ -1,0 +1,18 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Web/Controllers/AccountController.cs | clean | 980d7daef4 |  | 
+PEMS.Web/Controllers/AccountRecoveryController.cs | clean | 81bddff3d3 |  | 
+PEMS.Web/Controllers/BreakGlassController.cs | clean | 9805e507f1 |  | 
+PEMS.Web/Controllers/CultureController.cs | clean | dbf98b9bfa |  | 
+PEMS.Web/Controllers/DataHostController.cs | clean | b089a1e3fe |  | 
+PEMS.Web/Controllers/DefinitionPreviewHostController.cs | fix | e366d2d9e3 | module-names 3 | 
+PEMS.Web/Controllers/FileHostController.cs | clean | b914284351 |  | 
+PEMS.Web/Controllers/FilesController.cs | fix | 4dbaa0b862 | module-names 3 | 
+PEMS.Web/Controllers/FormHostController.cs | clean | 9aca6146c2 |  | 
+PEMS.Web/Controllers/HomeController.cs | clean | e7523dc189 |  | 
+PEMS.Web/Controllers/ModelApiController.cs | clean | cb30f269bb |  | 
+PEMS.Web/Controllers/NavigationBadgeController.cs | clean | 63f803f30c |  | 
+PEMS.Web/Controllers/PageHostController.cs | clean | 7c2c38c8f7 |  | 
+PEMS.Web/Controllers/RecoveryCodesController.cs | clean | 11f4d99a8c |  | 
+PEMS.Web/Controllers/SearchApiController.cs | clean | eac0fa72ef |  | 
+PEMS.Web/Controllers/ThemeController.cs | clean | defa63333a |  | 
+PEMS.Web/Controllers/WebAuthnController.cs | clean | b1ce360b30 |  | 

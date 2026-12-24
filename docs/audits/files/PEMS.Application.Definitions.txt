@@ -1,0 +1,33 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Application/Definitions/CatalogInputs.cs | clean | a14bf3d864 |  | 
+PEMS.Application/Definitions/ChangeSets.cs | clean | d1e279d74b |  | 
+PEMS.Application/Definitions/ConvertedKeys.cs | clean | 7d3cdb801f |  | 
+PEMS.Application/Definitions/DefinitionCaches.cs | clean | e30add9799 |  | 
+PEMS.Application/Definitions/DefinitionCatalog.cs | clean | b04bebc27c |  | 
+PEMS.Application/Definitions/DefinitionContracts.cs | clean | e5a731ef38 |  | 
+PEMS.Application/Definitions/DefinitionGrants.cs | clean | 9e3023cda1 |  | 
+PEMS.Application/Definitions/DefinitionImpact.cs | clean | 0651f8d433 |  | 
+PEMS.Application/Definitions/DefinitionMembers.cs | clean | 8afe338144 |  | 
+PEMS.Application/Definitions/DefinitionPipeline.cs | clean | caa3499dfa |  | 
+PEMS.Application/Definitions/DefinitionPublished.cs | clean | 17ee09ef11 |  | 
+PEMS.Application/Definitions/DefinitionSchemas.cs | clean | d45c122655 |  | 
+PEMS.Application/Definitions/DefinitionSectionIndex.cs | clean | 5936eed019 |  | 
+PEMS.Application/Definitions/DefinitionSections.cs | clean | 44641a479b |  | 
+PEMS.Application/Definitions/DerivedDataSources.cs | clean | 01776223fc |  | 
+PEMS.Application/Definitions/DraftedDefinitions.cs | clean | a035a68480 |  | 
+PEMS.Application/Definitions/FormModes.cs | clean | 7ab178f0ca |  | 
+PEMS.Application/Definitions/FormOwnership.cs | clean | dcf3a015bf |  | 
+PEMS.Application/Definitions/MenuSection.cs | clean | c0642c36a2 |  | 
+PEMS.Application/Definitions/ModelImportSection.cs | clean | 253d343afa |  | 
+PEMS.Application/Definitions/ModuleSettings.cs | clean | db8b67a047 |  | 
+PEMS.Application/Definitions/ModuleSwitch.cs | clean | 35319f401f |  | 
+PEMS.Application/Definitions/PageDetails.cs | clean | f29321ed7e |  | 
+PEMS.Application/Definitions/PipelineDiagnostics.cs | clean | 0c4b991e0d |  | 
+PEMS.Application/Definitions/ReferenceData.cs | clean | 1ef01fa48a |  | 
+PEMS.Application/Definitions/RegisteredDefinitions.Data.cs | clean | db13281e70 |  | 
+PEMS.Application/Definitions/RegisteredDefinitions.Menus.cs | fix | 40ca0608b0 | module-names 21 | 
+PEMS.Application/Definitions/RegisteredDefinitions.cs | clean | 359c75f93b |  | 
+PEMS.Application/Definitions/ScreenFields.cs | clean | 429f597fe5 |  | 
+PEMS.Application/Definitions/ServedDefinitions.cs | fix | 5824b70a7b | module-names 1 | 
+PEMS.Application/Definitions/SlugAvailability.cs | clean | 5e7841c212 |  | 
+PEMS.Application/Definitions/Slugs.cs | clean | bd80c85457 |  | 

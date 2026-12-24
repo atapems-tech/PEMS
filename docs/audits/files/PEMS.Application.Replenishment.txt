@@ -1,0 +1,3 @@
+# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Application/Replenishment/ReplenishmentModels.cs | fix | 0a71efbf2d | module-code 82 | 
+PEMS.Application/Replenishment/ReplenishmentRules.cs | fix | 8993c86530 | module-code 54 | 
