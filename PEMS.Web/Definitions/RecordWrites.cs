@@ -196,6 +196,7 @@ public static class RecordWrites
         }
         return null;
     }
+
     /// <summary>The write of an update: only the changed fields, and with an expected version only while the row still has it.</summary>
     private static async Task<ActionOutcome?> WriteChangesAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes, string? userName,
         JsonObject? parameters, string? expectedVersion, CancellationToken ct)
@@ -212,7 +213,6 @@ public static class RecordWrites
         var unlinked = await LinkedAsync(type, changes, async () => { written = await UpdateRowAsync(db, type, id, changes, userName, ct, version); return null; });
         return unlinked ?? (written != 0 ? null : expectedVersion is null ? type.NotFound() : ActionOutcome.Refused(stale));
     }
-
 
     /// <summary>
     /// The steps of <see cref="AfterStatusMoveSteps"/> after a workflow wrote a record's new status (<paramref name="before"/> and <paramref name="after"/>: the row before and after the move): the
