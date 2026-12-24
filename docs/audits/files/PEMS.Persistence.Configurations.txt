@@ -18,7 +18,7 @@ PEMS.Persistence/Configurations/DefinitionConfigurations.cs | clean | 7089a5fb00
 PEMS.Persistence/Configurations/DefinitionGrantConfiguration.cs | clean | 873d9e6c26 |  | 
 PEMS.Persistence/Configurations/DefinitionGrantSummaryConfiguration.cs | clean | 890609c2b0 |  | 
 PEMS.Persistence/Configurations/DepartmentEmployeeConfigurations.cs | clean | 686de2dbc1 |  | 
-PEMS.Persistence/Configurations/DocumentCoreConfigurations.cs | clean | b06d36fde5 |  | 
+PEMS.Persistence/Configurations/DocumentCoreConfigurations.cs | clean | 191be537c4 |  | 
 PEMS.Persistence/Configurations/DocumentIdcReferralConfiguration.cs | clean | faadf452c2 |  | 
 PEMS.Persistence/Configurations/EquipmentClassificationIndexConfiguration.cs | clean | e5d6581bd3 |  | 
 PEMS.Persistence/Configurations/EquipmentClassificationSuggestionConfiguration.cs | clean | a5e62d9a78 |  | 

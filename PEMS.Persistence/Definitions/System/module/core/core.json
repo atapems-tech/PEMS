@@ -4560,9 +4560,6 @@
       }
     },
     "settings": {
-      "roles": {
-        "vendor": "core.vendor"
-      },
       "linkTargets": {
         "Permit": "/Permit/Details/{id}",
         "TechnicalQuery": "/p/technical-query-details?id={id}",

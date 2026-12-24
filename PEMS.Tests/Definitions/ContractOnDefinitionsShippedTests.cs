@@ -239,7 +239,6 @@ public sealed class ContractOnDefinitionsShippedTests
     private sealed class Numbers(bool scheme) : PEMS.Application.Interfaces.INumberingService
     {
         public List<(string Type, string? Typed, int? Project, int? Discipline)> Asked { get; } = [];
-        public Task<string> GetNextNumberAsync(string documentType, string? scopeKey = null) => Task.FromResult("");
         public Task<string> ResolveNumberAsync(string documentType, string? enteredNumber, int? projectId = null, int? disciplineId = null)
         {
             Asked.Add((documentType, enteredNumber, projectId, disciplineId));

@@ -8,14 +8,7 @@ namespace PEMS.Application.Interfaces;
 public interface INumberingService
 {
     /// <summary>
-    /// شماره بعدی را برای یک نوع سند (مثلاً "WorkOrder") به‌صورت اتمیک برمی‌گرداند.
-    /// scopeKey دامنه‌ی شمارش را جدا می‌کند - مثلاً سال جاری برای WorkOrder، یا شماره
-    /// تجهیز برای MaintenancePlan. اگر داده نشود، بسته به نوع سند پیش‌فرض محاسبه می‌شود.
-    /// </summary>
-    Task<string> GetNextNumberAsync(string documentType, string? scopeKey = null);
-
-    /// <summary>
-    /// همان شمارنده‌ی اتمیک، ولی فقط مقدار عددی (برای کلیدهایی که قالبشان را خود ماژول می‌سازد، مثل کلید وظیفه‌ی
+    /// مقدار بعدی شمارنده‌ی اتمیک یک نوع سند در یک دامنه (برای کلیدهایی که قالبشان را خود ماژول می‌سازد، مثل کلید وظیفه‌ی
     /// Task Manager «{کلید فضا}-{n}»). پیاده‌سازی پیش‌فرض فقط برای سازگاری پیاده‌سازی‌های قدیمی/جعلی است.
     /// </summary>
     Task<int> GetNextValueAsync(string documentType, string scopeKey) =>
@@ -26,13 +19,6 @@ public interface INumberingService
     /// (typed by hand, imported). The counter is never lowered. The default is for implementations that keep no counters.
     /// </summary>
     Task RaiseValueAsync(string documentType, string scopeKey, int floor) => Task.CompletedTask;
-
-    /// <summary>
-    /// SCRUM-40: شماره‌ی بعدی با الگوی مدیر سامانه (NumberingScheme) اگر برای این نوع سند فعال باشد؛ وگرنه قالب داخلی.
-    /// context کدهای پروژه/دیسیپلین را برای توکن‌های {PROJECT}/{DISC} می‌دهد.
-    /// </summary>
-    Task<string> GetNextNumberAsync(string documentType, PEMS.Application.Numbering.NumberingContext context) =>
-        GetNextNumberAsync(documentType);
 
     /// <summary>
     /// SCRUM-40: شماره‌ی نهایی سند تازه. با الگوی فعال: شماره‌ی خودکار، مگر الگو ورود دستی را مجاز کرده و شماره‌ای وارد شده باشد.

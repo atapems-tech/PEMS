@@ -15,7 +15,7 @@ public class IrnReceipt : BaseEntity
 {
     public int IrnReceiptId { get; set; }
 
-    // از طریق INumberingService.GetNextNumberAsync("IRN") - طبق قاعده‌ی موجود WorkOrder/StoreRequisition
+    // از طریق INumberingService - طبق قاعده‌ی موجود WorkOrder/StoreRequisition
     // (سالانه، Concurrency-Safe با UPDATE...OUTPUT) - نه Count()+1/MAX()+1/GUID.
     public string IrnNumber { get; set; } = string.Empty;
 

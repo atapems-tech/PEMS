@@ -12,7 +12,6 @@ namespace PEMS.Tests.TestSupport;
 /// </summary>
 public static class ShippedFlows
 {
-    public const string EngineeringDocument = "documents.engineering-document-approval";
     public const string TechnicalQuery = "documents.technical-query-response";
     public const string Contract = "supply.contract-finalization";
     public const string Permit = "permits.permit-approval";

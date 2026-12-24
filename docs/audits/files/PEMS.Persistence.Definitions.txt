@@ -6,20 +6,4 @@ PEMS.Persistence/Definitions/FileDefinitionStore.cs | clean | eaa54f8eb1 |  |
 PEMS.Persistence/Definitions/PermissionDefinitionAccess.cs | clean | bbd0dc0585 |  | 
 PEMS.Persistence/Definitions/ReferenceDataApplier.cs | fix | 0cff43e8c0 | module-names 10 | 
 PEMS.Persistence/Definitions/ShippedDefinitionFiles.cs | clean | 06a5f6e6eb |  | 
-PEMS.Persistence/Definitions/System/module/core/documents.json | fix | 1ba4a130f9 | module-calls 8 | 
-PEMS.Persistence/Definitions/System/screen/core/core.discipline-workspace.json | fix | 2a3316b583 | module-calls 2 | 
-PEMS.Persistence/Definitions/System/screen/core/core.discipline-workspaces.json | fix | fe14788a03 | module-calls 1 | 
-PEMS.Persistence/Definitions/System/screen/core/core.document-register.json | fix | c717a5ec96 | module-calls 4 | 
-PEMS.Persistence/Definitions/System/screen/core/core.document-revisions.json | fix | a98bc26f42 | module-calls 2 | 
-PEMS.Persistence/Definitions/System/screen/core/core.document-workflow.json | fix | 24cfa82fb9 | module-calls 5 | 
-PEMS.Persistence/Definitions/System/screen/core/core.eng-doc-details.json | fix | ede9e90cbd | module-calls 22 | 
-PEMS.Persistence/Definitions/System/screen/core/core.eng-docs.json | fix | e9060603d7 | module-calls 6 | 
-PEMS.Persistence/Definitions/System/screen/core/core.eng-intel-review.json | fix | c2a9a0b606 | module-calls 10 | 
-PEMS.Persistence/Definitions/System/screen/core/core.eng-intel.json | fix | d7bbafcec3 | module-calls 3 | 
-PEMS.Persistence/Definitions/System/screen/core/core.engineering-dashboard.json | fix | 3a3f1c7700 | module-calls 6 | 
-PEMS.Persistence/Definitions/System/screen/core/core.mdb.json | fix | 0cf5b81bdf | module-calls 1 | 
-PEMS.Persistence/Definitions/System/screen/core/core.ocr-processing.json | fix | 1553666c9a | module-calls 2 | 
 PEMS.Persistence/Definitions/System/screen/core/core.replenishment.json | fix | f455440dde | module-calls 1 | 
-PEMS.Persistence/Definitions/System/screen/core/core.technical-queries.json | fix | a5d237b387 | module-calls 4 | 
-PEMS.Persistence/Definitions/System/screen/core/core.technical-query-details.json | fix | 5092c6bbd9 | module-calls 6 | 
-PEMS.Persistence/Definitions/System/screen/core/core.transmittals.json | fix | 826f0a0e81 | module-calls 1 | 

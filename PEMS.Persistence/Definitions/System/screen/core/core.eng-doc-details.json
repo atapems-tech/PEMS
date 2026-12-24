@@ -1528,7 +1528,7 @@
                           "key": "release",
                           "url": "/f/eng-doc-release-hold?id={id}",
                           "method": "get",
-                          "showWhen": "row.onHold == true && row.mayRelease == true",
+                          "showWhen": "row.canRelease == true",
                           "label": {
                             "en": "Release",
                             "fa": "آزادسازی"

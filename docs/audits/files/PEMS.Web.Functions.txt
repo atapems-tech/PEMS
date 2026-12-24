@@ -1,20 +1,4 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.Web/Functions/Assets/FunctionalLocationService.cs | fix | 7b486e5bbf | module-code 48 | 
-PEMS.Web/Functions/Documents/DisciplineWorkspace.cs | fix | 39acd3014f | module-code 82 | 
-PEMS.Web/Functions/Documents/DocumentFlow.cs | fix | f21c0c0de7 | module-code 108 | 
-PEMS.Web/Functions/Documents/DocumentNumberingService.cs | fix | 773a6961b2 | module-code 38 | 
-PEMS.Web/Functions/Documents/DocumentPages.cs | fix | a4bf636210 | module-code 171 | 
-PEMS.Web/Functions/Documents/DocumentWorkflowService.cs | fix | 372b70047c | module-code 422 | 
-PEMS.Web/Functions/Documents/EngDocDetails.cs | fix | dafaa8b1a3 | module-code 108 | 
-PEMS.Web/Functions/Documents/EngineeringDashboard.cs | fix | 5580b31652 | module-code 74 | 
-PEMS.Web/Functions/Documents/EngineeringDocument.cs | fix | d2600863c2 | module-code 156 | 
-PEMS.Web/Functions/Documents/EngineeringDocumentForm.cs | fix | d195a6f452 | module-code 67 | 
-PEMS.Web/Functions/Documents/EngineeringDocumentIntelligenceService.cs | fix | 860265d7b3 | module-code 187 | 
-PEMS.Web/Functions/Documents/EngineeringDocumentRepository.cs | fix | 68e405581a | module-code 435 | 
-PEMS.Web/Functions/Documents/EngineeringDocumentService.cs | fix | c7a9881337 | module-code 275 | 
-PEMS.Web/Functions/Documents/EngineeringDocumentWorkflowBackfillService.cs | fix | 64ff92009e | module-code 84 | 
-PEMS.Web/Functions/Documents/MdbOptions.cs | fix | 526eee6b5e | module-code 35 | 
-PEMS.Web/Functions/Documents/TechnicalQuery.cs | fix | 1059a98d7b | module-code 105 | 
-PEMS.Web/Functions/Documents/TransmittalService.cs | fix | e13e8d0fb2 | module-code 102 | 
 PEMS.Web/Functions/EngineRegistrations.Functions.cs | clean | a10c31ae27 |  | 
 PEMS.Web/Functions/Supply/PreProcurementService.cs | fix | 1cc6a6086e | module-code 97 | 

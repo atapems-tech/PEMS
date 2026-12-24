@@ -15,7 +15,6 @@ PEMS.Persistence/Servises/DefinitionWorkbench.cs | clean | a93731bdaa |  |
 PEMS.Persistence/Servises/DisciplineMasterService.cs | clean | 57b658352e |  | 
 PEMS.Persistence/Servises/EnterpriseActorResolver.cs | fix | 43c72c2c2c | module-names 2 | 
 PEMS.Persistence/Servises/EnterpriseFileStorageService.cs | clean | ffa5059e7c |  | 
-PEMS.Persistence/Servises/ExcelExportService.cs | clean | 6e060856f3 |  | 
 PEMS.Persistence/Servises/FtpUploadService.cs | clean | e40b5617ef |  | 
 PEMS.Persistence/Servises/HashingStream.cs | clean | 6327ac5cdf |  | 
 PEMS.Persistence/Servises/InventoryTransactionService.cs | fix | 7f3f458184 | module-code 98 | 
@@ -26,7 +25,7 @@ PEMS.Persistence/Servises/NavigationMenuService.cs | fix | b562444591 | module-n
 PEMS.Persistence/Servises/NavigationVisibilityOverrideService.cs | clean | e12db99683 |  | 
 PEMS.Persistence/Servises/NotificationService.cs | clean | 07981006d2 |  | 
 PEMS.Persistence/Servises/NumberingSchemeService.cs | clean | b887d87b73 |  | 
-PEMS.Persistence/Servises/NumberingService.cs | clean | 9b91e120c0 |  | 
+PEMS.Persistence/Servises/NumberingService.cs | clean | 7037edb3e9 |  | 
 PEMS.Persistence/Servises/OrganizationHierarchyService.cs | fix | 9b554623e2 | module-code 30 | 
 PEMS.Persistence/Servises/OrganizationManagerChain.cs | clean | 1ee9ad85d7 |  | 
 PEMS.Persistence/Servises/OrganizationResolver.cs | clean | 74aea48a98 |  | 
@@ -49,9 +48,6 @@ PEMS.Persistence/Servises/StorageProviderClientFactory.cs | clean | 08a6fbfcbb |
 PEMS.Persistence/Servises/StorageProviderService.cs | clean | 6c57d70ba4 |  | 
 PEMS.Persistence/Servises/StorageRouteResolver.cs | clean | 95c4c0e620 |  | 
 PEMS.Persistence/Servises/StorageRouteService.cs | clean | 1c1affda48 |  | 
-PEMS.Persistence/Servises/TechnicalQueryService.cs | fix | 715cf35d00 | module-code 121 | 
-PEMS.Persistence/Servises/TransmittalLinker.cs | fix | a72540fa3f | module-code 43 | 
-PEMS.Persistence/Servises/TransmittalNumberingService.cs | fix | 1329b68d74 | module-code 39 | 
 PEMS.Persistence/Servises/UserAuthorizationSummaryService.cs | clean | 4e1ad72255 |  | 
 PEMS.Persistence/Servises/UserRoleAssignmentSynchronizer.cs | clean | d7be4b3ac5 |  | 
 PEMS.Persistence/Servises/WebAuthnService.cs | clean | 87d354c74b |  | 

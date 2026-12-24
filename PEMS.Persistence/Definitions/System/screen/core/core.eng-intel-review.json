@@ -141,7 +141,7 @@
                 "inputs": {
                   "id": "stages",
                   "url": "/d/eng-intel-review-stages?f.id={{params.id|url}}",
-                  "idField": "stage",
+                  "idField": "id",
                   "columns": [
                     {
                       "key": "stage",
@@ -209,7 +209,7 @@
                   "idField": "id",
                   "columns": [
                     {
-                      "key": "confidence",
+                      "key": "confidenceText",
                       "width": 110,
                       "header": {
                         "en": "Confidence",
@@ -308,7 +308,7 @@
                   "idField": "id",
                   "columns": [
                     {
-                      "key": "tag",
+                      "key": "tagNumber",
                       "width": 160,
                       "header": {
                         "en": "Tag",
@@ -328,7 +328,7 @@
                       "width": 110
                     },
                     {
-                      "key": "confidence",
+                      "key": "confidenceText",
                       "width": 100,
                       "header": {
                         "en": "Confidence",
@@ -955,12 +955,70 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
-            "model": "DocumentPage",
-            "action": "ReviewClassifications",
-            "args": {
-              "id": "param:id"
+            "recordType": "ai.classification",
+            "permission": "EngineeringDocuments.View",
+            "fields": [
+              "id",
+              "review-status",
+              "discipline-code",
+              "vendor-name",
+              "mr-number",
+              "revision-no",
+              "issue-purpose",
+              "document-type",
+              {
+                "name": "confidence",
+                "hidden": true
+              },
+              {
+                "name": "created-at",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "document": "param:id"
+            },
+            "sort": [
+              "-created-at",
+              "-id"
+            ],
+            "computed": [
+              {
+                "name": "confidenceText",
+                "expression": "isEmpty(row.confidence) ? '' : text(round(number(row.confidence) * 100, 0)) + '%'"
+              },
+              {
+                "name": "canReview",
+                "expression": "row['review-status'] == 'Draft'"
+              },
+              {
+                "name": "hasVendor",
+                "expression": "isEmpty(row['vendor-name']) ? '' : 'true'"
+              },
+              {
+                "name": "hasMr",
+                "expression": "isEmpty(row['mr-number']) ? '' : 'true'"
+              },
+              {
+                "name": "hasRevision",
+                "expression": "isEmpty(row['revision-no']) ? '' : 'true'"
+              },
+              {
+                "name": "hasPurpose",
+                "expression": "isEmpty(row['issue-purpose']) ? '' : 'true'"
+              }
+            ],
+            "as": {
+              "status": "review-status",
+              "discipline": "discipline-code",
+              "vendor": "vendor-name",
+              "mr": "mr-number",
+              "revision": "revision-no",
+              "purpose": "issue-purpose",
+              "type": "document-type"
             }
           }
         }
@@ -977,12 +1035,38 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
-            "model": "DocumentPage",
-            "action": "ReviewComments",
-            "args": {
-              "id": "param:id"
+            "recordType": "vdr.comment",
+            "permission": "EngineeringDocuments.View",
+            "fields": [
+              "id",
+              "comment-text",
+              "raised-by",
+              "created-at",
+              "action-status",
+              "response-text"
+            ],
+            "where": {
+              "vdr-item": "param:id"
+            },
+            "sort": [
+              "-created-at",
+              "-id"
+            ],
+            "computed": [
+              {
+                "name": "canRespond",
+                "expression": "isEmpty(row['response-text'])"
+              }
+            ],
+            "as": {
+              "comment": "comment-text",
+              "raisedBy": "raised-by",
+              "raised": "created-at",
+              "status": "action-status",
+              "response": "response-text"
             }
           }
         }
@@ -999,12 +1083,86 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
-            "model": "DocumentPage",
-            "action": "ReviewHead",
-            "args": {
+            "recordType": "documents.item",
+            "permission": "EngineeringDocuments.View",
+            "fields": [
+              "id",
+              "document-no",
+              "title",
+              "status",
+              {
+                "name": "ai-stage",
+                "hidden": true
+              }
+            ],
+            "where": {
               "id": "param:id"
+            },
+            "counts": [
+              {
+                "name": "aiStatus",
+                "recordType": "ai.file",
+                "parent": "document",
+                "on": "id",
+                "permission": "EngineeringDocuments.View",
+                "measure": "latest",
+                "field": "ai-status",
+                "order": "ai-processed-at"
+              }
+            ],
+            "computed": [
+              {
+                "name": "stageKey",
+                "expression": "row['ai-stage']"
+              },
+              {
+                "name": "stage",
+                "expression": "row['ai-stage']",
+                "texts": {
+                  "Uploaded": {
+                    "fa": "بارگذاری‌شده",
+                    "en": "Uploaded"
+                  },
+                  "AIProcessing": {
+                    "fa": "در حال پردازش هوشمند",
+                    "en": "AI processing"
+                  },
+                  "Classified": {
+                    "fa": "طبقه‌بندی‌شده",
+                    "en": "Classified"
+                  },
+                  "DisciplineAssigned": {
+                    "fa": "دیسیپلین تعیین‌شده",
+                    "en": "Discipline assigned"
+                  },
+                  "UnderReview": {
+                    "fa": "در حال بازبینی",
+                    "en": "Under review"
+                  },
+                  "CommentOpen": {
+                    "fa": "نظر باز",
+                    "en": "Comment open"
+                  },
+                  "Revision": {
+                    "fa": "ویرایش",
+                    "en": "Revision"
+                  },
+                  "Approved": {
+                    "fa": "تأییدشده",
+                    "en": "Approved"
+                  },
+                  "KnowledgeBase": {
+                    "fa": "پایگاه دانش",
+                    "en": "Knowledge base"
+                  }
+                }
+              }
+            ],
+            "as": {
+              "documentNo": "document-no"
             }
           }
         }
@@ -1021,13 +1179,73 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "rows-pipeline",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
-            "model": "DocumentPage",
-            "action": "ReviewStages",
+            "source": "eng-intel-review-head",
             "args": {
               "id": "param:id"
-            }
+            },
+            "stages": [
+              {
+                "compute": {
+                  "UnderReview": "row.stageKey == 'UnderReview'",
+                  "CommentOpen": "row.stageKey == 'CommentOpen'",
+                  "Revision": "row.stageKey == 'Revision'",
+                  "Approved": "row.stageKey == 'Approved'",
+                  "KnowledgeBase": "row.stageKey == 'KnowledgeBase'"
+                }
+              },
+              {
+                "unpivot": {
+                  "columns": [
+                    "UnderReview",
+                    "CommentOpen",
+                    "Revision",
+                    "Approved",
+                    "KnowledgeBase"
+                  ],
+                  "name": "key",
+                  "value": "current"
+                }
+              },
+              {
+                "texts": {
+                  "stage": {
+                    "of": "key",
+                    "texts": {
+                      "UnderReview": {
+                        "fa": "در حال بازبینی",
+                        "en": "Under review"
+                      },
+                      "CommentOpen": {
+                        "fa": "نظر باز",
+                        "en": "Comment open"
+                      },
+                      "Revision": {
+                        "fa": "ویرایش",
+                        "en": "Revision"
+                      },
+                      "Approved": {
+                        "fa": "تأییدشده",
+                        "en": "Approved"
+                      },
+                      "KnowledgeBase": {
+                        "fa": "پایگاه دانش",
+                        "en": "Knowledge base"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "select": {
+                  "id": "key",
+                  "stage": "stage",
+                  "current": "current"
+                }
+              }
+            ]
           }
         }
       },
@@ -1043,12 +1261,67 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "EngineeringDocuments.View",
           "parameters": {
-            "model": "DocumentPage",
-            "action": "ReviewTags",
-            "args": {
-              "id": "param:id"
+            "recordType": "documents.tag-link",
+            "permission": "EngineeringDocuments.View",
+            "fields": [
+              "id",
+              "review-status",
+              {
+                "name": "tag",
+                "hidden": true
+              },
+              {
+                "name": "ai-proposed",
+                "hidden": true
+              },
+              {
+                "name": "confidence",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "document": "param:id"
+            },
+            "sort": [
+              "id"
+            ],
+            "lookups": [
+              {
+                "name": "tagNumber",
+                "field": "tag",
+                "label": "tag-number",
+                "labelAccess": "grid"
+              }
+            ],
+            "computed": [
+              {
+                "name": "source",
+                "expression": "row['ai-proposed'] == true ? 'ai' : 'manual'",
+                "texts": {
+                  "ai": {
+                    "fa": "پیشنهاد هوش مصنوعی",
+                    "en": "AI proposed"
+                  },
+                  "manual": {
+                    "fa": "دستی",
+                    "en": "Manual"
+                  }
+                }
+              },
+              {
+                "name": "confidenceText",
+                "expression": "isEmpty(row.confidence) ? '' : text(round(number(row.confidence) * 100, 0)) + '%'"
+              },
+              {
+                "name": "canReview",
+                "expression": "row['ai-proposed'] == true and row['review-status'] == 'Draft'"
+              }
+            ],
+            "as": {
+              "status": "review-status"
             }
           }
         }
@@ -1140,14 +1413,33 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "EngineeringDocuments.Approve",
           "parameters": {
-            "model": "EngineeringIntelligence",
-            "action": "AdvanceStage",
-            "args": {
-              "documentId": "field:documentId",
-              "newStage": "field:newStage"
-            }
+            "steps": [
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "documents.item",
+                  "deny": [
+                    {
+                      "when": "!(values.newStage in ['Uploaded', 'AIProcessing', 'Classified', 'DisciplineAssigned', 'UnderReview', 'CommentOpen', 'Revision', 'Approved', 'KnowledgeBase'])",
+                      "message": {
+                        "fa": "مرحله‌ی نامعتبر.",
+                        "en": "This stage is not valid."
+                      }
+                    }
+                  ],
+                  "map": {
+                    "stage": "ai-stage"
+                  }
+                },
+                "values": {
+                  "id": "field:documentId",
+                  "stage": "field:newStage"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The document stage was changed.",
@@ -1168,19 +1460,194 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "EngineeringDocuments.Approve",
           "parameters": {
-            "model": "EngineeringIntelligence",
-            "action": "ApproveClassification",
-            "args": {
-              "classificationId": "field:classificationId",
-              "applyDiscipline": "field:applyDiscipline",
-              "applyVendor": "field:applyVendor",
-              "applyMR": "field:applyMR",
-              "applyRevision": "field:applyRevision",
-              "applyIssuePurpose": "field:applyIssuePurpose",
-              "reviewedById": "context:userId"
-            }
+            "steps": [
+              {
+                "as": "c",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "ai.classification",
+                  "permission": "EngineeringDocuments.Approve",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "fa": "رکورد Classification یافت نشد.",
+                    "en": "The classification was not found."
+                  }
+                },
+                "values": {
+                  "id": "field:classificationId"
+                }
+              },
+              {
+                "as": "d",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "documents.item",
+                  "permission": "EngineeringDocuments.Approve",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "fa": "مدرک مرتبط یافت نشد.",
+                    "en": "The document of this classification was not found."
+                  }
+                },
+                "values": {
+                  "id": "step:c.document"
+                }
+              },
+              {
+                "as": "byCode",
+                "handler": "record.read",
+                "when": "values.applyDiscipline == 'true' and !isEmpty(trim(steps.c['discipline-code']))",
+                "parameters": {
+                  "recordType": "organization.discipline",
+                  "permission": "EngineeringDocuments.Approve",
+                  "match": {
+                    "code": "code"
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "code": "step:c.discipline-code",
+                  "number": "step:c.mr-number"
+                }
+              },
+              {
+                "as": "byName",
+                "handler": "record.read",
+                "when": "values.applyDiscipline == 'true' and !isEmpty(trim(steps.c['discipline-code'])) and steps.byCode.found != 'true'",
+                "parameters": {
+                  "recordType": "organization.discipline",
+                  "permission": "EngineeringDocuments.Approve",
+                  "match": {
+                    "name": "code"
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "code": "step:c.discipline-code",
+                  "number": "step:c.mr-number"
+                }
+              },
+              {
+                "as": "m",
+                "handler": "record.read",
+                "when": "values.applyMR == 'true' and !isEmpty(trim(steps.c['mr-number']))",
+                "parameters": {
+                  "recordType": "supply.material-requisition",
+                  "permission": "EngineeringDocuments.Approve",
+                  "match": {
+                    "mr-number": "number"
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "code": "step:c.discipline-code",
+                  "number": "step:c.mr-number"
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "now": "now()",
+                    "discipline": "!isEmpty(values.byCode) ? values.byCode : !isEmpty(values.byName) ? values.byName : values.oldDiscipline",
+                    "mr": "!isEmpty(values.foundMr) ? values.foundMr : values.oldMr",
+                    "revision": "values.applyRevision == 'true' and !isEmpty(trim(values.newRevision)) ? values.newRevision : values.oldRevision",
+                    "purpose": "values.applyIssuePurpose == 'true' and !isEmpty(trim(values.newPurpose)) ? values.newPurpose : values.oldPurpose",
+                    "type": "!isEmpty(trim(values.newType)) ? values.newType : values.oldType"
+                  }
+                },
+                "values": {
+                  "byCode": "step:byCode.id",
+                  "byName": "step:byName.id",
+                  "oldDiscipline": "step:d.discipline",
+                  "foundMr": "step:m.id",
+                  "oldMr": "step:d.related-mr",
+                  "newRevision": "step:c.revision-no",
+                  "oldRevision": "step:d.revision-no",
+                  "newPurpose": "step:c.issue-purpose",
+                  "oldPurpose": "step:d.issue-purpose",
+                  "newType": "step:c.document-type",
+                  "oldType": "step:d.document-type"
+                }
+              },
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "documents.item",
+                  "map": {
+                    "discipline": "discipline",
+                    "mr": "related-mr",
+                    "revision": "revision-no",
+                    "purpose": "issue-purpose",
+                    "type": "document-type",
+                    "stage": "ai-stage"
+                  }
+                },
+                "values": {
+                  "id": "step:d.id",
+                  "discipline": "step:v.discipline",
+                  "mr": "step:v.mr",
+                  "revision": "step:v.revision",
+                  "purpose": "step:v.purpose",
+                  "type": "step:v.type",
+                  "stage": "literal:DisciplineAssigned"
+                }
+              },
+              {
+                "handler": "record.update",
+                "when": "values.applyVendor == 'true' and !isEmpty(trim(steps.c['vendor-name']))",
+                "parameters": {
+                  "recordType": "documents.item",
+                  "resolve": {
+                    "vendorId": {
+                      "from": "vendorName",
+                      "field": "vendor",
+                      "by": "Name",
+                      "create": {
+                        "values": {
+                          "Name": "{text}",
+                          "RiskLevel": "Unknown",
+                          "IsActive": true,
+                          "CreatedDate": "{now}"
+                        }
+                      }
+                    }
+                  },
+                  "map": {
+                    "vendorId": "vendor"
+                  }
+                },
+                "values": {
+                  "id": "step:d.id",
+                  "vendorName": "step:c.vendor-name"
+                }
+              },
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "ai.classification",
+                  "map": {
+                    "status": "review-status",
+                    "by": "reviewed-by",
+                    "at": "reviewed-at"
+                  }
+                },
+                "values": {
+                  "id": "step:c.id",
+                  "status": "literal:Approved",
+                  "by": "context:userId",
+                  "at": "step:v.now"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Classification approved and applied to the document",
@@ -1201,14 +1668,24 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "EngineeringDocuments.Approve",
           "parameters": {
-            "model": "EngineeringIntelligence",
-            "action": "ApproveTagLink",
-            "args": {
-              "tagLinkId": "field:tagLinkId",
-              "reviewedById": "context:userId"
-            }
+            "steps": [
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "documents.tag-link",
+                  "map": {
+                    "status": "review-status"
+                  }
+                },
+                "values": {
+                  "id": "field:tagLinkId",
+                  "status": "literal:Approved"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Done.",
@@ -1330,14 +1807,37 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "EngineeringDocuments.Create",
           "parameters": {
-            "model": "EngineeringIntelligence",
-            "action": "RejectClassification",
-            "args": {
-              "classificationId": "field:classificationId",
-              "reviewedById": "context:userId"
-            }
+            "steps": [
+              {
+                "as": "t",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "now": "now()"
+                  }
+                }
+              },
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "ai.classification",
+                  "map": {
+                    "status": "review-status",
+                    "by": "reviewed-by",
+                    "at": "reviewed-at"
+                  }
+                },
+                "values": {
+                  "id": "field:classificationId",
+                  "status": "literal:Rejected",
+                  "by": "context:userId",
+                  "at": "step:t.now"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Done.",
@@ -1358,14 +1858,24 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "EngineeringDocuments.Create",
           "parameters": {
-            "model": "EngineeringIntelligence",
-            "action": "RejectTagLink",
-            "args": {
-              "tagLinkId": "field:tagLinkId",
-              "reviewedById": "context:userId"
-            }
+            "steps": [
+              {
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "documents.tag-link",
+                  "map": {
+                    "status": "review-status"
+                  }
+                },
+                "values": {
+                  "id": "field:tagLinkId",
+                  "status": "literal:Rejected"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Done.",

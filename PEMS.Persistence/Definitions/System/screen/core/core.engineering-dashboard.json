@@ -1114,28 +1114,6 @@
           "permission": "EngineeringDocuments.View"
         }
       },
-      "eng-dash-outcomes": {
-        "version": 1,
-        "title": {
-          "en": "Approval runs of the documents",
-          "fa": "اجراهای تأیید مدارک"
-        },
-        "description": {
-          "en": "Approval runs of the documents",
-          "fa": "اجراهای تأیید مدارک"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "workflow-rows",
-          "parameters": {
-            "recordType": "documents.item",
-            "permission": "EngineeringDocuments.View",
-            "objectType": "Document",
-            "rows": "outcomes"
-          },
-          "permission": "EngineeringDocuments.View"
-        }
-      },
       "eng-dash-quality": {
         "version": 1,
         "title": {
@@ -1159,7 +1137,7 @@
             "stages": [
               {
                 "join": {
-                  "source": "eng-dash-outcomes",
+                  "source": "eng-doc-outcomes",
                   "match": {
                     "id": "id"
                   },

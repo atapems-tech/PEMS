@@ -45,7 +45,7 @@ public class Transmittal
     public Employee? SentBy { get; set; }
 
     // طبق بخش ۵ (Response Required): این‌جا یک فیلد دامنه‌ای واقعی است، نه فقط چک‌باکس UI -
-    // TransmittalService.MarkSentAsync وقتی true باشد، ResponseDueDate را از روی
+    // گردش documents.transmittal وقتی true باشد، ResponseDueDate را از روی
     // WorkingDayCalculator موجود محاسبه و اجباراً ثبت می‌کند (نه Naive Calendar-Day)
     public bool ResponseRequired { get; set; }
 

@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
@@ -7,16 +6,12 @@ namespace PEMS.Tests.TestSupport;
 /// <summary>
 /// Minimal baseline for the isolated regression database (it starts empty after migrations). Previously several "live DB" tests
 /// silently relied on rows that happened to exist in the shared development database; this provides the same prerequisites
-/// deterministically. Seeded once, single-threaded, so parallel test classes never race on the idempotent workflow seeder.
+/// deterministically. Seeded once, single-threaded.
 /// </summary>
 internal static class RegressionBaselineData
 {
     public static void Seed(PEMSDbContext ctx)
     {
-        var services = new ServiceCollection();
-        services.AddSingleton(ctx);
-        ShippedFlows.ShipAsync(services.BuildServiceProvider(), ShippedFlows.EngineeringDocument).GetAwaiter().GetResult();
-
         var project = new Project { ProjectName = "Regression Baseline Project", ProjectCode = "RB-PROJ" };
         var discipline = new Discipline { Name = "Regression Baseline Discipline", Code = "RBD" };
         ctx.Projects.Add(project);

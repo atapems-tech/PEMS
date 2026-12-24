@@ -2632,6 +2632,10 @@
               {
                 "name": "canUnfreeze",
                 "expression": "row.frozen == true and row.mayUnfreeze == true"
+              },
+              {
+                "name": "canRelease",
+                "expression": "row['on-hold'] == true and row.mayRelease == true"
               }
             ],
             "as": {

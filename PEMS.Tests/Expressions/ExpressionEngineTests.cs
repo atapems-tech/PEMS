@@ -91,6 +91,15 @@ public sealed class ExpressionEngineTests
         Assert.Equal(true, e.Evaluate(new ExpressionContext(roots, DateTime.Today)));
     }
 
+    /// <summary>SCRUM-1133: the cases of the shared file hold only what every time zone answers the same.</summary>
+    [Fact]
+    public void LocalTime_gives_a_universal_time_in_the_time_of_the_server()
+    {
+        var ctx = new ExpressionContext(new Dictionary<string, object?>(), DateTime.Today);
+        var local = new DateTime(2026, 7, 1, 10, 5, 9, DateTimeKind.Utc).ToLocalTime().ToString("yyyy-MM-dd'T'HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(local, ExpressionCompiler.Compile("localTime('2026-07-01T10:05:09')").Evaluate(ctx));
+    }
+
     [Fact]
     public void P10_now_is_the_time_of_the_evaluation_and_a_slow_pattern_is_stopped()
     {

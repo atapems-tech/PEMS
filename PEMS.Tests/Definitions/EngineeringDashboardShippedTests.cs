@@ -16,7 +16,7 @@ public sealed class EngineeringDashboardShippedTests
     private static ShippedRows Rows(int total = 4) => new(DateTime.Now, new()
     {
         ["eng-dash-documents"] = [Document(1, "Mechanical", 2), Document(2, "Mechanical", 5), Document(3, "Electrical", 1), Document(4, null, 0)],
-        ["eng-dash-outcomes"] = [Outcome(1, 2, 3, "Rejected"), Outcome(3, 1, 0, "Completed"), Outcome(99, 1, 9, "Rejected")],   // 99 is a document this user does not see
+        ["eng-doc-outcomes"] = [Outcome(1, 2, 3, "Rejected"), Outcome(3, 1, 0, "Completed"), Outcome(99, 1, 9, "Rejected")],   // 99 is a document this user does not see
         ["eng-dash-counts"] = [ShippedRows.Row(("total", total), ("approved", total / 4), ("pending", total / 4), ("rejected", 1), ("frozen", 0), ("overdue", total / 2))],
     });
 
@@ -29,7 +29,7 @@ public sealed class EngineeringDashboardShippedTests
         // approved 1/4, pending 1/4, overdue 2/4, at risk 2/4: (0.1125 + 0.15 + 0.1 + 0.075) * 100 = 43.75
         Assert.Equal("4|1|1|1|0|2|44|50 %|25.0%", Line(Assert.Single(Rows().Read("eng-dash-summary")), "total", "approved", "pending", "rejected", "frozen", "overdue", "healthScore", "firstPassRate", "approvedRate"));
 
-        var empty = new ShippedRows(DateTime.Now, new() { ["eng-dash-documents"] = [], ["eng-dash-outcomes"] = [], ["eng-dash-counts"] = [ShippedRows.Row(("total", 0), ("approved", 0), ("pending", 0), ("rejected", 0), ("frozen", 0), ("overdue", 0))] });
+        var empty = new ShippedRows(DateTime.Now, new() { ["eng-dash-documents"] = [], ["eng-doc-outcomes"] = [], ["eng-dash-counts"] = [ShippedRows.Row(("total", 0), ("approved", 0), ("pending", 0), ("rejected", 0), ("frozen", 0), ("overdue", 0))] });
         Assert.Equal("0|55|N/A|0.0%", Line(Assert.Single(empty.Read("eng-dash-summary")), "total", "healthScore", "firstPassRate", "approvedRate"));
     }
 
@@ -72,7 +72,7 @@ public sealed class EngineeringDashboardShippedTests
     [Fact]
     public void Every_source_and_the_page_ask_the_view_right_of_the_documents()
     {
-        foreach (var source in Shown.Concat(["eng-dash-documents", "eng-dash-outcomes", "eng-dash-quality", "eng-dash-quality-totals", "eng-dash-counts"]))
+        foreach (var source in Shown.Concat(["eng-dash-documents", "eng-doc-outcomes", "eng-dash-quality", "eng-dash-quality-totals", "eng-dash-counts"]))
             Assert.Equal("EngineeringDocuments.View", (string?)Payload(source)["permission"]);
         Assert.Equal("EngineeringDocuments.View", (string?)ShippedDefinitions.Payload("page", "engineering-dashboard")["permission"]);
     }

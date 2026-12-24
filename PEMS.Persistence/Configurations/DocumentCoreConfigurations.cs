@@ -53,7 +53,7 @@ public class DocumentConfiguration : IEntityTypeConfiguration<Document>
 
 /// <summary>
 /// طبق بخش G ممیزی (بند ۲۲ - Numbering Regression: «No duplicate formal transmittal numbers»):
-/// TransmittalService.CreateAsync قبلاً فقط با یک AnyAsync برنامه‌ای یکتایی را چک می‌کرد که یک
+/// چک برنامه‌ای یکتایی به‌تنهایی کافی نیست، چون یک
 /// پنجره‌ی Race واقعی دارد (دو درخواست هم‌زمان می‌توانند هر دو از این چک با موفقیت رد شوند، قبل
 /// از این‌که هیچ‌کدام Commit شود). دقیقاً هم‌الگو با DocumentNo بالا: یکتایی واقعی فقط با ایندکس
 /// Unique سطح دیتابیس تضمین می‌شود.

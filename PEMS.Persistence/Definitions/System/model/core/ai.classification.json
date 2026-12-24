@@ -261,6 +261,14 @@
                 "null": false
               }
             }
+          },
+          {
+            "permission": "EngineeringDocuments.View",
+            "where": {
+              "document": {
+                "null": false
+              }
+            }
           }
         ]
       }

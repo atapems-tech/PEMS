@@ -28,6 +28,8 @@ public sealed class EngineeringDocumentAccessShippedTests
     [InlineData("document-register-projects", "discipline", "DocumentRegister.View")]
     [InlineData("document-register-discipline-rows", "discipline", "DocumentRegister.View")]
     [InlineData("document-register-status-rows", "discipline", "DocumentRegister.View")]
+    [InlineData("eng-doc-head", "discipline", "EngineeringDocuments.View")]
+    [InlineData("eng-doc-status", "discipline", "EngineeringDocuments.View")]
     [InlineData("eng-doc-revisions", "document.discipline", "EngineeringDocuments.View")]
     [InlineData("eng-doc-files", "document.discipline", "EngineeringDocuments.View")]
     [InlineData("eng-doc-preview", "document.discipline", "EngineeringDocuments.View")]
@@ -47,6 +49,36 @@ public sealed class EngineeringDocumentAccessShippedTests
         Assert.False(all.ContainsKey("$or"));
         Assert.True((bool)narrow["is-active"]!);
     }
+
+    /// <summary>The answers of the disciplines and the history hold what the document itself may show: with the number of another document they are empty.</summary>
+    [Fact]
+    public void The_answers_and_the_history_of_a_document_follow_the_document()
+    {
+        const string NoEmployee = """{"notExists":{"entity":"Employee","employee":"EmployeeId","where":{"EmployeeId":{"ne":0}}}}""";
+        foreach (var (source, active, own, none) in new[]
+        {
+            ("eng-doc-idc", "\"document.is-active\":true", """{"document.discipline":"$userDisciplines"}""", """{"document.discipline":null}"""),
+            ("eng-doc-history", "\"exists\":{\"model\":\"documents.item\",\"match\":{\"id\":\"record\"},\"where\":{\"is-active\":true}}",
+                """{"exists":{"model":"documents.item","match":{"id":"record"},"where":{"discipline":"$userDisciplines"}}}""", """{"exists":{"model":"documents.item","match":{"id":"record"},"where":{"discipline":null}}}"""),
+        })
+        {
+            Assert.Equal("EngineeringDocuments.View", (string?)Source(source)["permission"]);
+            var where = Source(source)["parameters"]!["where"]!.AsObject();
+            var narrow = RecordWhereWhen.Apply(where, null)!;
+            Assert.Equal([own, none, NoEmployee], narrow["$or"]!.AsArray().Select(b => b!.ToJsonString()));
+            Assert.Contains(active, narrow.ToJsonString());
+            Assert.False(RecordWhereWhen.Apply(where, null, new HashSet<string> { AllDisciplines })!.ContainsKey("$or"));
+        }
+    }
+
+    [Theory]
+    [InlineData("document-pending")]
+    [InlineData("document-history")]
+    [InlineData("document-history-steps")]
+    [InlineData("document-history-old")]
+    [InlineData("eng-doc-outcomes-steps")]
+    public void The_approval_page_and_its_figures_ask_the_view_right(string source)
+        => Assert.Equal("EngineeringDocuments.View", (string?)Source(source)["permission"]);
 
     [Fact]
     public void A_filter_the_reader_gives_never_replaces_the_scope()
@@ -99,6 +131,8 @@ public sealed class EngineeringDocumentAccessShippedTests
     [Theory]
     [InlineData("documents.item")]
     [InlineData("documents.revision")]
+    [InlineData("documents.idc-referral")]
+    [InlineData("documents.import-step")]
     public void The_models_offer_no_read_or_change_of_their_own_and_show_rows_only_with_the_view_right(string model)
     {
         var access = ShippedDefinitions.ContainerPayload("model", model)["access"]!;
@@ -118,7 +152,7 @@ public sealed class EngineeringDocumentAccessShippedTests
             foreach (var step in Steps(action))
                 Assert.Empty(handlers[(string)step["handler"]!].ValidateParameters(step["parameters"] as JsonObject).Select(e => $"{action}/{(string?)step["as"]}{e.Pointer}: {e.Message}"));
         }
-        foreach (var source in new[] { "eng-docs-list", "document-register-list", "document-register-selected", "eng-doc-edit-row", "eng-doc-revisions", "document-revisions", "eng-doc-files", "eng-doc-preview", "eng-doc-letters", "eng-doc-incoming-letters" })
+        foreach (var source in new[] { "eng-docs-list", "document-register-list", "document-register-selected", "eng-doc-edit-row", "eng-doc-revisions", "document-revisions", "eng-doc-head", "eng-doc-status", "eng-doc-history", "eng-doc-idc", "document-pending", "document-history-steps", "document-history-old", "eng-doc-outcomes-steps", "eng-doc-files", "eng-doc-preview", "eng-doc-letters", "eng-doc-incoming-letters" })
             Assert.Empty(new RecordGridProvider(null!).ValidateParameters(Source(source)["parameters"] as JsonObject).Select(e => $"{source}{e.Pointer}: {e.Message}"));
     }
 
@@ -132,11 +166,12 @@ public sealed class EngineeringDocumentAccessShippedTests
     }
 
     [Fact]
-    public void No_operation_of_the_lists_the_form_and_the_freeze_is_left()
+    public void No_operation_of_the_documents_is_left()
     {
         var operations = OperationCatalog.Scan(typeof(PemsOperationAttribute).Assembly);
 
-        foreach (var (model, action) in new[] { ("DocumentPage", "RegisterList"), ("DocumentPage", "EngDocsList"), ("EngDocForm", "Create"), ("EngDocDetail", "Files"), ("EngineeringDocument", "Freeze"), ("EngineeringDocument", "CreateRevision") })
+        foreach (var (model, action) in new[] { ("DocumentPage", "RegisterList"), ("DocumentPage", "EngDocsList"), ("EngDocForm", "Create"), ("DocumentPage", "ReviewHead"), ("DocumentPage", "TransmittalCreate"), ("EngDocDetail", "Files"), ("EngDocDetail", "Head"), ("EngineeringDocument", "Freeze"), ("EngineeringDocument", "CreateRevision"),
+            ("EngineeringDocument", "Approve"), ("DocumentWorkflow", "Approve"), ("EngineeringIntelligence", "ApproveClassification") })
             Assert.Null(operations.Get(model, action));
     }
 }
