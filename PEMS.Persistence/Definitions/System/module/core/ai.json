@@ -739,55 +739,64 @@
                       "row": "{label} [{subLabel}]",
                       "separator": " | ",
                       "where": "row.list == 'documents'",
-                      "limit": 200
+                      "limit": 200,
+                      "more": " | and {more} more"
                     },
                     "vendorDocuments": {
                       "row": "{label} [{subLabel}]",
                       "separator": " | ",
                       "where": "row.list == 'vendorDocuments'",
-                      "limit": 200
+                      "limit": 200,
+                      "more": " | and {more} more"
                     },
                     "equipment": {
                       "row": "{label} ({subLabel})",
                       "separator": " | ",
                       "where": "row.list == 'equipment'",
-                      "limit": 200
+                      "limit": 200,
+                      "more": " | and {more} more"
                     },
                     "vendors": {
                       "row": "{label} (risk: {subLabel})",
                       "separator": " | ",
                       "where": "row.list == 'vendors'",
-                      "limit": 200
+                      "limit": 200,
+                      "more": " | and {more} more"
                     },
                     "contracts": {
                       "row": "{label} [{subLabel}]",
                       "separator": " | ",
                       "where": "row.list == 'contracts'",
-                      "limit": 200
+                      "limit": 200,
+                      "more": " | and {more} more"
                     },
                     "orders": {
                       "row": "{label} [{subLabel}]",
                       "separator": " | ",
                       "where": "row.list == 'orders'",
-                      "limit": 200
+                      "limit": 200,
+                      "more": " | and {more} more"
                     },
                     "requisitions": {
                       "row": "{label} [{subLabel}]",
                       "separator": " | ",
                       "where": "row.list == 'requisitions'",
-                      "limit": 200
+                      "limit": 200,
+                      "more": " | and {more} more"
                     },
                     "quotations": {
                       "row": "{label} [{subLabel}]",
                       "separator": " | ",
                       "where": "row.list == 'quotations'",
-                      "limit": 200
+                      "limit": 200,
+                      "more": " | and {more} more"
                     },
                     "workOrders": {
                       "row": "{label} [{subLabel}]",
                       "separator": " | ",
                       "where": "row.list == 'workOrders'",
-                      "limit": 200
+                      "limit": 200,
+                      "more": " | and {more} more"
                     }
                   }
                 },
@@ -922,7 +931,16 @@
                 "when": "steps.foc.count != '0'",
                 "parameters": {
                   "values": {
-                    "data": "'Focused on: ' + values.rootType + ' \"' + values.root + '\" (id ' + values.rootId + ')' + '\nEngineering Documents: ' + (isEmpty(values.documents) ? 'none' : left(values.documents, 1000)) + '\nVendor Documents (VDR): ' + (isEmpty(values.vendorDocuments) ? 'none' : left(values.vendorDocuments, 1000)) + '\nRelated Equipment: ' + (isEmpty(values.equipment) ? 'none' : left(values.equipment, 1000)) + '\nVendors: ' + (isEmpty(values.vendors) ? 'none' : left(values.vendors, 1000)) + '\nContracts: ' + (isEmpty(values.contracts) ? 'none' : left(values.contracts, 1000)) + '\nPurchase Orders: ' + (isEmpty(values.orders) ? 'none' : left(values.orders, 1000)) + '\nMaterial Requisitions: ' + (isEmpty(values.requisitions) ? 'none' : left(values.requisitions, 1000)) + '\nQuotations (MRQ): ' + (isEmpty(values.quotations) ? 'none' : left(values.quotations, 1000)) + '\nMaintenance / Work Orders: ' + (isEmpty(values.workOrders) ? 'none' : left(values.workOrders, 1000))"
+                    "data": "'Focused on: ' + values.rootType + ' \"' + values.root + '\" (id ' + values.rootId + ')'",
+                    "documentsTitle": "'\nEngineering Documents: ' + (isEmpty(values.documents) ? 'none' : '')",
+                    "vendorDocumentsTitle": "'\nVendor Documents (VDR): ' + (isEmpty(values.vendorDocuments) ? 'none' : '')",
+                    "equipmentTitle": "'\nRelated Equipment: ' + (isEmpty(values.equipment) ? 'none' : '')",
+                    "vendorsTitle": "'\nVendors: ' + (isEmpty(values.vendors) ? 'none' : '')",
+                    "contractsTitle": "'\nContracts: ' + (isEmpty(values.contracts) ? 'none' : '')",
+                    "ordersTitle": "'\nPurchase Orders: ' + (isEmpty(values.orders) ? 'none' : '')",
+                    "requisitionsTitle": "'\nMaterial Requisitions: ' + (isEmpty(values.requisitions) ? 'none' : '')",
+                    "quotationsTitle": "'\nQuotations (MRQ): ' + (isEmpty(values.quotations) ? 'none' : '')",
+                    "workOrdersTitle": "'\nMaintenance / Work Orders: ' + (isEmpty(values.workOrders) ? 'none' : '')"
                   }
                 },
                 "values": {
@@ -946,7 +964,7 @@
                 "when": "steps.foc.count == '0' and steps.near.count == '0'",
                 "parameters": {
                   "values": {
-                    "data": "'Documents by status: ' + coalesce(values.states, '') + '\nActive projects: ' + (isEmpty(values.projects) ? 'none' : left(values.projects, 1000)) + '\nOpen Material Requisitions (MR): ' + values.mrs + '\nOpen Work Orders (CMMS): ' + values.orders + '\nFiles pending in AI Intake Queue: ' + values.files + '\nMost recent documents: ' + (isEmpty(values.newest) ? 'none' : left(values.newest, 1000))"
+                    "data": "'Documents by status: ' + coalesce(values.states, '') + '\nActive projects: ' + (isEmpty(values.projects) ? 'none' : values.projects) + '\nOpen Material Requisitions (MR): ' + values.mrs + '\nOpen Work Orders (CMMS): ' + values.orders + '\nFiles pending in AI Intake Queue: ' + values.files + '\nMost recent documents: ' + (isEmpty(values.newest) ? 'none' : values.newest)"
                   }
                 },
                 "values": {
@@ -976,7 +994,7 @@
                 "handler": "text.generate",
                 "parameters": {
                   "part": "grounded-answer",
-                  "prompt": "You are the PEMS Engineering Assistant for a petrochemical engineering management system.\nAnswer the user's question using ONLY the data below. If the answer is not in the data, say\nclearly that you don't have that information yet in the system rather than guessing. Be concise\n(max 6 sentences) and professional. Answer in the same language as the question.\n\nDATA:\n{data}{near}\n\nQUESTION:\n{question}\n",
+                  "prompt": "You are the PEMS Engineering Assistant for a petrochemical engineering management system.\nAnswer the user's question using ONLY the data below. If the answer is not in the data, say\nclearly that you don't have that information yet in the system rather than guessing. Be concise\n(max 6 sentences) and professional. Answer in the same language as the question.\n\nDATA:\n{data}{documentsTitle}{documents}{vendorDocumentsTitle}{vendorDocuments}{equipmentTitle}{equipment}{vendorsTitle}{vendors}{contractsTitle}{contracts}{ordersTitle}{orders}{requisitionsTitle}{requisitions}{quotationsTitle}{quotations}{workOrdersTitle}{workOrders}{near}\n\nQUESTION:\n{question}\n",
                   "temperature": 0.3,
                   "maxTokens": 300,
                   "optional": true,
@@ -992,7 +1010,25 @@
                 "values": {
                   "data": "step:d.data",
                   "near": "step:near.lines",
-                  "question": "step:c.q"
+                  "question": "step:c.q",
+                  "documentsTitle": "step:focused.documentsTitle",
+                  "documents": "step:foc.documents",
+                  "vendorDocumentsTitle": "step:focused.vendorDocumentsTitle",
+                  "vendorDocuments": "step:foc.vendorDocuments",
+                  "equipmentTitle": "step:focused.equipmentTitle",
+                  "equipment": "step:foc.equipment",
+                  "vendorsTitle": "step:focused.vendorsTitle",
+                  "vendors": "step:foc.vendors",
+                  "contractsTitle": "step:focused.contractsTitle",
+                  "contracts": "step:foc.contracts",
+                  "ordersTitle": "step:focused.ordersTitle",
+                  "orders": "step:foc.orders",
+                  "requisitionsTitle": "step:focused.requisitionsTitle",
+                  "requisitions": "step:foc.requisitions",
+                  "quotationsTitle": "step:focused.quotationsTitle",
+                  "quotations": "step:foc.quotations",
+                  "workOrdersTitle": "step:focused.workOrdersTitle",
+                  "workOrders": "step:foc.workOrders"
                 }
               },
               {
