@@ -366,7 +366,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "store-requisition-materials"
+              "optionsFrom": "store-requisition-materials",
+              "searched": true
             },
             {
               "name": "requestedQuantity",

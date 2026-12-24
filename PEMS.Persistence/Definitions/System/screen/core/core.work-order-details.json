@@ -1455,6 +1455,7 @@
               },
               "kind": "select",
               "optionsFrom": "work-order-employee-options-opts",
+              "searched": true,
               "optionsArgs": {
                 "id": "workOrderId"
               },
@@ -1468,6 +1469,7 @@
               },
               "kind": "select",
               "optionsFrom": "work-order-team-options-opts",
+              "searched": true,
               "optionsArgs": {
                 "id": "workOrderId"
               }
@@ -1553,6 +1555,7 @@
               },
               "kind": "select",
               "optionsFrom": "work-order-material-item-options-opts",
+              "searched": true,
               "optionsArgs": {
                 "id": "workOrderId"
               },
@@ -1722,6 +1725,7 @@
               },
               "kind": "select",
               "optionsFrom": "work-order-material-item-options-opts",
+              "searched": true,
               "optionsArgs": {
                 "id": "workOrderId"
               },
@@ -1789,6 +1793,7 @@
               },
               "kind": "select",
               "optionsFrom": "work-order-team-options-opts",
+              "searched": true,
               "optionsArgs": {
                 "id": "id"
               }
@@ -1801,6 +1806,7 @@
               },
               "kind": "select",
               "optionsFrom": "work-order-employee-options-opts",
+              "searched": true,
               "optionsArgs": {
                 "id": "id"
               }
@@ -2597,7 +2603,6 @@
             "sort": [
               "id"
             ],
-            "limit": 5000,
             "counts": [
               {
                 "name": "members",
@@ -2658,7 +2663,6 @@
                 }
               ]
             },
-            "maxRows": 20000,
             "permission": "WorkOrder.View"
           },
           "permission": "WorkOrder.View"
@@ -3597,7 +3601,6 @@
                 }
               ]
             },
-            "maxRows": 20000,
             "permission": "WorkOrder.View"
           },
           "permission": "WorkOrder.View"

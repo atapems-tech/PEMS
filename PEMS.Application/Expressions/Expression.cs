@@ -958,7 +958,7 @@ public static partial class ExpressionCompiler
 }
 
 /// <summary>A checked expression, ready to run against a context any number of times.</summary>
-public sealed class CompiledExpression
+public sealed partial class CompiledExpression
 {
     private readonly ExpressionCompiler.Node _root;
     private readonly ExpressionLimits _limits;

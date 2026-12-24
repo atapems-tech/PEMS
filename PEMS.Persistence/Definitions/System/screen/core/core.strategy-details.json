@@ -1095,7 +1095,6 @@
             "sort": [
               "equipment.TagNumber"
             ],
-            "limit": 500,
             "lookups": [
               {
                 "name": "tag",
@@ -1611,7 +1610,6 @@
             "sort": [
               "-timestamp"
             ],
-            "limit": 300,
             "as": {
               "when": "timestamp",
               "who": "actor-name",
@@ -1670,7 +1668,6 @@
             "sort": [
               "plan-number"
             ],
-            "limit": 500,
             "lookups": [
               {
                 "name": "tag",
@@ -1809,7 +1806,7 @@
               "equipment"
             ],
             "where": {
-              "strategy": "param:id",
+              "strategy": "param:strategyId",
               "is-active": true
             },
             "allRows": true,
@@ -2024,9 +2021,9 @@
                   "recordType": "maintenance.strategy-history",
                   "source": "strategy-active-tags",
                   "args": {
-                    "id": "param:previous"
+                    "strategyId": "param:previous"
                   },
-                  "maxRows": 2000,
+                  "all": true,
                   "values": {
                     "strategy": "values.id",
                     "version-number": "values.version",
@@ -2048,7 +2045,7 @@
                 "parameters": {
                   "recordType": "maintenance.strategy-assignment",
                   "permission": "MaintenanceStrategy.Approve",
-                  "maxRows": 2000,
+                  "all": true,
                   "where": {
                     "strategy": "param:previous",
                     "is-active": true

@@ -254,7 +254,8 @@
                 "fa": "مهندس مسئول"
               },
               "kind": "select",
-              "optionsFrom": "mr-engineers"
+              "optionsFrom": "mr-engineers",
+              "searched": true
             },
             {
               "name": "description",

@@ -819,7 +819,6 @@
             "sort": [
               "id"
             ],
-            "limit": 2000,
             "lookups": [
               {
                 "name": "material",

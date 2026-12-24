@@ -661,7 +661,8 @@
                 "fa": "قرارداد مرتبط"
               },
               "kind": "select",
-              "optionsFrom": "eng-doc-form-contracts-opts"
+              "optionsFrom": "eng-doc-form-contracts-opts",
+              "searched": true
             },
             {
               "name": "relatedMRId",
@@ -670,7 +671,8 @@
                 "fa": "درخواست خرید مرتبط"
               },
               "kind": "select",
-              "optionsFrom": "eng-doc-form-requisitions-opts"
+              "optionsFrom": "eng-doc-form-requisitions-opts",
+              "searched": true
             }
           ]
         }

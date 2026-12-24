@@ -193,7 +193,8 @@
                       "field": "materialItemId",
                       "source": "/d/report-material-items",
                       "valueField": "value",
-                      "labelField": "label"
+                      "labelField": "label",
+                      "searched": true
                     }
                   ]
                 }

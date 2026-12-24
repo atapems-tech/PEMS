@@ -25,15 +25,14 @@ public static class RowsOfLines
         => separator is { Length: >= 1 and <= RecordLines.MaxSeparator } && separator.Trim().Length > 0 && node is JsonArray { Count: >= 1 and <= RecordLines.MaxCells } cells
             && cells.All(c => RecordSql.IsName(EntityJson.Str(c)) && EntityJson.Str(c) != Index) && cells.Select(EntityJson.Str).Distinct().Count() == cells.Count;
 
-    /// <summary>The rows of the lines of the step value <c>of</c>, at most <c>limit</c> of them. Pure.</summary>
-    public static List<Dictionary<string, object?>> Read(JsonObject lines, IReadOnlyDictionary<string, string?> values, int defaultRows)
+    /// <summary>The rows of the lines of the step value <c>of</c>, at most <c>limit</c> of them; without a limit every line (the text is in memory already). Pure.</summary>
+    public static List<Dictionary<string, object?>> Read(JsonObject lines, IReadOnlyDictionary<string, string?> values)
     {
         var text = values.GetValueOrDefault(EntityJson.Str(lines["of"]) ?? "");
-        var limit = lines["limit"] is JsonValue v && v.TryGetValue<int>(out var most) ? most : defaultRows;
         var rows = lines["cells"] is JsonArray cells
             ? RecordLines.Parse(text, [.. cells.Select(c => EntityJson.Str(c)!)], EntityJson.Str(lines["separator"])!)
             : (text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(line => new Dictionary<string, object?>(StringComparer.Ordinal) { ["text"] = line }).ToList();
-        rows = rows.Take(limit).ToList();
+        if (lines["limit"] is JsonValue v && v.TryGetValue<int>(out var limit)) rows = rows.Take(limit).ToList();
         for (var i = 0; i < rows.Count; i++) rows[i][Index] = i + 1;
         return rows;
     }

@@ -608,7 +608,6 @@
             "sort": [
               "id"
             ],
-            "limit": 5000,
             "counts": [
               {
                 "name": "pendingClassifications",

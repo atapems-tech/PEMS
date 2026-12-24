@@ -16,6 +16,7 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1350: "counts": { "late": "row.days > 30" }     the number of rows an expression over row and values holds for; a text takes the same rows with "where", at most "limit" of them, and
 // ends with "more" when rows were left out ({more} is their number): { "row": "{tag}", "separator": ", ", "where": "row.state == 'late'", "limit": 20, "more": " (+{more})" }.
 // SCRUM-1119: in place of source, "lines": { of, limit, separator, cells } reads the lines of a step value as the rows (RowsOfLines).
+// SCRUM-1384: "all": true in place of maxRows counts every row, in batches (RowsInBatches.cs; without texts).
 // It returns count, the names of first, of counts and of texts. args are the args of rows-pipeline over the values of the step. The source is read as the signed-in user, with its own
 // permission, gate and row access; a refused source refuses the step, or with "optional": true (SCRUM-1374) gives it no rows.
 public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
@@ -38,6 +39,8 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
         if (parameters is null) return [new("/source", "required", "Def_Err_Required", "source is the key of a grid data source.")];
         foreach (var name in Properties.Unknown(parameters)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of rows.read."));
         CheckSource(parameters, MaxRows, errors);
+        RowsInBatches.Check(parameters, errors);
+        if (RowsInBatches.Asked(parameters) && parameters["texts"] is not null) errors.Add(new("/texts", "overlap", "Def_Err_Type", "A text is made of rows held together; with all a step gives count, first and counts."));
         if (parameters["optional"] is { } optional && !(optional is JsonValue o && o.TryGetValue<bool>(out _))) errors.Add(new("/optional", "wrong-type", "Def_Err_Type", "optional is true or false."));
         var names = new HashSet<string>(StringComparer.Ordinal) { "count" };
         foreach (var section in new[] { "first", "counts", "texts" })
@@ -93,10 +96,16 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
     internal static async Task<(IReadOnlyList<Dictionary<string, object?>> Rows, ActionOutcome? Refused)> RowsAsync(IServiceProvider services, ActionInvocation invocation, int defaultRows, CancellationToken ct)
     {
         var p = invocation.Parameters!;
-        if (p[RowsOfLines.Parameter] is JsonObject lines) return (RowsOfLines.Read(lines, invocation.Values, defaultRows), null);
+        if (p[RowsOfLines.Parameter] is JsonObject lines) return (RowsOfLines.Read(lines, invocation.Values), null);
         if (RowsPipelineProvider.Filters(p["args"] as JsonObject, invocation.Values) is not { } filters) return ([], null);
         var maxRows = p["maxRows"] is JsonValue v && v.TryGetValue<int>(out var most) ? most : defaultRows;
-        try { return (await RowsPipelineProvider.ReadAsync(services.GetRequiredService<DataSourceExecutor>(), EntityJson.Str(p["source"])!, filters, maxRows, invocation.Culture, invocation.Roles, invocation.UserName, ct), null); }
+        return await GuardedAsync(() => RowsPipelineProvider.ReadAsync(services.GetRequiredService<DataSourceExecutor>(), EntityJson.Str(p["source"])!, filters, maxRows, invocation.Culture, invocation.Roles, invocation.UserName, ct));
+    }
+
+    /// <summary>What <paramref name="read"/> gives, or the refusal its source ends with.</summary>
+    internal static async Task<(IReadOnlyList<T> Rows, ActionOutcome? Refused)> GuardedAsync<T>(Func<Task<List<T>>> read)
+    {
+        try { return (await read(), null); }
         catch (UnauthorizedAccessException) { return ([], ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")))); }
         catch (GridQueryException ex) { return ([], ActionOutcome.Refused(TranslatableText.Of(("en", ex.Message), ("fa", "ردیف‌های لازم برای این کنش خوانده نشدند: " + ex.Message)))); }
     }
@@ -138,7 +147,16 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : IActionHandler, 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        var (rows, refused) = await RowsAsync(scope.ServiceProvider, invocation, DefaultRows, ct);
-        return (Optional(invocation.Parameters) ? null : refused) ?? ActionOutcome.Done(null, null, Returned(invocation.Parameters!, rows, invocation.Values));
+        var p = invocation.Parameters!;
+        Dictionary<string, string?>? returned = null;
+        await foreach (var (rows, refused) in RowsInBatches.ReadAsync(scope.ServiceProvider, invocation, DefaultRows, ct))
+        {
+            if (refused is not null && !Optional(p)) return refused;
+            var part = Returned(p, rows, invocation.Values);
+            if (returned is null) { returned = part; continue; }
+            foreach (var name in (p["counts"] as JsonObject ?? []).Select(c => c.Key).Append("count"))
+                returned[name] = (int.Parse(returned[name]!, CultureInfo.InvariantCulture) + int.Parse(part[name]!, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
+        }
+        return ActionOutcome.Done(null, null, returned ?? Returned(p, [], invocation.Values));
     }
 }

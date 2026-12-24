@@ -2154,7 +2154,8 @@
                 "fa": "فروشنده"
               },
               "kind": "select",
-              "optionsFrom": "material-item-vendors"
+              "optionsFrom": "material-item-vendors",
+              "searched": true
             },
             {
               "name": "manufacturer",

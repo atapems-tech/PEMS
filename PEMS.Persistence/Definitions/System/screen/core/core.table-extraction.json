@@ -173,7 +173,6 @@
               "-created-at",
               "-id"
             ],
-            "limit": 2000,
             "computed": [
               {
                 "name": "canNoAi",

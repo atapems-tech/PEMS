@@ -137,6 +137,7 @@
               },
               "kind": "select",
               "optionsFrom": "po-vendors",
+              "searched": true,
               "required": true
             },
             {

@@ -1299,7 +1299,6 @@
             "format": "xlsx",
             "fileName": "VDR",
             "get": true,
-            "maxRows": 20000,
             "columns": [
               {
                 "field": "documentNumber",

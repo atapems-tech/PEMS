@@ -382,6 +382,7 @@
               },
               "kind": "select",
               "optionsFrom": "irn-vendors",
+              "searched": true,
               "required": true,
               "messages": {
                 "required": {

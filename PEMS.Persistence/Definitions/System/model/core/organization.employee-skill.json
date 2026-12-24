@@ -245,7 +245,6 @@
             "sort": [
               "skill.Name"
             ],
-            "limit": 5000,
             "lookups": [
               {
                 "name": "skillName",

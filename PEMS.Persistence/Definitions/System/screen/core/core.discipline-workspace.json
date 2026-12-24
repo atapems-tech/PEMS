@@ -727,7 +727,8 @@
                 "fa": "مسئول"
               },
               "kind": "select",
-              "optionsFrom": "team-employees"
+              "optionsFrom": "team-employees",
+              "searched": true
             },
             {
               "name": "dueDate",
@@ -770,8 +771,7 @@
             },
             "sort": [
               "-CreatedDate"
-            ],
-            "limit": 50
+            ]
           }
         }
       },
@@ -827,8 +827,7 @@
             "where": {
               "DisciplineId": "param:disciplineId",
               "ProjectId": "param:projectId?"
-            },
-            "limit": 50
+            }
           }
         }
       },
@@ -969,7 +968,6 @@
             "sort": [
               "id"
             ],
-            "limit": 50,
             "lookups": [
               {
                 "name": "vendorName",

@@ -142,7 +142,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
     {
         var result = await actions.RunAsync(actionKey, new ActionInvocation(values, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, Roles(), currentUser.UserName, null,
             HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString()), "core", ct);
-        if (result.Status == ActionStatus.Ok && result.Outcome?.File is { } produced) return File(produced.Bytes, produced.ContentType, produced.FileName);
+        if (result.Status == ActionStatus.Ok && result.Outcome?.File is { } produced) return File(produced.Content, produced.ContentType, produced.FileName);
         var text = (result.Status == ActionStatus.Ok ? result.Message : result.Outcome?.FormError ?? result.Outcome?.FieldErrors?.Values.FirstOrDefault())?.Resolve(CultureInfo.CurrentUICulture);
         return result.Status switch
         {

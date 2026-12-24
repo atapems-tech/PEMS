@@ -1,10 +1,9 @@
 using System.Globalization;
 using System.Reflection;
-using System.Text;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using ClosedXML.Excel;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
@@ -27,7 +26,22 @@ public sealed record UploadedFile(string Field, string FileName, string? Content
 /// A file an action produced for the user to download (SCRUM-615). SCRUM-1296: <paramref name="Inline"/> marks a file that may be shown in the page (<c>file.download</c> with <c>inline: true</c>);
 /// only the GET route <c>GET /a/{key}</c> reads the mark, under the rule of <c>/Files/Preview</c>. The POST hosts (<c>POST /a/{key}</c>, the model API) ignore it and always send an attachment.
 /// </summary>
-public sealed record FileResult(byte[] Bytes, string FileName, string ContentType, bool Inline = false);
+public sealed record FileResult(Stream Content, string FileName, string ContentType, bool Inline = false)
+{
+    public FileResult(byte[] bytes, string fileName, string contentType, bool inline = false) : this(new MemoryStream(bytes, writable: false), fileName, contentType, inline) { }
+
+    /// <summary>The whole file in memory; the answer to the user sends <see cref="Content"/> instead.</summary>
+    public byte[] Bytes
+    {
+        get
+        {
+            Content.Position = 0;
+            using var copy = new MemoryStream();
+            Content.CopyTo(copy);
+            return copy.ToArray();
+        }
+    }
+}
 
 public static class HostFiles
 {
@@ -247,7 +261,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
 
 /// <summary>
 /// <c>file.export</c>: the rows of a grid data source definition as a CSV, Excel or PDF file (SCRUM-615, SCRUM-800). Parameters: <c>dataSource</c> (key of a grid data source), <c>format</c> (csv, xlsx or pdf), <c>fileName</c> (without extension), <c>title</c> (pdf: the heading, a text in both languages), <c>landscape</c> (pdf, default true),
-/// <c>columns</c> (<c>{ "field": "name", "header": {fa, en} }</c>), <c>maxRows</c> (default 5000, at most 50000). The data source is read with the rights of the user (its permission, the provider's roles, row-level rules); the posted values
+/// <c>columns</c> (<c>{ "field": "name", "header": {fa, en} }</c>), <c>maxRows</c> (at most 50000; left out: every row of a csv or xlsx, which is written page by page, and 5000 of a pdf). The data source is read with the rights of the user (its permission, the provider's roles, row-level rules); the posted values
 /// (search, sort, filters, as in a list) narrow the rows. A cell that would be read as a formula is written as text.
 /// SCRUM-1250 (use train 1): a column may name a date <c>format</c> (for example <c>yyyy-MM-dd HH:mm:ss</c>, always Gregorian with Latin digits, in both languages) for a date value; <c>get</c> (true or false, default
 /// false) lets a link download the file with <c>GET /a/{key}?f.x=...</c> (a read only export; the permission and the gate are the same as on POST). <c>dateSeparator</c> (<c>-</c> default, or <c>_</c>) is the character between the file name and its date; <c>dateFormat</c> (SCRUM-1385, <c>yyyyMMdd</c> default) is how the date is written, with the time when it is wanted (<c>yyyyMMdd_HHmm</c>).
@@ -353,40 +367,6 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         return culture.TwoLetterISOLanguageName == "fa" ? PEMS.Application.Common.JalaliDate.Format(clock) : clock.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     }
 
-    public static byte[] Csv(IReadOnlyList<string> headers, IReadOnlyList<IReadOnlyList<string>> rows)
-    {
-        static string Quote(string cell) => "\"" + Safe(cell).Replace("\"", "\"\"") + "\"";
-        var text = new StringBuilder();
-        text.Append(string.Join(',', headers.Select(Quote))).Append("\r\n");
-        foreach (var row in rows) text.Append(string.Join(',', row.Select(Quote))).Append("\r\n");
-        return Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(text.ToString())).ToArray();      // a BOM so Excel reads Persian text as UTF-8
-    }
-
-    /// <summary>A workbook of the rows: bold headers, text cells, the sheet right to left for a right-to-left language (SCRUM-228), the header row frozen and the column widths fitted to the first rows (6 to 60 characters, longer text wraps).</summary>
-    public static byte[] Xlsx(IReadOnlyList<string> headers, IReadOnlyList<IReadOnlyList<string>> rows, bool rtl = false)
-    {
-        using var workbook = new XLWorkbook();
-        var sheet = workbook.Worksheets.Add("Export");
-        sheet.RightToLeft = rtl;
-        for (var c = 0; c < headers.Count; c++)
-        {
-            var cell = sheet.Cell(1, c + 1);
-            cell.SetValue(headers[c]);
-            cell.Style.Font.Bold = true;
-        }
-        for (var r = 0; r < rows.Count; r++)
-            for (var c = 0; c < rows[r].Count; c++) sheet.Cell(r + 2, c + 1).SetValue(rows[r][c]);      // always a text value: nothing in a cell is evaluated
-        if (headers.Count > 0)
-        {
-            sheet.Range(1, 1, rows.Count + 1, headers.Count).Style.Alignment.WrapText = true;
-            sheet.Columns(1, headers.Count).AdjustToContents(1, Math.Min(rows.Count + 1, 200), 6, 60);
-            sheet.SheetView.FreezeRows(1);
-        }
-        using var stream = new MemoryStream();
-        workbook.SaveAs(stream);
-        return stream.ToArray();
-    }
-
     /// <summary>A PDF table of the rows (SCRUM-800), drawn by the one PDF engine (SCRUM-839): the grid is turned into a layout (heading, one table, page number) and the rows into a dataset; the page direction follows the language.</summary>
     public static byte[] Pdf(string? title, IReadOnlyList<string> headers, IReadOnlyList<IReadOnlyList<string>> rows, bool rtl, bool landscape)
     {
@@ -419,7 +399,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         var format = EntityJson.Str(p?["format"]);
         var columns = (p?["columns"] as JsonArray)?.OfType<JsonObject>().ToList() ?? [];
         if (key is null || format is null || columns.Count == 0) return ActionOutcome.Refused(Text("The action is not set up.", "کنش درست تنظیم نشده است."));
-        var maxRows = p?["maxRows"] is JsonValue mv && mv.TryGetValue<int>(out var m) ? m : DefaultMaxRows;
+        var maxRows = p?["maxRows"] is JsonValue mv && mv.TryGetValue<int>(out var m) ? m : format switch { "pdf" => DefaultMaxRows, "xlsx" => ExportFiles.SheetRows, _ => int.MaxValue };
 
         using var scope = ActionScope.Open(scopes);
         var data = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
@@ -435,47 +415,61 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
             if (!string.IsNullOrWhiteSpace(value)) named = FileNamePart(value) + (EntityJson.Str(nameFrom["suffix"]) ?? "");
         }
 
-        var rows = new List<IReadOnlyList<string>>();
-        for (var page = 1; rows.Count < maxRows; page++)
-        {
-            var query = narrowing.Concat([new KeyValuePair<string, string?>("page", page.ToString(CultureInfo.InvariantCulture)), new KeyValuePair<string, string?>("pageSize", GridRequestPageSize())]);
-            var result = await data.QueryAsync(key, query, invocation.Culture, invocation.Roles, invocation.UserName, ct: ct);
-            switch (result.Status)
-            {
-                case DataStatus.NotFound: return ActionOutcome.Refused(Text("The data is not set up.", "منبع داده درست تنظیم نشده است."));
-                case DataStatus.Forbidden: return ActionOutcome.Refused(Text("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
-                case DataStatus.Invalid: return ActionOutcome.Refused(TranslatableText.Literal(result.Error ?? "The request is not valid."));
-            }
-            // SCRUM-1250 (wave 2d): a filter that matches more rows than maxRows is refused, never cut silently (the message the exports had before)
-            if (result.Total > maxRows)
-                return ActionOutcome.Refused(TranslatableText.Of(
-                    ("en", $"Export limited to {maxRows.ToString("N0", CultureInfo.InvariantCulture)} rows; the current filter matches {result.Total.ToString("N0", CultureInfo.InvariantCulture)}. Narrow the filter and try again."),
-                    ("fa", $"خروجی حداکثر {maxRows.ToString("N0", CultureInfo.InvariantCulture)} ردیف است؛ فیلتر فعلی {result.Total.ToString("N0", CultureInfo.InvariantCulture)} ردیف را شامل می‌شود. فیلتر را محدودتر کنید و دوباره تلاش کنید.")));
-            foreach (var item in result.Items ?? [])
-            {
-                var node = JsonSerializer.SerializeToNode(item, Web) as JsonObject ?? [];
-                rows.Add(columns.Select(c => CellText(node[EntityJson.Str(c["field"])!], culture, EntityJson.Str(c["format"]))).ToList());
-                if (rows.Count >= maxRows) break;
-            }
-            if ((result.Items?.Count ?? 0) < int.Parse(GridRequestPageSize(), CultureInfo.InvariantCulture) || rows.Count >= result.Total) break;
-        }
-
         var headers = columns.Select(c => c["header"]?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture) ?? EntityJson.Str(c["field"])!).ToList();
-        var title = p?["title"]?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture);
-        var landscape = p?["landscape"] is not JsonValue lv || !lv.TryGetValue<bool>(out var l) || l;
-        var bytes = format switch
+        ActionOutcome? refused = null;
+        var pages = PagesAsync(data, key, invocation, narrowing, columns, culture, maxRows, no => refused = no, ct);
+        Stream content;
+        if (format == "pdf")   // the pages of a PDF are laid out together, so its rows are held (maxRows)
         {
-            "csv" => Csv(headers, rows),
-            "pdf" => Pdf(title, headers, rows, culture.TextInfo.IsRightToLeft, landscape),
-            _ => Xlsx(headers, rows, culture.TextInfo.IsRightToLeft),
-        };
+            var rows = new List<IReadOnlyList<string>>();
+            await foreach (var page in pages) rows.AddRange(page);
+            var landscape = p?["landscape"] is not JsonValue lv || !lv.TryGetValue<bool>(out var l) || l;
+            content = new MemoryStream(refused is null ? Pdf(p?["title"]?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture), headers, rows, culture.TextInfo.IsRightToLeft, landscape) : []);
+        }
+        else
+        {
+            content = ExportFiles.Temporary();
+            try { await (format == "csv" ? ExportFiles.CsvAsync(content, headers, pages) : ExportFiles.XlsxAsync(content, headers, pages, culture.TextInfo.IsRightToLeft)); }
+            catch { await content.DisposeAsync(); throw; }
+        }
+        if (refused is not null) { await content.DisposeAsync(); return refused; }
+        content.Position = 0;
         var baseName = EntityJson.Str(p?["fileName"]) ?? "export";
         var fileName = named is not null ? $"{named}.{format}" : $"{baseName}{EntityJson.Str(p?["dateSeparator"]) ?? "-"}{DateTime.Now.ToString(EntityJson.Str(p?["dateFormat"]) ?? "yyyyMMdd", CultureInfo.InvariantCulture)}.{format}";
         var contentType = format switch { "csv" => "text/csv; charset=utf-8", "pdf" => "application/pdf", _ => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
-        return ActionOutcome.Download(new FileResult(bytes, fileName, contentType));
+        return ActionOutcome.Download(new FileResult(content, fileName, contentType));
     }
 
-    private static string GridRequestPageSize() => PEMS.Application.Grids.GridRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture);
+    /// <summary>The cells of the rows, a page of the data source at a time; when the source is refused, or holds more rows than <paramref name="maxRows"/>, <paramref name="refuse"/> is told and there are no more pages.</summary>
+    private static async IAsyncEnumerable<List<IReadOnlyList<string>>> PagesAsync(DataSourceExecutor data, string key, ActionInvocation invocation, List<KeyValuePair<string, string?>> narrowing, List<JsonObject> columns,
+        CultureInfo culture, int maxRows, Action<ActionOutcome> refuse, [EnumeratorCancellation] CancellationToken ct)
+    {
+        const int size = PEMS.Application.Grids.GridRequest.MaxPageSize;
+        static string Number(int n) => n.ToString("N0", CultureInfo.InvariantCulture);
+        for (var page = 1; ; page++)
+        {
+            var query = narrowing.Concat([new KeyValuePair<string, string?>("page", page.ToString(CultureInfo.InvariantCulture)), new KeyValuePair<string, string?>("pageSize", size.ToString(CultureInfo.InvariantCulture))]);
+            var result = await data.QueryAsync(key, query, invocation.Culture, invocation.Roles, invocation.UserName, ct: ct);
+            var refused = result.Status switch
+            {
+                DataStatus.NotFound => Text("The data is not set up.", "منبع داده درست تنظیم نشده است."),
+                DataStatus.Forbidden => Text("You may not do this.", "اجازه‌ی انجام این کار را ندارید."),
+                DataStatus.Invalid => TranslatableText.Literal(result.Error ?? "The request is not valid."),
+                // SCRUM-1250 (wave 2d): a filter that matches more rows than maxRows is refused, never cut silently (the message the exports had before)
+                _ when result.Total > maxRows => TranslatableText.Of(("en", $"Export limited to {Number(maxRows)} rows; the current filter matches {Number(result.Total)}. Narrow the filter and try again."),
+                    ("fa", $"خروجی حداکثر {Number(maxRows)} ردیف است؛ فیلتر فعلی {Number(result.Total)} ردیف را شامل می‌شود. فیلتر را محدودتر کنید و دوباره تلاش کنید.")),
+                _ => null,
+            };
+            if (refused is not null) { refuse(ActionOutcome.Refused(refused)); yield break; }
+            var items = result.Items ?? [];
+            yield return items.Select(item =>
+            {
+                var node = JsonSerializer.SerializeToNode(item, Web) as JsonObject ?? [];
+                return (IReadOnlyList<string>)columns.Select(c => CellText(node[EntityJson.Str(c["field"])!], culture, EntityJson.Str(c["format"]))).ToList();
+            }).ToList();
+            if (items.Count < size || page * size >= result.Total) yield break;
+        }
+    }
 }
 
 /// <summary>

@@ -206,7 +206,8 @@
                 "en": "Winner"
               },
               "kind": "select",
-              "optionsFrom": "po-vendors"
+              "optionsFrom": "po-vendors",
+              "searched": true
             },
             {
               "name": "awardAmount",

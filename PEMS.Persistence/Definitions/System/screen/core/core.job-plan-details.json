@@ -398,7 +398,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "job-plan-materials"
+              "optionsFrom": "job-plan-materials",
+              "searched": true
             },
             {
               "name": "requiredQuantity",

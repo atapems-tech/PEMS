@@ -152,7 +152,6 @@
               "equipment",
               "strategy"
             ],
-            "limit": 500,
             "lookups": [
               {
                 "name": "tag",

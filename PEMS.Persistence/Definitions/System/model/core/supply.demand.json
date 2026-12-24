@@ -313,7 +313,6 @@
               "-raised-at",
               "-id"
             ],
-            "limit": 500,
             "lookups": [
               {
                 "name": "materialCode",

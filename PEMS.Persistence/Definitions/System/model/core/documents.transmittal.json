@@ -1087,6 +1087,7 @@
               "kind": "multiSelect",
               "required": true,
               "optionsFrom": "transmittal-documents-opts",
+              "searched": true,
               "span": 2
             }
           ]
@@ -1715,9 +1716,13 @@
           "provider": "rows-pipeline",
           "parameters": {
             "source": "transmittal-chosen-documents",
+            "pass": [
+              "id"
+            ],
             "args": {
               "ids": "param:ids"
             },
+            "maxRows": 50000,
             "stages": [
               {
                 "compute": {
@@ -1728,7 +1733,8 @@
                 "join": {
                   "source": "transmittal-chosen-revisions",
                   "args": {
-                    "ids": "param:ids"
+                    "ids": "param:ids",
+                    "document": "rows:id"
                   },
                   "match": {
                     "id": "document",
@@ -1743,7 +1749,8 @@
                 "join": {
                   "source": "transmittal-chosen-files",
                   "args": {
-                    "ids": "param:ids"
+                    "ids": "param:ids",
+                    "revision": "rows:revision"
                   },
                   "match": {
                     "revision": "revision"
@@ -1784,7 +1791,6 @@
                 "parameters": {
                   "lines": {
                     "of": "recipients",
-                    "limit": 1000,
                     "separator": "|",
                     "cells": [
                       "name",
@@ -1813,7 +1819,7 @@
                   "args": {
                     "ids": "param:ids"
                   },
-                  "maxRows": 1000,
+                  "all": true,
                   "counts": {
                     "held": "row.isOnHold == true"
                   }
@@ -1857,7 +1863,7 @@
                     }
                   ],
                   "values": {
-                    "to": "isEmpty(values.names) ? values.to : left(values.names, 1000)",
+                    "to": "isEmpty(values.names) ? values.to : len(values.names) > 1000 ? left(values.names, 999) + '…' : values.names",
                     "date": "now()"
                   }
                 },
@@ -1898,7 +1904,7 @@
                   "args": {
                     "ids": "param:ids"
                   },
-                  "maxRows": 1000,
+                  "all": true,
                   "values": {
                     "transmittal": "number(values.transmittal)",
                     "document": "row.id",
@@ -1925,7 +1931,6 @@
                   "recordType": "documents.transmittal-recipient",
                   "lines": {
                     "of": "recipients",
-                    "limit": 1000,
                     "separator": "|",
                     "cells": [
                       "name",

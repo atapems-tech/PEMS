@@ -380,7 +380,6 @@
             "sort": [
               "-id"
             ],
-            "limit": 5000,
             "fields": [
               "id",
               "revision-no",
@@ -579,7 +578,6 @@
               "-revision-date",
               "-id"
             ],
-            "limit": 5000,
             "lookups": [
               {
                 "name": "documentNo",

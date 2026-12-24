@@ -24,6 +24,8 @@ public sealed record PageFilterField
     public bool Hidden { get; init; }
     public string? Value { get; init; }
     public IReadOnlyList<PageFilterOption> Options { get; init; } = [];
+    /// <summary>SCRUM-1384: the address (a path of this site) that searches the choices as the user types; <see cref="Options"/> then holds only the one now on the page. The page host gives it (<c>"searched": true</c> of <c>bindings.filterOptions</c>).</summary>
+    public string? SearchUrl { get; init; }
     /// <summary>The empty choice of this select (the baseline "All projects"); null uses the bar's <see cref="PageFiltersOptions.All"/>.</summary>
     public TranslatableText? AllText { get; init; }
 }

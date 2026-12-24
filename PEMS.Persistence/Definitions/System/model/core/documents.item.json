@@ -1413,7 +1413,7 @@
               },
               {
                 "name": "delayDays",
-                "expression": "row['planned-date'] == null || (row['actual-date'] == null && row['planned-date'] >= now()) ? null : (diffDays(coalesce(row['actual-date'], now()), row['planned-date']) < 1 ? null : number(before(text(round(diffDays(coalesce(row['actual-date'], now()), row['planned-date']), 6)), '.')))"
+                "expression": "diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1 ? diffDays(coalesce(row['actual-date'], now()), row['planned-date']) : null"
               },
               {
                 "name": "frozenText",
@@ -1626,7 +1626,7 @@
               },
               {
                 "name": "delayDays",
-                "expression": "row['planned-date'] == null || (row['actual-date'] == null && row['planned-date'] >= now()) ? null : (diffDays(coalesce(row['actual-date'], now()), row['planned-date']) < 1 ? null : number(before(text(round(diffDays(coalesce(row['actual-date'], now()), row['planned-date']), 6)), '.')))"
+                "expression": "diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1 ? diffDays(coalesce(row['actual-date'], now()), row['planned-date']) : null"
               }
             ],
             "searchParam": "search",
@@ -2313,8 +2313,7 @@
             "permission": "EngineeringDocuments.View",
             "label": "{document-no} - {title}",
             "order": "document-no",
-            "activeOnly": false,
-            "maxRows": 20000
+            "activeOnly": false
           }
         }
       },
@@ -3057,7 +3056,6 @@
               "-created-at",
               "-id"
             ],
-            "limit": 500,
             "lookups": [
               {
                 "name": "employeeName",
@@ -3554,7 +3552,6 @@
               "updated-at",
               "id"
             ],
-            "limit": 2000,
             "lookups": [
               {
                 "name": "projectName",
@@ -4572,7 +4569,6 @@
             "fileName": "EngineeringDocuments",
             "dateSeparator": "_",
             "get": true,
-            "maxRows": 20000,
             "columns": [
               {
                 "field": "documentNo",
@@ -4683,7 +4679,6 @@
             "fileName": "DocumentRegister",
             "dateSeparator": "_",
             "get": true,
-            "maxRows": 20000,
             "columns": [
               {
                 "field": "documentNo",
@@ -4774,7 +4769,6 @@
             "fileName": "DocumentRegister_Selected",
             "dateSeparator": "_",
             "get": true,
-            "maxRows": 20000,
             "columns": [
               {
                 "field": "documentNo",

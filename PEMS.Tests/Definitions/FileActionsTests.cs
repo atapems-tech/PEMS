@@ -286,6 +286,36 @@ public sealed class FileActionsTests
         Assert.Contains("100", outcome.FormError!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("fa")));
     }
 
+    // SCRUM-1384: a csv or a workbook has no most of its own
+    [Theory]
+    [InlineData("csv")]
+    [InlineData("xlsx")]
+    public async Task An_export_without_maxRows_writes_every_row_to_a_file_on_disk(string format)
+    {
+        var rows = new Rows(6200);
+        var outcome = await new FileExportAction(Scopes(rows: rows)).ExecuteAsync(Invocation(P(ExportJson.Replace("\"csv\"", $"\"{format}\""))), default);
+        Assert.True(outcome.Ok);
+        Assert.Equal(13, rows.Pages.Count);
+        var file = Assert.IsType<FileStream>(outcome.File!.Content);
+        if (format == "csv") Assert.Equal(6201, Encoding.UTF8.GetString(outcome.File.Bytes).Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Length);
+        else
+        {
+            using var workbook = new XLWorkbook(new MemoryStream(outcome.File.Bytes));
+            Assert.Equal((6201, "Row 6199, \"quoted\""), (workbook.Worksheet(1).LastRowUsed()!.RowNumber(), workbook.Worksheet(1).Cell(6201, 1).GetString()));
+        }
+        await file.DisposeAsync();
+        Assert.False(System.IO.File.Exists(file.Name));   // nothing stays behind
+    }
+
+    [Fact]
+    public void No_shipped_csv_or_workbook_export_stops_at_a_number()
+    {
+        var files = Directory.GetFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories).Select(f => JsonNode.Parse(System.IO.File.ReadAllText(f))?["payload"]?["actions"] as JsonObject).OfType<JsonObject>();
+        var exports = files.SelectMany(a => a).Select(a => a.Value?["payload"]).Where(a => (string?)a?["handler"] == FileExportAction.HandlerKey).Select(a => a!["parameters"]!).ToList();
+        Assert.NotEmpty(exports);
+        Assert.All(exports, p => Assert.True((string?)p["format"] == "pdf" || p["maxRows"] is null, (string?)p["dataSource"]));
+    }
+
     [Fact]
     public async Task A_headers_are_in_the_language_of_the_request()
     {

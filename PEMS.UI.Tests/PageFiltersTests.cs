@@ -34,6 +34,16 @@ public sealed class PageFiltersTests
     }
 
     [Fact]
+    public void A_searched_select_asks_its_address_when_that_is_a_path_of_this_site()
+    {
+        var sample = Sample();
+        string Of(string url) => Render(sample with { Fields = [sample.Fields.First(f => f.Kind == "select") with { SearchUrl = url }] });   // SCRUM-1384
+        Assert.Contains("data-pems-select-url=\"/p/report/options/projectId\"", Of("/p/report/options/projectId"));
+        Assert.DoesNotContain("evil.example", Of("//evil.example/x"));
+        Assert.DoesNotContain("data-pems-select-url", Render(sample));
+    }
+
+    [Fact]
     public void A_select_may_name_its_own_all_choice_and_the_others_keep_the_bar_text()
     {
         // R4/R2 of the Typed Baseline: the baseline filters said "All projects", "All statuses"

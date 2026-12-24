@@ -232,6 +232,18 @@ public static class FormEngine
 
     // ---- checks at load -------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+    // optionsArgs and searched say how a source of options is asked
+    private static void CheckOptionsAsked(FieldDescriptor f, string at, List<DefinitionFieldError> errors)
+    {
+        var sourced = !string.IsNullOrEmpty(f.OptionsFrom) || f.OptionsSource is not null;
+        if (f.Searched && (f.Kind is not (FieldKind.Select or FieldKind.MultiSelect) || !sourced || !string.IsNullOrEmpty(f.SearchSource) || !string.IsNullOrEmpty(f.DependsOn) || f.Ordered || f.Tree is not null))
+            errors.Add(new(at + "/searched", "field-not-allowed", "Def_Err_Type", "searched belongs to a select or multiSelect field with optionsFrom or optionsSource, without searchSource, dependsOn, ordered and tree."));
+        if (f.OptionsArgs is not { Count: > 0 } optionsArgs) return;
+        if (!sourced) errors.Add(new(at + "/optionsArgs", "overlap", "Def_Err_Overlap", "optionsArgs needs optionsFrom or optionsSource."));
+        foreach (var (argument, requestName) in optionsArgs)
+            if (!Regex.IsMatch(argument, "^[A-Za-z][A-Za-z0-9]{0,40}$") || !Regex.IsMatch(requestName ?? "", "^[A-Za-z][A-Za-z0-9]{0,40}$")) errors.Add(new($"{at}/optionsArgs/{argument}", "pattern", "Def_Err_Pattern", "An argument and a request value are names of letters and digits."));
+    }
+
     /// <summary>What is wrong with a form definition as a definition (not with a post): unknown kinds of rule, expressions that do not compile or read another variable, a missing translation, an unknown field in a rule, a pattern that is not a regular expression.</summary>
     public static IReadOnlyList<DefinitionFieldError> CheckDefinition(FormDefinition form)
     {
@@ -309,12 +321,7 @@ public static class FormEngine
             foreach (var (o, j) in (f.Options ?? []).Select((o, j) => (o, j))) Text(o.Label, $"{at}/options/{j}/label");
             if (f.Kind is FieldKind.Select or FieldKind.Radio or FieldKind.MultiSelect && (f.Options is null || f.Options.Count == 0) && string.IsNullOrEmpty(f.OptionsFrom) && f.OptionsSource is null && string.IsNullOrEmpty(f.SearchSource))
                 errors.Add(new(at + "/options", "required", "Def_Err_Required", "A Select or Radio field needs options, optionsFrom, optionsSource or searchSource."));
-            if (f.OptionsArgs is { Count: > 0 } optionsArgs)
-            {
-                if (string.IsNullOrEmpty(f.OptionsFrom) && f.OptionsSource is null) errors.Add(new(at + "/optionsArgs", "overlap", "Def_Err_Overlap", "optionsArgs needs optionsFrom or optionsSource."));
-                foreach (var (argument, requestName) in optionsArgs)
-                    if (!Regex.IsMatch(argument, "^[A-Za-z][A-Za-z0-9]{0,40}$") || !Regex.IsMatch(requestName ?? "", "^[A-Za-z][A-Za-z0-9]{0,40}$")) errors.Add(new($"{at}/optionsArgs/{argument}", "pattern", "Def_Err_Pattern", "An argument and a request value are names of letters and digits."));
-            }
+            CheckOptionsAsked(f, at, errors);
             // SCRUM-845: a searched multiSelect may name optionsFrom: the known choices that label the chosen values (a prefilled recipient shows its name) and check the post
             if (!string.IsNullOrEmpty(f.SearchSource) && (f.Kind is not (FieldKind.Select or FieldKind.MultiSelect) || (f.Kind == FieldKind.Select && !string.IsNullOrEmpty(f.OptionsFrom)) || f.Options is { Count: > 0 }))
                 errors.Add(new(at + "/searchSource", "overlap", "Def_Err_Overlap", "searchSource belongs to a select or multiSelect field and replaces options (a multiSelect may name optionsFrom for the labels of its chosen values)."));

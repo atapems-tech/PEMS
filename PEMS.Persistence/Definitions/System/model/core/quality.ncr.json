@@ -482,7 +482,8 @@
                 "fa": "تجهیز"
               },
               "kind": "select",
-              "optionsFrom": "qc-equipment-options"
+              "optionsFrom": "qc-equipment-options",
+              "searched": true
             },
             {
               "name": "itpLineItemId",

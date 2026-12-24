@@ -32,7 +32,7 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
         {
             var file = await WorkbookProvider.RunAsync(HttpContext.RequestServices.GetRequiredService<DataSourceExecutor>(), root["parameters"] as JsonObject ?? [],
                 Request.Query.ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.OrdinalIgnoreCase), CultureInfo.CurrentUICulture, roles, currentUser.UserName, ct);
-            if (file.Status != DataStatus.Ok) return file.Status == DataStatus.Forbidden ? Forbid() : NotFound();
+            if (file.Status != DataStatus.Ok) return NoFile(file.Status);
             Response.Headers.CacheControl = "no-store";
             return File(file.Bytes, WorkbookProvider.ContentType, file.FileName);
         }
@@ -101,6 +101,15 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
         return Json(invoked.Answer);
     }
 
+    /// <summary>The answer for a file whose rows were not given: refused rows (more than a file may hold) say so.</summary>
+    private IActionResult NoFile(DataStatus status) => status switch
+    {
+        DataStatus.Forbidden => Forbid(),
+        DataStatus.Invalid => BadRequest(PEMS.UI.Abstractions.TranslatableText.Of(("en", "The file could not be made from these filters. Narrow them and try again."),
+            ("fa", "با این فیلترها فایل ساخته نشد. فیلترها را محدودتر کنید و دوباره تلاش کنید.")).Resolve(CultureInfo.CurrentUICulture)),
+        _ => NotFound(),
+    };
+
     /// <summary>SCRUM-839: a PDF from a layout definition: every dataset is a read operation run with the rights of the user (one that is refused refuses the file), then the one renderer draws the layout.</summary>
     private async Task<IActionResult> PdfAsync(JsonObject root, List<string> roles, CancellationToken ct)
     {
@@ -114,7 +123,7 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
             if (FileDatasets.IsSource(op))   // SCRUM-1069: the rows of a grid data source
             {
                 var (status, found) = await FileDatasets.ReadAsync(HttpContext.RequestServices.GetRequiredService<DataSourceExecutor>(), op, query, culture.TwoLetterISOLanguageName, roles, currentUser.UserName, ct);
-                if (status != DataStatus.Ok) return status == DataStatus.Forbidden ? Forbid() : NotFound();
+                if (status != DataStatus.Ok) return NoFile(status);
                 data[name] = found;
                 continue;
             }

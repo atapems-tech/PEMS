@@ -44,7 +44,7 @@ public sealed class PreProcurementDefinitionTests
     {
         var queue = Section("sources", "pre-procurement-queue");
         Assert.Equal(("record", "PreProcurement.View", Demand), ((string)queue["provider"]!, (string)queue["permission"]!, (string)queue["parameters"]!["recordType"]!));
-        Assert.Equal(500, (int)queue["parameters"]!["limit"]!);
+        Assert.Null(queue["parameters"]!["limit"]);   // SCRUM-1384: every row, paged
         // SCRUM-1385: Open before all the decided ones, each part the newest first; the user sorts by the number a column shows
         var type = Type(Demand);
         var first = Assert.Single(RecordOrderBy.Sql(type, queue["parameters"]!["orderBy"]!.ToJsonString(), new HashSet<string>()));

@@ -276,7 +276,6 @@
               "-TransactionDate",
               "-InventoryTransactionId"
             ],
-            "limit": 50,
             "computed": [
               {
                 "name": "reference",

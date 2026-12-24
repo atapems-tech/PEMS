@@ -1062,7 +1062,8 @@
                 "fa": "سمت"
               },
               "kind": "select",
-              "optionsFrom": "employee-vacant-positions"
+              "optionsFrom": "employee-vacant-positions",
+              "searched": true
             }
           ]
         }

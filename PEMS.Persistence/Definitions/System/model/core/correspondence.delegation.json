@@ -374,7 +374,6 @@
             "sort": [
               "-from-date"
             ],
-            "limit": 100,
             "lookups": [
               {
                 "name": "delegateName",
@@ -432,7 +431,6 @@
             "sort": [
               "-from-date"
             ],
-            "limit": 100,
             "lookups": [
               {
                 "name": "delegatorName",

@@ -133,4 +133,16 @@ public static class RecordLookupPaths
             .OrderBy(o => o.Text, StringComparer.CurrentCulture)
             .Select(o => new FieldOption { Value = o.Value, Label = TranslatableText.Literal(o.Text) }).ToList();
     }
+
+    /// <summary>SCRUM-1384: the found options of a searched field (<see cref="OptionSearch"/>): the rows by their own label, each shown with its path, whose ancestors are read for these rows only.</summary>
+    internal static async Task<IReadOnlyList<FieldOption>> FoundAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonNode path, string value, string label, string filterSql,
+        List<object?> parameters, DataSourceRequest request, int max, CancellationToken ct)
+    {
+        var id = RecordSql.Sys(type, "id");
+        var sql = $"SELECT TOP ({max}) {id}, {RecordSql.Column(type, value)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY {RecordFields.Shown(type, label, request.Culture)}, {id};";
+        var rows = await RecordDb.RowsAsync(db, sql, parameters, ["id", "value"], ct);
+        var lookup = new JsonObject { ["field"] = "id", [Property] = path.DeepClone(), [RecordAccess.Permission] = request.Parameters.GetValueOrDefault(RecordAccess.Permission) };
+        await ApplyAsync(services, db, type, lookup, "text", label, rows, request.Roles, request.UserName, request.Culture, ct);
+        return rows.Select(r => new FieldOption { Value = EntityJson.Show(r["value"]), Label = TranslatableText.Literal(EntityJson.Show(r["text"])) }).ToList();
+    }
 }

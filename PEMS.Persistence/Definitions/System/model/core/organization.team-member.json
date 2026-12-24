@@ -180,6 +180,7 @@
               },
               "kind": "select",
               "optionsFrom": "team-employees",
+              "searched": true,
               "required": true,
               "messages": {
                 "required": {
@@ -325,7 +326,6 @@
             "sort": [
               "employee.FirstName"
             ],
-            "limit": 5000,
             "lookups": [
               {
                 "name": "employeeName",

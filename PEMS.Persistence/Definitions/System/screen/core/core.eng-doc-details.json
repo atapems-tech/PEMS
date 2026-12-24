@@ -3068,6 +3068,7 @@
               },
               "kind": "select",
               "optionsFrom": "eng-doc-form-revisions-opts",
+              "searched": true,
               "optionsArgs": {
                 "documentId": "documentId"
               }
@@ -3187,7 +3188,6 @@
             "sort": [
               "-created-at"
             ],
-            "limit": 5000,
             "lookups": [
               {
                 "name": "revision",
@@ -3364,7 +3364,6 @@
             "sort": [
               "-created-at"
             ],
-            "limit": 5000,
             "lookups": [
               {
                 "name": "by",
@@ -3473,7 +3472,6 @@
             "sort": [
               "-letter-date"
             ],
-            "limit": 5000,
             "as": {
               "type": "letter-type",
               "number": "letter-number",
@@ -3546,7 +3544,6 @@
             "sort": [
               "created-at"
             ],
-            "limit": 5000,
             "computed": [
               {
                 "name": "note",

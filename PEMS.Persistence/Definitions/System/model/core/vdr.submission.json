@@ -277,7 +277,6 @@
             "sort": [
               "revision-no"
             ],
-            "limit": 5000,
             "computed": [
               {
                 "name": "contractorDue",
@@ -388,7 +387,6 @@
             "sort": [
               "-revision-no"
             ],
-            "limit": 5000,
             "lookups": [
               {
                 "name": "mainName",

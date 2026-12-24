@@ -233,6 +233,7 @@
               },
               "kind": "select",
               "optionsFrom": "po-vendors",
+              "searched": true,
               "required": true
             },
             {
@@ -242,7 +243,8 @@
                 "en": "Purchase order"
               },
               "kind": "select",
-              "optionsFrom": "irn-purchase-orders"
+              "optionsFrom": "irn-purchase-orders",
+              "searched": true
             },
             {
               "name": "kindId",

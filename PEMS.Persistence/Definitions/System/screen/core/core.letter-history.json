@@ -339,7 +339,6 @@
               "field": "number",
               "suffix": "-compliance"
             },
-            "maxRows": 50000,
             "get": true,
             "columns": [
               {

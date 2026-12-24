@@ -689,7 +689,6 @@
             "sort": [
               "-created-at"
             ],
-            "limit": 5000,
             "lookups": [
               {
                 "name": "revision",
@@ -848,7 +847,6 @@
             "sort": [
               "created-at"
             ],
-            "limit": 5000,
             "computed": [
               {
                 "name": "note",

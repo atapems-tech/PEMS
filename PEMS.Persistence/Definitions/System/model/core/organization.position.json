@@ -261,7 +261,8 @@
                 "fa": "سمت مافوق"
               },
               "kind": "select",
-              "optionsFrom": "organization-positions-options"
+              "optionsFrom": "organization-positions-options",
+              "searched": true
             }
           ],
           "modes": {
@@ -324,7 +325,8 @@
                 "fa": "سمت مافوق (خالی = ریشه)"
               },
               "kind": "select",
-              "optionsFrom": "organization-positions-options"
+              "optionsFrom": "organization-positions-options",
+              "searched": true
             }
           ]
         }

@@ -823,6 +823,7 @@
               },
               "kind": "select",
               "optionsFrom": "team-employees",
+              "searched": true,
               "required": true,
               "messages": {
                 "required": {
@@ -1309,7 +1310,8 @@
                 "fa": "سرپرست"
               },
               "kind": "select",
-              "optionsFrom": "team-employees"
+              "optionsFrom": "team-employees",
+              "searched": true
             }
           ]
         }

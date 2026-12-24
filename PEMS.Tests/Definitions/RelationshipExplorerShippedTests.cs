@@ -195,10 +195,12 @@ public sealed class RelationshipExplorerShippedTests
 
         var found = RowsReadStep.Returned(Step("foc"), World().Read("relationship-context", ("q", "status of P-101")));
         var told = await new ValuesComputeStep().ExecuteAsync(new ActionInvocation(found, "en", [], "tester", Step("focused")), CancellationToken.None);
-        var text = told.Returned!["data"];
+        // SCRUM-1384: the lists go to the wording as they are, not through an expression that cuts them
+        var text = AiTextStep.Prompt((string)Step("ai")["prompt"]!, found.Concat(told.Returned!).ToDictionary(v => v.Key, v => v.Value)).Split("DATA:\n")[1].Split("\n\nQUESTION:")[0];
         Assert.StartsWith("Focused on: Equipment \"P-101 - Pump\" (id 1)\nEngineering Documents: D-10 - Data sheet [IFA] | ", text);
         Assert.Contains("\nRelated Equipment: P-101 (Pump)\nVendors: Acme Pumps (risk: Low)\n", text);
         Assert.EndsWith("Maintenance / Work Orders: WO-100 [Open]", text);
+        Assert.All((JsonObject)Step("foc")["texts"]!, t => Assert.Equal(" | and {more} more", (string?)t.Value!["more"]));   // above 200 records of a kind the assistant is told how many are left out
         Assert.Empty(World().Read("relationship-context", ("q", "good morning")));
     }
 

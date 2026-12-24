@@ -1281,7 +1281,6 @@
             "format": "xlsx",
             "fileName": "Correspondence",
             "dateSeparator": "_",
-            "maxRows": 5000,
             "get": true,
             "columns": [
               {
@@ -1423,7 +1422,6 @@
             "format": "csv",
             "fileName": "Correspondence",
             "dateSeparator": "_",
-            "maxRows": 5000,
             "get": true,
             "columns": [
               {

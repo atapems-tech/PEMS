@@ -283,7 +283,8 @@
                 "fa": "کلاس فنی"
               },
               "kind": "select",
-              "optionsFrom": "pc-form-technical-classes-opts"
+              "optionsFrom": "pc-form-technical-classes-opts",
+              "searched": true
             },
             {
               "name": "attributes",
@@ -400,6 +401,7 @@
               },
               "kind": "select",
               "optionsFrom": "pc-form-manufacturers-opts",
+              "searched": true,
               "helpText": {
                 "en": "Manufacturer LOCAL: the part number is fixed to NO_PART_NR.",
                 "fa": "سازنده LOCAL: شماره قطعه ثابت و برابر NO_PART_NR است."
@@ -475,7 +477,8 @@
                 "fa": "تأمین‌کننده"
               },
               "kind": "select",
-              "optionsFrom": "pc-form-suppliers-opts"
+              "optionsFrom": "pc-form-suppliers-opts",
+              "searched": true
             },
             {
               "name": "supplierPartNumber",
@@ -1343,7 +1346,6 @@
             "value": "id",
             "label": "name",
             "order": "-is-local",
-            "limit": 50,
             "where": {
               "is-wrong": false
             }
@@ -1428,8 +1430,7 @@
           "parameters": {
             "recordType": "part-catalogue.supplier",
             "value": "id",
-            "label": "name",
-            "limit": 50
+            "label": "name"
           }
         }
       },
@@ -1450,8 +1451,7 @@
             "recordType": "part-catalogue.technical-class",
             "value": "id",
             "label": "{code} - {description}",
-            "order": "description",
-            "limit": 50
+            "order": "description"
           }
         }
       },

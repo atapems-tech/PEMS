@@ -257,7 +257,8 @@
               },
               "kind": "select",
               "required": true,
-              "optionsFrom": "equipment-options"
+              "optionsFrom": "equipment-options",
+              "searched": true
             },
             {
               "name": "rationale",

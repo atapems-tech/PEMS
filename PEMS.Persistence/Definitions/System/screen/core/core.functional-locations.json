@@ -183,7 +183,8 @@
                 "fa": "والد"
               },
               "kind": "select",
-              "optionsFrom": "asset-location-options"
+              "optionsFrom": "asset-location-options",
+              "searched": true
             },
             {
               "name": "plant",

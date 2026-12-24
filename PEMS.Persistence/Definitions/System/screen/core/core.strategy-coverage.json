@@ -346,7 +346,6 @@
             "dataSource": "strategy-uncovered-rows",
             "format": "csv",
             "fileName": "critical-equipment-without-strategy",
-            "maxRows": 5000,
             "get": true,
             "columns": [
               {
@@ -745,6 +744,9 @@
           "permission": "MaintenanceStrategy.View",
           "parameters": {
             "source": "strategy-coverage-assignments",
+            "pass": [
+              "equipmentId"
+            ],
             "permission": "MaintenanceStrategy.View",
             "maxRows": 50000,
             "stages": [
@@ -800,6 +802,9 @@
               {
                 "join": {
                   "source": "strategy-coverage-covered",
+                  "args": {
+                    "equipmentId": "rows:equipmentId"
+                  },
                   "match": {
                     "equipmentId": "equipmentId"
                   },
@@ -811,6 +816,9 @@
               {
                 "join": {
                   "source": "equipment-published-criticality",
+                  "args": {
+                    "equipmentId": "rows:equipmentId"
+                  },
                   "match": {
                     "equipmentId": "equipmentId"
                   },
@@ -866,6 +874,9 @@
               {
                 "join": {
                   "source": "strategy-coverage-places",
+                  "args": {
+                    "functionalLocationId": "rows:functionalLocationId"
+                  },
                   "match": {
                     "functionalLocationId": "functionalLocationId"
                   },
@@ -884,9 +895,6 @@
                 "sort": [
                   "tagNumber"
                 ]
-              },
-              {
-                "limit": 5000
               },
               {
                 "select": {

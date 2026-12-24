@@ -646,7 +646,8 @@
                 "fa": "قرارداد مرتبط (اختیاری)"
               },
               "kind": "select",
-              "optionsFrom": "eng-doc-form-contracts-opts"
+              "optionsFrom": "eng-doc-form-contracts-opts",
+              "searched": true
             }
           ]
         }
@@ -707,8 +708,7 @@
             "recordType": "supply.contract",
             "permission": "EngineeringDocuments.View",
             "label": "contract-no",
-            "activeOnly": false,
-            "maxRows": 20000
+            "activeOnly": false
           }
         }
       },
@@ -800,8 +800,7 @@
             "recordType": "supply.material-requisition",
             "permission": "EngineeringDocuments.View",
             "label": "mr-number",
-            "activeOnly": false,
-            "maxRows": 20000
+            "activeOnly": false
           }
         }
       }

@@ -181,7 +181,6 @@
           "permission": "Task.View",
           "parameters": {
             "recordType": "tasks.item",
-            "limit": 500,
             "sort": [
               "due-date"
             ],

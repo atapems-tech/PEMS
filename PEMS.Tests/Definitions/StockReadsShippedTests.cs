@@ -71,13 +71,13 @@ public sealed class StockReadsShippedTests
     }
 
     [Fact]
-    public void The_material_list_keeps_its_filters_its_order_and_its_cap()
+    public void The_material_list_keeps_its_filters_its_order_and_no_cap()
     {
         var p = Parameters("material-items-grid");
         Assert.Equal("q", (string?)p["searchParam"]);
         Assert.Equal(["material-code", "description"], Names(p["search"]));
         Assert.Equal(["material-code"], Names(p["sort"]));
-        Assert.Equal(2000, (int?)p["limit"]);
+        Assert.Null(p["limit"]);   // SCRUM-1384: every row, paged
         var where = (JsonObject)p["where"]!;
         Assert.True((bool?)where["is-active"]);
         Assert.Equal("param:categoryId?", (string?)where["category"]);
@@ -141,26 +141,26 @@ public sealed class StockReadsShippedTests
     }
 
     [Fact]
-    public void The_receipt_list_keeps_its_filter_its_order_and_its_cap()
+    public void The_receipt_list_keeps_its_filter_its_order_and_no_cap()
     {
         var p = Parameters("irn-grid");
         Assert.Equal(["-receiving-date", "-id"], Names(p["sort"]));
-        Assert.Equal(2000, (int?)p["limit"]);
+        Assert.Null(p["limit"]);   // SCRUM-1384: every row, paged
         Assert.True((bool?)p["where"]!["is-active"]);
         Assert.Equal("param:status?", (string?)p["where"]!["state"]);   // the page still asks by the stored name; the field is the status of the flow
         Assert.Equal("lineCount", (string?)p["counts"]![0]!["name"]);
     }
 
     [Theory]
-    [InlineData("irn-purchase-orders", "PurchaseOrder", 500)]
-    [InlineData("irn-stock-materials", "MaterialItem", 5000)]
-    public void The_choices_of_a_receipt_are_entity_options_read_with_the_create_permission(string source, string entity, int limit)
+    [InlineData("irn-purchase-orders", "PurchaseOrder")]
+    [InlineData("irn-stock-materials", "MaterialItem")]   // SCRUM-1384: searched on the server, without a number
+    public void The_choices_of_a_receipt_are_entity_options_read_with_the_create_permission(string source, string entity)
     {
         var payload = ShippedDefinitions.Payload("data-source", source);
         Assert.Equal("entity-options", (string?)payload["provider"]);
         Assert.Equal("IRN.Create", (string?)payload["permission"]);
         Assert.Equal(entity, (string?)payload["parameters"]!["entity"]);
-        Assert.Equal(limit, (int?)payload["parameters"]!["limit"]);
+        Assert.Null(payload["parameters"]!["limit"]);
     }
 
     [Theory]

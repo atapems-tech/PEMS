@@ -14,7 +14,7 @@
             <label class="form-label small mb-1" for="@InputId(field)">@Locale.Text(field.Label)</label>
             @if (field.Kind == "select")
             {
-                <select class="form-select form-select-sm" id="@InputId(field)" name="@field.Name">
+                <select class="form-select form-select-sm" id="@InputId(field)" name="@field.Name" data-pems-select-url="@(OfThisSite(field.SearchUrl) ? field.SearchUrl : null)">
                     <option value="">@Locale.Text(field.AllText ?? Options.All)</option>
                     @foreach (var option in field.Options)
                     {
@@ -30,7 +30,7 @@
     }
     <div class="col-12 col-md-auto d-flex gap-2">
         <button type="submit" class="btn btn-sm btn-primary">@Locale.Text(Options.Submit)</button>
-        @if (!string.IsNullOrWhiteSpace(Options.ResetUrl) && Options.ResetUrl.StartsWith('/') && !Options.ResetUrl.StartsWith("//", StringComparison.Ordinal))
+        @if (OfThisSite(Options.ResetUrl))
         {
             <a class="btn btn-sm btn-outline-secondary" href="@Options.ResetUrl">@Locale.Text(Options.Reset)</a>
         }
@@ -41,15 +41,9 @@
 
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 
-    private string? FormAction
-    {
-        get
-        {
-            if (string.IsNullOrWhiteSpace(Options.ResetUrl)) return null;
-            var path = Options.ResetUrl.Split('?', 2)[0];
-            return path.StartsWith('/') && !path.StartsWith("//", StringComparison.Ordinal) ? path : null;
-        }
-    }
+    private static bool OfThisSite(string? url) => url is not null && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal);
+
+    private string? FormAction => OfThisSite(Options.ResetUrl) ? Options.ResetUrl!.Split('?', 2)[0] : null;
 
     private string InputId(PageFilterField field) => (Options.Id ?? "filters") + "-" + field.Name;
 }

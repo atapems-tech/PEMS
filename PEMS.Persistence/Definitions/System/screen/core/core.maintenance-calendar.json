@@ -789,7 +789,6 @@
               "-criticalFirst",
               "CreatedDate"
             ],
-            "limit": 100,
             "lookups": [
               {
                 "name": "equipment",

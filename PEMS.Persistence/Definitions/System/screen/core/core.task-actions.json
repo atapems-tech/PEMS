@@ -218,7 +218,8 @@
                 "fa": "ارجاع به"
               },
               "kind": "select",
-              "optionsFrom": "task-assignee-options-opts"
+              "optionsFrom": "task-assignee-options-opts",
+              "searched": true
             },
             {
               "name": "dueDate",
@@ -299,7 +300,6 @@
           "permission": "Task.View",
           "parameters": {
             "recordType": "tasks.item",
-            "limit": 500,
             "sort": [
               "due-date"
             ],
