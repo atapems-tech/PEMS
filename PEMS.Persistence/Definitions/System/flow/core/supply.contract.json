@@ -1,0 +1,440 @@
+{
+  "kind": "flow",
+  "key": "supply.contract",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Contract life cycle",
+    "fa": "چرخه‌ی عمر قرارداد"
+  },
+  "description": {
+    "en": "Draft, review by the disciplines, final approval by the approval authority rules, signing, effect, completion; termination from every open status.",
+    "fa": "پیش‌نویس، بازبینی رشته‌ها، تأیید نهایی بر پایه‌ی قواعد اختیار تأیید، امضا، اثربخشی، تکمیل؛ فسخ از هر وضعیت باز."
+  },
+  "payload": {
+    "flow": {
+      "slug": "contract",
+      "model": "contract",
+      "origin": {
+        "kind": "workflow",
+        "key": "supply.contract",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "draft",
+        "title": {
+          "en": "Draft",
+          "fa": "پیش‌نویس"
+        },
+        "initial": true
+      },
+      {
+        "slug": "under-review",
+        "title": {
+          "en": "Under review",
+          "fa": "در حال بازبینی"
+        }
+      },
+      {
+        "slug": "approved",
+        "title": {
+          "en": "Approved",
+          "fa": "تأییدشده"
+        }
+      },
+      {
+        "slug": "signed",
+        "title": {
+          "en": "Signed",
+          "fa": "امضاشده"
+        }
+      },
+      {
+        "slug": "effective",
+        "title": {
+          "en": "Effective",
+          "fa": "اثربخش"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "en": "Completed",
+          "fa": "تکمیل‌شده"
+        },
+        "final": true
+      },
+      {
+        "slug": "terminated",
+        "title": {
+          "en": "Terminated",
+          "fa": "فسخ‌شده"
+        },
+        "final": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "en": "Rejected",
+          "fa": "ردشده"
+        }
+      },
+      {
+        "slug": "active",
+        "title": {
+          "en": "Active (old rows)",
+          "fa": "فعال (ردیف‌های قدیمی)"
+        }
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "submit",
+        "title": {
+          "en": "Submit for multi-discipline review",
+          "fa": "ارسال برای بازبینی چندرشته‌ای"
+        },
+        "from": [
+          "draft",
+          "rejected"
+        ],
+        "to": "under-review",
+        "gate": "edit",
+        "effects": [
+          {
+            "kind": "update-records",
+            "model": "supply.contract-review",
+            "match": {
+              "contract": "id"
+            },
+            "set": {
+              "decision": "'Pending'",
+              "comment": "null",
+              "review-date": "null",
+              "reviewer": "null",
+              "is-required": "true"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "discipline-reject",
+        "title": {
+          "en": "Rejected by a discipline",
+          "fa": "رد توسط یک رشته"
+        },
+        "from": [
+          "under-review"
+        ],
+        "to": "rejected",
+        "gate": "edit",
+        "inbox": false
+      },
+      {
+        "slug": "approve",
+        "title": {
+          "en": "Final approve",
+          "fa": "تأیید نهایی"
+        },
+        "from": [
+          "under-review"
+        ],
+        "to": "approved",
+        "gate": "approve",
+        "guards": [
+          {
+            "when": "counts.pending > 0",
+            "message": {
+              "en": "Not every required discipline has recorded its review yet.",
+              "fa": "همه‌ی رشته‌های الزامی هنوز بازبینی خود را ثبت نکرده‌اند."
+            },
+            "counts": {
+              "pending": {
+                "recordType": "supply.contract-review",
+                "match": {
+                  "contract": "id"
+                },
+                "where": {
+                  "is-required": true,
+                  "decision": "Pending"
+                }
+              }
+            }
+          }
+        ],
+        "authority": {
+          "model": "supply.contract-approval-rule",
+          "where": {
+            "is-active": true
+          },
+          "order": "priority",
+          "range": {
+            "value": "coalesce(record['current-value'], record['contract-value'], 0)",
+            "min": "min-value",
+            "max": "max-value"
+          },
+          "equal": {
+            "criticality-class": "criticality-class"
+          },
+          "role": "approver-role",
+          "none": "allow",
+          "noMatch": {
+            "en": "No configured approval authority rule fits the value and criticality class of this contract: the approval is blocked until one is configured.",
+            "fa": "هیچ قاعده‌ی ماتریس تایید پیکربندی‌شده‌ای با ارزش/بحرانی‌بودن این قرارداد مطابقت ندارد - تایید مسدود است تا این مورد پیکربندی شود."
+          },
+          "notHolder": {
+            "en": "By the configured approval matrix, this contract needs the approval of the role \"{role}\".",
+            "fa": "طبق ماتریس تایید پیکربندی‌شده، این قرارداد نیازمند تایید نقش «{role}» است."
+          }
+        },
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "approved-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "approved-by",
+            "value": "employee"
+          }
+        ]
+      },
+      {
+        "slug": "reject",
+        "title": {
+          "en": "Reject (back to draft)",
+          "fa": "رد (بازگشت به پیش‌نویس)"
+        },
+        "from": [
+          "under-review"
+        ],
+        "to": "draft",
+        "gate": "approve",
+        "effects": [
+          {
+            "kind": "update-records",
+            "model": "supply.contract-review",
+            "match": {
+              "contract": "id"
+            },
+            "set": {
+              "decision": "'Pending'",
+              "comment": "null",
+              "review-date": "null",
+              "reviewer": "null"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "sign",
+        "title": {
+          "en": "Sign",
+          "fa": "امضا"
+        },
+        "from": [
+          "approved"
+        ],
+        "to": "signed",
+        "gate": "approve",
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "signed-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "signed-by",
+            "value": "employee"
+          },
+          {
+            "kind": "update-records",
+            "model": "supply.contract",
+            "match": {
+              "id": "id"
+            },
+            "set": {
+              "current-value": "coalesce(record['current-value'], record['contract-value'])"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "mark-effective",
+        "title": {
+          "en": "Mark effective",
+          "fa": "اثربخش‌کردن"
+        },
+        "from": [
+          "signed"
+        ],
+        "to": "effective",
+        "gate": "approve",
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "effective-date",
+            "value": "now"
+          }
+        ]
+      },
+      {
+        "slug": "complete",
+        "title": {
+          "en": "Complete",
+          "fa": "تکمیل"
+        },
+        "from": [
+          "effective"
+        ],
+        "to": "completed",
+        "gate": "approve",
+        "guards": [
+          {
+            "when": "values['requires-inspection'] == true and counts.plans == 0",
+            "message": {
+              "en": "This contract needs mandatory inspection controls but no ITP is defined for it: completion is blocked.",
+              "fa": "این قرارداد نیازمند کنترل‌های بازرسی الزامی است ولی هیچ ITP ای برایش تعریف نشده - تکمیل مسدود است."
+            },
+            "counts": {
+              "plans": {
+                "entity": "InspectionTestPlan",
+                "match": {
+                  "ContractId": "id"
+                }
+              }
+            }
+          },
+          {
+            "when": "values['requires-inspection'] == true and counts.open > 0",
+            "message": {
+              "en": "Some ITPs of this contract are not Closed yet: completion is blocked until every mandatory inspection is complete.",
+              "fa": "برخی ITP های این قرارداد هنوز به وضعیت Closed نرسیده‌اند - تکمیل مسدود است تا همه‌ی بازرسی‌های الزامی کامل شوند."
+            },
+            "counts": {
+              "open": {
+                "entity": "InspectionTestPlan",
+                "match": {
+                  "ContractId": "id"
+                },
+                "where": {
+                  "Status": {
+                    "notIn": [
+                      "Closed"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "completed-date",
+            "value": "now"
+          }
+        ]
+      },
+      {
+        "slug": "terminate",
+        "title": {
+          "en": "Terminate",
+          "fa": "فسخ"
+        },
+        "from": [
+          "draft",
+          "under-review",
+          "approved",
+          "signed",
+          "effective",
+          "rejected",
+          "active"
+        ],
+        "to": "terminated",
+        "gate": "approve",
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "terminated-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "termination-reason",
+            "value": "param:reason"
+          }
+        ]
+      },
+      {
+        "slug": "kickoff-signed",
+        "title": {
+          "en": "Schedule the kick-off meeting",
+          "fa": "برنامه‌ریزی جلسه‌ی Kick-off"
+        },
+        "from": [
+          "signed"
+        ],
+        "to": "signed",
+        "gate": "edit",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "tasks.meeting",
+            "field": "contract",
+            "values": {
+              "title": "'Kick-off — ' + record['contract-no']",
+              "meeting-date": "posted.meetingDate",
+              "location": "posted.location",
+              "organizer-name": "user.name",
+              "project": "record.project",
+              "agenda": "posted.agenda",
+              "meeting-type": "'KickOff'",
+              "status": "'Scheduled'"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "kickoff-effective",
+        "title": {
+          "en": "Schedule the kick-off meeting",
+          "fa": "برنامه‌ریزی جلسه‌ی Kick-off"
+        },
+        "from": [
+          "effective"
+        ],
+        "to": "effective",
+        "gate": "edit",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "tasks.meeting",
+            "field": "contract",
+            "values": {
+              "title": "'Kick-off — ' + record['contract-no']",
+              "meeting-date": "posted.meetingDate",
+              "location": "posted.location",
+              "organizer-name": "user.name",
+              "project": "record.project",
+              "agenda": "posted.agenda",
+              "meeting-type": "'KickOff'",
+              "status": "'Scheduled'"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -35,7 +35,7 @@
           "columnOrder": [
             "tenderNumber",
             "title",
-            "package",
+            "packageNumber",
             "status",
             "issueDate",
             "responseDeadline",
@@ -124,7 +124,7 @@
               "type": "date",
               "width": 120
             },
-            "package": {
+            "packageNumber": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -134,7 +134,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "package",
+              "key": "packageNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -227,7 +227,7 @@
           "columnOrder": [
             "tenderNumber",
             "title",
-            "package",
+            "packageNumber",
             "status",
             "issueDate",
             "responseDeadline",
@@ -316,7 +316,7 @@
               "type": "date",
               "width": 120
             },
-            "package": {
+            "packageNumber": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -326,7 +326,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "package",
+              "key": "packageNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

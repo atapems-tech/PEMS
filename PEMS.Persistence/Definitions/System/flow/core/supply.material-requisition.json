@@ -1,0 +1,224 @@
+{
+  "kind": "flow",
+  "key": "supply.material-requisition",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Material requisition status",
+    "fa": "وضعیت درخواست خرید کالا"
+  },
+  "description": {
+    "en": "Draft, submitted, under technical review, approved, issued to procurement, closed; cancelled from the first four; back to approved when the buyer returns it. Every move asks the edit right, the approval also the approve right.",
+    "fa": "پیش‌نویس، ارسال‌شده، در بررسی فنی، تأییدشده، ارسال به خرید، بسته؛ لغو از چهار وضعیت اول. هر تغییر مجوز ویرایش می‌خواهد و تأیید مجوز تأیید را هم."
+  },
+  "payload": {
+    "flow": {
+      "slug": "material-requisition",
+      "model": "material-requisition",
+      "origin": {
+        "kind": "workflow",
+        "key": "supply.material-requisition",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "draft",
+        "title": {
+          "en": "Draft",
+          "fa": "Draft"
+        },
+        "initial": true
+      },
+      {
+        "slug": "submitted",
+        "title": {
+          "en": "Submitted",
+          "fa": "Submitted"
+        }
+      },
+      {
+        "slug": "technical-review",
+        "title": {
+          "en": "Under Technical Review",
+          "fa": "Under Technical Review"
+        }
+      },
+      {
+        "slug": "approved",
+        "title": {
+          "en": "Approved",
+          "fa": "Approved"
+        }
+      },
+      {
+        "slug": "issued",
+        "title": {
+          "en": "Issued to Procurement",
+          "fa": "Issued to Procurement"
+        }
+      },
+      {
+        "slug": "closed",
+        "title": {
+          "en": "Closed",
+          "fa": "Closed"
+        },
+        "final": true
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "en": "Cancelled",
+          "fa": "Cancelled"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "submit",
+        "title": {
+          "en": "Submitted",
+          "fa": "Submitted"
+        },
+        "from": [
+          "draft"
+        ],
+        "to": "submitted",
+        "gate": "edit",
+        "inbox": false
+      },
+      {
+        "slug": "review",
+        "title": {
+          "en": "Under Technical Review",
+          "fa": "Under Technical Review"
+        },
+        "from": [
+          "submitted"
+        ],
+        "to": "technical-review",
+        "gate": "edit",
+        "inbox": false
+      },
+      {
+        "slug": "approve",
+        "title": {
+          "en": "Approved",
+          "fa": "Approved"
+        },
+        "from": [
+          "technical-review"
+        ],
+        "to": "approved",
+        "gate": "approve",
+        "inbox": false
+      },
+      {
+        "slug": "issue",
+        "title": {
+          "en": "Issued to Procurement",
+          "fa": "Issued to Procurement"
+        },
+        "from": [
+          "approved"
+        ],
+        "to": "issued",
+        "gate": "edit",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "create-record",
+            "model": "supply.demand",
+            "field": "requisition",
+            "values": {
+              "source-type": "'MaterialRequisition'",
+              "source-requisition": "record.id",
+              "description": "left(record['mr-number'] + ' - ' + coalesce(record.description, ''), 500)",
+              "quantity": "0",
+              "project": "record['project-id']",
+              "status": "'Open'",
+              "raised-at": "now()",
+              "raised-by-employee": "user.employee",
+              "raised-by-user": "user.name"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "close",
+        "title": {
+          "en": "Closed",
+          "fa": "Closed"
+        },
+        "from": [
+          "issued"
+        ],
+        "to": "closed",
+        "gate": "edit",
+        "inbox": false
+      },
+      {
+        "slug": "cancel",
+        "title": {
+          "en": "Cancelled",
+          "fa": "Cancelled"
+        },
+        "from": [
+          "draft",
+          "submitted",
+          "technical-review",
+          "approved"
+        ],
+        "to": "cancelled",
+        "gate": "edit",
+        "inbox": false
+      },
+      {
+        "slug": "return",
+        "title": {
+          "en": "Returned to engineering",
+          "fa": "برگشت به مهندسی"
+        },
+        "from": [
+          "issued"
+        ],
+        "to": "approved",
+        "gate": "return",
+        "inbox": false,
+        "guards": [
+          {
+            "when": "counts.live > 0",
+            "message": {
+              "en": "The requisition goes back only when the buyer returns its demand.",
+              "fa": "MR فقط با برگشت‌دادن مورد آن در کارتابل تدارکات برمی‌گردد."
+            },
+            "counts": {
+              "live": {
+                "recordType": "supply.demand",
+                "match": {
+                  "source-requisition": "id"
+                },
+                "where": {
+                  "source-type": "MaterialRequisition",
+                  "status": {
+                    "in": [
+                      "Open",
+                      "Accepted"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

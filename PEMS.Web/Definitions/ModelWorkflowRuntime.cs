@@ -190,6 +190,9 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
     /// </summary>
     public bool Inbox { get; init; } = true;
 
+    /// <summary>SCRUM-1250 (ERP round 1): who may take the step by a rule table (<see cref="ModelFlowAuthority"/>); null = not limited so.</summary>
+    public FlowAuthority? Authority { get; init; }
+
     public string Title(string? culture) => (culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? Fa ?? En : En ?? Fa) ?? Slug;
 }
 
@@ -260,6 +263,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
                 Guards = RecordRules.Parse(t["guards"]) ?? [],
                 CheckFunction = KindChecks.Str(t["check"]),
                 Gate = KindChecks.Str(t["gate"]),   // SCRUM-1250 (G2)
+                Authority = ModelFlowAuthority.Parse(t["authority"]),   // SCRUM-1250 (ERP round 1)
             });
         }
         // SCRUM-1304 (E1-B12): the timers of the flow
@@ -561,6 +565,8 @@ public static class ModelFlows
         if (transition.Guards.Count > 0
             && await RecordRules.CheckAsync(services, services.GetRequiredService<PEMSDbContext>(), type with { Rules = transition.Guards }, row, ModelFlowActors.Employee(row.GetValueOrDefault("id")), userName, ct) is { } guard)
             return new(false, true, RecordRules.MessageOf(guard));
+        // SCRUM-1250 (ERP round 1): the authority of the step, a rule table that names the role the actor must hold for this record
+        if (transition.Authority is { } authority && await ModelFlowAuthority.CheckAsync(services, authority, row, roles, ct) is { } unauthorized) return unauthorized;
         // SCRUM-1304 (E1-B6): the named check last, the same for the screen and the move (MoveAsync runs this check before the move)
         if (transition.CheckFunction is { } name) return await CheckedAsync(services, type, transition, row, roles, userName, name, ct);
         return FlowCheck.Yes;

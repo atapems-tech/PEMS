@@ -40,7 +40,7 @@ Owners:
 | `MaintenanceTypeSeeder` | Maintenance types | extensible | Standards-based baseline plus customer types | moved: reference-data/core/maintenance-type.json (803) | confirmed 2026-11-25 |
 | `MaterialCategorySeeder` | Material categories | extensible | Baseline plus customer categories | not moved | confirmed 2026-11-25 |
 | `MaterialUOMSeeder` | Units of measure | extensible | Baseline plus customer units | moved: reference-data/core/material-uom.json (803) | confirmed 2026-11-25 |
-| `NcrApprovalWorkflowSeeder` | Workflow: ncr-critical-approval | platform | Shipped workflow document (SCRUM-517); a customised workflow keeps its version and shows the upstream diff | moved: flow/core/quality.ncr-critical-approval.json (804, SCRUM-1250 U2) | confirmed 2026-11-25 |
+| `NcrApprovalWorkflowSeeder` | Workflow: ncr-critical-approval | platform | Shipped workflow document (SCRUM-517); a customised workflow keeps its version and shows the upstream diff | moved: flow/core/quality.ncr.json (the model flow of quality.ncr, SCRUM-1250 ERP round 1; before it flow/core/quality.ncr-critical-approval.json, 804, U2) | confirmed 2026-11-25 |
 | `NumberingBackfillSeeder` | Numbering sequences from existing work order numbers | application | Counter state of the customer, not a list; one-time backfill stays code | stays code | confirmed 2026-11-25 |
 | `NumberingSchemeSeeder` | Numbering scheme per procurement document type | application | The customer edits patterns; seed once when missing | moved: reference-data/core/numbering-scheme.json (1136) | confirmed 2026-11-25 |
 | `OperationsOrganizationSeeder` | Operations departments | application | The organization belongs to the customer | not moved | confirmed 2026-11-25 |

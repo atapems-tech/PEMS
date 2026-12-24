@@ -1,0 +1,177 @@
+{
+  "kind": "model",
+  "key": "supply.contract-approval-rule",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Contract approval rule",
+    "fa": "قاعده‌ی اختیار تأیید قرارداد"
+  },
+  "description": {
+    "en": "Who approves a contract, by its value and criticality class; the first active rule by priority decides (the authority of the approve step of the contract flow).",
+    "fa": "چه نقشی قرارداد را تأیید می‌کند، بر پایه‌ی ارزش و کلاس بحرانی‌بودن؛ اولین قاعده‌ی فعال به ترتیب اولویت تصمیم می‌گیرد (اختیار گام تأیید در گردش‌کار قرارداد)."
+  },
+  "payload": {
+    "model": {
+      "module": "supply",
+      "slug": "contract-approval-rule",
+      "titleField": "approver-role"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "ContractApprovalAuthorityRule",
+        "table": {
+          "name": "ContractApprovalAuthorityRules",
+          "key": "ContractApprovalAuthorityRuleId"
+        },
+        "write": true,
+        "columns": {
+          "min-value": "MinValue",
+          "max-value": "MaxValue",
+          "criticality-class": "CriticalityClass",
+          "approver-role": "RequiredApproverRole",
+          "description": "Description",
+          "priority": "Priority"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-by": "CreatedBy",
+          "updated-at": null,
+          "updated-by": "ModifiedBy",
+          "created-at": "CreatedDate"
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "min-value",
+        "type": "decimal",
+        "title": {
+          "en": "From value",
+          "fa": "از ارزش"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "max-value",
+        "type": "decimal",
+        "title": {
+          "en": "To value",
+          "fa": "تا ارزش"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "criticality-class",
+        "type": "text",
+        "title": {
+          "en": "Criticality class",
+          "fa": "کلاس بحرانی‌بودن"
+        },
+        "maxLength": 10
+      },
+      {
+        "slug": "approver-role",
+        "type": "text",
+        "title": {
+          "en": "Approver role",
+          "fa": "نقش تأییدکننده"
+        },
+        "required": true,
+        "maxLength": 256
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "توضیحات"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "priority",
+        "type": "number",
+        "title": {
+          "en": "Priority",
+          "fa": "اولویت"
+        },
+        "default": 0
+      }
+    ],
+    "rules": {
+      "validation": [
+        {
+          "when": "counts.role == 0",
+          "field": "approver-role",
+          "message": {
+            "en": "This role is not known in the system.",
+            "fa": "این نقش در سیستم شناخته‌شده نیست."
+          },
+          "counts": {
+            "role": {
+              "entity": "ApplicationRole",
+              "match": {
+                "Name": "approver-role"
+              }
+            }
+          }
+        },
+        {
+          "when": "values['min-value'] != null and values['max-value'] != null and values['min-value'] > values['max-value']",
+          "field": "min-value",
+          "message": {
+            "en": "The lower limit of the range cannot be above its upper limit.",
+            "fa": "کف بازه نمی‌تواند از سقف آن بیشتر باشد."
+          }
+        },
+        {
+          "when": "counts.same > 0",
+          "message": {
+            "en": "Another active rule already covers exactly this range and criticality class: change the priority or edit that rule.",
+            "fa": "یک قاعده‌ی فعال دیگر از قبل دقیقاً همین بازه/بحرانی‌بودن را پوشش می‌دهد - Priority را تغییر دهید یا قاعده‌ی موجود را ویرایش کنید."
+          },
+          "counts": {
+            "same": {
+              "recordType": "supply.contract-approval-rule",
+              "match": {
+                "min-value": "min-value",
+                "max-value": "max-value",
+                "criticality-class": "criticality-class"
+              },
+              "where": {
+                "is-active": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "access": {
+      "everyone": [
+        "read",
+        "steps"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

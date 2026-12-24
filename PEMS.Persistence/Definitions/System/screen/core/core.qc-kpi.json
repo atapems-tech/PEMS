@@ -65,7 +65,7 @@
                 "inputs": {
                   "id": "totals",
                   "url": "/d/qc-kpi",
-                  "idField": "id",
+                  "idField": "totalNcr",
                   "columns": [
                     {
                       "key": "totalNcr",
@@ -195,10 +195,10 @@
                 "inputs": {
                   "id": "by-month",
                   "url": "/d/qc-kpi-by-month",
-                  "idField": "group",
+                  "idField": "raised-date",
                   "columns": [
                     {
-                      "key": "group",
+                      "key": "raised-date",
                       "header": {
                         "en": "Month",
                         "fa": "ماه"
@@ -226,20 +226,45 @@
       "qc-kpi": {
         "version": 1,
         "title": {
-          "en": "QC Kpi",
-          "fa": "QC Kpi"
+          "fa": "شاخص‌های NCR",
+          "en": "NCR indicators"
         },
         "description": {
-          "en": "QC Kpi",
-          "fa": "QC Kpi"
+          "fa": "شمار NCR ها و درصد بسته‌شده‌ها در ۱۴ روز از ثبت.",
+          "en": "The number of NCRs and the percent of the closed ones closed within 14 days of raising."
         },
         "payload": {
           "kind": "grid",
-          "provider": "computed",
+          "provider": "record-aggregate",
           "parameters": {
-            "query": "quality.qc-kpi",
-            "filterable": [
-              "*"
+            "recordType": "quality.ncr",
+            "where": {
+              "is-active": true
+            },
+            "measures": [
+              {
+                "name": "totalNcr",
+                "fn": "count"
+              },
+              {
+                "name": "closed",
+                "fn": "count",
+                "where": {
+                  "$expr": "row['closed-date'] != null"
+                }
+              },
+              {
+                "name": "onTime",
+                "fn": "count",
+                "where": {
+                  "$expr": "row['closed-date'] != null && row['closed-date'] <= addDays(row['raised-date'], 14)"
+                }
+              },
+              {
+                "name": "closedOnTimeRate",
+                "fn": "expr",
+                "expr": "measures.closed == 0 ? 0 : round(100 * measures.onTime / measures.closed, 1)"
+              }
             ]
           }
         }
@@ -247,41 +272,66 @@
       "qc-kpi-by-discipline": {
         "version": 1,
         "title": {
-          "en": "QC KpiByDiscipline",
-          "fa": "QC KpiByDiscipline"
+          "fa": "NCR به تفکیک دیسیپلین",
+          "en": "NCRs by discipline"
         },
         "description": {
-          "en": "QC KpiByDiscipline",
-          "fa": "QC KpiByDiscipline"
+          "fa": "کل، باز، بحرانی و میانگین روز تا بستن برای هر دیسیپلین.",
+          "en": "Total, open, critical and the average days to close per discipline."
         },
         "payload": {
           "kind": "grid",
-          "provider": "computed",
+          "provider": "record-aggregate",
           "parameters": {
-            "query": "quality.qc-kpi-by-discipline",
-            "filterable": [
-              "*"
-            ]
-          }
-        }
-      },
-      "qc-kpi-by-month": {
-        "version": 1,
-        "title": {
-          "en": "QC KpiByMonth",
-          "fa": "QC KpiByMonth"
-        },
-        "description": {
-          "en": "QC KpiByMonth",
-          "fa": "QC KpiByMonth"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "computed",
-          "parameters": {
-            "query": "quality.qc-kpi-by-month",
-            "filterable": [
-              "*"
+            "recordType": "quality.ncr",
+            "where": {
+              "is-active": true
+            },
+            "groupBy": "discipline",
+            "lookups": [
+              {
+                "name": "group",
+                "field": "discipline",
+                "label": "Name"
+              }
+            ],
+            "measures": [
+              {
+                "name": "total",
+                "fn": "count"
+              },
+              {
+                "name": "open",
+                "fn": "count",
+                "where": {
+                  "status": {
+                    "ne": "closed"
+                  }
+                }
+              },
+              {
+                "name": "critical",
+                "fn": "count",
+                "where": {
+                  "severity": "critical"
+                }
+              },
+              {
+                "name": "days",
+                "fn": "avg",
+                "days": {
+                  "from": "raised-date",
+                  "to": "closed-date"
+                }
+              },
+              {
+                "name": "avgDaysToClose",
+                "fn": "expr",
+                "expr": "coalesce(measures.days, 0)"
+              }
+            ],
+            "sort": [
+              "-total"
             ]
           }
         }
@@ -289,20 +339,63 @@
       "qc-kpi-by-severity": {
         "version": 1,
         "title": {
-          "en": "QC KpiBySeverity",
-          "fa": "QC KpiBySeverity"
+          "fa": "NCR به تفکیک شدت",
+          "en": "NCRs by severity"
         },
         "description": {
-          "en": "QC KpiBySeverity",
-          "fa": "QC KpiBySeverity"
+          "fa": "شمار NCR ها برای هر شدت.",
+          "en": "The number of NCRs per severity."
         },
         "payload": {
           "kind": "grid",
-          "provider": "computed",
+          "provider": "record-aggregate",
           "parameters": {
-            "query": "quality.qc-kpi-by-severity",
-            "filterable": [
-              "*"
+            "recordType": "quality.ncr",
+            "where": {
+              "is-active": true
+            },
+            "groupBy": "severity",
+            "lookups": [
+              {
+                "name": "group",
+                "field": "severity"
+              }
+            ],
+            "measures": [
+              {
+                "name": "total",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "qc-kpi-by-month": {
+        "version": 1,
+        "title": {
+          "fa": "NCR به تفکیک ماه",
+          "en": "NCRs by month"
+        },
+        "description": {
+          "fa": "NCR های ثبت‌شده در هر یک از ۱۲ ماه اخیر؛ ماه بدون NCR صفر شمرده می‌شود.",
+          "en": "The NCRs raised in each of the last 12 months, a month without any counting 0."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "quality.ncr",
+            "where": {
+              "is-active": true
+            },
+            "groupBy": "raised-date",
+            "bucket": "month",
+            "months": 12,
+            "measures": [
+              {
+                "name": "total",
+                "fn": "count"
+              }
             ]
           }
         }

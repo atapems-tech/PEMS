@@ -1,0 +1,262 @@
+{
+  "kind": "flow",
+  "key": "production.batch",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گردش‌کار کیفیت بچ",
+    "en": "Batch quality workflow"
+  },
+  "description": {
+    "fa": "تولیدشده، در انتظار QC، سپس Release، توقف (و رفع توقف) یا رد؛ هر تغییر با زمان، کاربر و دلیل آن ثبت می‌شود.",
+    "en": "Produced, awaiting QC, then released, blocked (and unblocked) or rejected; each change is kept with its time, user and reason."
+  },
+  "payload": {
+    "flow": {
+      "slug": "batch",
+      "model": "batch",
+      "origin": {
+        "kind": "workflow",
+        "key": "production.batch",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "produced",
+        "title": {
+          "fa": "تولیدشده",
+          "en": "Produced"
+        },
+        "initial": true
+      },
+      {
+        "slug": "awaiting-qc",
+        "title": {
+          "fa": "در انتظار QC",
+          "en": "AwaitingQC"
+        }
+      },
+      {
+        "slug": "released",
+        "title": {
+          "fa": "Release‌شده",
+          "en": "Released"
+        }
+      },
+      {
+        "slug": "blocked",
+        "title": {
+          "fa": "متوقف",
+          "en": "Blocked"
+        }
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        }
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "submit",
+        "title": {
+          "fa": "ارسال به QC",
+          "en": "Submit for QC"
+        },
+        "from": [
+          "produced"
+        ],
+        "to": "awaiting-qc",
+        "gate": "create",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "quality-status-reason"
+          },
+          {
+            "kind": "set-field",
+            "field": "quality-status-changed-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "quality-status-changed-by",
+            "value": "employee"
+          },
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'BatchSubmittedForQC'",
+              "employee": "user.employee",
+              "details": "'بچ ' + record['batch-number'] + ': AwaitingQC'",
+              "order": "record.order",
+              "run": "record.run"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "release",
+        "title": {
+          "fa": "Release",
+          "en": "Release"
+        },
+        "from": [
+          "awaiting-qc"
+        ],
+        "to": "released",
+        "gate": "approve",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "quality-status-reason"
+          },
+          {
+            "kind": "set-field",
+            "field": "quality-status-changed-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "quality-status-changed-by",
+            "value": "employee"
+          },
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'BatchQualityStatusChanged'",
+              "employee": "user.employee",
+              "details": "'بچ ' + record['batch-number'] + ': Released'",
+              "order": "record.order",
+              "run": "record.run"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "block",
+        "title": {
+          "fa": "توقف",
+          "en": "Block"
+        },
+        "from": [
+          "awaiting-qc"
+        ],
+        "to": "blocked",
+        "gate": "hold",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "quality-status-changed-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "quality-status-changed-by",
+            "value": "employee"
+          },
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'BatchQualityStatusChanged'",
+              "employee": "user.employee",
+              "details": "'بچ ' + record['batch-number'] + ': Blocked' + ' (' + record['quality-status-reason'] + ')'",
+              "order": "record.order",
+              "run": "record.run"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "unblock",
+        "title": {
+          "fa": "رفع توقف",
+          "en": "Unblock"
+        },
+        "from": [
+          "blocked"
+        ],
+        "to": "awaiting-qc",
+        "gate": "release-hold",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "quality-status-reason"
+          },
+          {
+            "kind": "set-field",
+            "field": "quality-status-changed-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "quality-status-changed-by",
+            "value": "employee"
+          },
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'BatchQualityStatusChanged'",
+              "employee": "user.employee",
+              "details": "'بچ ' + record['batch-number'] + ': AwaitingQC'",
+              "order": "record.order",
+              "run": "record.run"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "reject",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "awaiting-qc"
+        ],
+        "to": "rejected",
+        "gate": "approve",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "quality-status-changed-date",
+            "value": "now"
+          },
+          {
+            "kind": "set-field",
+            "field": "quality-status-changed-by",
+            "value": "employee"
+          },
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "values": {
+              "event-type": "'BatchQualityStatusChanged'",
+              "employee": "user.employee",
+              "details": "'بچ ' + record['batch-number'] + ': Rejected' + ' (' + record['quality-status-reason'] + ')'",
+              "order": "record.order",
+              "run": "record.run"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

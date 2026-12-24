@@ -1,16 +1,25 @@
 {
   "addresses": {
     "/a/tag-create": {
-      "handler": "function.call",
-      "handlerGate": true,
+      "handler": "record.save",
       "key": "tag-create",
       "kind": "action",
       "parameters": {
-        "args": {
-          "color": "field:color",
-          "name": "field:name"
+        "defaults": {
+          "creator": "$userId"
         },
-        "function": "correspondence.create-tag"
+        "key": [
+          "name"
+        ],
+        "keyWhere": {
+          "is-active": true
+        },
+        "map": {
+          "color": "color",
+          "name": "name"
+        },
+        "onExisting": "keep",
+        "recordType": "correspondence.tag"
       },
       "redirect": "/p/tags",
       "success": {
@@ -19,15 +28,23 @@
       }
     },
     "/a/tag-delete": {
-      "handler": "function.call",
+      "handler": "record.delete",
       "handlerGate": true,
       "key": "tag-delete",
       "kind": "action",
       "parameters": {
-        "args": {
-          "tagId": "field:id"
-        },
-        "function": "correspondence.delete-tag"
+        "deactivate": true,
+        "deny": [
+          {
+            "message": {
+              "en": "The tag was not found or is already deleted.",
+              "fa": "برچسب پیدا نشد یا قبلاً حذف شده است."
+            },
+            "when": "row['is-active'] == false"
+          }
+        ],
+        "gate": "remove",
+        "recordType": "correspondence.tag"
       },
       "redirect": "/p/tags",
       "success": {

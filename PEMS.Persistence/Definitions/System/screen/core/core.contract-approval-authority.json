@@ -403,33 +403,16 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.create",
+          "handler": "record.create",
           "parameters": {
-            "entity": "ContractApprovalAuthorityRule",
+            "recordType": "supply.contract-approval-rule",
             "map": {
-              "minValue": "MinValue",
-              "maxValue": "MaxValue",
-              "criticalityClass": "CriticalityClass",
-              "requiredApproverRole": "RequiredApproverRole",
-              "priority": "Priority",
-              "description": "Description"
-            },
-            "required": [
-              "RequiredApproverRole"
-            ],
-            "defaults": {
-              "IsActive": true
-            },
-            "unique": [],
-            "validate": {
-              "model": "ContractApprovalRule",
-              "action": "Validate",
-              "args": {
-                "minValue": "field:minValue",
-                "maxValue": "field:maxValue",
-                "criticalityClass": "field:criticalityClass",
-                "requiredApproverRole": "field:requiredApproverRole"
-              }
+              "minValue": "min-value",
+              "maxValue": "max-value",
+              "criticalityClass": "criticality-class",
+              "requiredApproverRole": "approver-role",
+              "priority": "priority",
+              "description": "description"
             }
           },
           "success": {
@@ -451,31 +434,16 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "entity.update",
+          "handler": "record.update",
           "parameters": {
-            "entity": "ContractApprovalAuthorityRule",
+            "recordType": "supply.contract-approval-rule",
             "map": {
-              "minValue": "MinValue",
-              "maxValue": "MaxValue",
-              "criticalityClass": "CriticalityClass",
-              "requiredApproverRole": "RequiredApproverRole",
-              "priority": "Priority",
-              "description": "Description"
-            },
-            "required": [
-              "RequiredApproverRole"
-            ],
-            "unique": [],
-            "validate": {
-              "model": "ContractApprovalRule",
-              "action": "Validate",
-              "args": {
-                "minValue": "field:minValue",
-                "maxValue": "field:maxValue",
-                "criticalityClass": "field:criticalityClass",
-                "requiredApproverRole": "field:requiredApproverRole",
-                "ruleId": "field:id"
-              }
+              "minValue": "min-value",
+              "maxValue": "max-value",
+              "criticalityClass": "criticality-class",
+              "requiredApproverRole": "approver-role",
+              "priority": "priority",
+              "description": "description"
             }
           },
           "success": {

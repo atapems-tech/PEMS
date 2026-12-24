@@ -24,7 +24,7 @@
           "name": "IrnDispositionRecords",
           "key": "IrnDispositionRecordId"
         },
-        "write": false,
+        "write": true,
         "columns": {
           "irn": "IrnReceiptId",
           "dispositioned-by": "DispositionedById",
@@ -106,7 +106,9 @@
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "edit"
       ],
       "derivedOff": [
         "create",

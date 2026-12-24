@@ -15,4 +15,10 @@ public sealed record RecordCreateResult(int? Id, string? Refusal)
 public interface IRecordCreator
 {
     Task<RecordCreateResult> CreateAsync(string recordType, IReadOnlyDictionary<string, object?> values, string? userName = null, IReadOnlyCollection<string>? roles = null, CancellationToken ct = default);
+
+    /// <summary>
+    /// SCRUM-1350: the record of <paramref name="recordType"/> whose title field (a text field) holds <paramref name="title"/> (trimmed; small and capital letters are the same; switched-off
+    /// rows count too), else a new record with that title made through <see cref="CreateAsync"/> (the model's defaults fill the rest). For an import that names a party by its name.
+    /// </summary>
+    Task<RecordCreateResult> FindOrCreateByTitleAsync(string recordType, string title, string? userName = null, CancellationToken ct = default);
 }
