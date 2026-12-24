@@ -1,26 +1,9 @@
 namespace PEMS.Application.DTOs;
 
 /// <summary>
-/// طبق «PEMS Operations Phase 2A — Foundational Hardening»: DTOهای Target/Downtime/موجودی
+/// طبق «PEMS Operations Phase 2A — Foundational Hardening»: DTOهای Downtime/موجودی
 /// بچ-آگاه/گزارش پایه‌ی Operations. طبق قرارداد نام‌گذاری موجود پروژه.
 /// </summary>
-public class ProductionTargetDto
-{
-    public int ProductionTargetId { get; set; }
-    public DateTime TargetDate { get; set; }
-    public int? ProductionOrderId { get; set; }
-    public string? OrderNumber { get; set; }
-    public int MaterialItemId { get; set; }
-    public string MaterialCode { get; set; } = string.Empty;
-    public int ProductionWorkCenterId { get; set; }
-    public string WorkCenterCode { get; set; } = string.Empty;
-    public int? ShiftDefinitionId { get; set; }
-    public string? ShiftCode { get; set; }
-    public decimal TargetQuantity { get; set; }
-    public string? UomCode { get; set; }
-    public bool IsActive { get; set; }
-}
-
 public class ProductionDowntimeEventDto
 {
     public int ProductionDowntimeEventId { get; set; }

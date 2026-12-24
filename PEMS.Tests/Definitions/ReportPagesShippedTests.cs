@@ -59,6 +59,10 @@ public sealed class ReportPagesShippedTests
         => Assert.Empty(new RecordAggregateProvider(null!).ValidateParameters(Parameters(key).DeepClone().AsObject()));
 
     [Fact]
+    public void A_production_target_holds_the_target_only()   // the actual figure and the difference are worked out by report-operations-totals, never stored
+        => Assert.DoesNotContain(typeof(PEMS.Domain.Entities.ProductionTarget).GetProperties().Select(p => p.Name), name => name is "ActualQuantity" or "Variance" or "AchievementPercentage");
+
+    [Fact]
     public void The_correspondence_report_counts_only_the_letters_its_reader_may_read()
     {
         var sources = JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core.report-correspondence.json")))!["payload"]!["sources"]!.AsObject();
