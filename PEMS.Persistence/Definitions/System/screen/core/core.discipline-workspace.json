@@ -52,7 +52,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/dw-summary?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}",
+                    "source": "/d/dw-summary?f.id={{params.id|url}}",
                     "first": true
                   }
                 }
@@ -135,7 +135,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/dw-summary?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}",
+                    "source": "/d/dw-summary?f.id={{params.id|url}}",
                     "first": true,
                     "map": {
                       "value": "documents"
@@ -158,7 +158,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/dw-summary?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}",
+                    "source": "/d/dw-summary?f.id={{params.id|url}}",
                     "first": true,
                     "map": {
                       "value": "pending"
@@ -181,7 +181,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/dw-summary?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}",
+                    "source": "/d/dw-summary?f.id={{params.id|url}}",
                     "first": true,
                     "map": {
                       "value": "equipment"
@@ -201,7 +201,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/dw-summary?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}",
+                    "source": "/d/dw-summary?f.id={{params.id|url}}",
                     "first": true,
                     "map": {
                       "value": "vdrItems"
@@ -221,7 +221,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/dw-summary?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}",
+                    "source": "/d/dw-summary?f.id={{params.id|url}}",
                     "first": true,
                     "map": {
                       "value": "openTasks"
@@ -244,7 +244,7 @@
                 },
                 "bindings": {
                   "record": {
-                    "source": "/d/dw-summary?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}",
+                    "source": "/d/dw-summary?f.id={{params.id|url}}",
                     "first": true,
                     "map": {
                       "value": "overdueTasks"
@@ -844,15 +844,28 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "computed",
+          "provider": "rows-pipeline",
           "parameters": {
-            "query": "documents.discipline-workspace-summary",
+            "source": "dw-totals",
             "args": {
-              "id": "param:id?",
-              "projectId": "param:projectId?"
+              "id": "param:id"
             },
-            "filterRows": true
-          }
+            "permission": "DisciplineWorkspace.View",
+            "stages": [
+              {
+                "compute": {
+                  "title": "row.code + ' - ' + row.name",
+                  "documents": "row.documentsCount",
+                  "pending": "row.pendingDocumentsCount",
+                  "equipment": "row.equipmentCount",
+                  "vdrItems": "row.vDRItemsCount",
+                  "openTasks": "row.openTasksCount",
+                  "overdueTasks": "row.overdueTasksCount"
+                }
+              }
+            ]
+          },
+          "permission": "DisciplineWorkspace.View"
         }
       },
       "dw-tasks": {
@@ -920,15 +933,59 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "computed",
+          "provider": "record",
           "parameters": {
-            "query": "documents.discipline-workspace-vdr-items",
-            "args": {
-              "id": "param:id?",
-              "projectId": "param:projectId?"
+            "recordType": "vdr.item",
+            "permission": "DisciplineWorkspace.View",
+            "fields": [
+              "id",
+              "document-number",
+              "workflow-status",
+              {
+                "name": "vendor",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "$or": [
+                {
+                  "discipline": "param:id"
+                },
+                {
+                  "exists": {
+                    "model": "organization.discipline",
+                    "match": {
+                      "code": "discipline-code"
+                    },
+                    "where": {
+                      "id": "param:id"
+                    }
+                  }
+                }
+              ]
             },
-            "filterRows": true
-          }
+            "sort": [
+              "id"
+            ],
+            "limit": 50,
+            "lookups": [
+              {
+                "name": "vendorName",
+                "field": "vendor",
+                "label": "Name",
+                "labelAccess": "grid"
+              }
+            ],
+            "as": {
+              "vdrItemId": "id",
+              "documentNumber": "document-number",
+              "vendor": "vendorName",
+              "status": "workflow-status"
+            }
+          },
+          "permission": "DisciplineWorkspace.View"
         }
       }
     },

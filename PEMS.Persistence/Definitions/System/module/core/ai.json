@@ -427,7 +427,11 @@
               "document-no",
               "title",
               "status",
-              "revision-no"
+              "revision-no",
+              {
+                "name": "created-at",
+                "hidden": true
+              }
             ],
             "sort": [
               "-created-at"

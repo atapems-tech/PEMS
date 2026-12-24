@@ -33,7 +33,7 @@ public static class PemsWorkflowContracts
             new[] { S("DisciplineReview", Parallel) },
             new[] { T(null, "Start", "DisciplineReview") }),
 
-        // TechnicalQueryService: Respond passes the confirmers; Confirm closes; Reopen goes back for a new response.
+        // the actions of the model documents.technical-query: Respond passes the confirmers; Confirm closes; Reopen goes back for a new response.
         new WorkflowModuleContract(TechnicalQueryFlow.Module, TechnicalQueryFlow.Category, "TechnicalQuery",
             new[] { "Respond", "Confirm", "Reopen" },
             new[] { S("PendingResponse"), S("PendingConfirmation") },

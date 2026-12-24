@@ -141,13 +141,6 @@ public class FilesController : Controller
             return documentExists ? (true, null) : (false, "Parent document not found or inactive");
         }
 
-        if (attachment.TechnicalQueryId.HasValue)
-        {
-            var exists = await _context.Set<PEMS.Domain.Entities.TechnicalQuery>()
-                .AnyAsync(x => x.TechnicalQueryId == attachment.TechnicalQueryId.Value);
-            return exists ? (true, null) : (false, "Parent technical query not found");
-        }
-
         if (attachment.IntakeProjectId.HasValue)
         {
             // Intake: پیوست هنوز مسیریابی نشده - فقط کاربر واردشده (مطابق سطح فعلی ماژول Intake)

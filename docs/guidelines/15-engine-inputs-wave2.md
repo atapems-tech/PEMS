@@ -1587,6 +1587,26 @@ Used by the assistant, the insights, the semantic search page and the links prop
 - **`text.generate` with `optional: true`**: a missing answer does not refuse; `text` is the text of `noAnswer` or `failure`, and `answered` is `false`.
 - **`rows.read` with `optional: true`**: a source the user may not read, or that cannot be read, gives no rows.
 - **`steps-row` may use `rows.read` and `text.generate`**: a row of figures with a written summary. Read the figures of a page from a pipeline of their own, so only the summary waits for the model.
+- **Row rules, gates and conditions of a model: `{ "null": false }`**: the field is not empty (`true`: it is empty), also behind a path: `"file.intake-stage": { "null": false }`. It is the word of a source's `where`; before, a row rule refused it.
+
+## Documents: a number with fallbacks (SCRUM-1118, SCRUM-1119, batch B8b, hamid; spec tests `PEMS.Tests/Definitions/RecordNumbersTests.cs`; written, waits for the train)
+- `{field:path:else:GEN}`: the text of the path as it is stored; `GEN` (1 to 10 letters or digits) when it is empty. Also in the scope of a counter: `{counter:Doc:{field:project}:{field:discipline:else:none}:4}`. Unlike `:code:` it drops no character.
+- `{code:document-type:document-type:letters:3:DOC}`: the code of the list that fits; when none fits the first 3 letters of the text, upper-cased, and `DOC` when it has no letter. Without `letters` a text no code fits still refuses the number.
+
+## Technical queries: who takes part in the next stage (SCRUM-1118, batch B8b, hamid; spec tests `GridAndWorkflowActionTests.cs`, `TechnicalQueryShippedTests.cs`; written, waits for the train)
+- **Value `participants` of `workflow.execute`** (`WorkflowAndGridHandlers.cs`): role names separated by commas, the participants of the next stage when the flow leaves them to the run, as `participants` of `workflow.start` does for the first stage. None: the stage's own setting. `"participants": "step:answer.participants"` with `'Discipline:' + values.discipline` worked out before it.
+- Pattern "the answer goes back to the person who asked": `record.read` of the record, `person.read` of its `raised-by`, `values.compute` of the participant name, `workflow.execute` with `actAs` for the person who answers, `record.update` of the answer.
+- The files of a query are `storage.attachments` of its model, the running stage of its head is a `join` of a `workflow-rows` source. No other input.
+
+## Transmittals: typed lines as rows, and a snapshot of what was chosen (SCRUM-1119, batch B8b, hamid; spec tests `RowStepsTests.cs`, `TransmittalShippedTests.cs`; written, waits for the train)
+- **`lines` of `rows.read`, with `separator` and `cells`** (`RowsOfLines.cs`, shared with `record.create-rows`): the lines of a step value are the rows, in place of `source`. `"lines": { "of": "recipients", "limit": 1000, "separator": "|", "cells": ["name", "type", "organization", "answer"] }` gives a row of trimmed cells and `index`; a line with only empty cells is left out. Without `cells` a row is `text` and `index`, as before. Used by: action `transmittal-create`, which joins the names before the record is written (`texts` with `where`) and writes the same lines as child records after it.
+- Pattern "keep what was chosen as it is now": a `rows-pipeline` over `"id": { "in": "param:ids" }` joins the newest matching row of two more sources (the join takes the first row, so the `sort` of the joined source decides which one), and `record.create-rows` writes one child per row. Every source names the permission of the action. No other input.
+
+## Outcomes of the approvals of every record (SCRUM-1250, engineering dashboard)
+
+Used by `core.engineering-dashboard` (source `eng-dash-outcomes`); spec test `WorkflowRowsTests.cs`.
+
+- **`rows: "outcomes"` of `workflow-rows`** (`WorkflowRows.cs`): one row per record of the `objectType`: `id` (the record), `runs`, `rejected` (its decisions Reject over all runs), `firstStatus` (the status of its earliest run). It reads over every record, so it must name `permission`; join it to a source that keeps the row rules of the page.
 
 ## Page filters that may be blank, and the texts of all fitting records (SCRUM-1133)
 

@@ -819,7 +819,11 @@
             "fields": [
               "id",
               "ncr-number",
-              "equipment"
+              "equipment",
+              {
+                "name": "discipline",
+                "hidden": true
+              }
             ],
             "where": {
               "is-active": true,
@@ -833,17 +837,17 @@
             "lookups": [
               {
                 "name": "tag",
-                "from": "equipment",
+                "field": "equipment",
                 "label": "{TagNumber}"
               },
               {
                 "name": "equipmentName",
-                "from": "equipment",
+                "field": "equipment",
                 "label": "{Name}"
               },
               {
                 "name": "qc",
-                "from": "discipline",
+                "field": "discipline",
                 "label": "{Name}"
               }
             ],
@@ -963,7 +967,11 @@
               "id",
               "status",
               "planned-date",
-              "actual-date"
+              "actual-date",
+              {
+                "name": "discipline",
+                "hidden": true
+              }
             ],
             "where": {
               "is-active": true,
@@ -974,7 +982,7 @@
             "lookups": [
               {
                 "name": "disciplineName",
-                "from": "discipline",
+                "field": "discipline",
                 "label": "{Name}"
               }
             ],
@@ -1003,7 +1011,15 @@
               "id",
               "status",
               "planned-date",
-              "actual-date"
+              "actual-date",
+              {
+                "name": "discipline",
+                "hidden": true
+              },
+              {
+                "name": "vendor",
+                "hidden": true
+              }
             ],
             "where": {
               "is-active": true,
@@ -1014,12 +1030,12 @@
             "lookups": [
               {
                 "name": "disciplineName",
-                "from": "discipline",
+                "field": "discipline",
                 "label": "{Name}"
               },
               {
                 "name": "vendorName",
-                "from": "vendor",
+                "field": "vendor",
                 "label": "{Name}"
               }
             ],

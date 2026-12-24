@@ -37,12 +37,6 @@ public class DefinitionGuardTests
         return list;
     }
 
-    // guarded inside the service (the roles go in as an argument) or open to any signed-in user, exactly as the controllers they replaced
-    private static readonly HashSet<string> GuardedInTheService = new(StringComparer.Ordinal)
-    {
-        "TechnicalQuery.Raise", "TechnicalQuery.Respond", "TechnicalQuery.Confirm", "TechnicalQuery.Reopen"
-    };
-
     private static readonly string[] Models = ["JobPlan", "Crew", "MaintenancePlan", "Contract", "Tender", "Meeting", "Inspection", "Finding", "ShiftHandover", "Permit", "WorkRequest", "TechnicalQuery"];
 
     [Fact]
@@ -57,7 +51,7 @@ public class DefinitionGuardTests
             var p = payload["parameters"]!.AsObject();
             var model = (string)p["model"]!;
             var name = model + "." + (string)p["action"]!;
-            if (!Models.Contains(model) || GuardedInTheService.Contains(name)) continue;
+            if (!Models.Contains(model)) continue;
             var op = operations.Get(model, (string)p["action"]!);
             if (op is null) { open.Add(key + ": unknown operation " + name); continue; }
             if (string.IsNullOrWhiteSpace((string?)payload["permission"]) && string.IsNullOrWhiteSpace(op.Permission) && op.Roles.Count == 0) open.Add(key + " -> " + name);

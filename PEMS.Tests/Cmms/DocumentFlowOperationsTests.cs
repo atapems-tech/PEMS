@@ -9,79 +9,18 @@ using PEMS.Web.Functions.Documents;
 namespace PEMS.Tests.Cmms;
 
 /// <summary>
-/// SCRUM-684, 686, 732: the revision history, the document approval queue and the OCR queue are operations (the pages are definitions). This keeps what the controller tests proved: the deterministic order, the
+/// SCRUM-684, 686, 732: the revision history and the document approval queue are operations (the pages are definitions). This keeps what the controller tests proved: the deterministic order, the
 /// status filter, the global counts, the document number without an include, the two waiting stages of the queue, the thirty rows of the history, and the permissions that guarded the old actions (now the floor
 /// of the operation and the settings of the shipped actions).
 /// </summary>
 public class DocumentFlowOperationsTests
 {
-    private static int _nextId = 1000;
-
     private static PEMS.Persistence.Context.PEMSDbContext Create(string name) => PemsDbContextFactory.CreateInMemory("DocumentFlow_" + name);
-
-    private static DocumentAttachment Attachment(string fileName, DateTime uploadDate, string status = "Pending") => new()
-    {
-        AttachmentId = _nextId++, FileName = fileName, FileExtension = ".pdf", FilePath = "/uploads/" + fileName, AIStatus = status, UploadDate = uploadDate, IsActive = true
-    };
 
     private static EngineeringDocument Document(int id, string no, string status, DateTime created) => new()
     {
         DocumentId = id, DocumentNo = no, Title = "T-" + no, DocumentType = "Datasheet", ProjectId = 1, Status = status, IsActive = true, CreatedDate = created, ModifiedDate = created
     };
-
-    // ------------------------------------------------------------ OCR queue
-    [Fact]
-    public async Task Queue_SameUploadDate_KeepsTheSameOrderTwice()
-    {
-        var ctx = Create(nameof(Queue_SameUploadDate_KeepsTheSameOrderTwice));
-        for (var i = 0; i < 10; i++) ctx.DocumentAttachments.Add(Attachment($"file{i}.pdf", DateTime.Today));
-        await ctx.SaveChangesAsync();
-
-        var first = await DocumentFlowReads.QueueAsync(ctx);
-        var second = await DocumentFlowReads.QueueAsync(ctx);
-
-        Assert.Equal(first.Select(x => x.AttachmentId), second.Select(x => x.AttachmentId));
-        Assert.Equal(10, first.Count);
-    }
-
-    [Fact]
-    public async Task Queue_StatusFilter_ShowsOnlyThatStatus()
-    {
-        var ctx = Create(nameof(Queue_StatusFilter_ShowsOnlyThatStatus));
-        ctx.DocumentAttachments.Add(Attachment("a.pdf", DateTime.Today, "Completed"));
-        ctx.DocumentAttachments.Add(Attachment("b.pdf", DateTime.Today, "Failed"));
-        await ctx.SaveChangesAsync();
-
-        var rows = await DocumentFlowReads.QueueAsync(ctx, "Completed");
-
-        Assert.Equal("a.pdf", Assert.Single(rows).FileName);
-    }
-
-    [Fact]
-    public async Task Counts_AreGlobal_AndMissingStatusesAreZero()
-    {
-        var ctx = Create(nameof(Counts_AreGlobal_AndMissingStatusesAreZero));
-        ctx.DocumentAttachments.Add(Attachment("a.pdf", DateTime.Today, "Completed"));
-        ctx.DocumentAttachments.Add(Attachment("b.pdf", DateTime.Today, "Completed"));
-        ctx.DocumentAttachments.Add(Attachment("c.pdf", DateTime.Today, "Failed"));
-        await ctx.SaveChangesAsync();
-
-        var counts = await DocumentFlowReads.CountsAsync(ctx);
-
-        Assert.Equal(new OcrCounts(0, 0, 2, 1), counts);
-    }
-
-    [Fact]
-    public async Task Queue_DocumentNo_IsFilledWithoutAnInclude()
-    {
-        var ctx = Create(nameof(Queue_DocumentNo_IsFilledWithoutAnInclude));
-        ctx.EngineeringDocuments.Add(Document(1, "DOC-001", "Draft", DateTime.Today));
-        var attachment = Attachment("a.pdf", DateTime.Today); attachment.DocumentId = 1;
-        ctx.DocumentAttachments.Add(attachment);
-        await ctx.SaveChangesAsync();
-
-        Assert.Equal("DOC-001", Assert.Single(await DocumentFlowReads.QueueAsync(ctx)).DocumentNo);
-    }
 
     // ------------------------------------------------------------ approval queue
     [Fact]
@@ -145,36 +84,24 @@ public class DocumentFlowOperationsTests
     public void TheOperationsKeepTheFloorOfTheOldController(string model, string action, string permission)
         => Assert.Equal(permission, Catalog.Get(model, action)!.Permission);
 
-    /// <summary>SCRUM-1320: the OCR reads moved to the module documents and keep the floor of the old controller; the revision and approval reads named none.</summary>
+    /// <summary>SCRUM-1320: the revision and approval reads moved to the module documents and name no permission, as before.</summary>
     [Fact]
     public void TheNamedQueriesKeepTheFloorOfTheOldController()
     {
-        Assert.Equal("OCRProcessing.View", new OcrQueueQuery().Permission(new Dictionary<string, object?>()));
-        Assert.Equal("OCRProcessing.View", new OcrCountsQuery().Permission(new Dictionary<string, object?>()));
         Assert.Null(new DocumentRevisionsQuery().Permission(new Dictionary<string, object?>()));
         Assert.Null(new DocumentPendingQuery().Permission(new Dictionary<string, object?>()));
         Assert.Null(new DocumentWorkflowHistoryQuery().Permission(new Dictionary<string, object?>()));
     }
 
-    /// <summary>SCRUM-1320: the three screens read the named queries (the shipped sources name them).</summary>
+    /// <summary>SCRUM-1320: the two screens read the named queries (the shipped sources name them).</summary>
     [Theory]
     [InlineData("document-pending", "documents.pending")]
     [InlineData("document-history", "documents.workflow-history")]
-    [InlineData("ocr-queue", "documents.ocr-queue")]
-    [InlineData("ocr-counts", "documents.ocr-counts")]
     public void TheScreensReadTheNamedQueries(string source, string query)
     {
         var payload = Shipped("data-source", source);
         Assert.Equal("computed", (string?)payload["provider"]);
         Assert.Equal(query, (string?)payload["parameters"]!["query"]);
-    }
-
-    [Fact]
-    public void TheRetryButtonRunsTheAnalysisWithTheRightItHad()
-    {
-        var payload = Shipped("action", "ocr-retry");
-        Assert.Equal("OCRProcessing.Create", (string?)payload["permission"]);
-        Assert.Equal("ai-file-analyse", (string?)payload["parameters"]!["steps"]![0]!["parameters"]!["action"]);
     }
 
     [Fact]

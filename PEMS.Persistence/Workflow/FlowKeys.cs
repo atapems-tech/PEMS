@@ -15,7 +15,7 @@ public static class EngineeringDocumentFlow
     public static string DisciplineRole(int disciplineId) => $"{DisciplineRolePrefix}{disciplineId}";
 }
 
-/// <summary>flow documents.technical-query-response.</summary>
+/// <summary>flow documents.technical-query-response, run by the actions of the model documents.technical-query.</summary>
 public static class TechnicalQueryFlow
 {
     public const string Module = "TechnicalQuery";

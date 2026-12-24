@@ -15,44 +15,6 @@ namespace PEMS.Tests.Definitions;
 public class Wave2gVdrTests
 {
     [Fact]
-    public async Task The_totals_of_a_discipline_count_its_vendor_documents_by_id_or_by_the_raw_code_active_or_not()
-    {
-        using var db = PemsDbContextFactory.CreateInMemory(nameof(The_totals_of_a_discipline_count_its_vendor_documents_by_id_or_by_the_raw_code_active_or_not));
-        db.Disciplines.AddRange(new Discipline { DisciplineId = 1, Code = "ME", Name = "Mechanical", IsActive = true }, new Discipline { DisciplineId = 2, Code = "EL", Name = "Electrical", IsActive = true });
-        await db.SaveChangesAsync();
-        var rows = new FakeRecordRows();
-        rows.Add("vdr.item", 1, ("discipline", 1), ("is-active", true));
-        rows.Add("vdr.item", 2, ("discipline-code", "ME"), ("is-active", true));
-        rows.Add("vdr.item", 3, ("discipline", 1), ("is-active", false));   // inactive: the total always counted it
-        rows.Add("vdr.item", 4, ("discipline", 2), ("is-active", true));
-
-        var all = await DisciplineWorkspaceReads.WorkspacesAsync(db, rows);
-
-        Assert.Equal(3, all.Single(d => d.Code == "ME").VDRItemsCount);
-        Assert.Equal(1, all.Single(d => d.Code == "EL").VDRItemsCount);
-    }
-
-    [Fact]
-    public async Task The_vendor_documents_of_a_discipline_are_the_active_ones_with_the_vendor_name_and_at_most_fifty()
-    {
-        using var db = PemsDbContextFactory.CreateInMemory(nameof(The_vendor_documents_of_a_discipline_are_the_active_ones_with_the_vendor_name_and_at_most_fifty));
-        db.Disciplines.Add(new Discipline { DisciplineId = 1, Code = "ME", Name = "Mechanical", IsActive = true });
-        db.Vendors.Add(new Vendor { VendorId = 7, Name = "Acme" });
-        await db.SaveChangesAsync();
-        var rows = new FakeRecordRows();
-        for (var i = 1; i <= 60; i++) rows.Add("vdr.item", i, ("discipline", 1), ("is-active", true), ("document-number", "D-" + i), ("vendor", 7), ("workflow-status", "Planned"), ("project", 1));
-        rows.Add("vdr.item", 99, ("discipline", 1), ("is-active", false), ("document-number", "OLD"), ("vendor", 7));
-
-        var list = await DisciplineWorkspaceReads.VdrItemsAsync(db, rows, 1);
-
-        Assert.Equal(50, list.Count);
-        Assert.All(list, r => Assert.Equal("Acme", r.Vendor));
-        Assert.DoesNotContain(list, r => r.DocumentNumber == "OLD");
-        Assert.Empty(await DisciplineWorkspaceReads.VdrItemsAsync(db, rows, 1, projectId: 2));
-        Assert.Empty(await DisciplineWorkspaceReads.VdrItemsAsync(db, rows, 404));   // no row for an unknown discipline
-    }
-
-    [Fact]
     public async Task The_fake_rows_keep_the_where_grammar_the_services_use()
     {
         var rows = new FakeRecordRows();

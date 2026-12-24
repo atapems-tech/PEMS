@@ -140,12 +140,14 @@ public sealed class GridAndWorkflowActionTests
     private sealed class Runtime(WorkflowInstanceDto? instance) : IWorkflowRuntime
     {
         public (int Id, string Action, int? Employee, string? Comment)? Executed;
+        public IReadOnlyList<string>? Next;
         public Exception? Throws;
         public Task<int> StartInstanceAsync(string module, string businessObjectType, int businessObjectId, string workflowCategory, int? projectId, int? initiatedByEmployeeId, IReadOnlyList<string>? firstStageParticipantRoles = null) => throw new NotSupportedException();
         public Task ExecuteActionAsync(int workflowInstanceId, string actionType, int? actorEmployeeId, IReadOnlyList<string> actorRoles, string? comment, string? ipAddress, string? userAgent, IReadOnlyList<string>? nextStageParticipantRoles = null)
         {
             if (Throws is not null) throw Throws;
             Executed = (workflowInstanceId, actionType, actorEmployeeId, comment);
+            Next = nextStageParticipantRoles;
             return Task.CompletedTask;
         }
         public Task<WorkflowInstanceDto?> GetInstanceAsync(string businessObjectType, int businessObjectId) => Task.FromResult(instance);
@@ -214,6 +216,15 @@ public sealed class GridAndWorkflowActionTests
         var outcome = await Handler(runtime, new ReadModel(Approve())).ExecuteAsync(Invoke(("instanceId", "5"), ("actionType", "Approve"), ("comment", "  fine  ")), CancellationToken.None);
         Assert.True(outcome.Ok);
         Assert.Equal((5, "Approve", (int?)null, "fine"), runtime.Executed!.Value);
+        Assert.Null(runtime.Next);   // no participants: the next stage keeps its own setting
+    }
+
+    [Fact]
+    public async Task SCRUM_1118_the_value_participants_names_the_roles_of_the_next_stage()
+    {
+        var runtime = new Runtime(Instance());
+        Assert.True((await Handler(runtime, new ReadModel(Approve())).ExecuteAsync(Invoke(("instanceId", "5"), ("actionType", "Approve"), ("participants", "Unit:3, Unit:4,unit:3")), CancellationToken.None)).Ok);
+        Assert.Equal(["Unit:3", "Unit:4"], runtime.Next);
     }
 
     [Fact]

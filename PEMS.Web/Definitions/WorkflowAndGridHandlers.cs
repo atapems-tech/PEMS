@@ -103,7 +103,9 @@ public sealed class WorkflowExecuteAction(IServiceScopeFactory scopes) : IAction
         if (action is null) return ActionOutcome.Refused(Msg($"The action \"{actionType}\" is not available to you at the current stage.", $"اقدام «{actionType}» در مرحله‌ی جاری برای شما در دسترس نیست."));
         if (!action.IsAllowed) return ActionOutcome.Refused(Msg($"The action \"{actionType}\" is not allowed ({action.DeniedReason}).", $"اقدام «{actionType}» مجاز نیست ({action.DeniedReason})."));
 
-        try { await runtime.ExecuteActionAsync(instanceId, actionType, employeeId, roles, comment, invocation.IpAddress, invocation.UserAgent); }
+        // SCRUM-1118: the value participants names the roles of the next stage, for a flow that leaves them to the run (as participants of workflow.start does for the first stage)
+        var next = WorkflowStartAction.ParticipantsOf(invocation.Values.GetValueOrDefault(WorkflowStartAction.Participants));
+        try { await runtime.ExecuteActionAsync(instanceId, actionType, employeeId, roles, comment, invocation.IpAddress, invocation.UserAgent, next); }
         catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException)
         {
             return ActionOutcome.Refused(TranslatableText.Literal(ex.Message));

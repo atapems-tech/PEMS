@@ -53,7 +53,7 @@ public static class ShippedSteps
             .AddSingleton<IEnumerable<IActionHandler>>(sp =>
             {
                 var scopes = sp.GetRequiredService<IServiceScopeFactory>();
-                return [new EntityReadAction(scopes, EntityCatalog.Default()), new ValuesComputeStep(), .. InMemoryRecordSteps.All(scopes)];
+                return [new EntityReadAction(scopes, EntityCatalog.Default()), new ValuesComputeStep(), new PersonReadStep(scopes), .. InMemoryRecordSteps.All(scopes)];
             }).BuildServiceProvider();
         return await new StepsAction(services, new Undoing(db)).ExecuteAsync(new ActionInvocation(
             values.ToDictionary(v => v.Name, v => Convert.ToString(v.Value, CultureInfo.InvariantCulture)), "en", roles, userName, parameters, null, null), default);

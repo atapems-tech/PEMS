@@ -237,3 +237,4 @@ Checked against the code of main on 2026-12-24. R3 is gone: the refusals of the 
 | AI12 | Limitation | The assistant got every linked record of an equipment or document as text | It gets the first 1000 characters of each list | accept? |
 | AI13 | Improvement | The suggestion of an NCR pattern and the errors of the assistant were in Persian only | They follow the language | - |
 | AI14 | Limitation | The suggestion of an NCR pattern repeated the number of NCRs | The number stands in its own column only | accept? |
+| AI15 | Limitation (closes a gap) | The type and status filters of the AI search listed the values of all documents | They list the values of the documents the user may see | accept? |

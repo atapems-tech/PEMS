@@ -146,10 +146,10 @@ public class PemsWorkflowContractTests : IDisposable
         static string Const(Type t, string name) => (string)t.GetField(name, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static)!.GetRawConstantValue()!;
 
         Assert.Equal(Const(typeof(DocumentWorkflowService), "BusinessObjectType"), Contract("EngineeringDocument", "Approval").EntityType);
-        Assert.Equal(Const(typeof(TechnicalQueryService), "BusinessObjectType"), Contract("TechnicalQuery", "Response").EntityType);
-        // SCRUM-1350: the discipline review is started by the steps of the shipped action, under the object type they name
-        var start = ShippedDefinitions.Payload("action", "work-order-request-review")["parameters"]!["steps"]!.AsArray().Single(s => (string?)s!["handler"] == "workflow.start")!;
-        Assert.Equal((string?)start["parameters"]!["objectType"], Contract("WorkOrder", "MultiDisciplineReview").EntityType);
+        // SCRUM-1350, SCRUM-1118: these are started by the steps of the shipped actions, under the object type they name
+        static string? Started(string action) => (string?)ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]!.AsArray().Single(s => (string?)s!["handler"] == "workflow.start")!["parameters"]!["objectType"];
+        Assert.Equal(Started("tq-raise"), Contract("TechnicalQuery", "Response").EntityType);
+        Assert.Equal(Started("work-order-request-review"), Contract("WorkOrder", "MultiDisciplineReview").EntityType);
         await Task.CompletedTask;
     }
 

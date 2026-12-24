@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-24 - SCRUM-1378: less code, efficient, as simple as possible (hamid)
+
+### Added
+
+- SCRUM-1378: guideline 10 section 0.2d and `tools/module-guard/simple.py`; the module guard is red for a new file that is not simple and for a change that leaves the edited code less simple in sum.
+
 ## 2026-12-24 - SCRUM-1371: every edit improves the file, stored file audit (hamid)
 
 ### Added
