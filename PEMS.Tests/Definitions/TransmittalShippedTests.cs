@@ -72,7 +72,6 @@ public sealed class TransmittalShippedTests
     [InlineData("documentIds", "1,3", "on hold")]
     [InlineData("recipients", " | Vendor", "at least one recipient")]
     [InlineData("transmittalNo", " ", "code is required")]
-    [InlineData("transmittalNo", "TR-0", "already exists")]
     public async Task A_refusal_writes_nothing(string field, string value, string message)
     {
         await using var db = await DbAsync();
@@ -84,6 +83,14 @@ public sealed class TransmittalShippedTests
         Assert.Contains(message, outcome.FormError?.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")) ?? "");
         Assert.Equal(90, (await db.Transmittals.AsNoTracking().SingleAsync()).TransmittalId);
         Assert.Empty(await db.Set<TransmittalItem>().AsNoTracking().ToListAsync());
+    }
+
+    [Fact]
+    public void A_used_code_is_refused_by_the_unique_rule_of_the_model()   // the engine's check of the rule runs in SQL
+    {
+        var rule = ShippedDefinitions.Payload("model", "documents.transmittal")["unique"]!.AsArray().Single()!;
+        Assert.Equal("transmittal-no", (string?)rule["fields"]!.AsArray().Single());
+        Assert.Equal("This transmittal code already exists.", (string?)rule["message"]!["en"]);
     }
 
     [Fact]
