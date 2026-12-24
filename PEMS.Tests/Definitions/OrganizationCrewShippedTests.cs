@@ -6,7 +6,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): light spec tests of the two engine parts the crews needed (a grid count list of composed texts, the section guard as steps) and of the shipped models
+/// SCRUM-1250 (ERP round 1): light spec tests of the two engine parts the crews needed (a grid count list of composed texts, the phase as steps) and of the shipped models
 /// organization.crew and organization.crew-member that replace CrewService, its interface and the five CrewAdmin operations. No database.
 /// </summary>
 public sealed class OrganizationCrewShippedTests
@@ -54,24 +54,22 @@ public sealed class OrganizationCrewShippedTests
     }
 
     [Fact]
-    public void The_section_guard_steps_name_a_section_and_an_action_and_pass_a_record_without_an_owner_only_when_optional()
+    public void The_phase_steps_name_a_part_and_an_action_and_pass_a_record_without_an_owner_only_when_optional()
     {
-        var check = new SectionGuardCheckStep(null!);
-        var record = new SectionGuardRecordStep(null!);
+        var check = new PhaseCheckStep(null!);
+        var record = new PhaseRecordStep(null!);
 
-        Assert.Empty(check.ValidateParameters(Json("""{ "section": "Crew", "action": "Add", "optional": true }""")));
-        Assert.Empty(record.ValidateParameters(Json("""{ "section": "Crew", "action": "Remove", "audit": "Active=false", "before": "Id={id}" }""")));
-        Assert.Contains(check.ValidateParameters(Json("""{ "section": "Nowhere", "action": "Add" }""")), e => e.Pointer == "/section");
-        Assert.Contains(check.ValidateParameters(Json("""{ "section": "Crew", "action": "Paint" }""")), e => e.Pointer == "/action");
-        Assert.Contains(check.ValidateParameters(Json("""{ "section": "Crew", "action": "Add", "audit": "x" }""")), e => e.Pointer == "/audit");   // the check writes no line
-        Assert.Contains(check.ValidateParameters(null), e => e.Code == "required");
+        Assert.Empty(check.ValidateParameters(Json("""{ "recordType": "work.work-order", "part": "Crew", "action": "Add", "optional": true }""")));
+        Assert.Empty(record.ValidateParameters(Json("""{ "recordType": "work.work-order", "part": "Crew", "action": "Remove", "audit": "Active=false", "before": "Id={id}" }""")));
+        Assert.NotEmpty(check.ValidateParameters(Json("""{ "recordType": "work.work-order", "part": "Crew", "action": "Paint" }""")));
+        Assert.NotEmpty(check.ValidateParameters(Json("""{ "recordType": "work.work-order", "part": "Crew", "action": "Add", "audit": "x" }""")));   // the check writes no line
 
-        var none = new Dictionary<string, string?> { ["workOrderId"] = "" };
-        var owned = new Dictionary<string, string?> { ["workOrderId"] = "12" };
-        Assert.True(SectionGuardStep.Skips(Json("""{ "section": "Crew", "action": "Add", "optional": true }"""), none));
-        Assert.False(SectionGuardStep.Skips(Json("""{ "section": "Crew", "action": "Add", "optional": true }"""), owned));
-        Assert.False(SectionGuardStep.Skips(Json("""{ "section": "Crew", "action": "Add" }"""), none));
-        Assert.Equal("Code=A; Name=", OperationSectionGuard.Fill("Code={code}; Name={name}", new Dictionary<string, object?> { ["code"] = "A" }));
+        var none = new Dictionary<string, string?> { ["recordId"] = "" };
+        var owned = new Dictionary<string, string?> { ["recordId"] = "12" };
+        var optional = Json("""{ "recordType": "work.work-order", "part": "Crew", "action": "Add", "optional": true }""");
+        Assert.True(PhaseGuardStep.Skips(optional, none));
+        Assert.False(PhaseGuardStep.Skips(optional, owned));
+        Assert.False(PhaseGuardStep.Skips(Json("""{ "recordType": "work.work-order", "part": "Crew", "action": "Add" }"""), none));
     }
 
     [Fact]
@@ -104,14 +102,14 @@ public sealed class OrganizationCrewShippedTests
         Assert.Equal(permission, payload["permission"]!.GetValue<string>());
         Assert.False(payload["parameters"]!["transaction"]!.GetValue<bool>());
         var handlers = Handlers(action);
-        Assert.True(Array.IndexOf(handlers, "section-guard.check") < Array.FindIndex(handlers, h => h is "record.create" or "record.save" or "record.update-where"), action);   // the guard decides before any write
-        Assert.Equal("section-guard.record", handlers[^1]);
+        Assert.True(Array.IndexOf(handlers, "phase.check") < Array.FindIndex(handlers, h => h is "record.create" or "record.save" or "record.update-where"), action);   // the guard decides before any write
+        Assert.Equal("phase.record", handlers[^1]);
     }
 
     [Fact]
     public void A_member_is_one_row_per_crew_and_person_refused_while_active_and_joined_again_otherwise()
     {
-        Assert.Equal(new[] { "record.read", "section-guard.check", "record.measure", "record.save", "record.update-where", "section-guard.record" }, Handlers("crew-add-member"));
+        Assert.Equal(new[] { "record.read", "phase.check", "record.measure", "record.save", "record.update-where", "phase.record" }, Handlers("crew-add-member"));
         var save = Steps("crew-add-member")[3]!;
         Assert.Equal(new[] { "crew", "employee" }, save["parameters"]!["key"]!.AsArray().Select(k => k!.GetValue<string>()));
         Assert.Equal("update", save["parameters"]!["onExisting"]!.GetValue<string>());

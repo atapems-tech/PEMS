@@ -302,11 +302,11 @@ public sealed class ModelViewsTests
     [Fact]
     public async Task The_move_checks_run_in_the_old_order_and_the_first_refusal_wins()
     {
-        // operation.invoke runs the section guard before the service; ScheduleWorkOrderAsync then checks finish > start, the row, the instance, status and discipline (guards), the actor (the named
+        // operation.invoke runs the phase guard before the service; ScheduleWorkOrderAsync then checks finish > start, the row, the instance, status and discipline (guards), the actor (the named
         // check), then writes. A day move reads the row first (MoveDay's "Not found"), because its new finish comes from the row; a lane move has no span to check.
-        Assert.Equal(new[] { "section-guard", "duration", "row", "deny", "guards", "check", "write" }, ModelViews.MoveSteps("span"));
-        Assert.Equal(new[] { "section-guard", "row", "duration", "deny", "guards", "check", "write" }, ModelViews.MoveSteps("day"));
-        Assert.Equal(new[] { "section-guard", "row", "deny", "guards", "check", "write" }, ModelViews.MoveSteps("lane"));
+        Assert.Equal(new[] { "phase-guard", "duration", "row", "deny", "guards", "check", "write" }, ModelViews.MoveSteps("span"));
+        Assert.Equal(new[] { "phase-guard", "row", "duration", "deny", "guards", "check", "write" }, ModelViews.MoveSteps("day"));
+        Assert.Equal(new[] { "phase-guard", "row", "deny", "guards", "check", "write" }, ModelViews.MoveSteps("lane"));
         Assert.Empty(ModelViews.MoveSteps("diagonal"));
 
         var ran = new List<string>();
@@ -318,7 +318,7 @@ public sealed class ModelViewsTests
             return Task.FromResult(s switch { "duration" => duration, "guards" => guards, _ => null });
         });
         Assert.Equal(("duration", duration), (step, refusal));
-        Assert.Equal(new[] { "section-guard", "duration" }, ran);   // nothing after the first refusal runs, the write least of all
+        Assert.Equal(new[] { "phase-guard", "duration" }, ran);   // nothing after the first refusal runs, the write least of all
 
         ran.Clear();
         var (none, noRefusal) = await ModelViews.RunStepsAsync(ModelViews.MoveSteps("lane"), s => { ran.Add(s); return Task.FromResult<TranslatableText?>(null); });
@@ -461,18 +461,18 @@ public sealed class ModelViewsTests
         Assert.Equal("The action is not set up.", DefaultTexts.In((await ViewMoveAction.NamedCheckAsync(allowing, "desk.other", MoveCall(allowing), default))!, "en"));
     }
 
-    private sealed class SectionGuard : IWorkOrderSectionGuard
+    private sealed class RefusingPhases : IRecordPhaseAccess
     {
-        public List<(int WorkOrder, WoSection Section, WoSectionAction Action)> Asked { get; } = [];
+        public List<(string Model, int? Record, string Part, string Action)> Asked { get; } = [];
 
-        public Task<WoGuardResult> AuthorizeAsync(int workOrderId, WoSection section, WoSectionAction action, WoCaller caller, string? reason = null, string? recordRef = null)
+        public Task<PhaseDecision> AuthorizeAsync(string recordType, int? recordId, string part, string action, PhaseCaller caller, string? reason = null, string? recordRef = null)
         {
-            Asked.Add((workOrderId, section, action));   // the real guard logs each refusal itself (WorkOrderChangeLog)
-            return Task.FromResult(new WoGuardResult(false, "phase", "زمان‌بندی در این مرحله مجاز نیست.", "Scheduling is not allowed in this phase.", WoPhase.Execution, 409));
+            Asked.Add((recordType, recordId, part, action));   // the real service logs each refusal itself (the log of the model)
+            return Task.FromResult(new PhaseDecision(false, "phase", new PhaseText("Scheduling is not allowed in this phase.", "زمان‌بندی در این مرحله مجاز نیست."), "Execution", 409));
         }
 
-        public Task RecordChangeAsync(int workOrderId, WoSection section, WoSectionAction action, WoCaller caller, string? recordRef, string? reason, string? before, string? after) => Task.CompletedTask;
-        public Task<WoSectionPage?> GetPageAsync(int workOrderId, WoCaller caller) => Task.FromResult<WoSectionPage?>(null);
+        public Task RecordChangeAsync(string recordType, int recordId, string part, string action, PhaseCaller caller, string? recordRef, string? reason, string? before, string? after) => Task.CompletedTask;
+        public Task<PhasePage?> PageAsync(string recordType, int recordId, IReadOnlyCollection<string> roles) => Task.FromResult<PhasePage?>(null);
     }
 
     private const string Scheduled = """
@@ -485,26 +485,26 @@ public sealed class ModelViewsTests
         { "recordType": "desk.ticket", "start": "planned-start", "end": "planned-finish", "mode": "day",
           "guards": [ { "when": "planned-start == null", "message": { "en": "Not planned.", "fa": "برنامه‌ریزی نشده." } } ],
           "check": "desk.check-scheduler",
-          "sectionGuard": { "section": "Schedule", "action": "Edit", "workOrderId": "field:id", "audit": "Date={date}" } }
+          "phaseGuard": { "recordType": "desk.ticket", "part": "Schedule", "action": "Edit", "recordId": "field:id", "audit": "Date={date}" } }
         """)!.AsObject();
 
     [Fact]
-    public async Task The_section_guard_runs_first_and_its_refusal_stops_the_move()
+    public async Task The_phase_guard_runs_first_and_its_refusal_stops_the_move()
     {
-        // ruling 2: the section guard before the row; the in-memory database has no model table, so reaching the row would fail
-        var guard = new SectionGuard();
+        // ruling 2: the phase guard before the row; the in-memory database has no model table, so reaching the row would fail
+        var guard = new RefusingPhases();
         var provider = new ServiceCollection()
             .AddScoped(_ => PemsDbContextFactory.CreateInMemory("view-move-" + Guid.NewGuid().ToString("N")))
             .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("model", "desk.ticket", "core", 1, Scheduled, "h1", """{ "en": "Ticket", "fa": "تیکت" }""")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
-            .AddSingleton<IWorkOrderSectionGuard>(guard)
+            .AddSingleton<IRecordPhaseAccess>(guard)
             .AddScoped<RecordTypeRegistry>()
             .BuildServiceProvider();
         var outcome = await new ViewMoveAction(provider.GetRequiredService<IServiceScopeFactory>()).ExecuteAsync(
             new ActionInvocation(new Dictionary<string, string?> { ["id"] = "42", ["date"] = "2026-03-04", ["version"] = "00000000000007D1" }, "en", ["Desk.Planner"], "desk.planner", DayMove()), default);
         Assert.False(outcome.Ok);
         Assert.Equal("Scheduling is not allowed in this phase.", DefaultTexts.In(outcome.FormError!, "en"));
-        Assert.Equal((42, WoSection.Schedule, WoSectionAction.Edit), Assert.Single(guard.Asked));
+        Assert.Equal(("desk.ticket", (int?)42, "Schedule", "Edit"), Assert.Single(guard.Asked));
     }
 
     [Fact]
@@ -513,12 +513,12 @@ public sealed class ModelViewsTests
         var action = new ViewMoveAction(null!);
         Assert.Empty(action.ValidateParameters(DayMove()));
         Assert.Empty(action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "lane": "assigned-team", "mode": "lane" }""")!.AsObject()));
-        var errors = action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "range", "guards": "x", "check": 3, "sectionGuard": { "section": "Nowhere", "action": "Edit", "workOrderId": "field:id" } }""")!.AsObject())
+        var errors = action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "range", "guards": "x", "check": 3, "phaseGuard": { "recordType": "desk.ticket", "part": "No where", "action": "Edit", "recordId": "field:id" } }""")!.AsObject())
             .Select(e => e.Pointer).ToList();
         Assert.Contains("/mode", errors);
         Assert.Contains("/guards", errors);
         Assert.Contains("/check", errors);
-        Assert.Contains("/sectionGuard/section", errors);
+        Assert.Contains("/phaseGuard/part", errors);
         Assert.Contains("/lane", action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "lane" }""")!.AsObject()).Select(e => e.Pointer));
         Assert.Equal(ScreenViews.MoveHandler, action.Key);
 

@@ -20,8 +20,10 @@ namespace PEMS.Web.Definitions;
 //       five rows that were refused.
 // Each row is one run of the chosen action through the action executor: its own permission, gate, checks and transaction, so one failing row does not stop the others.
 // The answer returns done, failed and failedLabels (comma separated); an unknown choice answers "unknown"; no id, or more than max, is refused.
+// SCRUM-1350: or the rows come from a grid data source and one action runs for each: "source", "args", "maxRows", "action", "partial" (RecordBulkSource).
 
-public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, ActionInvocation, CancellationToken, Task<bool>>? run = null) : IActionHandler
+public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, ActionInvocation, CancellationToken, Task<bool>>? run = null,
+    Func<ActionInvocation, CancellationToken, Task<(IReadOnlyList<Dictionary<string, object?>> Rows, ActionOutcome? Refused)>>? read = null) : IActionHandler
 {
     public const string HandlerKey = "record.bulk";
     public const int DefaultMax = 200, MaxMax = 500, MaxActions = 16, MaxReasons = 5;
@@ -36,14 +38,16 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         var errors = new List<DefinitionFieldError>();
         if (parameters is null) return [new("", "required", "Def_Err_Required", "record.bulk needs ids, choose and actions.")];
         foreach (var p in parameters) if (!Properties.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of record.bulk."));
-        foreach (var name in new[] { "ids", "choose" })
+        RecordBulkSource.Check(parameters, errors);   // SCRUM-1350
+        var fromSource = RecordBulkSource.Is(parameters);
+        if (!fromSource) foreach (var name in new[] { "ids", "choose" })
             if (!IsValueName(EntityJson.Str(parameters[name]))) errors.Add(new("/" + name, "required", "Def_Err_Required", $"{name} is the name of a posted value."));
         if (parameters["max"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var m) && m is >= 1 and <= MaxMax)) errors.Add(new("/max", "out-of-range", "Def_Err_Range", $"max is a whole number from 1 to {MaxMax}."));
-        if (parameters["actions"] is not JsonObject actions || actions.Count is 0 or > MaxActions || actions.Any(a => !IsValueName(a.Key) || EntityJson.Str(a.Value) is not { Length: > 0 and <= 200 }))
+        if (!fromSource && (parameters["actions"] is not JsonObject actions || actions.Count is 0 or > MaxActions || actions.Any(a => !IsValueName(a.Key) || EntityJson.Str(a.Value) is not { Length: > 0 and <= 200 })))
             errors.Add(new("/actions", "required", "Def_Err_Required", $"actions is an object of 1 to {MaxActions} entries: a choice to the key of an action definition."));
         if (parameters["pass"] is { } pass && (pass is not JsonObject passed || passed.Any(x => !IsValueName(x.Key) || x.Key == "id" || !IsValueName(EntityJson.Str(x.Value)))))
             errors.Add(new("/pass", "wrong-type", "Def_Err_Type", "pass is an object: a value of the inner action to the posted value it takes (the id is always passed)."));
-        if (parameters["label"] is { } label && (label is not JsonObject l || l.Count != 2 || !RecordSql.IsTypeKey(EntityJson.Str(l["recordType"])) || !RecordSql.IsName(EntityJson.Str(l["field"]))))
+        if (!fromSource && parameters["label"] is { } label && (label is not JsonObject l || l.Count != 2 || !RecordSql.IsTypeKey(EntityJson.Str(l["recordType"])) || !RecordSql.IsName(EntityJson.Str(l["field"]))))
             errors.Add(new("/label", "wrong-type", "Def_Err_Type", "label is { recordType, field }: what a failed row is called in the answer."));
         if (parameters["results"] is { } results)   // SCRUM-1080
         {
@@ -79,6 +83,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
+        if (p is not null && RecordBulkSource.Is(p)) return await ExecuteSourceAsync(p, invocation, ct);   // SCRUM-1350
         if (p is null || p["actions"] is not JsonObject actions) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
         var max = p["max"] is JsonValue mv && mv.TryGetValue<int>(out var m) && m is >= 1 and <= MaxMax ? m : DefaultMax;
         var ids = Ids(invocation.Values.GetValueOrDefault(EntityJson.Str(p["ids"]) ?? ""));
@@ -88,15 +93,13 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         if (EntityJson.Str(actions[choice]) is not { } actionKey)
             return ActionOutcome.Refused(p["unknown"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This action is not known.", "این کنش شناخته‌شده نیست."));
 
-        var passed = new Dictionary<string, string?>(StringComparer.Ordinal);
-        foreach (var (target, source) in p["pass"] as JsonObject ?? []) passed[target] = invocation.Values.GetValueOrDefault(EntityJson.Str(source) ?? "");
+        var passed = Passed(p, invocation);
         var failed = new List<int>();
         var reasons = new List<TranslatableText?>();
         var done = 0;
         foreach (var id in ids)
         {
-            var inner = invocation with { Parameters = null, Values = new Dictionary<string, string?>(passed, StringComparer.Ordinal) { ["id"] = id.ToString(CultureInfo.InvariantCulture) } };
-            var (ok, reason) = await RunOneAsync(actionKey, inner, ct);
+            var (ok, reason) = await RunOneAsync(actionKey, Inner(invocation, passed, id), ct);
             if (ok) { done++; continue; }
             failed.Add(id);
             reasons.Add(reason);
@@ -104,11 +107,52 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         if (done == 0 && p["none"]?.Deserialize<TranslatableText>(PemsJson.Options) is { } none)   // SCRUM-1080
             return ActionOutcome.Refused(none);
         var labels = await LabelsAsync(p["label"] as JsonObject, failed, invocation, ct);
-        return ActionOutcome.Done(Result(p, done, labels, choice, reasons), null, new Dictionary<string, string?>(StringComparer.Ordinal)
-        {
-            ["done"] = done.ToString(CultureInfo.InvariantCulture), ["failed"] = failed.Count.ToString(CultureInfo.InvariantCulture), ["failedLabels"] = string.Join(",", labels),
-        });
+        return Answer(p, done, labels, choice, reasons);
     }
+
+    /// <summary>SCRUM-1350: the source shape: the rows are read once, then the one action runs for each (<see cref="RecordBulkSource"/>).</summary>
+    private async Task<ActionOutcome> ExecuteSourceAsync(JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    {
+        if (EntityJson.Str(p["action"]) is not { Length: > 0 } actionKey) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+        var (rows, refused) = read is null ? await ReadAsync(invocation, ct) : await read(invocation, ct);
+        if (refused is not null) return refused;
+        var passed = Passed(p, invocation);
+        var failed = new List<string>();
+        var reasons = new List<TranslatableText?>();
+        var done = 0;
+        foreach (var (id, name) in RecordBulkSource.Rows(p, rows))
+        {
+            var (ok, reason) = await RunOneAsync(actionKey, Inner(invocation, passed, id), ct);
+            if (ok) { done++; continue; }
+            failed.Add(name);
+            reasons.Add(reason);
+        }
+        return Answer(RecordBulkSource.Answer(p, failed.Count), done, failed, null, reasons);
+    }
+
+    private async Task<(IReadOnlyList<Dictionary<string, object?>> Rows, ActionOutcome? Refused)> ReadAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        return await RowsReadStep.RowsAsync(scope.ServiceProvider, invocation, RecordBulkSource.DefaultRows, ct);
+    }
+
+    /// <summary>The values of <c>pass</c>, by the name the inner action takes them under.</summary>
+    private static Dictionary<string, string?> Passed(JsonObject p, ActionInvocation invocation)
+    {
+        var passed = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var (target, source) in p["pass"] as JsonObject ?? []) passed[target] = invocation.Values.GetValueOrDefault(EntityJson.Str(source) ?? "");
+        return passed;
+    }
+
+    /// <summary>The post of one row: the passed values and its id.</summary>
+    private static ActionInvocation Inner(ActionInvocation invocation, Dictionary<string, string?> passed, int id)
+        => invocation with { Parameters = null, Values = new Dictionary<string, string?>(passed, StringComparer.Ordinal) { ["id"] = id.ToString(CultureInfo.InvariantCulture) } };
+
+    private static ActionOutcome Answer(JsonObject p, int done, IReadOnlyList<string> labels, string? choice, IReadOnlyList<TranslatableText?> reasons)
+        => ActionOutcome.Done(Result(p, done, labels, choice, reasons), null, new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["done"] = done.ToString(CultureInfo.InvariantCulture), ["failed"] = labels.Count.ToString(CultureInfo.InvariantCulture), ["failedLabels"] = string.Join(",", labels),
+        });
 
     /// <summary>One row: the chosen action through the executor, in a scope of its own (its own gate, checks and transaction). A row that throws counts as failed.</summary>
     private async Task<(bool Ok, TranslatableText? Reason)> RunOneAsync(string actionKey, ActionInvocation inner, CancellationToken ct)

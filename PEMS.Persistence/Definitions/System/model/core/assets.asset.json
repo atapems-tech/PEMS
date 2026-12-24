@@ -239,12 +239,12 @@
           "kind": "grid",
           "provider": "record",
           "parameters": {
-            "recordType": "maintenance.failure-record",
+            "recordType": "reliability.failure-record",
             "fields": [
               "id",
               "failure-date",
-              "failure-mode",
-              "failure-cause",
+              "mode-text",
+              "cause-text",
               "downtime-hours"
             ],
             "where": {
@@ -264,8 +264,8 @@
             ],
             "as": {
               "failureDate": "failure-date",
-              "failureMode": "failure-mode",
-              "failureCause": "failure-cause"
+              "failureMode": "mode-text",
+              "failureCause": "cause-text"
             },
             "allRows": true,
             "computed": [

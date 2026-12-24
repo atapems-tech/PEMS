@@ -21,8 +21,9 @@ public static class StagedImportClassifier
     /// <summary>SCRUM-1250 (wave 2, E1-a): one child row of a group (a repeated column block): its converted values and the lookup texts the commit creates a row for (<c>creates</c>, by field).</summary>
     public sealed record ChildRow(IReadOnlyDictionary<string, object?> Values, IReadOnlyDictionary<string, string> Creates);
 
-    /// <summary>One row a lookup can resolve to: matched by code, name or alias, active rows only; <paramref name="ParentId"/> for a lookup <c>within</c> a parent field.</summary>
-    public sealed record LookupCandidate(int Id, string? Code, string? Name, IReadOnlyList<string>? Aliases = null, bool Active = true, int? ParentId = null,
+    /// <summary>One row a lookup can resolve to: matched by code, name or alias, active rows only; <paramref name="ParentId"/> for a lookup <c>within</c> a parent field;
+    /// <paramref name="ParentCode"/> (SCRUM-1350) is the code of the parent row, for a lookup with <c>parentCode</c> (the parent is named by its text in another column).</summary>
+    public sealed record LookupCandidate(int Id, string? Code, string? Name, IReadOnlyList<string>? Aliases = null, bool Active = true, int? ParentId = null, string? ParentCode = null,
         IReadOnlyDictionary<string, string>? Compared = null);
 
     /// <summary>A target row that already holds an identity key: its id and its values by field name.</summary>
@@ -93,7 +94,7 @@ public static class StagedImportClassifier
     };
 
     private sealed record LookupSpec(string Field, IReadOnlyList<string> Match, bool Soft, string? Within, bool Create = false, string? WhenBlank = null, bool First = false,
-        string? Source = null, bool Synthetic = false, bool Ignore = false, bool WarnBlank = false,
+        string? Source = null, bool Synthetic = false, bool Ignore = false, bool WarnBlank = false, string? ParentSource = null,
         IReadOnlyDictionary<string, string>? Agree = null);
 
     /// <summary>SCRUM-1250 (wave 2, MDR): a group without a record type (<c>Type</c> null) is a bag of texts: its blocks are worked out by its own <c>derive</c> rules and written by the profile's <c>links</c>.</summary>
@@ -129,6 +130,7 @@ public static class StagedImportClassifier
         var matchPool = new StagedImportUse.Pool(p["existing"], data.Existing?.Values);   // existing.match: the existing record by a field's text, before the identity key
         var conflictOn = EntityJson.Names(p["conflictOn"]);
         var existingFirst = p["existingFirst"] is JsonValue ef && ef.TryGetValue<bool>(out var first) && first;
+        var invalidFirst = p["invalidFirst"] is JsonValue inf && inf.TryGetValue<bool>(out var fieldErrorFirst) && fieldErrorFirst;   // SCRUM-1350 (ERP round 1): a field error (invalid, required) names the outcome even when a lookup failed too
         var statuses = p["statuses"] as JsonObject;
         var actions = p["actions"] as JsonObject;
         var split = Split(p["split"]);
@@ -253,7 +255,7 @@ public static class StagedImportClassifier
                 Dictionary<string, object?>? changes = null;
                 var dupLevel = Levels.Warning;
                 if (messages.Any(m => m.Level == Levels.Error))
-                    (outcome, statusField) = lookupFailure is { } lf ? (lf.Outcome, lf.Field) : (Outcomes.Invalid, null);
+                    (outcome, statusField) = lookupFailure is { } lf && !(invalidFirst && messages.Any(m => m.Level == Levels.Error && m.Code is "invalid" or "required")) ? (lf.Outcome, lf.Field) : (Outcomes.Invalid, null);
                 else
                 {
                     string? decided = null;
@@ -360,6 +362,10 @@ public static class StagedImportClassifier
 
     private static string Pascal(string? field)
         => field is null ? "" : string.Concat(field.Split(['-', '_', '.'], StringSplitOptions.RemoveEmptyEntries).Select(s => char.ToUpperInvariant(s[0]) + s[1..]));
+
+    /// <summary>SCRUM-1350: the text of a column of the file as the classifier reads it: after the profile's normalizer and value map of that name.</summary>
+    public static string CellText(JsonObject parameters, string name, string? text)
+        => Legacy(parameters["values"] as JsonObject, name, StagedImportParser.Normalize(text ?? "", EntityJson.Str((parameters["normalizers"] as JsonObject)?[name])));
 
     private static string Legacy(JsonObject? legacy, string field, string text)
     {
@@ -471,6 +477,7 @@ public static class StagedImportClassifier
             return new LookupSpec(x.Key, match.Count > 0 ? match : ["code", "name"], missing is "warn" or "ignore", EntityJson.Str(spec["within"]),
                 missing is "create" or StagedImportRelations.File, EntityJson.Str(spec["whenBlank"]), EntityJson.Str(spec["else"]) == "first",
                 EntityJson.Str(spec["source"]), EntityJson.Str(spec["entity"]) is not null, missing == "ignore", spec["warnWhenBlank"] is JsonValue wb && wb.TryGetValue<bool>(out var warnBlank) && warnBlank,
+                EntityJson.Str((spec["parentCode"] as JsonObject)?["source"]),   // SCRUM-1350: the column that holds the text of the parent row
                 (spec["agree"] as JsonObject)?.Where(a => EntityJson.Str(a.Value) is not null).ToDictionary(a => a.Key, a => EntityJson.Str(a.Value)!, StringComparer.Ordinal));
         }).ToList();
     }
@@ -521,6 +528,11 @@ public static class StagedImportClassifier
                 else if (lookupText.ContainsKey(within)) continue;   // the parent itself failed and is reported
             }
             var scoped = pool.Where(c => spec.Within is null || c.ParentId == parent).ToList();
+            if (spec.ParentSource is { } parentSource)   // SCRUM-1350 (ERP round 1): parentCode: only the rows whose parent row holds the text of that column; no text there, no lookup (its required rule reports it)
+            {
+                if (mapped.GetValueOrDefault(parentSource) is not string parentText || string.IsNullOrWhiteSpace(parentText)) continue;
+                scoped = scoped.Where(c => SameText(c.ParentCode, parentText)).ToList();
+            }
             var hits = new List<LookupCandidate>();
             foreach (var how in spec.Match)
             {

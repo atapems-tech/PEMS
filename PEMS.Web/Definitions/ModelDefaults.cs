@@ -190,7 +190,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
             var choices = (field.Choices ?? []).Select(c => (c.Slug, ModelTexts.Text(fieldKey + "." + c.Slug, new JsonObject { ["en"] = c.En, ["fa"] = c.Fa }, c.Slug, lookup))).ToList();
             var help = node["help"] is { } h ? ModelTexts.Text(fieldKey + ".help", h, "", lookup) : null;
             var shortLabel = node["shortTitle"] is { } st ? ModelTexts.Text(fieldKey + ".short", st, field.Name, lookup) : null;   // SCRUM-1270
-            var defaultText = field.Default is JsonValue dv && dv.GetValueKind() is not JsonValueKind.Null && EntityJson.Str(dv) is not ("$now" or "$utcnow" or "$user" or RecordValues.EmployeeDefault)   // SCRUM-1250 (E5): a token, not a value a form shows
+            var defaultText = field.Default is JsonValue dv && dv.GetValueKind() is not JsonValueKind.Null && EntityJson.Str(dv) is not ("$now" or "$utcnow" or "$user" or RecordValues.EmployeeDefault or RecordValues.GuidDefault)   // SCRUM-1250 (E5): a token, not a value a form shows
                 ? (EntityJson.Str(dv) ?? dv.ToJsonString()) : null;
             fields.Add(new ModelFieldInfo(field.Name, field.Type, ModelTexts.Text(fieldKey, node["title"], field.Name, lookup), help, field.Required, field.MaxLength, field.Multiline, field.Scale,
                 field.Target, choices, field.Min, field.Max, defaultText) { Formula = field.Compute, Rollup = field.Rollup is not null, Numbering = field.Numbering, ReadRoles = field.ReadRoles?.ToList(), WriteRoles = field.WriteRoles?.ToList(), ShortLabel = shortLabel,

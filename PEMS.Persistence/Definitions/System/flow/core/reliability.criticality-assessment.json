@@ -1,0 +1,164 @@
+{
+  "kind": "flow",
+  "key": "reliability.criticality-assessment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Criticality assessment review",
+    "fa": "بازبینی ارزیابی بحرانی‌بودن"
+  },
+  "description": {
+    "en": "The review of a criticality assessment: draft, under review, approved; an approved one is superseded by the next.",
+    "fa": "بازبینی ارزیابی بحرانی‌بودن: پیش‌نویس، در حال بازبینی، تاییدشده؛ ارزیابی تاییدشده با بعدی جایگزین می‌شود."
+  },
+  "payload": {
+    "flow": {
+      "slug": "criticality-assessment",
+      "model": "criticality-assessment",
+      "origin": {
+        "kind": "workflow",
+        "key": "reliability.criticality-assessment",
+        "props": [
+          "slug",
+          "model",
+          "statuses",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "slug": "draft",
+        "title": {
+          "en": "Draft",
+          "fa": "پیش‌نویس"
+        },
+        "initial": true
+      },
+      {
+        "slug": "under-review",
+        "title": {
+          "en": "Under review",
+          "fa": "در حال بازبینی"
+        }
+      },
+      {
+        "slug": "approved",
+        "title": {
+          "en": "Approved",
+          "fa": "تاییدشده"
+        }
+      },
+      {
+        "slug": "superseded",
+        "title": {
+          "en": "Superseded",
+          "fa": "جایگزین‌شده"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "submit",
+        "title": {
+          "en": "Submit for review",
+          "fa": "ارسال برای بازبینی"
+        },
+        "from": [
+          "draft"
+        ],
+        "to": "under-review",
+        "gate": "submit",
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "reviewed-by",
+            "value": "user"
+          }
+        ]
+      },
+      {
+        "slug": "approve",
+        "title": {
+          "en": "Approve and publish",
+          "fa": "تایید و انتشار"
+        },
+        "from": [
+          "under-review"
+        ],
+        "to": "approved",
+        "gate": "approve",
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "approved-by",
+            "value": "user"
+          },
+          {
+            "kind": "set-field",
+            "field": "approved-at",
+            "value": "now"
+          },
+          {
+            "kind": "update-records",
+            "model": "reliability.criticality-assessment",
+            "match": {
+              "equipment": "equipment"
+            },
+            "where": {
+              "state": "approved"
+            },
+            "exceptSelf": true,
+            "set": {
+              "superseded-by": "record.id"
+            }
+          },
+          {
+            "kind": "update-records",
+            "model": "reliability.criticality-assessment",
+            "match": {
+              "equipment": "equipment"
+            },
+            "where": {
+              "state": "approved"
+            },
+            "exceptSelf": true,
+            "transition": "supersede"
+          }
+        ]
+      },
+      {
+        "slug": "reject",
+        "title": {
+          "en": "Return to draft",
+          "fa": "بازگشت به پیش‌نویس"
+        },
+        "from": [
+          "under-review"
+        ],
+        "to": "draft",
+        "gate": "reject",
+        "effects": [
+          {
+            "kind": "set-field",
+            "field": "reviewed-by",
+            "value": "user"
+          }
+        ]
+      },
+      {
+        "slug": "supersede",
+        "title": {
+          "en": "Superseded by a newer assessment",
+          "fa": "جایگزین‌شده با ارزیابی تازه‌تر"
+        },
+        "from": [
+          "approved"
+        ],
+        "to": "superseded",
+        "gate": "approve"
+      }
+    ]
+  }
+}

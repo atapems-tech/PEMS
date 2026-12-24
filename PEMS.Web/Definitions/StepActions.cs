@@ -36,6 +36,26 @@ public static class ActionScope
         return new Restore(previous);
     }
 
+    private static readonly AsyncLocal<bool> Joined = new();
+
+    /// <summary>SCRUM-1350: an action started inside the returned block works in the open transaction of <paramref name="provider"/>'s context (<see cref="EfActionTransaction"/>): the caller commits, and
+    /// undoes what a refused action wrote (its savepoint).</summary>
+    public static IDisposable Join(IServiceProvider provider)
+    {
+        var scope = Enter(provider);
+        var joined = Joined.Value;
+        Joined.Value = true;
+        return new Leave(scope, joined);
+    }
+
+    /// <summary>Whether the running action belongs to a transaction its caller holds.</summary>
+    public static bool Joins => Joined.Value;
+
+    private sealed class Leave(IDisposable scope, bool joined) : IDisposable
+    {
+        public void Dispose() { Joined.Value = joined; scope.Dispose(); }
+    }
+
     private sealed class Restore(IServiceProvider? previous) : IDisposable
     {
         public void Dispose() => Ambient.Value = previous;
@@ -58,6 +78,7 @@ public sealed class EfActionTransaction(IServiceScopeFactory scopes) : IActionTr
 {
     public async Task<ActionOutcome> RunAsync(Func<Task<ActionOutcome>> body, CancellationToken ct)
     {
+        if (ActionScope.Joins) return await body();   // SCRUM-1350: the transaction of the caller (a staged import that runs an action for its rows)
         using var scope = scopes.CreateScope();
         using var _ = ActionScope.Enter(scope.ServiceProvider);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
@@ -70,8 +91,8 @@ public sealed class EfActionTransaction(IServiceScopeFactory scopes) : IActionTr
             try
             {
                 var outcome = await body();
-                if (outcome.Ok) { await transaction.CommitAsync(ct); RecordIndexPending.Release(db); ActionAfterCommit.Release(db); }
-                else { await transaction.RollbackAsync(ct); RecordIndexPending.Discard(db); ActionAfterCommit.Discard(db); }
+                if (outcome.Ok) { await transaction.CommitAsync(ct); RecordIndexPending.Release(db); ActionAfterCommit.Release(db); ActionAfterRollback.Discard(db); }
+                else { await transaction.RollbackAsync(ct); RecordIndexPending.Discard(db); ActionAfterCommit.Discard(db); await ActionAfterRollback.ReleaseAsync(db); }   // SCRUM-1350: the log of a refusal outlives the rollback
                 return outcome;
             }
             catch

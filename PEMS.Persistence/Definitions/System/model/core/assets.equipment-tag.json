@@ -1,0 +1,85 @@
+{
+  "kind": "model",
+  "key": "assets.equipment-tag",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Equipment tag",
+    "fa": "تگ تجهیز"
+  },
+  "description": {
+    "en": "A tag number of an equipment as the drawings and documents name it.",
+    "fa": "شماره‌تگ یک تجهیز، همان‌گونه که نقشه‌ها و مدارک نامش را می‌برند."
+  },
+  "payload": {
+    "model": {
+      "module": "assets",
+      "slug": "equipment-tag",
+      "titleField": "tag-number"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "EquipmentTags",
+          "key": "TagId"
+        },
+        "write": false,
+        "columns": {
+          "equipment": "EquipmentId",
+          "tag-number": "TagNumber",
+          "tag-type": "TagType"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "en": "Equipment",
+          "fa": "تجهیز"
+        },
+        "target": "assets.equipment"
+      },
+      {
+        "slug": "tag-number",
+        "type": "text",
+        "title": {
+          "en": "Tag",
+          "fa": "تگ"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "tag-type",
+        "type": "text",
+        "title": {
+          "en": "Type",
+          "fa": "نوع"
+        },
+        "maxLength": 100
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

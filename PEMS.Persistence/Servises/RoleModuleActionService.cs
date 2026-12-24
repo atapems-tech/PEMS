@@ -96,7 +96,7 @@ public class RoleModuleActionService : IRoleModuleActionService
         });
 
         // طبق CMMS-10e: گیت درشت این ماژول عمداً برای همه‌ی نقش‌های عملیاتی روزمره باز است -
-        // محدودیت واقعی از طریق تایید هویت دقیق کارمند (Outgoing/Incoming) در ShiftHandoverService
+        // محدودیت واقعی از طریق تایید هویت دقیق کارمند (Outgoing/Incoming) در کنش‌های تحویل شیفت (shift-handover-prepare / -acknowledge / -complete)
         // اعمال می‌شود، نه از طریق نقش (همون الگوی گیت درشت+ریز GasTest).
         await SeedModuleAsync("ShiftHandover", Add =>
         {

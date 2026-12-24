@@ -1,0 +1,104 @@
+{
+  "kind": "model",
+  "key": "work.order-gas-test",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Gas test of a permit",
+    "fa": "تست گاز پرمیت"
+  },
+  "description": {
+    "en": "The gas tests of a permit, read by the release check of a work order and by the preparation of a shift handover.",
+    "fa": "تست‌های گاز یک پرمیت؛ کنترل آزادسازی دستور کار و آماده‌سازی تحویل شیفت آن‌ها را می‌خوانند."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "order-gas-test",
+      "titleField": "status"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "GasTests",
+          "key": "GasTestId"
+        },
+        "columns": {
+          "permit": "PermitId",
+          "status": "Status",
+          "valid-until": "ValidUntil",
+          "location": "Location"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "permit",
+        "type": "lookup",
+        "title": {
+          "en": "Permit",
+          "fa": "پرمیت"
+        },
+        "target": "work.order-permit"
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        }
+      },
+      {
+        "slug": "valid-until",
+        "type": "datetime",
+        "title": {
+          "en": "Valid until",
+          "fa": "معتبر تا"
+        }
+      },
+      {
+        "slug": "location",
+        "type": "text",
+        "title": {
+          "en": "Location",
+          "fa": "محل"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "Permit.View"
+          }
+        ]
+      }
+    }
+  }
+}

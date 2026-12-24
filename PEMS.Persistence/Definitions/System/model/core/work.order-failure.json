@@ -1,0 +1,156 @@
+{
+  "kind": "model",
+  "key": "work.order-failure",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Failure of a work order",
+    "fa": "خرابی یک دستور کار"
+  },
+  "description": {
+    "en": "The failure record a completed corrective or emergency work order keeps, one per order.",
+    "fa": "رکورد خرابی که دستور کار اصلاحی یا اضطراری تکمیل‌شده نگه می‌دارد، یکی برای هر دستور کار."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "order-failure",
+      "titleField": "failure-mode"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "FailureRecords",
+          "key": "FailureRecordId"
+        },
+        "columns": {
+          "equipment": "EquipmentId",
+          "work-order": "WorkOrderId",
+          "failure-date": "FailureDate",
+          "failure-mode": "FailureMode",
+          "failure-cause": "FailureCause",
+          "failure-effect": "FailureEffect",
+          "root-cause": "RootCause",
+          "corrective-action": "CorrectiveAction",
+          "downtime-hours": "DowntimeHours"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "equipment",
+        "type": "lookup",
+        "title": {
+          "en": "Equipment",
+          "fa": "تجهیز"
+        },
+        "target": "entity:Equipment",
+        "targetLabel": "TagNumber",
+        "labelWith": "model"
+      },
+      {
+        "slug": "work-order",
+        "type": "lookup",
+        "title": {
+          "en": "Work order",
+          "fa": "دستور کار"
+        },
+        "target": "work.work-order"
+      },
+      {
+        "slug": "failure-date",
+        "type": "datetime",
+        "title": {
+          "en": "Failure date",
+          "fa": "تاریخ خرابی"
+        }
+      },
+      {
+        "slug": "failure-mode",
+        "type": "text",
+        "title": {
+          "en": "Failure mode",
+          "fa": "حالت خرابی"
+        }
+      },
+      {
+        "slug": "failure-cause",
+        "type": "text",
+        "title": {
+          "en": "Failure cause",
+          "fa": "علت خرابی"
+        }
+      },
+      {
+        "slug": "failure-effect",
+        "type": "text",
+        "title": {
+          "en": "Failure effect",
+          "fa": "اثر خرابی"
+        }
+      },
+      {
+        "slug": "root-cause",
+        "type": "text",
+        "title": {
+          "en": "Root cause",
+          "fa": "ریشه‌ی مشکل"
+        }
+      },
+      {
+        "slug": "corrective-action",
+        "type": "text",
+        "title": {
+          "en": "Corrective action",
+          "fa": "اقدام اصلاحی"
+        }
+      },
+      {
+        "slug": "downtime-hours",
+        "type": "decimal",
+        "title": {
+          "en": "Downtime hours",
+          "fa": "ساعت توقف"
+        },
+        "precision": 18,
+        "scale": 2
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read",
+        "create",
+        "edit"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "WorkOrder.View"
+          }
+        ]
+      }
+    }
+  }
+}

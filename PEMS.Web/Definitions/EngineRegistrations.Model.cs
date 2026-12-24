@@ -19,6 +19,7 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordWorkflowProvider>();   // SCRUM-1012: the workflow of a record (stages, actions, history) for a definition detail page
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.ModelWorkflowProvider>();   // SCRUM-1264: the workflow of a model record (statuses, transitions, history) for its derived detail screen
         services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.RecordOptionsProvider>();
+        services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.RowsOptionsProvider>();   // SCRUM-1349: the choices of a form from a grid data source
         services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.WorkbookProvider>();   // SCRUM-1067, SCRUM-1069: an Excel file of the rows of grid data sources
         services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.ModelTransitionOptionsProvider>();   // SCRUM-1250 (wave 2c): the steps a record may take, as the options of a select
         services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.UserOptionsProvider>();   // SCRUM-1006: the options of a user field
@@ -35,8 +36,9 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordAuditProvider>();   // P9: the audit history of one record
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordStepsProvider>();   // the steps of a fixed list against one field of a record (a stepper)
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordPairsProvider>();   // SCRUM-1250 (wave 2): the cells of a matrix of pairs
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordTextMatchProvider>();   // SCRUM-1250 (ERP round 1): the rows of a coded list a typed text names
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordSimilarProvider>();   // SCRUM-1250 (ERP round 1): the rows whose name is the typed name or resembles it
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.AccountsProvider>();   // SCRUM-1111 (ERP finish B3): the sign-in account of one person
-        services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.RowsOptionsProvider>();   // SCRUM-1111 (ERP finish B3): the rows of a grid source as choices
         services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.RowsTreeProvider>();   // SCRUM-1111 (ERP finish B3): the rows of several sources as nested JSON
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RowsPipelineProvider>();   // SCRUM-1089 (batch B5): rows worked out from the rows of other sources, in stages
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RuleMatchProvider>();   // SCRUM-1086 (batch B3): the rule of a rule table that fits one record
@@ -45,12 +47,16 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordCodeMatchProvider>();   // SCRUM-1250 (ERP round 1): the rows of models that carry a typed code
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.CalendarProvider>();   // SCRUM-1067: the reporting period and its months as rows
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.UserRowProvider>();   // SCRUM-1250 (wave 2): one row about the reader
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.StepsRowProvider>();   // SCRUM-1250 (ERP round 1): one row worked out by read steps
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordNumberAction>();   // P11: a composed number for an existing record
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordMeasureAction>();   // SCRUM-1250 (wave 2e): a step that counts rows of record types for the steps after it
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordUpdateWhereAction>();   // SCRUM-1250 (ERP round 1): a step that changes the rows a where finds
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.PhaseCheckStep>();   // SCRUM-1250 (ERP round 1): the phase access of a model asked by a step
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.PersonReadStep>();   // SCRUM-1350 (ERP round 1): the discipline and organization domain of a named employee
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.PhaseRecordStep>();   // SCRUM-1250 (ERP round 1): the log row of a change written by a step
+        services.AddScoped<PEMS.Web.Definitions.IRecordFlowPosition, PEMS.Web.Definitions.RecordFlowPosition>();   // SCRUM-1350
+        services.AddScoped<PEMS.Web.Definitions.IRecordPhaseAccess, PEMS.Web.Definitions.RecordPhaseAccessService>();   // SCRUM-1250 (ERP round 1): the phase access of the records of a model
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.ApplyRulesAction>();   // SCRUM-1086 (batch B3): a rule table over the rows still to be decided
-        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.SectionGuardCheckStep>();   // SCRUM-1250 (ERP round 1): the section guard asked by a step
-        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.SectionGuardRecordStep>();   // SCRUM-1250 (ERP round 1): the change line of the section guard written by a step
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.NotificationReadAction>();   // SCRUM-1082: a step that marks the reader's notifications of one record as read
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.ValuesIdsStep>();   // SCRUM-1080: a step that makes one list of ids out of posted lists and typed names
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.ActionRunStep>();   // SCRUM-1080: a step that runs another action
@@ -60,6 +66,9 @@ public static partial class EngineRegistrations
         // SCRUM-1250 (wave 2): engine parts of batch B
         services.AddSingleton<PEMS.Web.Definitions.IFieldCodec, PEMS.Web.Definitions.NodeEdgeLinesCodec>();   // P15: a small graph edited as text lines
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordReadAction>();   // P14: a step that loads one row for the steps after it
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RowsReadStep>();   // SCRUM-1090: the rows of a data source as values for the steps after it
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordCreateRowsAction>();   // SCRUM-1090: one record per row of a data source or line of a text
+        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.AiTextStep>();   // SCRUM-1090: a text of the AI engine for the steps after it
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordPostAction>();   // SCRUM-1250 (ERP round 1): a quantity posting (balance row, ledger row)
         services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordMergeAction>();   // SCRUM-1066: a row set written into a model
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordSetsProvider>();   // SCRUM-1066: a row set as a data source

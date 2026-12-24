@@ -73,6 +73,9 @@ public sealed class RecordReadPermissionTests
             var update = (string p) => new RecordUpdateAction(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.line", "map": { "a": "b" }, "permission": "{{p}}" }"""));
             Assert.DoesNotContain(update(good), e => e.Pointer == "/permission");
             Assert.Contains(update(bad), e => e.Pointer == "/permission");
+            var delete = (string p) => new RecordDeleteAction(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.line", "permission": "{{p}}" }"""));   // SCRUM-1350
+            Assert.DoesNotContain(delete(good), e => e.Pointer == "/permission");
+            Assert.Contains(delete(bad), e => e.Pointer == "/permission");
             Assert.Contains(new RecordUpdateWhereAction(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.line", "where": { "a": 1 }, "set": { "b": "1" }, "permission": "{{bad}}" }""")), e => e.Pointer == "/permission");
             var counts = new List<DefinitionFieldError>();
             RecordReadColumns.Check(Obj($$"""{ "counts": [ { "name": "n", "recordType": "wq.item", "parent": "line", "permission": "{{bad}}" } ] }"""), ["a"], counts);

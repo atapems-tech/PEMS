@@ -16,6 +16,9 @@ public interface IDefinedReads
     /// <summary>The rows of the data source <paramref name="key"/> bound to <typeparamref name="T"/> by the names of its constructor's parameters (case ignored); a missing or empty column gives the default.</summary>
     Task<List<T>> RowsAsync<T>(string key, object? filters = null, int take = 200, CancellationToken ct = default);
 
+    /// <summary>SCRUM-1090: as the first <c>RowsAsync</c>, for the data source a module ships for <paramref name="role"/> (<c>settings.roles</c>): the code names the role, the module names the source.</summary>
+    Task<IReadOnlyList<IReadOnlyDictionary<string, object?>>> RowsOfRoleAsync(string role, IEnumerable<KeyValuePair<string, string?>>? query = null, int take = 200, CancellationToken ct = default) => throw new NotSupportedException();
+
     /// <summary>The first row's <c>count</c> column of the data source <paramref name="key"/> (an aggregate source); 0 when there is no row.</summary>
     Task<int> CountAsync(string key, CancellationToken ct = default);
 
@@ -40,6 +43,9 @@ public sealed class DefinedReads(DataSourceExecutor sources, ActionExecutor acti
         var result = await sources.QueryAsync(key, asked, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, user.Roles, user.UserName, "core", ct);
         return result.Status != DataStatus.Ok ? [] : (result.Items ?? []).Select(i => i is IReadOnlyDictionary<string, object?> d ? d : new Dictionary<string, object?>()).ToList();
     }
+
+    public async Task<IReadOnlyList<IReadOnlyDictionary<string, object?>>> RowsOfRoleAsync(string role, IEnumerable<KeyValuePair<string, string?>>? query = null, int take = 200, CancellationToken ct = default)
+        => await RowsAsync(await PEMS.Application.Definitions.ModuleSettings.RoleAsync(store, role, ct), query, take, ct);
 
     /// <summary>The properties of <paramref name="values"/> (an anonymous object) as name and text; a date as yyyy-MM-dd, a null as null.</summary>
     private static List<KeyValuePair<string, string?>> Pairs(object? values, string prefix = "")

@@ -8,8 +8,8 @@
     "fa": "نیروی کار دستور کار"
   },
   "description": {
-    "en": "The hours and cost of the people of a work order on the WorkOrderLabors table, read only.",
-    "fa": "ساعت و هزینه افراد یک دستور کار روی جدول WorkOrderLabors، فقط خواندنی."
+    "en": "The hours, rates and cost of the people of a work order; the cost is worked out when the hours are recorded.",
+    "fa": "ساعت، نرخ و هزینه‌ی افراد یک دستور کار؛ هزینه هنگام ثبت ساعت محاسبه می‌شود."
   },
   "payload": {
     "model": {
@@ -19,7 +19,6 @@
     },
     "storage": {
       "adopt": {
-        "entity": "WorkOrderLabor",
         "table": {
           "name": "WorkOrderLabors",
           "key": "WorkOrderLaborId"
@@ -27,10 +26,14 @@
         "columns": {
           "work-order": "WorkOrderId",
           "employee": "EmployeeId",
+          "team": "TeamId",
           "work-date": "WorkDate",
           "regular-hours": "RegularHours",
           "overtime-hours": "OvertimeHours",
-          "labor-cost": "LaborCost"
+          "rate": "Rate",
+          "overtime-rate": "OvertimeRate",
+          "labor-cost": "LaborCost",
+          "notes": "Notes"
         },
         "system": {
           "is-active": "IsActive",
@@ -39,7 +42,7 @@
           "updated-at": null,
           "updated-by": null
         },
-        "write": false
+        "write": true
       }
     },
     "fields": [
@@ -60,8 +63,21 @@
           "en": "Employee",
           "fa": "کارمند"
         },
-        "target": "organization.employee",
+        "target": "entity:Employee",
+        "targetLabel": "{FirstName} {LastName}",
+        "labelWith": "model",
         "required": true
+      },
+      {
+        "slug": "team",
+        "type": "lookup",
+        "title": {
+          "en": "Team",
+          "fa": "گروه کاری"
+        },
+        "target": "entity:Team",
+        "targetLabel": "Name",
+        "labelWith": "model"
       },
       {
         "slug": "work-date",
@@ -69,7 +85,8 @@
         "title": {
           "en": "Work date",
           "fa": "تاریخ کار"
-        }
+        },
+        "required": true
       },
       {
         "slug": "regular-hours",
@@ -77,7 +94,9 @@
         "title": {
           "en": "Regular hours",
           "fa": "ساعت عادی"
-        }
+        },
+        "precision": 18,
+        "scale": 2
       },
       {
         "slug": "overtime-hours",
@@ -85,7 +104,29 @@
         "title": {
           "en": "Overtime hours",
           "fa": "ساعت اضافه‌کاری"
-        }
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "rate",
+        "type": "decimal",
+        "title": {
+          "en": "Rate",
+          "fa": "نرخ"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "overtime-rate",
+        "type": "decimal",
+        "title": {
+          "en": "Overtime rate",
+          "fa": "نرخ اضافه‌کاری"
+        },
+        "precision": 18,
+        "scale": 2
       },
       {
         "slug": "labor-cost",
@@ -93,12 +134,24 @@
         "title": {
           "en": "Labor cost",
           "fa": "هزینه نیروی کار"
-        }
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "notes",
+        "type": "text",
+        "title": {
+          "en": "Notes",
+          "fa": "یادداشت"
+        },
+        "multiline": true
       }
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create"
       ],
       "derivedOff": [
         "create",
@@ -120,6 +173,15 @@
             "permission": "WorkOrder.View"
           }
         ]
+      },
+      "gates": {
+        "create": {
+          "permission": "WorkOrder.Execute",
+          "message": {
+            "en": "You do not have Work Order execution authority.",
+            "fa": "شما اختیار اجرای این Work Order را ندارید."
+          }
+        }
       }
     }
   }

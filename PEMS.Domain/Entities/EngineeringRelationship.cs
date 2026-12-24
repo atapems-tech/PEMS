@@ -6,7 +6,7 @@ namespace PEMS.Domain.Entities;
 /// AI Relationship Engine: روابط مهندسی که مستقیم از FK های موجود قابل استنتاج نیستند
 /// (مثلاً AI متوجه شده یک GA Drawing به یک Motor Datasheet دیگر ارجاع می‌دهد، بدون این‌که
 /// FK صریحی بین آن دو باشد). روابط مبتنی بر FK موجود (تجهیز↔مدرک، Vendor↔PO و ...) نیازی به
-/// این جدول ندارند و مستقیم از دیتابیس موجود Query می‌شوند (RelationshipService).
+/// این جدول ندارند و مستقیم از دیتابیس موجود خوانده می‌شوند (منابع relationship-* صفحه‌ی کاوشگر روابط).
 /// </summary>
 public class EngineeringRelationship
 {

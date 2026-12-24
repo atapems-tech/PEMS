@@ -27,7 +27,7 @@ public class WorkOrder : BaseEntity
     // ==============================================================================
     // طبق «PEMS Phase 7 — Maintenance Intelligence» بند ۱۲: سررسیدی که این WorkOrder (اگر از
     // یک MaintenancePlan تولید شده) قرار بود پوشش دهد - در لحظه‌ی تولید از
-    // MaintenancePlan.NextDueDate کپی می‌شود (PMGenerationService)، پیش از این‌که خودِ Plan آن
+    // MaintenancePlan.NextDueDate کپی می‌شود (کنش maintenance-plan-generate-wo)، پیش از این‌که خودِ Plan آن
     // را جلو ببرد. بدون این فیلد، محاسبه‌ی «به‌موقع تکمیل شد یا دیر» بعداً غیرممکن است چون
     // NextDueDate هر بار جلو می‌رود. برای WorkOrder های اصلاحی/اضطراری/دستی همیشه Null است؛
     // برای رکوردهای تاریخی پیش از این فیلد هم Null می‌ماند (طبق بند ۳۸: هرگز جعل نمی‌شود).
@@ -121,7 +121,7 @@ public class WorkOrder : BaseEntity
     // ==============================================================================
     // طبق «PEMS — Work Request/Work Order Scheduling & Maintenance Calendar»: زمان‌بندی
     // برنامه‌ریزی‌شده - جدا از StartDate/CompletionDate (که زمان واقعی اجرا را ثبت می‌کنند،
-    // نه زمان برنامه‌ریزی‌شده). فقط توسط WorkOrderLifecycleService.ScheduleWorkOrderAsync در
+    // نه زمان برنامه‌ریزی‌شده). فقط توسط گام‌های work-order-set-schedule و work-order-move-day در
     // مرحله‌ی «آماده‌سازی/تخصیص» تنظیم می‌شود، دقیقاً هم‌الگو با AssignedTeamId/AssignedEmployeeId.
     // مدت‌زمان از تفاضل این دو محاسبه می‌شود، نه فیلد جداگانه‌ای - برای جلوگیری از ناسازگاری.
     // ==============================================================================

@@ -171,6 +171,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         // SCRUM-1270: the rows each role sees (as a record type's rowAccess), and the record type the model was converted from (its table moves once, ModelSchemaApplier)
         RecordRowAccess.Validate(root["rowAccess"], parsed, errors);
         RecordGates.Validate(root["gates"], root["conditions"], parsed, errors);   // SCRUM-1250 (wave 2, P19): the named row gates
+        RecordPhaseAccess.Validate(root[RecordPhaseAccess.Property], parsed, errors);   // SCRUM-1250 (ERP round 1): what each phase lets a user do with a part of a record
         // SCRUM-1302 (A7): a model may adopt a catalog entity's dbo table
         if (root["adopt"] is not null)
             ModelAdoptions.Validate(root, fields.OfType<JsonObject>().Where(f => Slug.IsValid(KindChecks.Str(f["slug"]))).GroupBy(f => KindChecks.Str(f["slug"])!, StringComparer.Ordinal)

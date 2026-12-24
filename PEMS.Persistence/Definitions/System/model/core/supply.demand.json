@@ -28,6 +28,7 @@
         "columns": {
           "source-type": "SourceType",
           "source-requisition": "SourceId",
+          "source-row": "SourceId",
           "requisition": "MaterialRequisitionId",
           "description": "Description",
           "quantity": "Quantity",
@@ -71,6 +72,14 @@
           "fa": "MR منبع"
         },
         "target": "supply.material-requisition"
+      },
+      {
+        "slug": "source-row",
+        "type": "number",
+        "title": {
+          "en": "Source row",
+          "fa": "ردیف منبع"
+        }
       },
       {
         "slug": "requisition",

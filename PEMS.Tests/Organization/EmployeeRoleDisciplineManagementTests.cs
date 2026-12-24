@@ -363,7 +363,7 @@ public class EmployeeRoleDisciplineManagementTests
             Assert.False(snap.IsModuleVisible("Administration"), role);
             Assert.False(snap.IsCmmsItemVisible("Equipment"), role);           // no permission signal for permission-only roles => no dead link
         }
-        // item visibility follows real grants (the production grants come from WorkOrderGovernanceSeeder; granted explicitly here)
+        // item visibility follows real grants (the production grants come from the permission set work-order-access; granted explicitly here)
         async Task Grant(string roleName, string resource)
         {
             var roleId = await ctx.Roles.Where(r => r.Name == roleName).Select(r => r.Id).SingleAsync();

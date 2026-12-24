@@ -1508,13 +1508,94 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "Instrument",
-            "action": "GenerateCalibrationWorkOrder",
-            "args": {
-              "instrumentId": "field:instrumentId"
-            }
+            "steps": [
+              {
+                "handler": "record.read",
+                "as": "instrument",
+                "parameters": {
+                  "recordType": "assets.instrument",
+                  "match": {
+                    "id": "instrument"
+                  },
+                  "missing": {
+                    "fa": "ابزار یافت نشد.",
+                    "en": "Instrument not found."
+                  }
+                },
+                "values": {
+                  "instrument": "field:instrumentId"
+                }
+              },
+              {
+                "handler": "record.read",
+                "as": "equipment",
+                "parameters": {
+                  "recordType": "assets.equipment",
+                  "match": {
+                    "id": "equipment"
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "equipment": "step:instrument.equipment"
+                }
+              },
+              {
+                "handler": "person.read",
+                "as": "creator",
+                "values": {
+                  "employee": "context:employeeId"
+                }
+              },
+              {
+                "handler": "values.compute",
+                "as": "text",
+                "parameters": {
+                  "values": {
+                    "description": "'Calibration due for instrument ' + coalesce(values.tag, '')"
+                  }
+                },
+                "values": {
+                  "tag": "step:equipment.tag-number"
+                }
+              },
+              {
+                "handler": "record.create",
+                "as": "order",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "map": {
+                    "equipment": "equipment",
+                    "type": "work-order-type",
+                    "priority": "priority",
+                    "description": "description",
+                    "organization": "originating-organization",
+                    "discipline": "originating-discipline",
+                    "requestedBy": "originating-requested-by"
+                  },
+                  "deny": [
+                    {
+                      "when": "coalesce(values.organization, '') == '' or coalesce(values.discipline, '') == ''",
+                      "message": {
+                        "fa": "دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ دیسیپلین مبدأ ثبت نمی‌شود.",
+                        "en": "Your organization domain / discipline is not defined; the originating discipline cannot be recorded."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "equipment": "step:instrument.equipment",
+                  "type": "literal:Preventive",
+                  "priority": "literal:Medium",
+                  "description": "step:text.description",
+                  "organization": "step:creator.domain",
+                  "discipline": "step:creator.discipline",
+                  "requestedBy": "step:creator.employee"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The calibration work order was created.",

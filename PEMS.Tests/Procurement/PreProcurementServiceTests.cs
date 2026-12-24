@@ -120,39 +120,4 @@ public class PreProcurementServiceTests
         Assert.Equal("Ppr_Err_Forbidden", (await e.Service.SendRecommendationAsync(recId, Buyer)).Error);
         Assert.Empty(e.Db.ProcurementDemands);
     }
-
-    // ------------------------------------------------------------ work-order direct purchase
-
-    [Fact]
-    public async Task Direct_purchase_lines_of_a_released_work_order_are_raised_once()
-    {
-        var e = await NewAsync();
-        var wo = new WorkOrder { WorkOrderNumber = "WO-9", EquipmentId = 1, Status = "Assigned" };
-        e.Db.WorkOrders.Add(wo);
-        await e.Db.SaveChangesAsync();
-        e.Db.WorkOrderMaterials.AddRange(
-            new WorkOrderMaterial { WorkOrderId = wo.WorkOrderId, MaterialItemId = e.Item, RequiredQuantity = 2, SupplyCode = WorkOrderMaterialSupplyCodes.DirectPurchase },
-            new WorkOrderMaterial { WorkOrderId = wo.WorkOrderId, MaterialItemId = e.Item + 1000, RequiredQuantity = 4 });   // a stock line: not raised here
-        await e.Db.SaveChangesAsync();
-        e.Db.ChangeTracker.Clear();
-
-        var first = await e.Service.RaiseDirectPurchaseLinesAsync(wo.WorkOrderId, Buyer);
-        var second = await e.Service.RaiseDirectPurchaseLinesAsync(wo.WorkOrderId, Buyer);
-
-        Assert.Equal(1, first.Count);
-        Assert.Equal(0, second.Count);
-        var d = await e.Db.ProcurementDemands.SingleAsync();
-        Assert.Equal((ProcurementDemandSources.WorkOrderDirectPurchase, (int?)wo.WorkOrderId, 2m), (d.SourceType, d.WorkOrderId, d.Quantity));
-    }
-
-    [Fact]
-    public async Task Direct_purchase_lines_of_an_unreleased_work_order_are_not_raised()
-    {
-        var e = await NewAsync();
-        var wo = new WorkOrder { WorkOrderNumber = "WO-10", EquipmentId = 1, Status = "Open" };
-        e.Db.WorkOrders.Add(wo);
-        await e.Db.SaveChangesAsync();
-
-        Assert.Equal("Whi_Err_NotReleased", (await e.Service.RaiseDirectPurchaseLinesAsync(wo.WorkOrderId, Buyer)).Error);
-    }
 }

@@ -312,13 +312,69 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
+          "permission": "WorkOrder.View",
           "parameters": {
-            "model": "WorkOrderPage",
-            "action": "Mine",
-            "args": {
-              "status": "param:status",
-              "equipmentId": "param:equipmentId"
+            "recordType": "work.work-order",
+            "fields": [
+              "work-order-number",
+              "work-order-type",
+              "priority",
+              "status",
+              "assigned-to",
+              "created-at",
+              {
+                "name": "equipment",
+                "hidden": true
+              },
+              {
+                "name": "assigned-team",
+                "hidden": true
+              },
+              {
+                "name": "assigned-employee",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "status": "param:status?",
+              "equipment": "param:equipmentId?",
+              "assigned-employee": "$userEmployee"
+            },
+            "sort": [
+              "-created-at"
+            ],
+            "search": [
+              "work-order-number",
+              "assigned-to",
+              "equipment.TagNumber"
+            ],
+            "lookups": [
+              {
+                "name": "equipmentTag",
+                "field": "equipment",
+                "label": "TagNumber",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "team",
+                "field": "assigned-team",
+                "label": "Name",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "employee",
+                "field": "assigned-employee",
+                "label": "{FirstName} {LastName}",
+                "labelAccess": "grid"
+              }
+            ],
+            "as": {
+              "workOrderNumber": "work-order-number",
+              "workOrderType": "work-order-type",
+              "assignedTo": "assigned-to",
+              "createdDate": "created-at"
             }
           }
         }

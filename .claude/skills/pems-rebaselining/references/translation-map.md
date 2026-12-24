@@ -13,7 +13,7 @@ Open the baseline source in `../wt-old` (or `git show 1cb3670a:<path>`) beside t
 | A check inside the body (row visibility, current approver, own record) | Inside the operation: `throw new UnauthorizedAccessException()` (403) or a refusal | `LetterOperations.AccessAsync` is the example | Never move a body check into the definition only. |
 | `[RequirePermission("M","A")]` attribute | Same floor on the operation | | |
 | Separation-of-duties / access-control call (`IAccessControlService`) | `guard { resource, action, resourceId, mode }` on the action | chapter 04 section 7 | |
-| Work-order section/phase check | `sectionGuard` on the action | | |
+| Work-order section/phase check | `access.phaseAccess` of the model, `phaseGuard` on the action (or the steps `phase.check` / `phase.record`) | | |
 | Current employee, user, roles, IP, culture | args `context:employeeId|userId|roles|userName|culture|ip|userAgent|disciplineId` | | Never post them from the form. |
 | `RedirectToAction(nameof(Details), new { id })` | `redirect: "/X/Details/{id}"` (placeholders from posted values) | | |
 | Redirect to a record the action created | The operation returns `int` (or a value the action returns); `redirect: "/X/Details/{result}"` | `int created =>` branch in `OperationDefinitions.cs` | |

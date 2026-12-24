@@ -1,22 +1,18 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.Persistence/Seed/AccessControlSeeder.cs | clean | 8331862937 |  | 
 PEMS.Persistence/Seed/ConditionPriorityMappingSeeder.cs | clean | d926dcaf58 |  | 
-PEMS.Persistence/Seed/DepartmentSeeder.cs | clean | 13f43283dc |  | 
+PEMS.Persistence/Seed/DepartmentSeeder.cs | clean | b249ada9ed |  | 
 PEMS.Persistence/Seed/DisciplineSeeder.cs | clean | 675c81d850 |  | 
 PEMS.Persistence/Seed/EquipmentClassSeeder.cs | clean | 00862929c8 |  | 
 PEMS.Persistence/Seed/ExecutionGateSeeder.cs | fix | 7260623e2a | module-names 9 | 
-PEMS.Persistence/Seed/FailureCauseMechanismSeeder.cs | clean | b42580bf94 |  | 
-PEMS.Persistence/Seed/FailureCauseSeeder.cs | clean | e355407318 |  | 
-PEMS.Persistence/Seed/FailureConsequenceSeeder.cs | clean | 735b64e5bb |  | 
-PEMS.Persistence/Seed/FailureEffectSeeder.cs | clean | 47b6113811 |  | 
+PEMS.Persistence/Seed/FailureCauseMechanismSeeder.cs | clean | 3e90be6c09 |  | 
 PEMS.Persistence/Seed/FailureMechanismSeeder.cs | clean | 9ba7d094d1 |  | 
-PEMS.Persistence/Seed/FailureModeSeeder.cs | clean | ed68147bc9 |  | 
+PEMS.Persistence/Seed/FailureModeSeeder.cs | clean | 8b14fec82e |  | 
 PEMS.Persistence/Seed/GasTestSeeder.cs | fix | f46fe43727 | module-code 28 | 
 PEMS.Persistence/Seed/LetterTemplateSeeder.cs | fix | ce135e3dc5 | module-code 6 | 
-PEMS.Persistence/Seed/MaintenanceActivitySeeder.cs | fix | 285d96902c | module-code 185 | 
+PEMS.Persistence/Seed/MaintenanceActivitySeeder.cs | fix | 76b7448319 | module-code 185 | 
 PEMS.Persistence/Seed/MaintenanceGroupSeeder.cs | fix | 8e03c4475d | module-code 77 | 
 PEMS.Persistence/Seed/MaintenanceRoleSeeder.cs | fix | 3fcd59fe64 | module-code 49 | 
-PEMS.Persistence/Seed/MaintenanceStrategyTypeSeeder.cs | fix | ed9c3d1874 | module-code 43 | 
 PEMS.Persistence/Seed/MaintenanceTypeSeeder.cs | fix | 009b5e4e1c | module-code 8 | 
 PEMS.Persistence/Seed/MaterialCategorySeeder.cs | clean | 637c82d506 |  | 
 PEMS.Persistence/Seed/MaterialUOMSeeder.cs | clean | dded35881d |  | 
@@ -33,9 +29,4 @@ PEMS.Persistence/Seed/SkillSeeder.cs | clean | 1fcfff1f7e |  |
 PEMS.Persistence/Seed/StandardReferenceSeeder.cs | clean | 98040a8db9 |  | 
 PEMS.Persistence/Seed/SystemDefinitionSeeder.cs | clean | 785dad8c7e |  | 
 PEMS.Persistence/Seed/WarehouseSeeder.cs | fix | 556d8aa8b0 | module-code 38 | 
-PEMS.Persistence/Seed/WorkOrderGovernanceSeeder.cs | fix | c565a1a1e3 | module-code 97 | 
-PEMS.Persistence/Seed/WorkOrderLifecycleWorkflowSeeder.cs | fix | f0195d0ae7 | module-code 96 | 
-PEMS.Persistence/Seed/WorkOrderLifecycleWorkflowV2Seeder.cs | fix | 1167676c46 | module-code 87 | 
-PEMS.Persistence/Seed/WorkOrderReopenPermissionSeeder.cs | fix | 5eab95b305 | module-code 32 | 
-PEMS.Persistence/Seed/WorkRequestWorkflowSeeder.cs | fix | 4089197ce6 | module-code 83 | 
 PEMS.Persistence/Seed/WorkflowBindingBackfillSeeder.cs | clean | 82c33e8c4f |  | 

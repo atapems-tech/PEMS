@@ -379,15 +379,6 @@ public class PEMSDbContext
     // Staging/Batch بالا - فقط برای پیشنهاد/تایید تخصیص Equipment.FunctionalLocationId موجود،
     // نه ساخت رکورد جدید.
 
-    // طبق «PEMS CMMS — Data Migration & Controlled Data Onboarding»: همون الگوی Staging/Batch
-    // بالا - برای رکورد تاریخچه‌ی نگهداری/تعمیر (MaintenanceHistory، Append-only).
-    public DbSet<MaintenanceHistoryImportBatch> MaintenanceHistoryImportBatches { get; set; }
-    public DbSet<MaintenanceHistoryImportRow> MaintenanceHistoryImportRows { get; set; }
-
-    // طبق «PEMS — Standards-Based Mechanical Equipment Passport & Condition Monitoring» فاز ۹
-    public DbSet<ConditionReadingImportBatch> ConditionReadingImportBatches { get; set; }
-    public DbSet<ConditionReadingImportRow> ConditionReadingImportRows { get; set; }
-
     // طبق «PEMS — Enterprise Barcode System»: یک جدول هویت مشترک برای کل PEMS - نه یک جدول
     // جدا به‌ازای هر ماژول (Equipment/Material/Warehouse/StorageLocation).
     public DbSet<BarcodeIdentity> BarcodeIdentities { get; set; }
@@ -948,20 +939,6 @@ public class PEMSDbContext
 
         // طبق «PEMS CMMS — Equipment Functional Location Assignment & Import»: همون الگوی
         // Batch/Row بالا - فقط Staging پیشنهاد تخصیص، بدون ساخت Equipment/FunctionalLocation جدید.
-        // طبق «PEMS CMMS — Data Migration & Controlled Data Onboarding»: همون الگوی Batch/Row
-        // بالا - Staging برای رکورد پیشنهادی MaintenanceHistory (بدون هیچ رکورد واقعی تا Commit).
-        modelBuilder.Entity<MaintenanceHistoryImportBatch>()
-            .HasOne(x => x.ImportedBy)
-            .WithMany()
-            .HasForeignKey(x => x.ImportedById)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<MaintenanceHistoryImportRow>()
-            .HasOne(x => x.Batch)
-            .WithMany(x => x.Rows)
-            .HasForeignKey(x => x.MaintenanceHistoryImportBatchId)
-            .OnDelete(DeleteBehavior.Cascade);
-
         // ==============================================================================
         // طبق «PEMS — Enterprise Barcode System»:
         // - Code باید در کل جدول یکتا باشد (طبق بند «Duplicate Protection»).

@@ -1,12 +1,9 @@
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
-using PEMS.Application.DTOs;
 using PEMS.Domain.Common;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
-using PEMS.Web.Functions.Maintenance;
 using PEMS.Tests.TestSupport;
-using PEMS.Web.Functions.Reliability;
 using PEMS.Web.Functions.Workspace.SearchProviders;
 
 namespace PEMS.Tests.Rcm;
@@ -15,74 +12,6 @@ namespace PEMS.Tests.Rcm;
 public class RcmCatalogCoverageAndSearchTests
 {
     // ---------- catalog ----------
-
-    [Fact]
-    public async Task Catalog_SearchIsFilteredByClassChain_IncludesParentAndGenericModes()
-    {
-        var env = await RcmTestFactory.CreateEnvAsync("Cat_Chain");
-        var (parent, parentMode) = await RcmTestFactory.SeedCatalogAsync(env.Ctx, "PUMP");
-        var (other, otherMode) = await RcmTestFactory.SeedCatalogAsync(env.Ctx, "VALVE");
-        var child = new EquipmentClass { Code = "PUMP_CENT", Name = "Centrifugal", ParentEquipmentClassId = parent, IsActive = true };
-        env.Ctx.EquipmentClasses.Add(child);
-        env.Ctx.FailureModes.Add(new FailureMode { Code = "GENERIC_OTHER", Name = "Other", IsActive = true });
-        await env.Ctx.SaveChangesAsync();
-        var catalog = new FailureModeCatalogService(env.Ctx);
-
-        var forChild = await catalog.SearchAsync(child.EquipmentClassId, null);
-
-        Assert.Contains(forChild, m => m.FailureModeId == parentMode);
-        Assert.Contains(forChild, m => m.Code == "GENERIC_OTHER");
-        Assert.DoesNotContain(forChild, m => m.FailureModeId == otherMode);
-        _ = other;
-    }
-
-    [Theory]
-    [InlineData("pump no flow")]
-    [InlineData("PUMP_NO_FLOW")]
-    [InlineData("pump-no-flow")]
-    [InlineData("no flow")]
-    public async Task Catalog_SearchIgnoresSeparatorsAndCase(string query)
-    {
-        var env = await RcmTestFactory.CreateEnvAsync("Cat_Search_" + query.Length);
-        var (classId, _) = await RcmTestFactory.SeedCatalogAsync(env.Ctx, "PUMP");
-        env.Ctx.FailureModes.Add(new FailureMode { Code = "PUMP_NO_FLOW", Name = "No Flow / Failure to Start", EquipmentClassId = classId, IsActive = true });
-        await env.Ctx.SaveChangesAsync();
-
-        var found = await new FailureModeCatalogService(env.Ctx).SearchAsync(classId, query);
-
-        Assert.Contains(found, m => m.Code == "PUMP_NO_FLOW");
-    }
-
-    [Fact]
-    public async Task Catalog_AdminSave_ValidatesCodeAndUniqueness_AndSupportsDeactivation()
-    {
-        var env = await RcmTestFactory.CreateEnvAsync("Cat_Admin");
-        var (classId, _) = await RcmTestFactory.SeedCatalogAsync(env.Ctx, "PUMP");
-        var cause = new FailureCause { Code = "WEAR", Name = "Wear", IsActive = true };
-        env.Ctx.FailureCauses.Add(cause);
-        await env.Ctx.SaveChangesAsync();
-        var catalog = new FailureModeCatalogService(env.Ctx);
-
-        var invalid = await catalog.SaveAsync(new FailureModeEditDto { Code = "x", Name = "" });
-        Assert.Contains(invalid.Errors, e => e.Code == "Rcm_Err_CatalogCodeInvalid");
-        Assert.Contains(invalid.Errors, e => e.Code == "Rcm_Err_CatalogNameRequired");
-
-        var saved = await catalog.SaveAsync(new FailureModeEditDto
-        {
-            Code = "pump seal leak", Name = "Seal leak", NameFa = "نشتی سیل", EquipmentClassId = classId, CauseIds = { cause.FailureCauseId }
-        });
-        Assert.True(saved.Success);
-        var dto = await catalog.GetAsync(saved.Id!.Value);
-        Assert.Equal("PUMP_SEAL_LEAK", dto!.Code);
-        Assert.Equal(new[] { cause.FailureCauseId }, dto.CauseIds);
-        Assert.Contains((await catalog.SaveAsync(new FailureModeEditDto { Code = "PUMP_SEAL_LEAK", Name = "Again" })).Errors, e => e.Code == "Rcm_Err_CatalogCodeDuplicate");
-
-        Assert.True(await catalog.IsKnownCodeAsync("PUMP_SEAL_LEAK"));
-        await catalog.SetActiveAsync(saved.Id.Value, false);
-        Assert.False(await catalog.IsKnownCodeAsync("PUMP_SEAL_LEAK"));
-        Assert.DoesNotContain(await catalog.SearchAsync(classId, "seal"), m => m.Code == "PUMP_SEAL_LEAK");
-        Assert.False(await catalog.IsKnownCodeAsync("  "));
-    }
 
     // ---------- coverage ----------
 
@@ -99,37 +28,72 @@ public class RcmCatalogCoverageAndSearchTests
         await RcmTestFactory.AddCriticalityAsync(env.Ctx, coveredA.EquipmentId, "A");
         await RcmTestFactory.AddCriticalityAsync(env.Ctx, uncoveredA.EquipmentId, "A");
         await RcmTestFactory.AddCriticalityAsync(env.Ctx, uncoveredB.EquipmentId, "B");
-        await env.Assignments.AssignAsync(id, new[] { coveredA.EquipmentId }, RcmTestFactory.Actor(5));
+        await env.AssignAsync(id, new[] { coveredA.EquipmentId }, RcmTestFactory.Actor(5));
         // استراتژی قدیمی تک‌تگی بدون تخصیص، پوشش حساب نمی‌شود (گزارش بر پایه‌ی تخصیص است)
         env.Ctx.MaintenanceStrategies.Add(new MaintenanceStrategy { EquipmentId = unrated.EquipmentId, StrategyType = "Preventive", Status = "Active", IsActive = true });
         await env.Ctx.SaveChangesAsync();
 
-        var report = await new StrategyCoverageService(env.Ctx).GetCoverageAsync();
+        List<Dictionary<string, object?>> Read(string source) => InMemoryRecordSteps.Rows(env.Ctx, source, new Dictionary<string, string?>());
+        static int Number(Dictionary<string, object?> row, string column) => Convert.ToInt32(row[column], System.Globalization.CultureInfo.InvariantCulture);
 
-        Assert.Equal((4, 1), (report.TotalEquipment, report.CoveredEquipment));
-        var a = report.ByCriticality.Single(r => r.Key == "A");
-        Assert.Equal((2, 1, 1), (a.TotalEquipment, a.WithApprovedStrategy, a.WithoutStrategy));
-        Assert.Equal(1, report.ByCriticality.Single(r => r.Key == "Unrated").TotalEquipment);
-        Assert.Equal(1, report.UnratedEquipment);
-        Assert.Equal(1, report.UnclassifiedEquipment);
-        Assert.Equal("UNC-A", Assert.Single(report.CriticalWithoutStrategy).Equipment.Tag);
-        Assert.Equal(1, report.CriticalWithoutStrategyTotal);
-        Assert.Equal(33.3, report.ByClass.Single(c => c.Key == "Test PUMP_T").CoveragePercent);
+        var figures = Assert.Single(Read("strategy-coverage-summary"));
+        Assert.Equal((4, 1, 1, 1, 1), (Number(figures, "totalEquipment"), Number(figures, "coveredEquipment"), Number(figures, "unratedEquipment"), Number(figures, "unclassifiedEquipment"), Number(figures, "criticalWithoutStrategyTotal")));
+        Assert.Equal((25d, 1, false), (Convert.ToDouble(figures["coveredPercent"], System.Globalization.CultureInfo.InvariantCulture), Number(figures, "id"), (bool)figures["allUnrated"]!));
+        var ratings = Read("strategy-coverage-by-criticality");
+        Assert.Equal(["A", "B", "Unrated"], ratings.Select(r => (string?)r["key"]));   // the unrated ones last
+        Assert.Equal((2, 1, 1), (Number(ratings[0], "totalEquipment"), Number(ratings[0], "withApprovedStrategy"), Number(ratings[0], "withoutStrategy")));
+        var classes = Read("strategy-coverage-by-class");
+        Assert.Equal(["Test PUMP_T", ""], classes.Select(r => (string?)r["key"]));   // the class with the most uncovered equipment first
+        Assert.Equal(33.3, Convert.ToDouble(classes[0]["coveragePercent"], System.Globalization.CultureInfo.InvariantCulture), 3);
+        var open = Assert.Single(Read("strategy-uncovered-critical"));
+        Assert.Equal(("UNC-A", "Test PUMP_T", "A"), ((string?)open["tag"], (string?)open["equipmentClassName"], (string?)open["criticalityClass"]));
     }
 
     [Fact]
-    public async Task Coverage_ReadinessCounters_RecognizeAssignmentsAsStrategyCoverage()
+    public async Task Coverage_CountsOnlyUsableStrategies_AndTheTagPageShowsThePlaceOfTheTag()
     {
-        var env = await RcmTestFactory.CreateEnvAsync("Readiness");
+        var env = await RcmTestFactory.CreateEnvAsync("CoverageUsable");
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var id = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
-        var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "RD-1", classId);
-        await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
-        var intelligence = new EquipmentReadinessService(env.Ctx, new EquipmentClassCoverageService(env.Ctx));
+        var place = new FunctionalLocation { Code = "FL-1", Name = "One", Area = "North", Unit = "U1", IsActive = true };
+        env.Ctx.Add(place);
+        await env.Ctx.SaveChangesAsync();
+        var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "TG-1", classId);
+        tag.Area = "Old area"; tag.FunctionalLocationId = place.FunctionalLocationId;
+        var bare = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "TG-2");
+        bare.Area = "South";
+        await env.Ctx.SaveChangesAsync();
+        await RcmTestFactory.AddCriticalityAsync(env.Ctx, tag.EquipmentId, "A");
+        await env.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
+        List<Dictionary<string, object?>> Read(string source, int? equipmentId = null)
+            => InMemoryRecordSteps.Rows(env.Ctx, source, new Dictionary<string, string?> { ["equipmentId"] = equipmentId?.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+        Assert.Empty(Read("strategy-uncovered-rows"));
 
-        var summary = await intelligence.GetOperationalReadinessSummaryAsync();
+        (await env.Ctx.MaintenanceStrategies.SingleAsync()).Status = "Retired";
+        await env.Ctx.SaveChangesAsync();
 
-        Assert.Equal(1, summary.StrategyReadyEquipment);
+        var open = Assert.Single(Read("strategy-uncovered-rows"));   // an assignment to a retired strategy covers nothing
+        Assert.Equal(("TG-1", "North", "U1"), ((string?)open["tag"], (string?)open["area"], (string?)open["unit"]));
+        var head = Assert.Single(Read("strategy-tag-identity", tag.EquipmentId));
+        Assert.Equal(("TG-1", "Test PUMP_T", "North / U1", "A"), ((string?)head["tag"], (string?)head["equipmentClassName"], (string?)head["areaUnit"], (string?)head["criticalityClass"]));
+        var second = Assert.Single(Read("strategy-tag-identity", bare.EquipmentId));
+        Assert.Equal(("South", "Unrated"), ((string?)second["areaUnit"], (string?)second["criticalityClass"]));
+        Assert.Empty(Read("strategy-tag-identity"));
+    }
+
+    [Fact]
+    public void TheCoverageKeepsItsRight_AndItsFileIsAnExportOfTheSameRows()
+    {
+        foreach (var source in new[] { "strategy-coverage-summary", "strategy-coverage-by-criticality", "strategy-coverage-by-class", "strategy-uncovered-critical", "strategy-uncovered-rows", "strategy-tag-identity" })
+        {
+            Assert.Equal("MaintenanceStrategy.View", (string?)ShippedDefinitions.Payload("data-source", source)["permission"]);
+            Assert.Empty(new PEMS.Web.Definitions.RowsPipelineProvider(null!).ValidateParameters((System.Text.Json.Nodes.JsonObject)ShippedDefinitions.Payload("data-source", source)["parameters"]!));
+        }
+        var export = ShippedDefinitions.Payload("action", "strategy-uncovered-csv");
+        Assert.Equal(("file.export", "MaintenanceStrategy.View", "csv", "strategy-uncovered-rows"),
+            ((string?)export["handler"], (string?)export["permission"], (string?)export["parameters"]!["format"], (string?)export["parameters"]!["dataSource"]));
+        Assert.Equal(["Tag", "Name", "Class", "Area", "Unit", "Criticality"], ((System.Text.Json.Nodes.JsonArray)export["parameters"]!["columns"]!).Select(c => (string?)c!["header"]!["en"]));
+        Assert.Contains("/a/strategy-uncovered-csv", ShippedDefinitions.Text("page", "strategy-coverage"));
     }
 
     // ---------- equipment search (issue 22) ----------

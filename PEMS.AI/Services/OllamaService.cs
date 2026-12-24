@@ -18,6 +18,8 @@ public class OllamaService : IOllamaService
         _embeddingModel = configuration["Ollama:EmbeddingModel"] ?? throw new InvalidOperationException("Missing required setting 'Ollama:EmbeddingModel' (Ollama__EmbeddingModel in env/<name>.env).");
     }
 
+    public string? ModelName => _defaultModel;
+
     public async Task<string> GenerateAsync(string prompt)
     {
         return await GenerateAsync(prompt, new OllamaGenerateOptions());

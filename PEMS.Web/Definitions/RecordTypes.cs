@@ -177,6 +177,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1250 (wave 2, P19): the named row gates and conditions of a model (null = none); see <see cref="RecordGates"/>.</summary>
     public RecordGateSet? Gates { get; init; }
 
+    /// <summary>SCRUM-1250 (ERP round 1): what each phase of a record lets a user do with its parts (null = none); see <see cref="RecordPhaseAccess"/>.</summary>
+    public RecordPhaseAccess? PhaseAccess { get; init; }
+
     /// <summary>SCRUM-1007: the save rules over values, settings and counts (null = none); see <see cref="RecordRules"/>.</summary>
     public IReadOnlyList<RecordRule>? Rules { get; init; }
 
@@ -892,6 +895,7 @@ public static class ModelRecords
             RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
             RowGrant = RecordRowAccess.ParseGrant(root["rowAccess"]),   // SCRUM-1310
             Gates = RecordGates.Parse(root["gates"], root["conditions"]),   // SCRUM-1250 (wave 2, P19)
+            PhaseAccess = RecordPhaseAccess.Parse(root[RecordPhaseAccess.Property]),   // SCRUM-1250 (ERP round 1)
             Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles), root, Slug.Address(module, model)),   // SCRUM-1302: the rules of the cascading lookups after the model's own; A12: the singleton's
             Search = RecordSearch.Parse(root["search"], titleField, detail),
             Reminders = RecordReminders.Parse(root["reminders"], detail),
@@ -948,7 +952,11 @@ public static class RecordValues
 
     public static object? Default(RecordField field, JsonNode? node, string? userName)
         => node is null or JsonObject ? null :   // SCRUM-1250 (wave 2, P13): an object default ({ next }) is worked out by the write
+            EntityJson.Str(node) == GuidDefault ? field.IsText ? Guid.NewGuid().ToString("D", CultureInfo.InvariantCulture) : new EntityJson.NotConvertible() :
             Convert(field, EntityJson.Str(node) ?? node.ToJsonString(), userName);
+
+    /// <summary>SCRUM-1089: the default that is a new unique identifier for each row, on a text field (a column that joins the versions of one record). A posted value is never read as it.</summary>
+    public const string GuidDefault = "$guid";
 
     /// <summary>SCRUM-1250 (E5): the default that is the employee id of the signed-in user, on a number or lookup field (the old services stored the raiser's employee); none leaves the field empty.</summary>
     public const string EmployeeDefault = "$employee";

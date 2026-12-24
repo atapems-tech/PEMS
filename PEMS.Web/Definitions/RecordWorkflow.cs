@@ -76,13 +76,29 @@ public sealed class WorkflowDefinitionKind : IDefinitionKind
 /// </summary>
 public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
+    /// <summary>SCRUM-1350: the parameters <c>module</c> and <c>context</c>, in place of <c>workflow</c>: the names the runtime keeps a workflow under that no definition ships (its tables hold it).</summary>
+    public const string Module = "module", Context = "context";
+
+    /// <summary>A workflow named by <see cref="Module"/> and <see cref="Context"/> starts on its explicit active binding only: the refusal without one, else null. (The runtime alone would fall back to
+    /// a definition of the same module and category, so a binding an administrator switched off would still start.)</summary>
+    public static async Task<ActionOutcome?> UnboundAsync(IWorkflowBindingService bindings, JsonObject? parameters, string objectType, CancellationToken ct)
+        => EntityJson.Str(parameters?["workflow"]) is null && await bindings.ResolveAsync(EntityJson.Str(parameters?[Module]) ?? "", objectType, EntityJson.Str(parameters?[Context]) ?? "", null, ct) is null
+            ? ActionOutcome.Refused(Msg("The workflow is not configured (no active binding).", "گردش‌کار پیکربندی نشده است (Binding فعال یافت نشد).")) : null;
+
+    /// <summary>The module and context the started workflow is found by: those of the definition <c>workflow</c> names, else the parameters themselves; nulls when neither gives both.</summary>
+    private static async Task<(string? Module, string? Context)> NamedAsync(IServiceProvider services, JsonObject? parameters, CancellationToken ct)
+    {
+        if (EntityJson.Str(parameters?["workflow"]) is not { } key) return (EntityJson.Str(parameters?[Module]), EntityJson.Str(parameters?[Context]));
+        var workflow = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("workflow", key, "core", ct);
+        return workflow is null ? (null, null) : WorkflowDefinitionKind.Identity(workflow.PayloadJson);
+    }
+
     /// <summary>SCRUM-1283: the gate of the run (the record type and workflow of the parameters, then the type's create or edit right), no row read.</summary>
     private static async Task<(RecordType? Type, string? Module, string? Context, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
         var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p?["recordType"]), ct);
-        var workflow = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("workflow", EntityJson.Str(p?["workflow"]) ?? "", "core", ct);
-        var (module, context) = workflow is null ? (null, null) : WorkflowDefinitionKind.Identity(workflow.PayloadJson);
+        var (module, context) = await NamedAsync(services, p, ct);
         if (type is null || module is null || context is null) return (null, null, null, GateResult.Stop(ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."))));
         if (!await RecordAccess.CanWriteAsync(services, type, type.CreatePermission ?? type.EditPermission, invocation.Roles, ct))
             return (null, null, null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
@@ -122,7 +138,12 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHa
     {
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
-        if (EntityJson.Str(parameters?["workflow"]) is not { } key || !RecordSql.TypeKey.IsMatch(key)) errors.Add(new("/workflow", "required", "Def_Err_Required", "parameters.workflow is the key of a workflow definition."));
+        if (parameters?["workflow"] is null && (parameters?[Module] ?? parameters?[Context]) is not null)
+        {
+            foreach (var name in new[] { Module, Context })
+                if (string.IsNullOrWhiteSpace(EntityJson.Str(parameters[name]))) errors.Add(new("/" + name, "required", "Def_Err_Required", "module and context together name a workflow no definition ships."));
+        }
+        else if (EntityJson.Str(parameters?["workflow"]) is not { } key || !RecordSql.TypeKey.IsMatch(key)) errors.Add(new("/workflow", "required", "Def_Err_Required", "parameters.workflow is the key of a workflow definition."));
         if (parameters?[ObjectType] is { } objectType && !IsObjectType(EntityJson.Str(objectType)))
             errors.Add(new("/" + ObjectType, "wrong-type", "Def_Err_Type", "objectType is the name the runtime keeps the record under: letters, digits, . and -, a letter first, at most 100."));
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
@@ -149,6 +170,7 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHa
         var employeeId = invocation.UserName is null ? null : await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
         try
         {
+            if (await UnboundAsync(scope.ServiceProvider.GetRequiredService<IWorkflowBindingService>(), invocation.Parameters, objectType, ct) is { } unbound) return unbound;
             var instanceId = await runtime.StartInstanceAsync(module, objectType, recordId, context, projectId, employeeId, ParticipantsOf(invocation.Values.GetValueOrDefault(Participants)));
             return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["instanceId"] = instanceId.ToString(CultureInfo.InvariantCulture) });
         }

@@ -25,13 +25,14 @@ public sealed class RowsPipelineTests
         var result = Run("""
             [ { "where": "not isEmpty(row.mode)" },
               { "group": { "by": ["mode"], "measures": { "n": { "calc": "count" } } } },
-              { "window": { "by": [], "order": ["-n"], "columns": { "place": { "calc": "rank" }, "running": { "calc": "runningSum", "of": "n" }, "all": { "calc": "sum", "of": "n" } } } },
+              { "window": { "by": [], "order": ["-n"], "columns": { "place": { "calc": "rank" }, "running": { "calc": "runningSum", "of": "n" }, "all": { "calc": "sum", "of": "n" }, "least": { "calc": "min", "of": "n" }, "most": { "calc": "max", "of": "n" } } } },
               { "compute": { "share": "row.running * 100 / row.all" } }, { "sort": ["-n"] } ]
             """, rows);
 
         Assert.Equal(["leak", "wear"], result.Select(r => r["mode"]));
         Assert.Equal([1, 2], result.Select(r => Convert.ToInt32(r["place"])));
         Assert.Equal([75d, 100d], result.Select(r => Convert.ToDouble(r["share"])));
+        Assert.All(result, r => Assert.Equal((1, 3), (Convert.ToInt32(r["least"]), Convert.ToInt32(r["most"]))));
     }
 
     [Fact]
@@ -134,6 +135,9 @@ public sealed class RowsPipelineTests
 
     [Theory]
     [InlineData("""{ "source": "a", "stages": [ { "limit": 5 } ] }""", null)]
+    [InlineData("""{ "source": "a", "stages": [ { "join": { "source": "b", "args": { "id": "row:orderId" }, "columns": { "x": "y" } } }, { "union": { "source": "b", "args": { "id": "row:orderId" }, "columns": { "x": "y" } } } ] }""", null)]
+    [InlineData("""{ "source": "a", "args": { "id": "row:orderId" }, "stages": [ { "limit": 5 } ] }""", "/args")]
+    [InlineData("""{ "source": "a", "stages": [ { "join": { "source": "b", "args": { "id": "row:" }, "columns": { "x": "y" } } } ] }""", "/stages/0/join/args")]
     [InlineData("""{ "stages": [ { "limit": 5 } ] }""", "/source")]
     [InlineData("""{ "source": "a" }""", "/stages")]
     [InlineData("""{ "source": "a", "stages": [ { "shuffle": 1 } ] }""", "/stages/0")]
@@ -148,8 +152,47 @@ public sealed class RowsPipelineTests
     public void A_wrong_pipeline_is_refused_when_it_is_saved(string parameters, string? pointer)
         => Assert.Equal(pointer is null ? [] : new[] { pointer }, new RowsPipelineProvider(null!).ValidateParameters(Obj(parameters)).Select(e => e.Pointer));
 
-    // SCRUM-1067: union, unpivot, texts and the median
+    // SCRUM-1349: arguments taken from the rows (row:column)
+    private static async Task<(List<Dictionary<string, object?>> Rows, List<string> Asked)> RunEach(string stages, List<Dictionary<string, object?>> rows, params (string Name, string? Value)[] given)
+    {
+        var asked = new List<string>();
+        var result = await RowsPipelineEach.RunAsync((JsonArray)JsonNode.Parse(stages)!, rows, given.ToDictionary(g => g.Name, g => g.Value), Now, 100, (source, filters) =>
+        {
+            asked.Add(source + "?" + string.Join('&', filters.Select(f => $"{f.Key}={f.Value}")));
+            var order = filters.FirstOrDefault(f => f.Key == "f.order").Value;
+            return Task.FromResult<List<Dictionary<string, object?>>>(order == "9" ? [] : [Row(("id", $"{order}a"), ("state", "open")), Row(("id", $"{order}b"), ("state", "closed"))]);
+        });
+        return (result, asked);
+    }
 
+    [Fact]
+    public async Task A_join_reads_its_source_once_for_each_value_of_the_rows()
+    {
+        List<Dictionary<string, object?>> rows = [Row(("order", 5)), Row(("order", 7)), Row(("order", 5)), Row(("order", null)), Row(("order", 9))];
+        var (joined, asked) = await RunEach("""[ { "join": { "source": "lines", "args": { "order": "row:order", "site": "param:site?" }, "columns": { "line": "id" } } } ]""", rows, ("site", "X"));
+
+        Assert.Equal(["lines?f.order=5&f.site=X", "lines?f.order=7&f.site=X", "lines?f.order=9&f.site=X"], asked);
+        Assert.Equal(["5a", "7a", "5a", null, null], joined.Select(r => r["line"]));   // an empty value asks nothing
+
+        var (closed, _) = await RunEach("""[ { "compute": { "wanted": "'closed'" } }, { "join": { "source": "lines", "args": { "order": "row:order" }, "match": { "wanted": "state" }, "columns": { "line": "id" } } } ]""", [Row(("order", 5))]);
+        Assert.Equal("5b", Assert.Single(closed)["line"]);
+    }
+
+    [Fact]
+    public async Task A_union_adds_the_rows_each_value_gives_and_a_later_stage_may_ask_with_them()
+    {
+        var (all, asked) = await RunEach("""[ { "union": { "source": "lines", "args": { "order": "row:order" }, "columns": { "line": "id" } } }, { "union": { "source": "parts", "args": { "order": "row:line" }, "columns": { "part": "id" } } } ]""",
+            [Row(("order", 5)), Row(("order", 5))]);
+
+        Assert.Equal(["lines?f.order=5", "parts?f.order=5a", "parts?f.order=5b"], asked);
+        Assert.Equal(["5aa", "5ab", "5ba", "5bb"], all.Select(r => r.GetValueOrDefault("part")).OfType<string>());
+    }
+
+    [Fact]
+    public async Task Too_many_values_are_refused_not_cut()
+        => await Assert.ThrowsAsync<PEMS.Application.Grids.GridQueryException>(() => RunEach("""[ { "join": { "source": "lines", "args": { "order": "row:order" }, "columns": { "line": "id" } } } ]""",
+            Enumerable.Range(10, RowsPipelineEach.MaxAsked + 1).Select(i => Row(("order", i))).ToList()));
+    // SCRUM-1067: union, unpivot, texts and the median
     [Fact]
     public void The_rows_of_another_source_are_added_under_the_names_of_these()
     {

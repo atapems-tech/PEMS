@@ -4,7 +4,6 @@ using PEMS.Domain.Common;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
-using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Organization;
@@ -54,12 +53,9 @@ public class OrganizationResolverFacadeTests
         // literal expectations (current behavior)
         foreach (var (id, domain, disc) in new[] { (1, "Maintenance", 5), (2, "Maintenance", 6), (3, (string?)null, 7), (4, "Engineering", 8) })
         {
-            Assert.Equal((domain, (int?)disc), await WorkOrderWorkflow.ResolveEmployeeAsync(w.Db, id));      // existing static path
-            Assert.Equal((domain, (int?)disc), await facade.GetDomainAndDisciplineAsync(id));                  // facade equivalence
+            Assert.Equal((domain, (int?)disc), await facade.GetDomainAndDisciplineAsync(id));
         }
-        Assert.Equal(((string?)null, (int?)null), await WorkOrderWorkflow.ResolveEmployeeAsync(w.Db, 999));
         Assert.Equal(((string?)null, (int?)null), await facade.GetDomainAndDisciplineAsync(999));
-        Assert.Equal(((string?)null, (int?)null), await WorkOrderWorkflow.ResolveEmployeeAsync(w.Db, null));
         Assert.Equal(((string?)null, (int?)null), await facade.GetDomainAndDisciplineAsync(null));
         Assert.Equal("Maintenance", await facade.ResolveDomainAsync(w.ChildDept));       // inherited from parent department
         Assert.Null(await facade.ResolveDomainAsync(w.OrphanDept));

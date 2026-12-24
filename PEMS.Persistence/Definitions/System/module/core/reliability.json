@@ -15,52 +15,25 @@
     "module": {
       "slug": "reliability"
     },
+    "contents": {
+      "models": [
+        "reliability.ai-insight",
+        "reliability.condition-point",
+        "reliability.condition-reading",
+        "reliability.criticality-assessment",
+        "reliability.criticality-evidence",
+        "reliability.engineering-relationship",
+        "reliability.failure-record",
+        "reliability.fmea-analysis",
+        "reliability.fmea-item",
+        "reliability.predictive-model",
+        "reliability.predictive-result",
+        "reliability.rcm-analysis",
+        "reliability.rcm-decision",
+        "reliability.rcm-recommendation"
+      ]
+    },
     "forms": {
-      "criticality-assessment-create": {
-        "version": 1,
-        "title": {
-          "en": "New criticality assessment",
-          "fa": "ارزیابی بحرانی‌بودن جدید"
-        },
-        "description": {
-          "en": "New criticality assessment",
-          "fa": "ارزیابی بحرانی‌بودن جدید"
-        },
-        "payload": {
-          "id": "criticality-assessment-create",
-          "title": {
-            "en": "New criticality assessment",
-            "fa": "ارزیابی بحرانی‌بودن جدید"
-          },
-          "submitLabel": {
-            "en": "Create draft",
-            "fa": "ایجاد پیش‌نویس"
-          },
-          "actionKey": "criticality-assessment-create",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "equipmentId",
-              "label": {
-                "en": "Equipment",
-                "fa": "تجهیز"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "equipment-options"
-            },
-            {
-              "name": "rationale",
-              "label": {
-                "en": "Rationale (optional)",
-                "fa": "توجیه (اختیاری)"
-              },
-              "kind": "textArea",
-              "maxLength": 2000
-            }
-          ]
-        }
-      },
       "finding-create-from-inspection": {
         "version": 1,
         "title": {
@@ -142,355 +115,7 @@
         }
       }
     },
-    "sources": {
-      "rel-bad-actors": {
-        "version": 1,
-        "title": {
-          "en": "rel bad actors",
-          "fa": "rel bad actors"
-        },
-        "description": {
-          "en": "rel bad actors",
-          "fa": "rel bad actors"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "BadActors",
-            "args": {
-              "from": "param:from",
-              "to": "param:to",
-              "top": "param:top"
-            }
-          }
-        }
-      },
-      "rel-class-reliability": {
-        "version": 1,
-        "title": {
-          "en": "rel class reliability",
-          "fa": "rel class reliability"
-        },
-        "description": {
-          "en": "rel class reliability",
-          "fa": "rel class reliability"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "ClassReliability"
-          }
-        }
-      },
-      "rel-condition-foundation": {
-        "version": 1,
-        "title": {
-          "en": "rel condition foundation",
-          "fa": "rel condition foundation"
-        },
-        "description": {
-          "en": "rel condition foundation",
-          "fa": "rel condition foundation"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "ConditionFoundation"
-          }
-        }
-      },
-      "rel-criticality-maintenance-matrix": {
-        "version": 1,
-        "title": {
-          "en": "rel criticality maintenance matrix",
-          "fa": "rel criticality maintenance matrix"
-        },
-        "description": {
-          "en": "rel criticality maintenance matrix",
-          "fa": "rel criticality maintenance matrix"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "CriticalityMaintenanceMatrix"
-          }
-        }
-      },
-      "rel-criticality-matrix": {
-        "version": 1,
-        "title": {
-          "en": "rel criticality matrix",
-          "fa": "rel criticality matrix"
-        },
-        "description": {
-          "en": "rel criticality matrix",
-          "fa": "rel criticality matrix"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "CriticalityMatrix"
-          }
-        }
-      },
-      "rel-data-quality": {
-        "version": 1,
-        "title": {
-          "en": "rel data quality",
-          "fa": "rel data quality"
-        },
-        "description": {
-          "en": "rel data quality",
-          "fa": "rel data quality"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "DataQuality"
-          }
-        }
-      },
-      "rel-emergency-work": {
-        "version": 1,
-        "title": {
-          "en": "rel emergency work",
-          "fa": "rel emergency work"
-        },
-        "description": {
-          "en": "rel emergency work",
-          "fa": "rel emergency work"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "EmergencyWork",
-            "args": {
-              "from": "param:from",
-              "to": "param:to"
-            }
-          }
-        }
-      },
-      "rel-equipment": {
-        "version": 1,
-        "title": {
-          "en": "rel equipment",
-          "fa": "rel equipment"
-        },
-        "description": {
-          "en": "rel equipment",
-          "fa": "rel equipment"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "Equipment",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "rel-failure-mode-pareto": {
-        "version": 1,
-        "title": {
-          "en": "rel failure mode pareto",
-          "fa": "rel failure mode pareto"
-        },
-        "description": {
-          "en": "rel failure mode pareto",
-          "fa": "rel failure mode pareto"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "FailureModePareto",
-            "args": {
-              "from": "param:from",
-              "to": "param:to",
-              "top": "param:top"
-            }
-          }
-        }
-      },
-      "rel-fleet": {
-        "version": 1,
-        "title": {
-          "en": "rel fleet",
-          "fa": "rel fleet"
-        },
-        "description": {
-          "en": "rel fleet",
-          "fa": "rel fleet"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "Fleet"
-          }
-        }
-      },
-      "rel-maintenance-types": {
-        "version": 1,
-        "title": {
-          "en": "rel maintenance types",
-          "fa": "rel maintenance types"
-        },
-        "description": {
-          "en": "rel maintenance types",
-          "fa": "rel maintenance types"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "MaintenanceTypes",
-            "args": {
-              "from": "param:from",
-              "to": "param:to"
-            }
-          }
-        }
-      },
-      "rel-pm-compliance": {
-        "version": 1,
-        "title": {
-          "en": "rel pm compliance",
-          "fa": "rel pm compliance"
-        },
-        "description": {
-          "en": "rel pm compliance",
-          "fa": "rel pm compliance"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "PmCompliance",
-            "args": {
-              "from": "param:from",
-              "to": "param:to",
-              "equipmentClassId": "param:equipmentClassId"
-            }
-          }
-        }
-      },
-      "rel-predictive-readiness": {
-        "version": 1,
-        "title": {
-          "en": "rel predictive readiness",
-          "fa": "rel predictive readiness"
-        },
-        "description": {
-          "en": "rel predictive readiness",
-          "fa": "rel predictive readiness"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "PredictiveReadiness"
-          }
-        }
-      },
-      "rel-repeat-failures": {
-        "version": 1,
-        "title": {
-          "en": "rel repeat failures",
-          "fa": "rel repeat failures"
-        },
-        "description": {
-          "en": "rel repeat failures",
-          "fa": "rel repeat failures"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ReliabilityPage",
-            "action": "RepeatFailures",
-            "args": {
-              "from": "param:from",
-              "to": "param:to"
-            }
-          }
-        }
-      },
-      "relationship-gap-report": {
-        "version": 1,
-        "title": {
-          "en": "relationship gap report",
-          "fa": "گزارش شکاف روابط"
-        },
-        "description": {
-          "en": "relationship gap report",
-          "fa": "گزارش شکاف روابط"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "RelationshipPage",
-            "action": "GapReport",
-            "args": {
-              "projectId": "param:projectId"
-            }
-          }
-        }
-      }
-    },
     "actions": {
-      "criticality-assessment-create": {
-        "version": 1,
-        "title": {
-          "en": "Create criticality assessment draft",
-          "fa": "ایجاد پیش‌نویس ارزیابی"
-        },
-        "description": {
-          "en": "Create criticality assessment draft",
-          "fa": "ایجاد پیش‌نویس ارزیابی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "CriticalityAssessment",
-            "action": "CreateDraft",
-            "args": {
-              "equipmentId": "field:equipmentId",
-              "rationale": "field:rationale"
-            }
-          },
-          "success": {
-            "en": "The draft was created; open it from the queue.",
-            "fa": "پیش‌نویس ساخته شد؛ آن را از صف باز کنید."
-          },
-          "redirect": "/p/criticality-assessment-details?id={result}"
-        }
-      },
       "finding-create-from-inspection": {
         "version": 1,
         "title": {
@@ -636,6 +261,15 @@
           },
           "redirect": "/Meeting/Details/{meeting}"
         }
+      }
+    },
+    "settings": {
+      "roles": {
+        "fleet-summary": "rel-fleet-summary",
+        "repeat-failure-summary": "rel-repeat-summary",
+        "critical-coverage": "rel-critical-coverage",
+        "relationship-context": "relationship-context",
+        "ai-link": "reliability.engineering-relationship"
       }
     }
   }

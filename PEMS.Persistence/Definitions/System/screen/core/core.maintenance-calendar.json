@@ -293,12 +293,12 @@
                   "id": "maintenance-calendar-month",
                   "url": "/d/maintenance-calendar-items?f.teamId={{params.teamId|url}}&f.employeeId={{params.employeeId|url}}&f.status={{params.status|url}}&f.workOrderType={{params.workOrderType|url}}&f.priority={{params.priority|url}}",
                   "fields": {
-                    "id": "id",
+                    "id": "workOrderId",
                     "title": "title",
                     "subtitle": "subtitle",
-                    "badge": "badge",
-                    "date": "date",
-                    "end": "end",
+                    "badge": "priority",
+                    "date": "plannedStart",
+                    "end": "plannedFinish",
                     "flags": "flags",
                     "group": "team"
                   },
@@ -391,12 +391,12 @@
                   "id": "maintenance-calendar-timeline",
                   "url": "/d/maintenance-calendar-items?f.teamId={{params.teamId|url}}&f.employeeId={{params.employeeId|url}}&f.status={{params.status|url}}&f.workOrderType={{params.workOrderType|url}}&f.priority={{params.priority|url}}",
                   "fields": {
-                    "id": "id",
+                    "id": "workOrderId",
                     "title": "title",
                     "subtitle": "subtitle",
-                    "badge": "badge",
-                    "date": "date",
-                    "end": "end",
+                    "badge": "priority",
+                    "date": "plannedStart",
+                    "end": "plannedFinish",
                     "flags": "flags"
                   },
                   "texts": {
@@ -498,8 +498,8 @@
                 "component": "data-grid",
                 "inputs": {
                   "id": "maintenance-calendar-unscheduled",
-                  "url": "/d/maintenance-calendar-unscheduled?f.teamId={{params.teamId|url}}&f.employeeId={{params.employeeId|url}}&f.status={{params.status|url}}&f.workOrderType={{params.workOrderType|url}}&f.priority={{params.priority|url}}",
-                  "idField": "id",
+                  "url": "/d/maintenance-calendar-unscheduled?f.teamId={{params.teamId|url}}&f.employeeId={{params.employeeId|url}}&f.workOrderType={{params.workOrderType|url}}&f.priority={{params.priority|url}}",
+                  "idField": "workOrderId",
                   "columns": [
                     {
                       "key": "workOrderNumber",
@@ -634,17 +634,109 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity",
           "parameters": {
-            "model": "WorkOrderPage",
-            "action": "CalendarItems",
-            "args": {
-              "teamId": "param:teamId",
-              "employeeId": "param:employeeId",
-              "status": "param:status",
-              "workOrderType": "param:workOrderType",
-              "priority": "param:priority"
-            }
+            "entity": "WorkOrder",
+            "fields": [
+              "WorkOrderNumber",
+              "EquipmentId",
+              "WorkOrderType",
+              "Priority",
+              "Status",
+              "PlannedStart",
+              "PlannedFinish",
+              "AssignedTeamId",
+              "AssignedEmployeeId"
+            ],
+            "where": {
+              "IsActive": true,
+              "PlannedStart": {
+                "beforeDayEnd": "$today+364d"
+              },
+              "PlannedFinish": {
+                "afterDayStart": "$today-90d"
+              },
+              "AssignedTeamId": "param:teamId?",
+              "AssignedEmployeeId": "param:employeeId?",
+              "Status": "param:status?",
+              "WorkOrderType": "param:workOrderType?",
+              "Priority": "param:priority?"
+            },
+            "sort": [
+              "PlannedStart"
+            ],
+            "lookups": [
+              {
+                "name": "tag",
+                "entity": "Equipment",
+                "foreignKey": "EquipmentId",
+                "label": "TagNumber",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "team",
+                "entity": "Team",
+                "foreignKey": "AssignedTeamId",
+                "label": "Name",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "employee",
+                "entity": "Employee",
+                "foreignKey": "AssignedEmployeeId",
+                "label": "{FirstName} {LastName}",
+                "labelAccess": "grid"
+              }
+            ],
+            "counts": [
+              {
+                "name": "overdueCount",
+                "entity": "WorkOrder",
+                "foreignKey": "WorkOrderId",
+                "where": {
+                  "Status": {
+                    "in": [
+                      "Open",
+                      "Assigned",
+                      "InProgress",
+                      "OnHold"
+                    ]
+                  },
+                  "PlannedFinish": {
+                    "lt": "$now"
+                  }
+                }
+              }
+            ],
+            "overlaps": [
+              {
+                "name": "inConflict",
+                "by": "AssignedEmployeeId",
+                "start": "PlannedStart",
+                "end": "PlannedFinish",
+                "except": {
+                  "Status": [
+                    "Cancelled",
+                    "Rejected"
+                  ]
+                },
+                "over": "all"
+              }
+            ],
+            "computed": [
+              {
+                "name": "title",
+                "expression": "isEmpty(tag) ? WorkOrderNumber : WorkOrderNumber + ' - ' + tag"
+              },
+              {
+                "name": "subtitle",
+                "expression": "isEmpty(team) ? coalesce(employee, '') : (isEmpty(employee) ? team : team + ' - ' + employee)"
+              },
+              {
+                "name": "flags",
+                "expression": "overdueCount > 0 ? (inConflict ? 'overdue,conflict' : 'overdue') : (inConflict ? 'conflict' : '')"
+              }
+            ]
           }
         }
       },
@@ -660,17 +752,59 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "entity",
           "parameters": {
-            "model": "WorkOrderPage",
-            "action": "CalendarUnscheduled",
-            "args": {
-              "teamId": "param:teamId",
-              "employeeId": "param:employeeId",
-              "status": "param:status",
-              "workOrderType": "param:workOrderType",
-              "priority": "param:priority"
-            }
+            "entity": "WorkOrder",
+            "fields": [
+              "WorkOrderNumber",
+              "EquipmentId",
+              "Priority",
+              "WorkOrderType",
+              "AssignedTeamId",
+              "CreatedDate"
+            ],
+            "where": {
+              "IsActive": true,
+              "Status": "Assigned",
+              "PlannedStart": {
+                "null": true
+              },
+              "ResponsibleDisciplineId": {
+                "null": false
+              },
+              "AssignedTeamId": "param:teamId?",
+              "AssignedEmployeeId": "param:employeeId?",
+              "WorkOrderType": "param:workOrderType?",
+              "Priority": "param:priority?"
+            },
+            "computed": [
+              {
+                "name": "criticalFirst",
+                "expression": "Priority == 'Critical'",
+                "sortable": true
+              }
+            ],
+            "sort": [
+              "-criticalFirst",
+              "CreatedDate"
+            ],
+            "limit": 100,
+            "lookups": [
+              {
+                "name": "equipment",
+                "entity": "Equipment",
+                "foreignKey": "EquipmentId",
+                "label": "TagNumber",
+                "labelAccess": "grid"
+              },
+              {
+                "name": "team",
+                "entity": "Team",
+                "foreignKey": "AssignedTeamId",
+                "label": "Name",
+                "labelAccess": "grid"
+              }
+            ]
           }
         }
       }
@@ -688,20 +822,81 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "WorkOrder.View",
           "parameters": {
-            "model": "WorkOrderPage",
-            "action": "MoveDay",
-            "args": {
-              "id": "field:id",
-              "date": "field:date"
-            },
-            "sectionGuard": {
-              "section": "Schedule",
-              "action": "Edit",
-              "workOrderId": "field:id",
-              "audit": "Date={date}"
-            }
+            "steps": [
+              {
+                "as": "phase",
+                "handler": "phase.check",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "Schedule",
+                  "action": "Edit"
+                },
+                "values": {
+                  "recordId": "field:id"
+                }
+              },
+              {
+                "handler": "view.move",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "mode": "day",
+                  "start": "planned-start",
+                  "end": "planned-finish",
+                  "gate": "assign",
+                  "deny": [
+                    {
+                      "when": "coalesce(values.stage, '') == ''",
+                      "message": {
+                        "fa": "Work Order تحت گردش‌کار فعال نیست.",
+                        "en": "The Work Order is not under an active workflow."
+                      }
+                    },
+                    {
+                      "when": "row.status != 'Assigned'",
+                      "message": {
+                        "fa": "زمان‌بندی فقط در مرحله‌ی آماده‌سازی/تخصیص مجاز است.",
+                        "en": "Scheduling is only allowed during Preparation / Assignment."
+                      }
+                    },
+                    {
+                      "when": "row['responsible-discipline'] == null",
+                      "message": {
+                        "fa": "دیسیپلین مسئول هنوز تعیین نشده است.",
+                        "en": "The responsible discipline has not been set."
+                      }
+                    },
+                    {
+                      "when": "user.domain != 'Maintenance' or user.discipline != row['responsible-discipline']",
+                      "message": {
+                        "fa": "زمان‌بندی فقط توسط سرگروه/معاون دیسیپلین مسئول نگهداری مجاز است.",
+                        "en": "Scheduling is restricted to the head/deputy of the responsible maintenance discipline."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "id": "field:id",
+                  "date": "field:date",
+                  "stage": "step:phase.stage"
+                }
+              },
+              {
+                "handler": "phase.record",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "Schedule",
+                  "action": "Edit",
+                  "audit": "Date={date}"
+                },
+                "values": {
+                  "recordId": "field:id",
+                  "date": "field:date"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The schedule was changed.",

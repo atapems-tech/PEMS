@@ -17,9 +17,26 @@ namespace PEMS.Web.Definitions;
 /// SCRUM-1250 (wave 2, P6): the label of a lookup may be a template over the target (<c>"{FirstName} {LastName}"</c> of an entity, <c>"{key} - {title}"</c> of a model; <see cref="EntityLabel"/>'s
 /// rule for an empty part) or one per language (<c>{ "fa": "{NameFa}", "en": "{NameEn}" }</c>); <c>"columns": { "statusCategory": "category" }</c> reads more columns of the target row (with the
 /// target's rights), and <c>"visibleAs": "otherVisible"</c> adds a yes/no column that is false when the target row exists and the reader may not see it.
+/// SCRUM-1250 (ERP round 1), the two words of the entity grid's lookups: <c>"labelAccess": "grid"</c> reads the label and the columns of a lookup (nothing else of the target) under the permission of the
+/// source, not under the target's own rights and row access; <c>"from": "groupId", "target": "entity:Group"</c> in place of <c>field</c> labels a row two steps away: the id is the value an
+/// earlier lookup of the list gave (its name or one of its <c>columns</c>), and <c>target</c> says of what (a model or a platform entity).
 /// </summary>
 public static class RecordLookups
 {
+    /// <summary>SCRUM-1250 (ERP round 1): the value of <c>labelAccess</c>: the label is read under the source's permission.</summary>
+    public const string GridAccess = "grid";
+
+    private static readonly CatalogInputs LookupProperties = CatalogInputs.Of("lookup");
+
+    /// <summary>SCRUM-1250 (ERP round 1): true for a lookup that names the source's permission as the right of its label.</summary>
+    public static bool UnderGrid(JsonObject lookup) => EntityJson.Str(lookup["labelAccess"]) == GridAccess;
+
+    /// <summary>SCRUM-1250 (ERP round 1): the lookup field a row's label comes through: the record type's own <c>field</c>, or for a chained lookup one made of its <c>from</c> column and <c>target</c>.</summary>
+    public static RecordField? SourceOf(RecordType type, JsonObject lookup)
+        => EntityJson.Str(lookup["from"]) is { } from
+            ? new RecordField(from, "lookup", null, false, 18, 2, false, false, EntityJson.Str(lookup["target"]), null, null, null, null, null)
+            : type.Field(EntityJson.Str(lookup["field"]));
+
     /// <summary>A label of a lookup: a field of the target record type, or (SCRUM-1006) a readable property of a platform entity such as Name.</summary>
     public static readonly System.Text.RegularExpressions.Regex Label = new("^[A-Za-z][A-Za-z0-9]{0,63}$", System.Text.RegularExpressions.RegexOptions.Compiled);
 
@@ -76,11 +93,24 @@ public static class RecordLookups
         if (node is not JsonArray lookups) { errors.Add(new("/lookups", "wrong-type", "Def_Err_Type", "lookups is a list.")); return; }
         for (var i = 0; i < lookups.Count; i++)
             // SCRUM-1203: label may be left out; a choice field then shows its option's title and a status field its stage name (a lookup field still needs it, checked when it runs)
-            if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(EntityJson.Str(l["name"])) || !(RecordLookupVia.Check(l, fields) ?? fields.Contains(EntityJson.Str(l["field"]) ?? ""))
+            if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(EntityJson.Str(l["name"])) || (l["from"] is null && !(RecordLookupVia.Check(l, fields) ?? fields.Contains(EntityJson.Str(l["field"]) ?? "")))
                 || (l["label"] is { } lb && !IsLabelNode(lb)))   // SCRUM-1258: a slug labels from a model; SCRUM-1250 (wave 2, P6): a template, or one per language
                 errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type", $"A lookup is {{ name, field (a lookup, choice or status field among the {among}), label (a field of the target, or a readable property of a platform entity, or a template of them such as \"{{FirstName}} {{LastName}}\", or {{ fa, en }} of these; optional for a choice or status field) }}."));
             else
             {
+                foreach (var name in LookupProperties.Unknown(l)) errors.Add(new($"/lookups/{i}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property of a lookup."));
+                // SCRUM-1250 (ERP round 1): a chained lookup, and the right a label is read with
+                if (l["from"] is { } fromNode)
+                {
+                    var given = lookups.Take(i).OfType<JsonObject>().SelectMany(e => ((e["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? []).Append(EntityJson.Str(e["name"])));
+                    if (l["field"] is not null || EntityJson.Str(fromNode) is not { } from || !given.Contains(from, StringComparer.Ordinal))
+                        errors.Add(new($"/lookups/{i}/from", "unknown-field", "Def_Err_UnknownField", "from names an earlier lookup of this list, or one of its columns, whose value is the id of the row to label; it is given in place of field."));
+                    if (l["label"] is null) errors.Add(new($"/lookups/{i}/label", "required", "Def_Err_Required", "A lookup with from names its label."));
+                }
+                if (l["from"] is null ? l["target"] is not null && !RecordLookupTree.Names(l) : EntityJson.Str(l["target"]) is not { } target || !(RecordEntityLookups.EntityTarget.IsMatch(target) || RecordSql.IsTypeKey(target)))
+                    errors.Add(new($"/lookups/{i}/target", "wrong-type", "Def_Err_Type", "target is a model (module.model) or a platform entity (entity:Name), with from: what the value of from is the id of; with field only next to path: the model of the tree."));
+                if (l["labelAccess"] is { } access && EntityJson.Str(access) != GridAccess)
+                    errors.Add(new($"/lookups/{i}/labelAccess", "wrong-type", "Def_Err_Type", "labelAccess is \"grid\": the label and the columns are read under the permission of the source."));
                 RecordAccess.CheckPermission(l[RecordAccess.Permission], $"/lookups/{i}/permission", errors);   // SCRUM-1364: the target model is read under this permission
                 // SCRUM-1250 (wave 2, P6): more columns of the target row, and the yes/no column of a target the reader may not see
                 var taken = lookups.OfType<JsonObject>().Select(x => EntityJson.Str(x["name"])).Concat(fields).ToList();
@@ -173,12 +203,14 @@ public static class RecordLookups
         {
             if (l[RecordLookupVia.Property] is not null) { await RecordLookupVia.ApplyAsync(services, db, type, l, rows, roles, userName, culture, ct); continue; }   // SCRUM-1111 (ERP finish B3): a label two steps away
             var column = EntityJson.Str(l["name"])!;
-            var source = type.Field(EntityJson.Str(l["field"]));
+            var source = SourceOf(type, l);   // SCRUM-1250 (ERP round 1): or the value an earlier lookup gave
+            var underGrid = UnderGrid(l);
             var label = LabelFor(l["label"], culture);   // SCRUM-1250 (wave 2, P6): one per language
             if (RecordLookupPaths.IsPath(l[RecordLookupPaths.Property]))
             {
                 // SCRUM-1250 (ERP round 1): the label of the target row and of its ancestors, root first (a tree model; field id = the grid's own rows)
-                await RecordLookupPaths.ApplyAsync(services, db, type, l, column, label, rows, roles, userName, culture, ct);
+                var (over, path) = RecordLookupTree.Over(type, l);   // SCRUM-1350: target names the tree model of a field that points to its entity
+                await RecordLookupPaths.ApplyAsync(services, db, over, path, column, label, rows, roles, userName, culture, ct);
                 continue;
             }
             if (source is { Type: "choice" or "status" })
@@ -229,14 +261,14 @@ public static class RecordLookups
             Dictionary<int, object?>? labels;
             if (RecordEntityLookups.EntityName(source.Target) is { } entityName)
                 // SCRUM-1006: the label of a platform entity, read through the catalog with the entity's own read rights
-                labels = await RecordEntityLookups.LabelsAsync(services, entityName, label, ids, roles, ct, byModel: ModelLabelWith.Covers(source, entityName, label) || await NamedAsync(services, l, roles, ct));   // SCRUM-1250 (E6b): or the model's; SCRUM-1364: or the lookup's permission
+                labels = await RecordEntityLookups.LabelsAsync(services, entityName, label, ids, roles, ct, byModel: underGrid || ModelLabelWith.Covers(source, entityName, label) || await NamedAsync(services, l, roles, ct));   // SCRUM-1250 (E6b): or the model's; SCRUM-1364: or the lookup's permission
             else
             {
                 var target = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct);
                 if (target is null || RecordFields.Of(target, label) is null) throw new GridQueryException($"The lookup '{column}' is not set up.");
                 // SCRUM-1310: the row grant of the reader; SCRUM-1364: or the permission the lookup names
                 // SCRUM-1263: a label field of the target the reader may not read gives no label
-                labels = await RecordAccess.ReaderAsync(services, target, EntityJson.Str(l[RecordAccess.Permission]), roles, ct) is { } seen && seen.Field(label)?.CanRead(roles) != false ? await LabelsAsync(db, seen, label, ids, roles, userName, culture, ct) : null;
+                labels = await SeenAsync(services, target, l, underGrid, roles, ct) is { } seen && seen.Field(label)?.CanRead(roles) != false ? await LabelsAsync(db, seen, label, ids, roles, userName, culture, ct) : null;
             }
             foreach (var row in rows) row[column] = labels is not null && Id(row.GetValueOrDefault(source.Name)) is { } id ? labels.GetValueOrDefault(id) : null;
         }
@@ -245,6 +277,10 @@ public static class RecordLookups
     /// <summary>SCRUM-1364: whether the lookup names a <c>permission</c> and the reader holds it: the named label and columns of a platform entity are then read without the entity's own right.</summary>
     private static async Task<bool> NamedAsync(IServiceProvider services, JsonObject lookup, IReadOnlyCollection<string> roles, CancellationToken ct)
         => EntityJson.Str(lookup[RecordAccess.Permission]) is { Length: > 0 } named && await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(named, roles, ct);
+
+    /// <summary>The target of a lookup as the reader sees it: every row under the permission of the source (<c>labelAccess: "grid"</c>), else under the lookup's own <c>permission</c> or the model's read right; null when the reader may not read it.</summary>
+    private static async Task<RecordType?> SeenAsync(IServiceProvider services, RecordType target, JsonObject lookup, bool underGrid, IReadOnlyCollection<string> roles, CancellationToken ct)
+        => underGrid ? await RecordRowAccess.BindAsync(services, RecordAccess.EveryRow(target), roles, ct) : await RecordAccess.ReaderAsync(services, target, EntityJson.Str(lookup[RecordAccess.Permission]), roles, ct);
 
     private static bool IsPersian(string? culture) => culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
 
@@ -283,21 +319,22 @@ public static class RecordLookups
         var columns = (lookup["columns"] as JsonObject)?.ToDictionary(c => c.Key, c => EntityJson.Str(c.Value)!, StringComparer.Ordinal) ?? [];
         var visibleAs = EntityJson.Str(lookup["visibleAs"]);
         var labelNames = Names(label);
+        var underGrid = UnderGrid(lookup);   // SCRUM-1250 (ERP round 1): the label and the columns under the source's permission
         Dictionary<int, Dictionary<string, object?>>? labelRows, columnRows;   // null: the reader may not read them
         HashSet<int>? existing = null;                                        // the target rows that exist, visible or not (only for the flag)
         if (RecordEntityLookups.EntityName(source.Target) is { } entityName)
         {
-            // the label under the entity's rights, or the model's when the lookup's own targetLabel covers what it reads; the columns always under the entity's rights
+            // the label under the entity's rights, or the model's when the lookup's own targetLabel covers what it reads; the columns under the entity's rights (both under the source's with labelAccess)
             var named = await NamedAsync(services, lookup, roles, ct);   // SCRUM-1364
-            labelRows = await RecordEntityLookups.ValuesAsync(services, entityName, labelNames, ids, roles, ct, byModel: named || ModelLabelWith.Covers(source, entityName, labelNames));
-            columnRows = columns.Count == 0 ? [] : await RecordEntityLookups.ValuesAsync(services, entityName, columns.Values.Distinct(StringComparer.Ordinal).ToList(), ids, roles, ct, byModel: named);
+            labelRows = await RecordEntityLookups.ValuesAsync(services, entityName, labelNames, ids, roles, ct, byModel: underGrid || named || ModelLabelWith.Covers(source, entityName, labelNames));
+            columnRows = columns.Count == 0 ? [] : await RecordEntityLookups.ValuesAsync(services, entityName, columns.Values.Distinct(StringComparer.Ordinal).ToList(), ids, roles, ct, byModel: underGrid || named);
             if (visibleAs is not null) existing = labelRows is null ? [.. ids] : [.. labelRows.Keys];   // an entity has no row rule here: what the reader may not read is not visible
         }
         else
         {
             var target = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct);
             if (target is null || labelNames.Concat(columns.Values).Any(n => RecordFields.Of(target, n) is null)) throw new GridQueryException($"The lookup '{column}' is not set up.");
-            var seen = await RecordAccess.ReaderAsync(services, target, EntityJson.Str(lookup[RecordAccess.Permission]), roles, ct);   // SCRUM-1364: or under the permission the lookup names
+            var seen = await SeenAsync(services, target, lookup, underGrid, roles, ct);   // SCRUM-1364: or under the permission the lookup names
             var readable = seen is not null;
             target = seen ?? target;
             bool Can(string name) => target.Field(name)?.CanRead(roles) != false;

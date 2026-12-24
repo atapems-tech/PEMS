@@ -133,24 +133,6 @@ public class PermissionService : IPermissionService
 
     public async Task SeedDefaultsAsync()
     {
-        // طبق ممیزی: WorkOrder به‌عنوان ماژول جدید حتی روی دیتابیس‌هایی که از قبل Seed شدن
-        // هم باید اضافه بشه - وگرنه با گارد «اگه هر ردیفی هست کلاً رد شو»، هیچ‌وقت اجرا نمی‌شه
-        // و همه‌ی کاربران غیر-SystemAdmin از WorkOrder قفل می‌مونن.
-        if (!await _context.RolePermissions.AnyAsync(x => x.ModuleName == "WorkOrder"))
-        {
-            var workOrderDefaults = new List<RolePermission>
-            {
-                new() { RoleName = SystemRoles.MaintenanceEngineer, ModuleName = "WorkOrder", CanView = true, CanCreate = true, CanEdit = true, CanApprove = true, CreatedDate = DateTime.Now },
-                new() { RoleName = SystemRoles.EngineeringSupervisor, ModuleName = "WorkOrder", CanView = true, CanCreate = true, CanEdit = true, CanApprove = true, CreatedDate = DateTime.Now },
-                new() { RoleName = SystemRoles.EngineeringManager, ModuleName = "WorkOrder", CanView = true, CanCreate = true, CanEdit = true, CanDelete = true, CanApprove = true, CreatedDate = DateTime.Now },
-                new() { RoleName = SystemRoles.DisciplineEngineer, ModuleName = "WorkOrder", CanView = true, CanApprove = true, CreatedDate = DateTime.Now },
-                new() { RoleName = SystemRoles.Viewer, ModuleName = "WorkOrder", CanView = true, CreatedDate = DateTime.Now }
-            };
-
-            await _context.RolePermissions.AddRangeAsync(workOrderDefaults);
-            await _context.SaveChangesAsync();
-        }
-
         // طبق CMMS Production Baseline v1 بند P0-02: StoreRequisition تا امروز هیچ Permission
         // نداشت (هر کاربر وارد شده می‌تونست Approve/Issue کنه). چون هنوز نقش اختصاصی
         // "انباردار" در سیستم تعریف نشده، از همون نقش‌هایی که به WorkOrder دسترسی دارن استفاده

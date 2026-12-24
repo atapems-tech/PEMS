@@ -23,8 +23,6 @@ PEMS.Domain/Entities/Certification.cs | clean | 92a5648c78 |  |
 PEMS.Domain/Entities/ChatMessage.cs | clean | 2e26c346d8 |  | 
 PEMS.Domain/Entities/ConditionMonitoring.cs | clean | cd49cef49a |  | 
 PEMS.Domain/Entities/ConditionPriorityMapping.cs | clean | 9a00ac9060 |  | 
-PEMS.Domain/Entities/ConditionReadingImportBatch.cs | clean | 09b17d0b76 |  | 
-PEMS.Domain/Entities/ConditionReadingImportRow.cs | clean | 50057391ca |  | 
 PEMS.Domain/Entities/Contract.cs | clean | fd43667648 |  | 
 PEMS.Domain/Entities/ContractApprovalAuthorityRule.cs | clean | 800d207f1b |  | 
 PEMS.Domain/Entities/ContractDisciplineReview.cs | clean | 3f7f897860 |  | 
@@ -35,7 +33,7 @@ PEMS.Domain/Entities/ControlLoop.cs | clean | 5a5762d530 |  |
 PEMS.Domain/Entities/CorrespondentParty.cs | clean | 08bc9f36bc |  | 
 PEMS.Domain/Entities/Crew.cs | clean | d211b57eaf |  | 
 PEMS.Domain/Entities/CrewMember.cs | clean | 9368f6c72c |  | 
-PEMS.Domain/Entities/CriticalityAssessment.cs | clean | 33463226ae |  | 
+PEMS.Domain/Entities/CriticalityAssessment.cs | clean | 107db54bf1 |  | 
 PEMS.Domain/Entities/DatabaseUpdateRun.cs | clean | 8f37f7540e |  | 
 PEMS.Domain/Entities/DefinitionGrant.cs | clean | 79a436f793 |  | 
 PEMS.Domain/Entities/DefinitionGrantSummary.cs | clean | 404c1b3bfa |  | 
@@ -59,7 +57,7 @@ PEMS.Domain/Entities/EmployeeLaborRate.cs | clean | 6dcf62afe9 |  |
 PEMS.Domain/Entities/EmployeeQualification.cs | clean | 77b6ee79e7 |  | 
 PEMS.Domain/Entities/EmployeeSkill.cs | clean | 341600f246 |  | 
 PEMS.Domain/Entities/EngineeringDocument.cs | clean | 910a7ab321 |  | 
-PEMS.Domain/Entities/EngineeringRelationship.cs | clean | 8171862ccd |  | 
+PEMS.Domain/Entities/EngineeringRelationship.cs | clean | e8663281cc |  | 
 PEMS.Domain/Entities/Equipment.cs | clean | 13e1252c36 |  | 
 PEMS.Domain/Entities/EquipmentClass.cs | clean | 682604299a |  | 
 PEMS.Domain/Entities/EquipmentClassificationSuggestion.cs | clean | 7a5fa5b5df |  | 
@@ -121,8 +119,6 @@ PEMS.Domain/Entities/MaintenanceActivity.cs | clean | 5e321692aa |  |
 PEMS.Domain/Entities/MaintenanceDocument.cs | clean | ffcf4434aa |  | 
 PEMS.Domain/Entities/MaintenanceGroup.cs | clean | 39cf79500f |  | 
 PEMS.Domain/Entities/MaintenanceHistory.cs | clean | 3b199c8a3d |  | 
-PEMS.Domain/Entities/MaintenanceHistoryImportBatch.cs | clean | a1ff7d80f8 |  | 
-PEMS.Domain/Entities/MaintenanceHistoryImportRow.cs | clean | d64f43ba1a |  | 
 PEMS.Domain/Entities/MaintenancePlan.cs | clean | b42de53a33 |  | 
 PEMS.Domain/Entities/MaintenanceRole.cs | clean | fe47ef3df6 |  | 
 PEMS.Domain/Entities/MaintenanceSpareUsage.cs | clean | 7002cd6410 |  | 
@@ -223,7 +219,7 @@ PEMS.Domain/Entities/StoreRequisition.cs | clean | 27387f5ba7 |  |
 PEMS.Domain/Entities/StoreRequisitionLine.cs | clean | 85fb6ee924 |  | 
 PEMS.Domain/Entities/StoreRequisitionStatusHistory.cs | clean | 57798a2984 |  | 
 PEMS.Domain/Entities/StoreRequisitionStatuses.cs | clean | 291ecf5882 |  | 
-PEMS.Domain/Entities/TableExtractionBatch.cs | clean | 440f1c5ec7 |  | 
+PEMS.Domain/Entities/TableExtractionBatch.cs | clean | d2fc4a369c |  | 
 PEMS.Domain/Entities/TableExtractionRow.cs | clean | 85d4b08553 |  | 
 PEMS.Domain/Entities/Tag.cs | clean | bd0a31c4df |  | 
 PEMS.Domain/Entities/Team.cs | clean | 9a02f4701c |  | 
@@ -243,7 +239,7 @@ PEMS.Domain/Entities/VendorDocumentTypologyCode.cs | clean | c9a75d8dee |  |
 PEMS.Domain/Entities/VendorQualificationHistory.cs | clean | 9b5e3fe378 |  | 
 PEMS.Domain/Entities/Warehouse.cs | clean | 956c14f9de |  | 
 PEMS.Domain/Entities/WebAuthnCredential.cs | clean | 67d803e884 |  | 
-PEMS.Domain/Entities/WorkOrder.cs | clean | d7ddc64893 |  | 
+PEMS.Domain/Entities/WorkOrder.cs | clean | 14dae26c95 |  | 
 PEMS.Domain/Entities/WorkOrderChangeLog.cs | clean | a52791b994 |  | 
 PEMS.Domain/Entities/WorkOrderDisciplineFinding.cs | clean | f271561f69 |  | 
 PEMS.Domain/Entities/WorkOrderDisciplineReferral.cs | clean | 58d42a84f3 |  | 

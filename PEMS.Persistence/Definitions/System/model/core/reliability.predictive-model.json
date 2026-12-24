@@ -1,0 +1,263 @@
+{
+  "kind": "model",
+  "key": "reliability.predictive-model",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Predictive model",
+    "fa": "مدل پیش‌بینانه"
+  },
+  "description": {
+    "en": "A model that predicts failures, on the PredictiveMaintenanceModels table (read only).",
+    "fa": "مدلی که خرابی را پیش‌بینی می‌کند، روی جدول PredictiveMaintenanceModels (فقط خواندنی)."
+  },
+  "payload": {
+    "model": {
+      "module": "reliability",
+      "slug": "predictive-model",
+      "titleField": "target-name"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "PredictiveMaintenanceModels",
+          "key": "PredictiveMaintenanceModelId"
+        },
+        "columns": {
+          "target-name": "TargetName",
+          "algorithm": "Algorithm",
+          "description": "Description",
+          "training-data-status": "TrainingDataStatus",
+          "validation-status": "ValidationStatus"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "target-name",
+        "type": "text",
+        "title": {
+          "en": "Target",
+          "fa": "هدف"
+        },
+        "required": true
+      },
+      {
+        "slug": "algorithm",
+        "type": "text",
+        "title": {
+          "en": "Algorithm",
+          "fa": "الگوریتم"
+        }
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "training-data-status",
+        "type": "text",
+        "title": {
+          "en": "Training data",
+          "fa": "داده‌ی آموزش"
+        }
+      },
+      {
+        "slug": "validation-status",
+        "type": "text",
+        "title": {
+          "en": "Validation",
+          "fa": "اعتبارسنجی"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "permission": "Reliability.View"
+          }
+        ]
+      }
+    },
+    "sources": {
+      "predictive-model-total": {
+        "version": 1,
+        "title": {
+          "en": "Number of predictive models",
+          "fa": "شمار مدل‌های پیش‌بینانه"
+        },
+        "description": {
+          "en": "Number of predictive models",
+          "fa": "شمار مدل‌های پیش‌بینانه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "reliability.predictive-model",
+            "where": {
+              "is-active": true
+            },
+            "measures": [
+              {
+                "name": "modelCount",
+                "fn": "count"
+              },
+              {
+                "name": "validatedModelCount",
+                "fn": "count",
+                "where": {
+                  "validation-status": "VALIDATED"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "predictive-result-total": {
+        "version": 1,
+        "title": {
+          "en": "Number of predictive results",
+          "fa": "شمار نتیجه‌های پیش‌بینانه"
+        },
+        "description": {
+          "en": "Number of predictive results",
+          "fa": "شمار نتیجه‌های پیش‌بینانه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "reliability.predictive-result",
+            "where": {
+              "is-active": true
+            },
+            "measures": [
+              {
+                "name": "resultCount",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "rel-predictive-models": {
+        "version": 1,
+        "title": {
+          "en": "Predictive models",
+          "fa": "مدل‌های پیش‌بینانه"
+        },
+        "description": {
+          "en": "Predictive models",
+          "fa": "مدل‌های پیش‌بینانه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Reliability.View",
+          "parameters": {
+            "recordType": "reliability.predictive-model",
+            "fields": [
+              "algorithm",
+              "description",
+              {
+                "name": "target-name",
+                "hidden": true
+              },
+              {
+                "name": "training-data-status",
+                "hidden": true
+              },
+              {
+                "name": "validation-status",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "is-active": true
+            },
+            "counts": [
+              {
+                "name": "resultCount",
+                "recordType": "reliability.predictive-result",
+                "parent": "model",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "as": {
+              "predictiveMaintenanceModelId": "id",
+              "targetName": "target-name",
+              "trainingDataStatus": "training-data-status",
+              "validationStatus": "validation-status"
+            }
+          }
+        }
+      },
+      "rel-predictive-readiness": {
+        "version": 1,
+        "title": {
+          "en": "Readiness of predictive maintenance",
+          "fa": "آمادگی نگهداری پیش‌بینانه"
+        },
+        "description": {
+          "en": "Readiness of predictive maintenance",
+          "fa": "آمادگی نگهداری پیش‌بینانه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "Reliability.View",
+          "parameters": {
+            "source": "predictive-model-total",
+            "stages": [
+              {
+                "join": {
+                  "source": "predictive-result-total",
+                  "columns": {
+                    "resultCount": "resultCount"
+                  },
+                  "default": 0
+                }
+              },
+              {
+                "compute": {
+                  "engineStatus": "'READY'",
+                  "productionModelStatus": "if(row.validatedModelCount > 0, 'PARTIAL', 'NOT_READY')",
+                  "reason": "if(row.validatedModelCount > 0, text(row.validatedModelCount) + ' مدل با شواهد اعتبارسنجی ثبت شده، اما هنوز برای استفاده‌ی تولیدی کامل تایید نشده.', 'هیچ مدل پیش‌بینانه‌ای هنوز با داده‌ی واقعی خرابی/نگهداری اعتبارسنجی نشده - معماری/زیرساخت آماده است، مدل تولیدی آماده نیست.')"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

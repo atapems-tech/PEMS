@@ -10,7 +10,7 @@ namespace PEMS.AI.Services;
 public sealed record AiPartInput(string Prompt, double Temperature, int? MaxResponseTokens);
 
 /// <summary>What a part answers: the text, or none (<see cref="Answer"/> null) with the technical detail when the engine could not be reached.</summary>
-public sealed record AiPartResult(string? Answer, string? FailureDetail)
+public sealed record AiPartResult(string? Answer, string? FailureDetail, string? Model = null)
 {
     public bool Unreachable => Answer is null && FailureDetail is not null;
 }
@@ -35,7 +35,7 @@ public sealed class GroundedAnswerPart(IOllamaService ollama) : IAiPart
         try
         {
             var answer = await ollama.GenerateAsync(input.Prompt, new OllamaGenerateOptions { Temperature = input.Temperature, MaxResponseTokens = input.MaxResponseTokens });
-            return new AiPartResult(string.IsNullOrWhiteSpace(answer) ? null : answer, null);
+            return new AiPartResult(string.IsNullOrWhiteSpace(answer) ? null : answer, null, ollama.ModelName);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {

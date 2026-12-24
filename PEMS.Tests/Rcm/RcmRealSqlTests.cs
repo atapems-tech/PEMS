@@ -4,7 +4,6 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.DataMigrations;
 using PEMS.Persistence.Services;
-using PEMS.Web.Functions.Maintenance;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Rcm;
@@ -180,53 +179,5 @@ public class RcmRealSqlTests
 
         ctx.MaintenanceStrategyAssignments.Add(new MaintenanceStrategyAssignment { MaintenanceStrategyId = s.MaintenanceStrategyId, EquipmentId = tag.EquipmentId });
         await Assert.ThrowsAsync<DbUpdateException>(() => ctx.SaveChangesAsync());
-    }
-
-    [Fact]
-    public async Task Concurrency_RealRowVersion_RejectsAStaleFormAfterAnotherUserSaved()
-    {
-        using var ctx = PemsDbContextFactory.CreateSqlServerOrThrow();
-        var (cls, mode, _, _) = await SeedBaseAsync(ctx);
-        var service = new MaintenanceStrategyCommandService(ctx, new FakeWorkflowRuntime());
-        var queries = new MaintenanceStrategyService(ctx);
-        var input = RcmTestFactory.ValidInput(cls.EquipmentClassId, mode.FailureModeId);
-        var id = (await service.CreateAsync(input, RcmTestFactory.Actor(1))).Id!.Value;
-        ctx.ChangeTracker.Clear();
-
-        var formOfUserA = (await queries.GetDetailAsync(id))!.Input;
-        var formOfUserB = (await queries.GetDetailAsync(id))!.Input;
-        Assert.NotNull(formOfUserA.RowVersion);
-
-        formOfUserB.Justification = "User B documented a stronger justification with new evidence.";
-        Assert.True((await service.UpdateAsync(id, formOfUserB, RcmTestFactory.Actor(2))).Success);
-        ctx.ChangeTracker.Clear();
-
-        formOfUserA.Frequency = "Weekly";
-        var stale = await service.UpdateAsync(id, formOfUserA, RcmTestFactory.Actor(1));
-
-        Assert.Contains(stale.Errors, e => e.Code == "Rcm_Err_ConcurrencyConflict");
-        var final = await ctx.MaintenanceStrategies.AsNoTracking().SingleAsync(s => s.MaintenanceStrategyId == id);
-        Assert.Equal("Monthly", final.Frequency);
-        Assert.StartsWith("User B", final.Justification);
-    }
-
-    [Fact]
-    public async Task ClassLevelBulkAssignment_OnRealSql_IsAtomic_AndHonorsTheUniqueIndex()
-    {
-        using var ctx = PemsDbContextFactory.CreateSqlServerOrThrow();
-        var (cls, mode, project, discipline) = await SeedBaseAsync(ctx);
-        var s = new MaintenanceStrategy { EquipmentClassId = cls.EquipmentClassId, FailureModeId = mode.FailureModeId, FailureModeCode = mode.Code, StrategyType = "Preventive", ConsequenceCategory = "Operational", Status = "Active" };
-        ctx.MaintenanceStrategies.Add(s);
-        var tags = new List<Equipment>();
-        for (var i = 0; i < 25; i++) tags.Add(await TagAsync(ctx, project, discipline, cls));
-        await ctx.SaveChangesAsync();
-        var service = new StrategyAssignmentService(ctx);
-
-        var first = await service.AssignAsync(s.MaintenanceStrategyId, tags.Select(t => t.EquipmentId).ToList(), RcmTestFactory.Actor(1));
-        var second = await service.AssignAsync(s.MaintenanceStrategyId, tags.Select(t => t.EquipmentId).ToList(), RcmTestFactory.Actor(1));
-
-        Assert.Equal(25, first.Assigned);
-        Assert.Equal((0, 25), (second.Assigned, second.SkippedAlreadyAssigned));
-        Assert.Equal(25, await ctx.MaintenanceStrategyAssignments.CountAsync(a => a.MaintenanceStrategyId == s.MaintenanceStrategyId));
     }
 }

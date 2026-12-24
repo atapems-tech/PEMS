@@ -601,6 +601,12 @@ public static class RecordRowAccess
         return new AdoptedTable($"[{(efType.GetSchema() ?? "dbo").Replace("]", "]]")}].[{tableName.Replace("]", "]]")}]", columns);
     }
 
+    /// <summary>
+    /// SCRUM-1250 (ERP round 1): the type without its row access, for a read that another permission opens (<c>permission</c> of record.read, <c>labelAccess: "grid"</c> of a grid lookup). The caller
+    /// has checked that permission; the read roles of the fields stay.
+    /// </summary>
+    public static RecordType Without(RecordType type) => type with { RowAccess = null, RowAccessDefaultAll = false, RowGrant = null, RowGranted = null, RowBound = null };
+
     /// <summary>Adds the condition to a record filter (nothing when the user may see every row).</summary>
     internal static void Apply(RecordFilter filter, RecordType type, IReadOnlyCollection<string> roles, string? userName)
     {

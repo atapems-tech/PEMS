@@ -15,16 +15,22 @@ namespace PEMS.Web.Definitions;
 //                   { "compute": { "share": "round(row.running * 100 / row.all, 1)" } }, { "sort": ["-count"] }, { "limit": 10 } ] } }
 // Every source is read as the signed-in user, with its own permission, gate, row access and filters; when one is refused the answer is refused (a figure over half of the rows would mislead).
 // args: the filters handed to a source, by its own names: param:name is a parameter of the request (none given: no rows; "param:name?": the filter is left out), literal:text a fixed text.
+// A join or union stage may also hand on a value of its rows, row:column (RowsPipelineEach.cs).
 // pass: request parameters handed on as they came. maxRows: the most rows read of one source (5000 when left out, at most 50000); more is refused, never cut. The other filters of the
 // request, its search, sort and page work on the finished rows (GridRows), as for the rows of an operation.
-public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+// needs (SCRUM-1350): names of request parameters of which at least one must be given; without one there are no rows and nothing is read (a search over a large table that waits for a filter):
+//   "needs": ["classId", "area", "tag"]
+// permission (SCRUM-1090): the record sources of the pipeline that name none are read under it (RecordAccess.Permission), so a base source serves several pages and gives nothing when it is asked directly.
+public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
 {
     public const string ProviderKey = "rows-pipeline";
     public const int MaxStages = 20, MaxColumns = 40, DefaultRows = 5000, MaxRows = 50000, MaxDepth = 6;
     private static readonly Regex Column = new("^[A-Za-z][A-Za-z0-9_-]{0,60}$", RegexOptions.Compiled);
     private static readonly CatalogInputs Parameters = CatalogInputs.Of("source:rows-pipeline"), SplitInputs = CatalogInputs.Of("pipeline.split"), JoinInputs = CatalogInputs.Of("pipeline.join"), UnionInputs = CatalogInputs.Of("pipeline.union"),
+        AncestorsInputs = CatalogInputs.Of("pipeline.ancestors"), SimulateInputs = CatalogInputs.Of("pipeline.simulate"),
         GroupInputs = CatalogInputs.Of("pipeline.group"), MeasureInputs = CatalogInputs.Of("pipeline.measure"), WindowInputs = CatalogInputs.Of("pipeline.window"), ComputeInputs = CatalogInputs.Of("pipeline.compute"),
         UnpivotInputs = CatalogInputs.Of("pipeline.unpivot"), TextsInputs = CatalogInputs.Of("pipeline.texts");
+    private static readonly AsyncLocal<Dictionary<string, List<Dictionary<string, object?>>>?> Run = new();   // the rows already read in one request: a source asked twice, or page by page, is worked out once
     private static readonly AsyncLocal<int> Depth = new();   // a pipeline over a pipeline is allowed, one over itself ends here
 
     public string Key => ProviderKey;
@@ -52,17 +58,19 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
             if (node is JsonObject { Count: > 0 and <= MaxColumns } columns && columns.All(c => Column.IsMatch(c.Key))) return columns;
             Wrong(at, $"An object of 1 to {MaxColumns} columns is expected."); return null;
         }
-        void Source(JsonObject node, string at)
+        void Source(JsonObject node, string at, bool stage = false)
         {
             if (!Slug.IsValid(EntityJson.Str(node["source"]))) errors.Add(new(at + "/source", "required", "Def_Err_Required", "source is the key of a grid data source."));
-            if (node["args"] is { } args && (args is not JsonObject map || map.Any(a => EntityJson.Str(a.Value) is not { } text || !(text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal)))))
-                Wrong(at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
+            if (node["args"] is { } args && (args is not JsonObject map || map.Any(a => EntityJson.Str(a.Value) is not { } text || !(text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal) || stage && RowsPipelineEach.IsRow(text) && Column.IsMatch(text[RowsPipelineEach.Prefix.Length..])))))
+                Wrong(at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text" + (stage ? ", or row:column of the rows at this stage." : "."));
         }
 
         if (parameters is null) { errors.Add(new("/source", "required", "Def_Err_Required", "source is required.")); return errors; }
         Known(parameters, Parameters, "");
+        RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
         Source(parameters, "");
         if (parameters["pass"] is { } pass && (pass is not JsonArray names || names.Any(n => !RecordSql.IsName(EntityJson.Str(n))))) Wrong("/pass", "pass is a list of request parameter names.");
+        if (parameters["needs"] is { } needs && (needs is not JsonArray { Count: > 0 } wanted || wanted.Any(n => !RecordSql.IsName(EntityJson.Str(n))))) Wrong("/needs", "needs is a list of request parameter names.");
         if (parameters["maxRows"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var most) && most is >= 1 and <= MaxRows)) Wrong("/maxRows", $"maxRows is a whole number from 1 to {MaxRows}.");
         if (parameters["stages"] is not JsonArray { Count: > 0 and <= MaxStages } stages) { errors.Add(new("/stages", "required", "Def_Err_Required", $"stages is a list of 1 to {MaxStages} stages.")); return errors; }
         for (var i = 0; i < stages.Count; i++)
@@ -105,14 +113,18 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
                     if (body["separator"] is { } separator && EntityJson.Str(separator) is not { Length: > 0 and <= 5 }) Wrong(at + "/separator", "separator is a short text.");
                     break;
                 case "join":
-                    Known(body, JoinInputs, at); Source(body, at);
+                    Known(body, JoinInputs, at); Source(body, at, stage: true);
                     if (body["match"] is not null) foreach (var (name, other) in Named(body["match"], at + "/match") ?? []) ColumnAt(other, $"{at}/match/{name}");
                     foreach (var (name, other) in Named(body["columns"], at + "/columns") ?? []) ColumnAt(other, $"{at}/columns/{name}");
+                    if (body["many"] is { } many && !(many is JsonValue flag && flag.TryGetValue<bool>(out _))) Wrong(at + "/many", "many is true or false.");
                     if (body["default"] is { } missing && missing is not JsonValue) Wrong(at + "/default", "default is one value.");
                     break;
                 case "union":
-                    Known(body, UnionInputs, at); Source(body, at);
+                    Known(body, UnionInputs, at); Source(body, at, stage: true);
                     if (body["columns"] is not null) foreach (var (name, other) in Named(body["columns"], at + "/columns") ?? []) ColumnAt(other, $"{at}/columns/{name}");
+                    break;
+                case "ancestors" or "simulate":
+                    Known(body, kind == "ancestors" ? AncestorsInputs : SimulateInputs, at); RowsPipelineSeries.Validate(kind, body, at, ColumnAt, errors);
                     break;
                 case "unpivot":   // SCRUM-1067
                     Known(body, UnpivotInputs, at); Columns(body["columns"], at + "/columns");
@@ -154,9 +166,12 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
 
     private static JsonArray Stages(IReadOnlyDictionary<string, string?> parameters) => JsonNode.Parse(parameters.GetValueOrDefault("stages") ?? "[]") as JsonArray ?? [];
 
+    /// <summary>The stage that reads another source: a join or a union.</summary>
+    private static JsonObject? Reads(JsonNode? stage) => (stage?["join"] ?? stage?["union"]) as JsonObject;
+
     /// <summary>The sources a request reads: its own and the ones of its join and union stages.</summary>
     public static IReadOnlyList<string> Sources(IReadOnlyDictionary<string, string?> parameters)
-        => Stages(parameters).OfType<JsonObject>().Select(s => EntityJson.Str(((s["join"] ?? s["union"]) as JsonObject)?["source"])).Prepend(parameters.GetValueOrDefault("source")).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
+        => Stages(parameters).OfType<JsonObject>().Select(s => EntityJson.Str(Reads(s)?["source"])).Prepend(parameters.GetValueOrDefault("source")).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
 
     public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
     {
@@ -167,7 +182,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
             using var scope = ActionScope.Open(scopes);
             var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
             foreach (var source in Sources(request.Parameters))
-                if (await executor.AccessAsync(source, request.Culture, request.Roles, request.UserName, "core", ct) != DataStatus.Ok) return false;
+                if (await executor.AccessAsync(source, request.Culture, request.Roles, request.UserName, "core", ct, request.Parameters.GetValueOrDefault(RecordAccess.Permission)) != DataStatus.Ok) return false;
             return true;
         }
         finally { Depth.Value--; }
@@ -189,18 +204,28 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
         return filters;
     }
 
-    private static async Task<List<Dictionary<string, object?>>> ReadAsync(DataSourceExecutor executor, string source, List<KeyValuePair<string, string?>> filters, int maxRows, GridDataRequest request, CancellationToken ct)
+    /// <summary>Whether the request gives at least one of the parameters <c>needs</c> names (none named: yes). Pure.</summary>
+    public static bool Given(string? needs, IReadOnlyDictionary<string, string?> given)
+        => string.IsNullOrEmpty(needs) || EntityJson.Names(JsonNode.Parse(needs)).Any(n => !string.IsNullOrWhiteSpace(given.GetValueOrDefault(n)));
+
+    /// <summary>Every row of a grid data source as the user sees it: a refused source throws <see cref="UnauthorizedAccessException"/>, more than <paramref name="maxRows"/> rows a <see cref="GridQueryException"/>.</summary>
+    internal static async Task<List<Dictionary<string, object?>>> ReadAsync(DataSourceExecutor executor, string source, List<KeyValuePair<string, string?>> filters, int maxRows, string culture, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct, string? under = null)
     {
+        var run = Run.Value ??= new(StringComparer.Ordinal);
+        var key = $"{source}\n{under}\n{maxRows}\n{string.Join('\n', filters.Select(f => f.Key + "=" + f.Value))}";
+        if (run.GetValueOrDefault(key) is { } read) return read.Select(GridRows.Of).ToList();   // a copy: a stage writes into its rows
         var rows = new List<Dictionary<string, object?>>();
         for (var page = 1; ; page++)
         {
             var query = filters.Append(new("pageSize", GridRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture))).Append(new("page", page.ToString(CultureInfo.InvariantCulture)));
-            var result = await executor.QueryAsync(source, query, request.Culture, request.Roles, request.UserName, "core", ct);
+            var result = await executor.QueryAsync(source, query, culture, roles, userName, "core", ct, under);
             if (result.Status == DataStatus.Forbidden) throw new UnauthorizedAccessException();
             if (result.Status != DataStatus.Ok || result.Items is not { } items) throw new GridQueryException(result.Error ?? $"The data source '{source}' could not be read.");
             if (result.Total > maxRows) throw new GridQueryException($"The data source '{source}' has more than {maxRows} rows; narrow the request.");
             rows.AddRange(items.Select(GridRows.Of));
-            if (items.Count == 0 || rows.Count >= result.Total) return rows;
+            if (items.Count > 0 && rows.Count < result.Total) continue;
+            run[key] = rows.Select(GridRows.Of).ToList();
+            return rows;
         }
     }
 
@@ -212,6 +237,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
         {
             var given = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
             foreach (var filter in request.Grid.Filters) given[filter.Field] = filter.Value;
+            if (!Given(request.Parameters.GetValueOrDefault("needs"), given)) return ([], 0);
             var stages = Stages(request.Parameters);
             var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), NumberStyles.None, CultureInfo.InvariantCulture, out var most) ? Math.Clamp(most, 1, MaxRows) : DefaultRows;
             var args = JsonNode.Parse(request.Parameters.GetValueOrDefault("args") ?? "{}") as JsonObject;
@@ -221,19 +247,20 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
                 foreach (var key in new[] { name, "f." + name })
                     if (request.Query?.GetValueOrDefault(key) is { Length: > 0 } value) filters.Add(new(key, value));
 
-            using var scope = ActionScope.Open(scopes);
-            var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
-            var rows = await ReadAsync(executor, request.Parameters.GetValueOrDefault("source")!, filters, maxRows, request, ct);
-            var joined = new Dictionary<int, List<Dictionary<string, object?>>>();
-            for (var i = 0; i < stages.Count; i++)
-                if ((stages[i]?["join"] ?? stages[i]?["union"]) is JsonObject join)
-                    joined[i] = Filters(join["args"] as JsonObject, given) is { } narrowed ? await ReadAsync(executor, EntityJson.Str(join["source"])!, narrowed, maxRows, request, ct) : [];
-
-            var param = given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.Ordinal);
-            var finished = RowsPipelineStages.Shown(RowsPipelineStages.Run(stages, rows, joined, param, DateTime.Now, request.Culture));
             // what a source, a stage or a pass took is not asked of the finished rows again
             var taken = new HashSet<string>(pass, StringComparer.OrdinalIgnoreCase);
             foreach (var used in Regex.Matches((args?.ToJsonString() ?? "") + stages.ToJsonString(), @"\bparam[:.]([A-Za-z][A-Za-z0-9_-]*)").Select(m => m.Groups[1].Value)) taken.Add(used);
+            var run = Run.Value ??= new(StringComparer.Ordinal);
+            var finishedKey = "finished\n" + string.Join('\n', request.Parameters.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + "=" + p.Value).Concat(filters.Concat(given).Select(f => f.Key + "=" + f.Value)));
+            if (run.GetValueOrDefault(finishedKey) is { } done) return GridRows.Page(done, request.Grid, taken, search: !pass.Contains("q"));
+
+            using var scope = ActionScope.Open(scopes);
+            var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
+            var under = request.Parameters.GetValueOrDefault(RecordAccess.Permission);
+            var rows = await ReadAsync(executor, request.Parameters.GetValueOrDefault("source")!, filters, maxRows, request.Culture, request.Roles, request.UserName, ct, under);
+            var finished = RowsPipelineStages.Shown(await RowsPipelineEach.RunAsync(stages, rows, given, DateTime.Now, maxRows,
+                (source, narrowed) => ReadAsync(executor, source, narrowed, maxRows, request.Culture, request.Roles, request.UserName, ct, under), request.Culture));
+            run[finishedKey] = finished.ToList();
             return GridRows.Page(finished, request.Grid, taken, search: !pass.Contains("q"));
         }
         finally { Depth.Value--; }

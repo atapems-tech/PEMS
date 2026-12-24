@@ -531,6 +531,9 @@
           "where": {
             "on-hold": true
           }
+        },
+        "link": {
+          "permission": "Relationship.Approve"
         }
       }
     },

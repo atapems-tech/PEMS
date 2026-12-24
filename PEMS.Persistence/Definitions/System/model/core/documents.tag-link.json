@@ -1,0 +1,93 @@
+{
+  "kind": "model",
+  "key": "documents.tag-link",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Document tag link",
+    "fa": "ارتباط مدرک با تگ"
+  },
+  "description": {
+    "en": "An equipment tag a document names; a link the AI found counts after a person approved it.",
+    "fa": "تگ تجهیزی که یک مدرک نامش را می‌برد؛ ارتباطی که هوش مصنوعی یافته پس از تأیید یک نفر به حساب می‌آید."
+  },
+  "payload": {
+    "model": {
+      "module": "documents",
+      "slug": "tag-link",
+      "titleField": "review-status"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "DocumentTagLinks",
+          "key": "DocumentTagLinkId"
+        },
+        "write": false,
+        "columns": {
+          "document": "DocumentId",
+          "tag": "EquipmentTagId",
+          "ai-proposed": "IsAIProposed",
+          "review-status": "ReviewStatus"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        }
+      }
+    },
+    "fields": [
+      {
+        "slug": "document",
+        "type": "number",
+        "title": {
+          "en": "Document",
+          "fa": "مدرک"
+        }
+      },
+      {
+        "slug": "tag",
+        "type": "lookup",
+        "title": {
+          "en": "Tag",
+          "fa": "تگ"
+        },
+        "target": "assets.equipment-tag"
+      },
+      {
+        "slug": "ai-proposed",
+        "type": "bool",
+        "title": {
+          "en": "Found by AI",
+          "fa": "یافته‌ی هوش مصنوعی"
+        }
+      },
+      {
+        "slug": "review-status",
+        "type": "text",
+        "title": {
+          "en": "Review status",
+          "fa": "وضعیت بازبینی"
+        },
+        "maxLength": 30
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "read",
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ]
+    }
+  }
+}

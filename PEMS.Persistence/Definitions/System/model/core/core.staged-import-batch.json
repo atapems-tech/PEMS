@@ -434,6 +434,182 @@
             }
           }
         }
+      },
+      "history-import-batches-grid": {
+        "version": 1,
+        "title": {
+          "fa": "تاریخچه‌ی ورود سوابق نگهداری",
+          "en": "Maintenance history staged import history"
+        },
+        "description": {
+          "fa": "فهرست دسته‌های بارگذاری‌شده‌ی سوابق نگهداری با تعداد ردیف‌های معتبر/نامعتبر/تکراری و وضعیت ثبت نهایی.",
+          "en": "Staged import batches of maintenance history with row counts and commit status."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "staged-import-batch",
+            "fields": [
+              "mappingVersion",
+              "parentRecordId",
+              "fileName",
+              "fileSha256",
+              "status",
+              "totalRows",
+              "validRows",
+              "invalidRows",
+              "duplicateRows",
+              "committedRows",
+              "committedBy",
+              "committedAt",
+              "createdAtUtc"
+            ],
+            "search": [
+              "fileName",
+              "mappingVersion",
+              "fileSha256"
+            ],
+            "sort": [
+              "-createdAtUtc"
+            ],
+            "where": {
+              "targetRecordType": "work.maintenance-history"
+            }
+          }
+        }
+      },
+      "reading-import-batches-grid": {
+        "version": 1,
+        "title": {
+          "fa": "تاریخچه‌ی ورود قرائت‌های وضعیت",
+          "en": "Condition reading staged import history"
+        },
+        "description": {
+          "fa": "فهرست دسته‌های بارگذاری‌شده‌ی قرائت‌های وضعیت با تعداد ردیف‌های معتبر/نامعتبر/تکراری و وضعیت ثبت نهایی.",
+          "en": "Staged import batches of condition readings with row counts and commit status."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "staged-import-batch",
+            "fields": [
+              "mappingVersion",
+              "parentRecordId",
+              "fileName",
+              "fileSha256",
+              "status",
+              "totalRows",
+              "validRows",
+              "invalidRows",
+              "duplicateRows",
+              "committedRows",
+              "committedBy",
+              "committedAt",
+              "createdAtUtc"
+            ],
+            "search": [
+              "fileName",
+              "mappingVersion",
+              "fileSha256"
+            ],
+            "sort": [
+              "-createdAtUtc"
+            ],
+            "where": {
+              "targetRecordType": "reliability.condition-reading"
+            }
+          }
+        }
+      },
+      "strategy-import-batches-grid": {
+        "version": 1,
+        "title": {
+          "fa": "تاریخچه‌ی ورود مرحله‌ای استراتژی‌ها",
+          "en": "Strategy staged import history"
+        },
+        "description": {
+          "fa": "دسته‌های ورود مرحله‌ای استراتژی‌های نگهداری با تعداد ردیف‌ها و وضعیت ثبت.",
+          "en": "Staged import batches of maintenance strategies with row counts and commit status."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "staged-import-batch",
+            "fields": [
+              "mappingVersion",
+              "parentRecordId",
+              "fileName",
+              "fileSha256",
+              "status",
+              "totalRows",
+              "validRows",
+              "invalidRows",
+              "duplicateRows",
+              "committedRows",
+              "committedBy",
+              "committedAt",
+              "createdAtUtc"
+            ],
+            "search": [
+              "fileName",
+              "mappingVersion",
+              "fileSha256"
+            ],
+            "sort": [
+              "-createdAtUtc"
+            ],
+            "where": {
+              "targetRecordType": "maintenance.strategy"
+            }
+          }
+        }
+      },
+      "strategy-assignment-import-batches-grid": {
+        "version": 1,
+        "title": {
+          "fa": "تاریخچه‌ی ورود مرحله‌ای تخصیص استراتژی",
+          "en": "Strategy assignment staged import history"
+        },
+        "description": {
+          "fa": "دسته‌های ورود مرحله‌ای تخصیص تگ‌ها با تعداد ردیف‌ها و وضعیت ثبت.",
+          "en": "Staged import batches of tag assignments with row counts and commit status."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "staged-import-batch",
+            "fields": [
+              "mappingVersion",
+              "parentRecordId",
+              "fileName",
+              "fileSha256",
+              "status",
+              "totalRows",
+              "validRows",
+              "invalidRows",
+              "duplicateRows",
+              "committedRows",
+              "committedBy",
+              "committedAt",
+              "createdAtUtc"
+            ],
+            "search": [
+              "fileName",
+              "mappingVersion",
+              "fileSha256"
+            ],
+            "sort": [
+              "-createdAtUtc"
+            ],
+            "where": {
+              "targetRecordType": "maintenance.strategy-assignment"
+            }
+          }
+        }
       }
     }
   }
