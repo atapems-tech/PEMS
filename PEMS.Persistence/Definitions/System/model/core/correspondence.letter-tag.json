@@ -80,6 +80,54 @@
           }
         ]
       }
+    },
+    "sources": {
+      "letter-tags": {
+        "version": 1,
+        "title": {
+          "fa": "برچسب‌های نامه",
+          "en": "Letter tags"
+        },
+        "description": {
+          "fa": "برچسب‌های نامه",
+          "en": "Letter tags"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "correspondence.letter-tag",
+            "fields": [
+              "id",
+              "letter",
+              "tag"
+            ],
+            "where": {
+              "letter": "param:id",
+              "tag.is-active": true,
+              "$or": [
+                {
+                  "tag.owner": null
+                },
+                {
+                  "tag.owner": "$userId"
+                }
+              ]
+            },
+            "lookups": [
+              {
+                "name": "name",
+                "field": "tag",
+                "label": "name"
+              }
+            ],
+            "as": {
+              "tagId": "tag"
+            }
+          },
+          "permission": "Correspondence.View"
+        }
+      }
     }
   }
 }

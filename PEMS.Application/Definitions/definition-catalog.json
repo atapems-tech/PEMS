@@ -1084,6 +1084,7 @@
     } },
     "rule.count": { "type": "object", "description": { "en": "The inputs of rule.count.", "fa": "ورودی‌های rule.count." }, "properties": {
       "recordType": { "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
+      "subordinate": { "description": { "en": "A field of this record that holds an employee: 1 when that employee is below the signed-in user in the organization chart, else 0.", "fa": "فیلدی از این رکورد که یک کارمند را نگه می‌دارد: ۱ اگر آن کارمند در چارت سازمانی زیردست کاربر باشد، وگرنه ۰." } },
       "entity": { "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
       "parent": { "description": { "en": "The lookup field to the parent record.", "fa": "فیلد جست‌وجو به رکورد والد." } },
       "match": { "description": { "en": "Field to field (or value): which rows belong together.", "fa": "فیلد به فیلد (یا مقدار): کدام ردیف‌ها به هم مربوط‌اند." } },
@@ -1950,8 +1951,10 @@
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } }
     } },
     "source:user-options": { "type": "object", "description": { "en": "The parameters of the data provider user-options.", "fa": "پارامترهای فراهم‌کننده داده user-options." }, "properties": {
+      "readers": { "type": "array", "description": { "en": "Role names: a user without one of them gets no options.", "fa": "نام نقش‌ها: کاربری که هیچ‌کدام را ندارد گزینه‌ای نمی‌گیرد." } },
       "activeOnly": { "type": "boolean", "description": { "en": "Only active rows.", "fa": "فقط ردیف‌های فعال." } },
       "value": { "type": "string", "description": { "en": "What an option stores: userName (the default) or id.", "fa": "آنچه هر گزینه ذخیره می‌کند: userName (پیش‌فرض) یا id." } },
+      "firstWithPermission": { "type": "string", "description": { "en": "A permission name (Module.Action): the users whose role holds it come first, also without an active employee.", "fa": "نام یک مجوز (Module.Action): کاربرانی که نقششان آن را دارد اول می‌آیند، حتی بدون کارمند فعال." } },
       "exceptSelf": { "type": "boolean", "description": { "en": "Leaves the signed-in user out.", "fa": "کاربر واردشده را کنار می‌گذارد." } },
       "withEmployee": { "type": "boolean", "description": { "en": "Only users with an active employee.", "fa": "فقط کاربرانی که کارمندِ فعال دارند." } }
     } },

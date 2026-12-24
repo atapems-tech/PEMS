@@ -1042,3 +1042,10 @@ Use these instead of a new C# calculation over several models.
 - **`user-options`: `value: "id"`, `exceptSelf`, `withEmployee`** (`RecordEntityLookups.cs`) - the user id as the value, without the reader, only users of an active employee.
 - **`record.save` `keyWhere`** (`RecordUpserts.cs`) - `"keyWhere": { "is-active": true }`: the row of the key is looked for among the rows that hold these values only.
 - **Reminder `at` and `stamp`** (`RecordReminders.cs`) - a reminder at a date and time of the row, sent once: `at` is the time field, `stamp` the field that takes the time it was sent. Its own background run every `RecordReminders:TimedIntervalMinutes` minutes (5; 0 = off). `message` and `url` read a field of a looked-up row as `{letter.subject}`.
+
+## Correspondence: cartable settings, personal rules, lists of the letter page (SCRUM-1080, SCRUM-1082, batch B4, hamid; spec tests `PEMS.Tests/Definitions/CartableModelsShippedTests.cs` and `LetterListsShippedTests.cs`; built and tested, not checked in a running main)
+
+- **Rule count `subordinate`** (`RecordRules.cs`) - `"counts": { "below": { "subordinate": "refer-to" } }`: 1 when the employee that field holds is below the user who saves in the organization chart (directly or not), else 0. The count has no other input. Used by `correspondence.routing-rule` ("refer only to your own staff").
+- **`user-options` `firstWithPermission`** (`RecordEntityLookups.cs`) - `"firstWithPermission": "Correspondence.Approve"`: the users whose role holds that right come first; with `withEmployee` they are offered even without an active employee. Used by the choice of another approver.
+- **`user-options` `readers`** (`RecordEntityLookups.cs`) - `"readers": ["SystemAdmin"]`: only a user with one of these roles gets options, any other gets none.
+- **A child list of a record needs no code**: a model over the child table with row access `"from": "<parent lookup>"`, and a `record` source with `"where": { "<parent>": "param:id" }`. "The first open step" is a count `"measure": "min", "parent": "letter", "on": "letter"` over the same model.

@@ -1129,7 +1129,7 @@
                       "actions": [
                         {
                           "key": "reassign",
-                          "url": "/f/letter-reassign-approver?letterId={{params.id}}&stepOrder={id}",
+                          "url": "/f/letter-reassign-approver?letterId={{params.id}}&stepOrder={raw.order}",
                           "method": "get",
                           "showWhen": "row.canReassign == true",
                           "label": {
@@ -1235,7 +1235,7 @@
                       "actions": [
                         {
                           "key": "remove",
-                          "url": "/f/letter-detach-tag?letterId={{params.id}}&tagId={id}",
+                          "url": "/f/letter-detach-tag?letterId={{params.id}}&tagId={raw.tagId}",
                           "method": "get",
                           "tone": "danger"
                         }
@@ -2019,34 +2019,15 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "user-options",
+          "permission": "Correspondence.View",
           "parameters": {
-            "model": "LetterDetail",
-            "action": "Approvers",
-            "value": "value",
-            "label": "label"
-          }
-        }
-      },
-      "letter-attachments": {
-        "version": 1,
-        "title": {
-          "en": "Attachments",
-          "fa": "پیوست‌ها"
-        },
-        "description": {
-          "en": "Attachments",
-          "fa": "پیوست‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterDetail",
-            "action": "Attachments",
-            "args": {
-              "id": "param:id"
-            }
+            "readers": [
+              "SystemAdmin"
+            ],
+            "value": "id",
+            "withEmployee": true,
+            "firstWithPermission": "Correspondence.Approve"
           }
         }
       },
@@ -2138,94 +2119,6 @@
           }
         }
       },
-      "letter-recipients": {
-        "version": 1,
-        "title": {
-          "en": "Recipients",
-          "fa": "گیرندگان"
-        },
-        "description": {
-          "en": "Recipients",
-          "fa": "گیرندگان"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterDetail",
-            "action": "Recipients",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "letter-referrals": {
-        "version": 1,
-        "title": {
-          "en": "Referrals",
-          "fa": "ارجاع‌ها"
-        },
-        "description": {
-          "en": "Referrals",
-          "fa": "ارجاع‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterDetail",
-            "action": "Referrals",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "letter-reviews": {
-        "version": 1,
-        "title": {
-          "en": "Reviews",
-          "fa": "بازبینی‌ها"
-        },
-        "description": {
-          "en": "Reviews",
-          "fa": "بازبینی‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterDetail",
-            "action": "Reviews",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
-      "letter-steps": {
-        "version": 1,
-        "title": {
-          "en": "Approval steps",
-          "fa": "مراحل تأیید"
-        },
-        "description": {
-          "en": "Approval steps",
-          "fa": "مراحل تأیید"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterDetail",
-            "action": "Steps",
-            "args": {
-              "id": "param:id"
-            }
-          }
-        }
-      },
       "letter-tag-options-opts": {
         "version": 1,
         "title": {
@@ -2238,35 +2131,17 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
           "parameters": {
-            "model": "LetterDetail",
-            "action": "TagOptions",
-            "value": "value",
-            "label": "label"
-          }
-        }
-      },
-      "letter-tags": {
-        "version": 1,
-        "title": {
-          "en": "Tags",
-          "fa": "برچسب‌ها"
-        },
-        "description": {
-          "en": "Tags",
-          "fa": "برچسب‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "LetterDetail",
-            "action": "Tags",
-            "args": {
-              "id": "param:id"
-            }
-          }
+            "recordType": "correspondence.tag",
+            "value": "id",
+            "label": "name",
+            "where": {
+              "is-active": true
+            },
+            "order": "name"
+          },
+          "permission": "Correspondence.View"
         }
       },
       "letter-timeline": {
