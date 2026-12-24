@@ -40,6 +40,9 @@ public sealed record RecordRule(string When, JsonNode? Message, string? Field, s
 
     /// <summary>SCRUM-1250 (wave 2): <c>"missing": true</c> = the rule holds (refuses) when a lookup field it names holds a value whose row does not exist (the <c>when</c> is not read then).</summary>
     public bool Missing { get; init; }
+
+    /// <summary>SCRUM-1069: <c>"together": true</c> = when this rule is the first that holds, the messages of all the other rules with it that hold are shown with its own (<see cref="RecordRules.Together"/>).</summary>
+    public bool Together { get; init; }
 }
 
 public static class RecordRules
@@ -59,7 +62,8 @@ public static class RecordRules
                     c.Value!["match"] is JsonObject m ? (JsonObject)m.DeepClone() : null, c.Value!["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null) { Entity = EntityJson.Str(c.Value!["entity"]) }).ToList())
                 { Lookups = (r["lookups"] as JsonObject ?? []).Where(l => EntityJson.Str(l.Value) is not null).ToDictionary(l => l.Key, l => EntityJson.Str(l.Value)!, StringComparer.Ordinal),
                   On = EntityJson.Str(r["on"]) is "create" or "update" or "delete" ? EntityJson.Str(r["on"]) : null,
-                  Missing = r["missing"] is JsonValue mv && mv.TryGetValue<bool>(out var missing) && missing }).ToList()
+                  Missing = r["missing"] is JsonValue mv && mv.TryGetValue<bool>(out var missing) && missing,
+                  Together = r["together"] is JsonValue tv && tv.TryGetValue<bool>(out var together) && together }).ToList()
             : null;
 
     /// <summary>The definition check of <c>rules</c> (the names of other record types are checked at start, <see cref="Problems"/>).</summary>
@@ -79,6 +83,7 @@ public static class RecordRules
             if (r["message"] is null) errors.Add(new($"{at}/message", "required", "Def_Err_Required", "A rule needs a message in fa and en."));
             else DataSourceDefinitionKind.CheckLabel(r["message"], $"{at}/message", errors);
             if (r["missing"] is { } missingNode && !(missingNode is JsonValue missingValue && missingValue.TryGetValue<bool>(out _))) errors.Add(new($"{at}/missing", "wrong-type", "Def_Err_Type", "missing is true or false: the rule holds when a lookup it names has a value without a row."));   // SCRUM-1250
+            if (r["together"] is { } togetherNode && !(togetherNode is JsonValue togetherValue && togetherValue.TryGetValue<bool>(out _))) errors.Add(new($"{at}/together", "wrong-type", "Def_Err_Type", "together is true or false: the messages of all the rules with it that hold are shown at once."));   // SCRUM-1069
             if (r["on"] is { } on && EntityJson.Str(on) is not ("create" or "update" or "delete")) errors.Add(new($"{at}/on", "wrong-type", "Def_Err_Type", "on is \"create\", \"update\" or \"delete\": the kind of write the rule is checked on."));   // SCRUM-1250 (wave 2, P13)
             if (r["field"] is { } f && RecordFields.Of(type, EntityJson.Str(f)) is null) errors.Add(new($"{at}/field", "unknown-field", "Def_Err_UnknownField", "field is a field of the record type."));
             if (r["settings"] is { } s && !RecordSql.IsTypeKey(EntityJson.Str(s))) errors.Add(new($"{at}/settings", "invalid-name", "Def_Err_Key", "settings is the key of the settings record type (or the address of a model, module.model)."));   // SCRUM-1260
@@ -148,6 +153,32 @@ public static class RecordRules
     public static RecordRule? Broken(IReadOnlyList<RecordRule> rules, IReadOnlyDictionary<string, object?> values, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> settings,
         IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, object?>> counts, DateTime now, IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>>? lookups = null,
         IReadOnlyDictionary<string, object?>? stored = null)
+        => Held(rules, values, settings, counts, now, lookups, stored).FirstOrDefault();
+
+    /// <summary>
+    /// SCRUM-1069: the refusal of the rules that hold (<paramref name="held"/>, in their order): the first one, as it is; when it has <c>"together": true</c>, one rule with the texts of every
+    /// held rule that has it, each text once, on no field in particular. Null when none holds. The enumeration stops at a first rule without it. Pure.
+    /// </summary>
+    public static RecordRule? Together(IEnumerable<RecordRule> held)
+    {
+        RecordRule? first = null;
+        var texts = new List<TranslatableText>();
+        foreach (var rule in held)
+        {
+            if (first is null) { first = rule; if (!rule.Together) return rule; }
+            if (rule.Together && MessageOf(rule) is var text && !texts.Any(t => t.Texts.Count == text.Texts.Count && t.Texts.All(x => text.Texts.GetValueOrDefault(x.Key) == x.Value))) texts.Add(text);
+        }
+        if (first is null || texts.Count < 2) return first;
+        var joined = new JsonObject();
+        foreach (var language in texts.SelectMany(t => t.Texts.Keys).Distinct(StringComparer.Ordinal))
+            joined[language] = string.Join(" | ", texts.Select(t => t.Texts.GetValueOrDefault(language)).Where(t => !string.IsNullOrEmpty(t)));
+        return first with { Message = joined, Field = null };
+    }
+
+    /// <summary>The rules that hold, in their order, one at a time (see <see cref="Broken"/>).</summary>
+    private static IEnumerable<RecordRule> Held(IReadOnlyList<RecordRule> rules, IReadOnlyDictionary<string, object?> values, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> settings,
+        IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, object?>> counts, DateTime now, IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>>? lookups,
+        IReadOnlyDictionary<string, object?>? stored)
     {
         foreach (var rule in rules)
         {
@@ -159,7 +190,7 @@ public static class RecordRules
             if (rule.Lookups.Count > 0 && (looked is null || rule.Lookups.Keys.Any(n => !looked.ContainsKey(n))))
             {
                 // SCRUM-1250 (wave 2): "missing": a named lookup field holds a value but its row is not there: the rule holds
-                if (rule.Missing && rule.Lookups.Any(l => looked?.ContainsKey(l.Key) != true && !string.IsNullOrEmpty(Convert.ToString(values.GetValueOrDefault(l.Value), CultureInfo.InvariantCulture)))) return rule;
+                if (rule.Missing && rule.Lookups.Any(l => looked?.ContainsKey(l.Key) != true && !string.IsNullOrEmpty(Convert.ToString(values.GetValueOrDefault(l.Value), CultureInfo.InvariantCulture)))) yield return rule;
                 continue;
             }
             var ctx = new ExpressionContext(new Dictionary<string, object?>
@@ -170,10 +201,11 @@ public static class RecordRules
                 ["lookups"] = looked is null ? new Dictionary<string, object?>() : looked.ToDictionary(x => x.Key, x => (object?)Shown(x.Value), StringComparer.Ordinal),
                 ["row"] = stored is null ? new Dictionary<string, object?>() : Shown(stored),
             }, now);
-            try { if (ExpressionCompiler.Compile(rule.When, Roots).EvaluateCondition(ctx)) return rule; }
-            catch (ExpressionException) { }   // a value the condition cannot compare (an empty setting): the rule does not hold
+            bool holds;
+            try { holds = ExpressionCompiler.Compile(rule.When, Roots).EvaluateCondition(ctx); }
+            catch (ExpressionException) { holds = false; }   // a value the condition cannot compare (an empty setting): the rule does not hold
+            if (holds) yield return rule;
         }
-        return null;
     }
 
     public static TranslatableText MessageOf(RecordRule rule)
@@ -220,6 +252,8 @@ public static class RecordRules
                 foreach (var (countField, own) in c.Match ?? [])
                 {
                     var value = row.GetValueOrDefault(EntityJson.Str(own) ?? "");
+                    // SCRUM-1069: the counted field keeps its text normalized, so the value is compared as that field would keep it (as the match of record.read)
+                    if (value is string text && FieldNormalize.Apply(counted.Field(countField)?.Normalize, text) is { } kept) value = kept;
                     filter.Add(value is null ? RecordSql.Column(counted, countField) + " IS NULL" : RecordSql.Column(counted, countField) + " = " + filter.Param(value));
                 }
                 if (c.Parent is not null) filter.Add(RecordSql.Column(counted, c.Parent) + " = " + filter.Param(id));
@@ -228,7 +262,7 @@ public static class RecordRules
             }
             counts[rule] = named;
         }
-        return Broken(rules, row, settings, counts, DateTime.Now, lookups, id is null ? null : stored ?? new Dictionary<string, object?>());
+        return Together(Held(rules, row, settings, counts, DateTime.Now, lookups, id is null ? null : stored ?? new Dictionary<string, object?>()));
     }
 
     /// <summary>

@@ -855,7 +855,8 @@
       "counts": { "description": { "en": "Named counts of child rows the part may use.", "fa": "شمارش‌های نام‌دار از ردیف‌های فرزند که این بخش به‌کار می‌برد." } },
       "lookups": { "description": { "en": "Lookups that add columns or values from related rows.", "fa": "جست‌وجوهایی که ستون یا مقدار از ردیف‌های مرتبط می‌افزایند." } },
       "on": { "description": { "en": "The field whose value the rows are matched on.", "fa": "فیلدی که ردیف‌ها بر پایه مقدار آن تطبیق می‌شوند." } },
-      "missing": { "description": { "en": "What happens, or what is said, when the row or value is missing.", "fa": "آنچه هنگام نبودن ردیف یا مقدار رخ می‌دهد یا گفته می‌شود." } }
+      "missing": { "description": { "en": "What happens, or what is said, when the row or value is missing.", "fa": "آنچه هنگام نبودن ردیف یا مقدار رخ می‌دهد یا گفته می‌شود." } },
+      "together": { "type": "boolean", "description": { "en": "The messages of all the rules with it that hold are shown at once.", "fa": "پیام‌های همه قاعده‌های دارای این گزینه که برقرارند، یک‌جا نشان داده می‌شود." } }
     } },
     "rule.count": { "type": "object", "description": { "en": "The inputs of rule.count.", "fa": "ورودی‌های rule.count." }, "properties": {
       "recordType": { "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
@@ -1555,7 +1556,8 @@
       "into": { "type": "array", "description": { "en": "The text fields the number is written into.", "fa": "فیلدهای متنی که شماره در آن‌ها نوشته می‌شود." } },
       "pattern": { "type": "string", "description": { "en": "The pattern: of an address, or of a number.", "fa": "الگو: الگوی نشانی یا شماره." } },
       "gate": { "type": "string", "description": { "en": "The named row gate of the model (access.gates) the actor must pass.", "fa": "دروازه ردیفی نام‌دار مدل (access.gates) که کنشگر باید از آن بگذرد." } },
-      "require": { "type": "object", "description": { "en": "Values that must be present, each with its message.", "fa": "مقدارهایی که باید باشند، هرکدام با پیام خود." } }
+      "require": { "type": "object", "description": { "en": "Values that must be present, each with its message.", "fa": "مقدارهایی که باید باشند، هرکدام با پیام خود." } },
+      "scheme": { "type": "string", "description": { "en": "The document type of an administrator's numbering scheme: while one is active it makes the number, otherwise the pattern does.", "fa": "نوع سندِ طرح شماره‌گذاری مدیر: تا وقتی طرحی فعال است شماره را آن می‌سازد، وگرنه الگو." } }
     } },
     "action:record.post": { "type": "object", "description": { "en": "The parameters of the action handler record.post.", "fa": "پارامترهای هندلر کنش record.post." }, "properties": {
       "refuse": { "type": "array", "description": { "en": "Conditions that refuse, each with its message.", "fa": "شرط‌هایی که رد می‌کنند، هرکدام با پیام خود." } },

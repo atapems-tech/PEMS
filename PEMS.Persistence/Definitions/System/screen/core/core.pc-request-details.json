@@ -1530,6 +1530,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.request-approval",
             "fields": [
@@ -1579,6 +1580,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.request-attachment",
             "fields": [
@@ -1629,6 +1631,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.request-attribute",
             "fields": [
@@ -1662,6 +1665,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.request-equipment",
             "fields": [
@@ -1713,6 +1717,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.request",
             "fields": [
@@ -2003,6 +2008,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.request-note",
             "fields": [
@@ -2049,6 +2055,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-request-step-rows",
             "args": {
@@ -2089,6 +2096,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.request-step",
             "fields": [
@@ -2137,6 +2145,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.step",
             "fields": [
@@ -2171,6 +2180,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.request-attachment",
             "fields": [
@@ -2505,7 +2515,8 @@
                   "into": [
                     "request-number"
                   ],
-                  "pattern": "PCR-{yyyy}-{counter:PartCatalogueRequest:{yyyy}:4}"
+                  "pattern": "PCR-{yyyy}-{counter:PartCatalogueRequest:{yyyy}:4}",
+                  "scheme": "PartCatalogueRequest"
                 },
                 "values": {
                   "id": "field:id"

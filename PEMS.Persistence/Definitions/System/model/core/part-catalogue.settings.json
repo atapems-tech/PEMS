@@ -15,9 +15,9 @@
     "model": {
       "module": "part-catalogue",
       "slug": "settings",
-      "titleField": "part-no-generation-method"
+      "titleField": "part-no-generation-method",
+      "singleton": true
     },
-    "singleton": true,
     "storage": {
       "adopt": {
         "entity": "PartCatalogueSettings",

@@ -20,6 +20,7 @@ namespace PEMS.Web.Definitions;
 //         "sheets": [ { "key": "lines", "name": { "fa": "...", "en": "Lines" }, "dataset": "lines", "columns": [ { "field": "no", "header": { "fa": "...", "en": "No." } } ] } ] } }
 //     { "kind": "provider", "provider": "workbook", "parameters": { "fileName": "order-{{order.no}}", "datasets": { ... }, "template": "shop.order-form.xlsx",
 //         "clear": [ "D10:F35" ], "cells": { "B7": "{{order.customer}}", "D9": "Date: {{order.date}}" } } }
+//       fileName may also read {{file.sheet}} (the key of the one sheet asked for, else all) and {{file.date}} (yyyyMMdd).
 //       sheetParam: a request parameter that names one sheet by its key; none, or a name no sheet has, gives every sheet. template: a file of PEMS.Persistence/Definitions/Data; only the named
 //       cells of its first sheet are written, its looks stay. A date column is a date cell, a number a number, everything else text (nothing in a cell is evaluated).
 
@@ -141,8 +142,20 @@ public sealed class WorkbookProvider : IDataSourceProvider
             data[key] = rows;
         }
         var bytes = sheets is not null ? Sheets(sheets, data, culture) : Filled(parameters, data, culture);
-        var file = Regex.Replace(PdfLayoutRenderer.FillText(EntityJson.Str(parameters["fileName"]) ?? "", data, culture), @"[^\w.\- ]", "_");
+        var file = Regex.Replace(PdfLayoutRenderer.FillText(EntityJson.Str(parameters["fileName"]) ?? "", Named(data, parameters["sheets"] as JsonArray, sheets, DateTime.Now), culture), @"[^\w.\- ]", "_");
         return (DataStatus.Ok, bytes, (string.IsNullOrWhiteSpace(file) ? "workbook" : file) + ".xlsx");
+    }
+
+    /// <summary>
+    /// SCRUM-1070: the datasets a file name may read: those of the workbook, and <c>file</c> with <c>sheet</c> (the key of the one sheet asked for, else <c>all</c>) and <c>date</c> (the day as
+    /// yyyyMMdd), unless the workbook has a dataset of that name.
+    /// </summary>
+    public static IReadOnlyDictionary<string, JsonArray> Named(IReadOnlyDictionary<string, JsonArray> data, JsonArray? all, IReadOnlyList<JsonObject>? chosen, DateTime now)
+    {
+        if (data.ContainsKey("file")) return data;
+        var one = chosen is { Count: 1 } && all is { Count: > 1 } ? EntityJson.Str(chosen[0]["key"]) : null;
+        return new Dictionary<string, JsonArray>(data, StringComparer.Ordinal)
+            { ["file"] = new JsonArray(new JsonObject { ["sheet"] = one ?? "all", ["date"] = now.ToString("yyyyMMdd", CultureInfo.InvariantCulture) }) };
     }
 
     /// <summary>A workbook with one sheet per entry, in the look of the list exports; the sheets run right to left for a right-to-left language.</summary>

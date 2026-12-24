@@ -816,97 +816,128 @@
     "rules": {
       "validation": [
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and (values.status == 'Draft' or values.status == 'Returned') and (values['minimum-stock'] != null and values['minimum-stock'] < 0)",
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['minimum-stock'] != null and values['minimum-stock'] < 0)",
           "field": "minimum-stock",
           "message": {
-            "fa": "مقدار نمی‌تواند منفی باشد.",
-            "en": "Value cannot be negative."
-          }
+            "fa": "حداقل موجودی: مقدار نمی‌تواند منفی باشد.",
+            "en": "Minimum Stock: Value cannot be negative."
+          },
+          "together": true
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and (values.status == 'Draft' or values.status == 'Returned') and (values['max-consumption-rate'] != null and values['max-consumption-rate'] < 0)",
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['max-consumption-rate'] != null and values['max-consumption-rate'] < 0)",
           "field": "max-consumption-rate",
           "message": {
-            "fa": "مقدار نمی‌تواند منفی باشد.",
-            "en": "Value cannot be negative."
-          }
+            "fa": "حداکثر نرخ مصرف: مقدار نمی‌تواند منفی باشد.",
+            "en": "Max Consumption Rate: Value cannot be negative."
+          },
+          "together": true
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and (values.status == 'Draft' or values.status == 'Returned') and (values['first-purchase-quantity'] != null and values['first-purchase-quantity'] < 0)",
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['first-purchase-quantity'] != null and values['first-purchase-quantity'] < 0)",
           "field": "first-purchase-quantity",
           "message": {
-            "fa": "مقدار نمی‌تواند منفی باشد.",
-            "en": "Value cannot be negative."
-          }
+            "fa": "مقدار خرید اولیه: مقدار نمی‌تواند منفی باشد.",
+            "en": "First Purchase Quantity: Value cannot be negative."
+          },
+          "together": true
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and (values.status == 'Draft' or values.status == 'Returned') and (values['issued-qty'] != null and values['issued-qty'] < 0)",
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['issued-qty'] != null and values['issued-qty'] < 0)",
           "field": "issued-qty",
           "message": {
-            "fa": "مقدار نمی‌تواند منفی باشد.",
-            "en": "Value cannot be negative."
-          }
+            "fa": "مقدار تحویل‌شده: مقدار نمی‌تواند منفی باشد.",
+            "en": "Issued Quantity: Value cannot be negative."
+          },
+          "together": true
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and (values.status == 'Draft' or values.status == 'Returned') and (values['part-price'] != null and values['part-price'] < 0)",
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['part-price'] != null and values['part-price'] < 0)",
           "field": "part-price",
           "message": {
-            "fa": "مقدار نمی‌تواند منفی باشد.",
-            "en": "Value cannot be negative."
-          }
+            "fa": "قیمت قطعه: مقدار نمی‌تواند منفی باشد.",
+            "en": "Part Price: Value cannot be negative."
+          },
+          "together": true
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and (values.status == 'Draft' or values.status == 'Returned') and (values['part-price'] != null and values['part-price'] > 0 and values.currency == null)",
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['part-price'] != null and values['part-price'] > 0 and values.currency == null)",
           "field": "currency",
           "message": {
-            "fa": "برای قیمت یک ارز انتخاب کنید.",
-            "en": "Select a currency for the price."
-          }
+            "fa": "ارز: برای قیمت یک ارز انتخاب کنید.",
+            "en": "Currency: Select a currency for the price."
+          },
+          "together": true
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and (values.status == 'Draft' or values.status == 'Returned') and (values['asset-type'] == 'LowValueAsset' and values['part-price'] != null and values.currency != null and upper(coalesce(lookups.currency.code, '')) == 'IRR' and values['part-price'] > 250000)",
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['asset-type'] == 'LowValueAsset' and values['part-price'] != null and values.currency != null and upper(coalesce(lookups.currency.code, '')) == 'IRR' and values['part-price'] > 250000)",
           "field": "asset-type",
           "message": {
-            "fa": "دارایی کم‌ارزش فقط زیر آستانه قیمتی تنظیم‌شده مجاز است. (250,000)",
-            "en": "Low Value Asset applies only below the configured price threshold. (250,000)"
+            "fa": "نوع دارایی: دارایی کم‌ارزش فقط زیر آستانه قیمتی تنظیم‌شده مجاز است. (250,000)",
+            "en": "Asset Type: Low Value Asset applies only below the configured price threshold. (250,000)"
           },
           "lookups": {
             "currency": "currency"
-          }
+          },
+          "together": true
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and (values.status == 'Draft' or values.status == 'Returned') and (values['is-new-manufacturer'] == true and isEmpty(values['new-manufacturer-name']))",
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['is-new-manufacturer'] == true and isEmpty(values['new-manufacturer-name']))",
           "field": "new-manufacturer-name",
           "message": {
-            "fa": "نام سازنده جدید را وارد کنید.",
-            "en": "Enter the new manufacturer name."
-          }
+            "fa": "نام سازنده جدید: نام سازنده جدید را وارد کنید.",
+            "en": "New Manufacturer Name: Enter the new manufacturer name."
+          },
+          "together": true
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and (values.status == 'Draft' or values.status == 'Returned') and (values['is-new-manufacturer'] == true and not isEmpty(values['new-manufacturer-name']) and not matches(values['new-manufacturer-name'], '[A-Za-z0-9][A-Za-z0-9 .,&()/+_\\'\\\\-]*'))",
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['is-new-manufacturer'] == true and not isEmpty(values['new-manufacturer-name']) and not matches(values['new-manufacturer-name'], '[A-Za-z0-9][A-Za-z0-9 .,&()/+_\\'\\\\-]*'))",
           "field": "new-manufacturer-name",
           "message": {
-            "fa": "نام سازنده جدید باید با حروف بزرگ لاتین باشد.",
-            "en": "New manufacturer name must be Latin uppercase."
-          }
+            "fa": "نام سازنده جدید: نام سازنده جدید باید با حروف بزرگ لاتین باشد.",
+            "en": "New Manufacturer Name: New manufacturer name must be Latin uppercase."
+          },
+          "together": true
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and (values.status == 'Draft' or values.status == 'Returned') and (values['is-new-manufacturer'] != true and values.manufacturer != null and lookups.manufacturer['is-wrong'] == true)",
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['is-new-manufacturer'] == true and not isEmpty(values['new-manufacturer-name']) and counts.known > 0)",
+          "field": "new-manufacturer-name",
+          "message": {
+            "fa": "نام سازنده جدید: این سازنده قبلاً وجود دارد: {new-manufacturer-name}",
+            "en": "New Manufacturer Name: This manufacturer already exists: {new-manufacturer-name}"
+          },
+          "counts": {
+            "known": {
+              "recordType": "part-catalogue.manufacturer",
+              "match": {
+                "normalized-name": "new-manufacturer-name"
+              },
+              "where": {
+                "is-active": true,
+                "is-wrong": false
+              }
+            }
+          },
+          "together": true
+        },
+        {
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['is-new-manufacturer'] != true and values.manufacturer != null and lookups.manufacturer['is-wrong'] == true)",
           "field": "manufacturer",
           "message": {
-            "fa": "این سازنده با برچسب (wrong) علامت‌گذاری شده و قابل استفاده نیست.",
-            "en": "This manufacturer is marked (wrong) and cannot be used."
+            "fa": "سازنده: این سازنده با برچسب (wrong) علامت‌گذاری شده و قابل استفاده نیست.",
+            "en": "Manufacturer: This manufacturer is marked (wrong) and cannot be used."
           },
           "lookups": {
             "manufacturer": "manufacturer"
-          }
+          },
+          "together": true
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and (values.status == 'Draft' or values.status == 'Returned') and (values.section != null and values['commodity-group-1'] != null and counts.mapped > 0 and counts.allowed == 0)",
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values.section != null and values['commodity-group-1'] != null and counts.mapped > 0 and counts.allowed == 0)",
           "field": "commodity-group-1",
           "message": {
-            "fa": "این گروه کالایی ۱ برای بخش انتخاب‌شده مجاز نیست.",
-            "en": "This Commodity Group 1 is not allowed for the selected Section."
+            "fa": "گروه کالایی ۱: این گروه کالایی ۱ برای بخش انتخاب‌شده مجاز نیست.",
+            "en": "Commodity Group 1: This Commodity Group 1 is not allowed for the selected Section."
           },
           "counts": {
             "mapped": {
@@ -922,14 +953,15 @@
                 "commodity-group": "commodity-group-1"
               }
             }
-          }
+          },
+          "together": true
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and (values.status == 'Draft' or values.status == 'Returned') and (values['commodity-group-1'] != null and values['commodity-group-2'] != null and counts.mapped > 0 and counts.allowed == 0)",
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['commodity-group-1'] != null and values['commodity-group-2'] != null and counts.mapped > 0 and counts.allowed == 0)",
           "field": "commodity-group-2",
           "message": {
-            "fa": "این گروه کالایی ۲ برای گروه ۱ انتخاب‌شده مجاز نیست.",
-            "en": "This Commodity Group 2 is not allowed for the selected Group 1."
+            "fa": "گروه کالایی ۲: این گروه کالایی ۲ برای گروه ۱ انتخاب‌شده مجاز نیست.",
+            "en": "Commodity Group 2: This Commodity Group 2 is not allowed for the selected Group 1."
           },
           "counts": {
             "mapped": {
@@ -945,7 +977,8 @@
                 "child-group": "commodity-group-2"
               }
             }
-          }
+          },
+          "together": true
         },
         {
           "when": "row['current-step-key'] == 'PartCataloguer' and values['current-step-key'] == 'PartCataloguer' and values['assigned-part-number'] != null and values['request-type'] == 'Add' and row['assigned-part-number'] != values['assigned-part-number'] and counts.used > 0",
@@ -990,6 +1023,7 @@
       "label": "request-number",
       "subLabel": [
         "request-type",
+        "technical-class.description",
         "assigned-part-number",
         "status"
       ],

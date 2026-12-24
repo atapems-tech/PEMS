@@ -70,7 +70,7 @@ public sealed partial class PartCatalogueRequestShippedTests
 
     // ---- the checks of a request
 
-    private static List<string> Refusals(Dictionary<string, object?> posted, string status = "Draft", string? currency = null)
+    private static List<string> Refusals(Dictionary<string, object?> posted, string status = "Draft", string? currency = null, double known = 0)
     {
         Dictionary<string, object?> Row()
         {
@@ -84,6 +84,7 @@ public sealed partial class PartCatalogueRequestShippedTests
         {
             ["row"] = Row(), ["values"] = values, ["old"] = Row(),
             ["lookups"] = new Dictionary<string, object?> { ["currency"] = new Dictionary<string, object?> { ["code"] = currency } },
+            ["counts"] = new Dictionary<string, object?> { ["mapped"] = 0d, ["allowed"] = 0d, ["used"] = 0d, ["known"] = known },
         }, DateTime.Now);
         return Model["rules"]!.AsArray().Where(r => r!["lookups"] is null || (r["lookups"] as JsonObject)?.ContainsKey("currency") == true)
             .Where(r => ExpressionCompiler.Compile(r!["when"]!.GetValue<string>(), ["row", "values", "old", "lookups", "counts"]).EvaluateCondition(context)).Select(r => r!["message"]!["en"]!.GetValue<string>()).ToList();
@@ -92,11 +93,13 @@ public sealed partial class PartCatalogueRequestShippedTests
     [Fact]
     public void Numbers_prices_and_a_new_manufacturer_are_checked_while_the_request_is_open()
     {
-        Assert.Contains("Value cannot be negative.", Refusals(new() { ["minimum-stock"] = -1m }));
-        Assert.Contains("Select a currency for the price.", Refusals(new() { ["part-price"] = 5m }));
-        Assert.DoesNotContain("Select a currency for the price.", Refusals(new() { ["part-price"] = 5m, ["currency"] = 1 }));
-        Assert.Contains("Enter the new manufacturer name.", Refusals(new() { ["is-new-manufacturer"] = true }));
-        Assert.Contains("New manufacturer name must be Latin uppercase.", Refusals(new() { ["is-new-manufacturer"] = true, ["new-manufacturer-name"] = "سازنده" }));
+        Assert.Contains("Minimum Stock: Value cannot be negative.", Refusals(new() { ["minimum-stock"] = -1m }));
+        Assert.Contains("Currency: Select a currency for the price.", Refusals(new() { ["part-price"] = 5m }));
+        Assert.DoesNotContain("Currency: Select a currency for the price.", Refusals(new() { ["part-price"] = 5m, ["currency"] = 1 }));
+        Assert.Contains("New Manufacturer Name: Enter the new manufacturer name.", Refusals(new() { ["is-new-manufacturer"] = true }));
+        Assert.Contains("New Manufacturer Name: New manufacturer name must be Latin uppercase.", Refusals(new() { ["is-new-manufacturer"] = true, ["new-manufacturer-name"] = "سازنده" }));
+        Assert.Contains(Refusals(new() { ["is-new-manufacturer"] = true, ["new-manufacturer-name"] = "SIEMENS" }, known: 1), m => m.EndsWith("{new-manufacturer-name}", StringComparison.Ordinal));   // already in the catalogue
+        Assert.Empty(Refusals(new() { ["is-new-manufacturer"] = true, ["new-manufacturer-name"] = "SIEMENS" }));
         Assert.Empty(Refusals(new() { ["minimum-stock"] = -1m }, "Completed"));   // a finished request is not checked again
     }
 
@@ -105,9 +108,45 @@ public sealed partial class PartCatalogueRequestShippedTests
     [InlineData(250001, "IRR", true)]
     [InlineData(250001, "EUR", false)]
     public void A_low_value_asset_stays_under_the_price_limit(int price, string currency, bool refused)
-        => Assert.Equal(refused, Refusals(new() { ["asset-type"] = "LowValueAsset", ["part-price"] = (decimal)price, ["currency"] = 1 }, currency: currency).Any(m => m.StartsWith("Low Value Asset", StringComparison.Ordinal)));
+        => Assert.Equal(refused, Refusals(new() { ["asset-type"] = "LowValueAsset", ["part-price"] = (decimal)price, ["currency"] = 1 }, currency: currency).Any(m => m.StartsWith("Asset Type: Low Value Asset", StringComparison.Ordinal)));
+
+    [Fact]
+    public void Every_failed_check_of_a_save_and_of_a_submit_is_shown_at_once()
+    {
+        var open = Model["rules"]!.AsArray().Where(r => r!["when"]!.GetValue<string>().StartsWith("(row.status == 'Draft'", StringComparison.Ordinal)).ToList();
+        Assert.Equal(13, open.Count);
+        Assert.All(open, r => Assert.True(r!["together"]!.GetValue<bool>()));
+        foreach (var slug in new[] { "submit", "resubmit" })
+        {
+            var guards = Flow().Transitions.Single(t => t.Slug == slug).Guards;
+            Assert.True(guards.Count > 15);
+            Assert.All(guards, g => Assert.True(g.Together));
+        }
+    }
+
+    [Fact]
+    public void The_number_follows_an_administrators_scheme_and_a_running_request_without_an_instance_is_taken_up()
+    {
+        var number = ShippedDefinitions.Payload("action", "pc-request-generate-number")["parameters"]!["steps"]!.AsArray().Single(s => s!["handler"]!.GetValue<string>() == "record.number")!["parameters"]!.AsObject();
+        Assert.Equal("PartCatalogueRequest", number["scheme"]!.GetValue<string>());
+        Assert.Empty(new RecordNumberAction(null!).ValidateParameters(number));
+        var root = JsonNode.Parse(ShippedFlows.Head(Key).PayloadJson)!;
+        Assert.Empty(EntityFlowCutover.Check(root["legacy"], Flow().Statuses.Select(s => s.Slug).ToList()));
+        var unstarted = EntityFlowCutover.Parse(root["legacy"])!.Unstarted!;
+        Assert.Equal(("requester", "blocked"), (unstarted.Initiator, unstarted.Otherwise));
+        Assert.All(unstarted.Set.Keys, name => Assert.Contains(Model["fields"]!.AsArray(), f => f!["slug"]!.GetValue<string>() == name));
+    }
 
     // ---- rights, menu, pages
+
+    [Fact]
+    public void The_report_and_the_reads_of_a_request_ask_a_right_of_the_module()
+    {
+        const string report = "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin", any = "PartCatalogue.Create|" + report;
+        Assert.Equal(report, ShippedDefinitions.Payload("page", "pc-report")["permission"]!.GetValue<string>());
+        foreach (var key in new[] { "pc-report-summary", "pc-report-people", "pc-report-export" }) Assert.Equal(report, ShippedDefinitions.Payload("data-source", key)["permission"]!.GetValue<string>());
+        foreach (var key in new[] { "pc-requests", "pc-request-head", "pc-request-pdf", "pc-class-suggestions", "pc-manufacturer-matches" }) Assert.Equal(any, ShippedDefinitions.Payload("data-source", key)["permission"]!.GetValue<string>());
+    }
 
     [Fact]
     public void A_request_is_seen_by_reviewers_its_requester_and_who_acts_on_it()

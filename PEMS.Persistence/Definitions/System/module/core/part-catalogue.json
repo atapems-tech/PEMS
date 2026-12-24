@@ -911,6 +911,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-text-match",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.technical-class",
             "where": {
@@ -1566,6 +1567,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-similar",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.manufacturer",
             "where": {
@@ -1693,8 +1695,9 @@
         "payload": {
           "kind": "provider",
           "provider": "workbook",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
-            "fileName": "PartCatalogueReport",
+            "fileName": "PartCatalogueReport-{{file.sheet}}-{{file.date}}",
             "sheetParam": "sheet",
             "datasets": {
               "summary": {
@@ -2229,6 +2232,7 @@
         "payload": {
           "kind": "provider",
           "provider": "pdf",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "datasets": {
               "print": {
@@ -2689,6 +2693,7 @@
         "payload": {
           "kind": "provider",
           "provider": "workbook",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "datasets": {
               "print": {
@@ -2866,6 +2871,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.request",
             "fields": [
@@ -3055,6 +3061,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.request-approval",
             "fields": [
@@ -3110,6 +3117,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-request-print-record",
             "args": {
@@ -3276,23 +3284,6 @@
                 }
               },
               {
-                "as": "known",
-                "handler": "record.read",
-                "when": "(lower(text(coalesce(values.isNewManufacturer, ''))) == 'true' or lower(text(coalesce(values.isNewManufacturer, ''))) == 'on') and not isEmpty(values.newManufacturerName)",
-                "parameters": {
-                  "recordType": "part-catalogue.manufacturer",
-                  "match": {
-                    "normalized-name": "newManufacturerName"
-                  },
-                  "where": {
-                    "is-active": true,
-                    "is-wrong": false
-                  },
-                  "optional": true
-                },
-                "values": {}
-              },
-              {
                 "as": "plan",
                 "handler": "record.read",
                 "when": "not isEmpty(values.planningMethodId)",
@@ -3318,15 +3309,6 @@
                 "as": "v",
                 "handler": "values.compute",
                 "parameters": {
-                  "refuse": [
-                    {
-                      "when": "values.known == 'true'",
-                      "message": {
-                        "en": "This manufacturer already exists: {knownname}",
-                        "fa": "این سازنده قبلاً وجود دارد: {knownname}"
-                      }
-                    }
-                  ],
                   "values": {
                     "manufacturerId": "if((lower(text(coalesce(values.isNewManufacturer, ''))) == 'true' or lower(text(coalesce(values.isNewManufacturer, ''))) == 'on'), '', coalesce(values.manufacturerId, ''))",
                     "newName": "if((lower(text(coalesce(values.isNewManufacturer, ''))) == 'true' or lower(text(coalesce(values.isNewManufacturer, ''))) == 'on'), upper(collapse(coalesce(values.newManufacturerName, ''))), '')",
@@ -3339,8 +3321,6 @@
                   }
                 },
                 "values": {
-                  "known": "step:known.found",
-                  "knownname": "step:known.name",
                   "local": "step:maker.is-local",
                   "method": "step:plan.code",
                   "critical": "step:kind.is-critical",

@@ -34,6 +34,7 @@
         "payload": {
           "layout": "detail-page",
           "route": "pc-report",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "regions": {
             "content": [
               {
@@ -1514,6 +1515,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-activity-rows",
             "args": {
@@ -1548,6 +1550,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-scope",
             "args": {
@@ -1666,6 +1669,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-scope",
             "args": {
@@ -1766,6 +1770,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-actor-names",
             "maxRows": 50000,
@@ -1815,6 +1820,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-part-rows",
             "args": {
@@ -1903,6 +1909,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-calendar",
             "args": {
@@ -1980,6 +1987,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-scope",
             "args": {
@@ -2098,6 +2106,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-part-rows",
             "args": {
@@ -2132,6 +2141,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-activity-rows",
             "args": {
@@ -2210,6 +2220,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-scope",
             "args": {
@@ -2326,6 +2337,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.step",
             "fields": [
@@ -2360,6 +2372,7 @@
         "payload": {
           "kind": "grid",
           "provider": "calendar",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "unit": "period",
             "preset": "ThisYear"
@@ -2379,6 +2392,7 @@
         "payload": {
           "kind": "grid",
           "provider": "calendar",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "unit": "month",
             "preset": "ThisYear",
@@ -2399,6 +2413,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.request",
             "fields": [
@@ -2540,6 +2555,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.request-approval",
             "fields": [
@@ -2580,6 +2596,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.request-equipment",
             "fields": [
@@ -2627,6 +2644,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-requests",
             "args": {
@@ -2718,6 +2736,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-approvals",
             "maxRows": 50000,
@@ -2938,6 +2957,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-activity-rows",
             "args": {
@@ -2984,6 +3004,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-lines",
             "args": {
@@ -3143,6 +3164,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-part-rows",
             "args": {
@@ -3185,6 +3207,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-scope",
             "args": {
@@ -3236,6 +3259,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-scope",
             "args": {
@@ -3287,6 +3311,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-summary",
             "args": {
@@ -3480,6 +3505,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-months",
             "args": {
@@ -3521,6 +3547,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-by-status",
             "args": {
@@ -3660,6 +3687,7 @@
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
+          "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "source": "pc-report-approvals",
             "maxRows": 50000,

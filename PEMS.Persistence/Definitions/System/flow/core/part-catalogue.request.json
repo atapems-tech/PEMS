@@ -696,63 +696,72 @@
             "message": {
               "fa": "ابتدا شماره درخواست را تولید کنید.",
               "en": "Generate the request number first."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['section'] == null",
             "message": {
               "fa": "بخش: این فیلد الزامی است.",
               "en": "Section: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['technical-class'] == null",
             "message": {
               "fa": "کلاس فنی: این فیلد الزامی است.",
               "en": "Technical class: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['commodity-group-1'] == null",
             "message": {
               "fa": "گروه کالا ۱: این فیلد الزامی است.",
               "en": "Commodity group 1: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['commodity-group-2'] == null",
             "message": {
               "fa": "گروه کالا ۲: این فیلد الزامی است.",
               "en": "Commodity group 2: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['product-family'] == null",
             "message": {
               "fa": "خانواده محصول: این فیلد الزامی است.",
               "en": "Product family: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['unit-of-measure'] == null",
             "message": {
               "fa": "واحد اندازه‌گیری: این فیلد الزامی است.",
               "en": "Unit of measure: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['is-new-manufacturer'] != true and values.manufacturer == null",
             "message": {
               "fa": "سازنده: این فیلد الزامی است.",
               "en": "Manufacturer: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['minimum-stock'] == null and values['planning-method'] == null",
             "message": {
               "fa": "حداقل موجودی: این فیلد الزامی است.",
               "en": "Minimum stock: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['minimum-stock'] == null and not (upper(trim(coalesce(lookups.planning.code, ''))) == 'A')",
@@ -762,14 +771,16 @@
             },
             "lookups": {
               "planning": "planning-method"
-            }
+            },
+            "together": true
           },
           {
             "when": "values['max-consumption-rate'] == null and values['planning-method'] == null",
             "message": {
               "fa": "حداکثر نرخ مصرف: این فیلد الزامی است.",
               "en": "Maximum consumption rate: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['max-consumption-rate'] == null and not (upper(trim(coalesce(lookups.planning.code, ''))) == 'A')",
@@ -779,21 +790,24 @@
             },
             "lookups": {
               "planning": "planning-method"
-            }
+            },
+            "together": true
           },
           {
             "when": "values['stock-grade'] == null",
             "message": {
               "fa": "درجه موجودی: این فیلد الزامی است.",
               "en": "Stock grade: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['free-format-text'] == null or values['free-format-text'] == ''",
             "message": {
               "fa": "FREE FORMAT TEXT الزامی است.",
               "en": "FREE FORMAT TEXT is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['is-new-equipment'] == true and counts.lines == 0",
@@ -806,7 +820,8 @@
                 "recordType": "part-catalogue.request-equipment",
                 "parent": "request"
               }
-            }
+            },
+            "together": true
           },
           {
             "when": "isEmpty(values['manufacturer-part-number']) and values.manufacturer == null and counts.drawings == 0 and matches(upper(coalesce(values['free-format-text'], '')), '(.*\\\\W)?(POS|ITEM)[\\\\s.:#\\\\-]*(NO|NR|NUMBER)?[\\\\s.:#\\\\-]*\\\\d.*')",
@@ -828,7 +843,8 @@
                   }
                 }
               }
-            }
+            },
+            "together": true
           },
           {
             "when": "isEmpty(values['manufacturer-part-number']) and not (lookups.maker['is-local'] == true) and counts.drawings == 0 and matches(upper(coalesce(values['free-format-text'], '')), '(.*\\\\W)?(POS|ITEM)[\\\\s.:#\\\\-]*(NO|NR|NUMBER)?[\\\\s.:#\\\\-]*\\\\d.*')",
@@ -853,28 +869,32 @@
                   }
                 }
               }
-            }
+            },
+            "together": true
           },
           {
             "when": "values['request-type'] == 'Change' and isEmpty(values['existing-part-number'])",
             "message": {
               "fa": "شماره قطعه موجود: این فیلد الزامی است.",
               "en": "Existing part number: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['request-type'] == 'Change' and values['changes-match-inventory'] == null",
             "message": {
               "fa": "تغییرات با موجودی مطابقت دارد: این فیلد الزامی است.",
               "en": "The changes match the inventory: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['request-type'] == 'Change' and isEmpty(values['manufacturer-part-number']) and values.manufacturer == null",
             "message": {
               "fa": "شماره قطعه سازنده: این فیلد الزامی است.",
               "en": "Manufacturer part number: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['request-type'] == 'Change' and isEmpty(values['manufacturer-part-number']) and not (lookups.maker['is-local'] == true)",
@@ -884,7 +904,8 @@
             },
             "lookups": {
               "maker": "manufacturer"
-            }
+            },
+            "together": true
           },
           {
             "when": "values['request-type'] == 'Change' and not isEmpty(values['existing-part-number']) and counts.requests == 0 and counts.materials == 0",
@@ -909,7 +930,8 @@
                   "material-code": "existing-part-number"
                 }
               }
-            }
+            },
+            "together": true
           },
           {
             "when": "values['request-type'] == 'Change' and not isEmpty(values['existing-part-number']) and values['unit-of-measure'] != null and ((counts.requests > 0 and counts.same == 0 and counts.none == 0) or (counts.requests == 0 and counts.materials > 0 and counts.material == 0))",
@@ -970,7 +992,8 @@
                   "uom": "unit-of-measure"
                 }
               }
-            }
+            },
+            "together": true
           },
           {
             "when": "values['request-type'] == 'Change' and values['changes-match-inventory'] == false and counts.support == 0",
@@ -993,7 +1016,8 @@
                   }
                 }
               }
-            }
+            },
+            "together": true
           }
         ],
         "route": {
@@ -1204,63 +1228,72 @@
             "message": {
               "fa": "ابتدا شماره درخواست را تولید کنید.",
               "en": "Generate the request number first."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['section'] == null",
             "message": {
               "fa": "بخش: این فیلد الزامی است.",
               "en": "Section: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['technical-class'] == null",
             "message": {
               "fa": "کلاس فنی: این فیلد الزامی است.",
               "en": "Technical class: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['commodity-group-1'] == null",
             "message": {
               "fa": "گروه کالا ۱: این فیلد الزامی است.",
               "en": "Commodity group 1: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['commodity-group-2'] == null",
             "message": {
               "fa": "گروه کالا ۲: این فیلد الزامی است.",
               "en": "Commodity group 2: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['product-family'] == null",
             "message": {
               "fa": "خانواده محصول: این فیلد الزامی است.",
               "en": "Product family: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['unit-of-measure'] == null",
             "message": {
               "fa": "واحد اندازه‌گیری: این فیلد الزامی است.",
               "en": "Unit of measure: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['is-new-manufacturer'] != true and values.manufacturer == null",
             "message": {
               "fa": "سازنده: این فیلد الزامی است.",
               "en": "Manufacturer: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['minimum-stock'] == null and values['planning-method'] == null",
             "message": {
               "fa": "حداقل موجودی: این فیلد الزامی است.",
               "en": "Minimum stock: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['minimum-stock'] == null and not (upper(trim(coalesce(lookups.planning.code, ''))) == 'A')",
@@ -1270,14 +1303,16 @@
             },
             "lookups": {
               "planning": "planning-method"
-            }
+            },
+            "together": true
           },
           {
             "when": "values['max-consumption-rate'] == null and values['planning-method'] == null",
             "message": {
               "fa": "حداکثر نرخ مصرف: این فیلد الزامی است.",
               "en": "Maximum consumption rate: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['max-consumption-rate'] == null and not (upper(trim(coalesce(lookups.planning.code, ''))) == 'A')",
@@ -1287,21 +1322,24 @@
             },
             "lookups": {
               "planning": "planning-method"
-            }
+            },
+            "together": true
           },
           {
             "when": "values['stock-grade'] == null",
             "message": {
               "fa": "درجه موجودی: این فیلد الزامی است.",
               "en": "Stock grade: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['free-format-text'] == null or values['free-format-text'] == ''",
             "message": {
               "fa": "FREE FORMAT TEXT الزامی است.",
               "en": "FREE FORMAT TEXT is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['is-new-equipment'] == true and counts.lines == 0",
@@ -1314,7 +1352,8 @@
                 "recordType": "part-catalogue.request-equipment",
                 "parent": "request"
               }
-            }
+            },
+            "together": true
           },
           {
             "when": "isEmpty(values['manufacturer-part-number']) and values.manufacturer == null and counts.drawings == 0 and matches(upper(coalesce(values['free-format-text'], '')), '(.*\\\\W)?(POS|ITEM)[\\\\s.:#\\\\-]*(NO|NR|NUMBER)?[\\\\s.:#\\\\-]*\\\\d.*')",
@@ -1336,7 +1375,8 @@
                   }
                 }
               }
-            }
+            },
+            "together": true
           },
           {
             "when": "isEmpty(values['manufacturer-part-number']) and not (lookups.maker['is-local'] == true) and counts.drawings == 0 and matches(upper(coalesce(values['free-format-text'], '')), '(.*\\\\W)?(POS|ITEM)[\\\\s.:#\\\\-]*(NO|NR|NUMBER)?[\\\\s.:#\\\\-]*\\\\d.*')",
@@ -1361,28 +1401,32 @@
                   }
                 }
               }
-            }
+            },
+            "together": true
           },
           {
             "when": "values['request-type'] == 'Change' and isEmpty(values['existing-part-number'])",
             "message": {
               "fa": "شماره قطعه موجود: این فیلد الزامی است.",
               "en": "Existing part number: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['request-type'] == 'Change' and values['changes-match-inventory'] == null",
             "message": {
               "fa": "تغییرات با موجودی مطابقت دارد: این فیلد الزامی است.",
               "en": "The changes match the inventory: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['request-type'] == 'Change' and isEmpty(values['manufacturer-part-number']) and values.manufacturer == null",
             "message": {
               "fa": "شماره قطعه سازنده: این فیلد الزامی است.",
               "en": "Manufacturer part number: This field is required."
-            }
+            },
+            "together": true
           },
           {
             "when": "values['request-type'] == 'Change' and isEmpty(values['manufacturer-part-number']) and not (lookups.maker['is-local'] == true)",
@@ -1392,7 +1436,8 @@
             },
             "lookups": {
               "maker": "manufacturer"
-            }
+            },
+            "together": true
           },
           {
             "when": "values['request-type'] == 'Change' and not isEmpty(values['existing-part-number']) and counts.requests == 0 and counts.materials == 0",
@@ -1417,7 +1462,8 @@
                   "material-code": "existing-part-number"
                 }
               }
-            }
+            },
+            "together": true
           },
           {
             "when": "values['request-type'] == 'Change' and not isEmpty(values['existing-part-number']) and values['unit-of-measure'] != null and ((counts.requests > 0 and counts.same == 0 and counts.none == 0) or (counts.requests == 0 and counts.materials > 0 and counts.material == 0))",
@@ -1478,7 +1524,8 @@
                   "uom": "unit-of-measure"
                 }
               }
-            }
+            },
+            "together": true
           },
           {
             "when": "values['request-type'] == 'Change' and values['changes-match-inventory'] == false and counts.support == 0",
@@ -1501,7 +1548,8 @@
                   }
                 }
               }
-            }
+            },
+            "together": true
           }
         ],
         "route": {
@@ -2683,6 +2731,15 @@
         "CommodityGroupReview": "commodity-group-review",
         "PartCataloguer": "part-cataloguer",
         "InventoryControl": "inventory-control"
+      },
+      "unstarted": {
+        "initiator": "requester",
+        "otherwise": "blocked",
+        "set": {
+          "status": "OrgResolution",
+          "current-step-key": null,
+          "routing-block-reason": "LegacyRoute"
+        }
       }
     }
   }

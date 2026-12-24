@@ -151,6 +151,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | Section | Contains |
 |---|---|
 | `flow` | `module`, `model` or `context`, `name`, `slug`, `description`, initial status, `origin` |
+| `facts` | named values the conditions and routes of the flow read: a field of the record or of the row a lookup points to |
 | `statuses` | old `stages` (a record workflow: each stage unchanged, its `key` is the status slug), or the model flow's `statuses` |
 | `transitions` | old `transitions`, unchanged |
 | `actors` | responsible, chains, votes |

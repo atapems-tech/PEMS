@@ -75,6 +75,13 @@ public sealed record EntityCase(string? Value, bool AnyValue, string? Stage, boo
     }
 }
 
+/// <summary>
+/// SCRUM-1069: <c>"unstarted": { "initiator": "requester", "otherwise": "blocked", "set": { "reason": "LegacyRoute" } }</c>: a row that stands on a status with a responsible but has no running
+/// instance to take a task from enters that status as a move does (its responsible is resolved, a status that is not needed is skipped), with the employee in <c>initiator</c> as the one who
+/// started it. When nobody can take the step the row gets the status <c>otherwise</c> and the texts (or null) of <c>set</c>.
+/// </summary>
+public sealed record EntityUnstarted(string? Initiator, string Otherwise, IReadOnlyDictionary<string, string?> Set);
+
 /// <summary>A parsed EF <c>legacy</c> block.</summary>
 public sealed record EntityFlowLegacy(string Entity, string? BusinessObjectType, string? Workflow, IReadOnlyDictionary<string, string> Values,
     IReadOnlyDictionary<string, string> Stages, IReadOnlyList<EntityHistoryMap> Histories)
@@ -87,6 +94,9 @@ public sealed record EntityFlowLegacy(string Entity, string? BusinessObjectType,
     /// the model: it is rolled back, reported, and run again at the next start.
     /// </summary>
     public IReadOnlyList<EntityCase> Cases { get; init; } = [];
+
+    /// <summary>SCRUM-1069: how a row without a running instance is taken up; null: its status is mapped and nothing else.</summary>
+    public EntityUnstarted? Unstarted { get; init; }
 }
 
 public static class EntityFlowCutover
@@ -105,8 +115,17 @@ public static class EntityFlowCutover
         if (o["histories"] is JsonArray list)
             foreach (var h in list.OfType<JsonObject>())
                 histories.Add(new EntityHistoryMap(Text(h, "table") ?? "", Text(h, "key") ?? "", Text(h, "from"), Text(h, "to") ?? "", Text(h, "by"), Text(h, "at") ?? "", Text(h, "comment")));
-        return new EntityFlowLegacy(Text(o, "entity") ?? "", Text(o, "businessObjectType"), Text(o, "workflow"), Map(o["values"]), Map(o["stages"]), histories) { Cases = CasesOf(o["cases"]) };
+        return new EntityFlowLegacy(Text(o, "entity") ?? "", Text(o, "businessObjectType"), Text(o, "workflow"), Map(o["values"]), Map(o["stages"]), histories) { Cases = CasesOf(o["cases"]), Unstarted = UnstartedOf(o["unstarted"]) };
     }
+
+    private static EntityUnstarted? UnstartedOf(JsonNode? node)
+        => node is JsonObject o && Slug(o["otherwise"]) is { } otherwise
+            ? new EntityUnstarted(Slug(o["initiator"]), otherwise, (o["set"] as JsonObject ?? []).ToDictionary(p => p.Key, p => p.Value is JsonValue v && v.TryGetValue<string>(out var text) ? text : null, StringComparer.Ordinal))
+            : null;
+
+    /// <summary>SCRUM-1069: whether the row is taken up by <see cref="EntityFlowLegacy.Unstarted"/>: no running instance, a mapped status, and that status waits for a responsible.</summary>
+    public static bool TakesUp(EntityFlowLegacy legacy, ModelFlow flow, EntityDecision decision, bool running)
+        => legacy.Unstarted is not null && !running && decision is { Applies: true, Report: null, Status: { } status } && flow.Status(status) is { Final: false, Responsible: true };
 
     /// <summary>SCRUM-1250 (E9): the cases of a block, in order; an entry without a status is left out (the keyed check refuses it).</summary>
     private static IReadOnlyList<EntityCase> CasesOf(JsonNode? node)
@@ -224,6 +243,7 @@ public static class EntityFlowCutover
                     errors.Add(Error(Root + "/values", "uncovered-status", "Def_Err_UncoveredStatus", $"No stored value maps to the flow status '{status}'."));
         }
         CheckCases(o, flow, hasType, errors);
+        CheckUnstarted(o["unstarted"], flow, errors);
 
         if (o["stages"] is JsonObject stages)
         {
@@ -247,6 +267,19 @@ public static class EntityFlowCutover
         }
         else if (o["histories"] is not null) errors.Add(Error(Root + "/histories", "wrong-type", "Def_Err_Type", "legacy.histories is a list."));
         return errors;
+    }
+
+    /// <summary>SCRUM-1069: unstarted names a status of the flow in <c>otherwise</c>, optionally the field of the initiator, and the texts or nulls to set.</summary>
+    private static void CheckUnstarted(JsonNode? node, IReadOnlySet<string> flow, List<DefinitionFieldError> errors)
+    {
+        if (node is null) return;
+        if (node is not JsonObject o) { errors.Add(Error(Root + "/unstarted", "wrong-type", "Def_Err_Type", "legacy.unstarted is { initiator, otherwise, set }.")); return; }
+        foreach (var (name, _) in o)
+            if (name is not ("initiator" or "otherwise" or "set")) errors.Add(Error(Root + "/unstarted/" + JsonPointer.Escape(name), "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property of legacy.unstarted."));
+        if (Slug(o["otherwise"]) is not { } otherwise || !flow.Contains(otherwise)) errors.Add(Error(Root + "/unstarted/otherwise", "unknown-status", "Def_Err_UnknownStatus", "otherwise is the flow status of a row whose step nobody can take."));
+        if (o["initiator"] is { } initiator && !RecordSql.IsName(Slug(initiator))) errors.Add(Error(Root + "/unstarted/initiator", "invalid-name", "Def_Err_Key", "initiator is the field that holds the employee who started the record."));
+        if (o["set"] is { } set && !(set is JsonObject map && map.All(p => RecordSql.IsName(p.Key) && (p.Value is null || p.Value is JsonValue v && v.TryGetValue<string>(out _)))))
+            errors.Add(Error(Root + "/unstarted/set", "wrong-type", "Def_Err_Type", "set maps fields of the record to a text or null."));
     }
 
     /// <summary>SCRUM-1250 (E9): each case is an object with a flow <c>status</c>, an optional text (or null) <c>value</c> and <c>stage</c>, and an optional list of role texts <c>open</c>.</summary>
@@ -483,7 +516,7 @@ public static class EntityFlowCutoverRun
             {
                 db.ChangeTracker.Clear();
                 await using var tx = await db.Database.BeginTransactionAsync(ct);
-                (report, held) = await CutOverAsync(db, type, flow, legacy, ct);
+                (report, held) = await CutOverAsync(services, db, type, flow, legacy, ct);
                 // SCRUM-1250 (E9): a row no case holds for undoes the whole cut-over of the model; nothing is written, not even the ledger row, so the next start runs it again
                 if (held) { await tx.RollbackAsync(ct); return; }
                 await RecordDb.ExecuteAsync(db, ModelSql.Ledger,
@@ -497,7 +530,26 @@ public static class EntityFlowCutoverRun
         return problems;
     }
 
-    private static async Task<(List<string> Report, bool Held)> CutOverAsync(PEMSDbContext db, RecordType type, ModelFlow flow, EntityFlowLegacy legacy, CancellationToken ct)
+    /// <summary>SCRUM-1069: the row <paramref name="id"/> enters its status <paramref name="status"/> as a move does; a refusal (nobody can take the step) undoes only this row and gives it the status of <c>otherwise</c>.</summary>
+    private static async Task TakeUpAsync(IServiceProvider services, PEMSDbContext db, RecordType type, ModelFlow flow, EntityUnstarted unstarted, int id, string status, CancellationToken ct)
+    {
+        if (await RecordFields.RowAsync(db, type, id, ct) is not { } row) return;
+        row["id"] = id;
+        var transaction = db.Database.CurrentTransaction!;
+        var savepoint = "unstarted" + id.ToString(CultureInfo.InvariantCulture);
+        await transaction.CreateSavepointAsync(savepoint, ct);
+        var initiator = unstarted.Initiator is { } field ? ModelFlowActors.Employee(row.GetValueOrDefault(field)) : null;
+        if (await ModelFlows.EnterAsync(services, db, flow, type, row, null, status, initiator, new ActionInvocation(new Dictionary<string, string?>(), "en", [], "system"), ct) is null) return;
+        await transaction.RollbackToSavepointAsync(savepoint, ct);
+        foreach (var (name, value) in unstarted.Set.Append(KeyValuePair.Create(ModelFlow.StatusField(type)!.Name, (string?)unstarted.Otherwise)))
+        {
+            if (RecordFields.Of(type, name) is null) continue;
+            var (column, stored) = ModelAdoptions.WriteColumn(type, name, value);
+            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {column} = @p0 WHERE {RecordSql.Sys(type, "id")} = @p1;", [stored, id], ct);
+        }
+    }
+
+    private static async Task<(List<string> Report, bool Held)> CutOverAsync(IServiceProvider services, PEMSDbContext db, RecordType type, ModelFlow flow, EntityFlowLegacy legacy, CancellationToken ct)
     {
         var report = new List<string>();
         var held = false;
@@ -576,6 +628,7 @@ public static class EntityFlowCutoverRun
                     await CarryVotesAsync(db, flow, open, taskId, instance!.WorkflowInstanceId, stageId, module, model, id, ct);   // SCRUM-1250 (E9)
                 }
             }
+            if (EntityFlowCutover.TakesUp(legacy, flow, decision, running)) await TakeUpAsync(services, db, type, flow, legacy.Unstarted!, id, decision.Status!, ct);   // SCRUM-1069
         }
 
         // Map 2: the old instance history of this type

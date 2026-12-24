@@ -598,6 +598,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.request",
             "where": {
@@ -682,6 +683,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "parameters": {
             "recordType": "part-catalogue.request",
             "fields": [

@@ -148,6 +148,24 @@ public static class RecordNumbers
         return (null, NotSetUp);
     }
 
+    private const int MaxSchemeSkips = 500;
+
+    /// <summary>
+    /// SCRUM-1069: the next number of the administrator's active scheme of the document type <paramref name="scheme"/> that no other row has in <paramref name="field"/>; null when there is no
+    /// active scheme (<see cref="INumberingService.ResolveNumberAsync"/> then answers the typed number, here none).
+    /// </summary>
+    internal static async Task<string?> OfSchemeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, string scheme, string field, int self, string? userName, CancellationToken ct)
+    {
+        if (services.GetService<INumberingService>() is not { } numbering) return null;
+        for (var attempt = 0; attempt < MaxSchemeSkips; attempt++)
+        {
+            var number = await numbering.ResolveNumberAsync(scheme, null);
+            if (string.IsNullOrEmpty(number)) return null;
+            if (!await TakenAsync(db, type, field, number, self, userName, ct)) return number;
+        }
+        return null;
+    }
+
     /// <summary>True when another row already has <paramref name="number"/> in the numbered field: the field's own unique rule and the rules of the model on that field alone (with their <c>where</c>), or the whole table when none is declared.</summary>
     private static async Task<bool> TakenAsync(PEMSDbContext db, RecordType type, string field, string number, int? self, string? userName, CancellationToken ct)
     {
@@ -179,7 +197,8 @@ public static class RecordNumbers
 /// SCRUM-1250 (wave 2, P11): works out a number for one existing record and writes it:
 /// <c>{ "kind": "handler", "handler": "record.number", "parameters": { "recordType": "shop.order", "into": ["document-number"], "pattern": "{field:project.PlantCode}-{code:discipline}-{tail:mr.MRNumber:4:digits}-{counter:OrderDoc:Order:{id}:3}-{field:revision-no:int}",
 /// "require": { "mr": { "fa": "...", "en": "..." } } } }</c>. The number goes into every field of <c>into</c> (one audit row) and is answered as <c>number</c> for the success text.
-/// <c>require</c> maps a path to the refusal shown when it is empty, asked in its order before any counter is used. Gate: the model's edit right and row access, as an edit.
+/// <c>require</c> maps a path to the refusal shown when it is empty, asked in its order before any counter is used. <c>"scheme": "Order"</c> (SCRUM-1069): while the administrator has an active
+/// numbering scheme of that document type the number is the next one of the scheme (one already taken in the field is passed over), otherwise the pattern makes it. Gate: the model's edit right and row access, as an edit.
 /// </summary>
 public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, "record.number")
 {
@@ -196,10 +215,13 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
             errors.Add(new("/into", "required", "Def_Err_Required", $"into is the list of 1 to {MaxInto} text fields the number is written into."));
         if (NumberTokens.Check(EntityJson.Str(parameters["pattern"])) is { } problem) errors.Add(new("/pattern", "invalid-pattern", "Def_Err_Pattern", problem));
         else if (NumberTokens.Parse(EntityJson.Str(parameters["pattern"]), out _)!.Any(p => p.Kind == "seq")) errors.Add(new("/pattern", "invalid-pattern", "Def_Err_Pattern", "The pattern of record.number has no {seq:N}; use {counter:Type:scope} for a kept counter."));
+        if (parameters["scheme"] is { } scheme && !IsScheme(EntityJson.Str(scheme))) errors.Add(new("/scheme", "wrong-type", "Def_Err_Type", "scheme is the document type of the administrator's numbering scheme (letters, digits, '.', '-' and '_')."));
         if (parameters["require"] is { } require && (require is not JsonObject map || map.Count is 0 or > MaxRequire || map.Any(r => !NumberTokens.IsPath(r.Key) || !KindChecks.IsText(r.Value))))
             errors.Add(new("/require", "wrong-type", "Def_Err_Type", $"require maps 1 to {MaxRequire} paths (a field, or lookup.field) to the text shown when it is empty (fa and en)."));
         return errors;
     }
+
+    private static bool IsScheme(string? type) => type is { Length: > 0 and <= 100 } && type.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_');
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
@@ -215,7 +237,10 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
         // the counter and the write are one unit: a number that is not written uses no counter value
         return await RecordTransaction.RunAsync(db, async () =>
         {
-            var (number, refusal) = await RecordNumbers.ComposeAsync(services, db, type, current, pattern!, p["require"] as JsonObject, ct, invocation.UserName, into[0], id);
+            var scheme = EntityJson.Str(p["scheme"]);
+            var number = IsScheme(scheme) ? await RecordNumbers.OfSchemeAsync(services, db, type, scheme!, into[0], id, invocation.UserName, ct) : null;
+            TranslatableText? refusal = null;
+            if (number is null) (number, refusal) = await RecordNumbers.ComposeAsync(services, db, type, current, pattern!, p["require"] as JsonObject, ct, invocation.UserName, into[0], id);
             if (refusal is not null || number is null) return ActionOutcome.Refused(refusal ?? Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
             if (into.Select(n => type.Field(n)!.MaxLength).Any(max => max is { } limit && number.Length > limit))
                 return ActionOutcome.Refused(Msg($"The number '{number}' is longer than its field allows.", $"شماره‌ی «{number}» از اندازه‌ی فیلد بلندتر است."));

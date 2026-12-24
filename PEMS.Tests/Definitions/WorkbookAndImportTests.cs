@@ -19,6 +19,16 @@ public sealed class WorkbookAndImportTests
         """;
 
     [Fact]
+    public void A_file_name_may_carry_the_asked_sheet_and_the_day()
+    {
+        var all = JsonNode.Parse("""[ { "key": "lines" }, { "key": "totals" } ]""")!.AsArray();
+        string Name(string? asked) => PdfLayoutRenderer.FillText("orders-{{file.sheet}}-{{file.date}}",
+            WorkbookProvider.Named(new Dictionary<string, JsonArray>(), all, WorkbookProvider.Chosen(all, asked), new DateTime(2026, 12, 24)), CultureInfo.GetCultureInfo("en"));
+        Assert.Equal("orders-totals-20261224", Name("totals"));
+        Assert.Equal("orders-all-20261224", Name(null));
+    }
+
+    [Fact]
     public void Each_sheet_shows_its_rows_with_numbers_and_dates_as_such()
     {
         var parameters = Obj(Workbook);

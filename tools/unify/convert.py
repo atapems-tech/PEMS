@@ -55,7 +55,7 @@ HEAD = {"model": "model", "flow": "flow", "screen": "screen", "module": "module"
 SECTION_ORDER = {
     "model": ["model", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search", "index",
               "defaults", "seed", "import", "link", "palette", "pages", "forms", "sources", "actions"],
-    "flow": ["flow", "statuses", "transitions", "actors", "timers", "effects", "legacy"],
+    "flow": ["flow", "facts", "statuses", "transitions", "actors", "timers", "effects", "legacy"],
     "screen": ["screen", "pages", "forms", "sources", "actions"],
     "module": ["module", "contents", "menu", "permissions", "settings", "routes", "seed", "pages", "forms", "sources", "actions"],
 }
