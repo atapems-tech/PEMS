@@ -416,6 +416,7 @@ else
         FieldKind.Date => "date",
         FieldKind.Time => "time",
         FieldKind.Password => "password",
+        FieldKind.Text when Descriptor.InputMode == "email" => "email",   // the browser checks the shape of the address
         _ => "text"
     };
 }

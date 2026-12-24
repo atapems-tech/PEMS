@@ -246,7 +246,7 @@ public class AccountController : Controller
     [AllowAnonymous]
     public async Task<IActionResult> AccessDenied()
     {
-        return await _pages.ShowAsync(this, "access-denied");
+        return await _pages.ShowAsync(this, "access-denied", new CodePageData { Values = new Dictionary<string, string?> { ["reason"] = TempData["Error"]?.ToString() } });
     }
 
 

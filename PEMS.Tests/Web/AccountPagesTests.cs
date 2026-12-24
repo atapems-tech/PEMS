@@ -147,7 +147,21 @@ public sealed class AccountPagesTests
             answers.Add(CodePagesRig.Html(await Account(w).Controller.ForgotPassword(CodePagesRig.Post(("Email", email)))));
         Assert.Single(answers.Distinct());
         Assert.DoesNotContain("<form", answers[0]);
-        Assert.Contains("<form", CodePagesRig.Html(await Account(w).Controller.ForgotPassword()));
+        var asked = CodePagesRig.Html(await Account(w).Controller.ForgotPassword());
+        Assert.Contains("<form", asked);
+        Assert.Contains("type=\"email\"", asked);   // the browser checks the shape of the address
+    }
+
+    [Fact]
+    public async Task The_access_denied_page_shows_the_reason_it_was_given_as_plain_text()
+    {
+        var w = RecoveryTestWorld.Create("acc_denied");
+        Assert.DoesNotContain("role=\"alert\"", CodePagesRig.Html(await Account(w).Controller.AccessDenied()));
+        var controller = Account(w).Controller;
+        controller.TempData["Error"] = "Only the <b>owner</b> may open {{params.reason}}";
+        var html = CodePagesRig.Html(await controller.AccessDenied());
+        Assert.Contains("Only the &lt;b&gt;owner&lt;/b&gt; may open", html);
+        Assert.DoesNotContain("<b>owner</b>", html);
     }
 
     [Theory]
