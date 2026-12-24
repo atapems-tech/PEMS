@@ -209,7 +209,7 @@ public class WorkRequestFlowTests : WorkOrderGovernanceTestBase
         Assert.Equal(((int?)mode, "LEAK", "loss of seal flush", (decimal?)6.5m, true), (order.FailureModeId, order.FailureModeCode, order.FailureEffect, order.DowntimeHours, order.IsHseRelated));
         Assert.Equal(((int?)Mech, OrganizationDomains.Maintenance), (order.ResponsibleDisciplineId, order.ResponsibleOrganization));
         Assert.Equal("Pump vibration - since Monday", order.Description);
-        Assert.True(await Svc.IsGovernedAsync(order.WorkOrderId));
+        Assert.Equal((true, "created"), (Book.Started(OrderModel, order.WorkOrderId), StepOf(order.WorkOrderId)));   // the new order started in its flow
 
         var request = await Wr(id);
         Assert.Equal(("Converted", (int?)order.WorkOrderId), (request.Status, request.LinkedWorkOrderId));

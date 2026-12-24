@@ -7,28 +7,30 @@ using PEMS.Domain.Common;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
-using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Services;
 using PEMS.Web.Functions.Work;
 
 namespace PEMS.Tests.Cmms;
 
 /// <summary>
-/// Phase 3B - پایه‌ی تست‌های حاکمیت Work Order: سازمان‌ها (Maintenance/Engineering/Operations)، دیسیپلین‌ها، نقش‌ها و مجوزها همه از Seeder های واقعی
-/// (WorkOrderGovernanceSeeder + WorkOrderLifecycleWorkflowSeeder) ساخته می‌شوند؛ هیچ Mock ای برای مجوز/گردش‌کار نیست.
+/// The base of the work order tests: organizations (Maintenance, Engineering, Operations), disciplines and people; the roles and their rights are the shipped permission set work-order-access, and every step
+/// of a work order runs the shipped action over the shipped flow (<see cref="InMemoryRecordSteps"/> in place of the SQL, <see cref="InMemoryFlowBook"/> in place of the flow tables). No right and no step is mocked.
 /// </summary>
 public abstract class WorkOrderGovernanceTestBase : IDisposable
 {
     protected readonly PEMSDbContext Ctx = PemsDbContextFactory.CreateInMemory("wo-gov-" + Guid.NewGuid());
     protected readonly IAccessControlService AccessControl;
-    protected readonly WorkOrderLifecycleService Svc;
+    /// <summary>Where the work orders stand in the shipped flow, and who took which step.</summary>
+    protected readonly InMemoryFlowBook Book = new();
     /// <summary>The phase access of the shipped model work.work-order over this database.</summary>
     protected readonly PEMS.Web.Definitions.IRecordPhaseAccess PhaseAccess;
+    /// <summary>The shipped permission set that says which role takes which step of a work order.</summary>
+    protected const string AccessSet = "work-order-access";
+    protected const string OrderModel = ShippedPhaseAccess.WorkOrder;
     protected int Mech, Elec, Instr, Civil, EquipmentId;
     protected int DeptMaint, DeptEng, DeptOps;
 
@@ -36,7 +38,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
     protected WorkOrderActor Creator = null!, Planner = null!, DisciplineHead = null!, Executor = null!, Ops = null!, Verifier = null!, Approver = null!, Manager = null!,
         EngVerifier = null!, EngApprover = null!, ElecExecutor = null!, EngManager = null!;
 
-    protected WorkOrderGovernanceTestBase(bool seedWorkflow = true)
+    protected WorkOrderGovernanceTestBase()
     {
         DeptMaint = AddDept("Maintenance"); DeptEng = AddDept("Engineering"); DeptOps = AddDept("Operations");
         Mech = AddDiscipline("Mechanical", "MECH"); Elec = AddDiscipline("Electrical", "ELEC"); Instr = AddDiscipline("Instrumentation", "INST"); Civil = AddDiscipline("Civil", "CIV");
@@ -46,34 +48,12 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         Ctx.SaveChanges();
         EquipmentId = Ctx.Equipments.First().EquipmentId;
 
-        foreach (var r in new[] { SystemRoles.DisciplineEngineer, SystemRoles.EngineeringSupervisor, SystemRoles.EngineeringManager, SystemRoles.MaintenanceEngineer })
+        // the roles of the other modules the shipped set grants to; its own roles (MNT.*, OPS.*) are made by the set
+        foreach (var r in new[] { SystemRoles.DisciplineEngineer, SystemRoles.EngineeringSupervisor, SystemRoles.EngineeringManager, SystemRoles.MaintenanceEngineer, "Viewer" })
             Ctx.Roles.Add(new ApplicationRole { Name = r, NormalizedName = r.ToUpperInvariant() });
-        // نقش‌های قدیمی هنگام Seed اولیه‌ی PermissionService گرانت‌های گسترده‌ی WorkOrder داشتند؛ همان وضعیت پیش از Phase 3B را بازتولید می‌کنیم
-        foreach (var (role, c, e, a) in new[] { (SystemRoles.DisciplineEngineer, false, false, true), (SystemRoles.EngineeringSupervisor, true, true, true), (SystemRoles.EngineeringManager, true, true, true), (SystemRoles.MaintenanceEngineer, true, true, true) })
-            Ctx.RolePermissions.Add(new RolePermission { RoleName = role, ModuleName = "WorkOrder", CanView = true, CanCreate = c, CanEdit = e, CanApprove = a, CreatedDate = DateTime.Now });
         Ctx.SaveChanges();
-        foreach (var action in new[] { "Create", "Edit", "Approve", "Delete", "View" })
-            Ctx.Permissions.Add(new Permission { Name = "WorkOrder." + action, ResourceName = "WorkOrder", ActionName = action, IsActive = true, CreatedDate = DateTime.Now });
-        Ctx.SaveChanges();
-        foreach (var (role, actions) in new[] { (SystemRoles.DisciplineEngineer, new[] { "View", "Approve" }), (SystemRoles.EngineeringSupervisor, new[] { "View", "Create", "Edit", "Approve" }),
-                     (SystemRoles.EngineeringManager, new[] { "View", "Create", "Edit", "Approve", "Delete" }), (SystemRoles.MaintenanceEngineer, new[] { "View", "Create", "Edit", "Approve" }) })
-            foreach (var a in actions)
-                Ctx.RolePermissionGrants.Add(new RolePermissionGrant
-                {
-                    RoleId = Ctx.Roles.First(x => x.Name == role).Id, PermissionId = Ctx.Permissions.First(p => p.Name == "WorkOrder." + a).PermissionId, IsActive = true
-                });
-        Ctx.SaveChanges();
-
-        if (seedWorkflow)
-        {
-            var sp = new ServiceCollection().AddSingleton(Ctx).BuildServiceProvider();
-            ShippedFlows.ShipAsync(sp, ShippedFlows.WorkOrderReview).GetAwaiter().GetResult();      // تعریف قدیمی بازبینی (Legacy)
-            WorkOrderGovernanceSeeder.SeedAsync(sp).GetAwaiter().GetResult();
-            WorkOrderLifecycleWorkflowSeeder.SeedAsync(sp).GetAwaiter().GetResult();
-            // طبق «PEMS — Work Order Governance Remediation» F2: نسخه‌ی ۲ (جداسازی Issue/Release از
-            // Start Work) - همه‌ی تست‌های این پایه از این پس رفتار واقعی v2 را می‌بینند.
-            WorkOrderLifecycleWorkflowV2Seeder.SeedAsync(sp).GetAwaiter().GetResult();
-        }
+        ShippedPermissionSets.ApplyAsync(Ctx, AccessSet).GetAwaiter().GetResult();
+        ShippedFlows.ShipAsync(new ServiceCollection().AddSingleton(Ctx).BuildServiceProvider(), ShippedFlows.WorkOrderReview).GetAwaiter().GetResult();
 
         // سازمان‌ها/بازیگران
         Creator = Actor(DeptMaint, Mech, "MNT.PlanningExpert");
@@ -90,13 +70,12 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         ElecExecutor = Actor(DeptMaint, Elec, "MNT.Expert");
 
         AccessControl = new AccessControlService(Ctx);
-        PhaseAccess = ShippedPhaseAccess.Over(Ctx, AccessControl);
-        Svc = new WorkOrderLifecycleService(Ctx, new WorkOrderReleaseGateService(Ctx), AccessControl);
+        PhaseAccess = ShippedPhaseAccess.Over(Ctx, AccessControl, Book);
     }
 
     public void Dispose() => Ctx.Dispose();
 
-    private int AddDept(string name) { var d = new Department { Name = name, Code = name[..3].ToUpper() }; Ctx.Departments.Add(d); Ctx.SaveChanges(); return d.DepartmentId; }
+    private int AddDept(string name) { var d = new Department { Name = name, Code = name[..3].ToUpper(), OrganizationDomain = name }; Ctx.Departments.Add(d); Ctx.SaveChanges(); return d.DepartmentId; }
     private int AddDiscipline(string name, string code) { var d = new Discipline { Name = name, Code = code, IsActive = true }; Ctx.Disciplines.Add(d); Ctx.SaveChanges(); return d.DisciplineId; }
 
     protected WorkOrderActor Actor(int dept, int discipline, params string[] roles)
@@ -105,6 +84,19 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         Ctx.Employees.Add(e);
         Ctx.SaveChanges();
         return new WorkOrderActor(e.EmployeeId, roles);
+    }
+
+    /// <summary>The actual hours of a person through the shipped steps of the page (work-order-add-labor), run as <paramref name="who"/>.</summary>
+    protected Task<(bool Success, string? Error)> LaborAsync(int id, WorkOrderActor who, int? employee, decimal regular, decimal overtime = 0, int? team = null, string? correction = null, DateTime? on = null)
+        => ShippedAsync(who, "work-order-add-labor", ("workOrderId", id.ToString()), ("employeeId", employee?.ToString()), ("teamId", team?.ToString()),
+            ("workDate", (on ?? DateTime.Today).ToString("s")), ("regularHours", regular.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            ("overtimeHours", overtime.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("correctionReason", correction));
+
+    /// <summary>An hourly rate of a person, in force from a year ago.</summary>
+    protected async Task RateAsync(int? employee, decimal rate, string type = "Normal")
+    {
+        Ctx.EmployeeLaborRates.Add(new EmployeeLaborRate { EmployeeId = employee!.Value, RateType = type, Rate = rate, EffectiveFrom = DateTime.Today.AddYears(-1), IsActive = true });
+        await Ctx.SaveChangesAsync();
     }
 
     protected static WorkOrderActor WithRoles(WorkOrderActor a, params string[] extra) => new(a.EmployeeId, a.Roles.Concat(extra).ToArray());
@@ -130,52 +122,78 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
     protected Task<(bool Success, string? Error)> ConvertAsync(int request, WorkOrderActor who, string type = "Corrective")
         => ShippedAsync(who, "work-request-convert", ("id", request.ToString()), ("workOrderType", type));
 
-    protected async Task Do(int id, string action, WorkOrderActor who, string? comment = null, WorkOrderCompletionData? data = null)
+    /// <summary>The shipped action that takes a step of the flow: the release, the completion and the reopening have a form of their own.</summary>
+    private static string ActionOf(string step) => step switch
     {
-        // A1/B14: Reject/Cancel/Hold/Return نیازمند دلیل‌اند؛ تست‌ها که موضوعشان دلیل نیست یک دلیل پیش‌فرض می‌دهند
-        var (ok, err) = await Svc.ExecuteWorkflowActionAsync(id, action, comment ?? (PEMS.Application.Common.WorkflowActionRules.ActionRequiresReason(action) ? "test reason" : null), who, data);
-        Assert.True(ok, $"{action} by {who.Roles.FirstOrDefault()}: {err}");
+        "issue" or "legacy-start" or "legacy-resume" => "work-order-release",
+        "record-completion" or "legacy-complete" => "work-order-complete",
+        "reopen" or "legacy-reopen" => "work-order-reopen",
+        _ => "work-order-workflow-action",
+    };
+
+    /// <summary>One step of the flow (the slug of its transition) through the shipped action that takes it, run as <paramref name="who"/>.</summary>
+    protected Task<(bool Success, string? Error)> StepAsync(int id, string step, WorkOrderActor who, string? comment = null, (string Name, string? Value)[]? completion = null)
+        => ShippedAsync(who, ActionOf(step), [("id", id.ToString()), ("actionType", step), ("comment", comment), .. completion ?? []]);
+
+    /// <summary>A reason for the steps that ask for one, for the tests whose subject is not the reason.</summary>
+    private static string? ReasonFor(string step) => InMemoryFlowBook.Flow(OrderModel).Transitions.Any(t => t.Slug == step && t.CommentRequired) ? "test reason" : null;
+
+    protected async Task Do(int id, string step, WorkOrderActor who, string? comment = null, (string Name, string? Value)[]? completion = null)
+    {
+        var (ok, err) = await StepAsync(id, step, who, comment ?? ReasonFor(step), completion);
+        Assert.True(ok, $"{step} by {who.Roles.FirstOrDefault()}: {err}");
     }
 
-    protected async Task<string> Fail(int id, string action, WorkOrderActor who, WorkOrderCompletionData? data = null)
+    protected async Task<string> Fail(int id, string step, WorkOrderActor who, (string Name, string? Value)[]? completion = null)
     {
-        var (ok, err) = await Svc.ExecuteWorkflowActionAsync(id, action, PEMS.Application.Common.WorkflowActionRules.ActionRequiresReason(action) ? "test reason" : null, who, data);
-        Assert.False(ok, $"{action} by {who.Roles.FirstOrDefault()} unexpectedly succeeded");
+        var (ok, err) = await StepAsync(id, step, who, ReasonFor(step), completion);
+        Assert.False(ok, $"{step} by {who.Roles.FirstOrDefault()} unexpectedly succeeded");
         return err ?? "";
     }
+
+    /// <summary>The step of the flow the work order is in.</summary>
+    protected string? StepOf(int id) => Book.Status(OrderModel, id);
 
     protected async Task<WorkOrder> Wo(int id) => await Ctx.WorkOrders.AsNoTracking().FirstAsync(w => w.WorkOrderId == id);
 
     protected async Task PlanAsync(int id, int? discipline = null)
     {
-        await Do(id, "Approve", Creator);                                             // Submit to Planning
+        await Do(id, "submit-planning", Creator);
         var (ok, err) = await SetPlanningAsync(id, discipline ?? Mech, Planner); Assert.True(ok, err);
-        await Do(id, "Approve", Planner);                                             // Plan Complete → Preparation
+        await Do(id, "complete-planning", Planner);
     }
 
     protected async Task PrepareAndIssueAsync(int id, WorkOrderActor? exec = null)
     {
         var (ok, err) = await AssignExecutorAsync(id, null, (exec ?? Executor).EmployeeId, DisciplineHead); Assert.True(ok, err);
-        await Do(id, "Approve", Planner);                                             // Request Issue
-        await Do(id, "Approve", Ops);                                                 // Issue / Release → Released/Execution Authorized (F2)
-        await Do(id, "Approve", exec ?? Executor);                                    // Start Work → Execution (F2) - همان مجری تخصیص‌یافته
+        await Do(id, "request-issue", Planner);
+        await Do(id, "issue", Ops);
+        await Do(id, "start", exec ?? Executor);
     }
 
-    /// <summary>Plan → Assign/Issue/Start؛ اسم واضح برای تست‌هایی که فقط لازم دارند به InProgress برسند.</summary>
+    /// <summary>Planned, prepared, issued and started: the work order is in execution.</summary>
     protected async Task RunToInProgressAsync(int id, WorkOrderActor? exec = null)
     {
         await PlanAsync(id);
         await PrepareAndIssueAsync(id, exec);
     }
 
-    protected static WorkOrderCompletionData Data(string? mode = "Leakage") => new() { FailureModeCode = mode, FailureCauseCode = "Wear", RootCause = "seal", DowntimeHours = 2 };
+    /// <summary>What the completion form posts.</summary>
+    protected static (string Name, string? Value)[] Data(string? mode = "Leakage", string? cause = "Wear")
+        => [("failureModeCode", mode), ("failureCauseCode", cause), ("rootCause", "seal"), ("downtimeHours", "2")];
 
-    protected async Task RunToVerificationAsync(int id, string type = "Corrective")
+    protected async Task RunToVerificationAsync(int id)
     {
-        await PlanAsync(id);
-        await PrepareAndIssueAsync(id);
-        await Do(id, "Approve", Executor, null, Data());                             // Record Completion
-        await Do(id, "Approve", Executor);                                            // Send to Verification
+        await RunToInProgressAsync(id);
+        await Do(id, "record-completion", Executor, null, Data());
+        await Do(id, "send-verification", Executor);
+    }
+
+    protected async Task RunToClosedAsync(int id)
+    {
+        await RunToVerificationAsync(id);
+        await Do(id, "verify", Verifier);
+        await Do(id, "close", Approver);
     }
 
     /// <summary>دیسیپلین/سازمان مبدأ را مستقیماً (Arrange) روی Engineering/Mechanical می‌گذارد؛ مسیر واقعی آن در تست تبدیل Work Request پوشش داده شده است.</summary>
@@ -245,10 +263,12 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         var services = new ServiceCollection()
             .AddSingleton(Ctx)
             .AddSingleton<IDefinitionAccess>(new PEMS.Persistence.Definitions.PermissionDefinitionAccess(new PermissionService(Ctx, AccessControl)))
-            .AddSingleton<IWorkOrderLifecycleService>(Svc)
-            .AddSingleton<IWorkOrderReviewService>(new WorkOrderReviewService(Ctx, new PEMS.WorkflowPlatform.Services.WorkflowRuntimeService(Ctx)))
+            // the discipline review still runs on the workflow platform
+            .AddSingleton<PEMS.WorkflowPlatform.Interfaces.IWorkflowRuntime>(new WorkflowRuntimeService(Ctx, actionRegistry: PemsWorkflowContracts.CreateActionRegistry()))
+            .AddSingleton<PEMS.WorkflowPlatform.Interfaces.IWorkflowReadModelService>(new WorkflowReadModelService(Ctx, registry: PemsWorkflowContracts.CreateActionRegistry()))
             .AddSingleton(PhaseAccess)
-            .AddSingleton(new PEMS.Web.Functions.Work.WorkOrderTaskFunctions(Ctx, new WorkOrderLaborService(Ctx, AccessControl), null!, null!))
+            .AddSingleton(Book)
+            .AddSingleton(new PEMS.Web.Functions.Work.WorkOrderTaskFunctions(Ctx, null!, null!))
             // SCRUM-1250: a child write that is steps of the page (the phase steps around the entity handlers) runs on the same database and phase access
             .AddSingleton<IEnumerable<PEMS.Web.Definitions.IActionHandler>>(sp =>
             {
@@ -256,7 +276,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
                 var catalog = PEMS.Web.Definitions.EntityCatalog.Default();
                 return [new PEMS.Web.Definitions.EntityCreateAction(scopes, catalog), new PEMS.Web.Definitions.EntityUpdateAction(scopes, catalog), new PEMS.Web.Definitions.EntityDeleteAction(scopes, catalog),
                     new PEMS.Web.Definitions.EntityReadAction(scopes, catalog), new PEMS.Web.Definitions.PhaseCheckStep(scopes), new PEMS.Web.Definitions.PhaseRecordStep(scopes),
-                    new PEMS.Web.Definitions.ValuesComputeStep(), new PEMS.Web.Definitions.PersonReadStep(scopes), .. PEMS.Tests.TestSupport.InMemoryRecordSteps.All(scopes)];
+                    new PEMS.Web.Definitions.ValuesComputeStep(), new PEMS.Web.Definitions.PersonReadStep(scopes), new PEMS.Web.Definitions.WorkflowExecuteAction(scopes), .. PEMS.Tests.TestSupport.InMemoryRecordSteps.All(scopes)];
             })
             .BuildServiceProvider();
         PEMS.Web.Definitions.IActionHandler handler = (string?)payload["handler"] == "action.steps"

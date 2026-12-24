@@ -10,9 +10,7 @@ using PEMS.Application.Grids;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
-using PEMS.Persistence.Workflow;
 using PEMS.Tests.Cmms;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
@@ -155,24 +153,30 @@ public class WorkOrderPhaseAccessShippedMatrixTests
     }
 
     [Theory]
-    [InlineData("Closed", null, "Closed")]
-    [InlineData("Cancelled", null, "Cancelled")]
-    [InlineData("Rejected", null, "Rejected")]
-    [InlineData("Open", "Created", "Created")]
-    [InlineData("Open", "Maintenance Planning", "Planning")]
-    [InlineData("Assigned", "Preparation / Assignment", "Preparation")]
-    [InlineData("Assigned", "Operations Issue / Release", "OperationsIssue")]
-    [InlineData("Assigned", "Released / Execution Authorized", "Released")]
-    [InlineData("InProgress", "In Execution", "Execution")]
-    [InlineData("OnHold", "On Hold", "OnHold")]
-    [InlineData("Completed", "Completion", "Completion")]
-    [InlineData("Completed", "Originating-Discipline Verification", "Verification")]
-    [InlineData("Completed", "Final Approval", "FinalApproval")]
-    [InlineData("Closed", "Final Approval", "Closed")]       // وضعیت پایانی بر نام مرحله مقدم است
-    [InlineData("InProgress", null, "Execution")]            // Legacy بدون Instance
-    [InlineData("Open", null, "Created")]
-    public void Phase_is_resolved_from_status_and_stage(string status, string? stage, string expected)
-        => Assert.Equal(expected, Shipped.Resolve(status, stage).Key);
+    [InlineData("created", "Created")]
+    [InlineData("planning", "Planning")]
+    [InlineData("preparation", "Preparation")]
+    [InlineData("operations-issue", "OperationsIssue")]
+    [InlineData("released", "Released")]
+    [InlineData("execution", "Execution")]
+    [InlineData("on-hold", "OnHold")]
+    [InlineData("completion", "Completion")]
+    [InlineData("verification", "Verification")]
+    [InlineData("final-approval", "FinalApproval")]
+    [InlineData("closed", "Closed")]
+    [InlineData("cancelled", "Cancelled")]
+    [InlineData("rejected", "Rejected")]
+    [InlineData("whatever", "Created")]                      // an unknown status: the first phase
+    [InlineData(null, "Created")]
+    public void Each_step_of_the_flow_is_one_phase_whatever_the_stage_is_called(string? status, string expected)
+    {
+        Assert.Equal(expected, Shipped.Resolve(status, null).Key);
+        Assert.Equal(expected, Shipped.Resolve(status, "Some other stage").Key);
+    }
+
+    [Fact]
+    public void Every_status_of_the_shipped_flow_has_its_own_phase()
+        => Assert.Equal(InMemoryFlowBook.Flow(ShippedPhaseAccess.WorkOrder).Statuses.Where(s => !s.Retired).Select(s => s.Slug).Order(), Shipped.Phases.Select(p => p.Status!).Order());
 
     [Fact]
     public void Planning_and_assignment_sections_require_their_workflow_task_permissions()
@@ -197,28 +201,17 @@ public class WorkOrderPhaseAccessShippedMatrixTests
     public void The_model_has_the_phases_and_the_parts_of_the_table_in_their_order()
     {
         Assert.Equal(WorkOrderMatrix.Phases, Shipped.Phases.Select(p => p.Key));
-        Assert.Equal(WorkOrderMatrix.Parts, Shipped.Parts.Keys);
+        Assert.Equal([.. WorkOrderMatrix.Parts, "WorkOrder"], Shipped.Parts.Keys);
         Assert.Equal(["Closed", "Cancelled", "Rejected"], Shipped.Phases.Where(p => p.Final).Select(p => p.Key));
         Assert.All(WorkOrderMatrix.Parts, p => Assert.Equal(WorkOrderMatrix.Permission(p), Part(p).Permission));
         Assert.Equal("WorkOrder.CorrectActuals", Shipped.CorrectPermission);
         var reopen = Assert.Single(Shipped.Flags);
         Assert.Equal(("canReopen", "WorkOrder.Reopen", "Closed"), (reopen.Key, reopen.Value.Permission, Assert.Single(reopen.Value.Phases)));
-        Assert.Equal(WorkOrderWorkflow.LifecycleKey(42), Shipped.InstanceKey!.Replace("{id}", "42"));   // the instance the lifecycle service starts
+        Assert.Null(Shipped.InstanceKey);   // the phase is the step of the flow, no workflow instance is asked
+        // the order itself changes in one way only: a closed one is opened again, by the holder of the reopening right
+        Assert.Equal("WorkOrder.Reopen", Part("WorkOrder").Permission);
+        Assert.All(WorkOrderMatrix.Phases, p => Assert.Equal(p == "Closed" ? PhaseLevel.Edit : PhaseLevel.Read, Part("WorkOrder").In(p)));
     }
-
-    [Theory]
-    [InlineData("Whatever", null, "Created")]                                  // an unknown status, no stage: the first phase
-    [InlineData("Whatever", "Some other stage", "Created")]
-    [InlineData("InProgress", "Some other stage", "Execution")]                // a stage nobody names: the status decides
-    [InlineData("Assigned", "released to the field", "Released")]              // the text a stage starts with, in any case
-    [InlineData("Open", "created", "Created")]
-    [InlineData("InProgress", "completion", "Execution")]                      // an exact stage is read with its case
-    [InlineData(null, "On Hold", "OnHold")]
-    [InlineData("Assigned", null, "Preparation")]
-    [InlineData("OnHold", null, "OnHold")]
-    [InlineData("Completed", "", "Completion")]
-    public void The_order_of_the_phase_rules_is_the_old_one(string? status, string? stage, string expected)
-        => Assert.Equal(expected, Shipped.Resolve(status, stage).Key);
 
     // the old texts, letter by letter
     [Theory]
@@ -263,6 +256,7 @@ public class WorkOrderPhaseAccessShippedMatrixTests
     [InlineData("ExecutorAssignment", "Executor assignment", "تخصیص مجری")]
     [InlineData("Schedule", "Planned schedule", "زمان‌بندی برنامه‌ریزی‌شده")]
     [InlineData("JobPlanTasks", "Job plan tasks", "چک‌لیست کار")]
+    [InlineData("WorkOrder", "Reopening", "بازگشایی")]
     public void Each_part_and_phase_has_the_old_title(string key, string en, string fa)
     {
         var title = Shipped.Parts.TryGetValue(key, out var part) ? part.Title : Phase(key).Title;
@@ -271,7 +265,7 @@ public class WorkOrderPhaseAccessShippedMatrixTests
 }
 
 /// <summary>
-/// H25-H31 روی گردش‌کار واقعی (Seederهای واقعی، بدون Mock): فاز از مرحله‌ی واقعی گردش‌کار خوانده می‌شود، دروازه‌ی مشترک تصمیم می‌گیرد، و POSTهای مستقیم کنترلر
+/// H25-H31 over the shipped flow and the shipped rights: the phase is the step of the flow the work order is in, one gate decides, and the direct POSTs
 /// (همان مسیری که یک مهاجم/کاربر بدون UI می‌زند) برای هر عمل × فاز × (مجاز/غیرمجاز) سنجیده می‌شوند. همه چیز InMemory است؛ هیچ دیتایی در دیتابیس مشترک نمی‌ماند.
 /// </summary>
 public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
@@ -281,7 +275,6 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
 
     public WorkOrderPhaseAccessShippedTests()
     {
-        WorkOrderReopenPermissionSeeder.EnsureAsync(Ctx).GetAwaiter().GetResult();
         _guard = PhaseAccess;
     }
 
@@ -299,42 +292,42 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
 
         var created = await CreateAsync(); list.Add(("Created", created));
 
-        var planning = await CreateAsync(); await Do(planning, "Approve", Creator); list.Add(("Planning", planning));
+        var planning = await CreateAsync(); await Do(planning, "submit-planning", Creator); list.Add(("Planning", planning));
 
         var prep = await CreateAsync(); await PlanAsync(prep); list.Add(("Preparation", prep));
 
         var issue = await CreateAsync(); await PlanAsync(issue);
         Assert.True((await AssignExecutorAsync(issue, null, Executor.EmployeeId, DisciplineHead)).Success);
-        await Do(issue, "Approve", Planner); list.Add(("OperationsIssue", issue));
+        await Do(issue, "request-issue", Planner); list.Add(("OperationsIssue", issue));
 
         var released = await CreateAsync(); await PlanAsync(released);
         Assert.True((await AssignExecutorAsync(released, null, Executor.EmployeeId, DisciplineHead)).Success);
-        await Do(released, "Approve", Planner); await Do(released, "Approve", Ops); list.Add(("Released", released));
+        await Do(released, "request-issue", Planner); await Do(released, "issue", Ops); list.Add(("Released", released));
 
         var exec = await CreateAsync("Corrective"); await RunToInProgressAsync(exec); list.Add(("Execution", exec));
 
-        var hold = await CreateAsync(); await RunToInProgressAsync(hold); await Do(hold, "Hold", DisciplineHead); list.Add(("OnHold", hold));
+        var hold = await CreateAsync(); await RunToInProgressAsync(hold); await Do(hold, "hold", DisciplineHead); list.Add(("OnHold", hold));
 
         var completion = await CreateAsync("Corrective"); await RunToInProgressAsync(completion);
-        await Do(completion, "Approve", Executor, null, Data()); list.Add(("Completion", completion));
+        await Do(completion, "record-completion", Executor, null, Data()); list.Add(("Completion", completion));
 
         var verification = await CreateAsync("Corrective"); await RunToVerificationAsync(verification); list.Add(("Verification", verification));
 
-        var finalApproval = await CreateAsync("Corrective"); await RunToVerificationAsync(finalApproval); await Do(finalApproval, "Approve", Verifier);
+        var finalApproval = await CreateAsync("Corrective"); await RunToVerificationAsync(finalApproval); await Do(finalApproval, "verify", Verifier);
         list.Add(("FinalApproval", finalApproval));
 
-        var closed = await CreateAsync("Corrective"); await RunToVerificationAsync(closed); await Do(closed, "Approve", Verifier); await Do(closed, "Approve", Approver);
+        var closed = await CreateAsync("Corrective"); await RunToVerificationAsync(closed); await Do(closed, "verify", Verifier); await Do(closed, "close", Approver);
         list.Add(("Closed", closed));
 
-        var cancelled = await CreateAsync(); await RunToInProgressAsync(cancelled); await Do(cancelled, "Cancel", Manager); list.Add(("Cancelled", cancelled));
+        var cancelled = await CreateAsync(); await RunToInProgressAsync(cancelled); await Do(cancelled, "cancel-work", Manager); list.Add(("Cancelled", cancelled));
 
-        var rejected = await CreateAsync(); await Do(rejected, "Approve", Creator); await Do(rejected, "Reject", Planner); list.Add(("Rejected", rejected));
+        var rejected = await CreateAsync(); await Do(rejected, "submit-planning", Creator); await Do(rejected, "reject", Planner); list.Add(("Rejected", rejected));
 
         return list.ToArray();
     }
 
     [Fact]
-    public async Task Phase_is_read_from_the_real_workflow_stage_for_every_lifecycle_step()
+    public async Task Phase_is_read_from_the_step_of_the_flow_for_every_lifecycle_step()
     {
         foreach (var (phase, id) in await BuildAllPhasesAsync())
         {
@@ -342,6 +335,29 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
             Assert.NotNull(page);
             Assert.Equal(phase, page!.Phase.Key);
         }
+    }
+
+    /// <summary>A work order of the old lifecycle has no step in the flow: its stored status alone gives the phase, and its log line has no stage.</summary>
+    [Theory]
+    [InlineData("Open", "Created")]
+    [InlineData("Assigned", "Preparation")]
+    [InlineData("InProgress", "Execution")]
+    [InlineData("OnHold", "OnHold")]
+    [InlineData("Completed", "Completion")]
+    [InlineData("Closed", "Closed")]
+    [InlineData("Cancelled", "Cancelled")]
+    [InlineData("Rejected", "Rejected")]
+    public async Task A_work_order_outside_the_flow_is_in_the_phase_of_its_stored_status(string status, string phase)
+    {
+        var old = new WorkOrder { EquipmentId = EquipmentId, WorkOrderNumber = "WO-OLD", WorkOrderType = "Preventive", Priority = "Medium", Status = status, IsActive = true };
+        Ctx.WorkOrders.Add(old);
+        await Ctx.SaveChangesAsync();
+
+        Assert.Equal(phase, (await _guard.PageAsync(Model, old.WorkOrderId, Manager.Roles))!.Phase.Key);
+        await _guard.RecordChangeAsync(Model, old.WorkOrderId, "Crew", "Add", Caller(DisciplineHead), null, null, null, "x");
+        var log = await Ctx.WorkOrderChangeLogs.AsNoTracking().SingleAsync();
+        Assert.Equal(status, log.WorkOrderStatus);
+        Assert.Null(log.WorkflowStage);
     }
 
     [Fact]
@@ -469,8 +485,8 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         var accessControl = AccessControl;
         var permissionService = new PermissionService(Ctx, accessControl);
         var currentUser = new FakeCurrentUserService { UserId = userId, UserName = "tester", Roles = who.Roles.ToList() };
-        var controller = new WorkOrderController(Ctx, new WorkOrderReviewService(Ctx, new PEMS.WorkflowPlatform.Services.WorkflowRuntimeService(Ctx)), currentUser, permissionService,
-            new WorkOrderLaborService(Ctx, accessControl), Svc, null!, null!, _guard).WithTempData();
+        var controller = new WorkOrderController(Ctx, currentUser, permissionService,
+            null!, null!, _guard).WithTempData();
         controller.ControllerContext.HttpContext.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("10.0.0.9");
         if (ajax) controller.ControllerContext.HttpContext.Request.Headers["X-Requested-With"] = "XMLHttpRequest";
         return controller.As(this, who);
@@ -555,9 +571,9 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         var catalog = await SeedCatalogAsync();
         var created = await CreateAsync();
         var execution = await CreateAsync("Corrective"); await RunToInProgressAsync(execution);
-        var completion = await CreateAsync("Corrective"); await RunToInProgressAsync(completion); await Do(completion, "Approve", Executor, null, Data());
+        var completion = await CreateAsync("Corrective"); await RunToInProgressAsync(completion); await Do(completion, "record-completion", Executor, null, Data());
         var verification = await CreateAsync("Corrective"); await RunToVerificationAsync(verification);
-        var closed = await CreateAsync("Corrective"); await RunToVerificationAsync(closed); await Do(closed, "Approve", Verifier); await Do(closed, "Approve", Approver);
+        var closed = await CreateAsync("Corrective"); await RunToVerificationAsync(closed); await Do(closed, "verify", Verifier); await Do(closed, "close", Approver);
 
         var phases = new (string Phase, int Id)[] { ("Created", created), ("Execution", execution), ("Completion", completion), ("Verification", verification), ("Closed", closed) };
         var cells = 0;
@@ -653,7 +669,8 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
     [Fact]
     public async Task Crew_action_is_refused_on_a_closed_work_order_with_the_policy_message_and_recorded_on_an_open_one()
     {
-        var closed = await CreateAsync("Corrective"); await RunToVerificationAsync(closed); await Do(closed, "Approve", Verifier); await Do(closed, "Approve", Approver);
+        var closed = await CreateAsync("Corrective"); await RunToVerificationAsync(closed); await Do(closed, "verify", Verifier); await Do(closed, "close", Approver);
+        var ctl = BuildController(DisciplineHead);
 
         var refused = await RunGuardStepAsync(DisciplineHead, "work-order-create-crew", 0, ("recordId", closed.ToString()), ("recordRef", "AUDITCREW"));
 
@@ -673,7 +690,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
     [Fact]
     public async Task Crew_on_a_closed_work_order_fails_through_the_crew_actions_too()
     {
-        var closed = await CreateAsync("Corrective"); await RunToVerificationAsync(closed); await Do(closed, "Approve", Verifier); await Do(closed, "Approve", Approver);
+        var closed = await CreateAsync("Corrective"); await RunToVerificationAsync(closed); await Do(closed, "verify", Verifier); await Do(closed, "close", Approver);
         var open = await CreateAsync();
         var admin = Executor with { Roles = [SystemRoles.SystemAdmin] };   // SystemAdmin passes the crew permissions; the work order matrix (phase) holds for him too: the point of this test
 
@@ -758,7 +775,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         Ctx.EmployeeLaborRates.Add(new EmployeeLaborRate { EmployeeId = emp, RateType = "Normal", Rate = 999, EffectiveFrom = DateTime.Today.AddDays(-1), IsActive = true });
         await Ctx.SaveChangesAsync();
 
-        await Do(id, "Approve", Executor, null, Data()); await Do(id, "Approve", Executor);     // → Verification (وضعیت Completed)
+        await Do(id, "record-completion", Executor, null, Data()); await Do(id, "send-verification", Executor);     // → Verification (وضعیت Completed)
         var corrector = BuildController(DisciplineHead, userId: userId);
 
         // بدون دلیل → رد؛ با دلیل → ثبت
@@ -785,8 +802,8 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         var execCtl = BuildController(Executor, userId: await UserForAsync(Executor));
         await execCtl.AddLaborEntry(id, emp, null, DateTime.Today, 3, 0, null, null);
         await execCtl.AddSpareUsage(id, catalog.MaterialId, 2, 25, null);
-        await Do(id, "Approve", Executor, null, Data()); await Do(id, "Approve", Executor);
-        await Do(id, "Approve", Verifier); await Do(id, "Approve", Approver);
+        await Do(id, "record-completion", Executor, null, Data()); await Do(id, "send-verification", Executor);
+        await Do(id, "verify", Verifier); await Do(id, "close", Approver);
         Assert.Equal("Closed", (await Wo(id)).Status);
 
         decimal Labor() => Ctx.WorkOrderLabors.AsNoTracking().Where(l => l.WorkOrderId == id).Sum(l => l.LaborCost);
@@ -805,7 +822,6 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
             await ctl.AddRequiredSkill(id, catalog.SkillId, null, null);
             await ctl.AddRequiredMaterial(id, catalog.MaterialId, 1);
         }
-        await Assert.ThrowsAsync<Exception>(() => new WorkOrderLaborService(Ctx, AccessControl).AddLaborEntryAsync(id, emp, null, DateTime.Today, 1, 0, null, Executor, isCorrection: true));
 
         Assert.Equal(frozenLabor, Labor()); Assert.Equal(frozenSpares, Spares()); Assert.Equal(frozenStock, Ctx.MaterialStocks.AsNoTracking().Sum(s => s.OnHandQuantity));
         Assert.Equal(history.Cost, (await Ctx.MaintenanceHistories.AsNoTracking().SingleAsync(m => m.WorkOrderId == id)).Cost);
@@ -891,42 +907,38 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
     [Fact]
     public async Task Reopen_requires_permission_and_reason_returns_to_verification_and_is_audited_everywhere()
     {
-        var id = await CreateAsync("Corrective"); await RunToVerificationAsync(id); await Do(id, "Approve", Verifier); await Do(id, "Approve", Approver);
+        var id = await CreateAsync("Corrective"); await RunToVerificationAsync(id); await Do(id, "verify", Verifier); await Do(id, "close", Approver);
         Assert.Equal("Closed", (await Wo(id)).Status);
 
-        // بدون مجوز (Executor) → رد + رویداد امنیتی
-        var noPerm = await Svc.ReopenAsync(id, "need to fix", Executor, "tester", null, "10.0.0.9");
+        // without the right: refused, and a security event
+        var noPerm = await StepAsync(id, "reopen", Executor, "need to fix");
         Assert.False(noPerm.Success); Assert.Contains("WorkOrder.Reopen", noPerm.Error);
         Assert.Equal("Closed", (await Wo(id)).Status);
-        Assert.Contains(await Ctx.WorkOrderChangeLogs.AsNoTracking().ToListAsync(), l => l.Action == "Reopen" && l.Outcome == "Denied" && l.IsSecurityEvent);
+        Assert.Contains(await Ctx.WorkOrderChangeLogs.AsNoTracking().ToListAsync(), l => l.WorkOrderId == id && l.Section == "WorkOrder" && l.Outcome == "Denied" && l.IsSecurityEvent);
 
-        // مجوز دارد ولی دلیل ندارد → رد (حتی فاصله)
+        // with the right but without a reason (blanks are none): refused
         foreach (var blank in new string?[] { null, "", "   " })
         {
-            var noReason = await Svc.ReopenAsync(id, blank, Manager);
-            Assert.False(noReason.Success);
+            var noReason = await StepAsync(id, "reopen", Manager, blank);
+            Assert.False(noReason.Success); Assert.Contains("comment is required", noReason.Error);
         }
         Assert.Equal("Closed", (await Wo(id)).Status);
 
-        // مجاز + دلیل
-        var ok = await Svc.ReopenAsync(id, "wrong spare part quantity", Manager, "manager", null, "10.0.0.9");
+        var ok = await StepAsync(id, "reopen", Manager, "wrong spare part quantity");
         Assert.True(ok.Success, ok.Error);
-        Assert.Equal("Completed", (await Wo(id)).Status);
-        var inst = await Ctx.WorkflowInstances.Include(i => i.CurrentStage).SingleAsync(i => i.EntityKey == WorkOrderWorkflow.LifecycleKey(id));
-        Assert.Equal("Running", inst.Status); Assert.Equal("Originating-Discipline Verification", inst.CurrentStage!.Name);
-        Assert.Contains(await Ctx.WorkflowHistories.AsNoTracking().Where(h => h.WorkflowInstanceId == inst.WorkflowInstanceId).ToListAsync(),
-            h => h.ActionType == "Reopen" && h.Comment == "wrong spare part quantity");
+        Assert.Equal(("Completed", "verification"), ((await Wo(id)).Status, StepOf(id)));
+        Assert.Contains(Book.Of(Model, id), e => e.Step == "reopen" && e.Employee == Manager.EmployeeId && e.Comment == "wrong spare part quantity");
         Assert.Contains(await Ctx.WorkOrderStatusHistories.AsNoTracking().Where(h => h.WorkOrderId == id).ToListAsync(),
-            h => h.FromStatus == "Closed" && h.ToStatus == "Completed" && h.Reason!.StartsWith("Reopened:"));
-        var log = await Ctx.WorkOrderChangeLogs.AsNoTracking().SingleAsync(l => l.Action == "Reopen" && l.Outcome == "Allowed");
+            h => h.FromStatus == "Closed" && h.ToStatus == "Completed" && h.Reason == "Reopened: wrong spare part quantity");
+        var log = await Ctx.WorkOrderChangeLogs.AsNoTracking().SingleAsync(l => l.Section == "WorkOrder" && l.Outcome == "Allowed");
         Assert.Equal("Closed", log.BeforeValue); Assert.Contains("Completed", log.AfterValue); Assert.Equal("wrong spare part quantity", log.Reason);
         Assert.Equal(Manager.EmployeeId, log.ChangedByEmployeeId);
 
-        // یک بار بازگشایی‌شده دوباره قابل‌بازگشایی نیست تا دوباره بسته شود
-        Assert.False((await Svc.ReopenAsync(id, "again", Manager)).Success);
+        // not again before it is closed again
+        Assert.False((await StepAsync(id, "reopen", Manager, "again")).Success);
 
-        // و گردش‌کار دوباره تا Closed قابل‌ادامه است؛ ردیف MaintenanceHistory تکراری نمی‌شود
-        await Do(id, "Approve", Verifier); await Do(id, "Approve", Approver);
+        // and the flow goes on to the end; the maintenance history keeps its one row
+        await Do(id, "verify", Verifier); await Do(id, "close", Approver);
         Assert.Equal("Closed", (await Wo(id)).Status);
         Assert.Equal(1, await Ctx.MaintenanceHistories.CountAsync(m => m.WorkOrderId == id));
     }
@@ -935,24 +947,9 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
     public async Task Only_closed_work_orders_can_be_reopened()
     {
         var id = await CreateAsync(); await RunToInProgressAsync(id);
-        var r = await Svc.ReopenAsync(id, "why not", Manager);
-        Assert.False(r.Success); Assert.Contains("closed", r.Error, StringComparison.OrdinalIgnoreCase);
-        Assert.Equal("InProgress", (await Wo(id)).Status);
-    }
-
-    [Fact]
-    public async Task Reopen_needs_a_reason_and_then_returns_the_work_order_to_verification()
-    {
-        // SCRUM-437: the POST endpoint is the action definition work-order-reopen over WorkOrder.Reopen (the permission is checked by the operation catalog, see OperationTests);
-        // the rules stay in the service.
-        var id = await CreateAsync("Corrective"); await RunToVerificationAsync(id); await Do(id, "Approve", Verifier); await Do(id, "Approve", Approver);
-
-        var noReason = await Svc.ReopenAsync(id, " ", Manager);
-        Assert.False(noReason.Success); Assert.Contains("reason", noReason.Error, StringComparison.OrdinalIgnoreCase);
-        Assert.Equal("Closed", (await Wo(id)).Status);
-
-        Assert.True((await Svc.ReopenAsync(id, "inspection found an error", Manager)).Success);
-        Assert.Equal("Completed", (await Wo(id)).Status);
+        var r = await StepAsync(id, "reopen", Manager, "why not");
+        Assert.False(r.Success); Assert.Contains("read-only", r.Error, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(("InProgress", "execution"), ((await Wo(id)).Status, StepOf(id)));
     }
 
     // ==============================================================================================================
@@ -976,7 +973,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         Assert.InRange(row.ChangedDate, DateTime.Now.AddMinutes(-5), DateTime.Now);
         Assert.DoesNotContain(await Ctx.AuthorizationAuditLogs.AsNoTracking().ToListAsync(), a => a.ActionName.StartsWith("ChildMutation"));   // not a final phase
 
-        var cancelled = await CreateAsync(); await RunToInProgressAsync(cancelled); await Do(cancelled, "Cancel", Manager);
+        var cancelled = await CreateAsync(); await RunToInProgressAsync(cancelled); await Do(cancelled, "cancel-work", Manager);
         await _guard.AuthorizeAsync(Model, cancelled, "Schedule", "Edit", caller);
         var denial = (await Ctx.AuthorizationAuditLogs.AsNoTracking().ToListAsync()).Single(a => a.ActionName.StartsWith("ChildMutation"));
         Assert.Equal(("WorkOrder", "ChildMutation:Schedule.Edit", cancelled.ToString()), (denial.ResourceName, denial.ActionName, denial.ResourceId));
@@ -1078,6 +1075,6 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
             foreach (var (_, value) in o) Walk(value);
         }
         foreach (var file in Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)) Walk(JsonNode.Parse(File.ReadAllText(file)));
-        Assert.Equal(10 + 12 + 3, uses);   // the settings, the steps and the page tables
+        Assert.Equal(1 + 38 + 13, uses);   // the settings, the steps and the page tables
     }
 }
