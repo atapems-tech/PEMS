@@ -2931,6 +2931,106 @@
           },
           "permission": "ReplenishmentRecommendation.View"
         }
+      },
+      "replenishment-demand-line": {
+        "version": 1,
+        "title": {
+          "en": "The demand a recommendation raises",
+          "fa": "تقاضای خرید یک توصیه"
+        },
+        "description": {
+          "en": "The demand a recommendation raises",
+          "fa": "تقاضای خرید یک توصیه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-sets",
+          "permission": "ReplenishmentRecommendation.Edit",
+          "parameters": {
+            "recordType": "warehouse.replenishment",
+            "sets": {
+              "heads": {
+                "model": "warehouse.replenishment",
+                "fields": {
+                  "id": "id",
+                  "item": "material-item",
+                  "warehouse": "warehouse",
+                  "unit": "uom",
+                  "quantity": "recommended-quantity",
+                  "state": "state",
+                  "definitive": "is-definitive"
+                },
+                "where": {
+                  "id": "param:id"
+                }
+              },
+              "materials": {
+                "model": "warehouse.material-item",
+                "fields": {
+                  "id": "id",
+                  "code": "material-code",
+                  "description": "description"
+                },
+                "by": {
+                  "field": "id",
+                  "set": "heads",
+                  "column": "item"
+                }
+              },
+              "raised": {
+                "model": "supply.demand",
+                "fields": {
+                  "id": "id",
+                  "source": "source-row"
+                },
+                "where": {
+                  "source-type": "Replenishment",
+                  "status": {
+                    "in": [
+                      "Open",
+                      "Converted",
+                      "Accepted"
+                    ]
+                  }
+                },
+                "by": {
+                  "field": "source-row",
+                  "set": "heads",
+                  "column": "id"
+                }
+              },
+              "lines": {
+                "from": "heads",
+                "join": {
+                  "item": {
+                    "set": "materials",
+                    "on": "row.item"
+                  },
+                  "live": {
+                    "set": "raised",
+                    "on": {
+                      "source": "row.id"
+                    }
+                  }
+                },
+                "add": {
+                  "description": "left(not isEmpty(item.description) ? item.description : coalesce(item.code, '#' + text(row.item)), 500)",
+                  "refusal": "row.state != 'open' or not row.definitive or row.quantity <= 0 ? 'not-open' : not isEmpty(live) ? 'raised' : ''"
+                }
+              }
+            },
+            "rows": "lines",
+            "columns": [
+              "id",
+              "item",
+              "warehouse",
+              "unit",
+              "quantity",
+              "description",
+              "refusal"
+            ]
+          }
+        }
       }
     }
   }

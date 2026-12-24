@@ -23,9 +23,10 @@ PEMS.Application/Definitions/ModuleSettings.cs | clean | db8b67a047 |  |
 PEMS.Application/Definitions/ModuleSwitch.cs | clean | a6555d9f2d |  | 
 PEMS.Application/Definitions/PageDetails.cs | clean | f29321ed7e |  | 
 PEMS.Application/Definitions/PipelineDiagnostics.cs | clean | 0c4b991e0d |  | 
-PEMS.Application/Definitions/ReferenceData.cs | clean | 05d9d65c49 |  | 
+PEMS.Application/Definitions/ReferenceData.cs | clean | 2827f953f5 |  | 
+PEMS.Application/Definitions/ReferenceTable.cs | clean | e357fb484b |  | 
 PEMS.Application/Definitions/RegisteredDefinitions.Data.cs | clean | db13281e70 |  | 
-PEMS.Application/Definitions/RegisteredDefinitions.Menus.cs | fix | acfc1abdc4 | module-names 19 | 
+PEMS.Application/Definitions/RegisteredDefinitions.Menus.cs | fix | 4ed138e236 | module-names 19 | 
 PEMS.Application/Definitions/RegisteredDefinitions.cs | clean | 359c75f93b |  | 
 PEMS.Application/Definitions/ScreenFields.cs | clean | 429f597fe5 |  | 
 PEMS.Application/Definitions/ServedDefinitions.cs | fix | 5824b70a7b | module-names 1 | 

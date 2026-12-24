@@ -83,7 +83,7 @@ public sealed class ReplenishmentShippedTests
         var module = new PublishedDefinition("module", "replenishment", "core", 1, ShippedDefinitions.Payload("module", "replenishment").ToJsonString(), "h");
         Assert.Equal(new[] { "replenishment" }, ModuleSwitch.DisabledOf([module], _ => null));
         Assert.Empty(ModuleSwitch.DisabledOf([module], name => name == "Features:ReplenishmentRecommendations:Enabled" ? "true" : null));   // an installation that had it on keeps it on
-        var row = Assert.Single((JsonArray)ShippedDefinitions.Payload("permission-set", "warehouse-access")["matrix"]!)!;
+        var row = Assert.Single(((JsonArray)ShippedDefinitions.Payload("permission-set", "warehouse-access")["matrix"]!).Where(r => (string?)r!["module"] == "ReplenishmentRecommendation"))!;
         Assert.Equal("""{"role":"WH.Manager","module":"ReplenishmentRecommendation","create":true,"edit":true}""", row.ToJsonString());
         Assert.Equal("ReplenishmentRecommendation.Create", (string)ShippedDefinitions.Payload("action", "replenishment-run")["permission"]!);
         Assert.Equal("ReplenishmentRecommendation.Edit", (string)ShippedDefinitions.Payload("action", "replenishment-dismiss")["permission"]!);

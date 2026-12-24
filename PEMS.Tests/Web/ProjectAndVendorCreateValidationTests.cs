@@ -1,10 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using PEMS.Application.Exceptions;
 using PEMS.Domain.Entities;
-using PEMS.Persistence.Context;
-using PEMS.Persistence.Services;
 using PEMS.Web.Controllers;
 
 namespace PEMS.Tests.Web;
@@ -44,28 +40,12 @@ public class ProjectAndVendorCreateValidationTests
 
     // ------------------------------------------------------------ SCRUM-558: the project code is unique
 
-    private static PEMSDbContext NewDb() => new(new DbContextOptionsBuilder<PEMSDbContext>()
-        .UseInMemoryDatabase("prj_" + Guid.NewGuid().ToString("N")).Options);
-
-    [Fact]
-    public async Task SCRUM558_A_code_that_exists_is_refused_on_create_and_edit_ignoring_case_and_spaces()
+    [Theory]
+    [InlineData("projects-create")]
+    [InlineData("projects-edit")]
+    public void SCRUM558_A_code_that_exists_is_refused_on_create_and_edit(string action)
     {
-        await using var db = NewDb();
-        var service = new ProjectService(db);
-        await service.AddAsync(new Project { ProjectCode = "PRJ-1", ProjectName = "One" });
-        await service.AddAsync(new Project { ProjectCode = " PRJ-2 ", ProjectName = "Two" });
-
-        Assert.True(await service.CodeExistsAsync(" prj-1 "));
-        Assert.False(await service.CodeExistsAsync("PRJ-3"));
-        var dup = await Assert.ThrowsAsync<ConflictException>(() => service.AddAsync(new Project { ProjectCode = "prj-1 ", ProjectName = "Copy" }));
-        Assert.Equal("unique", dup.Code);
-        Assert.Equal("PRJ-2", db.Projects.Single(p => p.ProjectName == "Two").ProjectCode);   // saved trimmed
-
-        var two = db.Projects.Single(p => p.ProjectName == "Two");
-        Assert.False(await service.CodeExistsAsync("PRJ-2", two.ProjectId));            // its own code is fine
-        two.ProjectCode = "PRJ-1";
-        await Assert.ThrowsAsync<ConflictException>(() => service.UpdateAsync(two));
-        Assert.Equal(2, db.Projects.Count());
+        var unique = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("action", action)["parameters"]!["unique"]!.AsArray();
+        Assert.Contains(unique, u => u!["fields"]!.AsArray().Select(f => (string)f!).SequenceEqual(["ProjectCode"]));
     }
-
 }

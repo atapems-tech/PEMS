@@ -34,6 +34,7 @@
         "payload": {
           "layout": "detail-page",
           "route": "intake",
+          "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
           "regions": {
             "content": [
               {

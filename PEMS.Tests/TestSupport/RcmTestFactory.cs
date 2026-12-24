@@ -160,7 +160,7 @@ public static class RcmTestFactory
 
         var accessControl = new AccessControlService(ctx);
         var permissions = new PermissionService(ctx, accessControl);
-        await permissions.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);

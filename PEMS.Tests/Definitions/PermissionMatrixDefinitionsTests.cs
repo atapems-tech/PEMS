@@ -29,7 +29,6 @@ public sealed class PermissionMatrixDefinitionsTests
         public Task<bool> HasPermissionAsync(IEnumerable<string> userRoles, string moduleName, string action) => Task.FromResult(true);
         public Task<List<RolePermissionDto>> GetMatrixAsync() => Task.FromResult(new List<RolePermissionDto> { new() { RoleName = "Engineer", ModuleName = "WorkOrder", CanView = true, CanEdit = true }, new() { RoleName = "Other", ModuleName = "Task", CanView = true } });
         public Task SetPermissionsAsync(string roleName, IEnumerable<ModulePermissionInput> permissions) { SavedRole = roleName; Saved = permissions.ToList(); return Task.CompletedTask; }
-        public Task SeedDefaultsAsync() => Task.CompletedTask;
     }
 
     private static (IServiceScopeFactory Scopes, Permissions Permissions) Setup()

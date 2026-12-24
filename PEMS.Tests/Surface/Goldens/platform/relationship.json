@@ -2122,6 +2122,7 @@
                     "fa": "باز کردن"
                   },
                   "method": "get",
+                  "permission": "Inspection.View",
                   "tone": "secondary",
                   "url": "/p/qc-itp-details?id={id}",
                   "values": {}
@@ -2310,6 +2311,7 @@
                     "fa": "باز کردن"
                   },
                   "method": "get",
+                  "permission": "Inspection.View",
                   "tone": "secondary",
                   "url": "/p/qc-itp-details?id={id}",
                   "values": {}
@@ -3629,6 +3631,7 @@
                     "fa": "باز کردن"
                   },
                   "method": "get",
+                  "permission": "Inspection.View",
                   "tone": "secondary",
                   "url": "/p/qc-ncr-details?id={id}",
                   "values": {}
@@ -3817,6 +3820,7 @@
                     "fa": "باز کردن"
                   },
                   "method": "get",
+                  "permission": "Inspection.View",
                   "tone": "secondary",
                   "url": "/p/qc-ncr-details?id={id}",
                   "values": {}
@@ -7908,9 +7912,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -7937,9 +7939,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -8049,9 +8049,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -8078,9 +8076,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -8190,9 +8186,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -8219,9 +8213,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -8331,9 +8323,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -8360,9 +8350,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -8472,9 +8460,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -8501,9 +8487,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -8613,9 +8597,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -8642,9 +8624,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -8754,9 +8734,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -8783,9 +8761,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -8895,9 +8871,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -8924,9 +8898,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -9036,9 +9008,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -9065,9 +9035,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -9177,9 +9145,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -9206,9 +9172,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -9318,9 +9282,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -9347,9 +9309,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -9459,9 +9419,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -9488,9 +9446,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -9600,9 +9556,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -9629,9 +9583,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -9767,9 +9719,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -9796,9 +9746,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -9932,9 +9880,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -9961,9 +9907,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -10407,9 +10351,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -10436,9 +10378,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -10548,9 +10488,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -10577,9 +10515,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -10689,9 +10625,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -10718,9 +10652,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -10830,9 +10762,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -10859,9 +10789,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -10971,9 +10899,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -11000,9 +10926,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -11112,9 +11036,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -11141,9 +11063,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -11253,9 +11173,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -11282,9 +11200,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -11394,9 +11310,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -11423,9 +11337,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -11535,9 +11447,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -11564,9 +11474,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -11676,9 +11584,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -11705,9 +11611,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -11817,9 +11721,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -11846,9 +11748,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -11958,9 +11858,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -11987,9 +11885,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -12099,9 +11995,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -12128,9 +12022,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -12240,9 +12132,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -12269,9 +12159,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -12381,9 +12269,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -12410,9 +12296,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -12522,9 +12406,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -12551,9 +12433,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -12663,9 +12543,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -12692,9 +12570,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -12804,9 +12680,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -12833,9 +12707,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -12945,9 +12817,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -12974,9 +12844,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -13086,9 +12954,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -13115,9 +12981,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -13227,9 +13091,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -13256,9 +13118,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -13368,9 +13228,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -13397,9 +13255,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -13509,9 +13365,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -13538,9 +13392,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -13650,9 +13502,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -13679,9 +13529,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -13791,9 +13639,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -13820,9 +13666,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -14099,9 +13943,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -14128,9 +13970,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -14240,9 +14080,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -14269,9 +14107,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -14381,9 +14217,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -14410,9 +14244,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -14522,9 +14354,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -14551,9 +14381,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -14663,9 +14491,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -14692,9 +14518,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -14804,9 +14628,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -14833,9 +14655,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -14945,9 +14765,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -14974,9 +14792,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -15086,9 +14902,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -15115,9 +14929,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -15227,9 +15039,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -15256,9 +15066,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -15368,9 +15176,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -15397,9 +15203,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -15509,9 +15313,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -15538,9 +15340,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -15650,9 +15450,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -15679,9 +15477,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -15932,9 +15728,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -15961,9 +15755,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -16073,9 +15865,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -16102,9 +15892,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -16214,9 +16002,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -16243,9 +16029,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -16355,9 +16139,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -16384,9 +16166,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -16496,9 +16276,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -16525,9 +16303,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -16637,9 +16413,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -16666,9 +16440,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -16778,9 +16550,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -16807,9 +16577,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -16919,9 +16687,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -16948,9 +16714,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -17060,9 +16824,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -17089,9 +16851,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -17201,9 +16961,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -17230,9 +16988,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -17342,9 +17098,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -17371,9 +17125,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -17483,9 +17235,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -17512,9 +17262,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -17624,9 +17372,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -17653,9 +17399,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -17765,9 +17509,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -17794,9 +17536,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -17906,9 +17646,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -17935,9 +17673,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -18047,9 +17783,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -18076,9 +17810,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -18188,9 +17920,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -18217,9 +17947,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -18329,9 +18057,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -18358,9 +18084,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -18470,9 +18194,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -18499,9 +18221,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -18611,9 +18331,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -18640,9 +18358,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -18752,9 +18468,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -18781,9 +18495,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -18893,9 +18605,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -18922,9 +18632,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -19034,9 +18742,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -19063,9 +18769,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -19509,9 +19213,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -19538,9 +19240,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,
@@ -19650,9 +19350,7 @@
           "itps": {
             "open": true
           },
-          "itps.grid": {
-            "open": true
-          },
+          "itps.grid": true,
           "itps.title": true,
           "kickoffs": {
             "open": true
@@ -19679,9 +19377,7 @@
           "ncrs": {
             "open": true
           },
-          "ncrs.grid": {
-            "open": true
-          },
+          "ncrs.grid": true,
           "ncrs.title": true,
           "ntps": true,
           "ntps.grid": true,

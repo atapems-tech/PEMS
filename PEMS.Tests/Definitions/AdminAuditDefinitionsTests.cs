@@ -81,7 +81,7 @@ public sealed class AdminAuditDefinitionsTests
         Assert.Equal("planner1", rows.Single(r => (string)r["resourceName"]! == "WorkOrder")["user"]);
         Assert.Empty(Catalog.Get("AuthorizationAuditLog")!.Writable);
         Assert.Empty(Catalog.Get("ApplicationUser")!.Writable);                               // only the name is readable, for the label; nothing can write an account
-        Assert.Equal(["Id", "UserName"], Catalog.Get("ApplicationUser")!.Readable.OrderBy(x => x));   // the key and the name
+        Assert.Equal(["EmployeeId", "FullName", "Id", "UserName"], Catalog.Get("ApplicationUser")!.Readable.OrderBy(x => x));   // the key, the names and the employee (SCRUM-1080)
     }
 
     private static void SeedPermissions(string name)

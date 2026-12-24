@@ -142,8 +142,8 @@ public class NumberingSchemeTests
         await ctx.SaveChangesAsync();
         var services = new ServiceCollection().AddSingleton(ctx).BuildServiceProvider();
 
-        await PEMS.Persistence.Seed.NumberingSchemeSeeder.SeedAsync(services);
-        await PEMS.Persistence.Seed.NumberingSchemeSeeder.SeedAsync(services);   // idempotent
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "numbering-scheme");
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "numbering-scheme");   // idempotent
 
         Assert.Equal(NumberingSchemeService.ProcurementDocumentTypes.Count, ctx.NumberingSchemes.Count());
         var contract = ctx.NumberingSchemes.Single(x => x.DocumentType == "Contract");

@@ -39,7 +39,6 @@ public sealed class AssetsLocationShippedTests
         Assert.Null(web.GetType("PEMS.Web.Functions.Assets.AssetPagesFunctions"));
         Assert.Null(web.GetType("PEMS.Web.Functions.Assets.EquipmentPagesFunctions"));
         Assert.Null(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly.GetType("PEMS.Application.DTOs.FunctionalLocationListDto"));
-        Assert.Null(typeof(PEMS.Application.Interfaces.IFunctionalLocationService).GetMethod("GetTreeNodesAsync"));
     }
 
     [Theory]

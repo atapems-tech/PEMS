@@ -42,9 +42,6 @@ public static class RoleCatalog
         public static readonly string[] All = { Platform, Domain, Functional, ReadOnly };
     }
 
-    /// <summary>ردیف ماتریس مجوز قدیمی (ModuleName + پرچم‌ها) - منبع واقعیِ ویرایش‌پذیر توسط مدیر.</summary>
-    public sealed record ModuleGrant(string Module, bool View = true, bool Create = false, bool Edit = false, bool Approve = false);
-
     public sealed record RoleDefinition(
         string Name,
         string DisplayName,
@@ -52,7 +49,6 @@ public static class RoleCatalog
         string Domain,
         string Category,
         int SortOrder,
-        ModuleGrant[]? DefaultPermissions = null,
         string[]? VisibleModules = null)
     {
         /// <summary>کلید منبع بومی‌سازی: Role_MNT_Manager_Name / Role_MNT_Manager_Desc.</summary>
@@ -82,43 +78,10 @@ public static class RoleCatalog
         new("MNT.Expert", "Maintenance Expert", "Maintenance technician: executes assigned work within the responsible discipline.", Domains.Maintenance, Categories.Functional, 250, VisibleModules: new[] { "CmmsIntegration" }),
         new("OPS.IssueAuthority", "Operations Issue Authority", "Operations authority that issues (releases) Work Orders after permit/isolation/gas-test gates and verifies completed work.", Domains.Operations, Categories.Functional, 300, VisibleModules: new[] { "CmmsIntegration" }),
 
-        new(WarehouseManager, "Warehouse Manager", "Heads the warehouse: approves store requisitions. Separate from the storekeeper who creates them; cannot approve IRN quality dispositions.", Domains.Warehouse, Categories.Domain, 400,
-            DefaultPermissions: new[]
-            {
-                new ModuleGrant("StoreRequisition", Approve: true),
-                new ModuleGrant("MaterialItem", Edit: true),
-                new ModuleGrant("InventoryMasterData", Edit: true),
-                new ModuleGrant("IRN", Edit: true),   // SCRUM-547 owner decision 2026-11-09: resolves the Hold routed to this role (IRN QA approval stays with QAManager)
-                new ModuleGrant("Barcode"),
-            },
-            VisibleModules: new[] { "Inventory" }),
-        new(WarehouseStorekeeper, "Storekeeper", "Warehouse operator: creates store requisitions, records receipts and maintains stock master data. Cannot approve requisitions or IRN quality dispositions.", Domains.Warehouse, Categories.Functional, 410,
-            DefaultPermissions: new[]
-            {
-                new ModuleGrant("StoreRequisition", Create: true, Edit: true),
-                new ModuleGrant("MaterialItem", Create: true, Edit: true),
-                new ModuleGrant("InventoryMasterData", Create: true, Edit: true),
-                new ModuleGrant("IRN", Create: true, Edit: true),
-                new ModuleGrant("Barcode", Create: true),
-            },
-            VisibleModules: new[] { "Inventory" }),
-        new(ProcurementBuyer, "Buyer", "Procurement expert: works the pre-procurement queue and turns each demand into a material requisition line, accepts engineering MRs or dismisses / returns them with a reason. Cannot approve purchase orders.", Domains.Contracts, Categories.Functional, 500,
-            DefaultPermissions: new[]
-            {
-                new ModuleGrant("PreProcurement", Edit: true),
-                new ModuleGrant("MaterialRequisition", Create: true, Edit: true),
-                new ModuleGrant("ProcurementPackage"),
-                new ModuleGrant("PurchaseOrder", Create: true, Edit: true),   // SCRUM-470: builds and submits POs (approval comes from the PO authority table)
-                new ModuleGrant("IRN"),   // SCRUM-547 owner decision 2026-11-09: opens the IRN to decide close short / replacement of a rejected PO line
-            }),
-        new(ProcurementManager, "Procurement Manager", "Heads procurement: oversees the pre-procurement queue and can decide its items. Approval of purchase orders by amount comes from the purchase-order authority table; this role issues approved purchase orders (SCRUM-470).", Domains.Contracts, Categories.Domain, 510,
-            DefaultPermissions: new[]
-            {
-                new ModuleGrant("PreProcurement", Edit: true, Approve: true),
-                new ModuleGrant("MaterialRequisition", Edit: true),
-                new ModuleGrant("ProcurementPackage"),
-                new ModuleGrant("PurchaseOrder", Approve: true),   // SCRUM-470 owner decision 2026-10-30: issues approved POs (the approval itself comes from the PO authority table)
-            }),
+        new(WarehouseManager, "Warehouse Manager", "Heads the warehouse: approves store requisitions. Separate from the storekeeper who creates them; cannot approve IRN quality dispositions.", Domains.Warehouse, Categories.Domain, 400, VisibleModules: new[] { "Inventory" }),
+        new(WarehouseStorekeeper, "Storekeeper", "Warehouse operator: creates store requisitions, records receipts and maintains stock master data. Cannot approve requisitions or IRN quality dispositions.", Domains.Warehouse, Categories.Functional, 410, VisibleModules: new[] { "Inventory" }),
+        new(ProcurementBuyer, "Buyer", "Procurement expert: works the pre-procurement queue and turns each demand into a material requisition line, accepts engineering MRs or dismisses / returns them with a reason. Cannot approve purchase orders.", Domains.Contracts, Categories.Functional, 500),
+        new(ProcurementManager, "Procurement Manager", "Heads procurement: oversees the pre-procurement queue and can decide its items. Approval of purchase orders by amount comes from the purchase-order authority table; this role issues approved purchase orders (SCRUM-470).", Domains.Contracts, Categories.Domain, 510),
     };
 
     public static RoleDefinition? Find(string? name) =>

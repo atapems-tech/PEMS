@@ -30,19 +30,17 @@ public class WorkOrderController : Controller
     private readonly ICurrentUserService _currentUser;
     private readonly IPermissionService _permissionService;
     private readonly INumberingService _numberingService;
-    private readonly IMaterialStockService _materialStockService;
     private readonly IRecordPhaseAccess? _phaseAccess;
 
     // phaseAccess اختیاری است تا سازنده‌ی ۹-پارامتری قبلی (تست‌ها) سازگار بماند؛ DI همیشه آن را تأمین می‌کند. بدون آن، تمام جهش‌های بخش‌های فرزند Fail-Closed رد می‌شوند.
     public WorkOrderController(PEMSDbContext context, ICurrentUserService currentUser, IPermissionService permissionService, INumberingService numberingService,
-        IMaterialStockService materialStockService, IRecordPhaseAccess? phaseAccess = null)
+        IRecordPhaseAccess? phaseAccess = null)
     {
         _phaseAccess = phaseAccess;
         _context = context;
         _currentUser = currentUser;
         _permissionService = permissionService;
         _numberingService = numberingService;
-        _materialStockService = materialStockService;
     }
 
     // SCRUM-831: the list (/p/work-orders, /p/work-orders-mine) and the new work order (/f/work-order-create) are definitions over WorkOrderPagesFunctions (the work home); the details page stays here.

@@ -17,33 +17,24 @@ PEMS.Persistence/Servises/EnterpriseActorResolver.cs | fix | 43c72c2c2c | module
 PEMS.Persistence/Servises/EnterpriseFileStorageService.cs | clean | ffa5059e7c |  | 
 PEMS.Persistence/Servises/FtpUploadService.cs | clean | e40b5617ef |  | 
 PEMS.Persistence/Servises/HashingStream.cs | clean | 6327ac5cdf |  | 
-PEMS.Persistence/Servises/InventoryTransactionService.cs | fix | 7f3f458184 | module-code 98 | 
 PEMS.Persistence/Servises/KindDesigner.cs | clean | bb81ff1cbe |  | 
-PEMS.Persistence/Servises/MaterialRequisitionLinker.cs | fix | 34c6e0d373 | module-code 47 | 
-PEMS.Persistence/Servises/MaterialStockService.cs | fix | 1402d5ff0c | module-code 301 | 
 PEMS.Persistence/Servises/NavigationMenuService.cs | fix | b562444591 | module-names 1 | 
 PEMS.Persistence/Servises/NavigationVisibilityOverrideService.cs | clean | e12db99683 |  | 
 PEMS.Persistence/Servises/NotificationService.cs | clean | 07981006d2 |  | 
 PEMS.Persistence/Servises/NumberingSchemeService.cs | clean | b887d87b73 |  | 
 PEMS.Persistence/Servises/NumberingService.cs | clean | 7037edb3e9 |  | 
 PEMS.Persistence/Servises/OrganizationHierarchyService.cs | fix | 9b554623e2 | module-code 30 | 
-PEMS.Persistence/Servises/OrganizationManagerChain.cs | clean | 1ee9ad85d7 |  | 
-PEMS.Persistence/Servises/OrganizationResolver.cs | clean | 74aea48a98 |  | 
-PEMS.Persistence/Servises/OrganizationStructureService.cs | fix | 848b4fdbe0 | module-code 67 | 
-PEMS.Persistence/Servises/OrganizationSubordinateResolver.cs | clean | f284b36b1e |  | 
-PEMS.Persistence/Servises/OrganizationValidationService.cs | fix | 502a9ae057 | module-code 7 | 
+PEMS.Persistence/Servises/OrganizationManagerChain.cs | clean | b0ecf1f465 |  | 
+PEMS.Persistence/Servises/OrganizationResolver.cs | clean | 9dd7993bce |  | 
+PEMS.Persistence/Servises/OrganizationSubordinateResolver.cs | clean | 8e578dfc35 |  | 
 PEMS.Persistence/Servises/PermissionMatrixEditor.cs | clean | 8eabdde655 |  | 
-PEMS.Persistence/Servises/PermissionService.cs | fix | 541b157cdf | module-names 13 | 
-PEMS.Persistence/Servises/PostingScope.cs | clean | bb55afd5d7 |  | 
-PEMS.Persistence/Servises/ProjectService.cs | clean | 6fdc37cbeb |  | 
+PEMS.Persistence/Servises/PermissionService.cs | clean | 8425c9dfba |  | 
 PEMS.Persistence/Servises/RecoveryEventService.cs | clean | 11aac574e4 |  | 
 PEMS.Persistence/Servises/RichTextSanitizerService.cs | clean | a1feef7002 |  | 
-PEMS.Persistence/Servises/RoleModuleActionService.cs | clean | 2783c3f004 |  | 
+PEMS.Persistence/Servises/RoleModuleActionService.cs | clean | 7d73d40dda |  | 
 PEMS.Persistence/Servises/RolePermissionAdminService.cs | clean | 85c4ee08fa |  | 
 PEMS.Persistence/Servises/SavedFilterService.cs | clean | d17b17a807 |  | 
 PEMS.Persistence/Servises/ScreenFieldsCheck.cs | clean | 3c372248df |  | 
-PEMS.Persistence/Servises/SparePartService.cs | fix | f1991dc90c | module-code 53 | 
-PEMS.Persistence/Servises/StockRowResolver.cs | fix | 308596b7e6 | module-code 74 | 
 PEMS.Persistence/Servises/StorageProviderClientFactory.cs | clean | 08a6fbfcbb |  | 
 PEMS.Persistence/Servises/StorageProviderService.cs | clean | 6c57d70ba4 |  | 
 PEMS.Persistence/Servises/StorageRouteResolver.cs | clean | 95c4c0e620 |  | 

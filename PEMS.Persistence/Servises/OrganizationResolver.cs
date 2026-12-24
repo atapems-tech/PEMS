@@ -49,7 +49,7 @@ public class OrganizationResolver : IOrganizationResolver
         if (e == null) return new OrganizationalContext(employeeId, false, false, null, null, null, null, null, null, null);
 
         var primaries = (await _ctx.EmployeeAssignments.AsNoTracking().Where(a => a.EmployeeId == employeeId && a.IsActive && a.IsPrimary).ToListAsync(ct))
-            .Where(a => OrganizationValidationService.IsEffective(a, now)).ToList();
+            .Where(a => a.IsEffective(now)).ToList();
         int? posId = primaries.Count == 1 ? primaries[0].PositionId : null;      // 0 or >1 primaries = ambiguous: no position is guessed
         string? title = null; int? posDept = null, parent = null;
         if (posId.HasValue)
@@ -72,6 +72,6 @@ public class OrganizationResolver : IOrganizationResolver
                           join e in _ctx.Employees.AsNoTracking() on a.EmployeeId equals e.EmployeeId
                           where a.PositionId == positionId && a.IsActive && e.IsActive
                           select a).ToListAsync(ct);
-        return rows.Where(a => OrganizationValidationService.IsEffective(a, now)).Select(a => a.EmployeeId).Distinct().OrderBy(x => x).ToList();
+        return rows.Where(a => a.IsEffective(now)).Select(a => a.EmployeeId).Distinct().OrderBy(x => x).ToList();
     }
 }

@@ -11,7 +11,7 @@ namespace PEMS.Persistence.Seed;
 ///  * نقش پایه‌ی گم‌شده ساخته می‌شود؛ هرگز حذف/تغییرنام/ادغام نمی‌شود.
 ///  * برای نقش موجود فقط فیلدهای «خالی» متادیتا (DisplayName/Description/Domain/Category/SortOrder) پر می‌شود -
 ///    مقدار ویرایش‌شده‌ی مدیر هرگز بازنویسی نمی‌شود؛ IsSystemRole فقط از false به true می‌رود.
-///  * مجوز پیش‌فرض و Visibility منو فقط در لحظه‌ی «ساخته‌شدنِ همین نقش» نوشته می‌شود؛ بعد از آن تنظیمات مدیر
+///  * مجوز پیش‌فرض نقش تازه در permission-set ماژول‌هاست (matrix با only: new-role، SCRUM-1348)؛ Visibility منو فقط در لحظه‌ی «ساخته‌شدنِ همین نقش» نوشته می‌شود؛ بعد از آن تنظیمات مدیر
 ///    حاکم است (اجرای دوباره چیزی را برنمی‌گرداند و ردیفِ حذف‌شده‌ی مدیر را زنده نمی‌کند).
 ///  * هیچ کاربری به نقشی اضافه نمی‌شود. نقش سفارشی مشابه فقط گزارش می‌شود.
 /// باید قبل از AccessControlSeeder.SeedFromLegacyAsync اجرا شود تا RolePermission های نقش جدید به Grant همگام شوند.
@@ -51,9 +51,6 @@ public static class RoleCatalogSeeder
                     SortOrder = def.SortOrder
                 };
                 db.Roles.Add(role);
-                // نقش + ردیف‌های ماتریس مجوزش در «یک» SaveChanges (اتمیک): قطع فرآیند وسط کار نقشِ بدون مجوزِ
-                // همیشگی نمی‌سازد. ردیف‌های ماتریس با RoleName کلید می‌خورند، پس به Id نقش نیاز ندارند.
-                AddDefaultPermissionRows(db, def);
                 await db.SaveChangesAsync();
                 roles.Add(role);
                 created.Add(def.Name);
@@ -77,29 +74,6 @@ public static class RoleCatalogSeeder
 
         var duplicates = RoleCatalog.FindPossibleDuplicates(roles.Select(r => (r.Name ?? "", r.DisplayName)));
         return new SeedResult(created, backfilled, duplicates);
-    }
-
-    private static void AddDefaultPermissionRows(PEMSDbContext db, RoleCatalog.RoleDefinition def)
-    {
-        if (def.DefaultPermissions == null) return;
-
-        foreach (var g in def.DefaultPermissions)
-        {
-            // ردیف بازمانده با همین (RoleName, Module) (مثلاً از نقشِ قبلاً حذف‌شده) بازنویسی نمی‌شود
-            if (db.RolePermissions.Any(x => x.RoleName == def.Name && x.ModuleName == g.Module)) continue;
-
-            db.RolePermissions.Add(new RolePermission
-            {
-                RoleName = def.Name,
-                ModuleName = g.Module,
-                CanView = g.View,
-                CanCreate = g.Create,
-                CanEdit = g.Edit,
-                CanApprove = g.Approve,
-                CanDelete = false,
-                CreatedDate = DateTime.Now
-            });
-        }
     }
 
     private static async Task SeedNavigationForNewRoleAsync(PEMSDbContext db, ApplicationRole role, RoleCatalog.RoleDefinition def)

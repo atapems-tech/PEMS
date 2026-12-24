@@ -22,7 +22,7 @@ public class OrganizationSubordinateResolver : IOrganizationSubordinateResolver
         var byId = positions.ToDictionary(p => p.PositionId);
 
         var assignments = (await _ctx.EmployeeAssignments.AsNoTracking().Where(a => a.IsActive).ToListAsync(ct))
-            .Where(a => OrganizationValidationService.IsEffective(a, now)).ToList();
+            .Where(a => a.IsEffective(now)).ToList();
         var activeEmployees = await _ctx.Employees.AsNoTracking().Where(e => e.IsActive)
             .Select(e => new { e.EmployeeId, e.FirstName, e.LastName }).ToDictionaryAsync(e => e.EmployeeId, ct);
 

@@ -16,6 +16,41 @@
       "slug": "workspace",
       "enabled": true
     },
+    "permissions": {
+      "workspace-entities": {
+        "version": 1,
+        "title": {
+          "en": "Entities of the module: who reads and writes which fields",
+          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
+        },
+        "payload": {
+          "module": "Workspace",
+          "entities": {
+            "DisciplineTask": {
+              "key": "DisciplineTaskId",
+              "permissions": {
+                "read": "DisciplineWorkspace.View",
+                "create": "DisciplineWorkspace.Create",
+                "edit": "DisciplineWorkspace.Edit"
+              },
+              "fields": {
+                "DisciplineId": "read-write",
+                "ProjectId": "read-write",
+                "Title": "read-write",
+                "Description": "read-write",
+                "Type": "read-write",
+                "ResponsibleEmployeeId": "read-write",
+                "DueDate": "read-write",
+                "Status": "read-write",
+                "CompletedDate": "read-write",
+                "IsActive": "read",
+                "CreatedDate": "read-write"
+              }
+            }
+          }
+        }
+      }
+    },
     "sources": {
       "executive-dashboard-data": {
         "version": 1,

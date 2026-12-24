@@ -36,7 +36,7 @@ public class WorkOrderAuditFixTests : WorkOrderGovernanceTestBase
         var id = await CreateAsync(); await PlanAsync(id);
         var teamId = AddTeam(Mech);
         var ctl = new WorkOrderController(Ctx, new FakeCurrentUserService { Roles = DisciplineHead.Roles.ToList() }, new PermissionService(Ctx, AccessControl),
-            null!, null!, PhaseAccess).WithTempData();
+            null!, PhaseAccess).WithTempData();
 
         foreach (var (team, emp) in new (int?, int?)[] { (null, null), (teamId, null), (null, Executor.EmployeeId), (teamId, Executor.EmployeeId), (999999, null), (null, 999999) })
         {

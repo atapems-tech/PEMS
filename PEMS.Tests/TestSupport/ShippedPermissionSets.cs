@@ -21,6 +21,31 @@ public static class ShippedPermissionSets
         "contracts-governance", "procurement-package-governance", "purchase-order-governance",
     ];
 
+    /// <summary>SCRUM-1348: the default access rows of the modules (before: PermissionService and RoleModuleActionService.SeedDefaultsAsync), without the rows of a new role.</summary>
+    public static readonly string[] ModuleDefaults =
+    [
+        "admin-defaults", "ai-defaults", "assets-defaults", "barcode-defaults", "correspondence-defaults", "imports-defaults", "maintenance-defaults", "permits-defaults",
+        "production-defaults", "reliability-defaults", "supply-defaults", "warehouse-access", "work-defaults",
+    ];
+
+    /// <summary>SCRUM-1348: the access rows a role of the catalogue gets when it is new (before: DefaultPermissions of RoleCatalog); apply them before the role is made.</summary>
+    public static readonly string[] NewRoleDefaults = ["supply-role-defaults", "warehouse-role-defaults"];
+
+    /// <summary>Full and view-only WorkOrder rows for the tests of the permission screens to switch; example data, the shipped rows are in the set work-order-access.</summary>
+    public static void AddWorkOrderRows(PEMSDbContext db)
+    {
+        foreach (var role in new[] { "MaintenanceEngineer", "EngineeringSupervisor", "EngineeringManager", "Viewer" })
+        {
+            var full = role != "Viewer";
+            db.RolePermissions.Add(new() { RoleName = role, ModuleName = "WorkOrder", CanView = true, CanCreate = full, CanEdit = full, CanApprove = full, CanDelete = role == "EngineeringManager" });
+        }
+    }
+
+    /// <summary>The text of a set of the package beside the tests, unpacked once per run: the package does not change while the tests run.</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> Texts = new();
+
+    public static Task ApplyDefaultsAsync(PEMSDbContext db, params string[] more) => ApplyAsync(db, [.. ModuleDefaults, .. more]);
+
     public static async Task ApplyAsync(PEMSDbContext db, params string[] keys)
     {
         // SCRUM-1313: each permission set as its own file, whether it ships as one or is held in a container (the package itself holds containers of every kind)
@@ -29,7 +54,7 @@ public static class ShippedPermissionSets
         var target = Path.Combine(copy, "permission-set", "core");
         Directory.CreateDirectory(target);
         if (keys.Length > 0)
-            foreach (var key in keys) File.WriteAllText(Path.Combine(target, key + ".json"), ShippedDefinitions.Text("permission-set", key, source));
+            foreach (var key in keys.Distinct()) File.WriteAllText(Path.Combine(target, key + ".json"), Texts.GetOrAdd(key, k => ShippedDefinitions.Text("permission-set", k, source)));
         else
             foreach (var set in ShippedDefinitions.All("permission-set", source)) File.WriteAllText(Path.Combine(target, set.Key + ".json"), ShippedDefinitionFiles.Text(set));
         try

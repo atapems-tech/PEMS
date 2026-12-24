@@ -4,7 +4,6 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
-using PEMS.Web.Functions.Assets;
 
 namespace PEMS.Tests.Cmms;
 
@@ -22,20 +21,20 @@ public class EquipmentClassificationAndFailureTaxonomyTests
         var services = BuildProvider(ctx);
 
         await DisciplineSeeder.SeedAsync(services);
-        await MaintenanceGroupSeeder.SeedAsync(services);
-        await MaintenanceTypeSeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-groups");
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-type");
         await ShippedSeedRows.ApplyAsync(ctx, "maintenance-strategy-types");
         await EquipmentClassSeeder.SeedAsync(services);
-        await StandardReferenceSeeder.SeedAsync(services);
-        await MaintenanceActivitySeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "standard-reference");
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-activities");
 
         await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-causes");
-        await FailureMechanismSeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "failure-mechanism");
         await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-effects");
         await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-consequences");
         await FailureCauseMechanismSeeder.SeedAsync(services);
         await FailureModeSeeder.SeedAsync(services);
-        await PMTemplateSeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-pm-templates");
 
         return ctx;
     }
@@ -176,7 +175,7 @@ public class EquipmentClassificationAndFailureTaxonomyTests
         var services = BuildProvider(ctx);
 
         var countBefore = await ctx.PMTemplates.CountAsync();
-        await PMTemplateSeeder.SeedAsync(services);
+        await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-pm-templates");
         Assert.Equal(countBefore, await ctx.PMTemplates.CountAsync());
     }
 

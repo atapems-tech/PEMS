@@ -9,7 +9,6 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
-using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Procurement;
 
@@ -31,13 +30,15 @@ public class ProcurementP0ReadAndSodDecisionTests
 
         var access = new AccessControlService(ctx);
         var permissions = new PermissionService(ctx, access);
-        await permissions.SeedDefaultsAsync(); await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "contracts-governance");   // SCRUM-1250: the contract rows are the matrix of that set
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "contracts-governance");
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
         await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
         return (ctx, permissions, access);
     }
+
+    private static Task ShippedView(PEMSDbContext ctx) => PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "supply-defaults");
 
     private static FakeCurrentUserService User(params string[] roles) => new() { Roles = roles.ToList() };
 
@@ -71,7 +72,7 @@ public class ProcurementP0ReadAndSodDecisionTests
     }
 
     // ==============================================================================
-    // P0-09: ProcurementReadViewSeeder - فقط افزایشی، Idempotent، و پایدار در برابر همگام‌سازی Legacy
+    // P0-09: viewWithAny of supply-defaults (SCRUM-1348) - فقط افزایشی، Idempotent، و پایدار در برابر همگام‌سازی Legacy
     // ==============================================================================
 
     [Fact]
@@ -85,13 +86,11 @@ public class ProcurementP0ReadAndSodDecisionTests
         await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
         Assert.False(await permissions.HasPermissionAsync(new[] { SystemRoles.QAManager }, "IRN", "View"));
 
-        var changed = await ProcurementReadViewSeeder.EnsureAsync(ctx);
+        await ShippedView(ctx);
         await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
 
-        Assert.Equal(1, changed);
         Assert.True(row.CanView);
         Assert.True(await permissions.HasPermissionAsync(new[] { SystemRoles.QAManager }, "IRN", "View"));
-        Assert.Equal(0, await ProcurementReadViewSeeder.EnsureAsync(ctx));   // Idempotent
     }
 
     [Fact]
@@ -103,7 +102,7 @@ public class ProcurementP0ReadAndSodDecisionTests
         ctx.RolePermissions.Add(new RolePermission { RoleName = SystemRoles.HSE, ModuleName = "WorkRequest", CanView = false, CanEdit = true, CreatedDate = DateTime.Now }); // خارج از محدوده
         await ctx.SaveChangesAsync();
 
-        await ProcurementReadViewSeeder.EnsureAsync(ctx);
+        await ShippedView(ctx);
 
         Assert.False(ctx.RolePermissions.Single(r => r.RoleName == SystemRoles.HSE && r.ModuleName == "IRN").CanView);
         Assert.False(ctx.RolePermissions.Single(r => r.RoleName == SystemRoles.HSE && r.ModuleName == "WorkRequest").CanView);
@@ -116,8 +115,8 @@ public class ProcurementP0ReadAndSodDecisionTests
         ctx.RoleModuleActions.Add(new RoleModuleAction { RoleName = SystemRoles.Finance, Module = "StoreRequisition", Action = "Approve" });
         await ctx.SaveChangesAsync();
 
-        await ProcurementReadViewSeeder.EnsureAsync(ctx);
-        await ProcurementReadViewSeeder.EnsureAsync(ctx);
+        await ShippedView(ctx);
+        await ShippedView(ctx);
 
         Assert.Single(ctx.RoleModuleActions.Where(a => a.RoleName == SystemRoles.Finance && a.Module == "StoreRequisition" && a.Action == "View"));
     }

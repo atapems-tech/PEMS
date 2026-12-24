@@ -2,7 +2,6 @@
 PEMS.Web/Helpers/DocumentLinks.cs | clean | 0c587174aa |  | 
 PEMS.Web/Helpers/ExcelExportHelper.cs | clean | 3121331afd |  | 
 PEMS.Web/Helpers/ListPageTexts.cs | clean | 0bdb3c5221 |  | 
-PEMS.Web/Helpers/RcmDisplay.cs | fix | 6f570ead04 | module-code 39 | 
 PEMS.Web/Helpers/RichTextEditorTexts.cs | clean | cf18a04d55 |  | 
 PEMS.Web/Helpers/StoredValueText.cs | clean | c04e4ed066 |  | 
 PEMS.Web/Helpers/WorkflowStageLabels.cs | clean | 65426d6949 |  | 

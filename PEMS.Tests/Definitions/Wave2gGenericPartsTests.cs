@@ -197,7 +197,7 @@ public sealed class Wave2gGenericPartsTests
     public async Task The_permission_service_no_longer_seeds_vdr_rows()
     {
         var db = PemsDbContextFactory.CreateInMemory("w2g-vdr-service-" + Guid.NewGuid());
-        await new PermissionService(db, new AccessControlService(db)).SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(db);
         Assert.Equal(0, await db.RolePermissions.CountAsync(r => r.ModuleName == "VDR"));
     }
 

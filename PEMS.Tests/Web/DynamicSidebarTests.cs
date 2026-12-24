@@ -162,8 +162,7 @@ public class DynamicSidebarTests
             ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
         await ctx.SaveChangesAsync();
         var access = new AccessControlService(ctx);
-        await new PermissionService(ctx, access).SeedDefaultsAsync();
-        await new RoleModuleActionService(ctx, access).SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
         await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());

@@ -126,10 +126,7 @@ internal sealed class SurfaceWorld : IDisposable
         ("PermissionSetApplier", null),
         ("RecordReferenceDataApplier", "writes rows into record tables: needs SQL Server"),
         ("WorkflowDefinitionApplier", null),
-        ("PermissionService.SeedDefaultsAsync", null),
-        ("RoleModuleActionService.SeedDefaultsAsync", null),
         ("RoleCatalogSeeder", null),
-        ("ProcurementReadViewSeeder", null),
         ("AccessControlSeeder", null),
         ("SidebarMenuSync", null),
     ];
@@ -161,10 +158,7 @@ internal sealed class SurfaceWorld : IDisposable
             await Step("ModelPermissions", async () => problems.AddRange(await ModelPermissions.ApplyAsync(s)));
             await Step("PermissionSetApplier", async () => problems.AddRange(await PermissionSetApplier.ApplyAsync(s)));
             await Step("WorkflowDefinitionApplier", async () => problems.AddRange(await PEMS.Persistence.Workflow.WorkflowDefinitionApplier.ApplyAsync(s)));
-            await Step("PermissionService.SeedDefaultsAsync", () => s.GetRequiredService<PEMS.Application.Interfaces.IPermissionService>().SeedDefaultsAsync());
-            await Step("RoleModuleActionService.SeedDefaultsAsync", () => s.GetRequiredService<PEMS.Application.Interfaces.IRoleModuleActionService>().SeedDefaultsAsync());
             await Step("RoleCatalogSeeder", () => PEMS.Persistence.Seed.RoleCatalogSeeder.SeedAsync(world.Db));
-            await Step("ProcurementReadViewSeeder", () => PEMS.Persistence.Seed.ProcurementReadViewSeeder.SeedAsync(s));
             await Step("AccessControlSeeder", () => PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(s));
         }
         await Step("SidebarMenuSync", () => PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(s));

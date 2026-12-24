@@ -412,14 +412,14 @@
     {
       "kind": "hostedService",
       "type": "PEMS.Web.BackgroundJobs.LetterPersonalReminderBackgroundService",
-      "status": "static",
-      "reason": "background job: scheduled work is code by decision"
+      "status": "converted",
+      "reason": "the type was deleted: converted to definitions"
     },
     {
       "kind": "hostedService",
       "type": "PEMS.Web.BackgroundJobs.LetterReminderBackgroundService",
-      "status": "static",
-      "reason": "background job: scheduled work is code by decision"
+      "status": "converted",
+      "reason": "the type was deleted: converted to definitions"
     },
     {
       "kind": "hostedService",
@@ -1020,6 +1020,18 @@
       "type": "PEMS.Web.Areas.Admin.Controllers.SoDPolicyController",
       "status": "converted",
       "reason": "the type was deleted: converted to definitions"
+    },
+    {
+      "kind": "hostedService",
+      "type": "PEMS.Web.Definitions.PermissionSetRolesStart",
+      "status": "static",
+      "reason": "start step (SCRUM-1350): applies the permission sets once more when a role they grant to was missing before the seeders ran; start steps are code by decision"
+    },
+    {
+      "kind": "hostedService",
+      "type": "PEMS.Web.Definitions.RecordTimedReminderBackgroundService",
+      "status": "static",
+      "reason": "background job (SCRUM-1080): the frequent run of the timed reminders the models declare; scheduled work is code by decision"
     }
   ]
 }

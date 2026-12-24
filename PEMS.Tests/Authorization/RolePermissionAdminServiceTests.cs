@@ -20,14 +20,15 @@ public class RolePermissionAdminServiceTests
 {
     private static async Task<(PEMSDbContext ctx, RolePermissionAdminService admin, AccessControlService access)> SeedAsync(string dbName)
     {
-        var ctx = PemsDbContextFactory.CreateInMemory(dbName);
+        var ctx = PemsDbContextFactory.CreateInMemory(nameof(RolePermissionAdminServiceTests) + dbName);
 
         foreach (var roleName in SystemRoles.All)
             ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
         await ctx.SaveChangesAsync();
 
         var access = new AccessControlService(ctx);
-        await new PermissionService(ctx, access).SeedDefaultsAsync();
+        PEMS.Tests.TestSupport.ShippedPermissionSets.AddWorkOrderRows(ctx);
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);

@@ -39,6 +39,9 @@ public class EmployeeAssignment : BaseEntity
     public string? Notes { get; set; }
 
     public DateTime CreatedDate { get; set; } = DateTime.Now;
+
+    /// <summary>The assignment counts: it is active, has started and has not ended.</summary>
+    public bool IsEffective(DateTime now) => IsActive && StartDate <= now && (!EndDate.HasValue || EndDate.Value >= now);
 }
 
 public static class EmployeeAssignmentTypes

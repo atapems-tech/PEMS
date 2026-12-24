@@ -55,7 +55,7 @@ public static class PemsWorkflowContracts
         new WorkflowModuleContract(WarehouseIntakeFlow.Module, WarehouseIntakeFlow.Category, WarehouseIntakeFlow.BusinessObjectType,
             new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 
-        // PreProcurementService (SCRUM-471): Complete when the buyer converts or accepts the demand; Cancel when dismissed or returned.
+        // The actions of the model supply.demand (SCRUM-471): Complete when the buyer converts or accepts the demand; Cancel when dismissed or returned.
         new WorkflowModuleContract(PreProcurementFlow.Module, PreProcurementFlow.Category, PreProcurementFlow.BusinessObjectType,
             new[] { "Complete", "Cancel" }, Array.Empty<WorkflowStageRequirement>(), Array.Empty<WorkflowTransitionRequirement>()),
 

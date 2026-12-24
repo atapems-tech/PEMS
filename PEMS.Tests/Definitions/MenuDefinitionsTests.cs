@@ -111,7 +111,7 @@ public sealed class MenuDefinitionsTests
     public void The_shipped_sidebar_is_the_menu_definition_and_the_visibility_catalogue_reads_it()
     {
         var all = NavigationMenuDefaults.All;
-        Assert.Equal(115, all.Count);   // SCRUM-1342: the four AI links moved to the ai module menu; SCRUM-1067: the three part catalogue links to theirs; SCRUM-1250 (wave 2f): the VDR link eng.vdr moved to the vdr module menu; SCRUM-1197 added the AVL subheading and its three links (entries, versions, imports); the two task items moved to the tasks module menu
+        Assert.Equal(114, all.Count);   // SCRUM-1381: the intake link moved to the ai module menu; SCRUM-1342: the four AI links moved to the ai module menu; SCRUM-1067: the three part catalogue links to theirs; SCRUM-1250 (wave 2f): the VDR link eng.vdr moved to the vdr module menu; SCRUM-1197 added the AVL subheading and its three links (entries, versions, imports); the two task items moved to the tasks module menu
         Assert.Contains(all, i => i.Key == "proc.avl.entries");
         Assert.Contains(all, i => i.Key == "sec.admin" && i.ActiveArea == "Admin");
         Assert.Contains(all, i => i.Key == "cmms.workorder" && i.ExtraActiveControllers == "WorkOrder" && i.BadgeKey == NavigationBadges.WorkOrdersOpen && i.ExternalPath == "/p/work-orders");
@@ -214,16 +214,16 @@ public sealed class MenuDefinitionsTests
         var counts = items.GroupBy(i => i.ParentKey ?? i.Key).ToDictionary(g => g.Key, g => g.Count());
         Assert.Equal(new Dictionary<string, int>
         {
-            ["ai"] = 1, ["sec.ai"] = 4, ["part-catalogue"] = 1, ["proc.sub.warehouse"] = 3,   // SCRUM-1070, SCRUM-1342: links that moved to the menu of their module
+            ["ai"] = 1, ["sec.ai"] = 4, ["admin.sub.ai"] = 1, ["part-catalogue"] = 1, ["proc.sub.warehouse"] = 3,   // SCRUM-1070, SCRUM-1342: links that moved to the menu of their module
             ["corp-strategy"] = 42, ["definition-studio"] = 11, ["erm"] = 28, ["indicators"] = 4, ["km"] = 24,
             ["maturity"] = 3, ["productivity"] = 19, ["services"] = 29, ["supply"] = 20, ["survey"] = 5, ["sec.projctrl"] = 2, ["tasks"] = 1, ["sec.eng"] = 1, ["vdr"] = 1, ["admin.sub.access"] = 1,
         }, counts);
         var lines = items.Select(i => string.Join("|", i.Key, i.ParentKey ?? "", i.Kind, i.SortOrder, i.TitleKey, i.Icon ?? "", i.VisibilityRule,
             i.Kind == NavigationMenuItemKinds.Link ? i.ExternalPath ?? "" : "", i.HiddenByDefault ? "1" : "0", i.TitleEn ?? "", i.TitleFa ?? ""));
         var text = string.Join("\n", lines);
-        Assert.Equal(200, items.Count);
+        Assert.Equal(201, items.Count);
         Assert.Equal("corp-strategy||Section|910|Strategic management|bi-compass|Perm:CorpStrategy.View||1|Strategic management|\u0645\u062f\u06cc\u0631\u06cc\u062a \u0627\u0633\u062a\u0631\u0627\u062a\u0698\u06cc\u06a9", text.Split('\n').Single(l => l.StartsWith("corp-strategy|", StringComparison.Ordinal)));
-        Assert.Equal("fb716cbb5d3ed402a2a11ff1d10928732b0b9d4bd1930912a222c55e31f47543",
+        Assert.Equal("b42f0e991f5bfb295ad2644b325430c50826e5a332ada16deb45cc0573fa4f07",
             Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text))).ToLowerInvariant());
         Assert.False(items.Any(i => i.ParentKey == null && i.Key is "definition-studio" or "survey" && i.HiddenByDefault));
     }

@@ -26,18 +26,18 @@ public sealed class ReferenceDataOwnerTableTests
         var rows = Rows();
         // SCRUM-1138: a seeder whose class was deleted keeps its row, marked moved, as the record of where its data went
         Assert.Equal(seeders, rows.Where(r => seeders.Contains(r.Seeder) || !r.Status.StartsWith("moved:", StringComparison.Ordinal)).Select(r => r.Seeder).OrderBy(n => n, StringComparer.Ordinal));
-        Assert.Equal(60, rows.Count);   // SCRUM-1250: MOCWorkflowSeeder left with MOC
+        Assert.Equal(59, rows.Count);   // SCRUM-1250: MOCWorkflowSeeder left with MOC; SCRUM-1133: the backfill service of the document workflow is deleted
     }
 
     [Fact]
     public void The_rows_marked_moved_match_the_shipped_lists_and_documents()
     {
-        var moved = Rows().Where(r => r.Status.StartsWith("moved:", StringComparison.Ordinal)).Select(r => Regex.Match(r.Status, @"(reference-data/core|flow/core)/([a-z.-]+)\.json").Groups).ToList();
+        var moved = Rows().Where(r => r.Status.StartsWith("moved:", StringComparison.Ordinal)).SelectMany(r => Regex.Matches(r.Status, @"(reference-data/core|flow/core)/([a-z.-]+)\.json")).Select(m => m.Groups).ToList();
         var lists = moved.Where(g => g[1].Value == "reference-data/core").Select(g => g[2].Value).OrderBy(n => n, StringComparer.Ordinal);
         Assert.Equal(ReferenceDataCatalog.ListKeys.OrderBy(n => n, StringComparer.Ordinal), lists);
         // SCRUM-1250 (U2): the workflow seeders moved to flows; every flow a row names is shipped
         var flows = moved.Where(g => g[1].Value == "flow/core").Select(g => g[2].Value).ToList();
-        Assert.Equal(13, flows.Count);
+        Assert.Equal(17, flows.Count);
         Assert.All(flows, f => Assert.True(File.Exists(Path.Combine(ShippedDefinitions.Folder, "flow", "core", f + ".json")), f));
     }
 }

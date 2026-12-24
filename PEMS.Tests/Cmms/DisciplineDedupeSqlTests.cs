@@ -51,10 +51,9 @@ public class DisciplineDedupeSqlTests
             foreach (var name in new[] { "Electrical", "Process", "Piping", "Civil" })
                 Assert.Equal(1, await ctx.Disciplines.CountAsync(d => d.Name == name));
             Assert.Equal(0, await ctx.Disciplines.CountAsync(d => d.Code == "ELEC"));              // نیاز به ELEC با Alias برآورده می‌شود
-            Assert.NotNull(DisciplineSeeder.Resolve(await ctx.Disciplines.ToListAsync(), "ELEC"));
             Assert.True(await ctx.Disciplines.AnyAsync(d => d.Code == "UTIL"));                    // موارد واقعاً جدید همچنان ساخته می‌شوند
 
-            await MaintenanceGroupSeeder.SeedAsync(sp);
+            await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(sp, "maintenance-groups");
             Assert.True(await ctx.MaintenanceGroups.AnyAsync(g => g.Code == "ELEC-MOT"));          // گروه‌های وابسته به ELEC روی دیسیپلین قدیمی (EL) ساخته شدند
         }
 

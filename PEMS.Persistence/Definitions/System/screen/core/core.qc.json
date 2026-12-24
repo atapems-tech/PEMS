@@ -34,6 +34,7 @@
         "payload": {
           "layout": "detail-page",
           "route": "qc",
+          "permission": "Inspection.View",
           "regions": {
             "content": [
               {
@@ -52,22 +53,6 @@
                     },
                     {
                       "type": "link",
-                      "href": "/f/qc-itp-create",
-                      "text": {
-                        "en": "New ITP",
-                        "fa": "ITP جدید"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/f/qc-ncr-create",
-                      "text": {
-                        "en": "Raise an NCR",
-                        "fa": "ثبت NCR"
-                      }
-                    },
-                    {
-                      "type": "link",
                       "href": "/p/qc-itps",
                       "text": {
                         "en": "All ITPs",
@@ -80,6 +65,32 @@
                       "text": {
                         "en": "All NCRs",
                         "fa": "همه NCR ها"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "new-links",
+                "component": "content-blocks",
+                "permission": "Inspection.Create",
+                "inputs": {
+                  "id": "new-links",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/qc-itp-create",
+                      "text": {
+                        "en": "New ITP",
+                        "fa": "ITP جدید"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/qc-ncr-create",
+                      "text": {
+                        "en": "Raise an NCR",
+                        "fa": "ثبت NCR"
                       }
                     }
                   ]
@@ -314,6 +325,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "Inspection.View",
           "parameters": {
             "recordType": "quality.itp",
             "fields": [
@@ -371,6 +383,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record",
+          "permission": "Inspection.View",
           "parameters": {
             "recordType": "quality.ncr",
             "fields": [
@@ -440,6 +453,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
+          "permission": "Inspection.View",
           "parameters": {
             "recordType": "quality.ncr",
             "where": {
@@ -470,6 +484,7 @@
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
+          "permission": "Inspection.View",
           "parameters": {
             "recordType": "quality.itp",
             "where": {

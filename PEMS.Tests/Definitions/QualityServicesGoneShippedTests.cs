@@ -104,7 +104,7 @@ public sealed class QualityServicesGoneShippedTests
                      "qc-kpi", "qc-kpi-by-discipline", "qc-kpi-by-severity", "qc-kpi-by-month", "qc-project-options", "qc-equipment-options", "qc-package-options", "qc-contract-options", "qc-discipline-options" })
         {
             var text = ShippedDefinitions.Load("data-source", key).ToJsonString();
-            Assert.DoesNotContain("computed", text);
+            Assert.DoesNotContain("computed", System.Text.RegularExpressions.Regex.Replace(text, "\"computed\":\\[(\\{\"name\":\"\\w+\",\"gate\":\"[\\w-]+\"\\},?)+\\]", ""));   // SCRUM-1367: only the answer of a gate
             Assert.DoesNotContain("\"query\"", text);
         }
         foreach (var key in new[] { "qc-itp-create", "qc-ncr-create", "qc-itp-add-line-item", "qc-itp-approve", "qc-itp-notify-hold-point", "qc-itp-perform-inspection", "qc-ncr-disposition",

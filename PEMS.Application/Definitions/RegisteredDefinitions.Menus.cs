@@ -239,7 +239,7 @@ public static partial class RegisteredDefinitions
                   "order": 10,
                   "titleKey": "QC / QA",
                   "icon": "bi-patch-check",
-                  "rule": "Always",
+                  "rule": "Perm:Inspection.View",
                   "page": "qc",
                   "activeControllers": "QC"
                 },
@@ -991,16 +991,6 @@ public static partial class RegisteredDefinitions
                   "order": 40,
                   "titleKey": "AI Administration",
                   "rule": "Always"
-                },
-                {
-                  "key": "admin.intake",
-                  "parent": "admin.sub.ai",
-                  "kind": "link",
-                  "order": 10,
-                  "titleKey": "AIIntakeQueue",
-                  "icon": "bi-inboxes",
-                  "rule": "Module:Administration",
-                  "page": "intake"
                 },
                 {
                   "key": "admin.ocr",

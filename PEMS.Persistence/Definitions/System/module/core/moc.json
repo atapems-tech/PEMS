@@ -15,6 +15,28 @@
     "module": {
       "slug": "moc"
     },
+    "permissions": {
+      "moc-entities": {
+        "version": 1,
+        "title": {
+          "en": "Entities of the module: who reads and writes which fields",
+          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
+        },
+        "payload": {
+          "module": "Moc",
+          "entities": {
+            "MOC": {
+              "key": "MOCId",
+              "roles": {
+                "read": [
+                  "SystemAdmin"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     "contents": {
       "models": [
         "moc.change"

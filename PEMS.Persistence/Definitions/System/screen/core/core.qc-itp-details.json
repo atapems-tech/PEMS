@@ -34,6 +34,7 @@
         "payload": {
           "layout": "detail-page",
           "route": "qc-itp-details",
+          "permission": "Inspection.View",
           "regions": {
             "content": [
               {
@@ -134,10 +135,10 @@
                 }
               },
               {
-                "id": "actions",
+                "id": "approve",
                 "component": "content-blocks",
                 "inputs": {
-                  "id": "actions",
+                  "id": "approve",
                   "blocks": [
                     {
                       "type": "link",
@@ -146,7 +147,25 @@
                         "en": "Approve and activate",
                         "fa": "تأیید و فعال‌سازی"
                       }
-                    },
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/qc-itp-head",
+                    "idField": "id",
+                    "id": "{{params.id}}",
+                    "showWhen": "record.canApprove == true"
+                  }
+                }
+              },
+              {
+                "id": "work",
+                "component": "content-blocks",
+                "permission": "Inspection.Create",
+                "inputs": {
+                  "id": "work",
+                  "blocks": [
                     {
                       "type": "link",
                       "href": "/f/qc-itp-add-line-item?itpId={{params.id}}",
@@ -154,7 +173,16 @@
                         "en": "Add a line item",
                         "fa": "افزودن ردیف"
                       }
-                    },
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
                     {
                       "type": "link",
                       "href": "/p/qc-itps",
@@ -251,6 +279,7 @@
                           },
                           "url": "/a/qc-itp-notify-hold-point",
                           "method": "post",
+                          "permission": "Inspection.Create",
                           "confirm": {
                             "en": "Record the hold point notice?",
                             "fa": "اعلان ثبت شود؟"
@@ -266,7 +295,8 @@
                             "fa": "ثبت بازرسی"
                           },
                           "url": "/f/qc-itp-perform-inspection?lineItemId={id}",
-                          "method": "get"
+                          "method": "get",
+                          "permission": "Inspection.Create"
                         }
                       ]
                     }

@@ -15,6 +15,49 @@
     "module": {
       "slug": "barcode"
     },
+    "permissions": {
+      "barcode-defaults": {
+        "version": 1,
+        "title": {
+          "en": "Default access of barcodes",
+          "fa": "دسترسی پیش‌فرض بارکد"
+        },
+        "payload": {
+          "module": "Barcode",
+          "matrix": [
+            {
+              "role": "MaintenanceEngineer",
+              "module": "Barcode",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "EngineeringManager",
+              "module": "Barcode",
+              "create": true,
+              "delete": true,
+              "approve": true
+            },
+            {
+              "role": "Viewer",
+              "module": "Barcode"
+            },
+            {
+              "role": "WH.Manager",
+              "module": "Barcode",
+              "only": "new-role"
+            },
+            {
+              "role": "WH.Storekeeper",
+              "module": "Barcode",
+              "only": "new-role",
+              "create": true
+            }
+          ]
+        }
+      }
+    },
     "contents": {
       "models": [
         "barcode.identity"

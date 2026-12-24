@@ -8,7 +8,6 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
-using PEMS.Web.Functions.Supply;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
 
@@ -30,7 +29,7 @@ public class ProcurementApprovalBreakGlassTests
         await ctx.SaveChangesAsync();
 
         var accessControl = new AccessControlService(ctx);
-        await new PermissionService(ctx, accessControl).SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);

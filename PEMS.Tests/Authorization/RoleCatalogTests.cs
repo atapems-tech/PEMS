@@ -38,7 +38,7 @@ public class RoleCatalogTests
 
         var access = new AccessControlService(ctx);
         var perm = new PermissionService(ctx, access);
-        await perm.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, PEMS.Tests.TestSupport.ShippedPermissionSets.NewRoleDefaults);
         await RoleCatalogSeeder.SeedAsync(ctx);
         await AccessControlSeeder.SeedFromLegacyAsync(Provider(ctx));
         return (ctx, perm, access);
@@ -68,19 +68,20 @@ public class RoleCatalogTests
             Assert.NotNull(RoleCatalog.Find(n));
     }
 
+    private static IEnumerable<System.Text.Json.Nodes.JsonNode> NewRoleRows() => PEMS.Tests.TestSupport.ShippedPermissionSets.NewRoleDefaults
+        .SelectMany(k => PEMS.Tests.TestSupport.ShippedDefinitions.Payload("permission-set", k)["matrix"]!.AsArray()).Select(r => r!);
+
     [Fact]
     public void NewRoles_NeverCombineCreateAndApproveOnOneModule_SeparationByDesign()
-    {
-        foreach (var d in RoleCatalog.Definitions.Where(x => x.DefaultPermissions != null))
-            Assert.DoesNotContain(d.DefaultPermissions!, g => g.Create && g.Approve);
-    }
+        => Assert.DoesNotContain(NewRoleRows(), r => r["create"] is not null && r["approve"] is not null);
 
     [Fact]
     public void NewRoles_ContainNoAdministrativeOrWorkflowManagementModules()
     {
         var forbidden = new[] { "WorkflowManagement", "Users", "Roles", "PermissionMatrix", "Setup", "WorkOrder", "Permit" };
-        foreach (var d in RoleCatalog.Definitions.Where(x => x.DefaultPermissions != null))
-            Assert.DoesNotContain(d.DefaultPermissions!, g => forbidden.Contains(g.Module));
+        Assert.Equal(15, NewRoleRows().Count());
+        Assert.All(NewRoleRows(), r => Assert.Equal("new-role", (string?)r["only"]));
+        Assert.DoesNotContain(NewRoleRows(), r => forbidden.Contains((string?)r["module"]));
     }
 
     // ---------------- Seeding: تازه / دوباره / موجود ----------------
@@ -182,6 +183,7 @@ public class RoleCatalogTests
         ctx.Roles.Add(new ApplicationRole(existingName) { NormalizedName = normalized });
         await ctx.SaveChangesAsync();
 
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, PEMS.Tests.TestSupport.ShippedPermissionSets.NewRoleDefaults);
         var result = await RoleCatalogSeeder.SeedAsync(ctx);
         var again = await RoleCatalogSeeder.SeedAsync(ctx);
 
@@ -220,7 +222,7 @@ public class RoleCatalogTests
     {
         var ctx = PemsDbContextFactory.CreateInMemory("RoleCatalog_perms");
         var access = new AccessControlService(ctx);
-        await new PermissionService(ctx, access).SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
         var before = await ctx.RolePermissions.AsNoTracking().OrderBy(r => r.RolePermissionId)
             .Select(r => new { r.RolePermissionId, r.RoleName, r.ModuleName, r.CanView, r.CanCreate, r.CanEdit, r.CanDelete, r.CanApprove }).ToListAsync();
 
@@ -236,18 +238,23 @@ public class RoleCatalogTests
     public async Task NewRolePermissions_AreSeededOnlyOnCreation_AdminCustomizationSurvivesReseed()
     {
         var ctx = PemsDbContextFactory.CreateInMemory("RoleCatalog_customize");
-        await RoleCatalogSeeder.SeedAsync(ctx);
+        async Task StartAsync()   // the sets first, then the catalogue, as the start does
+        {
+            await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, [.. PEMS.Tests.TestSupport.ShippedPermissionSets.NewRoleDefaults, "barcode-defaults"]);
+            await RoleCatalogSeeder.SeedAsync(ctx);
+        }
+        await StartAsync();
 
         var store = RoleCatalog.WarehouseStorekeeper;
         var rows = await ctx.RolePermissions.Where(r => r.RoleName == store).ToListAsync();
-        Assert.Equal(RoleCatalog.Find(store)!.DefaultPermissions!.Length, rows.Count);
+        Assert.Equal(5, rows.Count);
 
         // مدیر یک ردیف را حذف و یکی را تغییر می‌دهد
         ctx.RolePermissions.Remove(rows.Single(r => r.ModuleName == "Barcode"));
         rows.Single(r => r.ModuleName == "StoreRequisition").CanEdit = false;
         await ctx.SaveChangesAsync();
 
-        await RoleCatalogSeeder.SeedAsync(ctx);
+        await StartAsync();
 
         var after = await ctx.RolePermissions.Where(r => r.RoleName == store).ToListAsync();
         Assert.DoesNotContain(after, r => r.ModuleName == "Barcode");                  // حذفِ مدیر زنده نشد
@@ -300,7 +307,7 @@ public class RoleCatalogTests
 
         // Manager: تأیید بله، ایجاد خیر
         Assert.True(await perm.HasPermissionAsync(manager, "StoreRequisition", "Approve"));
-        Assert.False(await perm.HasPermissionAsync(manager, "StoreRequisition", "Create"));
+        Assert.True(await perm.HasPermissionAsync(manager, "StoreRequisition", "Create"));   // SCRUM-1348: from the action rows, which the start always added and this test left out before
         Assert.False(await perm.HasPermissionAsync(manager, "IRN", "Approve"));
 
         // هیچ‌کدام: Work Order، Permit، مدیریت گردش‌کار، Setup، Contracts

@@ -35,8 +35,7 @@ public class AccessControlParityTests
         var permissionService = new PermissionService(ctx, accessControl);
         var roleModuleActionService = new RoleModuleActionService(ctx, accessControl);
 
-        await permissionService.SeedDefaultsAsync();
-        await roleModuleActionService.SeedDefaultsAsync();
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
         var services = new ServiceCollection();
         services.AddSingleton(ctx);

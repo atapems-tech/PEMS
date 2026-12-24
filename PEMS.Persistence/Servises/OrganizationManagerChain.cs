@@ -28,7 +28,7 @@ public static class OrganizationManagerChain
         result.Path.Add("Employee: " + (emp == null ? "#" + employeeId : (emp.FirstName + " " + emp.LastName).Trim()));
 
         var primaries = (await ctx.EmployeeAssignments.AsNoTracking().Where(a => a.EmployeeId == employeeId && a.IsActive && a.IsPrimary).ToListAsync(ct))
-            .Where(a => OrganizationValidationService.IsEffective(a, now)).ToList();
+            .Where(a => a.IsEffective(now)).ToList();
         if (primaries.Count == 0) return Fail(OrganizationIssueCodes.EmployeeNoPrimaryPosition, "The employee has no effective primary position.");
         if (primaries.Count > 1) return Fail(OrganizationIssueCodes.MultiplePrimaryPositions, "The employee has more than one effective primary position.");
 
@@ -59,7 +59,7 @@ public static class OrganizationManagerChain
         result.ResolvedPositionId = current;
 
         var all = await ctx.EmployeeAssignments.AsNoTracking().Where(a => a.PositionId == current && a.IsActive).ToListAsync(ct);
-        var holders = all.Where(a => OrganizationValidationService.IsEffective(a, now)).Select(a => a.EmployeeId).Distinct().ToList();
+        var holders = all.Where(a => a.IsEffective(now)).Select(a => a.EmployeeId).Distinct().ToList();
         if (holders.Count == 0)
             return Fail(all.Count == 0 ? OrganizationIssueCodes.ParentPositionVacant : OrganizationIssueCodes.AssignmentExpired,
                 all.Count == 0 ? $"Position '{PName(current)}' is vacant." : $"The assignment to '{PName(current)}' is outside its validity period.");

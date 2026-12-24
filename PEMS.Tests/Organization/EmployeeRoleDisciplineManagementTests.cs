@@ -321,8 +321,7 @@ public class EmployeeRoleDisciplineManagementTests
         foreach (var r in SystemRoles.All) ctx.Roles.Add(new ApplicationRole(r) { NormalizedName = r.ToUpperInvariant() });
         await ctx.SaveChangesAsync();
         var perm = new PermissionService(ctx, new AccessControlService(ctx));
-        await perm.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults", "assets-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults");
         var services = new ServiceCollection(); services.AddSingleton(ctx);
         await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());     // legacy matrix -> grants, as at startup
         // exactly what the sidebar evaluates
@@ -343,8 +342,7 @@ public class EmployeeRoleDisciplineManagementTests
         foreach (var roleName in SystemRoles.All) ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
         await ctx.SaveChangesAsync();
         var access = new AccessControlService(ctx);
-        await new PermissionService(ctx, access).SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults", "assets-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx, "documents-defaults");
         await RoleCatalogSeeder.SeedAsync(ctx);
         return (ctx, access, new NavigationVisibilityResolver(new NavigationVisibilityOverrideService(ctx), access));
     }

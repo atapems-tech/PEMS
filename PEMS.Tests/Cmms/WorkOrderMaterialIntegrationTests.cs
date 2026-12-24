@@ -28,7 +28,7 @@ public class WorkOrderMaterialIntegrationTests : WorkOrderGovernanceTestBase
         await Ctx.SaveChangesAsync();
 
         var ctl = new WorkOrderController(Ctx, new FakeCurrentUserService { UserId = 90, Roles = Executor.Roles.ToList() }, new PermissionService(Ctx, AccessControl),
-            null!, null!, PhaseAccess).WithTempData().As(this, Executor);
+            null!, PhaseAccess).WithTempData().As(this, Executor);
 
         decimal OnHand() => Ctx.MaterialStocks.AsNoTracking().Single().OnHandQuantity;
 
