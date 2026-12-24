@@ -16,7 +16,7 @@ public sealed class StagedImportTests
                   "Mechanical,ME-01,\"Pumps, Centrifugal\",\"Sulzer \"\"AG\"\"\",Switzerland\r\n" +
                   "Electrical,EL-02,Switchgear,Siemens,Germany\r\n";
         using var ms = new MemoryStream(Encoding.UTF8.GetBytes(csv));
-        var rows = StagedImportParser.Read(ms, ".csv", skipRows: 1, maxRows: 100);
+        var rows = FirstImportReader.Read(ms, ".csv", skipRows: 1, maxRows: 100);
 
         Assert.Equal(2, rows.Count);
         Assert.Equal(2, rows[0].RowNumber);
@@ -41,13 +41,13 @@ public sealed class StagedImportTests
         wb.SaveAs(ms);
         ms.Position = 0;
 
-        var rows = StagedImportParser.Read(ms, ".xlsx", skipRows: 1, maxRows: 10);
+        var rows = FirstImportReader.Read(ms, ".xlsx", skipRows: 1, maxRows: 10);
         Assert.Equal(2, rows.Count);
         Assert.Equal("Yokogawa", rows[0].Cells["CompanyName"]);
         Assert.Equal("Flowserve", rows[1].Cells["CompanyName"]);
 
         ms.Position = 0;
-        Assert.Throws<InvalidOperationException>(() => StagedImportParser.Read(ms, ".xlsx", skipRows: 1, maxRows: 1));
+        Assert.Throws<InvalidOperationException>(() => FirstImportReader.Read(ms, ".xlsx", skipRows: 1, maxRows: 1));
     }
 
     [Fact]

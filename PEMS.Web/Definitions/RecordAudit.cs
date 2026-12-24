@@ -217,9 +217,9 @@ public static class RecordAudit
         return new SplitInsert(baseSql, childSql, numberColumn is null ? null : numberInBase ? "base" : "child");
     }
 
-    /// <summary>SCRUM-1250 (P1): runs <see cref="SplitInsertPlan"/> and writes ONE audit row (unless <paramref name="audit"/> is false); the output as <see cref="InsertAsync"/> gives it (<c>id</c>, then the number).</summary>
+    /// <summary>SCRUM-1250 (P1): runs <see cref="SplitInsertPlan"/> and writes ONE audit row; the output as <see cref="InsertAsync"/> gives it (<c>id</c>, then the number).</summary>
     internal static Task<Dictionary<string, object?>> InsertSplitAsync(PEMSDbContext db, RecordType type, AdoptedTable table, IReadOnlyList<string> columns, IReadOnlyList<string> values, IReadOnlyList<object?> parameters,
-        string? numberColumn, string? numberName, bool audit, string? userName, CancellationToken ct)
+        string? numberColumn, string? numberName, string? userName, CancellationToken ct)
         => TogetherAsync(db, async () =>
         {
             var plan = SplitInsertPlan(table, columns, values, "@p" + parameters.Count.ToString(CultureInfo.InvariantCulture), numberColumn);
@@ -229,7 +229,7 @@ public static class RecordAudit
             if (plan.NumberFrom == "child") inserted[numberName!] = (await RecordDb.RowsAsync(db, plan.ChildSql, withId, ["number"], ct))[0]["number"];
             else await RecordDb.ExecuteAsync(db, plan.ChildSql, withId, ct);
             if (plan.NumberFrom == "base") inserted[numberName!] = first["number"];
-            if (audit) await WriteAsync(db, [new RecordAuditRow(EntityOf(type), Text(inserted["id"]), "Insert", null)], userName, ct);
+            await WriteAsync(db, [new RecordAuditRow(EntityOf(type), Text(inserted["id"]), "Insert", null)], userName, ct);
             return inserted;
         }, ct);
 

@@ -461,16 +461,15 @@ public static class RecordWrites
     }
 
     /// <summary>
-    /// Inserts one row and writes its new id (and the number of a numbered field left empty) back into <paramref name="row"/>. SCRUM-1004: shared by record.create and record.createFrom;
-    /// <see cref="RecordCreateAction.InsertAsync"/> forwards here. Never refuses (null). SCRUM-1250: with its audit row (<see cref="RecordAudit"/>), unless <paramref name="audit"/> is false (a
-    /// working row of the engine that is no record of its own).
+    /// Inserts one row and writes its new id (and the number of a numbered field left empty) back into <paramref name="row"/>. SCRUM-1004: shared by record.create and record.createFrom.
+    /// Never refuses (null). SCRUM-1250: with its audit row (<see cref="RecordAudit"/>).
     /// </summary>
     internal static async Task<ActionOutcome?> InsertAsync(PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct,
-        IReadOnlyDictionary<string, string>? tokens = null, bool audit = true)
+        IReadOnlyDictionary<string, string>? tokens = null)
     {
         // SCRUM-1250 (P3, P4): a field stored in a side row or in link rows is written after the record's own row, in one transaction with it
         if (RecordSideRows.Any(type, row) && db.Database.CurrentTransaction is null)
-            return await RecordTransaction.RunAsync(db, () => InsertAsync(db, type, row, userName, ct, tokens, audit), _ => true, ct);
+            return await RecordTransaction.RunAsync(db, () => InsertAsync(db, type, row, userName, ct, tokens), _ => true, ct);
         // SCRUM-35: a numbered field left empty gets the next number of its pattern inside the insert (one statement, update lock)
         var numbered = type.Fields.FirstOrDefault(f => f.Numbering is not null && row.GetValueOrDefault(f.Name) is null or "");
         foreach (var f in type.Fields.Where(f => f.Rollup is { Measure: "count" or "sum" }))
@@ -514,15 +513,35 @@ public static class RecordWrites
         var sql = $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) OUTPUT {output} VALUES ({string.Join(", ", values)});";
         var names = numbered is null ? new[] { "id" } : new[] { "id", numbered.Name };
         var inserted = type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is { Parts: not null } split   // SCRUM-1250 (P1): the base row, then the child row
-            ? await RecordAudit.InsertSplitAsync(db, type, split, columns, values, parameters, numbered is null ? null : RecordSql.Column(type, numbered.Name), numbered?.Name, audit, userName, ct)
-            : audit ? await RecordAudit.InsertAsync(db, type, sql, parameters, names, userName, ct) : (await RecordDb.RowsAsync(db, sql, parameters, names, ct))[0];
+            ? await RecordAudit.InsertSplitAsync(db, type, split, columns, values, parameters, numbered is null ? null : RecordSql.Column(type, numbered.Name), numbered?.Name, userName, ct)
+            : await RecordAudit.InsertAsync(db, type, sql, parameters, names, userName, ct);
         row["id"] = Convert.ToInt32(inserted["id"], CultureInfo.InvariantCulture);
         if (numbered is not null) row[numbered.Name] = inserted[numbered.Name];
         await RecordSideRows.WriteAsync(db, type, (int)row["id"]!, row, userName, ct);   // SCRUM-1250 (P3, P4)
         return null;
     }
 
-    /// <summary>The UPDATE of the changed fields with the stamps; the number of rows changed (0 when the row is gone).</summary>
+    /// <summary>
+    /// SCRUM-1379: inserts working rows of the engine (the lines of a staged file) in their order, many in one statement. They are no records of their own, so they have no number and no audit row
+    /// (SCRUM-1250); every row names the same fields.
+    /// </summary>
+    internal static async Task InsertWorkRowsAsync(PEMSDbContext db, RecordType type, IReadOnlyList<Dictionary<string, object?>> rows, string? userName, CancellationToken ct)
+    {
+        if (rows.Count == 0) return;
+        var names = rows[0].Keys.ToList();
+        var columns = string.Join(", ", names.Select(n => RecordSql.Column(type, n)).Prepend(RecordSql.Sys(type, "createdBy")));
+        foreach (var part in rows.Chunk(2000 / names.Count))   // SQL Server takes at most 2100 parameters
+        {
+            var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(userName) };
+            var values = part.Select(row => "(" + string.Join(", ", names.Select(n =>
+            {
+                parameters.Add(row[n]);
+                return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture);
+            }).Prepend("@p0")) + ")").ToList();
+            await RecordDb.ExecuteAsync(db, $"INSERT INTO {RecordSql.Quoted(type.Key)} ({columns}) VALUES {string.Join(", ", values)};", parameters, ct);
+        }
+    }
+
     /// <summary>
     /// SCRUM-1302 (E1-A6 part b, A9): the number of a model's numbered field left empty. An active admin numbering scheme for the model key (<see cref="PEMS.Application.Interfaces.INumberingService.ResolveNumberAsync"/>,
     /// which answers empty when there is none) gives it; otherwise the pattern's lookup tokens are read (the field of the row each lookup points to) for the insert's prefix. A token
