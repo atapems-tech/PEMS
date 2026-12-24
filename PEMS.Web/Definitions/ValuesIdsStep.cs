@@ -12,9 +12,9 @@ namespace PEMS.Web.Definitions;
 //   { "as": "to", "handler": "values.ids", "values": { "group": "step:group.employees" },
 //     "parameters": { "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "from": [ "toEmployeeIds", "group" ],
 //       "typed": { "file": "recipientList", "by": [ "PersonnelCode", "Email", "{FirstName} {LastName}" ], "unmatched": { "fa": "...{count}...{names}", "en": "..." } },
-//       "notIn": [ "ccEmployeeIds" ], "repeated": { "fa": "...{names}", "en": "..." }, "max": 500 } }
+//       "except": [ "ownerId" ], "notIn": [ "ccEmployeeIds" ], "repeated": { "fa": "...{names}", "en": "..." }, "max": 500 } }
 // from: the values that hold ids ("3,7"), each id once, in that order. typed: a posted text file with one name a line (also ; , and tab part them); a name is a row when exactly one active row has it
-// in one of the forms of by (any case); a name of none or of more refuses the action with unmatched ({count}, {names}: the first twenty). notIn: other posted lists that may not hold one of the ids
+// in one of the forms of by (any case); a name of none or of more refuses the action with unmatched ({count}, {names}: the first twenty). except: other posted lists whose ids are left out. notIn: other posted lists that may not hold one of the ids
 // (repeated, {names}). Every id is an active row of the target. The step returns ids, count, first (the first id) and names (the labels, in order). It writes nothing and has no right of its own.
 
 public sealed class ValuesIdsStep(IServiceScopeFactory scopes, EntityCatalog catalog) : IActionHandler, IStepResultKeys
@@ -51,6 +51,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes, EntityCatalog cat
                 foreach (var form in EntityJson.Names(typed["by"])) Readable(form, "/typed/by");
             }
         }
+        if (parameters?["except"] is { } left && EntityJson.Names(left).Count is 0 or > MaxFrom) errors.Add(new("/except", "wrong-type", "Def_Err_Type", $"except names 1 to {MaxFrom} posted lists whose ids are left out."));
         if ((parameters?["notIn"] is null) != (parameters?["repeated"] is null) || parameters?["notIn"] is { } other && EntityJson.Names(other).Count is 0 or > MaxFrom)
             errors.Add(new("/notIn", "wrong-type", "Def_Err_Type", "notIn names posted lists and comes with repeated, the text of the refusal."));
         if (parameters?["repeated"] is { } repeated) DataSourceDefinitionKind.CheckLabel(repeated, "/repeated", errors);
@@ -118,6 +119,8 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes, EntityCatalog cat
             if (unmatched.Count > 0) return Refuse(typed["unmatched"], unmatched, unmatched.Count);
             ids = ids.Concat(found).Distinct().ToList();
         }
+        var leftOut = EntityJson.Names(p["except"]).SelectMany(f => Ids(invocation.Values.GetValueOrDefault(f))).ToHashSet();
+        ids.RemoveAll(leftOut.Contains);
         var most = p["max"] is JsonValue mv && mv.TryGetValue<int>(out var max) ? max : MaxIds;
         if (ids.Count > most) return ActionOutcome.Refused(TranslatableText.Of(("en", $"At most {most} items can be chosen."), ("fa", $"حداکثر {most} مورد را می‌توان انتخاب کرد.")));
 

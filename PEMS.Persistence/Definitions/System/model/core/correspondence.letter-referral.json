@@ -579,6 +579,48 @@
           }
         }
       }
-    }
+    },
+    "reminders": [
+      {
+        "name": "referral-overdue",
+        "daily": "LetterReminders:Enabled",
+        "where": {
+          "status": {
+            "ne": "Completed"
+          },
+          "due-date": {
+            "lt": "$now"
+          },
+          "exists": {
+            "model": "correspondence.letter",
+            "match": {
+              "id": "letter"
+            },
+            "where": {
+              "is-active": true,
+              "status": {
+                "notIn": [
+                  "Closed",
+                  "Rejected"
+                ]
+              }
+            }
+          }
+        },
+        "to": [
+          "employee",
+          "letter.registered-by"
+        ],
+        "title": {
+          "fa": "Reminder: referral overdue",
+          "en": "Reminder: referral overdue"
+        },
+        "message": {
+          "fa": "{letter.letter-number} - {letter.subject}: overdue since {due-date}",
+          "en": "{letter.letter-number} - {letter.subject}: overdue since {due-date}"
+        },
+        "url": "/p/letter-details?id={letter}"
+      }
+    ]
   }
 }

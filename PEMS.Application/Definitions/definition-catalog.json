@@ -401,6 +401,10 @@
       "maxFileMb": { "type": "number", "description": { "en": "The largest file, in megabytes.", "fa": "بیشترین اندازه فایل به مگابایت." } }
     } },
     "action:record.attach": { "type": "object", "description": { "en": "The parameters of the action handler record.attach.", "fa": "پارامترهای هندلر کنش record.attach." }, "properties": {
+      "role": { "type": "string", "description": { "en": "What the file is of the record, stored with it.", "fa": "نقش فایل در رکورد که همراه آن ذخیره می‌شود." } },
+      "official": { "type": "boolean", "description": { "en": "Marks the file as the official one.", "fa": "فایل را رسمی علامت می‌زند." } },
+      "hash": { "type": "boolean", "description": { "en": "Stores the SHA-256 of the content.", "fa": "SHA-256 محتوا را ذخیره می‌کند." } },
+      "maxFiles": { "type": "integer", "description": { "en": "The most files of one post.", "fa": "بیشترین تعداد فایل در یک ارسال." } },
       "multiple": { "type": "boolean", "description": { "en": "Stores every file of the field.", "fa": "همه‌ی فایل‌های فیلد را ذخیره می‌کند." } },
       "optional": { "type": "boolean", "description": { "en": "Does nothing when no file was posted.", "fa": "اگر فایلی ارسال نشده باشد کاری نمی‌کند." } },
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
@@ -434,6 +438,7 @@
       "palette": { "type": "array", "items": { "$ref": "#/inputs/model.palette.action" }, "description": { "en": "The command palette actions of the model.", "fa": "کنش‌های پالت فرمان مدل." } }
     } },
     "model.field": { "type": "object", "description": { "en": "The inputs of model.field.", "fa": "ورودی‌های model.field." }, "properties": {
+      "numberingWhen": { "type": "array", "description": { "en": "Other number patterns, by the values of fields: a list of { when, numbering }.", "fa": "الگوهای دیگرِ شماره بر پایه‌ی مقدار فیلدها: فهرستی از { when, numbering }." } },
       "derived": { "type": "boolean", "description": { "en": "False leaves the field out of the derived pages, forms and exports; the definitions that name it still read it.", "fa": "مقدار false فیلد را از صفحه‌ها، فرم‌ها و خروجی‌های خودکار کنار می‌گذارد؛ تعریف‌هایی که نامش را ببرند همچنان آن را می‌خوانند." } },
       "slug": { "type": "string", "description": { "en": "The field's slug (a model of the new shape).", "fa": "نامک فیلد (مدل با شکل جدید)." } },
       "type": { "type": "string", "description": { "en": "The value type: text, number, date, bool, choice, lookup and the others the model engine knows.", "fa": "نوع مقدار: text، number، date، bool، choice، lookup و انواع دیگری که موتور مدل می‌شناسد." } },
@@ -794,6 +799,7 @@
       "separator": { "type": "string", "description": { "en": "The text between the texts of a list.", "fa": "متن میان متن‌های list." } }
     } },
     "reminder": { "type": "object", "description": { "en": "The inputs of reminder.", "fa": "ورودی‌های reminder." }, "properties": {
+      "daily": { "description": { "en": "False: only reminders.run sends it. A text: the app setting that turns its daily run on.", "fa": "مقدار false: فقط reminders.run آن را می‌فرستد. متن: تنظیمی از برنامه که اجرای روزانه‌ی آن را روشن می‌کند." } },
       "name": { "description": { "en": "The name of the part.", "fa": "نام این بخش." } },
       "when": { "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } },
       "to": { "description": { "en": "The end: the status reached, the field written, or who is told.", "fa": "پایان: وضعیتی که به آن می‌رسد، فیلدی که نوشته می‌شود، یا کسی که خبردار می‌شود." } },
@@ -1115,11 +1121,17 @@
       "function": { "description": { "en": "The name of a named function (module.name).", "fa": "نام یک تابع نام‌دار (module.name)." } }
     } },
     "flow.timer": { "type": "object", "description": { "en": "The inputs of flow.timer.", "fa": "ورودی‌های flow.timer." }, "properties": {
+      "where": { "description": { "en": "The rows that take the transition, in place of a status; param:cutoff is now minus the age.", "fa": "ردیف‌هایی که جابه‌جایی را انجام می‌دهند، به‌جای وضعیت؛ param:cutoff یعنی اکنون منهای سن." } },
+      "age": { "$ref": "#/inputs/flow.timer.age", "description": { "en": "The age of a timer with a where.", "fa": "سنِ زمان‌سنجِ دارای where." } },
       "status": { "description": { "en": "The status the part applies to.", "fa": "وضعیتی که این بخش به آن اعمال می‌شود." } },
       "afterHours": { "description": { "en": "Hours after which the timer fires.", "fa": "ساعت‌هایی که پس از آن زمان‌سنج عمل می‌کند." } },
       "repeatHours": { "description": { "en": "Hours between repeats.", "fa": "ساعت‌های میان تکرارها." } },
       "notify": { "$ref": "#/inputs/flow.timer.notify", "description": { "en": "Who is told, and with which text.", "fa": "به چه کسی و با چه متنی خبر داده می‌شود." } },
       "transition": { "description": { "en": "The transition taken or named.", "fa": "جابه‌جایی‌ای که انجام یا نام برده می‌شود." } }
+    } },
+    "flow.timer.age": { "type": "object", "description": { "en": "The age of the rows of a timer.", "fa": "سنِ ردیف‌های یک زمان‌سنج." }, "properties": {
+      "setting": { "type": "string", "description": { "en": "The app setting with a whole number; missing or 0 turns the timer off.", "fa": "تنظیمی از برنامه با یک عدد صحیح؛ نبودن یا ۰ زمان‌سنج را خاموش می‌کند." } },
+      "unit": { "type": "string", "enum": ["years", "months", "days"], "description": { "en": "Years, months or days.", "fa": "سال، ماه یا روز." } }
     } },
     "flow.timer.notify": { "type": "object", "description": { "en": "The inputs of flow.timer.notify.", "fa": "ورودی‌های flow.timer.notify." }, "properties": {
       "roles": { "description": { "en": "The roles: declared, or allowed for this part.", "fa": "نقش‌ها: اعلام‌شده، یا مجاز برای این بخش." } },
@@ -1564,9 +1576,13 @@
       "targetLabel": { "type": "string", "description": { "en": "How a row is named: a property or a template.", "fa": "نام هر ردیف: یک ویژگی یا یک الگو." } },
       "from": { "type": "array", "description": { "en": "The values that hold ids, in order.", "fa": "مقدارهایی که شناسه دارند، به ترتیب." } },
       "typed": { "type": "object", "description": { "en": "A posted text file of names: file, by, unmatched.", "fa": "فایل متنی نام‌ها: file، by، unmatched." } },
+      "except": { "type": "array", "description": { "en": "Other lists whose ids are left out.", "fa": "فهرست‌های دیگری که شناسه‌هایشان کنار گذاشته می‌شود." } },
       "notIn": { "type": "array", "description": { "en": "Other lists that may not hold one of the ids.", "fa": "فهرست‌های دیگری که نباید این شناسه‌ها را داشته باشند." } },
       "repeated": { "type": "object", "description": { "en": "The refusal when an id is in one of them.", "fa": "متن رد وقتی شناسه‌ای در یکی از آن‌ها باشد." } },
       "max": { "type": "integer", "description": { "en": "The most ids.", "fa": "بیشترین تعداد شناسه." } }
+    } },
+    "action:reminders.run": { "type": "object", "description": { "en": "The parameters of the action handler reminders.run.", "fa": "پارامترهای هندلر کنش reminders.run." }, "properties": {
+      "recordTypes": { "type": "array", "description": { "en": "The models whose reminders are sent now.", "fa": "مدل‌هایی که یادآورهایشان اکنون فرستاده می‌شود." } }
     } },
     "action:action.run": { "type": "object", "description": { "en": "The parameters of the action handler action.run.", "fa": "پارامترهای هندلر کنش action.run." }, "properties": {
       "action": { "type": "string", "description": { "en": "The key of the action to run.", "fa": "کلید کنشی که اجرا می‌شود." } }

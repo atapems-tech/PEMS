@@ -28,7 +28,8 @@
         // SCRUM-1250 (wave 2, P10)
         addWorkingDays: [2, 3], now: [0, 0], left: [2, 2], right: [2, 2], padLeft: [2, 3], digits: [1, 1], collapse: [1, 1], plainText: [1, 1],
         before: [2, 2], after: [2, 2], matches: [2, 2], isUrl: [1, 1], hasRole: [1, 1], hasPermission: [1, 1],
-        addHours: [2, 2]   // SCRUM-1250 (wave 3)
+        addHours: [2, 2],   // SCRUM-1250 (wave 3)
+        replace: [3, 3]   // SCRUM-1350
     };
     var WEEK = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
@@ -410,6 +411,11 @@
                     return str(a[0], 'padLeft').padStart(width, pad);
                 }
                 case 'digits': return a[0] === null ? null : str(a[0], 'digits').replace(/[^0-9]/g, '');
+                case 'replace': {   // SCRUM-1350: every occurrence, case counts; an empty search text changes nothing
+                    if (a[0] === null) return null;
+                    var rin = str(a[0], 'replace'), rfind = str(a[1], 'replace');
+                    return rfind.length === 0 ? rin : rin.split(rfind).join(str(a[2], 'replace'));
+                }
                 case 'fillTokens': case 'fillTokensHtml': {   // SCRUM-1080: as the server engine
                     if (a[0] === null) return null;
                     if (a.length % 2 === 0) throw new ExprError('arity', n.name + ' needs a text and then pairs of a name and a value.');

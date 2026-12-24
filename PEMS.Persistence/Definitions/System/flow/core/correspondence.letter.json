@@ -1760,6 +1760,791 @@
           }
         ],
         "inbox": false
+      },
+      {
+        "slug": "arrive",
+        "title": {
+          "fa": "رسیدن نامه‌ی وارده",
+          "en": "Arrival of an incoming letter"
+        },
+        "from": [
+          "registered"
+        ],
+        "to": "registered",
+        "gate": "author",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "members": {
+                  "model": "correspondence.letter-referral",
+                  "match": {
+                    "letter": "id"
+                  },
+                  "employee": "employee",
+                  "where": {
+                    "employee": {
+                      "isNull": false
+                    }
+                  }
+                }
+              }
+            ],
+            "title": {
+              "fa": "نامه‌ای به شما ارجاع شد",
+              "en": "نامه‌ای به شما ارجاع شد"
+            },
+            "text": {
+              "fa": "{letter-number} - {subject} (response required by {response-due-date})",
+              "en": "{letter-number} - {subject} (response required by {response-due-date})"
+            },
+            "link": "/Letter/Details/{id}",
+            "when": "values['response-required'] == true and not isEmpty(values['response-due-date'])"
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "members": {
+                  "model": "correspondence.letter-referral",
+                  "match": {
+                    "letter": "id"
+                  },
+                  "employee": "employee",
+                  "where": {
+                    "employee": {
+                      "isNull": false
+                    }
+                  }
+                }
+              }
+            ],
+            "title": {
+              "fa": "نامه‌ای به شما ارجاع شد",
+              "en": "نامه‌ای به شما ارجاع شد"
+            },
+            "text": {
+              "fa": "{letter-number} - {subject}",
+              "en": "{letter-number} - {subject}"
+            },
+            "link": "/Letter/Details/{id}",
+            "when": "values['response-required'] != true or isEmpty(values['response-due-date'])"
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "members": {
+                  "model": "correspondence.letter-recipient",
+                  "match": {
+                    "letter": "id"
+                  },
+                  "employee": "employee",
+                  "where": {
+                    "type": "Cc",
+                    "employee": {
+                      "isNull": false
+                    }
+                  }
+                }
+              }
+            ],
+            "title": {
+              "fa": "New letter received",
+              "en": "New letter received"
+            },
+            "text": {
+              "fa": "{letter-number} - {subject} (response required by {response-due-date})",
+              "en": "{letter-number} - {subject} (response required by {response-due-date})"
+            },
+            "link": "/Letter/Details/{id}",
+            "when": "values['response-required'] == true and not isEmpty(values['response-due-date'])"
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "members": {
+                  "model": "correspondence.letter-recipient",
+                  "match": {
+                    "letter": "id"
+                  },
+                  "employee": "employee",
+                  "where": {
+                    "type": "Cc",
+                    "employee": {
+                      "isNull": false
+                    }
+                  }
+                }
+              }
+            ],
+            "title": {
+              "fa": "New letter received",
+              "en": "New letter received"
+            },
+            "text": {
+              "fa": "{letter-number} - {subject}",
+              "en": "{letter-number} - {subject}"
+            },
+            "link": "/Letter/Details/{id}",
+            "when": "values['response-required'] != true or isEmpty(values['response-due-date'])"
+          },
+          {
+            "kind": "personal-rules",
+            "model": "correspondence.routing-rule",
+            "where": {
+              "active": true
+            },
+            "rules": {
+              "owner": "owner",
+              "order": "sort-order",
+              "to": [
+                {
+                  "members": {
+                    "model": "correspondence.letter-recipient",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "employee": "employee",
+                    "where": {
+                      "employee": {
+                        "isNull": false
+                      }
+                    }
+                  }
+                },
+                {
+                  "employee": "receiver-employee"
+                },
+                {
+                  "members": {
+                    "model": "correspondence.letter-referral",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "employee": "employee",
+                    "where": {
+                      "employee": {
+                        "isNull": false
+                      }
+                    }
+                  }
+                }
+              ],
+              "when": "(not isEmpty(row['letter-type']) or not isEmpty(row['priority']) or not isEmpty(row['category']) or not isEmpty(row['project']) or not isEmpty(row['discipline']) or not isEmpty(row['sender-contains']) or not isEmpty(row['subject-contains'])) and (isEmpty(row['letter-type']) or lower(trim(text(row['letter-type']))) == lower(trim(text(coalesce(record['letter-type'], ''))))) and (isEmpty(row['priority']) or lower(trim(text(row['priority']))) == lower(trim(text(coalesce(record['priority'], ''))))) and (isEmpty(row['category']) or lower(trim(text(row['category']))) == lower(trim(text(coalesce(record['category'], ''))))) and (isEmpty(row['project']) or lower(trim(text(row['project']))) == lower(trim(text(coalesce(record['project'], ''))))) and (isEmpty(row['discipline']) or lower(trim(text(row['discipline']))) == lower(trim(text(coalesce(record['discipline'], ''))))) and (isEmpty(trim(row['sender-contains'])) or contains(lower(coalesce(record.sender, '')), lower(trim(row['sender-contains'])))) and (isEmpty(trim(row['subject-contains'])) or contains(lower(coalesce(record.subject, '')), lower(trim(row['subject-contains']))))",
+              "lookups": {
+                "tag": "apply-tag"
+              },
+              "then": [
+                {
+                  "kind": "create-record",
+                  "when": "lookups.tag != null and lookups.tag['is-active'] == true and (isEmpty(lookups.tag.owner) or lookups.tag.owner == user.id)",
+                  "model": "correspondence.letter-tag",
+                  "field": "letter",
+                  "key": [
+                    "tag"
+                  ],
+                  "onExisting": "keep",
+                  "values": {
+                    "tag": "row['apply-tag']"
+                  }
+                },
+                {
+                  "kind": "create-record",
+                  "when": "row.star == true",
+                  "model": "correspondence.letter-star",
+                  "field": "letter",
+                  "key": [
+                    "user"
+                  ],
+                  "onExisting": "keep",
+                  "values": {
+                    "user": "user.id"
+                  }
+                },
+                {
+                  "kind": "create-record",
+                  "when": "not isEmpty(row['refer-to'])",
+                  "subordinate": "refer-to",
+                  "model": "correspondence.letter-referral",
+                  "field": "letter",
+                  "key": [
+                    "employee"
+                  ],
+                  "onExisting": "keep",
+                  "values": {
+                    "employee": "row['refer-to']",
+                    "instructions": "row.instruction",
+                    "status": "'Pending'",
+                    "is-read": "false",
+                    "referred-by": "user.fullName + ' (قانون خودکار)'"
+                  },
+                  "after": [
+                    {
+                      "kind": "notify",
+                      "to": [
+                        {
+                          "employee": "employee"
+                        }
+                      ],
+                      "about": "letter",
+                      "title": {
+                        "fa": "نامه‌ای به شما ارجاع شد",
+                        "en": "نامه‌ای به شما ارجاع شد"
+                      },
+                      "text": {
+                        "fa": "{letter-number} - {subject}",
+                        "en": "{letter-number} - {subject}"
+                      },
+                      "link": "/Letter/Details/{id}"
+                    }
+                  ]
+                },
+                {
+                  "kind": "update-records",
+                  "when": "not isEmpty(row['refer-to'])",
+                  "subordinate": "refer-to",
+                  "model": "correspondence.letter",
+                  "match": {
+                    "id": "id"
+                  },
+                  "where": {
+                    "letter-type": "Incoming",
+                    "status": "Registered"
+                  },
+                  "set": {
+                    "status": "'Referred'"
+                  }
+                }
+              ],
+              "set": {
+                "match-count": "coalesce(row['match-count'], 0) + 1",
+                "last-matched": "now()"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "slug": "arrive-referred",
+        "title": {
+          "fa": "رسیدن نامه‌ی وارده با مسئول",
+          "en": "Arrival of an incoming letter with an owner"
+        },
+        "from": [
+          "referred"
+        ],
+        "to": "referred",
+        "gate": "author",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "members": {
+                  "model": "correspondence.letter-referral",
+                  "match": {
+                    "letter": "id"
+                  },
+                  "employee": "employee",
+                  "where": {
+                    "employee": {
+                      "isNull": false
+                    }
+                  }
+                }
+              }
+            ],
+            "title": {
+              "fa": "نامه‌ای به شما ارجاع شد",
+              "en": "نامه‌ای به شما ارجاع شد"
+            },
+            "text": {
+              "fa": "{letter-number} - {subject} (response required by {response-due-date})",
+              "en": "{letter-number} - {subject} (response required by {response-due-date})"
+            },
+            "link": "/Letter/Details/{id}",
+            "when": "values['response-required'] == true and not isEmpty(values['response-due-date'])"
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "members": {
+                  "model": "correspondence.letter-referral",
+                  "match": {
+                    "letter": "id"
+                  },
+                  "employee": "employee",
+                  "where": {
+                    "employee": {
+                      "isNull": false
+                    }
+                  }
+                }
+              }
+            ],
+            "title": {
+              "fa": "نامه‌ای به شما ارجاع شد",
+              "en": "نامه‌ای به شما ارجاع شد"
+            },
+            "text": {
+              "fa": "{letter-number} - {subject}",
+              "en": "{letter-number} - {subject}"
+            },
+            "link": "/Letter/Details/{id}",
+            "when": "values['response-required'] != true or isEmpty(values['response-due-date'])"
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "members": {
+                  "model": "correspondence.letter-recipient",
+                  "match": {
+                    "letter": "id"
+                  },
+                  "employee": "employee",
+                  "where": {
+                    "type": "Cc",
+                    "employee": {
+                      "isNull": false
+                    }
+                  }
+                }
+              }
+            ],
+            "title": {
+              "fa": "New letter received",
+              "en": "New letter received"
+            },
+            "text": {
+              "fa": "{letter-number} - {subject} (response required by {response-due-date})",
+              "en": "{letter-number} - {subject} (response required by {response-due-date})"
+            },
+            "link": "/Letter/Details/{id}",
+            "when": "values['response-required'] == true and not isEmpty(values['response-due-date'])"
+          },
+          {
+            "kind": "notify",
+            "to": [
+              {
+                "members": {
+                  "model": "correspondence.letter-recipient",
+                  "match": {
+                    "letter": "id"
+                  },
+                  "employee": "employee",
+                  "where": {
+                    "type": "Cc",
+                    "employee": {
+                      "isNull": false
+                    }
+                  }
+                }
+              }
+            ],
+            "title": {
+              "fa": "New letter received",
+              "en": "New letter received"
+            },
+            "text": {
+              "fa": "{letter-number} - {subject}",
+              "en": "{letter-number} - {subject}"
+            },
+            "link": "/Letter/Details/{id}",
+            "when": "values['response-required'] != true or isEmpty(values['response-due-date'])"
+          },
+          {
+            "kind": "personal-rules",
+            "model": "correspondence.routing-rule",
+            "where": {
+              "active": true
+            },
+            "rules": {
+              "owner": "owner",
+              "order": "sort-order",
+              "to": [
+                {
+                  "members": {
+                    "model": "correspondence.letter-recipient",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "employee": "employee",
+                    "where": {
+                      "employee": {
+                        "isNull": false
+                      }
+                    }
+                  }
+                },
+                {
+                  "employee": "receiver-employee"
+                },
+                {
+                  "members": {
+                    "model": "correspondence.letter-referral",
+                    "match": {
+                      "letter": "id"
+                    },
+                    "employee": "employee",
+                    "where": {
+                      "employee": {
+                        "isNull": false
+                      }
+                    }
+                  }
+                }
+              ],
+              "when": "(not isEmpty(row['letter-type']) or not isEmpty(row['priority']) or not isEmpty(row['category']) or not isEmpty(row['project']) or not isEmpty(row['discipline']) or not isEmpty(row['sender-contains']) or not isEmpty(row['subject-contains'])) and (isEmpty(row['letter-type']) or lower(trim(text(row['letter-type']))) == lower(trim(text(coalesce(record['letter-type'], ''))))) and (isEmpty(row['priority']) or lower(trim(text(row['priority']))) == lower(trim(text(coalesce(record['priority'], ''))))) and (isEmpty(row['category']) or lower(trim(text(row['category']))) == lower(trim(text(coalesce(record['category'], ''))))) and (isEmpty(row['project']) or lower(trim(text(row['project']))) == lower(trim(text(coalesce(record['project'], ''))))) and (isEmpty(row['discipline']) or lower(trim(text(row['discipline']))) == lower(trim(text(coalesce(record['discipline'], ''))))) and (isEmpty(trim(row['sender-contains'])) or contains(lower(coalesce(record.sender, '')), lower(trim(row['sender-contains'])))) and (isEmpty(trim(row['subject-contains'])) or contains(lower(coalesce(record.subject, '')), lower(trim(row['subject-contains']))))",
+              "lookups": {
+                "tag": "apply-tag"
+              },
+              "then": [
+                {
+                  "kind": "create-record",
+                  "when": "lookups.tag != null and lookups.tag['is-active'] == true and (isEmpty(lookups.tag.owner) or lookups.tag.owner == user.id)",
+                  "model": "correspondence.letter-tag",
+                  "field": "letter",
+                  "key": [
+                    "tag"
+                  ],
+                  "onExisting": "keep",
+                  "values": {
+                    "tag": "row['apply-tag']"
+                  }
+                },
+                {
+                  "kind": "create-record",
+                  "when": "row.star == true",
+                  "model": "correspondence.letter-star",
+                  "field": "letter",
+                  "key": [
+                    "user"
+                  ],
+                  "onExisting": "keep",
+                  "values": {
+                    "user": "user.id"
+                  }
+                },
+                {
+                  "kind": "create-record",
+                  "when": "not isEmpty(row['refer-to'])",
+                  "subordinate": "refer-to",
+                  "model": "correspondence.letter-referral",
+                  "field": "letter",
+                  "key": [
+                    "employee"
+                  ],
+                  "onExisting": "keep",
+                  "values": {
+                    "employee": "row['refer-to']",
+                    "instructions": "row.instruction",
+                    "status": "'Pending'",
+                    "is-read": "false",
+                    "referred-by": "user.fullName + ' (قانون خودکار)'"
+                  },
+                  "after": [
+                    {
+                      "kind": "notify",
+                      "to": [
+                        {
+                          "employee": "employee"
+                        }
+                      ],
+                      "about": "letter",
+                      "title": {
+                        "fa": "نامه‌ای به شما ارجاع شد",
+                        "en": "نامه‌ای به شما ارجاع شد"
+                      },
+                      "text": {
+                        "fa": "{letter-number} - {subject}",
+                        "en": "{letter-number} - {subject}"
+                      },
+                      "link": "/Letter/Details/{id}"
+                    }
+                  ]
+                },
+                {
+                  "kind": "update-records",
+                  "when": "not isEmpty(row['refer-to'])",
+                  "subordinate": "refer-to",
+                  "model": "correspondence.letter",
+                  "match": {
+                    "id": "id"
+                  },
+                  "where": {
+                    "letter-type": "Incoming",
+                    "status": "Registered"
+                  },
+                  "set": {
+                    "status": "'Referred'"
+                  }
+                }
+              ],
+              "set": {
+                "match-count": "coalesce(row['match-count'], 0) + 1",
+                "last-matched": "now()"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "timers": [
+      {
+        "where": {
+          "status": {
+            "in": [
+              "Registered",
+              "UnderReview",
+              "Referred",
+              "Sent",
+              "Acknowledged",
+              "Issued",
+              "Closed"
+            ]
+          },
+          "letter-date": {
+            "lt": "param:cutoff"
+          },
+          "created-at": {
+            "lt": "param:cutoff"
+          },
+          "$all": [
+            {
+              "$or": [
+                {
+                  "issued-date": {
+                    "null": true
+                  }
+                },
+                {
+                  "issued-date": {
+                    "lt": "param:cutoff"
+                  }
+                }
+              ]
+            },
+            {
+              "$or": [
+                {
+                  "closed-date": {
+                    "null": true
+                  }
+                },
+                {
+                  "closed-date": {
+                    "lt": "param:cutoff"
+                  }
+                }
+              ]
+            },
+            {
+              "$or": [
+                {
+                  "approved-date": {
+                    "null": true
+                  }
+                },
+                {
+                  "approved-date": {
+                    "lt": "param:cutoff"
+                  }
+                }
+              ]
+            },
+            {
+              "$or": [
+                {
+                  "signed-date": {
+                    "null": true
+                  }
+                },
+                {
+                  "signed-date": {
+                    "lt": "param:cutoff"
+                  }
+                }
+              ]
+            },
+            {
+              "$or": [
+                {
+                  "returned-date": {
+                    "null": true
+                  }
+                },
+                {
+                  "returned-date": {
+                    "lt": "param:cutoff"
+                  }
+                }
+              ]
+            },
+            {
+              "$or": [
+                {
+                  "rejected-date": {
+                    "null": true
+                  }
+                },
+                {
+                  "rejected-date": {
+                    "lt": "param:cutoff"
+                  }
+                }
+              ]
+            },
+            {
+              "notExists": {
+                "entity": "Letter",
+                "match": {
+                  "ParentLetterId": "id"
+                },
+                "where": {
+                  "IsActive": true,
+                  "CreatedDate": {
+                    "gte": "param:cutoff"
+                  }
+                }
+              }
+            },
+            {
+              "$or": [
+                {
+                  "response-required": false
+                },
+                {
+                  "status": "Closed"
+                },
+                {
+                  "exists": {
+                    "model": "correspondence.letter",
+                    "match": {
+                      "parent-letter": "id"
+                    },
+                    "where": {
+                      "is-active": true,
+                      "status": {
+                        "in": [
+                          "Issued",
+                          "Sent",
+                          "Acknowledged",
+                          "Closed",
+                          "Registered",
+                          "UnderReview",
+                          "Referred"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "notExists": {
+                "entity": "LetterReferral",
+                "match": {
+                  "LetterId": "id"
+                },
+                "where": {
+                  "Status": {
+                    "ne": "Completed"
+                  }
+                }
+              }
+            },
+            {
+              "notExists": {
+                "entity": "LetterReferral",
+                "match": {
+                  "LetterId": "id"
+                },
+                "where": {
+                  "ReferredDate": {
+                    "gte": "param:cutoff"
+                  }
+                }
+              }
+            },
+            {
+              "notExists": {
+                "entity": "LetterReferral",
+                "match": {
+                  "LetterId": "id"
+                },
+                "where": {
+                  "ReadDate": {
+                    "gte": "param:cutoff"
+                  }
+                }
+              }
+            },
+            {
+              "notExists": {
+                "entity": "LetterReferral",
+                "match": {
+                  "LetterId": "id"
+                },
+                "where": {
+                  "CompletedDate": {
+                    "gte": "param:cutoff"
+                  }
+                }
+              }
+            },
+            {
+              "notExists": {
+                "entity": "LetterReview",
+                "match": {
+                  "LetterId": "id"
+                },
+                "where": {
+                  "CreatedDate": {
+                    "gte": "param:cutoff"
+                  }
+                }
+              }
+            },
+            {
+              "notExists": {
+                "entity": "LetterViewLog",
+                "match": {
+                  "LetterId": "id"
+                },
+                "where": {
+                  "LastViewedDate": {
+                    "gte": "param:cutoff"
+                  }
+                }
+              }
+            },
+            {
+              "notExists": {
+                "entity": "LetterRecipient",
+                "match": {
+                  "LetterId": "id"
+                },
+                "where": {
+                  "ReadDate": {
+                    "gte": "param:cutoff"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "age": {
+          "setting": "LetterReminders:AutoArchiveAfterYears",
+          "unit": "years"
+        },
+        "transition": "archive"
       }
     ]
   }

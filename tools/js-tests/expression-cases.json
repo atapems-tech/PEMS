@@ -753,6 +753,30 @@
    "expect": null
   },
   {
+   "expr": "replace('Dear {Vendor}, {Vendor}!', '{Vendor}', 'Pump Co')",
+   "expect": "Dear Pump Co, Pump Co!"
+  },
+  {
+   "expr": "replace('a.b.c', '.', '')",
+   "expect": "abc"
+  },
+  {
+   "expr": "replace('abc', '', 'x')",
+   "expect": "abc"
+  },
+  {
+   "expr": "replace('abc', 'B', 'x')",
+   "expect": "abc"
+  },
+  {
+   "expr": "replace('a-b', '-', null)",
+   "expect": "ab"
+  },
+  {
+   "expr": "replace(null, 'a', 'b')",
+   "expect": null
+  },
+  {
    "expr": "matches('TSK', '[A-Z][A-Z0-9]{1,9}')",
    "expect": true
   },

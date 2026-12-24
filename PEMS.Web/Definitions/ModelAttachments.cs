@@ -206,9 +206,11 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
     {
         var errors = new List<DefinitionFieldError>();
         foreach (var (name, _) in parameters ?? [])
-            if (!Allowed.Contains(name)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a setting of {HandlerKey}; it takes recordType, id, file, nameField, multiple and optional."));
-        foreach (var name in new[] { "multiple", "optional" })   // SCRUM-1080
+            if (!Allowed.Contains(name)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a setting of {HandlerKey}; it takes recordType, id, file, nameField, multiple, optional, maxFiles, role, official and hash."));
+        foreach (var name in new[] { "multiple", "optional", "official", "hash" })   // SCRUM-1080
             if (parameters?[name] is { } on && !(on is JsonValue onValue && onValue.TryGetValue<bool>(out _))) errors.Add(new("/" + name, "wrong-type", "Def_Err_Type", $"{name} is true or false."));
+        if (parameters?["role"] is { } role && EntityJson.Str(role) is not { Length: > 0 and <= 30 }) errors.Add(new("/role", "wrong-type", "Def_Err_Type", "role is a text of 1 to 30 characters: what the file is of the record."));   // SCRUM-1130
+        if (parameters?["maxFiles"] is { } most && !(most is JsonValue mv && mv.TryGetValue<int>(out var n) && n is >= 1 and <= 100)) errors.Add(new("/maxFiles", "range", "Def_Err_Range", "maxFiles is a whole number from 1 to 100."));
         if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
             errors.Add(new("/recordType", "required", "Def_Err_Required", "recordType is the address of the model (m.x) whose record gets the file."));
         foreach (var name in new[] { "id", "file", "nameField" })
@@ -238,6 +240,8 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         static bool On(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
         var files = (invocation.Files ?? []).Where(f => f.Field == fileField && f.Length > 0).Take(On(p["multiple"]) ? int.MaxValue : 1).ToList();
         if (files.Count == 0) return On(p["optional"]) ? ActionOutcome.Done(returned: new Dictionary<string, string?> { ["attachmentId"] = "" }) : ActionOutcome.Refused(fileField, ModelAttachments.ChooseFile);
+        if (p["maxFiles"] is JsonValue limit && limit.TryGetValue<int>(out var most) && files.Count > most)   // SCRUM-1130
+            return ActionOutcome.Refused(fileField, TranslatableText.Of(("en", $"At most {most} files are allowed."), ("fa", $"حداکثر {most} فایل مجاز است.")));
         var names = new List<string>();
         foreach (var file in files)
         {
@@ -259,12 +263,15 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         {
         var name = ModelAttachments.NameOf(files.Count == 1 && EntityJson.Str(p["nameField"]) is { } nameField ? invocation.Values.GetValueOrDefault(nameField) : null, checkedName, file.FileName);
         string key;
+        string? hash = null;
+        if (On(p["hash"])) await using (var content = file.Open()) hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(content, ct));   // SCRUM-1130
         await using (var stream = file.Open()) key = await services.GetRequiredService<IFileStorageService>().SaveAsync(spec.Folder, name, stream);
 
         row = new DocumentAttachment
         {
             FileName = name, FileExtension = Path.GetExtension(name), FilePath = key, FileSize = file.Length, MimeType = "application/octet-stream",
             UploadedById = by, UploadDate = DateTime.Now, IsActive = true, AIStatus = "NotApplicable",
+            FileRole = EntityJson.Str(p["role"]), IsOfficial = On(p["official"]), FileHash = hash,
         };
         ModelAttachments.LinkProperty(spec.Link)!.SetValue(row, (int?)id);
         db.DocumentAttachments.Add(row);

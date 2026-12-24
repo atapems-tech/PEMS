@@ -474,15 +474,19 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "reminders.run",
+          "roles": [
+            "SystemAdmin"
+          ],
           "parameters": {
-            "model": "Letter",
-            "action": "SendReminders",
-            "args": {}
+            "recordTypes": [
+              "correspondence.letter-referral",
+              "correspondence.letter"
+            ]
           },
           "success": {
-            "en": "Done.",
-            "fa": "انجام شد."
+            "fa": "یادآورها ارسال شد: {sent}",
+            "en": "Reminders sent: {sent}"
           },
           "redirect": "/p/letter-dashboard"
         }

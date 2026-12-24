@@ -85,7 +85,15 @@ public sealed record FlowVoteEach(string Field, string Entity, string Match, str
 }
 
 /// <summary>SCRUM-1304 (E1-B12): a timer of a flow: after <see cref="AfterHours"/> in <see cref="Status"/> (again every <see cref="RepeatHours"/>), notify the roles or take the transition.</summary>
-public sealed record FlowTimer(string Status, int AfterHours, int? RepeatHours, IReadOnlyList<string> Roles, JsonObject? Text, string? Transition);
+public sealed record FlowTimer(string Status, int AfterHours, int? RepeatHours, IReadOnlyList<string> Roles, JsonObject? Text, string? Transition)
+{
+    /// <summary>SCRUM-1080: a timer over rows instead of a status: the rows of this where take the transition (<c>param:cutoff</c>: the day of <see cref="AgeSetting"/>).</summary>
+    public JsonObject? Where { get; init; }
+
+    /// <summary>SCRUM-1080: the app setting with the age, a whole number of <see cref="AgeUnit"/>; missing or 0 turns the timer off.</summary>
+    public string? AgeSetting { get; init; }
+    public string AgeUnit { get; init; } = "days";
+}
 
 public sealed record FlowResponsible(string Kind, int? Level, string? Field, string? Skip)
 {
@@ -288,8 +296,8 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         var timers = (root["timers"] as JsonArray ?? []).OfType<JsonObject>()
             .Select(t => (Status: KindChecks.Str(t["status"]), After: t["afterHours"] is JsonValue a && a.TryGetValue<int>(out var after) ? after : 0,
                 Repeat: t["repeatHours"] is JsonValue r && r.TryGetValue<int>(out var repeat) && repeat > 0 ? (int?)repeat : null, Node: t))
-            .Where(t => t.Status is not null && t.After > 0)
-            .Select(t => new FlowTimer(t.Status!, t.After, t.Repeat, Names(t.Node["notify"]?["roles"]), t.Node["notify"]?["text"] as JsonObject, KindChecks.Str(t.Node["transition"])))
+            .Where(t => t.Status is not null && t.After > 0 || t.Node["where"] is JsonObject)
+            .Select(t => new FlowTimer(t.Status ?? "", t.After, t.Repeat, Names(t.Node["notify"]?["roles"]), t.Node["notify"]?["text"] as JsonObject, KindChecks.Str(t.Node["transition"])) { Where = t.Node["where"] as JsonObject, AgeSetting = KindChecks.Str(t.Node["age"]?["setting"]), AgeUnit = KindChecks.Str(t.Node["age"]?["unit"]) ?? "days" })
             .ToList();
         return statuses.Count == 0 ? null : new ModelFlow(modelKey, KindChecks.Str(root["slug"]) ?? model, statuses, transitions) { Timers = timers, StartGiven = KindChecks.Str(root["start"]) == "given", Rows = root["rows"] as JsonObject, Facts = ModelFlowRouting.FactsOf(root["facts"]) };
     }

@@ -21,7 +21,8 @@ public sealed record NumberPart(string Kind, string Text, int Width = 0, string?
 /// <c>{seq:N}</c> (the next number among the rows of the same prefix) and, SCRUM-1250 (wave 2f), <c>{user:department.Code}</c> or <c>{user:department.Code:GEN}</c> (a code of the department of the
 /// signed-in user's employee: the readable property of the department, made a code of upper-case letters and digits, at most <see cref="UserCodeLength"/> long; none gives the fallback, else
 /// the number is refused; the counter's scope may hold it, with the date parts; SCRUM-1080: <c>{user:department.Code@sender-department:GEN}</c> takes the department the record names in that
-/// field, when it names one). Pure: it parses and composes; the engine gives the values.
+/// field, when it names one). SCRUM-1130: <c>{field:project.ProjectCode:code:GEN}</c> makes any path such a code, and <c>{jyyyy:received-date}</c> (each date part) reads a date field of the
+/// record instead of today. Pure: it parses and composes; the engine gives the values.
 /// </summary>
 public static class NumberTokens
 {
@@ -81,12 +82,15 @@ public static class NumberTokens
         var colon = token.IndexOf(':');
         var name = colon < 0 ? token : token[..colon];
         var rest = colon < 0 ? "" : token[(colon + 1)..];
+        if (Dates.Contains(name) && IsSegment(rest)) return new NumberPart("date", name, Mode: rest);   // SCRUM-1130: the date part of a date field of the record
         if (colon < 0 && Dates.Contains(name)) return new NumberPart("date", name);   // SCRUM-1250 (wave 2f): also in a counter's scope (a counter per year)
         var args = rest.Split(':');
         switch (name)
         {
             case "field" when args.Length is 1 or 2 && IsPath(args[0]) && (args.Length == 1 || args[1] == "int"):
                 return new NumberPart("field", args[0], Mode: args.Length == 2 ? "int" : null);
+            case "field" when args.Length == 3 && IsPath(args[0]) && args[1] == "code" && IsFallback(args[2]):   // SCRUM-1130
+                return new NumberPart("field", args[0], Mode: "code:" + args[2]);
             case "tail" when !inScope && args.Length == 3 && IsPath(args[0]) && args[1] is [>= '1' and <= '9'] && args[2] is "digits" or "upper":
                 return new NumberPart("tail", args[0], args[1][0] - '0', args[2]);
             case "code" when !inScope && args.Length is 1 or 2 && IsSegment(args[0]) && (args.Length == 1 || args[1].Split('|') is { Length: <= 4 } alternatives && alternatives.All(IsPath)):
@@ -130,7 +134,7 @@ public static class NumberTokens
 
     /// <summary>The paths the parts read (fields, tails, codes and the scopes of counters), in order, each once.</summary>
     public static IReadOnlyList<string> Paths(IEnumerable<NumberPart> parts)
-        => parts.SelectMany(p => p.Kind switch { "field" or "tail" => [p.Text], "code" => p.Mode!.Split('|'), "counter" => Paths(p.Scope!), _ => (IEnumerable<string>)[] }).Distinct(StringComparer.Ordinal).ToList();
+        => parts.SelectMany(p => p.Kind switch { "field" or "tail" => [p.Text], "date" when p.Mode is not null => [p.Mode], "code" => p.Mode!.Split('|'), "counter" => Paths(p.Scope!), _ => (IEnumerable<string>)[] }).Distinct(StringComparer.Ordinal).ToList();
 
     /// <summary>A text read as a whole number when it is one (<c>"03"</c> gives <c>"3"</c>), an empty one as <c>"0"</c>, any other text trimmed.</summary>
     public static string Int(string? text)
@@ -165,8 +169,9 @@ public static class NumberTokens
             text.Append(part.Kind switch
             {
                 "text" => part.Text,
-                "date" => Date(part.Text, now),
+                "date" => Date(part.Text, part.Mode is { } field && DateTime.TryParse(value(field), CultureInfo.InvariantCulture, DateTimeStyles.None, out var held) ? held : now),
                 "id" => id ?? "",
+                "field" when part.Mode?.StartsWith("code:", StringComparison.Ordinal) == true => UserCode(value(part.Text), part.Mode[5..]) ?? "",
                 "field" => part.Mode == "int" ? Int(value(part.Text)) : (value(part.Text) ?? "").Trim(),
                 "tail" => Tail(value(part.Text), part.Width, part.Mode!),
                 "counter" or "code" or "user" => resolved(part) ?? "",

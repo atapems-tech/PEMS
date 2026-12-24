@@ -148,6 +148,64 @@
             "target": "entity:ApplicationUser",
             "targetLabel": "FullName",
             "max": 50
+          },
+          "linked-documents": {
+            "links": "LetterLink",
+            "table": "LetterLinks",
+            "key": "LetterId",
+            "value": "TargetId",
+            "where": {
+              "LinkType": "EngineeringDocument"
+            },
+            "set": {
+              "CreatedDate": "{now}"
+            },
+            "max": 20,
+            "target": "entity:EngineeringDocument",
+            "targetLabel": "DocumentNo"
+          },
+          "linked-vdr-items": {
+            "links": "LetterLink",
+            "table": "LetterLinks",
+            "key": "LetterId",
+            "value": "TargetId",
+            "where": {
+              "LinkType": "VdrItem"
+            },
+            "set": {
+              "CreatedDate": "{now}"
+            },
+            "max": 20
+          },
+          "linked-requisitions": {
+            "links": "LetterLink",
+            "table": "LetterLinks",
+            "key": "LetterId",
+            "value": "TargetId",
+            "where": {
+              "LinkType": "MaterialRequisition"
+            },
+            "set": {
+              "CreatedDate": "{now}"
+            },
+            "max": 20,
+            "target": "entity:MaterialRequisition",
+            "targetLabel": "MRNumber"
+          },
+          "linked-transmittals": {
+            "links": "LetterLink",
+            "table": "LetterLinks",
+            "key": "LetterId",
+            "value": "TargetId",
+            "where": {
+              "LinkType": "Transmittal"
+            },
+            "set": {
+              "CreatedDate": "{now}"
+            },
+            "max": 20,
+            "target": "entity:Transmittal",
+            "targetLabel": "TransmittalNo"
           }
         },
         "system": {
@@ -176,7 +234,16 @@
           "en": "Letter number"
         },
         "maxLength": 100,
-        "numbering": "{user:department.Code@sender-department:GEN}-{yyyy}-{counter:Letter:{user:department.Code@sender-department:GEN}-{yyyy}:5}"
+        "numbering": "{user:department.Code@sender-department:GEN}-{yyyy}-{counter:Letter:{user:department.Code@sender-department:GEN}-{yyyy}:5}",
+        "numberingWhen": [
+          {
+            "when": {
+              "letter-type": "Incoming",
+              "receipt-channel": "*"
+            },
+            "numbering": "{field:project.ProjectCode:code:GEN}-IN-{jyyyy:received-date}-{counter:Letter:{field:project.ProjectCode:code:GEN}-IN-{jyyyy:received-date}:4}"
+          }
+        ]
       },
       {
         "slug": "letter-type",
@@ -661,6 +728,46 @@
           "en": "Approval chain"
         },
         "maxLength": 1000
+      },
+      {
+        "slug": "linked-documents",
+        "type": "text",
+        "title": {
+          "fa": "مدارک مهندسی مرتبط",
+          "en": "Linked engineering documents"
+        },
+        "maxLength": 400,
+        "derived": false
+      },
+      {
+        "slug": "linked-vdr-items",
+        "type": "text",
+        "title": {
+          "fa": "اقلام VDR مرتبط",
+          "en": "Linked VDR items"
+        },
+        "maxLength": 400,
+        "derived": false
+      },
+      {
+        "slug": "linked-requisitions",
+        "type": "text",
+        "title": {
+          "fa": "درخواست‌های خرید مرتبط",
+          "en": "Linked material requisitions"
+        },
+        "maxLength": 400,
+        "derived": false
+      },
+      {
+        "slug": "linked-transmittals",
+        "type": "text",
+        "title": {
+          "fa": "ترنسمیتال‌های مرتبط",
+          "en": "Linked transmittals"
+        },
+        "maxLength": 400,
+        "derived": false
       }
     ],
     "rules": {
@@ -974,6 +1081,7 @@
       "type": "Letter",
       "text": [
         "letter-number",
+        "sender-reference",
         "subject",
         "body"
       ],
@@ -10633,7 +10741,304 @@
             ]
           }
         }
+      },
+      "dcc-unlinked-count": {
+        "version": 1,
+        "title": {
+          "fa": "تعداد وارده‌های بدون پیوند",
+          "en": "Number of unlinked incoming letters"
+        },
+        "description": {
+          "fa": "نامه‌های وارده‌ای که به هیچ مدرک یا درخواستی وصل نیستند.",
+          "en": "The incoming letters without a linked document or requisition."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "DCC.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "where": {
+              "is-active": true,
+              "letter-type": "Incoming",
+              "related-document": {
+                "null": true
+              },
+              "related-mr": {
+                "null": true
+              },
+              "notExists": {
+                "entity": "LetterLink",
+                "match": {
+                  "LetterId": "id"
+                }
+              }
+            },
+            "measures": [
+              {
+                "name": "unlinkedIncoming",
+                "fn": "count"
+              }
+            ]
+          }
+        }
+      },
+      "dcc-unlinked": {
+        "version": 1,
+        "title": {
+          "fa": "مکاتبات وارده‌ی وصل‌نشده",
+          "en": "Unlinked incoming letters"
+        },
+        "description": {
+          "fa": "پانزده نامه‌ی وارده‌ی تازه‌تر بدون پیوند.",
+          "en": "The fifteen newest incoming letters without a link."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "DCC.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "fields": [
+              "id",
+              "letter-number",
+              "sender",
+              "subject",
+              "letter-date"
+            ],
+            "where": {
+              "is-active": true,
+              "letter-type": "Incoming",
+              "related-document": {
+                "null": true
+              },
+              "related-mr": {
+                "null": true
+              },
+              "notExists": {
+                "entity": "LetterLink",
+                "match": {
+                  "LetterId": "id"
+                }
+              }
+            },
+            "sort": [
+              "-letter-date"
+            ],
+            "limit": 15,
+            "as": {
+              "number": "letter-number",
+              "date": "letter-date"
+            }
+          }
+        }
+      },
+      "dcc-recent": {
+        "version": 1,
+        "title": {
+          "fa": "آخرین مکاتبات وارده",
+          "en": "Latest incoming letters"
+        },
+        "description": {
+          "fa": "ده نامه‌ی وارده‌ی تازه‌تر، با نوع پیوندشان.",
+          "en": "The ten newest incoming letters with the kind of their link."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "DCC.View",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "fields": [
+              "id",
+              "letter-number",
+              "sender",
+              "subject",
+              "letter-date",
+              "related-document",
+              "related-mr"
+            ],
+            "where": {
+              "is-active": true,
+              "letter-type": "Incoming"
+            },
+            "sort": [
+              "-letter-date"
+            ],
+            "limit": 10,
+            "as": {
+              "number": "letter-number",
+              "date": "letter-date"
+            },
+            "computed": [
+              {
+                "name": "link",
+                "expression": "if(row['related-document'] != null, 'document', if(row['related-mr'] != null, 'mr', 'none'))",
+                "texts": {
+                  "document": {
+                    "fa": "مدرک",
+                    "en": "Document"
+                  },
+                  "mr": {
+                    "fa": "MR",
+                    "en": "MR"
+                  },
+                  "none": {
+                    "fa": "وصل‌نشده",
+                    "en": "Unlinked"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "dcc-party-thread-items": {
+        "version": 1,
+        "title": {
+          "fa": "سابقه‌ی مکاتبات با یک طرف",
+          "en": "Correspondence with a party"
+        },
+        "description": {
+          "fa": "سی نامه‌ی فرستاده یا دریافت‌شده‌ی تازه‌تر با طرف انتخاب‌شده، فقط آن‌هایی که کاربر می‌بیند.",
+          "en": "The thirty newest sent or received letters with the chosen party, only those the user may see."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Correspondence.Create",
+          "parameters": {
+            "recordType": "correspondence.letter",
+            "fields": [
+              "id",
+              "letter-number",
+              "letter-type",
+              "subject",
+              "letter-date",
+              "status",
+              "sender-reference",
+              "response-required",
+              "response-due-date"
+            ],
+            "where": {
+              "is-active": true,
+              "status": {
+                "notIn": [
+                  "Draft",
+                  "PendingApproval",
+                  "ReturnedForRevision",
+                  "Approved",
+                  "Rejected"
+                ]
+              },
+              "letter-type": {
+                "in": [
+                  "Incoming",
+                  "Outgoing"
+                ]
+              },
+              "$or": [
+                {
+                  "party": "param:partyId"
+                },
+                {
+                  "party": {
+                    "null": true
+                  },
+                  "letter-type": "Outgoing",
+                  "exists": {
+                    "model": "correspondence.party",
+                    "match": {
+                      "name": "receiver"
+                    },
+                    "where": {
+                      "id": "param:partyId"
+                    }
+                  }
+                },
+                {
+                  "party": {
+                    "null": true
+                  },
+                  "letter-type": "Incoming",
+                  "exists": {
+                    "model": "correspondence.party",
+                    "match": {
+                      "name": "sender"
+                    },
+                    "where": {
+                      "id": "param:partyId"
+                    }
+                  }
+                }
+              ]
+            },
+            "sort": [
+              "-letter-date"
+            ],
+            "limit": 30,
+            "as": {
+              "letterId": "id",
+              "letterNumber": "letter-number",
+              "direction": "letter-type",
+              "date": "letter-date"
+            }
+          }
+        }
       }
-    }
+    },
+    "reminders": [
+      {
+        "name": "response-overdue",
+        "daily": "LetterReminders:Enabled",
+        "where": {
+          "response-required": true,
+          "response-due-date": {
+            "lt": "$today"
+          },
+          "status": {
+            "notIn": [
+              "Closed",
+              "Rejected"
+            ]
+          },
+          "registered-by": {
+            "null": false
+          },
+          "notExists": {
+            "model": "correspondence.letter",
+            "match": {
+              "parent-letter": "id"
+            },
+            "where": {
+              "is-active": true,
+              "status": {
+                "in": [
+                  "Issued",
+                  "Sent",
+                  "Acknowledged",
+                  "Closed",
+                  "Registered",
+                  "UnderReview",
+                  "Referred"
+                ]
+              }
+            }
+          }
+        },
+        "to": [
+          "registered-by"
+        ],
+        "title": {
+          "fa": "Reminder: response overdue",
+          "en": "Reminder: response overdue"
+        },
+        "message": {
+          "fa": "{letter-number} - {subject}: overdue since {response-due-date}",
+          "en": "{letter-number} - {subject}: overdue since {response-due-date}"
+        },
+        "url": "/p/letter-details?id={id}"
+      }
+    ]
   }
 }

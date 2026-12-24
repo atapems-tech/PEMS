@@ -526,7 +526,8 @@ public static class RecordWrites
     public static async Task<(ActionOutcome? Refusal, IReadOnlyDictionary<string, string>? Tokens)> NumberingAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters,
         Dictionary<string, object?> row, CancellationToken ct, string? userName = null)
     {
-        if (type.Fields.FirstOrDefault(f => f.Numbering is not null && row.GetValueOrDefault(f.Name) is null or "") is not { } numbered) return (null, null);
+        if (type.Fields.FirstOrDefault(f => f.Numbering is not null && row.GetValueOrDefault(f.Name) is null or "") is not { } found) return (null, null);
+        var numbered = found.NumberingCases is null ? found : found with { Numbering = found.NumberingOf(row) };   // SCRUM-1130
         if (services.GetService<PEMS.Application.Interfaces.INumberingService>() is { } schemes && await schemes.ResolveNumberAsync(type.Key, null) is { Length: > 0 } number)
         {
             row[numbered.Name] = number;

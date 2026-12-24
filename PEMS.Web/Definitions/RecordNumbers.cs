@@ -118,7 +118,7 @@ public static class RecordNumbers
             if (await UserCodeAsync(services, db, part, userName, ct, row) is { } userCode) resolved[part] = userCode;
             else return (null, NotSetUp);
         var id = row.GetValueOrDefault("id") is { } rowId ? EntityJson.Show(rowId) : null;
-        foreach (var part in parts.Where(p => p.Kind == "field" && p.Mode != "int"))   // a plain field part is never empty in a number (as the lookup tokens of an insert)
+        foreach (var part in parts.Where(p => p.Kind == "field" && p.Mode is null))   // a plain field part is never empty in a number (as the lookup tokens of an insert)
             if (values.GetValueOrDefault(part.Text) is null or "") return (null, Empty(part.Text));
         var counterParts = parts.Where(p => p.Kind == "counter").ToList();
         var scopes = new Dictionary<NumberPart, string>();

@@ -11,6 +11,7 @@ namespace PEMS.Web.Definitions;
 /// <para>On an <c>exists</c>: <c>"department": "DepartmentId"</c> (the member names the reader's department); <c>"onBehalf": { "model": "m.delegation", "giver": "from", "taker": "to", "expr": "..." }</c>
 /// (the user columns name somebody who handed their work to the reader, by a row of the model that holds <c>expr</c>); <c>"under": { "member": "tag", "model": "m.tag", "parent": "parent", "id": "param:tagId" }</c>
 /// (the member is that row or a row below it in its tree, <c>levels</c> levels in all; <c>owner</c>: only shared rows and the reader's own).</para>
+/// <para>SCRUM-1082: a value of the <c>where</c> of an <c>exists</c> may be operators: <c>"status": { "ne": "Completed" }</c>, <c>"due-date": { "lt": "$now" }</c> (eq, ne, gt, gte, lt, lte, in, notIn, null).</para>
 /// A part that is not set up keeps no row: it never widens the read.
 /// </summary>
 public static class RecordWhereGroups
@@ -18,6 +19,34 @@ public static class RecordWhereGroups
     public const string AllKey = "$all";
     public const string Department = "department", OnBehalf = "onBehalf", Under = "under";
     public const int MaxAll = 20, MaxLevels = 10;
+
+    private static readonly Dictionary<string, string> Compare = new(StringComparer.Ordinal) { ["gt"] = ">", ["gte"] = ">=", ["lt"] = "<", ["lte"] = "<=" };
+
+    /// <summary>A value of the <c>where</c> of an <c>exists</c>: a plain value, or operators on the member's column.</summary>
+    public static bool MemberShape(JsonNode? value) => value is null or JsonValue || value is JsonObject { Count: > 0 } operators && operators.All(p => p.Key switch
+    {
+        "eq" or "ne" => p.Value is null or JsonValue,
+        "gt" or "gte" or "lt" or "lte" => p.Value is JsonValue,
+        "in" or "notIn" => p.Value is JsonArray { Count: > 0 } list && list.All(v => v is JsonValue),
+        EntityFilters.IsNull => p.Value is JsonValue on && on.TryGetValue<bool>(out _),
+        _ => false,
+    });
+
+    /// <summary>The condition of the operators on <paramref name="column"/>; <c>ne</c> and <c>notIn</c> keep an empty value, as the same operators of a where do.</summary>
+    public static string MemberCondition(string column, JsonObject operators, Func<object?, string> param)
+    {
+        object? Plain(JsonNode? node) => node is not JsonValue v ? null : v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v) switch { "$now" => DateTime.Now, RecordWhere.Today => DateTime.Today, var text => text };
+        string List(JsonNode? node) => string.Join(", ", ((JsonArray)node!).Select(v => param(Plain(v))));
+        return string.Join(" AND ", operators.Select(p => p.Key switch
+        {
+            "eq" => p.Value is null ? $"{column} IS NULL" : $"{column} = {param(Plain(p.Value))}",
+            "ne" => p.Value is null ? $"{column} IS NOT NULL" : $"({column} IS NULL OR {column} <> {param(Plain(p.Value))})",
+            "in" => $"{column} IN ({List(p.Value)})",
+            "notIn" => $"({column} IS NULL OR {column} NOT IN ({List(p.Value)}))",
+            EntityFilters.IsNull => p.Value!.GetValue<bool>() ? $"{column} IS NULL" : $"{column} IS NOT NULL",
+            _ => $"{column} {Compare[p.Key]} {param(Plain(p.Value))}",
+        }));
+    }
 
     public static bool AllShape(JsonNode? node) => node is JsonArray { Count: >= 1 and <= MaxAll } groups && groups.All(g => g is JsonObject o && !o.ContainsKey(RecordWhereWhen.Key) && !o.ContainsKey(AllKey)
         && !o.Any(p => p.Value is JsonObject v && v.ContainsKey(RecordWhere.ByParam)) && RecordWhere.IsWhere(o, requireEntry: true) && !HasOptional(o));

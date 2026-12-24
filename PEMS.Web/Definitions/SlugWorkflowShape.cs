@@ -217,6 +217,17 @@ public static class SlugWorkflowShape
             var at = $"/timers/{i}";
             if (timers[i] is not JsonObject timer) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A timer is { status, afterHours, repeatHours, notify or transition }.")); continue; }
             KindChecks.UnknownProperties(timer, at, TimerProperties, errors);
+            if (timer["where"] is { } rows)   // SCRUM-1080: a timer over rows
+            {
+                if (!RecordFilter.IsWhere(rows) || rows is JsonObject { Count: 0 }) errors.Add(new(at + "/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
+                foreach (var name in new[] { "status", "afterHours", "repeatHours", "notify" })
+                    if (timer[name] is not null) errors.Add(new($"{at}/{name}", "overlap", "Def_Err_Overlap", "A timer with a where has an age and a transition only."));
+                if (timer["age"] is not JsonObject age || age.Any(p => !CatalogInputs.Of("flow.timer.age").Contains(p.Key)) || KindChecks.Str(age["setting"]) is not { Length: > 0 and <= 100 } || KindChecks.Str(age["unit"]) is not ("years" or "months" or "days"))
+                    errors.Add(new(at + "/age", "required", "Def_Err_Required", "age is { setting, unit }: an app setting with a whole number, and years, months or days."));
+                if (KindChecks.Str(timer["transition"]) is not { } move || !leaves.ContainsKey(move)) errors.Add(new(at + "/transition", "unknown-transition", "Def_Err_UnknownField", "transition is the slug of a transition of the flow."));
+                continue;
+            }
+            if (timer["age"] is not null) errors.Add(new(at + "/age", "required", "Def_Err_Required", "age belongs to a timer with a where."));
             var status = KindChecks.Str(timer["status"]);
             if (status is null || !statuses.Contains(status)) errors.Add(new(at + "/status", "unknown-status", "Def_Err_UnknownField", "status is the slug of a status of the workflow."));
             foreach (var name in new[] { "afterHours", "repeatHours" })
