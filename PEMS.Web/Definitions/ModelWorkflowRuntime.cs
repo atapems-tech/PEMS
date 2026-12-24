@@ -444,7 +444,6 @@ public static class ModelFlows
         """;
 
     public const int MaxComment = 4000;   // SCRUM-1250 (E4): the old engine's comment length
-    public const int MaxNotified = 200;
 
     /// <summary>SCRUM-1250 (E4): the most transitions one posted list (<c>a,b,c</c>) names.</summary>
     public const int MaxListed = 30;
@@ -1264,7 +1263,7 @@ public static class ModelFlows
         return Worked(effect.Values, record, target, row, userName, roles, user, posted, step, matched) is { } problem ? (null, problem) : (row, null);
     }
 
-    /// <summary>notify: an in-app notification to every active user in one of the effect's roles (at most <see cref="MaxNotified"/>), with a link to the record, in the language of the request.</summary>
+    /// <summary>notify: an in-app notification to every active user in one of the effect's roles, with a link to the record, in the language of the request.</summary>
     private static async Task NotifyAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, FlowTransition transition, FlowEffect effect, ActionInvocation invocation, CancellationToken ct)
     {
         if (effect.Notify is { } extended)   // SCRUM-1250 (wave 2, P21): targets from the record's values, a title, a link; the record as it is after the step
@@ -1274,12 +1273,7 @@ public static class ModelFlows
             return;
         }
         if (effect.Roles.Count == 0) return;
-        var roleNames = effect.Roles.ToList();
-        var users = await (from ur in db.UserRoles
-                           join r in db.Roles on ur.RoleId equals r.Id
-                           join u in db.Users on ur.UserId equals u.Id
-                           where roleNames.Contains(r.Name!) && u.IsActive
-                           select ur.UserId).Distinct().Take(MaxNotified).ToListAsync(ct);
+        var users = await RecordNotify.InRolesAsync(db, effect.Roles, ct);
         if (users.Count == 0) return;
         var fa = invocation.Culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         RecordSql.IsModelKey(type.Key, out var module, out var model);
@@ -1287,8 +1281,7 @@ public static class ModelFlows
         var message = (effect.Text is { } text ? KindChecks.Str(text[fa ? "fa" : "en"]) ?? KindChecks.Str(text[fa ? "en" : "fa"]) : null)
             ?? (fa ? $"رکورد {id} از {type.Key}: {title}" : $"{type.Key} record {id}: {title}");
         var notifications = services.GetRequiredService<INotificationService>();
-        foreach (var user in users)
-            await notifications.CreateAsync(user, title, message, $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}", "model:" + type.Key, id);
+        await notifications.CreateManyAsync(users.Select(u => u.Id).ToList(), title, message, $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}", "model:" + type.Key, id);
     }
 
     /// <summary>The history of one record, newest first: transition, from, to, comment, role, who and when (UTC); empty when the history table is not made yet.</summary>

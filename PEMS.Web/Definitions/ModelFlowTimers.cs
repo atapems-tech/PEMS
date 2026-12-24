@@ -101,19 +101,13 @@ public static class ModelFlowTimers
         CultureInfo culture, CancellationToken ct)
     {
         if (await db.Notifications.AsNoTracking().AnyAsync(n => n.RelatedType == related && n.RelatedId == id, ct)) return 0;   // this window is told already
-        var roleNames = timer.Roles.ToList();
-        var users = await (from ur in db.UserRoles
-                           join r in db.Roles on ur.RoleId equals r.Id
-                           join u in db.Users on ur.UserId equals u.Id
-                           where roleNames.Contains(r.Name!) && u.IsActive
-                           select ur.UserId).Distinct().Take(ModelFlows.MaxNotified).ToListAsync(ct);
+        var users = await RecordNotify.InRolesAsync(db, timer.Roles, ct);
         var fa = culture.TwoLetterISOLanguageName == "fa";
         var title = fa ? $"زمان مرحله‌ی «{timer.Status}» گذشته است" : $"The time of the step '{timer.Status}' has passed";
         var message = (timer.Text is { } text ? KindChecks.Str(text[fa ? "fa" : "en"]) ?? KindChecks.Str(text[fa ? "en" : "fa"]) : null)
             ?? (fa ? $"رکورد {id} از {type.Key} بیش از {timer.AfterHours} ساعت در مرحله‌ی «{timer.Status}» مانده است." : $"{type.Key} record {id} has been in '{timer.Status}' for more than {timer.AfterHours} hours.");
         var notifications = services.GetRequiredService<INotificationService>();
-        foreach (var user in users)
-            await notifications.CreateAsync(user, title, message, $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}", related, id);
+        await notifications.CreateManyAsync(users.Select(u => u.Id).ToList(), title, message, $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}", related, id);
         return users.Count;
     }
 }

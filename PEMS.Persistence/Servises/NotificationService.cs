@@ -34,34 +34,40 @@ public class NotificationService : INotificationService
         CreatedDate = x.CreatedDate
     };
 
-    public async Task CreateAsync(int userId, string title, string message, string? linkUrl = null,
-        string? relatedType = null, int? relatedId = null)
+    public Task CreateAsync(int userId, string title, string message, string? linkUrl = null,
+        string? relatedType = null, int? relatedId = null) => CreateManyAsync([userId], title, message, linkUrl, relatedType, relatedId);
+
+    public async Task CreateManyAsync(IReadOnlyCollection<int> userIds, string title, string message, string? linkUrl = null, string? relatedType = null, int? relatedId = null)
     {
-        var entity = new Notification
+        foreach (var chunk in userIds.Chunk(500))   // one write and one count for each 500
         {
-            UserId = userId,
-            Title = title,
-            Message = message,
-            LinkUrl = linkUrl,
-            RelatedType = relatedType,
-            RelatedId = relatedId,
-            IsRead = false,
-            CreatedDate = DateTime.Now
-        };
+            var some = chunk.ToList();
+            var created = some.Select(userId => new Notification
+            {
+                UserId = userId,
+                Title = title,
+                Message = message,
+                LinkUrl = linkUrl,
+                RelatedType = relatedType,
+                RelatedId = relatedId,
+                IsRead = false,
+                CreatedDate = DateTime.Now
+            }).ToList();
+            _context.Notifications.AddRange(created);
+            await _context.SaveChangesAsync();
 
-        await _context.Notifications.AddAsync(entity);
-        await _context.SaveChangesAsync();
-
-        // اگر SignalR در دسترس نباشد (کاربر آفلاین)، اعلان در دیتابیس ثبت شده و با باز کردن بعدی
-        // صفحه (شمارنده‌ی مرجع سمت سرور) دیده می‌شود.
-        try
-        {
-            var unread = await GetUnreadCountAsync(userId);
-            await _broadcaster.BroadcastNotificationAsync(userId, Map(entity), unread);
-        }
-        catch
-        {
-            // پخش زنده اختیاری است - شکستش نباید ثبت اعلان را خراب کند
+            // اگر SignalR در دسترس نباشد (کاربر آفلاین)، اعلان در دیتابیس ثبت شده و با باز کردن بعدی
+            // صفحه (شمارنده‌ی مرجع سمت سرور) دیده می‌شود.
+            try
+            {
+                var unread = await _context.Notifications.Where(x => some.Contains(x.UserId) && x.DismissedDate == null && !x.IsRead)
+                    .GroupBy(x => x.UserId).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count);
+                foreach (var entity in created) await _broadcaster.BroadcastNotificationAsync(entity.UserId, Map(entity), unread.GetValueOrDefault(entity.UserId));
+            }
+            catch
+            {
+                // پخش زنده اختیاری است - شکستش نباید ثبت اعلان را خراب کند
+            }
         }
     }
 

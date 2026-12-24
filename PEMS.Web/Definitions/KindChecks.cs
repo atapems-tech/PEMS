@@ -24,7 +24,4 @@ internal static class KindChecks
 
     /// <summary>A whole number, or null for anything else.</summary>
     public static int? Int(JsonNode? node) => node is JsonValue v && v.TryGetValue<int>(out var number) ? number : null;
-
-    /// <summary>The texts of a list, without the empty ones.</summary>
-    public static IReadOnlyList<string> Names(JsonNode? node) => (node as JsonArray ?? []).Select(Str).OfType<string>().Where(s => s.Length > 0).ToList();
 }
