@@ -4,7 +4,6 @@ using PEMS.Persistence.Identity;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
-using PEMS.Web.Functions.Organization;
 using PEMS.Web.Functions.Work;
 
 namespace PEMS.Tests.Cmms;
@@ -29,8 +28,8 @@ public class WorkOrderMaterialIntegrationTests : WorkOrderGovernanceTestBase
         Ctx.MaterialStocks.Add(new MaterialStock { MaterialItemId = item.MaterialItemId, WarehouseId = wh.WarehouseId, OnHandQuantity = 10, IsActive = true });
         await Ctx.SaveChangesAsync();
 
-        var ctl = new WorkOrderController(Ctx, null!, new FakeCurrentUserService { UserId = 90, Roles = Executor.Roles.ToList() }, new PermissionService(Ctx, AccessControl),
-            new WorkOrderLaborService(Ctx, AccessControl), Svc, new CrewService(Ctx), null!, null!, PhaseAccess).WithTempData().As(this, Executor);
+        var ctl = new WorkOrderController(Ctx, new FakeCurrentUserService { UserId = 90, Roles = Executor.Roles.ToList() }, new PermissionService(Ctx, AccessControl),
+            null!, null!, PhaseAccess).WithTempData().As(this, Executor);
 
         decimal OnHand() => Ctx.MaterialStocks.AsNoTracking().Single().OnHandQuantity;
 
@@ -62,8 +61,8 @@ public class WorkOrderMaterialIntegrationTests : WorkOrderGovernanceTestBase
 
         // 5) ساعت‌کار + بستن: هزینه‌ی نهایی = ساعت‌کار + قطعه‌ی خالص (۳×۵۰) و منجمد
         await ctl.AddLaborEntry(id, emp, null, DateTime.Today, 2, 0, null);
-        await Do(id, "Approve", Executor, null, Data()); await Do(id, "Approve", Executor);
-        await Do(id, "Approve", Verifier); await Do(id, "Approve", Approver);
+        await Do(id, "record-completion", Executor, null, Data()); await Do(id, "send-verification", Executor);
+        await Do(id, "verify", Verifier); await Do(id, "close", Approver);
         Assert.Equal("Closed", (await Wo(id)).Status);
         var history = await Ctx.MaintenanceHistories.AsNoTracking().SingleAsync(m => m.WorkOrderId == id);
         Assert.Equal(200 + 150, history.Cost);

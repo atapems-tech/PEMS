@@ -282,28 +282,6 @@ public class EmployeeRoleDisciplineManagementTests
         Assert.False(await Allowed(e, u.Id, "ResB2", "View"));                                      // no roles
     }
 
-    // ------------------------------------------------------------------ Employee operations (SCRUM-687)
-
-    [Fact]
-    public async Task EmployeeCreateAndEdit_RejectInvalidOrInactiveDepartmentDiscipline()
-    {
-        var e = NewEnv(); var (dept, disc) = await Org(e.Ctx);
-        var ops = new PEMS.Web.Functions.Organization.EmployeeFunctions(e.Ctx, e.Users, null!, null!, new UserRoleAssignmentSynchronizer(e.Ctx), null!);
-        var roles = new List<string>();
-        Assert.False((await ops.CreateAsync(roles, "A", "B", dept, 0)).Success);          // discipline 0
-        Assert.False((await ops.CreateAsync(roles, "A", "B", 9999, disc)).Success);       // unknown department
-        Assert.Empty(e.Ctx.Employees);
-
-        Assert.True((await ops.CreateAsync(roles, "Good", "Employee", dept, disc)).Success);
-        var emp = await e.Ctx.Employees.SingleAsync();
-        Assert.False((await ops.ValidateEditAsync(emp.EmployeeId, "Good", "Employee", dept, 0)).Success);       // edit to discipline 0
-
-        (await e.Ctx.Disciplines.FindAsync(disc))!.IsActive = false; await e.Ctx.SaveChangesAsync();
-        Assert.False((await ops.CreateAsync(roles, "Third", "Person", dept, disc)).Success);   // inactive discipline for a NEW employee
-        Assert.True((await ops.ValidateEditAsync(emp.EmployeeId, "Good", "Employee", dept, disc)).Success);   // an unchanged inactive discipline of the current employee is accepted
-        Assert.Equal(1, await e.Ctx.Employees.CountAsync());
-    }
-
     // ------------------------------------------------------------------ Discipline master data
 
     [Fact]
@@ -344,7 +322,7 @@ public class EmployeeRoleDisciplineManagementTests
         await ctx.SaveChangesAsync();
         var perm = new PermissionService(ctx, new AccessControlService(ctx));
         await perm.SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults", "assets-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
         var services = new ServiceCollection(); services.AddSingleton(ctx);
         await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());     // legacy matrix -> grants, as at startup
         // exactly what the sidebar evaluates
@@ -366,7 +344,7 @@ public class EmployeeRoleDisciplineManagementTests
         await ctx.SaveChangesAsync();
         var access = new AccessControlService(ctx);
         await new PermissionService(ctx, access).SeedDefaultsAsync();
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
+        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyAsync(ctx, "documents-defaults", "assets-defaults");   // SCRUM-1250: the seeds of these modules moved to the module matrix
         await RoleCatalogSeeder.SeedAsync(ctx);
         return (ctx, access, new NavigationVisibilityResolver(new NavigationVisibilityOverrideService(ctx), access));
     }
@@ -385,7 +363,7 @@ public class EmployeeRoleDisciplineManagementTests
             Assert.False(snap.IsModuleVisible("Administration"), role);
             Assert.False(snap.IsCmmsItemVisible("Equipment"), role);           // no permission signal for permission-only roles => no dead link
         }
-        // item visibility follows real grants (the production grants come from WorkOrderGovernanceSeeder; granted explicitly here)
+        // item visibility follows real grants (the production grants come from the permission set work-order-access; granted explicitly here)
         async Task Grant(string roleName, string resource)
         {
             var roleId = await ctx.Roles.Where(r => r.Name == roleName).Select(r => r.Id).SingleAsync();

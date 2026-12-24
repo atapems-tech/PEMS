@@ -9,7 +9,7 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Inventory;
 
 /// <summary>
-/// Phase 2 / P3 - جمع‌آوری تقاضا از SR line و WorkOrderMaterial. وضعیت‌ها از StoreRequisitionStatuses و WorkOrderLifecycleService.LegalTransitions
+/// Phase 2 / P3 - جمع‌آوری تقاضا از SR line و WorkOrderMaterial. وضعیت‌ها از StoreRequisitionStatuses و flow work.work-order
 /// گرفته شده‌اند (هیچ وضعیت ساختگی نیست). منابع MR/PM/Part Catalogue عمداً جمع نمی‌شوند.
 /// </summary>
 public class NetDemandCollectorTests

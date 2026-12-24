@@ -8,52 +8,17 @@ namespace PEMS.Tests.Definitions;
 /// SCRUM-1334 (W4-M): the operations of the work order details, work order pages, work order task, calendar, crew, maintenance plan, employee and CMMS operations areas run from the
 /// named-function home with the model, action, permission and roles each had on its deleted *Operations interface (the employee operations keep their role list and no permission, like before).
 /// SCRUM-1250 (ERP round 1): the CMMS operations area left the home, its reads are data sources now (CmmsOperationsShippedTests).
+/// SCRUM-1350: the lifecycle, the release gate and the discipline review of a work order left it too, they are the flow work.work-order and its actions (WorkOrderFlowTests, WorkOrderActionsShippedTests).
 /// The services of the lane moved into the home too; the home registers each as itself and as the contracts it had in Program.cs, so their callers get the same service.
 /// </summary>
 public class WorkMaintenanceOrganizationHomeTests
 {
     public static TheoryData<string, string, string?, string?> Operations => new()
     {
-        { "WorkOrderDetail", "Head", "WorkOrder.View", null },
-        { "WorkOrderDetail", "Stages", "WorkOrder.View", null },
-        { "WorkOrderDetail", "WorkflowActions", "WorkOrder.View", null },
-        { "WorkOrderDetail", "WorkflowHistory", "WorkOrder.View", null },
         { "WorkOrderDetail", "Materials", "WorkOrder.View", null },
         { "WorkOrderDetail", "Intake", "WorkOrder.View", null },
-        { "WorkOrderDetail", "Crews", "WorkOrder.View", null },
-        { "WorkOrderDetail", "Review", "WorkOrder.View", null },
-        { "WorkOrderDetail", "TeamOptions", "WorkOrder.View", null },
-        { "WorkOrderDetail", "EmployeeOptions", "WorkOrder.View", null },
-        { "WorkOrderDetail", "FailureModeOptions", "WorkOrder.View", null },
-        { "WorkOrderDetail", "LegacyAdvance", "WorkOrder.Edit", null },
-        { "WorkOrderLabor", "AddEntry", "WorkOrder.Edit", null },
         { "WorkOrderWarehouse", "SetSupplyCode", "WorkOrder.Edit", null },
         { "WorkOrderWarehouse", "RequestMaterials", "WorkOrder.Edit", null },
-        { "CrewAdmin", "Crews", "Crew.View", null },
-        { "CrewAdmin", "Members", "Crew.View", null },
-        { "CrewAdmin", "CreateCrew", "Crew.Create", null },
-        { "CrewAdmin", "AddMember", "Crew.Edit", null },
-        { "CrewAdmin", "RemoveMember", "Crew.Edit", null },
-        { "Employee", "List", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "Profile", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "Skills", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "Qualifications", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "Certifications", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "LaborRates", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "TeamHistory", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "VacantPositions", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "Create", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "ValidateEdit", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "SetPosition", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "ToggleActive", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "AddSkill", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "RemoveSkill", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "AddQualification", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "RemoveQualification", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "AddCertification", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "RemoveCertification", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "SetLaborRate", null, "SystemAdmin,EngineeringManager" },
-        { "Employee", "Export", null, "SystemAdmin,EngineeringManager" },
     };
 
     [Theory]
@@ -71,14 +36,7 @@ public class WorkMaintenanceOrganizationHomeTests
 
     public static TheoryData<Type, Type> Services => new()
     {
-        { typeof(PEMS.Web.Functions.Work.WorkOrderLifecycleService), typeof(IWorkOrderLifecycleService) },
-        { typeof(PEMS.Web.Functions.Work.WorkOrderReviewService), typeof(IWorkOrderReviewService) },
-        { typeof(PEMS.Web.Functions.Work.WorkOrderLaborService), typeof(IWorkOrderLaborService) },
-        { typeof(PEMS.Web.Functions.Work.WorkOrderReleaseGateService), typeof(IWorkOrderReleaseGateService) },
         { typeof(PEMS.Web.Functions.Maintenance.StrategyAssignmentService), typeof(IStrategyAssignmentService) },
-        { typeof(PEMS.Web.Functions.Organization.CrewService), typeof(ICrewService) },
-        { typeof(PEMS.Web.Functions.Organization.EmployeeLaborRateService), typeof(IEmployeeLaborRateService) },
-        { typeof(PEMS.Web.Functions.Organization.EmployeeSkillService), typeof(IEmployeeSkillService) },
         { typeof(PEMS.Web.Functions.Supply.PreProcurementService), typeof(IPreProcurementService) },
         { typeof(PEMS.Web.Functions.Supply.PreProcurementService), typeof(IProcurementPipeline) },
     };

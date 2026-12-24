@@ -222,7 +222,9 @@ public sealed class PmPlanGenerationShippedTests
     {
         var order = Step(Generate, "order");
         Assert.Equal(("record.create", "work.work-order", "fromPlan"), ((string?)order["handler"], (string?)order["parameters"]!["recordType"], (string?)order["parameters"]!["gate"]));
-        Assert.Equal("Open", (string?)order["parameters"]!["defaults"]!["status"]);
+        // SCRUM-1350: the status is not written here, creating the record starts its flow in the first status
+        Assert.Null(order["parameters"]!["defaults"]?["status"]);
+        Assert.Equal("created", InMemoryFlowBook.Flow("work.work-order").Initial!.Slug);
         var map = (JsonObject)order["parameters"]!["map"]!;
         var values = (JsonObject)order["values"]!;
         string? From(string field) => (string?)values[map.Single(m => (string?)m.Value == field).Key];
@@ -232,10 +234,9 @@ public sealed class PmPlanGenerationShippedTests
         Assert.Equal(("step:creator.domain", "step:creator.discipline", "step:creator.employee"), (From("originating-organization"), From("originating-discipline"), From("originating-requested-by")));
         Assert.Equal(("step:made.discipline", "step:made.organization"), (From("responsible-discipline"), From("responsible-organization")));
 
-        // the number comes from the model; the lifecycle starts on the order, then its first status row says why
+        // the number comes from the model, the start of the flow with the record itself; the first status row says why
         Assert.DoesNotContain(map, m => (string?)m.Value == "work-order-number");
-        var started = (JsonObject)Step(Generate, "started")["parameters"]!;
-        Assert.Equal(("WorkOrder", "WorkOrderLifecycle", "Standard"), ((string?)started["module"], (string?)started["objectType"], (string?)started["context"]));
+        Assert.DoesNotContain(Parameters(Generate)["steps"]!.AsArray(), s => (string?)s!["handler"] == "workflow.start");
         var history = Step(Generate, "history");
         Assert.Equal(("step:order.status", "literal:Governed after generation"), ((string?)history["values"]!["to"], (string?)history["values"]!["reason"]));
         foreach (var model in new[] { "work.work-order", "work.work-order-status" })

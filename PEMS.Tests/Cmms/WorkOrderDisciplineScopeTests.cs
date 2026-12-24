@@ -1,16 +1,11 @@
-using PEMS.Persistence.Services;
-using PEMS.Web.Functions.Work;
+using Microsoft.EntityFrameworkCore;
+using PEMS.Domain.Entities;
 
 namespace PEMS.Tests.Cmms;
 
 /// <summary>
-/// Phase 6D: AssignExecutorAsync قبلاً فقط Employee را در برابر ResponsibleDisciplineId چک می‌کرد؛
-/// شاخه‌ی teamId هیچ چکی نداشت (هر تیم فعالی از هر دیسیپلینی قابل تخصیص بود). همین‌طور
-/// AddLaborEntryAsync اصلاً هیچ چک دیسیپلینی‌ای نداشت. این تست‌ها رفع این دو خلأ را پوشش می‌دهند.
-/// طبق «PEMS — Work Order Governance Remediation» F3: از این پس AddLaborEntryAsync یک actor هم
-/// می‌گیرد (کاربر واقعاً واردشده) و فقط در وضعیت InProgress مجاز است - تست‌های زیر با Executor به
-/// عنوان actor (که خودش هم واجد شرایط دیسیپلین Mech است) به‌روزرسانی شدند تا فقط همان چیزی که
-/// قصد تست دارند (دیسیپلین کارمند/تیمِ هدف) را بسنجند، نه چک‌های تازه‌ی F3 را.
+/// The discipline of a work order holds for the team as well as for the person who gets it (Phase 6D), and for the actual hours: who records them, whose they are, for which team and when (governance
+/// remediation F3). SCRUM-1350: both are the shipped steps of the page, work-order-assign-executor and work-order-add-labor.
 /// </summary>
 public class WorkOrderDisciplineScopeTests : WorkOrderGovernanceTestBase
 {
@@ -18,10 +13,10 @@ public class WorkOrderDisciplineScopeTests : WorkOrderGovernanceTestBase
     public async Task AssignExecutorAsync_rejects_team_from_a_different_discipline_than_ResponsibleDisciplineId()
     {
         var id = await CreateAsync();
-        await Do(id, "Approve", Creator);
+        await Do(id, "submit-planning", Creator);
         var (planned, planErr) = await SetPlanningAsync(id, Mech, Planner);
         Assert.True(planned, planErr);
-        await Do(id, "Approve", Planner);
+        await Do(id, "complete-planning", Planner);
 
         var elecTeamId = AddTeam(Elec, "ElecCrew");
         var (ok, err) = await AssignExecutorAsync(id, elecTeamId, null, DisciplineHead);
@@ -36,10 +31,10 @@ public class WorkOrderDisciplineScopeTests : WorkOrderGovernanceTestBase
     public async Task AssignExecutorAsync_accepts_team_from_the_same_discipline_as_ResponsibleDisciplineId()
     {
         var id = await CreateAsync();
-        await Do(id, "Approve", Creator);
+        await Do(id, "submit-planning", Creator);
         var (planned, planErr) = await SetPlanningAsync(id, Mech, Planner);
         Assert.True(planned, planErr);
-        await Do(id, "Approve", Planner);
+        await Do(id, "complete-planning", Planner);
 
         var mechTeamId = AddTeam(Mech, "MechCrew");
         var (ok, err) = await AssignExecutorAsync(id, mechTeamId, null, DisciplineHead);
@@ -50,55 +45,75 @@ public class WorkOrderDisciplineScopeTests : WorkOrderGovernanceTestBase
     }
 
     [Fact]
-    public async Task AddLaborEntryAsync_rejects_employee_from_a_different_discipline_than_ResponsibleDisciplineId()
+    public async Task Hours_are_recorded_by_the_responsible_discipline_for_its_own_people_and_teams()
     {
         var id = await CreateAsync();
         await RunToInProgressAsync(id);
+        await RateAsync(Executor.EmployeeId, 100);
+        var emp = Executor.EmployeeId;
 
-        var labor = new WorkOrderLaborService(Ctx, AccessControl);
-        var ex = await Assert.ThrowsAsync<Exception>(() =>
-            labor.AddLaborEntryAsync(id, ElecExecutor.EmployeeId!.Value, null, DateTime.Today, 4, 0, null, Executor));
-        Assert.Contains("دیسیپلین", ex.Message);
-    }
-
-    [Fact]
-    public async Task AddLaborEntryAsync_rejects_team_from_a_different_discipline_than_ResponsibleDisciplineId()
-    {
-        var id = await CreateAsync();
-        await RunToInProgressAsync(id);
-
-        var elecTeamId = AddTeam(Elec, "ElecCrew2");
-        var labor = new WorkOrderLaborService(Ctx, AccessControl);
-        var ex = await Assert.ThrowsAsync<Exception>(() =>
-            labor.AddLaborEntryAsync(id, Executor.EmployeeId!.Value, elecTeamId, DateTime.Today, 4, 0, null, Executor));
-        Assert.Contains("دیسیپلین", ex.Message);
-    }
-
-    [Fact]
-    public async Task AddLaborEntryAsync_accepts_employee_and_team_from_the_same_discipline()
-    {
-        var id = await CreateAsync();
-        await RunToInProgressAsync(id);
-
-        var mechTeamId = AddTeam(Mech, "MechCrew2");
-        Ctx.EmployeeLaborRates.Add(new PEMS.Domain.Entities.EmployeeLaborRate { EmployeeId = Executor.EmployeeId!.Value, RateType = "Normal", Rate = 100, EffectiveFrom = DateTime.Today.AddYears(-1), IsActive = true });
+        async Task Refused(string because, Task<(bool Success, string? Error)> asked)
+        {
+            var (done, error) = await asked;
+            Assert.False(done);
+            Assert.Contains(because, error);
+        }
+        // whose hours, and for which team
+        await Refused("The employee must belong", LaborAsync(id, Executor, ElecExecutor.EmployeeId, 4));
+        await Refused("The team must belong", LaborAsync(id, Executor, emp, 4, team: AddTeam(Elec, "ElecCrew2")));
+        await Refused("The team must belong", LaborAsync(id, Executor, emp, 4, team: 999999));
+        var gone = Actor(DeptMaint, Mech, "MNT.Expert");
+        (await Ctx.Employees.SingleAsync(e => e.EmployeeId == gone.EmployeeId)).IsActive = false;
         await Ctx.SaveChangesAsync();
-        var labor = new WorkOrderLaborService(Ctx, AccessControl);
-        var laborId = await labor.AddLaborEntryAsync(id, Executor.EmployeeId!.Value, mechTeamId, DateTime.Today, 4, 0, null, Executor);
-        Assert.True(laborId > 0);
+        await Refused("inactive", LaborAsync(id, Executor, gone.EmployeeId, 4));
+        // who records them: a person of the discipline, in the Maintenance organization, with the right to execute (the right to edit is not enough)
+        await Refused("You are not a member", LaborAsync(id, ElecExecutor, emp, 4));
+        await Refused("Maintenance organization only", LaborAsync(id, WithRoles(EngVerifier, "MNT.Expert"), emp, 4));
+        Assert.False((await LaborAsync(id, Actor(DeptMaint, Mech, "MaintenanceEngineer"), emp, 4)).Success);
+        // how many
+        await Refused("cannot be negative", LaborAsync(id, Executor, emp, -1));
+        await Refused("greater than zero", LaborAsync(id, Executor, emp, 0));
+        Assert.Empty(Ctx.WorkOrderLabors);
+
+        var team = AddTeam(Mech, "MechCrew2");
+        var (ok, err) = await LaborAsync(id, Executor, emp, 4, team: team);
+        Assert.True(ok, err);
+        var row = await Ctx.WorkOrderLabors.AsNoTracking().SingleAsync();
+        Assert.Equal((id, emp, (int?)team, 4m, 400m), (row.WorkOrderId, (int?)row.EmployeeId, row.TeamId, row.RegularHours, row.LaborCost));
     }
 
-    // طبق F3: قبل از Start Work (یعنی هنوز InProgress نشده)، ثبت ساعت کار واقعی رد می‌شود - حالا
-    // این اولین دلیل رد است (نه فقط دیسیپلین)، چون بدون رسیدن به InProgress اصلاً امکان ندارد
-    // ResponsibleDisciplineId خالی بماند (در Plan تنظیم می‌شود، قبل از InProgress).
     [Fact]
-    public async Task AddLaborEntryAsync_rejects_before_execution_status_is_reached()
+    public async Task Hours_are_not_recorded_before_the_work_starts_nor_while_it_is_on_hold()
     {
         var id = await CreateAsync();
+        await RateAsync(Executor.EmployeeId, 100);
+        Assert.False((await LaborAsync(id, Executor, Executor.EmployeeId, 4)).Success);
+        await RunToInProgressAsync(id);
+        await Do(id, "hold", DisciplineHead);
+        Assert.False((await LaborAsync(id, Executor, Executor.EmployeeId, 4)).Success);
+        Assert.Empty(Ctx.WorkOrderLabors);
+    }
 
-        var labor = new WorkOrderLaborService(Ctx, AccessControl);
-        var ex = await Assert.ThrowsAsync<Exception>(() =>
-            labor.AddLaborEntryAsync(id, Executor.EmployeeId!.Value, null, DateTime.Today, 4, 0, null, Executor));
-        Assert.Contains("در حال اجرا", ex.Message);
+    /// <summary>The rate is the one in force on the day of the work, the latest of them.</summary>
+    [Fact]
+    public async Task Hours_cost_the_rate_in_force_on_the_day_of_the_work()
+    {
+        var id = await CreateAsync();
+        await RunToInProgressAsync(id);
+        var emp = Executor.EmployeeId!.Value;
+        EmployeeLaborRate Rate(decimal rate, int from, int? to, bool active = true) => new()
+        {
+            EmployeeId = emp, RateType = "Normal", Rate = rate, EffectiveFrom = DateTime.Today.AddDays(from), EffectiveTo = to is { } days ? DateTime.Today.AddDays(days) : null, IsActive = active,
+        };
+        Ctx.EmployeeLaborRates.AddRange(Rate(80, -100, -50), Rate(100, -49, null), Rate(120, -10, null), Rate(300, 5, null), Rate(500, -5, null, active: false));
+        await Ctx.SaveChangesAsync();
+
+        foreach (var (day, rate) in new[] { (0, 120m), (-20, 100m), (-60, 80m) })
+        {
+            var (ok, error) = await LaborAsync(id, Executor, emp, 1, on: DateTime.Today.AddDays(day));
+            Assert.True(ok, error);
+            Assert.Equal(rate, (await Ctx.WorkOrderLabors.AsNoTracking().OrderByDescending(l => l.WorkOrderLaborId).FirstAsync()).LaborCost);
+        }
+        Assert.Contains("No normal hourly rate", (await LaborAsync(id, Executor, emp, 1, on: DateTime.Today.AddDays(-200))).Error);
     }
 }

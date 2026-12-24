@@ -26,37 +26,27 @@ public class WorkOrderController : Controller
     // Canonical CMMS values. These values must match the Create/Edit UI and WorkOrder domain contract.
 
     private readonly PEMSDbContext _context;
-    private readonly IWorkOrderReviewService _reviewService;
     private readonly ICurrentUserService _currentUser;
     private readonly IPermissionService _permissionService;
-    private readonly IWorkOrderLaborService _laborService;
-    private readonly IWorkOrderLifecycleService _lifecycleService;
-    private readonly ICrewService _crewService;
     private readonly INumberingService _numberingService;
     private readonly IMaterialStockService _materialStockService;
     private readonly IRecordPhaseAccess? _phaseAccess;
 
     // phaseAccess اختیاری است تا سازنده‌ی ۹-پارامتری قبلی (تست‌ها) سازگار بماند؛ DI همیشه آن را تأمین می‌کند. بدون آن، تمام جهش‌های بخش‌های فرزند Fail-Closed رد می‌شوند.
-    public WorkOrderController(PEMSDbContext context, IWorkOrderReviewService reviewService,
-        ICurrentUserService currentUser, IPermissionService permissionService, IWorkOrderLaborService laborService,
-        IWorkOrderLifecycleService lifecycleService, ICrewService crewService, INumberingService numberingService,
+    public WorkOrderController(PEMSDbContext context, ICurrentUserService currentUser, IPermissionService permissionService, INumberingService numberingService,
         IMaterialStockService materialStockService, IRecordPhaseAccess? phaseAccess = null)
     {
         _phaseAccess = phaseAccess;
         _context = context;
-        _reviewService = reviewService;
         _currentUser = currentUser;
         _permissionService = permissionService;
-        _laborService = laborService;
-        _lifecycleService = lifecycleService;
-        _crewService = crewService;
         _numberingService = numberingService;
         _materialStockService = materialStockService;
     }
 
     // SCRUM-831: the list (/p/work-orders, /p/work-orders-mine) and the new work order (/f/work-order-create) are definitions over WorkOrderPagesFunctions (the work home); the details page stays here.
 
-    // SCRUM-831: the details page is the definition /p/work-order-details (WorkOrderDetailsFunctions and the work-order-* forms and actions); the legacy step is the work-order-advance action, the review request work-order-request-review.
+    // SCRUM-831: the details page is the definition /p/work-order-details (WorkOrderDetailsFunctions and the work-order-* forms and actions); the steps of the flow are the actions work-order-workflow-action, work-order-release, work-order-complete and work-order-reopen, the review request work-order-request-review.
 
     private async Task<int?> GetCurrentEmployeeIdAsync()
     {
