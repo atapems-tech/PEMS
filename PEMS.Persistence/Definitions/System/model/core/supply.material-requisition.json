@@ -621,7 +621,8 @@
               "status"
             ],
             "where": {
-              "related-mr": "param:id"
+              "related-mr": "param:id",
+              "is-active": true
             },
             "sort": [
               "-letter-date"
