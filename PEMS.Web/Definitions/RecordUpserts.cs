@@ -319,7 +319,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
             if (await PickSqlAsync(services, type, p, invocation.Values, invocation.Roles, invocation.UserName, ct) is not { } pick) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
             id = RecordLookups.Id(await RecordDb.ScalarAsync(db, pick.Sql, pick.Parameters, ct));
             if (id is null && p["missing"] is JsonObject text && EntityJson.Str(text["en"]) is { } en && EntityJson.Str(text["fa"]) is { } fa)
-                return ActionOutcome.Refused(RecordWrites.Fill(Msg(en, fa), invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal)));   // SCRUM-1250 (wave 2); SCRUM-1350: {name} shows a value of the step
+                return ActionOutcome.Refused(RefusalTexts.Fill(Msg(en, fa), invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal)));   // SCRUM-1250 (wave 2); SCRUM-1350: {name} shows a value of the step
         }
         else
         {

@@ -414,23 +414,6 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
     /// <summary>The transition <paramref name="slug"/> when it can leave <paramref name="current"/>; null otherwise.</summary>
     public FlowTransition? Leaving(string? current, string? slug) => Leaving(current).FirstOrDefault(t => t.Slug == slug);
 
-    /// <summary>The refusal of a step that does not leave the record's status, for a caller that has no record.</summary>
-    public static TranslatableText NotAvailable { get; } = TranslatableText.Of(("en", "This step is not available at the record's current status."), ("fa", "این گام در وضعیت فعلی رکورد در دسترس نیست."));
-
-    /// <summary>
-    /// SCRUM-1383: the refusal of <paramref name="steps"/> for a record in <paramref name="current"/>: it names the status and the statuses a step leaves, by their titles. Without them for a user who
-    /// may not read the status, and for a step the flow does not have.
-    /// </summary>
-    public async Task<TranslatableText> NotAvailableAsync(IServiceProvider services, RecordType type, string? current, IReadOnlyCollection<string> steps, CancellationToken ct)
-    {
-        var from = Transitions.Where(t => !t.Retired && steps.Contains(t.Slug, StringComparer.Ordinal)).SelectMany(t => t.From).Distinct(StringComparer.Ordinal).Select(Status).OfType<FlowStatus>().Where(s => !s.Retired).ToList();
-        if (from.Count == 0 || StatusField(type) is not { } field || (await RefusalTexts.HiddenAsync(services, type, ct)).Contains(field.Name)) return NotAvailable;
-        string Titles(string culture, string comma) => string.Join(comma, from.Select(s => $"«{s.Title(culture)}»"));
-        string Now(string culture) => Status(current)?.Title(culture) ?? current ?? "";
-        return TranslatableText.Of(("en", $"This step is not available at the status «{Now("en")}» of the record; it is taken from {Titles("en", ", ")}."),
-            ("fa", $"این گام در وضعیت فعلی رکورد، «{Now("fa")}»، در دسترس نیست؛ از وضعیت {Titles("fa", "، ")} انجام می‌شود."));
-    }
-
     /// <summary>The field the workflow drives: the model's field of type <c>status</c> (the one with the slug <c>status</c> when there are several); null when the model has none.</summary>
     public static RecordField? StatusField(RecordType type)
         => type.Fields.FirstOrDefault(f => f.Type == "status" && f.Name == "status") ?? type.Fields.FirstOrDefault(f => f.Type == "status");
@@ -660,7 +643,7 @@ public static class ModelFlows
     {
         // SCRUM-1323 (G-2LEG): a step of the other lifecycle of the record is not offered at all (as the old service refused it before any other check)
         if (transition.Lifecycle is not null && await OtherLifecycleAsync(services, type, transition, row, ct) is { } other) return other;
-        if (transition.ByRoute) return new(false, false, ModelFlow.NotAvailable);   // SCRUM-1069
+        if (transition.ByRoute) return new(false, false, RefusalTexts.NotAvailable);   // SCRUM-1069
         // SCRUM-1304 (E1-B11): a vote's approve or reject is offered to its participants only (no role, no permission; as the old parallel stage's participants), and cast as their vote
         if (transition.ByVote) return await VoteCheckAsync(services, type, transition, row, roles, userName, ct);
         if (await RefusalAsync(services, type, transition, roles, ct) is { } refused) return new(false, false, refused);
@@ -849,7 +832,7 @@ public static class ModelFlows
         var stored = row.GetValueOrDefault(field.Name) as string;
         var current = flow.Current(stored);
         if (flow.Leaving(current, transitionSlug) is not { } transition)
-            return ActionOutcome.Refused(ModelFlow.NotAvailable);
+            return ActionOutcome.Refused(RefusalTexts.NotAvailable);
         var initiator = flow.Statuses.Any(s => s.Responsible) ? await ModelFlowActors.InitiatorAsync(db, flow, type, id, ct) : null;
         return await RecordTransaction.RunAsync(db, () => TakeAsync(services, db, flow, type, id, row, field, stored, current, transition, null, null, initiator,
             new ActionInvocation(new Dictionary<string, string?>(), "fa", [], ModelFlowTimers.SystemUser), ct), ct);

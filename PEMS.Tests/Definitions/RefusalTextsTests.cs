@@ -94,8 +94,8 @@ public sealed class RefusalTextsTests
         var told = await flow.NotAvailableAsync(Services(true, "Desk"), Type(), "closed", ["close"], default);
         Assert.Equal("This step is not available at the status «Closed» of the record; it is taken from «Open».", told.Resolve(CultureInfo.GetCultureInfo("en")));
         Assert.Contains("«بسته»", told.Texts["fa"]);
-        Assert.Equal(ModelFlow.NotAvailable, await flow.NotAvailableAsync(Services(false, "Desk"), Type(), "closed", ["close"], default));
-        Assert.Equal(ModelFlow.NotAvailable, await flow.NotAvailableAsync(Services(true, "Desk"), Type(), "closed", ["reopen"], default));
+        Assert.Equal(RefusalTexts.NotAvailable, await flow.NotAvailableAsync(Services(false, "Desk"), Type(), "closed", ["close"], default));
+        Assert.Equal(RefusalTexts.NotAvailable, await flow.NotAvailableAsync(Services(true, "Desk"), Type(), "closed", ["reopen"], default));
     }
 
     [Fact]

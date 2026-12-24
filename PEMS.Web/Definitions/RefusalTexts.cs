@@ -54,6 +54,10 @@ public static class RefusalTexts
         }))));
     }
 
+    /// <summary>The text with <c>{name}</c> filled from one row of values; as it is without a row.</summary>
+    public static TranslatableText Fill(TranslatableText text, IReadOnlyDictionary<string, object?>? row)
+        => row is null ? text : Fill(text, new Dictionary<string, object?>(StringComparer.Ordinal) { ["values"] = row }, "values");
+
     /// <summary>An expression of a text as the text shows it; nothing when it cannot be worked out or reads a hidden name (a part of a sum would be a wrong number).</summary>
     public static string Worked(string expression, IReadOnlyDictionary<string, object?> roots, DateTime now, IReadOnlyDictionary<string, IReadOnlySet<string>>? hidden = null)
     {
@@ -116,6 +120,31 @@ public static class RefusalTexts
         => services.GetService<IDefinitionStore>() is not null && await ModelFlows.ForAsync(services, type, ct) is { } flow && ModelFlow.StatusField(type) is { } status
             ? type with { Fields = [.. type.Fields.Select(f => f == status ? f with { Choices = [.. flow.Statuses.Select(s => new RecordChoice(s.Slug, s.En, s.Fa))] } : f)] }
             : type;
+
+    /// <summary>The refusal of a row that is gone or that the user does not see; it names the model.</summary>
+    public static ActionOutcome NotFound(this RecordType type)
+    {
+        string Of(string language) => type.Title?.Texts.GetValueOrDefault(language) is { Length: > 0 } title ? title + ": " : "";
+        return ActionOutcome.Refused(TranslatableText.Of(("en", Of("en") + "The record no longer exists."), ("fa", Of("fa") + "رکورد دیگر وجود ندارد.")));
+    }
+
+    /// <summary>The refusal of a step that does not leave the record's status, for a caller that has no record.</summary>
+    public static TranslatableText NotAvailable { get; } = TranslatableText.Of(("en", "This step is not available at the record's current status."), ("fa", "این گام در وضعیت فعلی رکورد در دسترس نیست."));
+
+    /// <summary>
+    /// The refusal of <paramref name="steps"/> for a record in <paramref name="current"/>: it names the status and the statuses a step leaves, by their titles. Without them for a user who
+    /// may not read the status, and for a step the flow does not have.
+    /// </summary>
+    public static async Task<TranslatableText> NotAvailableAsync(this ModelFlow flow, IServiceProvider services, RecordType type, string? current, IReadOnlyCollection<string> steps, CancellationToken ct)
+    {
+        var from = flow.Transitions.Where(t => !t.Retired && steps.Contains(t.Slug, StringComparer.Ordinal)).SelectMany(t => t.From).Distinct(StringComparer.Ordinal)
+            .Select(flow.Status).OfType<FlowStatus>().Where(s => !s.Retired).ToList();
+        if (from.Count == 0 || ModelFlow.StatusField(type) is not { } field || (await HiddenAsync(services, type, ct)).Contains(field.Name)) return NotAvailable;
+        string Titles(string culture, string comma) => string.Join(comma, from.Select(s => $"«{s.Title(culture)}»"));
+        string Now(string culture) => flow.Status(current)?.Title(culture) ?? current ?? "";
+        return TranslatableText.Of(("en", $"This step is not available at the status «{Now("en")}» of the record; it is taken from {Titles("en", ", ")}."),
+            ("fa", $"این گام در وضعیت فعلی رکورد، «{Now("fa")}»، در دسترس نیست؛ از وضعیت {Titles("fa", "، ")} انجام می‌شود."));
+    }
 
     /// <summary>Several refusals as one text, each once, in their order; null for none.</summary>
     public static TranslatableText? Join(IEnumerable<TranslatableText?> texts)

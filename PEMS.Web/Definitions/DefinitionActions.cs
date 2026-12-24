@@ -524,7 +524,8 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
     /// SCRUM-1283: whether these roles may read the grid data source, as <see cref="QueryAsync"/> decides it before a row is read: not found (no grid, no provider), forbidden by the executor
     /// (<see cref="AllowedAsync"/>) or by the provider's gate (<see cref="IAccessGate{TRequest}"/>, the check its query makes first, which the executor answers as forbidden), else ok.
     /// </summary>
-    public async Task<DataStatus> AccessAsync(string key, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core", CancellationToken ct = default, string? under = null)
+    public async Task<DataStatus> AccessAsync(string key, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core",
+        CancellationToken ct = default, string? under = null)
     {
         var published = await store.GetPublishedAsync("data-source", key, appKey, ct);
         if (published is null || JsonNode.Parse(published.PayloadJson) is not JsonObject root || DataSourceDefinitionKind.Str(root["kind"]) != "grid") return DataStatus.NotFound;
@@ -538,7 +539,8 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         return DataStatus.Ok;
     }
 
-    public async Task<DataResult> QueryAsync(string key, IEnumerable<KeyValuePair<string, string?>> query, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core", CancellationToken ct = default, string? under = null)
+    public async Task<DataResult> QueryAsync(string key, IEnumerable<KeyValuePair<string, string?>> query, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core",
+        CancellationToken ct = default, string? under = null)
     {
         var published = await store.GetPublishedAsync("data-source", key, appKey, ct);
         if (published is null) return new DataResult(DataStatus.NotFound);

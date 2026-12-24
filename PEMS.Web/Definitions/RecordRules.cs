@@ -231,8 +231,9 @@ public static class RecordRules
     }
 
     /// <summary>The rules that hold, in their order, one at a time, each with the roots its condition read.</summary>
-    private static IEnumerable<(RecordRule Rule, Dictionary<string, object?> Roots)> Held(IReadOnlyList<RecordRule> rules, IReadOnlyDictionary<string, object?> values, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> settings,
-        IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, object?>> counts, DateTime now, IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>>? lookups,
+    private static IEnumerable<(RecordRule Rule, Dictionary<string, object?> Roots)> Held(IReadOnlyList<RecordRule> rules, IReadOnlyDictionary<string, object?> values,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> settings, IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, object?>> counts, DateTime now,
+        IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>>? lookups,
         IReadOnlyDictionary<string, object?>? stored, IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, object?>>? holds)
     {
         foreach (var rule in rules)
@@ -311,7 +312,8 @@ public static class RecordRules
                 var filter = new RecordFilter(counted, parameters);
                 // SCRUM-1250 (ERP round 1): "param:field" in the where of a count is the value of that field of the record being saved ("param:field?" drops its condition when the field is empty;
                 // an empty required one counts no row), so a count can compare a range of the counted rows with the saved one
-                filter.Fixed(await RecordWhere.PrepareAsync(services, filter, counted, c.Where, name => RecordValues.Shown(row.GetValueOrDefault(name)) is { } shown ? Convert.ToString(shown, CultureInfo.InvariantCulture) : null, ct), userName);
+                filter.Fixed(await RecordWhere.PrepareAsync(services, filter, counted, c.Where,
+                    name => RecordValues.Shown(row.GetValueOrDefault(name)) is { } shown ? Convert.ToString(shown, CultureInfo.InvariantCulture) : null, ct), userName);
                 foreach (var (countField, own) in c.Match ?? [])
                 {
                     var value = row.GetValueOrDefault(EntityJson.Str(own) ?? "");

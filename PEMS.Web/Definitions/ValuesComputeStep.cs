@@ -140,7 +140,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
             }
             foreach (var (name, text) in Texts(invocation.Parameters)) returned[name] = TextIn(text, invocation.Culture);   // SCRUM-1350
             var shown = invocation.Parameters?["message"]?.Deserialize<TranslatableText>(PemsJson.Options) is { } message
-                ? RecordWrites.Fill(message, invocation.Values.Where(v => !returned.ContainsKey(v.Key)).Concat(returned).ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal)) : null;
+                ? RefusalTexts.Fill(message, invocation.Values.Where(v => !returned.ContainsKey(v.Key)).Concat(returned).ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal)) : null;
             return ActionOutcome.Done(shown, null, returned);
         }
         catch (ExpressionException) { return notWorkedOut; }

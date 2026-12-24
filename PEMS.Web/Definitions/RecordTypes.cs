@@ -225,13 +225,6 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1383: the title of the model; null for a record type.</summary>
     public TranslatableText? Title { get; init; }
 
-    /// <summary>SCRUM-1383: the refusal of a row that is gone or that the user does not see; it names the model.</summary>
-    public ActionOutcome NotFound()
-    {
-        string Of(string language) => Title?.Texts.GetValueOrDefault(language) is { Length: > 0 } title ? title + ": " : "";
-        return ActionOutcome.Refused(TranslatableText.Of(("en", Of("en") + "The record no longer exists."), ("fa", Of("fa") + "رکورد دیگر وجود ندارد.")));
-    }
-
     /// <summary>SCRUM-1302 (A12): a singleton settings model (<see cref="ModelSingletons"/>): one active row.</summary>
     public bool Singleton { get; init; }
 

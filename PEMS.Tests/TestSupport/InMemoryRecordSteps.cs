@@ -258,7 +258,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         var from = (string?)row[status];
         if (book?.Status(key, id) is { } held && Same(model.Stored(status, held), model.Stored(status, from))) from = held;   // several steps may share one stored status
         if (Flow(key).Leaving(from, invocation.Values.GetValueOrDefault("transition") ?? invocation.Values.GetValueOrDefault("actionType")) is not { } step)
-            return ActionOutcome.Refused(ModelFlow.NotAvailable);
+            return ActionOutcome.Refused(RefusalTexts.NotAvailable);
         if (book is not null && !ModelFlowActors.OfLifecycle(step.Lifecycle, book.Started(key, id)))
             return ActionOutcome.Refused(TranslatableText.Of(("en", "This step belongs to the other lifecycle of the record."), ("fa", "این گام به چرخه‌ی دیگرِ این رکورد تعلق دارد.")));
         if (step.Gate is { } name && ShippedDefinitions.Payload("model", key)["gates"]![name] is JsonObject gate

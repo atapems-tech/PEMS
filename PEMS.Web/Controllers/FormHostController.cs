@@ -121,7 +121,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         var actionKey = chosen ?? form.ActionKey;
         if (string.IsNullOrEmpty(actionKey)) return await Show(key, loaded, posted, validation.Errors, [TranslatableText.Of(("en", "This form has no action."), ("fa", "این فرم کنشی ندارد."))]);
         var actionValues = FormEngine.ActionValues(form, validation.Values);   // SCRUM-845 (F-g): a template picker only reopens the form
-        var result = await actions.RunAsync(actionKey, new ActionInvocation(id is null ? actionValues : new Dictionary<string, string?>(actionValues) { ["id"] = id }, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, loaded.Context.Roles, loaded.Context.UserName, null, HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString(), HostFiles.From(Request)), "core", ct);
+        var result = await actions.RunAsync(actionKey, Invocation(id is null ? actionValues : new Dictionary<string, string?>(actionValues) { ["id"] = id }, loaded.Context.Roles, loaded.Context.UserName), "core", ct);
         switch (result.Status)
         {
             case ActionStatus.Forbidden:
@@ -243,8 +243,7 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
         // the values of the download: the address's, except a name (the name decides the type served, so only the definition or the stored key gives it)
         var values = Request.Query.Where(q => q.Key != "fileName").ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal);
         var roles = User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
-        var result = await actions.RunAsync(key, new ActionInvocation(values, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, roles, currentUser.UserName, null,
-            HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString()), "core", ct);
+        var result = await actions.RunAsync(key, Invocation(values, roles, currentUser.UserName), "core", ct);
         switch (result.Status)
         {
             case ActionStatus.Forbidden:
@@ -263,6 +262,10 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
         }
     }
 
+    private ActionInvocation Invocation(IReadOnlyDictionary<string, string?> values, IReadOnlyCollection<string> roles, string? userName)
+        => new(values, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, roles, userName, null, HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString(),
+            HostFiles.From(Request));
+
     [HttpPost("")]
     [PEMS.Web.Security.Uploads.DefinitionUploadPolicy]   // SCRUM-596: files of an action are checked by file.upload with the profile the definition names
     [ValidateAntiForgeryToken]
@@ -274,7 +277,7 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
             ? ActionValues.FromJson(await ReadJsonAsync(ct))
             : FormValues(Request.Form);
         var roles = User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
-        var result = await actions.RunAsync(key, new ActionInvocation(values, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, roles, currentUser.UserName, null, HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString(), HostFiles.From(Request)), "core", ct);
+        var result = await actions.RunAsync(key, Invocation(values, roles, currentUser.UserName), "core", ct);
         if (result.Status == ActionStatus.Ok && result.Outcome?.File is { } produced) return File(produced.Bytes, produced.ContentType, produced.FileName);   // SCRUM-615: an export or a download
         if (Request.Headers.Accept.ToString().Contains("application/json", StringComparison.OrdinalIgnoreCase))
         {

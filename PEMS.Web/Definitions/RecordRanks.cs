@@ -139,7 +139,8 @@ public static class RecordRanks
                 if (whereNode is not JsonObject where) errors.Add(new($"{tat}/where", "wrong-type", "Def_Err_Type", "where is an object of field to value."));
                 else
                     foreach (var (name, condition) in where)
-                        if (condition is JsonArray || (condition is JsonObject ops && (ops.Count != 1 || !WhereOperators.Contains(ops.First().Key) || (ops.First().Key is "in" or "notIn" ? ops.First().Value is not JsonArray : ops.First().Value is JsonObject or JsonArray))))
+                        if (condition is JsonArray || (condition is JsonObject ops && (ops.Count != 1 || !WhereOperators.Contains(ops.First().Key)
+                            || (ops.First().Key is "in" or "notIn" ? ops.First().Value is not JsonArray : ops.First().Value is JsonObject or JsonArray))))
                             errors.Add(new($"{tat}/where/{name}", "wrong-type", "Def_Err_Type", "A condition is a value, or one of { in: [...] }, { notIn: [...] }, { ne: value }, { not: value }."));
             }
             if (t["message"] is { } message)

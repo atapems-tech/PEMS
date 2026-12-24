@@ -302,6 +302,21 @@ public static class RecordPosting
         _ => [],
     };
 
+    /// <summary>A new balance row with its key and the defaults of its model; the refusal when it was not made.</summary>
+    private static async Task<(int? Id, ActionOutcome? Refused)> NewBalanceAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> key, ActionInvocation invocation,
+        CancellationToken ct)
+    {
+        var fresh = new Dictionary<string, object?>(StringComparer.Ordinal);
+        foreach (var f in type.Fields.Where(f => f.Default is not null))
+        {
+            var value = RecordValues.Default(f, f.Default, invocation.UserName);
+            if (value is not EntityJson.NotConvertible) fresh[f.Name] = value;
+        }
+        foreach (var (name, value) in key) fresh[name] = value;
+        var refused = await RecordWrites.CreateAsync(services, db, type, fresh, invocation.UserName, invocation.Roles, null, ct);
+        return (refused is null ? RecordLookups.Id(fresh.GetValueOrDefault("id")) : null, refused);
+    }
+
     private static async Task<ActionOutcome?> LegAsync(IServiceProvider services, PEMSDbContext db, RecordTypeRegistry registry, JsonObject leg, Dictionary<string, object?> roots,
         Dictionary<string, IReadOnlySet<string>> hidden, ActionInvocation invocation, DateTime now, List<int>? ledgers, CancellationToken ct)
     {
@@ -334,16 +349,8 @@ public static class RecordPosting
         int? id = ids.Count == 1 ? ids[0] : null;
         if (id is null && creates)
         {
-            var fresh = new Dictionary<string, object?>(StringComparer.Ordinal);
-            foreach (var f in type.Fields.Where(f => f.Default is not null))
-            {
-                var value = RecordValues.Default(f, f.Default, invocation.UserName);
-                if (value is not EntityJson.NotConvertible) fresh[f.Name] = value;
-            }
-            foreach (var (name, value) in key) fresh[name] = value;
-            if (await RecordWrites.CreateAsync(services, db, type, fresh, invocation.UserName, invocation.Roles, null, ct) is { } uncreated) return uncreated;
-            id = RecordLookups.Id(fresh.GetValueOrDefault("id"));
-            if (id is null) return NotSetUp();
+            (id, var uncreated) = await NewBalanceAsync(services, db, type, key, invocation, ct);
+            if (id is null) return uncreated ?? NotSetUp();
         }
         var balance = id is { } found ? await RecordFields.RowAsync(db, type, found, ct) : null;
         if (id is not null && balance is null) return NotSetUp();

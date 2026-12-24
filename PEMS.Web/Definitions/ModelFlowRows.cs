@@ -207,8 +207,11 @@ public static class ModelFlowRows
         var current = Current(resolved.Flow, rows, row);
         var toId = StatusId(target is not null && target.Contains('-') ? target[(target.LastIndexOf('-') + 1)..] : target);
         if (toId is null || current is null || resolved.Flow.Leaving(current, TransitionSlug(StatusId(current) ?? 0, toId.Value)) is not { } transition)
-            return ActionOutcome.Refused(toId is { } to ? await resolved.Flow.NotAvailableAsync(services, type, current, resolved.Flow.Transitions.Where(t => t.To == StatusSlug(to)).Select(t => t.Slug).ToList(), ct) : ModelFlow.NotAvailable);
-        if (target!.Contains('-') && target != transition.Slug) return ActionOutcome.Refused(ModelFlow.NotAvailable);
+        {
+            var steps = resolved.Flow.Transitions.Where(t => toId is { } to && t.To == StatusSlug(to)).Select(t => t.Slug).ToList();
+            return ActionOutcome.Refused(await resolved.Flow.NotAvailableAsync(services, type, current, steps, ct));
+        }
+        if (target!.Contains('-') && target != transition.Slug) return ActionOutcome.Refused(RefusalTexts.NotAvailable);
         comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
         if (comment is { Length: > ModelFlows.MaxComment })
             return ActionOutcome.Refused("comment", Msg($"The comment has at most {ModelFlows.MaxComment} characters.", $"توضیح حداکثر {ModelFlows.MaxComment} نویسه است."));

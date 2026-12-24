@@ -1652,5 +1652,6 @@ Used by the global search, the semantic search, the assistant (`ai.file`) and th
 - **What the reader may not read is empty in the text**: a field of other roles, a model or a row they do not see. The condition still reads it. Without a known reader only fields without a read role are shown. So write the text so that it also reads well with an empty value.
 - **`measure: "list"`** of a count: the different values of a field (at most 20, then "..."), for the text only.
 - **Every broken rule is told**, each at its field; `together` is gone. `deny` and `refuse` stay a list where the first that holds stops: put the one that explains the others first.
+- The `match` of a rule's count compares the value in the normalized form of the counted field.
 - **`agree` of `record.read`**: `{rows.field}` in its message shows the different values of the rows found.
 - Nothing to write for: a step that is not available (names the status and where the step is taken from), a record that is gone (names the model), an action without the right (names the right).
