@@ -49,37 +49,6 @@ public class StrategyAssignmentService : IStrategyAssignmentService
         _context = context;
     }
 
-    // ==================== Preview ====================
-
-    public async Task<BulkAssignPreviewDto> PreviewAsync(int maintenanceStrategyId, BulkAssignFilter filter, int maxRows = 500)
-    {
-        var strategy = await _context.MaintenanceStrategies.AsNoTracking()
-            .FirstOrDefaultAsync(x => x.MaintenanceStrategyId == maintenanceStrategyId);
-        var preview = new BulkAssignPreviewDto { MaintenanceStrategyId = maintenanceStrategyId };
-        if (strategy == null) return preview;
-
-        var classIds = await ResolveClassScopeAsync(strategy.EquipmentClassId, filter);
-        var query = _context.Equipments.AsNoTracking().Where(e => e.IsActive);
-
-        if (classIds != null) query = query.Where(e => e.EquipmentClassId != null && classIds.Contains(e.EquipmentClassId.Value));
-        if (filter.Areas.Count > 0)
-            query = query.Where(e => (e.FunctionalLocationRef != null && e.FunctionalLocationRef.Area != null && filter.Areas.Contains(e.FunctionalLocationRef.Area))
-                                     || (e.Area != null && filter.Areas.Contains(e.Area)));
-        if (filter.DisciplineIds.Count > 0) query = query.Where(e => filter.DisciplineIds.Contains(e.DisciplineId));
-        if (!string.IsNullOrWhiteSpace(filter.TagSearch))
-        {
-            var term = filter.TagSearch.Trim();
-            query = query.Where(e => e.TagNumber.Contains(term));
-        }
-
-        preview.TotalMatching = await query.CountAsync();
-        preview.Truncated = preview.TotalMatching > maxRows;
-
-        var identities = await EquipmentIdentityProjection.Project(_context, query.OrderBy(e => e.TagNumber).Take(maxRows)).ToListAsync();
-        preview.Candidates = await EvaluateAsync(strategy, identities);
-        return preview;
-    }
-
     public async Task<List<BulkAssignCandidateDto>> EvaluateAsync(int maintenanceStrategyId, IReadOnlyCollection<int> equipmentIds)
     {
         var strategy = await _context.MaintenanceStrategies.AsNoTracking()
@@ -227,20 +196,6 @@ public class StrategyAssignmentService : IStrategyAssignmentService
             .FirstOrDefaultAsync();
 
     // ==================== Helpers ====================
-
-    private async Task<HashSet<int>?> ResolveClassScopeAsync(int? strategyClassId, BulkAssignFilter filter)
-    {
-        HashSet<int>? strategyScope = strategyClassId.HasValue ? await ClassDescendantsAsync(strategyClassId.Value) : null;
-        if (!filter.EquipmentClassId.HasValue) return strategyScope;
-
-        var filterScope = filter.IncludeClassDescendants
-            ? await ClassDescendantsAsync(filter.EquipmentClassId.Value)
-            : new HashSet<int> { filter.EquipmentClassId.Value };
-
-        // اشتراک با دامنه‌ی الگو: فیلتر هرگز تگ خارج از کلاس الگو را وارد نمی‌کند
-        if (strategyScope != null) filterScope.IntersectWith(strategyScope);
-        return filterScope;
-    }
 
     /// <summary>کلاس + تمام زیرکلاس‌ها (طبقه‌بندی ISO 14224: class / sub-class).</summary>
     internal async Task<HashSet<int>> ClassDescendantsAsync(int classId)

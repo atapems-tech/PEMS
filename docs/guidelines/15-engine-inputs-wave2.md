@@ -1204,3 +1204,13 @@ A page of one module may need a few values of a model its user may not open. The
   user may not read are left out.
 - **`maxRows` on `record.update-where`**: 1 to 5000, default 500: a move of every child row of a record. More rows still refuse the step.
 - **`values.compute` without `values`**: a step with `refuse` may only refuse.
+- **`counts` and narrowed `texts` on `rows.read`** (`RowsReadStep.cs`): `"counts": { "late": "row.days > 30" }` returns the number of rows an expression over `row` and `values` holds for; a text takes `where`, `limit` and
+  `more` (`" (+{more})"`, shown when `limit` left rows out). So one read of a plan (a pipeline that says for each chosen row what will happen to it, and why not) gives the refusal, the history line and the result.
+- **`message` on `values.compute`**: `{ fa, en }` with `{name}` for a value of the step or one it worked out; when the step is the last one, it is shown in place of the success text of the action: "3 made, 2 left out".
+- **`needs` on `rows-pipeline`**: `["classId", "area", "tag"]`: without one of these parameters there are no rows and nothing is read: a search over a large table that waits for a filter.
+- **`permission` in the parameters of an `entity` or `entity-aggregate` source** (`EntityAccess.ReadableAsync`): the twin of `permission` of a record source: who holds it reads the columns this source names. The row
+  scope of the entity still holds; paths, sorts and lookups through a reference keep asking the rights of the related entity (join a second source instead). A pipeline does not hand its permission to an entity source:
+  the source names it itself. No new line in the entity catalog is needed for a page of another module.
+- **The pattern of a bulk action** (`maintenance.strategy-assignment`): a pipeline that judges every row (`strategy-tag-fit`), the page over it (`strategy-candidates`), a plan over the posted ids (`strategy-assign-plan`),
+  and `rows.read` of the plan, a refusal, `record.create-rows` of the same plan, the history row, the message. Spec tests `RowsOfAnAssignmentTests.cs`, `RcmAssignmentTests.cs`.
+- **The key of an entity row** has its own name in a pipeline (`equipmentId`), not `id`; the rows of a record source do have `id`.

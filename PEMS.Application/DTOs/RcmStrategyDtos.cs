@@ -69,15 +69,6 @@ public class EquipmentIdentityDto
 
 // ==================== تخصیص (Assignment) ====================
 
-public class BulkAssignFilter
-{
-    public int? EquipmentClassId { get; set; }
-    public List<string> Areas { get; set; } = new();
-    public List<int> DisciplineIds { get; set; } = new();
-    public string? TagSearch { get; set; }
-    public bool IncludeClassDescendants { get; set; } = true;
-}
-
 public static class BulkAssignConflict
 {
     public const string None = "None";
@@ -93,16 +84,6 @@ public class BulkAssignCandidateDto
     public string Conflict { get; set; } = BulkAssignConflict.None;
     public int? ConflictingStrategyId { get; set; }
     public bool WillReceive => Conflict == BulkAssignConflict.None;
-}
-
-public class BulkAssignPreviewDto
-{
-    public int MaintenanceStrategyId { get; set; }
-    public int TotalMatching { get; set; }
-    public bool Truncated { get; set; }
-    public List<BulkAssignCandidateDto> Candidates { get; set; } = new();
-    public int WillReceiveCount => Candidates.Count(c => c.WillReceive);
-    public int ConflictCount => Candidates.Count(c => !c.WillReceive);
 }
 
 public class BulkAssignSkipDto

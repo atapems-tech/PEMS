@@ -1588,12 +1588,13 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "rows-options",
+          "permission": "MaintenanceStrategy.Approve",
           "parameters": {
-            "model": "StrategyForm",
-            "action": "Strategies",
-            "value": "value",
-            "label": "label"
+            "source": "strategy-usable",
+            "value": "id",
+            "label": "{classShown} · {strategyType} · {modeShown} · v{version}",
+            "maxRows": 500
           }
         }
       },
@@ -1756,35 +1757,6 @@
             "fa": "قطعه‌ی یدکی ذخیره شد."
           },
           "redirect": "/p/spare-parts"
-        }
-      },
-      "strategy-assign": {
-        "version": 1,
-        "title": {
-          "en": "Assign the strategy",
-          "fa": "تخصیص استراتژی"
-        },
-        "description": {
-          "en": "Assign the strategy",
-          "fa": "تخصیص استراتژی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "StrategyForm",
-            "action": "Assign",
-            "args": {
-              "strategyId": "field:strategyId",
-              "equipmentIds": "field:ids",
-              "culture": "context:culture"
-            }
-          },
-          "success": {
-            "en": "Assigned.",
-            "fa": "تخصیص انجام شد."
-          },
-          "redirect": "/p/strategy-details?id={strategyId}"
         }
       },
       "strategy-create": {

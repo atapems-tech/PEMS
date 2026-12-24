@@ -161,6 +161,19 @@ internal static class EntityAccess
         return granted;
     }
 
+    /// <summary>
+    /// SCRUM-1350: <c>"permission": "Module.Action"</c> in the parameters of an entity grid or aggregate (the twin of <c>permission</c> of entity.read and of the record sources): who holds it reads
+    /// the columns this one source names, whatever the entity's own readers are; the row scope of the entity still holds. It opens the source only: what follows a reference (a where path, a
+    /// sort through a reference, a lookup) keeps asking the rights of the related entity, as under a read grant. A pipeline does not hand its permission to an entity source, so nothing opens
+    /// that the source does not say itself.
+    /// </summary>
+    public static async Task<IReadOnlySet<string>?> ReadableAsync(IServiceProvider scope, EntityRegistration e, IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        var readable = await ReadableAsync(scope, e, roles, ct);
+        if (ReferenceEquals(readable, e.Readable) || parameters.GetValueOrDefault(RecordAccess.Permission) is not { Length: > 0 } named) return readable;
+        return await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(named, roles, ct) ? e.Readable.ToHashSet(StringComparer.Ordinal) : readable;
+    }
+
     /// <summary>SCRUM-1171: whether <paramref name="readable"/> covers every name a read uses; the full read covers all, as before (its names are checked when the definition loads).</summary>
     public static bool Covers(IReadOnlySet<string> readable, EntityRegistration e, IEnumerable<string> names) => ReferenceEquals(readable, e.Readable) || names.All(readable.Contains);
 }
@@ -970,7 +983,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
     /// </summary>
     private async Task<IReadOnlySet<string>?> GateAsync(IServiceProvider services, EntityRegistration entity, GridDataRequest request, CancellationToken ct)
     {
-        var readable = await EntityAccess.ReadableAsync(services, entity, request.Roles, ct);
+        var readable = await EntityAccess.ReadableAsync(services, entity, request.Parameters, request.Roles, ct);
         if (readable is null) return null;
         string[] Names(string key) => (JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]") as JsonArray ?? []).Select(x => EntityJson.Str(x) ?? "").ToArray();
         if (!EntityAccess.Covers(readable, entity, Used(request.Parameters, Names("fields"), Names("search"), Names("apply")))) return null;
@@ -1002,6 +1015,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             if (!entity.Readable.Contains(f)) errors.Add(new("/fields", "not-readable", "Def_Err_NotReadable", $"'{f}' is not a readable property of {entity.Name}."));
         foreach (var s in EntityJson.Names(parameters["search"]))
             if (entity.ClrType.GetProperty(s)?.PropertyType != typeof(string)) errors.Add(new("/search", "not-text", "Def_Err_Type", $"'{s}' is not a text property; only text properties are searched."));
+        RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);   // SCRUM-1350
         PhaseColumns.Validate(parameters[PhaseColumns.Property], entity, fields, errors);   // SCRUM-1250 (ERP round 1): the phase access of the record a row belongs to
         // SCRUM-1177 (B9): computed columns, an expression over the fields of this data source; a sortable one must be one the database can run
         var sortableComputed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

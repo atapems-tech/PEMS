@@ -26,7 +26,21 @@ public sealed class RcmEnv
     public FakeCurrentUserService User { get; init; } = null!;
     public FakeWorkflowRuntime Runtime { get; init; } = new();
 
+    /// <summary>The identity of a tag and the assignment of the import; the page assigns through <see cref="AssignAsync"/>.</summary>
     public StrategyAssignmentService Assignments => new(Ctx);
+
+    /// <summary>Assigns a strategy to tags as the bulk page does: the shipped action strategy-assign with the ids of the chosen rows.</summary>
+    public async Task<StrategyAssigned> AssignAsync(int strategyId, IEnumerable<int> equipmentIds, StrategyActor actor)
+    {
+        var en = System.Globalization.CultureInfo.GetCultureInfo("en");
+        var outcome = await StepsAsync("strategy-assign", actor, [("strategyId", strategyId), ("ids", string.Join(",", equipmentIds))]);
+        return new(outcome.Ok ? null : outcome.FormError?.Resolve(en) ?? "refused", outcome.Message?.Resolve(en), outcome.Returned);
+    }
+
+    /// <summary>The equipment the bulk page offers for its filters, from the shipped source strategy-candidates.</summary>
+    public List<Dictionary<string, object?>> Candidates(params (string Name, object? Value)[] filters)
+        => InMemoryRecordSteps.Rows(Ctx, "strategy-candidates", filters.ToDictionary(f => f.Name, f => Convert.ToString(f.Value, System.Globalization.CultureInfo.InvariantCulture), StringComparer.OrdinalIgnoreCase));
+
     /// <summary>Runs a shipped action of the strategy page as the actor (its steps over the in-memory rows); the English text of a refusal, or null.</summary>
     public async Task<string?> RunAsync(string action, StrategyActor actor, params (string Name, object? Value)[] values)
     {
@@ -92,6 +106,18 @@ public sealed record StrategySaved(string? Error, int? Id)
 {
     public bool Success => Error is null;
     public bool Refused(string text) => Error?.Contains(text, StringComparison.Ordinal) == true;
+}
+
+/// <summary>What the assignment of a strategy answers: the English text of the refusal or of the success, and how many tags were taken or left out, for each reason.</summary>
+public sealed record StrategyAssigned(string? Error, string? Message, IReadOnlyDictionary<string, string?>? Returned)
+{
+    public bool Success => Error is null;
+    private int Count(string name) => Success && Returned?.GetValueOrDefault("r." + name) is { } n ? int.Parse(n, System.Globalization.CultureInfo.InvariantCulture) : 0;
+    public int Assigned => Count("receive");
+    public int SkippedAlreadyAssigned => Count("already");
+    public int SkippedConflict => Count("conflict");
+    public int SkippedCriticality => Count("critical");
+    public int SkippedNotFound => Count("missing");
 }
 
 /// <summary>The fields of the strategy form a test posts.</summary>

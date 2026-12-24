@@ -31,7 +31,7 @@ public class RcmCatalogCoverageAndSearchTests
         await RcmTestFactory.AddCriticalityAsync(env.Ctx, coveredA.EquipmentId, "A");
         await RcmTestFactory.AddCriticalityAsync(env.Ctx, uncoveredA.EquipmentId, "A");
         await RcmTestFactory.AddCriticalityAsync(env.Ctx, uncoveredB.EquipmentId, "B");
-        await env.Assignments.AssignAsync(id, new[] { coveredA.EquipmentId }, RcmTestFactory.Actor(5));
+        await env.AssignAsync(id, new[] { coveredA.EquipmentId }, RcmTestFactory.Actor(5));
         // استراتژی قدیمی تک‌تگی بدون تخصیص، پوشش حساب نمی‌شود (گزارش بر پایه‌ی تخصیص است)
         env.Ctx.MaintenanceStrategies.Add(new MaintenanceStrategy { EquipmentId = unrated.EquipmentId, StrategyType = "Preventive", Status = "Active", IsActive = true });
         await env.Ctx.SaveChangesAsync();
@@ -56,7 +56,7 @@ public class RcmCatalogCoverageAndSearchTests
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var id = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "RD-1", classId);
-        await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
+        await env.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
         var intelligence = new EquipmentReadinessService(env.Ctx, new EquipmentClassCoverageService(env.Ctx));
 
         var summary = await intelligence.GetOperationalReadinessSummaryAsync();

@@ -26,7 +26,8 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
     public static IReadOnlyList<IActionHandler> All(IServiceScopeFactory scopes)
         => [new InMemoryRecordSteps(scopes, "record.read"), new InMemoryRecordSteps(scopes, "record.create"), new InMemoryRecordSteps(scopes, "record.post"),
             new InMemoryRecordSteps(scopes, "record.update"), new InMemoryRecordSteps(scopes, "record.update-where"), new InMemoryRecordSteps(scopes, "view.move"), new InMemoryRecordSteps(scopes, "workflow.start"),
-            new InMemoryRecordSteps(scopes, "workflow.transition"), new InMemoryRecordSteps(scopes, "workflow.execute"), new InMemoryRecordSteps(scopes, "record.create-rows")];
+            new InMemoryRecordSteps(scopes, "workflow.transition"), new InMemoryRecordSteps(scopes, "workflow.execute"), new InMemoryRecordSteps(scopes, "record.create-rows"),
+            new InMemoryRecordSteps(scopes, "rows.read")];
 
     /// <summary>A shipped model and the entity type of its table.</summary>
     private sealed class Model
@@ -123,6 +124,9 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
             return ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید.")));
         if (handler is "workflow.start" or "workflow.execute" && scope.ServiceProvider.GetService<IWorkflowRuntime>() is { } runtime) return await OnRuntimeAsync(runtime, db, p, invocation, handler == "workflow.start");
         if (handler == "workflow.start") return await StartAsync(db, p, invocation);
+        if (handler == "rows.read")
+            return ActionOutcome.Done(null, null, RowsReadStep.Returned(p, RowsPipelineProvider.Filters(p["args"] as JsonObject, invocation.Values) is { } filters
+                ? Rows(db, (string)p["source"]!, filters.ToDictionary(f => f.Key[2..], f => f.Value, StringComparer.OrdinalIgnoreCase)) : [], invocation.Values));
         if (handler == "record.create-rows") return await CreateRowsAsync(db, p, invocation, ct);
         if (handler == "workflow.transition") return await MoveAsync(scope.ServiceProvider, db, p, invocation, ct);
         return handler switch { "record.read" => Read(db, p, invocation), "record.create" => await CreateAsync(scope.ServiceProvider, db, p, invocation, ct),

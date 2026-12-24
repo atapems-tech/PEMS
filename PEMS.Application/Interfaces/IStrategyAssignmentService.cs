@@ -8,8 +8,6 @@ namespace PEMS.Application.Interfaces;
 /// </summary>
 public interface IStrategyAssignmentService
 {
-    Task<BulkAssignPreviewDto> PreviewAsync(int maintenanceStrategyId, BulkAssignFilter filter, int maxRows = 500);
-
     /// <summary>ارزیابی تعارض/بحرانی‌بودن برای فهرست مشخصی از تگ‌ها (برای صفحه‌ی تخصیص دسته‌جمعی).</summary>
     Task<List<BulkAssignCandidateDto>> EvaluateAsync(int maintenanceStrategyId, IReadOnlyCollection<int> equipmentIds);
 

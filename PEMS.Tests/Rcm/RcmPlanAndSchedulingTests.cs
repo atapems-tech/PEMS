@@ -33,8 +33,8 @@ public class RcmPlanAndSchedulingTests
 
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "80-P-101", classId);
         if (criticality != null) await RcmTestFactory.AddCriticalityAsync(env.Ctx, tag.EquipmentId, criticality);
-        var assigned = await env.Assignments.AssignAsync(created.Id.Value, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
-        Assert.True(assigned.Success && assigned.Assigned == 1, string.Join(",", assigned.Errors.Select(e => e.Code)));
+        var assigned = await env.AssignAsync(created.Id.Value, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
+        Assert.True(assigned.Success && assigned.Assigned == 1, assigned.Error);
         var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
         var jp = await RcmTestFactory.AddJobPlanAsync(env.Ctx);
         return new Seed(env, classId, modeId, created.Id.Value, tag, assignmentId, jp.JobPlanId);
@@ -150,7 +150,7 @@ public class RcmPlanAndSchedulingTests
         Assert.Null(await env.ActivateAsync(id, true, RcmTestFactory.Actor(2)));
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "SAFE-1", classId);
         await RcmTestFactory.AddCriticalityAsync(env.Ctx, tag.EquipmentId, "A");
-        await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
+        await env.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
         var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
         var jp = await RcmTestFactory.AddJobPlanAsync(env.Ctx);
         await env.AddPlanAsync(assignmentId, "Safety valve proof test", 30, DateTime.Today.AddDays(1), jp.JobPlanId);

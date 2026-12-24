@@ -17,6 +17,8 @@ namespace PEMS.Web.Definitions;
 // args: the filters handed to a source, by its own names: param:name is a parameter of the request (none given: no rows; "param:name?": the filter is left out), literal:text a fixed text.
 // pass: request parameters handed on as they came. maxRows: the most rows read of one source (5000 when left out, at most 50000); more is refused, never cut. The other filters of the
 // request, its search, sort and page work on the finished rows (GridRows), as for the rows of an operation.
+// needs (SCRUM-1350): names of request parameters of which at least one must be given; without one there are no rows and nothing is read (a search over a large table that waits for a filter):
+//   "needs": ["classId", "area", "tag"]
 // permission (SCRUM-1090): the record sources of the pipeline that name none are read under it (RecordAccess.Permission), so a base source serves several pages and gives nothing when it is asked directly.
 public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
 {
@@ -66,6 +68,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
         Source(parameters, "");
         if (parameters["pass"] is { } pass && (pass is not JsonArray names || names.Any(n => !RecordSql.IsName(EntityJson.Str(n))))) Wrong("/pass", "pass is a list of request parameter names.");
+        if (parameters["needs"] is { } needs && (needs is not JsonArray { Count: > 0 } wanted || wanted.Any(n => !RecordSql.IsName(EntityJson.Str(n))))) Wrong("/needs", "needs is a list of request parameter names.");
         if (parameters["maxRows"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var most) && most is >= 1 and <= MaxRows)) Wrong("/maxRows", $"maxRows is a whole number from 1 to {MaxRows}.");
         if (parameters["stages"] is not JsonArray { Count: > 0 and <= MaxStages } stages) { errors.Add(new("/stages", "required", "Def_Err_Required", $"stages is a list of 1 to {MaxStages} stages.")); return errors; }
         for (var i = 0; i < stages.Count; i++)
@@ -184,6 +187,10 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
         return filters;
     }
 
+    /// <summary>Whether the request gives at least one of the parameters <c>needs</c> names (none named: yes). Pure.</summary>
+    public static bool Given(string? needs, IReadOnlyDictionary<string, string?> given)
+        => string.IsNullOrEmpty(needs) || EntityJson.Names(JsonNode.Parse(needs)).Any(n => !string.IsNullOrWhiteSpace(given.GetValueOrDefault(n)));
+
     /// <summary>Every row of a grid data source as the user sees it: a refused source throws <see cref="UnauthorizedAccessException"/>, more than <paramref name="maxRows"/> rows a <see cref="GridQueryException"/>.</summary>
     internal static async Task<List<Dictionary<string, object?>>> ReadAsync(DataSourceExecutor executor, string source, List<KeyValuePair<string, string?>> filters, int maxRows, string culture, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct, string? under = null)
     {
@@ -213,6 +220,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
         {
             var given = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
             foreach (var filter in request.Grid.Filters) given[filter.Field] = filter.Value;
+            if (!Given(request.Parameters.GetValueOrDefault("needs"), given)) return ([], 0);
             var stages = Stages(request.Parameters);
             var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), NumberStyles.None, CultureInfo.InvariantCulture, out var most) ? Math.Clamp(most, 1, MaxRows) : DefaultRows;
             var args = JsonNode.Parse(request.Parameters.GetValueOrDefault("args") ?? "{}") as JsonObject;

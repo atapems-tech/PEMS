@@ -47,7 +47,6 @@ namespace PEMS.Tests.Definitions
 
         [Theory]
         [InlineData("StrategyPage", "CoverageSummary", "MaintenanceStrategy.View")]
-        [InlineData("StrategyForm", "Candidates", "MaintenanceStrategy.Approve")]
         [InlineData("StrategyImport", "ImportStrategies", "MaintenanceStrategy.Create")]
         [InlineData("Team", "AddMember", "Team.Edit")]
         [InlineData("Team", "List", "Team.View")]

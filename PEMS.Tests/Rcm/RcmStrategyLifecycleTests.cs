@@ -345,7 +345,7 @@ public class RcmStrategyLifecycleTests
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var v1 = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "P-1", classId);
-        await env.Assignments.AssignAsync(v1, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
+        await env.AssignAsync(v1, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
         var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
         var jp = await RcmTestFactory.AddJobPlanAsync(env.Ctx);
         var plan = await env.AddPlanAsync(assignmentId, "Monthly lubrication P-1", 30, DateTime.Today.AddDays(5), jp.JobPlanId);
@@ -379,7 +379,7 @@ public class RcmStrategyLifecycleTests
         var v1 = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "P-A", classId);
         await RcmTestFactory.AddCriticalityAsync(env.Ctx, tag.EquipmentId, "A");
-        await env.Assignments.AssignAsync(v1, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
+        await env.AssignAsync(v1, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
 
         var edit = RcmTestFactory.ValidInput(classId, modeId, "RunToFailure");
         edit.Frequency = null;
@@ -402,7 +402,7 @@ public class RcmStrategyLifecycleTests
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var id = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "P-R", classId);
-        await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
+        await env.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
 
         var refused = await env.RetireAsync(id, "plant decommissioned", RcmTestFactory.Actor(2, "manager"));
 

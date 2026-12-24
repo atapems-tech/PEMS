@@ -119,24 +119,7 @@ public sealed partial class InMemoryRecordSteps
     /// <summary>record.create-rows from a shipped record source: its fixed where with the args, the labels of its lookups, then the engine's own <see cref="RecordCreateRowsAction.Records"/>.</summary>
     private static async Task<ActionOutcome> CreateRowsAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        var source = (JsonObject)ShippedDefinitions.Payload("data-source", (string)p["source"]!)["parameters"]!;
-        var read = new Model(db, (string)source["recordType"]!);
-        string? Arg(string name) => Word(Plain((p["args"] as JsonObject)?[name], v => invocation.Values.GetValueOrDefault(v)));
-        var rows = read.Rows(db).Select(read.Row).Where(r => Fits(db, r, source["where"] as JsonObject, Arg)).ToList();
-        foreach (var look in (source["lookups"] as JsonArray ?? []).OfType<JsonObject>())
-        {
-            var target = read.Kind.Field((string)look["field"]!)!.Target!;
-            var label = (string)look["label"]!;
-            Dictionary<string, object?> labels;
-            if (target.StartsWith("entity:", StringComparison.Ordinal))
-                labels = Entities(db, target[7..], out var type, out var key).ToDictionary(e => Word(type.GetProperty(key)!.GetValue(e))!, e => type.GetProperty(label)!.GetValue(e));
-            else
-            {
-                var other = new Model(db, target);
-                labels = other.Rows(db).Select(other.Row).ToDictionary(r => Word(r["id"])!, r => r[label]);
-            }
-            foreach (var row in rows) row[(string)look["name"]!] = Word(row[(string)look["field"]!]) is { } id ? labels.GetValueOrDefault(id) : null;
-        }
+        var rows = RowsPipelineProvider.Filters(p["args"] as JsonObject, invocation.Values) is { } filters ? Rows(db, (string)p["source"]!, filters.ToDictionary(f => f.Key[2..], f => f.Value, StringComparer.OrdinalIgnoreCase)) : [];
         var made = new Model(db, (string)p["recordType"]!);
         var (records, problem) = RecordCreateRowsAction.Records(made.Kind, p, rows, invocation.Values, invocation.UserName, DateTime.Now);
         if (records is null) return ActionOutcome.Refused(problem!);
