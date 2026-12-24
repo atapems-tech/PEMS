@@ -115,14 +115,7 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "GlobalSearch",
-            "action": "Search",
-            "args": {
-              "query": "param:search"
-            }
-          }
+          "provider": "global-search"
         }
       }
     }

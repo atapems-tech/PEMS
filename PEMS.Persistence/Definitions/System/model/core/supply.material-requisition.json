@@ -1270,6 +1270,34 @@
           "redirect": "/p/mr-details?id={mrId}"
         }
       }
+    },
+    "search": {
+      "type": "MaterialRequisition",
+      "title": {
+        "en": "Material requisitions",
+        "fa": "درخواست‌های کالا (MR)"
+      },
+      "icon": "bi-cart",
+      "fields": [
+        "mr-number",
+        "equipment-tag",
+        "description"
+      ],
+      "weights": [
+        1,
+        0.7,
+        0.6
+      ],
+      "label": "mr-number",
+      "subLabel": [
+        "description",
+        "discipline-id.Name",
+        "state"
+      ],
+      "url": "/MaterialRequisition/Details/{id}",
+      "project": "project-id",
+      "near": true,
+      "pick": true
     }
   }
 }

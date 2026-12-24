@@ -30,7 +30,8 @@
           "status": "Status",
           "issue-purpose": "IssuePurpose",
           "revision-date": "RevisionDate",
-          "issued-date": "IssuedDate"
+          "issued-date": "IssuedDate",
+          "comment": "Comment"
         },
         "system": {
           "is-active": "IsActive",
@@ -91,6 +92,14 @@
           "en": "Issued",
           "fa": "تاریخ صدور"
         }
+      },
+      {
+        "slug": "comment",
+        "type": "text",
+        "title": {
+          "en": "Comment",
+          "fa": "توضیح"
+        }
       }
     ],
     "access": {
@@ -110,6 +119,50 @@
         "rules": [
           {
             "permission": "EngineeringDocuments.View"
+          }
+        ]
+      }
+    },
+    "search": {
+      "type": "DocumentRevision",
+      "title": {
+        "en": "Document revisions",
+        "fa": "بازنگری‌های مدرک"
+      },
+      "icon": "bi-clock-history",
+      "fields": [
+        "document.document-no",
+        "revision-no",
+        "comment"
+      ],
+      "weights": [
+        1,
+        0.8,
+        0.4
+      ],
+      "label": "{document.document-no} Rev.{revision-no}",
+      "subLabel": [
+        "status",
+        "comment"
+      ],
+      "url": "/EngineeringDocuments/Details/{document}",
+      "order": [
+        "-revision-date"
+      ],
+      "where": {
+        "$when": [
+          {
+            "without": "EngineeringDocuments.ViewAllDisciplines",
+            "where": {
+              "$or": [
+                {
+                  "document.discipline": "$userDisciplines"
+                },
+                {
+                  "document.discipline": null
+                }
+              ]
+            }
           }
         ]
       }

@@ -1766,6 +1766,28 @@
           "redirect": "/p/work-requests"
         }
       }
+    },
+    "settings": {
+      "paletteActions": [
+        {
+          "url": "/WorkRequest/Create",
+          "icon": "bi-wrench",
+          "title": {
+            "en": "New work request",
+            "fa": "درخواست کار جدید"
+          },
+          "permission": "WorkRequest.Create"
+        },
+        {
+          "url": "/WorkOrder/Create",
+          "icon": "bi-tools",
+          "title": {
+            "en": "New work order",
+            "fa": "دستور کار جدید"
+          },
+          "permission": "WorkOrder.Create"
+        }
+      ]
     }
   }
 }

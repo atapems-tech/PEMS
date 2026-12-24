@@ -2127,6 +2127,18 @@
           "redirectBack": true
         }
       }
+    },
+    "settings": {
+      "paletteActions": [
+        {
+          "url": "/Letter/Create",
+          "icon": "bi-envelope-plus",
+          "title": {
+            "en": "New letter",
+            "fa": "نامه‌ی جدید"
+          }
+        }
+      ]
     }
   }
 }

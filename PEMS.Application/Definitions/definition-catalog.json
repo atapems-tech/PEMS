@@ -276,6 +276,9 @@
       "when": { "type": "string", "description": { "en": "The row stands when this expression holds.", "fa": "ردیف وقتی می‌آید که این عبارت برقرار باشد." } },
       "columns": { "type": "object", "required": true, "description": { "en": "Column name to a text (fa, en) with {figure} in it, to a list of such texts with when (the ones that stand are joined), or to an expression.", "fa": "نام ستون به متنی (fa، en) با {figure} در آن، به فهرستی از چنین متن‌هایی با when (آن‌ها که برقرارند به هم می‌پیوندند)، یا به یک عبارت." } }
     } },
+    "source:global-search": { "type": "object", "description": { "en": "The parameters of the data source provider global-search.", "fa": "پارامترهای تأمین‌کننده منبع داده global-search." }, "properties": {
+      "perType": { "type": "integer", "description": { "en": "The most rows of one type, 1 to 20 (else 15).", "fa": "بیشترین ردیف هر نوع، ۱ تا ۲۰ (وگرنه ۱۵)." } }
+    } },
     "source:notifications": { "type": "object", "description": { "en": "The parameters of the data source provider notifications.", "fa": "پارامترهای تأمین‌کننده منبع داده notifications." }, "properties": {
       "count": { "type": "boolean", "description": { "en": "One row with the number of unread notifications instead of the list.", "fa": "به‌جای فهرست، یک ردیف با شمار اعلان‌های خوانده‌نشده." } }
     } },
@@ -1218,7 +1221,15 @@
       "title": { "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } },
       "project": { "description": { "en": "The field that gives the project of the record.", "fa": "فیلدی که پروژه رکورد را می‌دهد." } },
       "weights": { "type": "object", "description": { "en": "The weight of each searched field.", "fa": "وزن هر فیلد جست‌وجوشده." } },
-      "icon": { "type": "string", "description": { "en": "A bootstrap icon name, bi-....", "fa": "نام یک نماد bootstrap، ‏bi-...." } }
+      "icon": { "type": "string", "description": { "en": "A bootstrap icon name, bi-....", "fa": "نام یک نماد bootstrap، ‏bi-...." } },
+      "type": { "type": "string", "description": { "en": "The rows are a group of their own in the search and answer form pickers of this type.", "fa": "ردیف‌ها در جست‌وجو گروه جداگانه می‌شوند و به انتخابگرهای این نوع پاسخ می‌دهند." } },
+      "pick": { "type": "boolean", "description": { "en": "A form's picker finds the rows for every signed-in user.", "fa": "انتخابگر فرم، ردیف‌ها را برای هر کاربر واردشده پیدا می‌کند." } },
+      "palette": { "type": "boolean", "description": { "en": "False: only form pickers find the rows.", "fa": "نادرست: فقط انتخابگرهای فرم ردیف‌ها را پیدا می‌کنند." } },
+      "near": { "type": "boolean", "description": { "en": "Rows that nearly match are found when few rows hold the text.", "fa": "وقتی ردیف‌های کمی متن را دارند، ردیف‌های نزدیک هم پیدا می‌شوند." } },
+      "codes": { "type": "array", "description": { "en": "Searched fields whose separators do not count.", "fa": "فیلدهایی که جداکننده‌هایشان در جست‌وجو به حساب نمی‌آید." } },
+      "meaning": { "type": "string", "description": { "en": "The source type of the knowledge base used to find rows near in meaning.", "fa": "نوع منبع پایگاه دانش برای یافتن ردیف‌های نزدیک در معنا." } },
+      "order": { "type": "array", "description": { "en": "The fields that order rows of the same score.", "fa": "فیلدهایی که ردیف‌های هم‌امتیاز را مرتب می‌کنند." } },
+      "texts": { "type": "object", "description": { "en": "The shown text of stored values, by sub-label field.", "fa": "متن نمایشی مقدارهای ذخیره‌شده، برای هر فیلد خط دوم." } }
     } },
     "take": { "type": "object", "description": { "en": "The inputs of take.", "fa": "ورودی‌های take." }, "properties": {
       "when": { "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } },

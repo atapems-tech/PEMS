@@ -887,6 +887,52 @@
           "en": "The workbook was staged for review."
         }
       }
+    },
+    "search": {
+      "type": "EngineeringDocument",
+      "title": {
+        "en": "Engineering documents",
+        "fa": "مدارک مهندسی"
+      },
+      "icon": "bi-file-earmark-richtext",
+      "fields": [
+        "document-no",
+        "title",
+        "description"
+      ],
+      "weights": [
+        1,
+        0.8,
+        0.6
+      ],
+      "label": "document-no",
+      "subLabel": [
+        "title",
+        "discipline.Name",
+        "status"
+      ],
+      "url": "/EngineeringDocuments/Details/{id}",
+      "project": "project",
+      "near": true,
+      "meaning": "EngineeringDocument",
+      "pick": true,
+      "where": {
+        "$when": [
+          {
+            "without": "EngineeringDocuments.ViewAllDisciplines",
+            "where": {
+              "$or": [
+                {
+                  "discipline": "$userDisciplines"
+                },
+                {
+                  "discipline": null
+                }
+              ]
+            }
+          }
+        ]
+      }
     }
   }
 }

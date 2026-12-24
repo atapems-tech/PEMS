@@ -67,6 +67,8 @@ public static partial class EngineRegistrations
 
     static partial void AddModelSearch(IServiceCollection services)
     {
+        services.AddScoped<ITypedSearch, PEMS.Web.Definitions.RecordSearchProvider>();   // SCRUM-1087: the searches with a type of their own
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.GlobalSearchRowsProvider>();   // SCRUM-1087: the rows of the search page
         services.AddScoped<ISearchableEntityProvider, PEMS.Web.Definitions.RecordSearchProvider>();   // SCRUM-1014: record types that declare search
     }
 

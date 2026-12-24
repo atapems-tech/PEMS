@@ -363,6 +363,31 @@
           "redirect": "/p/vendor-details?id={id}"
         }
       }
+    },
+    "search": {
+      "type": "Vendor",
+      "title": {
+        "en": "Vendors",
+        "fa": "تأمین‌کنندگان"
+      },
+      "icon": "bi-building",
+      "fields": [
+        "name",
+        "country",
+        "contact-name"
+      ],
+      "weights": [
+        1,
+        0.5,
+        0.5
+      ],
+      "label": "name",
+      "subLabel": [
+        "country",
+        "risk-level"
+      ],
+      "url": "/Vendor/Details/{id}",
+      "near": true
     }
   }
 }

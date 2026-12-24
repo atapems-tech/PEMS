@@ -527,6 +527,34 @@
       "models": [
         "workspace.dashboard-widget"
       ]
+    },
+    "settings": {
+      "paletteActions": [
+        {
+          "url": "/p/my-work",
+          "icon": "bi-inbox",
+          "title": {
+            "en": "My work",
+            "fa": "کارهای من"
+          }
+        },
+        {
+          "url": "/p/notifications",
+          "icon": "bi-bell",
+          "title": {
+            "en": "Notifications",
+            "fa": "اعلان‌ها"
+          }
+        },
+        {
+          "url": "/Account/ChangePassword",
+          "icon": "bi-key",
+          "title": {
+            "en": "Change password",
+            "fa": "تغییر رمز عبور"
+          }
+        }
+      ]
     }
   }
 }

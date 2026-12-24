@@ -822,6 +822,19 @@
           "redirect": "/p/ocr-processing"
         }
       }
+    },
+    "settings": {
+      "paletteActions": [
+        {
+          "url": "/EngineeringDocuments/Create",
+          "icon": "bi-file-earmark-plus",
+          "title": {
+            "en": "New engineering document",
+            "fa": "مدرک مهندسی جدید"
+          },
+          "permission": "EngineeringDocuments.Create"
+        }
+      ]
     }
   }
 }

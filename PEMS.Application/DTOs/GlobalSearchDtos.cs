@@ -17,9 +17,6 @@ public class GlobalSearchResultItemDto
     // توضیح کمکی زیر Label (مثلاً "Pump - Unit 100 - Mechanical")
     public string? SubLabel { get; set; }
 
-    // Controlled UI label, separate from record text so localization never rewrites a subject or name.
-    public string? SubLabelSuffixKey { get; set; }
-
     // لینک به صفحه‌ی جزئیات (برای وقتی جستجو یک Navigation است، نه فقط انتخاب مقدار)
     public string? Url { get; set; }
 
@@ -51,6 +48,10 @@ public class SearchEntityTypeDto
 public class GlobalSearchGroupDto
 {
     public string EntityType { get; set; } = "";
+
+    /// <summary>The title and icon the definition of the type gives (SCRUM-1087); null: the text of the type, the common icon.</summary>
+    public string? Title { get; set; }
+    public string? Icon { get; set; }
     public int TotalCount { get; set; }
     public List<GlobalSearchResultItemDto> Items { get; set; } = new();
 }

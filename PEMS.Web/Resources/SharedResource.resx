@@ -2924,37 +2924,11 @@
   <data name="Palette_MinChars" xml:space="preserve"><value>Type 2 or more characters to search records.</value></data>
   <data name="Palette_ShowAll" xml:space="preserve"><value>Show all results for "{0}"</value></data>
   <data name="Palette_Count" xml:space="preserve"><value>{0} results</value></data>
-  <data name="Palette_Action_NewLetter" xml:space="preserve"><value>New letter</value></data>
-  <data name="Palette_Action_NewDocument" xml:space="preserve"><value>New engineering document</value></data>
-  <data name="Palette_Action_NewWorkRequest" xml:space="preserve"><value>New work request</value></data>
-  <data name="Palette_Action_NewWorkOrder" xml:space="preserve"><value>New work order</value></data>
-  <data name="Palette_Action_NewEquipment" xml:space="preserve"><value>New equipment</value></data>
-  <data name="Palette_Action_NewMaterialRequisition" xml:space="preserve"><value>New material requisition</value></data>
-  <data name="Palette_Action_NewContract" xml:space="preserve"><value>New contract</value></data>
-  <data name="Palette_Action_MyWork" xml:space="preserve"><value>My work</value></data>
-  <data name="Palette_Action_Notifications" xml:space="preserve"><value>Notifications</value></data>
-  <data name="Palette_Action_ChangePassword" xml:space="preserve"><value>Change password</value></data>
   <data name="Palette_Action_Theme" xml:space="preserve"><value>Theme: {0}</value></data>
   <data name="Palette_Action_Language" xml:space="preserve"><value>Language: {0}</value></data>
-  <data name="Palette_Group_Attachment" xml:space="preserve"><value>Attachments</value></data>
-  <data name="Palette_Group_Contract" xml:space="preserve"><value>Contracts</value></data>
-  <data name="Palette_Group_Discipline" xml:space="preserve"><value>Disciplines</value></data>
-  <data name="Palette_Group_DocumentRevision" xml:space="preserve"><value>Document revisions</value></data>
-  <data name="Palette_Group_EngineeringDocument" xml:space="preserve"><value>Engineering documents</value></data>
   <data name="Palette_Group_Equipment" xml:space="preserve"><value>Equipment</value></data>
   <data name="Palette_Group_EquipmentTag" xml:space="preserve"><value>Equipment tags</value></data>
-  <data name="Palette_Group_HelpArticle" xml:space="preserve"><value>Help articles</value></data>
-  <data name="Palette_Group_Letter" xml:space="preserve"><value>Correspondence</value></data>
-  <data name="Palette_Group_MOC" xml:space="preserve"><value>Management of change</value></data>
-  <data name="Palette_Group_MaterialRequisition" xml:space="preserve"><value>Material requisitions</value></data>
-  <data name="Palette_Group_Notification" xml:space="preserve"><value>Notifications</value></data>
-  <data name="Palette_Group_PartCatalogueRequest" xml:space="preserve"><value>Part catalogue requests</value></data>
-  <data name="Palette_Group_Project" xml:space="preserve"><value>Projects</value></data>
-  <data name="Palette_Group_SparePart" xml:space="preserve"><value>Spare parts</value></data>
   <data name="Palette_Group_TechnicalQuery" xml:space="preserve"><value>Technical queries</value></data>
-  <data name="Palette_Group_VDRItem" xml:space="preserve"><value>Vendor documents (VDR)</value></data>
-  <data name="Palette_Group_Vendor" xml:space="preserve"><value>Vendors</value></data>
-  <data name="Palette_Group_WorkOrder" xml:space="preserve"><value>Work orders</value></data>
   <data name="Lp_SelectedCount" xml:space="preserve"><value>{0} selected</value></data>
   <data name="Lp_SelectAll" xml:space="preserve"><value>Select all rows</value></data>
   <data name="Lp_SelectRow" xml:space="preserve"><value>Select</value></data>
