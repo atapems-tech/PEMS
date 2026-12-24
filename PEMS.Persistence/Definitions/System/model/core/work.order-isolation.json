@@ -8,8 +8,8 @@
     "fa": "نقطه‌ی ایزوله‌ی پرمیت"
   },
   "description": {
-    "en": "The isolation points of a permit, read by the release check.",
-    "fa": "نقاط ایزوله‌ی یک پرمیت که کنترل آزادسازی می‌خواند."
+    "en": "The isolation points of a permit, read by the release check of a work order and by the preparation of a shift handover.",
+    "fa": "نقاط ایزوله‌ی یک پرمیت؛ کنترل آزادسازی دستور کار و آماده‌سازی تحویل شیفت آن‌ها را می‌خوانند."
   },
   "payload": {
     "model": {
@@ -25,7 +25,9 @@
         },
         "columns": {
           "permit": "PermitId",
-          "status": "Status"
+          "status": "Status",
+          "energy-type": "EnergyType",
+          "location": "Location"
         },
         "system": {
           "is-active": "IsActive",
@@ -54,6 +56,22 @@
           "en": "Status",
           "fa": "وضعیت"
         }
+      },
+      {
+        "slug": "energy-type",
+        "type": "text",
+        "title": {
+          "en": "Energy type",
+          "fa": "نوع انرژی"
+        }
+      },
+      {
+        "slug": "location",
+        "type": "text",
+        "title": {
+          "en": "Location",
+          "fa": "محل"
+        }
       }
     ],
     "access": {
@@ -77,7 +95,7 @@
             ]
           },
           {
-            "permission": "WorkOrder.View"
+            "permission": "Permit.View"
           }
         ]
       }

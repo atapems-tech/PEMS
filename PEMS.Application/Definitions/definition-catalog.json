@@ -384,6 +384,13 @@
       "lines": { "type": "string", "description": { "en": "The value whose text lines become rows.", "fa": "مقداری که خط‌های متنش ردیف می‌شوند." } },
       "map": { "type": "object", "description": { "en": "Property of the new row to its value.", "fa": "ویژگی ردیف جدید به مقدار آن." } }
     } },
+    "action:entity.createMany.model": { "type": "object", "description": { "en": "A source of action:entity.createMany that reads the rows of a model.", "fa": "منبعی از action:entity.createMany که ردیف‌های یک مدل را می‌خواند." }, "properties": {
+      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) whose rows are read.", "fa": "مدل یا نوع رکوردی (module.slug) که ردیف‌هایش خوانده می‌شود." } },
+      "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator; param:name is a value of the step.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر؛ param:name یک مقدار گام است." } },
+      "sort": { "type": "string", "description": { "en": "The field the rows are ordered by, with - for descending.", "fa": "فیلدی که ردیف‌ها با آن مرتب می‌شوند، با - برای نزولی." } },
+      "limit": { "type": "integer", "description": { "en": "The largest number of rows.", "fa": "بیشترین تعداد ردیف." } },
+      "map": { "type": "object", "description": { "en": "Property of the new row to its value: from, value, input or text.", "fa": "ویژگی ردیف جدید به مقدار آن: from، value، input یا text." } }
+    } },
     "action:entity.createMany.source": { "type": "object", "description": { "en": "The inputs of action:entity.createMany.source.", "fa": "ورودی‌های action:entity.createMany.source." }, "properties": {
       "entity": { "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
       "where": { "description": { "en": "A condition on the rows: field to value or operator; param:name is a value of the step.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر؛ param:name یک مقدار گام است." } },

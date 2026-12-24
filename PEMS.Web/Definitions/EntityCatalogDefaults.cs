@@ -335,11 +335,6 @@ internal static class EntityCatalogDefaults
             .Writable("OutgoingEmployeeId", "IncomingEmployeeId", "ShiftLabel", "HandoverDate", "Notes", "Status", "PreparedDate", "AcknowledgedDate", "CompletedDate"))
         .Add<ShiftHandoverStatusHistory>("ShiftHandoverStatusHistoryId", e => e.Read("ShiftHandover.View").Create("ShiftHandover.Create")
             .Readable("ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason").Writable("ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "Reason"))
-        // SCRUM-1250 (ERP round 1): what a shift handover carries at prepare, read with Permit.View (or under the permission a step names): permits, isolation points, gas tests and SIMOPS conflicts
-        .Add<Permit>("PermitId", e => e.Read("Permit.View").Readable("PermitNumber", "PermitType", "Title", "Status", "IsActive"))
-        .Add<IsolationPoint>("IsolationPointId", e => e.Read("Permit.View").Readable("PermitId", "EnergyType", "Location", "Status", "IsActive"))
-        .Add<GasTest>("GasTestId", e => e.Read("Permit.View").Readable("PermitId", "Location", "Status", "ValidUntil", "IsActive"))
-        .Add<SimopsConflict>("SimopsConflictId", e => e.Read("Permit.View").Readable("PermitAId", "PermitBId", "Severity", "Status", "IsActive"))
         // SCRUM-1125 (B7): the status history of a permit, read with Permit.View as PermitDetails.StatusHistory checked (the permit details page filters it by PermitId)
         .Add<PermitStatusHistory>("PermitStatusHistoryId", e => e.Read("Permit.View")
             .Readable("PermitId", "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason"))

@@ -40,7 +40,8 @@
         "work.order-material",
         "work.job-plan-task",
         "work.job-plan-skill",
-        "work.job-plan-material"
+        "work.job-plan-material",
+        "work.simops-conflict"
       ],
       "flows": [
         "work.work-request",
@@ -1692,6 +1693,7 @@
                 "handler": "record.read",
                 "parameters": {
                   "recordType": "work.order-permit",
+                  "permission": "WorkOrder.View",
                   "match": {
                     "work-order": "order"
                   },

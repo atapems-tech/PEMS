@@ -8,8 +8,8 @@
     "fa": "پرمیت دستور کار"
   },
   "description": {
-    "en": "The permits linked to a work order, read by the release check.",
-    "fa": "پرمیت‌های متصل به یک دستور کار که کنترل آزادسازی می‌خواند."
+    "en": "The permits, read by the release check of a work order and by the preparation of a shift handover.",
+    "fa": "پرمیت‌ها؛ کنترل آزادسازی دستور کار و آماده‌سازی تحویل شیفت آن‌ها را می‌خوانند."
   },
   "payload": {
     "model": {
@@ -27,7 +27,8 @@
           "permit-number": "PermitNumber",
           "work-order": "WorkOrderId",
           "permit-type": "PermitType",
-          "status": "Status"
+          "status": "Status",
+          "title": "Title"
         },
         "system": {
           "is-active": "IsActive",
@@ -72,6 +73,14 @@
           "en": "Status",
           "fa": "وضعیت"
         }
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "en": "Title",
+          "fa": "عنوان"
+        }
       }
     ],
     "access": {
@@ -95,7 +104,7 @@
             ]
           },
           {
-            "permission": "WorkOrder.View"
+            "permission": "Permit.View"
           }
         ]
       }

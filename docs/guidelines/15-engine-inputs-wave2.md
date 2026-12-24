@@ -1238,3 +1238,7 @@ A table that a model uses has no row in `EntityCatalogDefaults.cs`: the model ad
 - **`permission` of `record.delete`** (`RecordActions.cs`, `FindsRow`; test `RecordReadPermissionTests.cs`): `"permission": "Shop.Edit"` is the right the row is found under, as `record.read` and `record.update` have
   it. The step refuses a user without the right; the delete right of the model, its `gate`, `deny` and rules still decide. Used by `work-order-remove-required-skill` and `work-order-remove-required-material`.
 - **`limit` of `record.createFrom`** is 1 to 5000 (it was at most 500); without `limit` the step still copies at most 500 rows. Used by `maintenance-plan-generate-wo`.
+- **A model as a source of `entity.createMany`** (`EntityCreateManyModels.cs`; test `ShiftHandoverStepsTests.cs`): `{ "recordType": "shop.test", "where": { "is-active": true, "valid-until": { "gte": "$now" } },
+  "sort": "-valid-until", "limit": 50, "map": { "ReferenceId": { "from": "id" }, "Text": { "text": "{order.number} - {place} - until {valid-until:yyyy-MM-dd HH:mm}" } } }` in the list `sources`. `where` is the record
+  where (`param:name` is a value of the step; a missing one copies nothing). `text` reads fields of the row, `{lookup.field}` of the row a lookup to a model points to, and a format after `:`. The `permission` of the step
+  stands for every read of the source; without it each model asks its own read right and row access. Used by `shift-handover-prepare`.
