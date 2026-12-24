@@ -525,7 +525,8 @@
     },
     "contents": {
       "models": [
-        "workspace.dashboard-widget"
+        "workspace.dashboard-widget",
+        "workspace.notification"
       ]
     },
     "settings": {
