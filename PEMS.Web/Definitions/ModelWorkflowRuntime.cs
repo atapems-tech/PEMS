@@ -439,7 +439,7 @@ public static class ModelFlows
 
     /// <summary>The history of one record, newest first (SCRUM-1287: with the actor's employee, and the legacy mark and old action name of a row carried over from the old engine).</summary>
     public const string HistorySelect = """
-        SELECT TOP (100) [transition], [from-status], [to-status], [comment], [role], [created-by], [created-at], [employee], [legacy], [action] FROM [admin].[workflow-history]
+        SELECT [transition], [from-status], [to-status], [comment], [role], [created-by], [created-at], [employee], [legacy], [action] FROM [admin].[workflow-history]
         WHERE [module] = @p0 AND [model] = @p1 AND [record] = @p2 ORDER BY [id] DESC;
         """;
 

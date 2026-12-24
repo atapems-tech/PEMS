@@ -47,7 +47,6 @@ public static class ModelFlowDiagram
 /// </summary>
 public sealed class FlowOptionsProvider(IServiceScopeFactory scopes) : IDataSourceProvider
 {
-    public const int MaxOptions = 2000;
     public string Key => "flow-options";
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
@@ -64,7 +63,7 @@ public sealed class FlowOptionsProvider(IServiceScopeFactory scopes) : IDataSour
         options.AddRange(oldRows.Where(r => !string.IsNullOrWhiteSpace(r.Module) && !drawn.Contains(r.Module.Trim()))
             .OrderBy(r => r.Module, StringComparer.Ordinal).ThenBy(r => r.Category, StringComparer.Ordinal)
             .Select(r => new FieldOption { Value = r.Module + "|" + r.Category, Label = TranslatableText.Literal(r.Module + " / " + r.Category + " (" + r.Name + ")") }));
-        return options.GroupBy(o => o.Value, StringComparer.Ordinal).Select(g => g.First()).Take(MaxOptions).ToList();
+        return options.GroupBy(o => o.Value, StringComparer.Ordinal).Select(g => g.First()).ToList();
     }
 
     public async Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)
