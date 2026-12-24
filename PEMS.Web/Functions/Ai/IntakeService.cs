@@ -443,7 +443,7 @@ public class IntakeService : IIntakeService
             if (!string.IsNullOrWhiteSpace(doc.DocumentNo) &&
                 summaryText.Contains(doc.DocumentNo, StringComparison.OrdinalIgnoreCase))
             {
-                await ProposedLinks.AddAsync(_rows, _creator, documentId, "Document", doc.DocumentId, "References", 0.6);
+                await EngineeringCopilotService.AddProposedLinkAsync(_rows, _creator, documentId, "Document", doc.DocumentId, "References", 0.6);
             }
         }
 
@@ -452,7 +452,7 @@ public class IntakeService : IIntakeService
             if (!string.IsNullOrWhiteSpace(vdr.DocumentNumber) &&
                 summaryText.Contains(vdr.DocumentNumber, StringComparison.OrdinalIgnoreCase))
             {
-                await ProposedLinks.AddAsync(_rows, _creator, documentId, "Document", vdr.DocumentId, "References", 0.6);
+                await EngineeringCopilotService.AddProposedLinkAsync(_rows, _creator, documentId, "Document", vdr.DocumentId, "References", 0.6);
             }
         }
 
@@ -461,7 +461,7 @@ public class IntakeService : IIntakeService
             if (!string.IsNullOrWhiteSpace(eq.TagNumber) &&
                 summaryText.Contains(eq.TagNumber, StringComparison.OrdinalIgnoreCase))
             {
-                await ProposedLinks.AddAsync(_rows, _creator, documentId, "Equipment", eq.EquipmentId, "References", 0.7);
+                await EngineeringCopilotService.AddProposedLinkAsync(_rows, _creator, documentId, "Equipment", eq.EquipmentId, "References", 0.7);
             }
         }
     }

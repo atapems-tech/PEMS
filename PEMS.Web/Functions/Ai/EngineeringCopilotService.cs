@@ -213,7 +213,7 @@ public class EngineeringCopilotService : IEngineeringCopilotService
                 r.SimilarityScore >= 0.6 &&
                 r.SourceId != documentId))
             {
-                await ProposedLinks.AddAsync(_rows, _creator, documentId, "Document", r.SourceId, "SemanticallyRelated", r.SimilarityScore);
+                await AddProposedLinkAsync(_rows, _creator, documentId, "Document", r.SourceId, "SemanticallyRelated", r.SimilarityScore);
 
                 added++;
             }
@@ -224,5 +224,16 @@ public class EngineeringCopilotService : IEngineeringCopilotService
         }
 
         return added;
+    }
+
+    /// <summary>SCRUM-1349: a link the AI found from a document to another record, as a draft record of the model a module names under the role <c>ai-link</c>.</summary>
+    internal static async Task AddProposedLinkAsync(IRecordRows rows, IRecordCreator creator, int documentId, string targetType, int targetId, string relationshipType, double confidence)
+    {
+        var made = await creator.CreateAsync(await rows.RecordTypeOfAsync("ai-link"), new Dictionary<string, object?>
+        {
+            ["source-type"] = "Document", ["source-id"] = documentId, ["target-type"] = targetType, ["target-id"] = targetId,
+            ["relationship-type"] = relationshipType, ["confidence"] = (decimal)confidence, ["ai-proposed"] = true,
+        });
+        if (!made.Ok) throw new InvalidOperationException(made.Refusal);
     }
 }
