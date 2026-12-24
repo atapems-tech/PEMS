@@ -243,6 +243,7 @@ Checked against the code of main on 2026-12-24. R3 is gone: the refusals of the 
 | AI18 | Limitation (closes a gap) | An indexed file was found whatever record it belonged to | It is found when the user may find its document, its letter and the vendor document it was routed to; a file of no record follows its own rule | SCRUM-1342 |
 | AI19 | Improvement | In the global search, records the user may not open used up places of the search by meaning, so fewer results were shown | Only findable records are ranked | - |
 | AI20 | Improvement | The errors of a file reading were in Persian only, and a table reading said nothing about the reason when the AI was down | They follow the language and name the reason; a tag found twice in a document is listed once in the tags of the file | SCRUM-1376 |
+| AI21 | Limitation (closes a gap) | Every signed-in user saw all files of the AI intake queue with their AI summary, and could route or reject them | All files need AIExtraction.View; an uploader keeps their own. By default Finance, HSE, Legal and QAManager lose the pages; DocumentController and ContractManager see only the files they uploaded (an uploader whose user has no employee sees none, and such a file waits for a reviewer) | An administrator can give a role AIExtraction.View; SCRUM-1381 |
 
 ## Technical queries, transmittals, data books, discipline workspace (B8b: SCRUM-1105, 1118, 1119, 1121)
 
@@ -282,3 +283,22 @@ Checked against the code of main on 2026-12-24. R3 is gone: the refusals of the 
 | ED15 | Limitation | The history had a line for each answer of a discipline and a column for the decision | The answers stand in the IDC table; the history shows the steps of the document | accept? |
 | ED16 | Improvement | The review pages: approving a proposal that no longer exists did nothing without a word | It is refused with a message | - |
 | ED17 | Improvement | The pages of the document intelligence showed the English stage name only | They show the stage in the language of the user | - |
+
+## Quality control asks the Inspection rights (SCRUM-1367)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| QR1 | Improvement | Any signed-in user could read the inspection plans, their lines, the nonconformity reports and the KPI page | Only holders of Inspection.View: by default MaintenanceEngineer, QAManager, EngineeringSupervisor, EngineeringManager, Viewer (and SystemAdmin). Every other role loses it, for example ContractManager (who also loses the menu link), DisciplineEngineer, DocumentController | accept? |
+| QR2 | Improvement | Any signed-in user could create a plan, a line or a report, notify a hold point, record an inspection and a disposition | Only holders of Inspection.Create. Viewer reads only | accept? |
+| QR3 | Improvement | Any signed-in user could approve a plan and close a report | Inspection.Approve or the role QAManager. MaintenanceEngineer can no longer do either | accept? |
+| QR4 | Improvement | A new disposition on a closed report, which reopens it, was open to any signed-in user | It asks what closing asks: Inspection.Approve or QAManager | accept? |
+| QR5 | Limitation | The relationship explorer offered Open on a plan or report to all its readers | Open shows only with Inspection.View; the lists stay | accept? |
+| QR6 | Limitation | A reader of a contract could open "New ITP" from the contract page | The link still shows, but the form refuses who lacks Inspection.Create | accept? |
+| QR7 | Limitation | The links of the plan and report pages stood in one list | They stand in groups, each shown to who may use it | accept? |
+
+## Engine catalog and default access (SCRUM-1348, 1377)
+
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| EC1 | Limitation | Sending a replenishment demand wrote an audit row named "Raise" | The record engine writes its own row for the created demand | accept? |
+| EC2 | Improvement | A shipped list row whose required code did not exist was skipped without a word | It is still skipped, and the publish report names it | - |
