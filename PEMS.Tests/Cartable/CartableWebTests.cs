@@ -56,43 +56,6 @@ public class CartableWebTests
         return l;
     }
 
-    private sealed record RenderOptions(string? Folder = null, int? TagId = null, string ViewMode = "flat", CartableCountsDto? Cart = null, List<LetterTagNodeDto>? Tags = null,
-        LetterUserSettingsRules.Settings? Settings = null, string? Status = null, string? Sort = null, bool SortDesc = true, bool CanBulkArchive = false, int Total = -1);
-
-    private static async Task<string> Render(RenderOptions o, params LetterDto[] rows)
-    {
-        var c = new LetterController(null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!)
-        { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
-        c.ViewBag.Dashboard = new LetterDashboardDto();
-        c.ViewBag.FolderCounts = new LetterFolderCountsDto();
-        c.ViewBag.Projects = new List<object> { Obj(("ProjectId", 7), ("ProjectName", "Alpha")) };
-        c.ViewBag.Disciplines = new List<object> { Obj(("DisciplineId", 1), ("Name", "Mech")) };
-        c.ViewBag.CanBulkArchive = o.CanBulkArchive;
-        c.ViewBag.Filters = NoFilters(o.Status);
-        c.ViewBag.Cartable = o.Cart ?? new CartableCountsDto();
-        c.ViewBag.TagTree = o.Tags ?? new List<LetterTagNodeDto>();
-        c.ViewBag.UserSettings = o.Settings ?? LetterUserSettingsRules.Sanitize(null);
-        c.ViewBag.Folder = o.Folder;
-        c.ViewBag.TagId = o.TagId;
-        c.ViewBag.ViewMode = o.ViewMode;
-        c.ViewBag.Sort = o.Sort;
-        c.ViewBag.SortDesc = o.SortDesc;
-        c.ViewBag.CanManageOrg = true;
-        var result = new ViewResult
-        {
-            ViewData = new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(c.ViewData)
-            { Model = new PagedResult<LetterDto> { Items = rows.ToList(), Page = 1, PageSize = 50, TotalCount = o.Total >= 0 ? o.Total : rows.Length } }
-        };
-        return await RazorViewRenderer.RenderAsync(c, result, "~/Views/Letter/Index.cshtml");
-    }
-
-    private static List<LetterTagNodeDto> Tags() => new()
-    {
-        new() { TagId = 1, Name = "Engineering", Color = "primary", Depth = 1, CanEdit = true },
-        new() { TagId = 2, ParentTagId = 1, Name = "Electrical", Color = "warning", Depth = 2, CanEdit = true },
-        new() { TagId = 3, Name = "Mine", Color = "danger", Depth = 1, IsPersonal = true, CanEdit = true }
-    };
-
     private static string Root()
     {
         var root = Environment.GetEnvironmentVariable(Repo);

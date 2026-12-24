@@ -16,12 +16,23 @@ namespace PEMS.Web.Definitions;
 // an expiring report or an open finding without a background service of its own:
 //   "reminders": [ { "name": "overdue", "when": "values.dueOn != null and diffDays(today(), values.dueOn) > 0 and values.state != 'DONE'", "to": ["doer", "followUpOwner"],
 //                    "title": { "fa": "...", "en": "Overdue action" }, "message": { "fa": "...", "en": "{code} was due on {dueOn}." }, "url": "/p/x-details?id={entryId}", "where": { "isActive": true } } ]
+// SCRUM-1080: a reminder with "at" is sent once, when the time of that date-time field has come, and "stamp" is the date-time field that keeps when it was sent (only rows without a stamp are read):
+//   { "name": "due", "at": "remind-at", "stamp": "notified-at", "where": { "is-done": false }, "to": ["owner"], "title": {...}, "message": { "fa": "...", "en": "{letter.subject}" }, "url": "/p/x?id={letter}" }
+// These run every RecordReminders:TimedIntervalMinutes (5; 0 = off), the earliest first. "to" of any reminder may also name a number field that holds a user id, "when" is optional with "at", and a
+// placeholder {lookup.field} reads the row a lookup of the model points to (the reminder is the system's own text to a person the record names, so the reader's rights are not asked).
 // Once a day (RecordReminders:RunAtLocalTime, on unless RecordReminders:Enabled is false) every active row of the type (at most MaxRowsPerReminder, after the fixed where) is checked with when
 // (ADR-0015, root values, today() = the run day); the people of the user fields in to get an in-app notification (INotificationService), one active per row, reminder and person: the run resolves
 // yesterday's before it adds today's, and a row that no longer matches gets none. {field} in the title, message and url is the row's value (the Persian twin in Persian).
 
 /// <summary>One reminder of a record type: when it is due (an expression over the row), who gets it (user fields), what it says and where it leads.</summary>
-public sealed record RecordReminder(string Name, string When, IReadOnlyList<string> To, TranslatableText Title, TranslatableText Message, string Url, JsonObject? Where);
+public sealed record RecordReminder(string Name, string When, IReadOnlyList<string> To, TranslatableText Title, TranslatableText Message, string Url, JsonObject? Where)
+{
+    /// <summary>SCRUM-1080: the date-time field whose time sends the reminder once; null = the daily reminder.</summary>
+    public string? At { get; init; }
+
+    /// <summary>SCRUM-1080: the date-time field that keeps when a timed reminder was sent.</summary>
+    public string? Stamp { get; init; }
+}
 
 public static class RecordReminders
 {
@@ -39,9 +50,9 @@ public static class RecordReminders
         foreach (var o in a.OfType<JsonObject>())
         {
             var to = EntityJson.Names(o["to"]).Where(n => n.Length > 0).ToList();
-            if (EntityJson.Str(o["name"]) is not { } name || EntityJson.Str(o["when"]) is not { } when || (EntityJson.Str(o["url"]) ?? defaultUrl) is not { } url || to.Count == 0
+            if (EntityJson.Str(o["name"]) is not { } name || (EntityJson.Str(o["when"]) ?? (o["at"] is null ? null : "true")) is not { } when || (EntityJson.Str(o["url"]) ?? defaultUrl) is not { } url || to.Count == 0
                 || Text(o["title"]) is not { } title || Text(o["message"]) is not { } message) continue;
-            list.Add(new(name, when, to, title, message, url, o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null));
+            list.Add(new(name, when, to, title, message, url, o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null) { At = EntityJson.Str(o["at"]), Stamp = EntityJson.Str(o["stamp"]) });
         }
         return list.Count == 0 ? null : list;
     }
@@ -61,12 +72,17 @@ public static class RecordReminders
             foreach (var p in o) if (!Properties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a reminder."));
             if (EntityJson.Str(o["name"]) is not { } name || !RecordSql.IsName(name)) errors.Add(new($"{at}/name", "invalid-name", "Def_Err_Key", "A reminder name starts with a small letter and has letters and digits only (or is a slug)."));
             else if (!names.Add(name)) errors.Add(new($"{at}/name", "duplicate", "Def_Err_Duplicate", $"The reminder '{name}' is declared twice."));
-            if (EntityJson.Str(o["when"]) is not { } when || !ExpressionCompiler.TryCompile(when, out _, out _, Roots))
+            // SCRUM-1080: at and stamp come together, two date-time fields of the record type
+            if (o["at"] is not null || o["stamp"] is not null)
+                foreach (var k in new[] { "at", "stamp" })
+                    if (type.Field(EntityJson.Str(o[k])) is not { Type: "datetime" }) errors.Add(new($"{at}/{k}", "unknown-field", "Def_Err_UnknownField", "at (the time to remind) and stamp (when it was sent) are date-time fields of the record type and come together."));
+            if (o["when"] is null && o["at"] is not null) { }
+            else if (EntityJson.Str(o["when"]) is not { } when || !ExpressionCompiler.TryCompile(when, out _, out _, Roots))
                 errors.Add(new($"{at}/when", "invalid-expression", "Def_Err_Type", "when is an expression over values, true for a row that needs the reminder."));
             if (o["to"] is not JsonArray to || to.Count is 0 || to.Count > MaxRecipients) errors.Add(new($"{at}/to", "required", "Def_Err_Required", $"to lists 1 to {MaxRecipients} user fields of the record type."));
             else
                 for (var j = 0; j < to.Count; j++)
-                    if (EntityJson.Str(to[j]) is not { } f || type.Field(f) is not { Type: "user" }) errors.Add(new($"{at}/to/{j}", "unknown-field", "Def_Err_UnknownField", "A reminder goes to the person of a user field of the record type."));
+                    if (EntityJson.Str(to[j]) is not { } f || type.Field(f) is not { Type: "user" or "number" }) errors.Add(new($"{at}/to/{j}", "unknown-field", "Def_Err_UnknownField", "A reminder goes to the person of a user field of the record type, or of a number field that holds a user id."));
             foreach (var k in new[] { "title", "message" })
                 if (o[k] is null) errors.Add(new($"{at}/{k}", "required", "Def_Err_Required", $"A reminder has a {k} in fa and en."));
                 else DataSourceDefinitionKind.CheckLabel(o[k], $"{at}/{k}", errors);
@@ -74,7 +90,7 @@ public static class RecordReminders
                 errors.Add(new($"{at}/url", "required", "Def_Err_Required", "url is a local address; {field} is the row's value, for example /p/x-details?id={id}."));
             foreach (var k in new[] { "title", "message", "url" })
                 foreach (var n in Placeholders(o[k], type.IsModel))
-                    if (!type.Readable(n)) errors.Add(new($"{at}/{k}", "unknown-field", "Def_Err_UnknownField", $"'{{{n}}}' is not a field of the record type."));
+                    if (!(n.Split('.') is [var lookup, _] ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModelKey(l.Target ?? "", out _, out _) : type.Readable(n))) errors.Add(new($"{at}/{k}", "unknown-field", "Def_Err_UnknownField", $"'{{{n}}}' is not a field of the record type."));
             if (o["where"] is null) continue;
             if (o["where"] is not JsonObject where) { errors.Add(new($"{at}/where", "wrong-type", "Def_Err_Type", "where is an object: field to value.")); continue; }
             foreach (var (n, _) in where)
@@ -92,9 +108,9 @@ public static class RecordReminders
     }
 
     /// <summary>A {field} of a text: a record field name or a slug (SCRUM-1260).</summary>
-    private const string Name = @"\{([a-zA-Z][a-zA-Z0-9]{0,63}(?:-[a-z0-9]+)*)\}";
+    private const string Name = @"\{([a-zA-Z][a-zA-Z0-9]{0,63}(?:-[a-z0-9]+)*(?:\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)?)\}";   // SCRUM-1080: or lookup.field
 
-    /// <summary>The rows <paramref name="reminder"/> is due for and the person of each (a user name), on <paramref name="now"/>. A row whose when does not work out is skipped. Pure.</summary>
+    /// <summary>The rows <paramref name="reminder"/> is due for and the person of each (a user name, or # and a user id), on <paramref name="now"/>. A row whose when does not work out is skipped. Pure.</summary>
     public static IReadOnlyList<(int Id, string User)> Due(RecordReminder reminder, IEnumerable<IReadOnlyDictionary<string, object?>> rows, DateTime now)
     {
         var compiled = ExpressionCompiler.Compile(reminder.When, Roots);
@@ -110,7 +126,7 @@ public static class RecordReminders
             catch (ExpressionException) { continue; }
             if (hit is not true || row.GetValueOrDefault("id") is not { } rawId) continue;
             var id = System.Convert.ToInt32(rawId, CultureInfo.InvariantCulture);
-            foreach (var user in reminder.To.Select(t => row.GetValueOrDefault(t) as string).OfType<string>().Where(s => s.Trim().Length > 0).Distinct(StringComparer.OrdinalIgnoreCase))
+            foreach (var user in reminder.To.Select(t => row.GetValueOrDefault(t) switch { string s => s, int n => "#" + n.ToString(CultureInfo.InvariantCulture), _ => null }).OfType<string>().Where(s => s.Trim().Length > 0).Distinct(StringComparer.OrdinalIgnoreCase))
                 result.Add((id, user));
         }
         return result;
@@ -131,7 +147,13 @@ public static class RecordReminders
     public static string RelatedType(RecordType type, RecordReminder reminder) => $"record:{type.Key}:{reminder.Name}";
 
     /// <summary>One run: the reminders of every record type that declares them; the number of notifications sent.</summary>
-    public static async Task<int> RunAsync(IServiceProvider services, DateTime now, CultureInfo culture, CancellationToken ct)
+    public static Task<int> RunAsync(IServiceProvider services, DateTime now, CultureInfo culture, CancellationToken ct) => RunAsync(services, now, culture, timed: false, ct);
+
+    /// <summary>SCRUM-1080: the most rows one timed reminder sends in one run; the rest follow in the next.</summary>
+    public const int MaxTimedRows = 200;
+
+    /// <summary>SCRUM-1080: one run of the reminders with <c>at</c> (<paramref name="timed"/>), or of the daily ones.</summary>
+    public static async Task<int> RunAsync(IServiceProvider services, DateTime now, CultureInfo culture, bool timed, CancellationToken ct)
     {
         var db = services.GetRequiredService<PEMSDbContext>();
         var notifications = services.GetRequiredService<INotificationService>();
@@ -141,7 +163,7 @@ public static class RecordReminders
         {
             if (type.Reminders is not { } reminders) continue;
             var names = type.Fields.Select(f => f.Name).Prepend("id").ToList();
-            foreach (var reminder in reminders)
+            foreach (var reminder in reminders.Where(r => r.At is not null == timed))
             {
                 try
                 {
@@ -149,23 +171,36 @@ public static class RecordReminders
                     var filter = new RecordFilter(type, parameters);
                     filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
                     filter.Fixed(reminder.Where, null);
-                    var sql = $"SELECT TOP ({MaxRowsPerReminder}) {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};";
+                    if (timed)
+                    {
+                        filter.Add($"{RecordSql.Column(type, reminder.At!)} <= {filter.Param(now)}");
+                        filter.Add($"{RecordSql.Column(type, reminder.Stamp!)} IS NULL");
+                    }
+                    var order = timed ? $"{RecordSql.Column(type, reminder.At!)}, " : "";
+                    var sql = $"SELECT TOP ({(timed ? MaxTimedRows : MaxRowsPerReminder)}) {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {order}{RecordSql.Sys(type, "id")};";
                     var rows = await RecordDb.RowsAsync(db, sql, parameters, names, ct);
                     var due = Due(reminder, rows, now);
                     if (due.Count == 0) continue;
                     var userNames = due.Select(d => d.User).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
                     var users = (await db.Users.AsNoTracking().Where(u => userNames.Contains(u.UserName!)).Select(u => new { u.Id, u.UserName }).ToListAsync(ct))
                         .GroupBy(u => u.UserName!, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Id, StringComparer.OrdinalIgnoreCase);
+                    foreach (var user in userNames.Where(u => u.StartsWith('#')))   // SCRUM-1080: a user id
+                        if (int.TryParse(user.AsSpan(1), NumberStyles.None, CultureInfo.InvariantCulture, out var ownId)) users[user] = ownId;
+                    var dueIds = due.Select(d => d.Id).ToHashSet();
+                    await LookedUpAsync(services, db, type, reminder, rows.Where(r => dueIds.Contains(System.Convert.ToInt32(r["id"], CultureInfo.InvariantCulture))).ToList(), ct);
                     var byId = rows.ToDictionary(r => System.Convert.ToInt32(r["id"], CultureInfo.InvariantCulture));
                     var related = RelatedType(type, reminder);
                     foreach (var (id, user) in due)
                     {
                         if (!users.TryGetValue(user, out var userId)) continue;
                         var row = byId[id];
-                        await notifications.ResolveRelatedAsync(userId, related, id);   // yesterday's reminder of this row gives way to today's
+                        if (!timed) await notifications.ResolveRelatedAsync(userId, related, id);   // yesterday's reminder of this row gives way to today's
                         await notifications.CreateAsync(userId, Fill(reminder.Title.Resolve(culture), row, culture), Fill(reminder.Message.Resolve(culture), row, culture),
                             Fill(reminder.Url, row, culture, escape: true), related, id);
                         sent++;
+                        if (timed)   // SCRUM-1080: stamped row by row, so a run that stops sends none of them twice
+                            await RecordAudit.UpdateAsync(db, type, $"{RecordSql.Column(type, reminder.Stamp!)} = @p0", $"{RecordSql.Sys(type, "id")} = @p1", [now, id],
+                                new Dictionary<string, object?>(StringComparer.Ordinal) { [reminder.Stamp!] = now }, null, ct);
                     }
                 }
                 catch (Exception ex) when (ex is GridQueryException or System.Data.Common.DbException or ExpressionException)
@@ -176,6 +211,24 @@ public static class RecordReminders
         }
         return sent;
     }
+
+    /// <summary>SCRUM-1080: adds the values of the <c>{lookup.field}</c> placeholders to the rows, under that name.</summary>
+    private static async Task LookedUpAsync(IServiceProvider services, PEMSDbContext db, RecordType type, RecordReminder reminder, IReadOnlyList<Dictionary<string, object?>> rows, CancellationToken ct)
+    {
+        var paths = new[] { reminder.Title, reminder.Message }.SelectMany(t => t.Texts.Values).Append(reminder.Url)
+            .SelectMany(t => System.Text.RegularExpressions.Regex.Matches(t, Name).Select(m => m.Groups[1].Value)).Where(n => n.Contains('.')).Distinct(StringComparer.Ordinal).Select(n => (Name: n, Parts: n.Split('.'))).ToList();
+        foreach (var lookup in paths.GroupBy(p => p.Parts[0], StringComparer.Ordinal))
+        {
+            if (type.Field(lookup.Key)?.Target is not { } key || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is not { } target) continue;
+            var found = new Dictionary<int, IReadOnlyDictionary<string, object?>?>();
+            foreach (var row in rows)
+            {
+                IReadOnlyDictionary<string, object?>? there = null;
+                if (RecordLookups.Id(row.GetValueOrDefault(lookup.Key)) is { } id && !found.TryGetValue(id, out there)) found[id] = there = await RecordFields.RowAsync(db, target, id, ct);
+                foreach (var (name, parts) in lookup) row[name] = there?.GetValueOrDefault(parts[1]);
+            }
+        }
+    }
 }
 
 /// <summary>appsettings <c>"RecordReminders": { "Enabled": true, "RunAtLocalTime": "07:00", "Culture": "fa" }</c>: on by default (a record type without reminders sends nothing).</summary>
@@ -184,6 +237,33 @@ public sealed class RecordReminderOptions
     public bool Enabled { get; set; } = true;
     public string RunAtLocalTime { get; set; } = "07:00";
     public string Culture { get; set; } = "fa";
+
+    /// <summary>SCRUM-1080: how often the reminders with <c>at</c> are looked at, in minutes; 0 = never.</summary>
+    public int TimedIntervalMinutes { get; set; } = 5;
+}
+
+/// <summary>SCRUM-1080: the run of the reminders with a time of their own (<c>at</c>), every <see cref="RecordReminderOptions.TimedIntervalMinutes"/> (never at start-up); the logic is in <see cref="RecordReminders"/>.</summary>
+public sealed class RecordTimedReminderBackgroundService(IServiceScopeFactory scopes, IOptions<RecordReminderOptions> options, ILogger<RecordTimedReminderBackgroundService> logger) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        var o = options.Value;
+        if (!o.Enabled || o.TimedIntervalMinutes <= 0) { logger.LogInformation("Timed record reminders are off."); return; }
+        CultureInfo culture;
+        try { culture = CultureInfo.GetCultureInfo(o.Culture); } catch (CultureNotFoundException) { culture = CultureInfo.GetCultureInfo("fa"); }
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            try
+            {
+                await Task.Delay(TimeSpan.FromMinutes(o.TimedIntervalMinutes), stoppingToken);
+                using var scope = scopes.CreateScope();
+                var sent = await RecordReminders.RunAsync(scope.ServiceProvider, DateTime.Now, culture, timed: true, stoppingToken);
+                if (sent > 0) logger.LogInformation("Timed record reminders sent: {Count}.", sent);
+            }
+            catch (OperationCanceledException) { break; }
+            catch (Exception ex) { logger.LogError(ex, "Timed record reminder run failed."); }
+        }
+    }
 }
 
 /// <summary>SCRUM-1210: the daily run of the record reminders, at the set time (never at start-up); the logic is in <see cref="RecordReminders"/>.</summary>

@@ -1,0 +1,85 @@
+{
+  "kind": "model",
+  "key": "correspondence.letter-tag",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برچسبِ یک نامه",
+    "en": "Tag of a letter"
+  },
+  "description": {
+    "fa": "پیوند نامه و برچسب (جدول LetterTags)؛ هر که نامه را می‌بیند پیوندهایش را می‌بیند.",
+    "en": "The link of a letter and a tag (the LetterTags table); whoever sees the letter sees its links."
+  },
+  "payload": {
+    "model": {
+      "module": "correspondence",
+      "slug": "letter-tag"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "LetterTag",
+        "table": {
+          "name": "LetterTags",
+          "key": "LetterTagId"
+        },
+        "columns": {
+          "letter": "LetterId",
+          "tag": "TagId"
+        },
+        "system": {
+          "is-active": null,
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": true
+      }
+    },
+    "fields": [
+      {
+        "slug": "letter",
+        "type": "lookup",
+        "title": {
+          "fa": "نامه",
+          "en": "Letter"
+        },
+        "target": "correspondence.letter",
+        "required": true
+      },
+      {
+        "slug": "tag",
+        "type": "lookup",
+        "title": {
+          "fa": "برچسب",
+          "en": "Tag"
+        },
+        "target": "correspondence.tag",
+        "required": true
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "everyone": true,
+            "from": "letter"
+          }
+        ]
+      }
+    }
+  }
+}

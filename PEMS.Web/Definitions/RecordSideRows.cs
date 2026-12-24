@@ -66,7 +66,7 @@ public static class RecordSideRows
 
     /// <summary>
     /// The statements that replace the link rows of the record <paramref name="id"/> for each link list among <paramref name="written"/>: one DELETE, then one INSERT per linked id
-    /// (<see cref="AdoptedLinks.Ids"/>). @p0 is the record's id.
+    /// (<see cref="AdoptedLinks.Ids"/>). @p0 is the record's id. SCRUM-1080: only the rows with a linked id of this list go, so two lists may share a join table (people in one column, companies in another).
     /// </summary>
     public static IReadOnlyList<SideStatement> LinkStatements(AdoptedTable table, int id, IReadOnlyDictionary<string, object?> written)
     {
@@ -74,7 +74,7 @@ public static class RecordSideRows
         foreach (var (slug, posted) in written.Where(w => table.Links.ContainsKey(w.Key)))
         {
             var links = table.Links[slug];
-            statements.Add(new SideStatement($"DELETE FROM {links.Links} WHERE {links.Key} = @p0;", [id]));
+            statements.Add(new SideStatement($"DELETE FROM {links.Links} WHERE {links.Key} = @p0 AND {links.Value} IS NOT NULL;", [id]));
             var fixedValues = links.Set.OrderBy(w => w.Key, StringComparer.Ordinal).ToList();
             var place = 0;
             if (links.Text is { } text)   // SCRUM-1069: named texts, one line each
@@ -90,7 +90,7 @@ public static class RecordSideRows
             foreach (var linked in links.Ids(posted, id))
             {
                 place++;   // SCRUM-1067: a list that keeps its order writes the place of each id
-                statements.Add(new SideStatement($"INSERT INTO {links.Links} ({links.Key}, {links.Value}{(links.Order is null ? "" : ", " + links.Order)}{string.Concat(fixedValues.Select(w => ", " + w.Key))}) VALUES (@p0, @p1{(links.Order is null ? "" : ", " + place.ToString(CultureInfo.InvariantCulture))}{string.Concat(fixedValues.Select(w => ", " + ModelAdoptions.Literal(w.Value)))});",
+                statements.Add(new SideStatement($"INSERT INTO {links.Links} ({links.Key}, {links.Value}{(links.Order is null ? "" : ", " + links.Order)}{string.Concat(fixedValues.Select(w => ", " + w.Key))}) VALUES (@p0, @p1{(links.Order is null ? "" : ", " + place.ToString(CultureInfo.InvariantCulture))}{string.Concat(fixedValues.Select(w => ", " + (w.Value == "{now}" ? "SYSDATETIME()" : ModelAdoptions.Literal(w.Value))))});",
                     [id, linked]));
             }
         }

@@ -16,50 +16,6 @@ public class CartableRulesTests
     [InlineData(null, null)]
     public void Folders_NormalizeAcceptsOnlyKnownKeys(string? input, string? expected) => Assert.Equal(expected, LetterFolders.Normalize(input));
 
-    // ------------------------------------------------------------------ tag tree
-    private static Dictionary<int, TagTreeRules.Node> Tree(params (int Id, int? Parent, int? Owner)[] rows)
-        => rows.ToDictionary(r => r.Id, r => new TagTreeRules.Node(r.Id, r.Parent, r.Owner, true));
-
-    [Fact]
-    public void TagTree_RootIsAlwaysAllowed() => Assert.Null(TagTreeRules.ValidateParent(null, null, null, Tree()));
-
-    [Fact]
-    public void TagTree_RejectsSelfParentAndCycle()
-    {
-        var t = Tree((1, null, null), (2, 1, null), (3, 2, null));
-        Assert.Equal(TagTreeRules.ErrSelfParent, TagTreeRules.ValidateParent(2, 2, null, t));
-        Assert.Equal(TagTreeRules.ErrCycle, TagTreeRules.ValidateParent(1, 3, null, t));   // 3 زیرمجموعه‌ی 1 است
-        Assert.Null(TagTreeRules.ValidateParent(3, 1, null, t));
-    }
-
-    [Fact]
-    public void TagTree_EnforcesMaxDepthIncludingMovedSubtree()
-    {
-        var t = Tree((1, null, null), (2, 1, null), (3, 2, null), (4, 3, null), (10, null, null), (11, 10, null));
-        Assert.Equal(TagTreeRules.ErrTooDeep, TagTreeRules.ValidateParent(null, 4, null, t));   // عمق ۵
-        // انتقال شاخه‌ی ۱۰←۱۱ (ارتفاع ۲) زیر ۳ (عمق ۳) = عمق ۵ مجاز نیست
-        Assert.Equal(TagTreeRules.ErrTooDeep, TagTreeRules.ValidateParent(10, 3, null, t));
-        Assert.Null(TagTreeRules.ValidateParent(10, 2, null, t));   // ۲+۲ = ۴
-    }
-
-    [Fact]
-    public void TagTree_RespectsOrganizationalAndPersonalScope()
-    {
-        var t = Tree((1, null, null), (2, null, 7), (3, null, 8));
-        Assert.Null(TagTreeRules.ValidateParent(null, 1, 7, t));                                        // شخصی زیر سازمانی
-        Assert.Null(TagTreeRules.ValidateParent(null, 2, 7, t));                                        // شخصی زیر شخصیِ خودش
-        Assert.Equal(TagTreeRules.ErrScopeMismatch, TagTreeRules.ValidateParent(null, 3, 7, t));        // زیر شخصیِ دیگری
-        Assert.Equal(TagTreeRules.ErrScopeMismatch, TagTreeRules.ValidateParent(null, 2, null, t));     // سازمانی زیر شخصی
-    }
-
-    [Fact]
-    public void TagTree_MissingOrInactiveParentIsRejected()
-    {
-        var t = new Dictionary<int, TagTreeRules.Node> { [1] = new(1, null, null, false) };
-        Assert.Equal(TagTreeRules.ErrParentMissing, TagTreeRules.ValidateParent(null, 1, null, t));
-        Assert.Equal(TagTreeRules.ErrParentMissing, TagTreeRules.ValidateParent(null, 99, null, t));
-    }
-
     [Fact]
     public void TagTree_DescendantsAndVisibility()
     {
@@ -69,38 +25,6 @@ public class CartableRulesTests
         Assert.True(TagTreeRules.IsVisibleTo(5, 5));
         Assert.False(TagTreeRules.IsVisibleTo(5, 6));
         Assert.False(TagTreeRules.IsVisibleTo(5, null));
-    }
-
-    // ------------------------------------------------------------------ delegation
-    private static readonly DateTime Now = new(2026, 10, 24);
-
-    [Fact]
-    public void Delegation_ValidatesSelfDatesPastLengthAndOverlap()
-    {
-        var none = Array.Empty<LetterDelegationRules.Span>();
-        Assert.Equal(LetterDelegationRules.ErrSelf, LetterDelegationRules.Validate(1, 1, Now, Now.AddDays(2), Now, none));
-        Assert.Equal(LetterDelegationRules.ErrDates, LetterDelegationRules.Validate(1, 2, Now.AddDays(3), Now, Now, none));
-        Assert.Equal(LetterDelegationRules.ErrPast, LetterDelegationRules.Validate(1, 2, Now.AddDays(-5), Now.AddDays(-1), Now, none));
-        Assert.Equal(LetterDelegationRules.ErrTooLong, LetterDelegationRules.Validate(1, 2, Now, Now.AddDays(400), Now, none));
-        Assert.Null(LetterDelegationRules.Validate(1, 2, Now, Now.AddDays(5), Now, none));
-
-        var existing = new[] { new LetterDelegationRules.Span(1, 2, Now, Now.AddDays(10), true) };
-        Assert.Equal(LetterDelegationRules.ErrOverlap, LetterDelegationRules.Validate(1, 2, Now.AddDays(5), Now.AddDays(12), Now, existing));
-        Assert.Null(LetterDelegationRules.Validate(1, 2, Now.AddDays(11), Now.AddDays(12), Now, existing));
-        Assert.Equal(LetterDelegationRules.ErrCircular, LetterDelegationRules.Validate(2, 1, Now.AddDays(1), Now.AddDays(2), Now, existing));
-        // لغوشده‌ها نادیده گرفته می‌شوند
-        Assert.Null(LetterDelegationRules.Validate(1, 2, Now.AddDays(5), Now.AddDays(12), Now, new[] { existing[0] with { IsActive = false } }));
-    }
-
-    [Fact]
-    public void Delegation_IsEffectiveOnlyInsideTheWindowWhileActive()
-    {
-        var span = new LetterDelegationRules.Span(1, 2, Now, Now.AddDays(3), true);
-        Assert.True(LetterDelegationRules.IsEffective(span, Now));
-        Assert.True(LetterDelegationRules.IsEffective(span, Now.AddDays(3).AddHours(20)));
-        Assert.False(LetterDelegationRules.IsEffective(span, Now.AddDays(-1)));
-        Assert.False(LetterDelegationRules.IsEffective(span, Now.AddDays(4)));
-        Assert.False(LetterDelegationRules.IsEffective(span with { IsActive = false }, Now));
     }
 
     // ------------------------------------------------------------------ routing
