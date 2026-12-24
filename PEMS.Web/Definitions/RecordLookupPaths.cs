@@ -134,7 +134,8 @@ public static class RecordLookupPaths
     internal static async Task<IReadOnlyList<FieldOption>> FoundAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonNode path, string value, string label, string filterSql,
         List<object?> parameters, DataSourceRequest request, int max, CancellationToken ct)
     {
-        var sql = RecordOptionsProvider.OptionsSql(type, [RecordSql.Sys(type, "id"), RecordSql.Column(type, value)], filterSql, null, [RecordFields.Shown(type, label, request.Culture)], distinct: false, max);
+        var id = RecordSql.Sys(type, "id");
+        var sql = $"SELECT TOP ({max}) {id}, {RecordSql.Column(type, value)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY {RecordFields.Shown(type, label, request.Culture)}, {id};";
         var rows = await RecordDb.RowsAsync(db, sql, parameters, ["id", "value"], ct);
         var lookup = new JsonObject { ["field"] = "id", [Property] = path.DeepClone(), [RecordAccess.Permission] = request.Parameters.GetValueOrDefault(RecordAccess.Permission) };
         await ApplyAsync(services, db, type, lookup, "text", label, rows, request.Roles, request.UserName, request.Culture, ct);
