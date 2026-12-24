@@ -32,7 +32,7 @@ public sealed class RecordOrderAndListTextTests
     [InlineData("""{ "orderBy": [ { "expression": "row.urgent", "desc": true }, { "expression": "row.cost" } ] }""", null)]
     [InlineData("""{ "sort": ["number"] }""", null)]
     [InlineData("""{ "orderBy": [] }""", "/orderBy")]
-    [InlineData("""{ "orderBy": [ { "expression": "row.cost" } ], "limit": 5 }""", "/orderBy")]
+    [InlineData("""{ "orderBy": [ { "expression": "row.cost" } ], "limit": 5 }""", null)]   // SCRUM-1385: the rows kept are the first of this order
     [InlineData("""{ "orderBy": [ { "desc": true } ] }""", "/orderBy/0/expression")]
     [InlineData("""{ "orderBy": [ { "expression": "row.cost +" } ] }""", "/orderBy/0/expression")]
     [InlineData("""{ "orderBy": [ { "expression": "row.cost", "desc": "yes" } ] }""", "/orderBy/0/desc")]

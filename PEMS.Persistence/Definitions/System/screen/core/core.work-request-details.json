@@ -400,6 +400,20 @@
                       "filterable": false,
                       "actions": [
                         {
+                          "key": "submit",
+                          "label": {
+                            "en": "Submit to the workflow",
+                            "fa": "ارسال به گردش‌کار"
+                          },
+                          "url": "/a/work-request-workflow-action",
+                          "method": "post",
+                          "values": {
+                            "id": "{raw.instanceId}",
+                            "actionType": "{id}"
+                          },
+                          "showWhen": "row.allowed == true and row.actionType == 'submit'"
+                        },
+                        {
                           "key": "do",
                           "label": {
                             "fa": "انجام",
@@ -407,7 +421,7 @@
                           },
                           "url": "/f/work-request-workflow-action?actionType={id}&id={{params.id}}",
                           "method": "get",
-                          "showWhen": "row.allowed == true and row.actionType != 'convert' and row.actionType != 'reject' and row.actionType != 'cancel'"
+                          "showWhen": "row.allowed == true and row.actionType != 'submit' and row.actionType != 'convert' and row.actionType != 'reject' and row.actionType != 'cancel'"
                         },
                         {
                           "key": "convert",

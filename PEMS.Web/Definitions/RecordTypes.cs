@@ -138,6 +138,9 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// <summary>SCRUM-1250 (wave 2, P13): a number outside <c>min</c> and <c>max</c> is stored as the nearest limit, not refused.</summary>
     public bool ClampToRange { get; init; }
 
+    /// <summary>SCRUM-1385: a posted value that does not fit the field (a word that is no choice, a number outside its limits) is stored as the default of the field, not refused.</summary>
+    public bool DefaultForInvalid { get; init; }
+
     /// <summary>SCRUM-1250 (wave 2, P13): the scope fields of a <c>default: { next }</c> (the next order number among the rows with the same scope values); null = no such default.</summary>
     public IReadOnlyList<string>? NextScope { get; init; }
 
@@ -846,6 +849,7 @@ public static class ModelRecords
                     Sanitize = type == "text" && EntityJson.Str(f["sanitize"]) == FieldNormalize.RichText ? FieldNormalize.RichText : null,
                     Codec = type == "text" && FieldCodecs.Keys.Contains(EntityJson.Str(f["codec"]) ?? "", StringComparer.Ordinal) ? EntityJson.Str(f["codec"]) : null,
                     ClampToRange = type is "number" or "decimal" && Bool(f["clampInsteadOfRefuse"]) == true,
+                    DefaultForInvalid = Bool(f["defaultInsteadOfRefuse"]) == true,
                     NextScope = type is "number" or "decimal" ? FieldNormalize.NextScope(f["default"]) : null,
                     RequireActive = type == "lookup" && f["requireActive"] is JsonValue ra && ra.TryGetValue<bool>(out var requireActive) && requireActive,   // SCRUM-1302 (E1-A1)
                     MustExist = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null && f["mustExist"] is JsonObject mustExist ? (JsonObject)mustExist.DeepClone() : null,
@@ -949,6 +953,10 @@ public static class RecordValues
     /// </summary>
     public static object? ConvertHeld(RecordField field, string? text, string? userName)
         => Convert(field.Type == "choice" && field.Choices is not null ? field with { Choices = null } : field, text, userName);
+
+    /// <summary>SCRUM-1385: a posted value that did not convert, or the default of a field with <c>defaultInsteadOfRefuse</c> in its place.</summary>
+    public static object? OrDefault(RecordField field, object? value, string? userName)
+        => value is EntityJson.NotConvertible && field.DefaultForInvalid ? Default(field, field.Default, userName) : value;
 
     public static object? Default(RecordField field, JsonNode? node, string? userName)
         => node is null or JsonObject ? null :   // SCRUM-1250 (wave 2, P13): an object default ({ next }) is worked out by the write

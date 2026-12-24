@@ -26,6 +26,10 @@ public sealed record ContentLink
 /// <summary>One block: <c>heading</c> (Level 1 to 6), <c>text</c>, <c>alert</c> (Tone info, success, warning or danger, optional Title), <c>list</c> (Items, Ordered), <c>code</c>, <c>link</c> (Href is a path of this site), <c>cards</c> (Cards in Columns per row: 1, 2, 3, 4 or 6) or <c>divider</c>.</summary>
 public sealed record ContentBlock
 {
+    /// <summary>SCRUM-1385: the permission the page of the link asks (Module.Action): the page engine leaves the block out for a user without it. The server decides again when the page opens.</summary>
+    public string? Permission { get; init; }
+    /// <summary>SCRUM-1385: an expression over the page and the bound <c>record</c>: the page engine leaves the block out while it does not hold.</summary>
+    public string? ShowWhen { get; init; }
     public required string Type { get; init; }
     public TranslatableText? Text { get; init; }
     public TranslatableText? Title { get; init; }

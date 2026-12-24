@@ -930,7 +930,7 @@
                   "tag": "startsWith(row['tag-number'], '-') ? after(row['tag-number'], '-') : row['tag-number']",
                   "rest": "after(row.tag, '-')",
                   "part": "before(startsWith(row.rest, '-') ? after(row.rest, '-') : row.rest, '-')",
-                  "key": "matches(row.part, '.*[A-Za-z].*') ? upper(row.part) : '(بدون الگوی مشخص)'",
+                  "key": "matches(row.part, '.*[A-Za-z\\\\u00c0-\\\\u065f\\\\u066e-\\\\u06ef\\\\u06fa-\\\\uffff].*') ? upper(row.part) : '(بدون الگوی مشخص)'",
                   "group": "'Top unclassified tag patterns'"
                 }
               },

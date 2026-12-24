@@ -138,7 +138,7 @@
         },
         {
           "on": "create",
-          "when": "values['remind-at'] > addHours(now(), 17520)",
+          "when": "addHours(values['remind-at'], 0) > text(year(now()) + 2) + right(now(), 15)",
           "field": "remind-at",
           "message": {
             "fa": "یادآور حداکثر دو سال آینده می‌تواند باشد.",

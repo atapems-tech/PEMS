@@ -3769,6 +3769,9 @@
             "maxRows": 50000,
             "stages": [
               {
+                "where": "row.shown != true"
+              },
+              {
                 "where": "if((param.kind in ['equipment', 'document', 'vendor', 'package', 'contract'] and not isEmpty(param.id)), param.kind == 'equipment' and text(row.equipmentId) == param.id, not isEmpty(param.q) and contains(upper(text(param.q)), upper(row.equipmentTag)))"
               },
               {
@@ -4488,7 +4491,8 @@
           "parameters": {
             "entity": "MaterialRequisition",
             "fields": [
-              "MRNumber"
+              "MRNumber",
+              "EquipmentTagNumber"
             ]
           }
         }
@@ -4657,7 +4661,8 @@
                   },
                   "columns": {
                     "targetId": "id",
-                    "label": "mRNumber"
+                    "label": "mRNumber",
+                    "writtenTag": "equipmentTagNumber"
                   }
                 }
               },
@@ -4671,7 +4676,8 @@
                   "nodeType": "'MR'",
                   "rawValue": "row.mRNumberRaw",
                   "subLabel": "'طبق شماره‌ی خام «' + text(row.mRNumberRaw) + '» - نیاز به تایید'",
-                  "id": "row.equipmentId * 2"
+                  "id": "row.equipmentId * 2",
+                  "shown": "lower(trim(coalesce(row.writtenTag, ''))) == lower(trim(row.tagNumber))"
                 }
               },
               {
@@ -4683,7 +4689,8 @@
                   "targetId": "targetId",
                   "label": "label",
                   "rawValue": "rawValue",
-                  "subLabel": "subLabel"
+                  "subLabel": "subLabel",
+                  "shown": "shown"
                 }
               }
             ]

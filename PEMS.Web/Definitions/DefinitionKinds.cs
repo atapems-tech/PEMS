@@ -239,6 +239,7 @@ public sealed class PageDefinitionKind : IDefinitionKind
                     }
                     else errors.Add(new(at + "/visible", "wrong-type", "Def_Err_Type", "visible is an expression (text)."));
                 }
+                PageBlocks.Check(inst["inputs"], at + "/inputs/blocks", errors);   // SCRUM-1385
 
                 // SCRUM-944: the layout grid (col, row) and the card frame of a part
                 if (inst["col"] is { } col)

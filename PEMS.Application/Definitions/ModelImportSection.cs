@@ -8,7 +8,7 @@ namespace PEMS.Application.Definitions;
 ///                    "review": "/p/staged-import-review?batchId={id}&amp;import=mdr-import", "back": "/p/mdr-import" } }</code>
 /// and the six actions of the staged import are given from it, under the keys the review page and the import catalog already use: <c>{key}-stage</c> (<c>record.import.stage</c>, the
 /// <c>stage</c> parameters plus the profile and the record type), <c>-commit</c>, <c>-discard</c>, <c>-reject</c>, <c>-template</c> and <c>-errors</c>. The profile is <c>{key}-stage</c>, the record type
-/// is the model. <c>review</c> (where stage and commit go; default the staged import review of the key) and <c>back</c> (where discard and reject go; default <c>/p/{key}</c>) are optional.
+/// is the model. <c>review</c> (where stage and commit go; default the staged import review of the key) and <c>back</c> (where discard and reject go; default <c>/p/{key}</c>) are optional, and so is <c>templateName</c> (SCRUM-1385): the file name of the template without its extension (default <c>{key}-template</c>).
 /// Pure: <see cref="DefinitionSections.Expand"/> calls it; nothing here names a model.
 /// </summary>
 public static class ModelImportSection
@@ -22,7 +22,7 @@ public static class ModelImportSection
         ("reject", "record.import.reject"), ("template", "record.import.template"), ("errors", "record.import.errors"),
     ];
 
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "label", "stage", "success", "review", "back" };
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "label", "stage", "success", "review", "back", "templateName" };
 
     private static readonly IReadOnlyDictionary<string, (string Fa, string En)> Titles = new Dictionary<string, (string, string)>(StringComparer.Ordinal)
     {
@@ -44,14 +44,14 @@ public static class ModelImportSection
     public static IEnumerable<SectionedDefinition> Read(string modelKey, JsonObject payload, ICollection<DefinitionFieldError> problems)
     {
         if (payload[Name] is not { } node) yield break;
-        if (node is not JsonObject imports) { problems.Add(new("/" + Name, "wrong-type", "Def_Err_Type", "import maps an import key to { label, stage, success, review, back }.")); yield break; }
+        if (node is not JsonObject imports) { problems.Add(new("/" + Name, "wrong-type", "Def_Err_Type", "import maps an import key to { label, stage, success, review, back, templateName }.")); yield break; }
         var head = payload["model"] as JsonObject;
         var record = Str(head?["module"]) is { } module && Str(head?["slug"]) is { } slug ? module + "." + slug : modelKey;
         foreach (var (key, value) in imports)
         {
             var at = "/" + Name + "/" + key.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal);
             if (!System.Text.RegularExpressions.Regex.IsMatch(key, "^[a-z][a-z0-9]*(-[a-z0-9]+)*$")) { problems.Add(new(at, "invalid-key", "Def_Err_Key", "An import key is lowercase words joined by '-'.")); continue; }
-            if (value is not JsonObject entry) { problems.Add(new(at, "wrong-type", "Def_Err_Type", "An import is { label, stage, success, review, back }.")); continue; }
+            if (value is not JsonObject entry) { problems.Add(new(at, "wrong-type", "Def_Err_Type", "An import is { label, stage, success, review, back, templateName }.")); continue; }
             var bad = false;
             foreach (var extra in entry.Select(p => p.Key).Where(p => !Allowed.Contains(p))) { problems.Add(new(at + "/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of an import.")); bad = true; }
             if (entry["label"] is not JsonObject label || Str(label["fa"]) is not { } fa || Str(label["en"]) is not { } en) { problems.Add(new(at + "/label", "required", "Def_Err_Required", "label is the import's name as a text in fa and en.")); continue; }
@@ -75,6 +75,7 @@ public static class ModelImportSection
                     parameters["recordType"] = record;
                     parameters["profile"] = Profile(key);
                     if (verb is "template" or "errors") parameters["get"] = true;
+                    if (verb == "template" && Str(entry["templateName"]) is { } name) parameters["fileName"] = name;
                     if (verb is "commit" or "discard" or "reject" or "errors") parameters["batchField"] = "id";
                     if (verb == "commit") parameters["redirect"] = review;
                     if (verb is "discard" or "reject") parameters["redirect"] = back;

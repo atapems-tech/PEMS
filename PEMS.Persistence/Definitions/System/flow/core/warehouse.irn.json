@@ -170,6 +170,33 @@
         ]
       },
       {
+        "slug": "disposition-given",
+        "title": {
+          "en": "Record the disposition of the lines",
+          "fa": "ثبت Disposition اقلام"
+        },
+        "from": [
+          "submitted"
+        ],
+        "to": "submitted",
+        "gate": "disposition",
+        "inbox": false,
+        "effects": [
+          {
+            "kind": "update-records",
+            "model": "warehouse.irn-line",
+            "match": {
+              "irn": "id"
+            },
+            "set": {
+              "accepted-quantity": "coalesce(number(before(before(after(';' + replace(posted.lines, ' ', ''), ';' + text(row.id) + ':') + ';', ';'), ':')), 0)",
+              "rejected-quantity": "coalesce(number(before(after(before(after(';' + replace(posted.lines, ' ', ''), ';' + text(row.id) + ':') + ';', ';'), ':'), ':')), 0)",
+              "hold-quantity": "coalesce(number(after(after(before(after(';' + replace(posted.lines, ' ', ''), ';' + text(row.id) + ':') + ';', ';'), ':'), ':')), 0)"
+            }
+          }
+        ]
+      },
+      {
         "slug": "disposition",
         "title": {
           "fa": "ثبت Disposition همه‌ی اقلام",

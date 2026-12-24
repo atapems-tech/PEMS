@@ -479,14 +479,14 @@
             "SystemAdmin"
           ],
           "parameters": {
-            "recordTypes": [
-              "correspondence.letter-referral",
-              "correspondence.letter"
-            ]
+            "recordTypes": {
+              "referrals": "correspondence.letter-referral",
+              "responses": "correspondence.letter"
+            }
           },
           "success": {
-            "fa": "یادآورها ارسال شد: {sent}",
-            "en": "Reminders sent: {sent}"
+            "en": "Reminders sent: {referrals} referral, {responses} response",
+            "fa": "یادآورها ارسال شد: {referrals} ارجاع، {responses} پاسخ"
           },
           "redirect": "/p/letter-dashboard"
         }

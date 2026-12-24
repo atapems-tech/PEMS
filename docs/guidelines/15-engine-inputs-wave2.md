@@ -1657,3 +1657,30 @@ Read by `MenuSection.cs`, `MenuDefinitions.cs`, `MenuVisibility.cs`; spec tests 
 - What an administrator moved, renamed, added or hid stays. *Show* for a role lifts the own condition of an entry, never the check of its page.
 - **Badge `source:<slug>`**: the count of a data source the reader may read; `source:<slug>:danger` in the warning colour. The badge is written in the place, no C# per badge.
 - **File table by a flag** (SCRUM-1382): the entity that holds the files of records implements `IStoredFile`; `ModelAttachments.cs` finds it by that.
+
+## Lists and forms as before their conversion (SCRUM-1385, batch 2)
+
+**Order and columns of a list**
+- `orderBy` of a record list now also works with `limit`: the order by an expression is made in the database before the rows are cut. An option list takes `order`: one to three fields, `-` for descending.
+- Grid column `formerKey: "revisionNo"`: the name the column had before; a view a user saved with it keeps its place, width and filter.
+- A route row with `filters: true` hands the filters of an old address (`?type=In`) on to the target as `f.type=In`.
+- `path: { separator, own: true }` of a lookup or option list: the own code before the path (`P-101 (Unit 1 / Area 2)`).
+
+**Links that follow a right**
+- A block of `content-blocks` and an action of the `hero` of `record-view` take `permission`; a block also takes `showWhen`. So one list of links stays one list, and each link shows only to who may open it.
+- `$when` of a where takes `with: "Module.Action"` (narrows who holds the right) beside `without`; both may stand with a `param`. Used by `eng-dash-documents`: a chosen discipline narrows only who is not held to the own one.
+
+**Values and texts**
+- Field input `defaultInsteadOfRefuse: true`: a posted value that does not fit (no choice of the field, outside `min` and `max`) is stored as the field's `default`. Not together with `clampInsteadOfRefuse`.
+- `roundEven(x, digits?)`: an exact half goes to the even neighbour. `without(text, start, end)`: the text without every part between the two marks, also a part inside a part. Both are in the server and the browser engine.
+- `texts` of `rows-pipeline`: `{column}` in a text is the value of the row.
+- Search `mark: { when, text }`: a short word behind the subtitle of a hit while the condition over the row holds ("Low stock").
+
+**Flows and reminders**
+- `phase.check`, `phase.record` and `phaseGuard` take `logAs` (the word of the log) and return `status`; the flow instance row has `warnings`; a row action may post `values.id`.
+- A reminder takes `time: "07:30"`, the time of day of its daily run; without it the time of the setting.
+- `reminders.run` takes `recordTypes` as names too: `{ "referrals": "correspondence.letter-referral" }` returns the number of each name for the message (`{referrals}`), beside `{sent}`.
+
+**Files and imports**
+- `file.export` takes `dateFormat` for `{date}` in the file name (server local time); `import.{key}.templateName` is the file name of the template.
+- `groups.<name>.fromRepeat: true` of a staged import: the line that is written takes the child a later line with the same key names; another child on a third line is still an error.

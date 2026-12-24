@@ -55,11 +55,14 @@ public sealed class EngineeringDocumentAccessShippedTests
     public void The_answers_and_the_history_of_a_document_follow_the_document()
     {
         const string NoEmployee = """{"notExists":{"entity":"Employee","employee":"EmployeeId","where":{"EmployeeId":{"ne":0}}}}""";
+        const string OfRecord = "\"exists\":{\"model\":\"documents.item\",\"match\":{\"id\":\"record\"},\"where\":{\"is-active\":true}}";
+        const string OwnRecord = """{"exists":{"model":"documents.item","match":{"id":"record"},"where":{"discipline":"$userDisciplines"}}}""";
+        const string NoneRecord = """{"exists":{"model":"documents.item","match":{"id":"record"},"where":{"discipline":null}}}""";
         foreach (var (source, active, own, none) in new[]
         {
             ("eng-doc-idc", "\"document.is-active\":true", """{"document.discipline":"$userDisciplines"}""", """{"document.discipline":null}"""),
-            ("eng-doc-history", "\"exists\":{\"model\":\"documents.item\",\"match\":{\"id\":\"record\"},\"where\":{\"is-active\":true}}",
-                """{"exists":{"model":"documents.item","match":{"id":"record"},"where":{"discipline":"$userDisciplines"}}}""", """{"exists":{"model":"documents.item","match":{"id":"record"},"where":{"discipline":null}}}"""),
+            ("eng-doc-history-steps", OfRecord, OwnRecord, NoneRecord),
+            ("eng-doc-history-answers", OfRecord, OwnRecord, NoneRecord),
         })
         {
             Assert.Equal("EngineeringDocuments.View", (string?)Source(source)["permission"]);

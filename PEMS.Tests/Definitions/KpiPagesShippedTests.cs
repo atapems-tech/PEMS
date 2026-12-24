@@ -204,6 +204,7 @@ public sealed class KpiPagesShippedTests
     [Theory]
     [InlineData("fleet_mtbf", "2,500.12346", "2000", "true", "2500.1235", "2000")]
     [InlineData("fleet_mttr", ".5", " 1 ", "true", "0.5", "1")]
+    [InlineData("fleet_mttr", "5.", "+6", "true", "5", "6")]   // SCRUM-1385: written as before
     [InlineData("fleet_mttr", "", "3", "false", "0", "")]   // no target: the threshold goes with it
     public async Task A_target_is_kept_with_four_decimals_and_an_empty_one_switches_it_off(string key, string target, string warn, string enabled, string kept, string keptWarn)
     {

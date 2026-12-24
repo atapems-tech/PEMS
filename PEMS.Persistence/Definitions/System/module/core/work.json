@@ -609,6 +609,12 @@
             "fa": "ثبت تکمیل کار"
           },
           "actionKey": "work-order-complete",
+          "load": {
+            "source": "work-order-head",
+            "args": {
+              "id": "param:id"
+            }
+          },
           "columns": 2,
           "fields": [
             {
@@ -631,6 +637,15 @@
               "maxLength": 100
             },
             {
+              "name": "typeCode",
+              "label": {
+                "en": "Type of work",
+                "fa": "نوع کار"
+              },
+              "kind": "text",
+              "hidden": true
+            },
+            {
               "name": "comment",
               "label": {
                 "en": "Comment",
@@ -642,14 +657,16 @@
             {
               "name": "failureModeCode",
               "label": {
-                "en": "Failure mode (needed for corrective and emergency work)",
-                "fa": "حالت خرابی (برای کار اصلاحی و اضطراری الزامی است)"
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
               },
               "kind": "select",
               "optionsFrom": "work-order-failure-mode-options-opts",
               "optionsArgs": {
                 "id": "id"
-              }
+              },
+              "visible": "values.typeCode == 'Corrective' or values.typeCode == 'Emergency'",
+              "requiredWhen": "values.typeCode == 'Corrective' or values.typeCode == 'Emergency'"
             },
             {
               "name": "failureCauseCode",
@@ -661,7 +678,8 @@
               "optionsFrom": "work-order-failure-cause-options-opts",
               "optionsArgs": {
                 "id": "id"
-              }
+              },
+              "visible": "values.typeCode == 'Corrective' or values.typeCode == 'Emergency'"
             },
             {
               "name": "rootCause",
@@ -670,7 +688,8 @@
                 "fa": "ریشه‌ی مشکل"
               },
               "kind": "text",
-              "maxLength": 1000
+              "maxLength": 1000,
+              "visible": "values.typeCode == 'Corrective' or values.typeCode == 'Emergency'"
             },
             {
               "name": "downtimeHours",
@@ -679,7 +698,8 @@
                 "fa": "ساعت توقف"
               },
               "kind": "number",
-              "step": "0.1"
+              "step": "0.1",
+              "visible": "values.typeCode == 'Corrective' or values.typeCode == 'Emergency'"
             },
             {
               "name": "failureEffect",
@@ -688,7 +708,8 @@
                 "fa": "اثر خرابی"
               },
               "kind": "text",
-              "maxLength": 500
+              "maxLength": 500,
+              "visible": "values.typeCode == 'Corrective' or values.typeCode == 'Emergency'"
             },
             {
               "name": "correctiveAction",
@@ -697,7 +718,8 @@
                 "fa": "اقدام اصلاحی"
               },
               "kind": "text",
-              "maxLength": 1000
+              "maxLength": 1000,
+              "visible": "values.typeCode == 'Corrective' or values.typeCode == 'Emergency'"
             },
             {
               "name": "contractorName",
@@ -936,7 +958,10 @@
             "recordType": "maintenance.failure-mode",
             "value": "code",
             "label": "{code} - {name}",
-            "order": "display-order",
+            "order": [
+              "display-order",
+              "name"
+            ],
             "where": {
               "is-active": true,
               "equipment-class": {
@@ -1037,7 +1062,9 @@
             "recordType": "assets.functional-location",
             "value": "id",
             "label": "code",
-            "path": true,
+            "path": {
+              "own": true
+            },
             "maxRows": 20000,
             "permission": "WorkRequest.Create"
           }
@@ -2315,11 +2342,24 @@
                 "parameters": {
                   "recordType": "work.work-order",
                   "part": "WorkOrder",
-                  "action": "Edit"
+                  "action": "Edit",
+                  "logAs": "Reopen"
                 },
                 "values": {
                   "recordId": "field:id",
                   "reason": "field:comment"
+                }
+              },
+              {
+                "as": "target",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "to": "values.action == 'reopen' ? 'Completed @ Originating-Discipline Verification' : 'Completed'"
+                  }
+                },
+                "values": {
+                  "action": "field:actionType"
                 }
               },
               {
@@ -2350,11 +2390,14 @@
                   "part": "WorkOrder",
                   "action": "Edit",
                   "before": "Closed",
-                  "audit": "Completed"
+                  "audit": "{to}",
+                  "logAs": "Reopen"
                 },
                 "values": {
                   "recordId": "field:id",
-                  "reason": "field:comment"
+                  "reason": "field:comment",
+                  "to": "step:target.to",
+                  "status": "literal:Closed"
                 }
               }
             ]

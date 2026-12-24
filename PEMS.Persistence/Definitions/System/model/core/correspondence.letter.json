@@ -1399,7 +1399,8 @@
                 },
                 "format": "yyyy-MM-dd"
               }
-            ]
+            ],
+            "dateFormat": "yyyyMMdd_HHmm"
           }
         }
       },
@@ -1540,7 +1541,8 @@
                 },
                 "format": "yyyy-MM-dd"
               }
-            ]
+            ],
+            "dateFormat": "yyyyMMdd_HHmm"
           }
         }
       },
@@ -11043,7 +11045,8 @@
           "fa": "{letter-number} - {subject}: {days} day(s) overdue since {response-due-date}",
           "en": "{letter-number} - {subject}: {days} day(s) overdue since {response-due-date}"
         },
-        "url": "/p/letter-details?id={id}"
+        "url": "/p/letter-details?id={id}",
+        "time": "07:30"
       }
     ],
     "search": {

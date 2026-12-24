@@ -1255,7 +1255,10 @@
               "area",
               "comment-status",
               "frozen",
-              "revision-no",
+              {
+                "name": "revision-no",
+                "hidden": true
+              },
               "created-at",
               {
                 "name": "project",
@@ -1355,6 +1358,10 @@
             ],
             "computed": [
               {
+                "name": "revision",
+                "expression": "coalesce(row['revision-no'], '00')"
+              },
+              {
                 "name": "statusText",
                 "expression": "coalesce(row['status'], 'Draft')",
                 "texts": {
@@ -1428,8 +1435,7 @@
               "documentNo": "document-no",
               "documentType": "document-type",
               "commentStatus": "comment-status",
-              "created": "created-at",
-              "revision": "revision-no"
+              "created": "created-at"
             }
           }
         }
@@ -1460,7 +1466,10 @@
               "comment-status",
               "frozen",
               "issue-purpose",
-              "revision-no",
+              {
+                "name": "revision-no",
+                "hidden": true
+              },
               "created-at",
               {
                 "name": "project",
@@ -1552,6 +1561,10 @@
             ],
             "computed": [
               {
+                "name": "revision",
+                "expression": "coalesce(row['revision-no'], '00')"
+              },
+              {
                 "name": "statusText",
                 "expression": "coalesce(row['status'], 'Draft')",
                 "texts": {
@@ -1621,8 +1634,7 @@
               "documentNo": "document-no",
               "documentType": "document-type",
               "commentStatus": "comment-status",
-              "created": "created-at",
-              "revision": "revision-no"
+              "created": "created-at"
             }
           }
         }
@@ -1653,7 +1665,10 @@
               "comment-status",
               "frozen",
               "issue-purpose",
-              "revision-no",
+              {
+                "name": "revision-no",
+                "hidden": true
+              },
               "created-at",
               {
                 "name": "project",
@@ -1730,6 +1745,10 @@
             ],
             "computed": [
               {
+                "name": "revision",
+                "expression": "coalesce(row['revision-no'], '00')"
+              },
+              {
                 "name": "statusText",
                 "expression": "coalesce(row['status'], 'Draft')",
                 "texts": {
@@ -1794,8 +1813,7 @@
               "documentNo": "document-no",
               "documentType": "document-type",
               "commentStatus": "comment-status",
-              "created": "created-at",
-              "revision": "revision-no"
+              "created": "created-at"
             }
           }
         }
@@ -2328,7 +2346,10 @@
               "issue-purpose",
               "prepared-by-name",
               "comment-status",
-              "revision-no",
+              {
+                "name": "revision-no",
+                "hidden": true
+              },
               "frozen",
               "on-hold",
               "status",
@@ -2492,6 +2513,10 @@
             ],
             "computed": [
               {
+                "name": "revision",
+                "expression": "coalesce(row['revision-no'], '00')"
+              },
+              {
                 "name": "statusText",
                 "expression": "coalesce(row.status, 'Draft')",
                 "texts": {
@@ -2645,7 +2670,6 @@
               "issuePurpose": "issue-purpose",
               "preparedBy": "prepared-by-name",
               "commentStatus": "comment-status",
-              "revision": "revision-no",
               "onHold": "on-hold",
               "clientStatus": "client-status",
               "equipmentId": "equipment",
@@ -2856,6 +2880,71 @@
         "description": {
           "fa": "تاریخچه‌ی گردش‌کار مدرک",
           "en": "The workflow history of the document"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "rows-pipeline",
+          "permission": "EngineeringDocuments.View",
+          "parameters": {
+            "source": "eng-doc-history-steps",
+            "args": {
+              "id": "param:id"
+            },
+            "stages": [
+              {
+                "compute": {
+                  "key": "'step-' + text(row.id)"
+                }
+              },
+              {
+                "select": {
+                  "id": "key",
+                  "when": "when",
+                  "title": "title",
+                  "from": "from",
+                  "to": "to",
+                  "by": "by",
+                  "comment": "comment",
+                  "decision": "decision",
+                  "tone": "tone"
+                }
+              },
+              {
+                "union": {
+                  "source": "eng-doc-history-answers",
+                  "args": {
+                    "id": "param:id"
+                  },
+                  "columns": {
+                    "id": "id",
+                    "when": "answeredAt",
+                    "title": "title",
+                    "detail": "answer",
+                    "by": "who",
+                    "comment": "comment",
+                    "decision": "answer",
+                    "tone": "tone"
+                  }
+                }
+              },
+              {
+                "sort": [
+                  "-when"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "eng-doc-history-steps": {
+        "version": 1,
+        "title": {
+          "en": "The steps of the document workflow",
+          "fa": "گام‌های گردش‌کار مدرک"
+        },
+        "description": {
+          "en": "The steps of the document workflow",
+          "fa": "گام‌های گردش‌کار مدرک"
         },
         "payload": {
           "kind": "grid",
@@ -3184,6 +3273,171 @@
               {
                 "name": "tone",
                 "expression": "row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject' ? 'danger' : row['to-status'] in ['approved', 'issued', 'client-approved'] ? 'success' : 'info'"
+              },
+              {
+                "name": "decision",
+                "expression": "row.legacy == true ? row.action : row.transition in ['check', 'approve', 'client-approve'] ? 'Approve' : row.transition in ['reject-check', 'reject-final'] ? 'Reject' : row.transition in ['revise-check', 'revise-final', 'client-return'] ? 'Return' : null",
+                "texts": {
+                  "Approve": {
+                    "en": "Approved",
+                    "fa": "تأیید"
+                  },
+                  "Comment": {
+                    "en": "Commented",
+                    "fa": "نظر"
+                  },
+                  "Reject": {
+                    "en": "Rejected",
+                    "fa": "رد"
+                  },
+                  "Return": {
+                    "en": "Returned",
+                    "fa": "بازگشت"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "eng-doc-history-answers": {
+        "version": 1,
+        "title": {
+          "en": "The answers of the disciplines in every round",
+          "fa": "پاسخ دیسیپلین‌ها در همه‌ی دورها"
+        },
+        "description": {
+          "en": "The answers of the disciplines in every round",
+          "fa": "پاسخ دیسیپلین‌ها در همه‌ی دورها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "EngineeringDocuments.View",
+          "parameters": {
+            "recordType": "admin.workflow-vote",
+            "permission": "EngineeringDocuments.View",
+            "fields": [
+              "id",
+              "comment",
+              "who",
+              {
+                "name": "record",
+                "hidden": true
+              },
+              {
+                "name": "decision",
+                "hidden": true
+              },
+              {
+                "name": "when",
+                "hidden": true
+              }
+            ],
+            "where": {
+              "module": "documents",
+              "model": "item",
+              "record": "param:id",
+              "decision": {
+                "ne": "Pending"
+              },
+              "exists": {
+                "model": "documents.item",
+                "match": {
+                  "id": "record"
+                },
+                "where": {
+                  "is-active": true
+                }
+              },
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      {
+                        "exists": {
+                          "model": "documents.item",
+                          "match": {
+                            "id": "record"
+                          },
+                          "where": {
+                            "discipline": "$userDisciplines"
+                          }
+                        }
+                      },
+                      {
+                        "exists": {
+                          "model": "documents.item",
+                          "match": {
+                            "id": "record"
+                          },
+                          "where": {
+                            "discipline": null
+                          }
+                        }
+                      },
+                      {
+                        "notExists": {
+                          "entity": "Employee",
+                          "employee": "EmployeeId",
+                          "where": {
+                            "EmployeeId": {
+                              "ne": 0
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "sort": [
+              "-when",
+              "-id"
+            ],
+            "limit": 500,
+            "computed": [
+              {
+                "name": "answeredAt",
+                "expression": "localTime(row['when'])"
+              },
+              {
+                "name": "title",
+                "expression": "'answer'",
+                "texts": {
+                  "answer": {
+                    "en": "IDC answer",
+                    "fa": "پاسخ IDC"
+                  }
+                }
+              },
+              {
+                "name": "answer",
+                "expression": "row.decision",
+                "texts": {
+                  "Approve": {
+                    "en": "Approved",
+                    "fa": "تأیید"
+                  },
+                  "Comment": {
+                    "en": "Commented",
+                    "fa": "نظر"
+                  },
+                  "Reject": {
+                    "en": "Rejected",
+                    "fa": "رد"
+                  },
+                  "Return": {
+                    "en": "Returned",
+                    "fa": "بازگشت"
+                  }
+                }
+              },
+              {
+                "name": "tone",
+                "expression": "row.decision == 'Reject' ? 'danger' : row.decision == 'Comment' ? 'warning' : 'success'"
               }
             ]
           }
@@ -4495,7 +4749,8 @@
                 },
                 "format": "yyyy-MM-dd"
               }
-            ]
+            ],
+            "dateFormat": "yyyyMMdd_HHmm"
           }
         }
       },
@@ -4585,7 +4840,8 @@
                 },
                 "format": "yyyy-MM-dd"
               }
-            ]
+            ],
+            "dateFormat": "yyyyMMdd_HHmm"
           }
         }
       },

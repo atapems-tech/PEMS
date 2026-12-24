@@ -54,6 +54,24 @@
                     },
                     {
                       "type": "link",
+                      "href": "/f/qc-itp-create",
+                      "text": {
+                        "en": "New ITP",
+                        "fa": "ITP جدید"
+                      },
+                      "permission": "Inspection.Create"
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/qc-ncr-create",
+                      "text": {
+                        "en": "Raise an NCR",
+                        "fa": "ثبت NCR"
+                      },
+                      "permission": "Inspection.Create"
+                    },
+                    {
+                      "type": "link",
                       "href": "/p/qc-itps",
                       "text": {
                         "en": "All ITPs",
@@ -66,32 +84,6 @@
                       "text": {
                         "en": "All NCRs",
                         "fa": "همه NCR ها"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "new-links",
-                "component": "content-blocks",
-                "permission": "Inspection.Create",
-                "inputs": {
-                  "id": "new-links",
-                  "blocks": [
-                    {
-                      "type": "link",
-                      "href": "/f/qc-itp-create",
-                      "text": {
-                        "en": "New ITP",
-                        "fa": "ITP جدید"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/f/qc-ncr-create",
-                      "text": {
-                        "en": "Raise an NCR",
-                        "fa": "ثبت NCR"
                       }
                     }
                   ]

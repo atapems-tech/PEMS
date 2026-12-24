@@ -68,7 +68,7 @@ public sealed class RecordLookupTreeTests
 
         Assert.Equal(RecordOptionsProvider.MaxOptions, RecordOptionRows.Of(new Dictionary<string, string?>()));
         Assert.Equal(20000, RecordOptionRows.Of(new Dictionary<string, string?> { ["maxRows"] = "20000" }));
-        Assert.Contains("TOP (5000)", RecordOptionsProvider.OptionsSql(Type(), ["[title]"], "", null, ["[title]"], false, 5000), StringComparison.Ordinal);
+        Assert.Contains("TOP (5000)", RecordOptionsProvider.OptionsSql(Type(), ["[title]"], "", [], ["[title]"], false, 5000), StringComparison.Ordinal);
     }
 
     [Fact]

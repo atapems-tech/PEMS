@@ -159,10 +159,10 @@
                 }
               },
               {
-                "id": "disposition",
+                "id": "actions",
                 "component": "content-blocks",
                 "inputs": {
-                  "id": "disposition",
+                  "id": "actions",
                   "blocks": [
                     {
                       "type": "link",
@@ -170,68 +170,27 @@
                       "text": {
                         "en": "Record the disposition",
                         "fa": "ثبت Disposition"
-                      }
-                    }
-                  ]
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/qc-ncr-head",
-                    "idField": "id",
-                    "id": "{{params.id}}",
-                    "showWhen": "record.canDisposition == true"
-                  }
-                }
-              },
-              {
-                "id": "decide",
-                "component": "content-blocks",
-                "visible": "'SystemAdmin' in user.roles or 'QAManager' in user.roles",
-                "inputs": {
-                  "id": "decide",
-                  "blocks": [
+                      },
+                      "showWhen": "record.canDisposition == true"
+                    },
                     {
                       "type": "link",
                       "href": "/f/qc-ncr-approve?id={{params.id}}",
                       "text": {
                         "en": "Approve or reject the disposition (QA manager)",
                         "fa": "تأیید یا رد Disposition (مدیر QA)"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "close",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "close",
-                  "blocks": [
+                      },
+                      "showWhen": "'SystemAdmin' in user.roles or 'QAManager' in user.roles"
+                    },
                     {
                       "type": "link",
                       "href": "/f/qc-ncr-close?id={{params.id}}",
                       "text": {
                         "en": "Close the NCR",
                         "fa": "بستن NCR"
-                      }
-                    }
-                  ]
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/qc-ncr-head",
-                    "idField": "id",
-                    "id": "{{params.id}}",
-                    "showWhen": "record.canClose == true"
-                  }
-                }
-              },
-              {
-                "id": "actions",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "actions",
-                  "blocks": [
+                      },
+                      "showWhen": "record.canClose == true"
+                    },
                     {
                       "type": "link",
                       "href": "/p/qc-ncrs",
@@ -241,6 +200,13 @@
                       }
                     }
                   ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/qc-ncr-head",
+                    "idField": "id",
+                    "id": "{{params.id}}"
+                  }
                 }
               }
             ]

@@ -2770,6 +2770,9 @@
             },
             "stages": [
               {
+                "where": "row.shown != true"
+              },
+              {
                 "union": {
                   "source": "relationship-suggested-documents",
                   "args": {

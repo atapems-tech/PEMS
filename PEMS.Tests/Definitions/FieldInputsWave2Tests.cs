@@ -113,6 +113,8 @@ public sealed class FieldInputsWave2Tests
         Assert.Equal("/fields/0/sanitize", Assert.Single(Check("""{ "slug": "a", "type": "text", "sanitize": "html" }""")).Pointer);
         Assert.Equal("unknown-codec", Assert.Single(Check("""{ "slug": "a", "type": "text", "codec": "zip" }""")).Code);
         Assert.Equal("/fields/0/clampInsteadOfRefuse", Assert.Single(Check("""{ "slug": "a", "type": "number", "clampInsteadOfRefuse": true }""")).Pointer);
+        Assert.Empty(Check("""{ "slug": "a", "type": "number", "min": 20, "max": 100, "default": 50, "defaultInsteadOfRefuse": true }"""));   // SCRUM-1385
+        Assert.Equal("/fields/0/defaultInsteadOfRefuse", Assert.Single(Check("""{ "slug": "a", "type": "number", "min": 20, "defaultInsteadOfRefuse": true }""")).Pointer);
         Assert.Equal("/fields/0/default/next/scope", Assert.Single(Check("""{ "slug": "a", "type": "number", "default": { "next": { "scope": ["missing"] } } }""")).Pointer);
         Assert.Equal("/fields/0/default", Assert.Single(Check("""{ "slug": "a", "type": "text", "default": { "next": {} } }""")).Pointer);
     }

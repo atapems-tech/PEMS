@@ -78,6 +78,18 @@ public sealed class FlowLifecycleInputsTests
         var instance = Assert.Single(Rows("planned", "instance"));
         Assert.Equal(("Ticket life", (object?)3, "Clerk, Lead"), ((string?)instance["workflow"], instance["version"], (string?)instance["waitingFor"]));
         Assert.Equal("Clerk, Lead", (string?)Rows("planned", "stages").Single(r => (string?)r["state"] == "current")["waitingFor"]);
+        Assert.Equal("", (string?)instance["warnings"]);
+    }
+
+    [Fact]   // SCRUM-1385
+    public void The_instance_warns_when_nobody_may_go_on_or_the_stage_is_past_its_time()
+    {
+        var now = new DateTime(2026, 12, 24, 10, 0, 0);
+        var nobody = new ModelWorkflowProvider.FlowInfo("x", 1, [], null);
+        var stage = new FlowStatus("wait", "Wait", "انتظار", false, false, false) { SlaHours = 2 };
+        Assert.Equal(2, ModelWorkflowProvider.Warnings(stage, nobody, [now.AddHours(-3)], now).Count());
+        Assert.Empty(ModelWorkflowProvider.Warnings(stage, nobody with { Started = false }, [now.AddHours(-1)], now));
+        Assert.Empty(ModelWorkflowProvider.Warnings(stage with { Final = true }, nobody, [now.AddHours(-3)], now));
     }
 
     [Fact]

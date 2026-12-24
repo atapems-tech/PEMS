@@ -105,6 +105,11 @@ public sealed class OrganizationImportShippedTests
         Assert.DoesNotContain(repeated, Refused);
         Assert.Equal([true, true, false, false], repeated.Select(r => r.Include));   // the first line is written once, a repeat without a holder says nothing about it
 
+        // SCRUM-1385: the line that is written takes the holder a later line of the same code names; a third line with another holder is an error
+        var late = Classify(Line(2, "A"), Line(3, "A", holder: "P-7"), Line(4, "A", holder: "P-8"));
+        Assert.Equal([false, false, true], late.Select(Refused));
+        Assert.Equal(late[1].Groups!["holder"][0].Values["employee"], Assert.Single(late[0].Groups!["holder"]).Values["employee"]);
+
         foreach (var other in new[] { Line(3, "A", title: "Other"), Line(3, "A", department: "Operations"), Line(3, "A", parent: "CEO"), Line(3, "A", parent: "MGR"), Line(3, "A", holder: "P-8") })
             Assert.True(Refused(Classify(Line(2, "A", holder: "P-7"), other, Line(4, "MGR"))[1]));
         Assert.True(Refused(Classify(Line(2, "A", parent: "B1"), Line(3, "A", parent: "B2"), Line(4, "B1"), Line(5, "B2"))[1]));   // two parents that are both lines of the file

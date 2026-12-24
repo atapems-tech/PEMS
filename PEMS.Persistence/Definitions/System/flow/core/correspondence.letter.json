@@ -1106,7 +1106,7 @@
             "values": {
               "letter": "record['parent-letter']",
               "employee": "row.employee",
-              "instructions": "if(isEmpty(trim(plainText(before(record.body, '<blockquote') + ' ' + after(record.body, '</blockquote>')))), null, trim(left(trim(plainText(before(record.body, '<blockquote') + ' ' + after(record.body, '</blockquote>'))), 1000)))",
+              "instructions": "if(isEmpty(trim(plainText(without(record.body, '<blockquote', '</blockquote>')))), null, trim(left(trim(plainText(without(record.body, '<blockquote', '</blockquote>'))), 1000)))",
               "due-date": "if(record['response-required'] == true, record['response-due-date'], null)",
               "status": "'Pending'",
               "is-read": "false",
@@ -1369,7 +1369,7 @@
             "values": {
               "letter": "record['parent-letter']",
               "employee": "row.employee",
-              "instructions": "if(isEmpty(trim(plainText(before(record.body, '<blockquote') + ' ' + after(record.body, '</blockquote>')))), null, trim(left(trim(plainText(before(record.body, '<blockquote') + ' ' + after(record.body, '</blockquote>'))), 1000)))",
+              "instructions": "if(isEmpty(trim(plainText(without(record.body, '<blockquote', '</blockquote>')))), null, trim(left(trim(plainText(without(record.body, '<blockquote', '</blockquote>'))), 1000)))",
               "due-date": "if(record['response-required'] == true, record['response-due-date'], null)",
               "status": "'Pending'",
               "is-read": "false",

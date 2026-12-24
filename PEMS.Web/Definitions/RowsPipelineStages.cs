@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using PEMS.Application.Expressions;
 
 namespace PEMS.Web.Definitions;
@@ -14,7 +15,7 @@ namespace PEMS.Web.Definitions;
 //   window   { by?, order, columns: { name: { calc, of? } } }   a value read over the neighbours of the row in its group: rank, previous, next, runningSum, sum, count
 //   ancestors, simulate                               a series of values made from a row (RowsPipelineSeries.cs)
 //   unpivot  { columns, name?, value?, skipEmpty? }  one row per named column of a row: its name (in "key") and its value (in "value"), beside the other columns (a row of totals as a list)
-//   texts    { name: { of, texts: { "Open": { fa, en } } } }  the text of a code in the reader's language; a value without an entry stays as it is
+//   texts    { name: { of, texts: { "Open": { fa, en } } } }  the text of a code in the reader's language ({column} in it is that column of the row, SCRUM-1385); a value without an entry stays as it is
 //   ancestors, simulate                               a series of values made from a row (RowsPipelineSeries.cs)
 //   sort     [ "-count", "name" ]    limit  10    select  { "new": "old" }
 public static class RowsPipelineStages
@@ -140,10 +141,17 @@ public static class RowsPipelineStages
         })).ToList();
     }
 
+    private static readonly Regex Slot = new(@"\{([A-Za-z_][A-Za-z0-9_-]*)\}", RegexOptions.Compiled);
+
     private static List<Dictionary<string, object?>> Texts(List<Dictionary<string, object?>> rows, JsonObject stage, string? culture)
     {
         foreach (var (name, node) in stage)
-            foreach (var row in rows) row[name] = RecordReadColumns.Text((JsonObject)node!, row.GetValueOrDefault(EntityJson.Str(node!["of"])!), culture);
+            foreach (var row in rows)
+            {
+                var given = row.GetValueOrDefault(EntityJson.Str(node!["of"])!);
+                var shown = RecordReadColumns.Text((JsonObject)node, given, culture);
+                row[name] = shown is string text && !ReferenceEquals(shown, given) ? Slot.Replace(text, m => row.TryGetValue(m.Groups[1].Value, out var value) ? Text(value) ?? "" : m.Value) : shown;
+            }
         return rows;
     }
 

@@ -24,6 +24,7 @@ public sealed class TypedSearchTests
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": "{link}" }""")]
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": "/p/a?id={id}", "where": { "$or": [ { "rank": { "in": [1, 2] } }, { "rank": null } ] } }""")]
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": "/p/a?id={id}", "subLabel": ["title"], "texts": { "title": { "A": { "fa": "الف", "en": "A" } } } }""")]
+    [InlineData("""{ "type": "Order", "fields": ["code"], "url": "/p/a?id={id}", "mark": { "when": "row.rank <= 3", "text": { "fa": "بالا", "en": "Top" } } }""")]
     public void A_typed_search_passes_the_check(string search) => Assert.Empty(Errors(search));
 
     [Theory]
@@ -40,6 +41,8 @@ public sealed class TypedSearchTests
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": "/p/a?id={id}", "where": { "rank": "param:rank" } }""", "/search/where")]
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": "/p/a?id={id}", "where": { "nope": 1 } }""", "/search/where/nope")]
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": "/p/a?id={id}", "texts": { "title": { "A": { "fa": "الف", "en": "A" } } } }""", "/search/texts/title")]
+    [InlineData("""{ "type": "Order", "fields": ["code"], "url": "/p/a?id={id}", "mark": { "when": "row.nope <= 3", "text": { "fa": "بالا", "en": "Top" } } }""", "/search/mark/when")]
+    [InlineData("""{ "type": "Order", "fields": ["code"], "url": "/p/a?id={id}", "mark": { "when": "row.rank <= 3" } }""", "/search/mark/text")]
     public void A_wrong_input_is_refused_at_its_pointer(string search, string pointer) => Assert.Contains(pointer, Errors(search));
 
     [Fact]

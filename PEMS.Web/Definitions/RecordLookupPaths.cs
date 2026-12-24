@@ -11,16 +11,17 @@ namespace PEMS.Web.Definitions;
 /// SCRUM-1250 (ERP round 1): the path of a row of a tree model (a model with a tree lookup to itself, <see cref="RecordTrees"/>): the label of the row and of its ancestors, root first.
 /// A lookup of a record grid: <c>{ "name": "locationPath", "field": "location", "label": "code", "path": true }</c> (or <c>"path": { "separator": " > " }</c>); <c>field</c> is a lookup to
 /// the tree model, or <c>id</c> in a grid of the tree model itself. One read per level of the tree for the page's rows, under the target's read right and row access (a row the reader may
-/// not see ends the path). The options of a tree model: <c>"path": true</c> on a <c>record-options</c> source labels each option with its path among the options read and orders them by it.
+/// not see ends the path). SCRUM-1385: <c>"own": true</c> in the object form puts the label of the row itself before the path ("A3 A1 / A2 / A3"). The options of a tree model: <c>"path": true</c> on a <c>record-options</c> source labels each option with its path among the options read and orders them by it.
 /// </summary>
 public static class RecordLookupPaths
 {
     public const string Property = "path";
     public const string DefaultSeparator = " / ";
+    private const string Own = "own";
     public const int MaxSeparator = 8;
     private const int ChunkSize = 1000;
 
-    private const string Shape = "path is true, or { separator (1 to 8 characters) }: the label of the row and of its ancestors, root first; the lookup names a plain label and no columns or visibleAs.";
+    private const string Shape = "path is true, or { separator (1 to 8 characters), own }: the label of the row and of its ancestors, root first; the lookup names a plain label and no columns or visibleAs.";
 
     /// <summary>Whether the lookup (or the options source) asks for a path.</summary>
     public static bool IsPath(JsonNode? node) => node is JsonObject || (node is JsonValue v && v.TryGetValue<bool>(out var on) && on);
@@ -28,8 +29,12 @@ public static class RecordLookupPaths
     /// <summary>The separator the path is joined with.</summary>
     public static string Separator(JsonNode? node) => node is JsonObject o && EntityJson.Str(o["separator"]) is { Length: > 0 } s ? s : DefaultSeparator;
 
+    /// <summary>The shown path of a row: with <c>own</c> its own label stands first.</summary>
+    internal static string? Shown(JsonNode? path, IReadOnlyDictionary<int, (int? Parent, string Text)> nodes, int id, int maxDepth)
+        => Path(nodes, id, Separator(path), maxDepth) is not { } text ? null : (path as JsonObject)?[Own] is JsonValue v && v.TryGetValue<bool>(out var own) && own ? $"{nodes[id].Text} {text}" : text;
+
     private static bool IsShape(JsonNode node)
-        => node is JsonValue v ? v.TryGetValue<bool>(out _) : node is JsonObject o && o.All(p => p.Key == "separator") && (o["separator"] is null || EntityJson.Str(o["separator"]) is { Length: > 0 and <= MaxSeparator });
+        => node is JsonValue v ? v.TryGetValue<bool>(out _) : node is JsonObject o && o.All(p => p.Key is "separator" or Own) && (o[Own] is null || o[Own] is JsonValue own && own.TryGetValue<bool>(out _)) && (o["separator"] is null || EntityJson.Str(o["separator"]) is { Length: > 0 and <= MaxSeparator });
 
     /// <summary>The check of <c>path</c> on one lookup of a record grid.</summary>
     public static void Check(JsonObject lookup, int index, List<DefinitionFieldError> errors)
@@ -44,7 +49,7 @@ public static class RecordLookupPaths
     {
         if (parameters?[Property] is not { } node) return;
         if (!IsShape(node) || EntityLabel.IsTemplate(EntityJson.Str(parameters["label"])) || EntityLabel.IsTemplate(EntityJson.Str(parameters["value"])) || parameters["distinct"] is not null)
-            errors.Add(new("/path", "wrong-type", "Def_Err_Type", "path is true, or { separator (1 to 8 characters) }, on the options of a tree model: a plain value and label, no distinct."));
+            errors.Add(new("/path", "wrong-type", "Def_Err_Type", "path is true, or { separator (1 to 8 characters), own }, on the options of a tree model: a plain value and label, no distinct."));
     }
 
     /// <summary>The tree lookup of a model to itself, or null when it has none.</summary>
@@ -107,8 +112,7 @@ public static class RecordLookupPaths
                 level = next.Where(n => !nodes.ContainsKey(n)).ToList();
             }
         }
-        var separator = Separator(lookup[Property]);
-        foreach (var row in rows) row[column] = RecordLookups.Id(row.GetValueOrDefault(key)) is int rowId ? Path(nodes, rowId, separator, depth) : null;
+        foreach (var row in rows) row[column] = RecordLookups.Id(row.GetValueOrDefault(key)) is int rowId ? Shown(lookup[Property], nodes, rowId, depth) : null;
     }
 
     /// <summary>
@@ -116,7 +120,7 @@ public static class RecordLookupPaths
     /// in the order of the path.
     /// </summary>
     internal static async Task<List<FieldOption>> OptionsAsync(PEMSDbContext db, RecordType type, RecordField parent, string value, string label, string filterSql, List<object?> parameters,
-        string separator, string culture, int max, CancellationToken ct)
+        JsonNode path, string culture, int max, CancellationToken ct)
     {
         var id = RecordSql.Sys(type, "id");
         var sql = $"SELECT TOP ({max}) {id}, {RecordSql.Column(type, value)}, {RecordFields.Shown(type, label, culture)}, {RecordSql.Column(type, parent.Name)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY {id};";
@@ -125,7 +129,7 @@ public static class RecordLookupPaths
         foreach (var row in read)
             if (RecordLookups.Id(row.GetValueOrDefault("id")) is int nodeId) nodes[nodeId] = (RecordLookups.Id(row.GetValueOrDefault("parent")), EntityJson.Show(RecordValues.Shown(row.GetValueOrDefault("label"))));
         var depth = parent.TreeDepth ?? RecordTrees.DefaultDepth;
-        return read.Select(row => (Value: EntityJson.Show(row.GetValueOrDefault("value")), Text: RecordLookups.Id(row.GetValueOrDefault("id")) is int rowId ? Path(nodes, rowId, separator, depth) ?? "" : ""))
+        return read.Select(row => (Value: EntityJson.Show(row.GetValueOrDefault("value")), Text: RecordLookups.Id(row.GetValueOrDefault("id")) is int rowId ? Shown(path, nodes, rowId, depth) ?? "" : ""))
             .OrderBy(o => o.Text, StringComparer.CurrentCulture)
             .Select(o => new FieldOption { Value = o.Value, Label = TranslatableText.Literal(o.Text) }).ToList();
     }

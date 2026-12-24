@@ -12,7 +12,7 @@ namespace PEMS.Web.Definitions;
 // Reused: StagedImportParser.Normalize, BuildIdentityKey and FormatTemplate, RecordFields.Of, RecordValues.Convert and Default, StagedImportStageAction.IdentityField.
 
 /// <summary>The pure staged-import classifier v2 (SCRUM-1289): see <see cref="Classify"/>.</summary>
-public static class StagedImportClassifier
+public static partial class StagedImportClassifier
 {
     /// <summary>One source row: its sheet, its row number in the file, and its cell text by target field name (the reader's columns already mapped to fields).</summary>
     public sealed record SourceRow(string Sheet, int RowNumber, IReadOnlyDictionary<string, string?> Values,
@@ -98,7 +98,7 @@ public static class StagedImportClassifier
         IReadOnlyDictionary<string, string>? Agree = null);
 
     /// <summary>SCRUM-1250 (wave 2, MDR): a group without a record type (<c>Type</c> null) is a bag of texts: its blocks are worked out by its own <c>derive</c> rules and written by the profile's <c>links</c>.</summary>
-    private sealed record GroupSpec(string Name, RecordType? Type, string? Link, bool Replace, IReadOnlyList<LookupSpec> Lookups, IReadOnlySet<string> Lenient, IReadOnlyList<JsonObject> Derive, bool Keyed, JsonObject Spec);
+    private sealed record GroupSpec(string Name, RecordType? Type, string? Link, bool Replace, IReadOnlyList<LookupSpec> Lookups, IReadOnlySet<string> Lenient, IReadOnlyList<JsonObject> Derive, bool Keyed, bool FromRepeat, JsonObject Spec);
 
     private sealed record KeyPart(string? Field, string? Date, IReadOnlyList<string>? Coalesce);
 
@@ -143,7 +143,7 @@ public static class StagedImportClassifier
         var warnWhen = (p["warnWhen"] as JsonArray ?? []).OfType<JsonObject>().ToList();
         var skipExistingWhen = (p["existing"] as JsonObject)?["skipWhen"] as JsonObject;   // an existing row with these values is left as it is
         var idField = StagedImportStageAction.IdentityField(target);
-        var seen = new Dictionary<string, (int Row, ChildRow Line, IReadOnlyDictionary<string, IReadOnlyList<ChildRow>>? Groups)>(StringComparer.Ordinal);
+        var seen = new Dictionary<string, (int Row, ChildRow Line, Dictionary<string, IReadOnlyList<ChildRow>>? Groups)>(StringComparer.Ordinal);
         var output = new List<ClassifiedRow>();
 
         foreach (var source in rows)
@@ -269,6 +269,8 @@ public static class StagedImportClassifier
                 {
                     if (string.IsNullOrEmpty(idKey)) return null;
                     if (!seen.TryGetValue(idKey, out var firstSeen)) { seen[idKey] = (source.RowNumber, new ChildRow(mapped, creates), childRows); return null; }
+                    foreach (var group in groups.Where(g => g.FromRepeat && childRows?.GetValueOrDefault(g.Name) is { Count: > 0 } && firstSeen.Groups?.GetValueOrDefault(g.Name) is { Count: 0 }))
+                        firstSeen.Groups![group.Name] = childRows![group.Name];   // SCRUM-1385: the line that is written takes the child a later line of the same key names
                     var n = firstSeen.Row.ToString(CultureInfo.InvariantCulture);
                     if (conflictOn.Any(f => Conflicts(f, firstSeen.Line, firstSeen.Groups, new ChildRow(mapped, creates), childRows)))
                     {
@@ -489,7 +491,7 @@ public static class StagedImportClassifier
         foreach (var (name, spec) in o)
             if (spec is JsonObject g && (g["recordType"] is null || types?.GetValueOrDefault(name) is not null))
                 list.Add(new GroupSpec(name, types?.GetValueOrDefault(name), EntityJson.Str(g["link"]), g["replace"] is JsonValue r && r.TryGetValue<bool>(out var replace) && replace, Lookups(g["lookups"]),
-                    EntityJson.Names(g["lenient"]).ToHashSet(StringComparer.Ordinal), (g["derive"] as JsonArray ?? []).OfType<JsonObject>().ToList(), g["recordType"] is null || g["key"] is not null || g["existing"] is not null, g));
+                    EntityJson.Names(g["lenient"]).ToHashSet(StringComparer.Ordinal), (g["derive"] as JsonArray ?? []).OfType<JsonObject>().ToList(), g["recordType"] is null || g["key"] is not null || g["existing"] is not null, g["fromRepeat"] is JsonValue f && f.TryGetValue<bool>(out var fromRepeat) && fromRepeat, g));
         return list;
     }
 
@@ -606,101 +608,6 @@ public static class StagedImportClassifier
             messages.Add(new(group.Name, "refused", Levels.Error, refused));
         return new ChildRow(mapped, creates);
     }
-
-    /// <summary>
-    /// SCRUM-1250 (wave 2, E1-a): one <c>derive</c> rule: a field of the row worked out from its child rows or from another field of the row. <c>{ field, group, from, pick: latest | last-filled, order, keep }</c>
-    /// takes the field <c>from</c> of the last child by <c>order</c> (latest) or of the last child that has a value (last-filled); <c>keep</c> leaves the field as it is when there is none.
-    /// <c>ifGroup</c> (any rule) applies the rule only to a row that has child rows in that group.
-    /// <c>{ field, from, cases: { text: result }, blank, else }</c> maps another field's text; <c>{ field, copy }</c> copies another field. The result is converted as the field's text would be.
-    /// </summary>
-    private static void Derive(RecordType target, JsonObject rule, Dictionary<string, object?> mapped, IReadOnlyDictionary<string, IReadOnlyList<ChildRow>> groups, List<string> written, List<Message> messages, string? userName, string sheet)
-    {
-        if (RecordFields.Of(target, EntityJson.Str(rule["field"])) is not { } field) return;
-        if (EntityJson.Str(rule["ifGroup"]) is { } onlyWith && (groups.GetValueOrDefault(onlyWith)?.Count ?? 0) == 0) return;   // the rule applies only to a row that has child rows
-        // SCRUM-1250 (wave 2, MDR): conditions of any rule: the sheet name holds a word, another field has a value, this field has none yet
-        if (rule["whenSheet"] is JsonObject whenSheet && !EntityJson.Names(whenSheet["contains"]).Any(w => w.Length > 0 && sheet.Contains(w, StringComparison.OrdinalIgnoreCase))) return;
-        if (EntityJson.Str(rule["whenField"]) is { } whenField && Blank(mapped.GetValueOrDefault(whenField))) return;
-        if (rule["whenBlank"] is JsonValue wb && wb.TryGetValue<bool>(out var onlyBlank) && onlyBlank && !Blank(mapped.GetValueOrDefault(field.Name))) return;
-        var keep = rule["keep"] is JsonValue kv && kv.TryGetValue<bool>(out var kept) && kept;   // leaves the field as it is when the rule gives nothing
-        object? value;
-        if (EntityJson.Str(rule["group"]) is { } groupName)
-        {
-            var from = EntityJson.Str(rule["from"]) ?? "";
-            var children = (groups.GetValueOrDefault(groupName) ?? []).ToList();
-            if (EntityJson.Str(rule["order"]) is { } order) children = children.OrderBy(c => c.Values.GetValueOrDefault(order), Comparer<object?>.Create(CompareValues)).ToList();
-            value = EntityJson.Str(rule["pick"]) == "last-filled"
-                ? children.Select(c => c.Values.GetValueOrDefault(from)).LastOrDefault(v => !Blank(v))
-                : children.LastOrDefault()?.Values.GetValueOrDefault(from);
-        }
-        else if (rule["cases"] is JsonObject cases)
-        {
-            var source = EntityJson.Show(mapped.GetValueOrDefault(EntityJson.Str(rule["from"]) ?? ""));
-            value = Blank(source) ? EntityJson.Str(rule["blank"]) : EntityJson.Str(rule["else"]);
-            if (!Blank(source))
-                foreach (var (key, result) in cases)
-                    if (string.Equals(key, source, StringComparison.OrdinalIgnoreCase)) { value = EntityJson.Str(result); break; }
-        }
-        else if (EntityJson.Str(rule["copy"]) is { } copy) value = mapped.GetValueOrDefault(copy);
-        else if (rule["fromSheet"] is JsonObject fromSheet)   // the sheet name, or what follows a word in it
-        {
-            var after = EntityJson.Str(fromSheet["after"]);
-            var at = after is null ? -1 : sheet.IndexOf(after, StringComparison.OrdinalIgnoreCase);
-            value = (at >= 0 ? sheet[(at + after!.Length)..] : sheet).Trim();
-        }
-        else if (EntityJson.Str(rule["set"]) is { } set) value = StagedImportTemplates.Expand(set, name => mapped.GetValueOrDefault(name));
-        else return;
-        if (Blank(value) && keep) return;
-        if (Blank(value)) value = null;
-        if (value is DateTime time) value = time.ToString("s", CultureInfo.InvariantCulture);
-
-        var converted = value is null ? null : RecordValues.Convert(field, EntityJson.Show(value), userName);
-        if (converted is EntityJson.NotConvertible)
-            messages.Add(new(field.Name, "invalid", Levels.Error, TranslatableText.Of(("en", $"{field.Name}: the derived value does not fit."), ("fa", $"{field.Name}: مقدار محاسبه‌شده معتبر نیست."))));
-        else
-        {
-            mapped[field.Name] = converted;
-            if (!written.Contains(field.Name)) written.Add(field.Name);
-        }
-    }
-
-    /// <summary>
-    /// SCRUM-1250 (wave 2, MDR): one rule of a group without a record type, over the texts of its block: <c>{ field, from, cases, else, blank }</c> maps a text, <c>{ field, join: [templates], separator }</c> joins the
-    /// parts that have something to say, <c>{ field, copy }</c> copies, <c>{ field, set }</c> sets a template (<c>{now}</c>); <c>whenBlank</c> applies the rule only to a field with no value, <c>keep</c> leaves it when the rule gives nothing.
-    /// </summary>
-    private static void ChildDerive(JsonObject rule, Dictionary<string, object?> bag)
-    {
-        if (EntityJson.Str(rule["field"]) is not { } field) return;
-        if (rule["whenBlank"] is JsonValue wb && wb.TryGetValue<bool>(out var onlyBlank) && onlyBlank && !Blank(bag.GetValueOrDefault(field))) return;
-        object? Of(string name) => bag.GetValueOrDefault(name);
-        object? value;
-        if (rule["cases"] is JsonObject cases)
-        {
-            var source = EntityJson.Show(Of(EntityJson.Str(rule["from"]) ?? ""));
-            value = Blank(source) ? EntityJson.Str(rule["blank"]) : EntityJson.Str(rule["else"]);
-            if (!Blank(source))
-                foreach (var (key, result) in cases)
-                    if (string.Equals(key, source, StringComparison.OrdinalIgnoreCase)) { value = EntityJson.Str(result); break; }
-        }
-        else if (rule["join"] is JsonArray parts)
-        {
-            var joined = string.Join(EntityJson.Str(rule["separator"]) ?? " ", parts.Select(x => StagedImportTemplates.Text(EntityJson.Str(x) ?? "", Of)).Where(t => !string.IsNullOrEmpty(t)));
-            value = joined.Length == 0 ? null : joined;
-        }
-        else if (EntityJson.Str(rule["copy"]) is { } copy) value = Of(copy);
-        else if (EntityJson.Str(rule["set"]) is { } set) value = StagedImportTemplates.Expand(set, Of);
-        else return;
-        if (value is DateTime time) value = time.ToString("s", CultureInfo.InvariantCulture);
-        if (Blank(value))
-        {
-            if (!(rule["keep"] is JsonValue kv && kv.TryGetValue<bool>(out var kept) && kept)) bag.Remove(field);
-            return;
-        }
-        bag[field] = value;
-    }
-
-    private static int CompareValues(object? a, object? b)
-        => a is IComparable ca && b is not null && a.GetType() == b.GetType() ? ca.CompareTo(b) : string.CompareOrdinal(EntityJson.Show(a), EntityJson.Show(b));
-
 
     private static List<KeyPart> KeyParts(JsonNode? node)
         => node is not JsonArray a ? [] : a.Select(x => x switch

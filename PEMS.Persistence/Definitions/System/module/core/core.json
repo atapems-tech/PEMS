@@ -1962,7 +1962,8 @@
             },
             {
               "pattern": "Letter/Export",
-              "target": "/a/letter-export-xlsx"
+              "target": "/a/letter-export-xlsx",
+              "filters": true
             },
             {
               "pattern": "MaintenancePlan/Create",

@@ -147,20 +147,11 @@
                       }
                     },
                     {
-                      "key": "plannedStart",
+                      "key": "plannedWindow",
                       "label": {
-                        "en": "Planned start",
-                        "fa": "شروع برنامه‌ریزی‌شده"
-                      },
-                      "type": "datetime"
-                    },
-                    {
-                      "key": "plannedFinish",
-                      "label": {
-                        "en": "Planned finish",
-                        "fa": "پایان برنامه‌ریزی‌شده"
-                      },
-                      "type": "datetime"
+                        "en": "Planned",
+                        "fa": "برنامه‌ریزی‌شده"
+                      }
                     },
                     {
                       "key": "startDate",
@@ -435,6 +426,16 @@
                         "fa": "نسخه"
                       },
                       "width": 90,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "warnings",
+                      "header": {
+                        "en": "Workflow warnings",
+                        "fa": "هشدارهای گردش‌کار"
+                      },
+                      "width": 320,
                       "sortable": false,
                       "filterable": false
                     }
@@ -3061,6 +3062,10 @@
               {
                 "name": "totalCost",
                 "expression": "coalesce(row.laborCost, 0) + coalesce(row.spareCost, 0)"
+              },
+              {
+                "name": "plannedWindow",
+                "expression": "isEmpty(row['planned-start']) or isEmpty(row['planned-finish']) ? '' : replace(left(text(row['planned-start']), 16), 'T', ' ') + ' -> ' + replace(left(text(row['planned-finish']), 16), 'T', ' ')"
               }
             ],
             "as": {
@@ -3076,7 +3081,8 @@
               "plannedFinish": "planned-finish",
               "fromPlan": "planNumber",
               "responsibleDisciplineId": "responsible-discipline",
-              "sourceWorkRequestId": "source-work-request"
+              "sourceWorkRequestId": "source-work-request",
+              "typeCode": "work-order-type"
             }
           }
         }

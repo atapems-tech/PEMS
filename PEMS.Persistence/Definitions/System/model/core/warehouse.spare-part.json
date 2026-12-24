@@ -28,7 +28,9 @@
           "part-number": "PartNumber",
           "part-name": "PartName",
           "manufacturer": "Manufacturer",
-          "storage-location": "StorageLocation"
+          "storage-location": "StorageLocation",
+          "quantity-on-hand": "QuantityOnHand",
+          "reorder-point": "ReorderPoint"
         },
         "system": {
           "is-active": "IsActive",
@@ -72,6 +74,22 @@
           "en": "Storage location",
           "fa": "محل نگهداری"
         }
+      },
+      {
+        "slug": "quantity-on-hand",
+        "type": "decimal",
+        "title": {
+          "en": "Quantity on hand",
+          "fa": "موجودی"
+        }
+      },
+      {
+        "slug": "reorder-point",
+        "type": "decimal",
+        "title": {
+          "en": "Reorder point",
+          "fa": "نقطه سفارش"
+        }
       }
     ],
     "access": {
@@ -112,7 +130,14 @@
       ],
       "url": [
         "/SparePart/Index"
-      ]
+      ],
+      "mark": {
+        "when": "row['reorder-point'] != null and row['quantity-on-hand'] <= row['reorder-point']",
+        "text": {
+          "en": "Low stock",
+          "fa": "کمبود موجودی"
+        }
+      }
     }
   }
 }

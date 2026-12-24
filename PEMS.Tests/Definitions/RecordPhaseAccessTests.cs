@@ -408,6 +408,20 @@ public sealed class RecordPhaseAccessTests
             (await db.WorkOrderChangeLogs.AsNoTracking().OrderBy(l => l.WorkOrderChangeLogId).ToListAsync()).Select(Line));
     }
 
+    [Fact]   // SCRUM-1385
+    public async Task A_change_with_a_word_of_its_own_stands_in_the_log_by_it_with_the_status_it_left()
+    {
+        using var db = Db((1, "New"), (2, "Open"));
+        var scopes = Scopes(db, new Rights("Desk.Edit"));
+        const string named = """{ "recordType": "desk.ticket", "part": "Lines", "action": "Add", "logAs": "Reopen" }""";
+        Assert.False((await new PhaseCheckStep(scopes).ExecuteAsync(Step(named, ("recordId", "2")), CancellationToken.None)).Ok);
+        Assert.True((await new PhaseRecordStep(scopes).ExecuteAsync(Step(named, ("recordId", "1"), ("status", "Shut")), CancellationToken.None)).Ok);
+        Assert.Equal([("Reopen", "Denied", "Open"), ("Reopen", "Allowed", "Shut")],
+            (await db.WorkOrderChangeLogs.AsNoTracking().OrderBy(l => l.WorkOrderChangeLogId).ToListAsync()).Select(l => (l.Action, l.Outcome, l.WorkOrderStatus!)));
+        Assert.Empty(new PhaseCheckStep(scopes).ValidateParameters(JsonNode.Parse(named)!.AsObject()));
+        Assert.Equal("/logAs", new PhaseRecordStep(scopes).ValidateParameters(JsonNode.Parse(named.Replace("Reopen", "re open"))!.AsObject()).Single().Pointer);
+    }
+
     [Fact]
     public async Task An_optional_step_passes_a_row_that_belongs_to_no_record_and_any_other_step_refuses_it()
     {
@@ -448,7 +462,7 @@ public sealed class RecordPhaseAccessTests
         public List<string> Asked { get; } = [];
         public Task<PhaseDecision> AuthorizeAsync(string recordType, int? recordId, string part, string action, PhaseCaller caller, string? reason = null, string? recordRef = null)
         { Asked.Add($"{recordType}|{recordId}|{part}|{action}|{reason}|{recordRef}"); return Task.FromResult(new PhaseDecision(true, "Allowed", new PhaseText("", ""), "Draft", 200)); }
-        public Task RecordChangeAsync(string recordType, int recordId, string part, string action, PhaseCaller caller, string? recordRef, string? reason, string? before, string? after)
+        public Task RecordChangeAsync(string recordType, int recordId, string part, string action, PhaseCaller caller, string? recordRef, string? reason, string? before, string? after, string? status = null)
         { Asked.Add($"record {recordId}|{recordRef}|{before}|{after}"); throw new InvalidOperationException("the log is down"); }
         public Task<PhasePage?> PageAsync(string recordType, int recordId, IReadOnlyCollection<string> roles) => Task.FromResult<PhasePage?>(null);
     }

@@ -45,7 +45,12 @@ public sealed class PreProcurementDefinitionTests
         var queue = Section("sources", "pre-procurement-queue");
         Assert.Equal(("record", "PreProcurement.View", Demand), ((string)queue["provider"]!, (string)queue["permission"]!, (string)queue["parameters"]!["recordType"]!));
         Assert.Equal(500, (int)queue["parameters"]!["limit"]!);
-        Assert.Equal("-status", (string)queue["parameters"]!["sort"]![0]!);   // Open before the decided ones
+        // SCRUM-1385: Open before all the decided ones, each part the newest first; the user sorts by the number a column shows
+        var type = Type(Demand);
+        var first = Assert.Single(RecordOrderBy.Sql(type, queue["parameters"]!["orderBy"]!.ToJsonString(), new HashSet<string>()));
+        Assert.StartsWith("(CASE WHEN", first); Assert.Contains("Open", first); Assert.EndsWith(" DESC", first);
+        Assert.Equal("-raised-at", (string)queue["parameters"]!["sort"]![0]!);
+        Assert.Contains("requisitionNumber", RecordWholeList.Added(((JsonObject)queue["parameters"]!).ToDictionary(p => p.Key, p => p.Value?.ToJsonString())));
         var shown = (JsonObject p) => ((JsonArray)p["fields"]!).Where(f => f is JsonValue).Select(f => (string)f!)
             .Select(f => p["as"]!.AsObject().FirstOrDefault(a => (string)a.Value! == f).Key ?? f)
             .Concat(p["as"]!.AsObject().Select(a => a.Key)).Concat(((JsonArray)p["lookups"]!).Select(l => (string)l!["name"]!)).Concat(((JsonArray)p["computed"]!).Select(c => (string)c!["name"]!)).ToHashSet();

@@ -204,8 +204,14 @@
               "referred-by",
               "response-note",
               "created-at",
-              { "name": "employee", "hidden": true },
-              { "name": "department", "hidden": true }
+              {
+                "name": "employee",
+                "hidden": true
+              },
+              {
+                "name": "department",
+                "hidden": true
+              }
             ],
             "where": {
               "letter": "param:id"
@@ -624,7 +630,8 @@
           "fa": "{letter.letter-number} - {letter.subject}: {days} day(s) overdue since {due-date}",
           "en": "{letter.letter-number} - {letter.subject}: {days} day(s) overdue since {due-date}"
         },
-        "url": "/p/letter-details?id={letter}"
+        "url": "/p/letter-details?id={letter}",
+        "time": "07:30"
       }
     ]
   }
