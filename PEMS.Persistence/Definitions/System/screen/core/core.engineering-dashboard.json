@@ -1016,6 +1016,7 @@
                   }
                 },
                 {
+                  "with": "EngineeringDocuments.ViewAllDisciplines",
                   "param": "disciplineId",
                   "given": true,
                   "where": {
@@ -1025,6 +1026,32 @@
                       },
                       {
                         "discipline": null
+                      }
+                    ]
+                  }
+                },
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "param": "disciplineId",
+                  "given": true,
+                  "where": {
+                    "$or": [
+                      {
+                        "discipline": "param:disciplineId"
+                      },
+                      {
+                        "discipline": null
+                      },
+                      {
+                        "exists": {
+                          "entity": "Employee",
+                          "employee": "EmployeeId",
+                          "where": {
+                            "EmployeeId": {
+                              "ne": 0
+                            }
+                          }
+                        }
                       }
                     ]
                   }

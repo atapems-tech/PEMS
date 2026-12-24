@@ -1645,7 +1645,8 @@
     } },
     "where.when": { "type": "object", "description": { "en": "The inputs of where.when.", "fa": "ورودی‌های where.when." }, "properties": {
       "param": { "description": { "en": "The request parameter that is compared.", "fa": "پارامتر درخواستی که مقایسه می‌شود." } },
-      "without": { "description": { "en": "A permission (Module.Action): the condition narrows the read for a user who does not hold it. In place of param.", "fa": "یک مجوز (Module.Action): شرط، خواندن کاربری را که آن را ندارد محدود می‌کند. به جای param." } },
+      "without": { "description": { "en": "A permission (Module.Action): the condition narrows the read for a user who does not hold it.", "fa": "یک مجوز (Module.Action): شرط، خواندن کاربری را که آن را ندارد محدود می‌کند." } },
+      "with": { "description": { "en": "A permission (Module.Action): the condition narrows the read for a user who holds it.", "fa": "یک مجوز (Module.Action): شرط، خواندن کاربری را که آن را دارد محدود می‌کند." } },
       "equals": { "description": { "en": "The value the parameter must equal.", "fa": "مقداری که پارامتر باید با آن برابر باشد." } },
       "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
         "not": {"description": {"en": "The values the parameter may not have; it also holds when the request gives none.", "fa": "مقدارهایی که پارامتر نباید داشته باشد؛ وقتی درخواست مقداری ندهد نیز برقرار است."}},

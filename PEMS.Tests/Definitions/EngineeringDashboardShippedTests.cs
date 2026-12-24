@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
@@ -67,6 +68,37 @@ public sealed class EngineeringDashboardShippedTests
         Assert.Equal("$userDisciplines", (string?)allowed[0]!["discipline"]);
         Assert.True(allowed[1]!.AsObject().ContainsKey("discipline") && allowed[1]!["discipline"] is null);
         Assert.Equal("Employee", (string?)allowed[2]!["notExists"]!["entity"]);   // a user without an employee is not held to a discipline, as before
+    }
+
+    /// <summary>SCRUM-1385: another discipline chosen by a user held to the own one changes nothing: the chosen one narrows who may see them all, and a user who is no employee.</summary>
+    [Fact]
+    public void A_chosen_discipline_narrows_only_who_is_not_held_to_one()
+    {
+        var where = Payload("eng-dash-documents")["parameters"]!["where"]!.AsObject();
+        Assert.True(RecordWhereWhen.Shape(where["$when"], where));
+        string? Asked(string name) => name == "disciplineId" ? "7" : null;
+
+        var all = RecordWhereWhen.Apply(where, Asked, new HashSet<string> { "EngineeringDocuments.ViewAllDisciplines" })!;
+        Assert.Equal(2, all["$or"]!.AsArray().Count);
+        Assert.Equal("param:disciplineId", (string?)all["$or"]![0]!["discipline"]);
+
+        var held = RecordWhereWhen.Apply(where, Asked)!;
+        Assert.Equal("$userDisciplines", (string?)held["$or"]![0]!["discipline"]);
+        var chosen = Assert.Single(held["$all"]!.AsArray())!["$or"]!.AsArray();
+        Assert.Equal("Employee", (string?)chosen[2]!["exists"]!["entity"]);   // true for every employee, so the choice does not narrow the own discipline
+        Assert.Null(RecordWhereWhen.Apply(where, null)!["$all"]);
+    }
+
+    [Theory]
+    [InlineData("""[{ "with": "Order.ViewAll", "where": { "a": 1 } }]""", true)]
+    [InlineData("""[{ "with": "Order.ViewAll", "param": "p", "given": true, "where": { "a": 1 } }]""", true)]
+    [InlineData("""[{ "with": "Order.ViewAll", "given": true, "where": { "a": 1 } }]""", false)]
+    [InlineData("""[{ "with": "all", "where": { "a": 1 } }]""", false)]
+    [InlineData("""[{ "where": { "a": 1 } }]""", false)]
+    public void A_right_stands_alone_or_beside_a_parameter(string when, bool valid)
+    {
+        var where = new JsonObject { ["$when"] = JsonNode.Parse(when) };
+        Assert.Equal(valid, RecordWhereWhen.Shape(where["$when"], where));
     }
 
     [Fact]
