@@ -161,7 +161,11 @@ public static class ModelFlowRouting
         if (transition.Route is not { } route) return (transition, null);
         var ahead = await AheadAsync(flow, route, entry, ct);
         if (ahead.Failed.Count > 0)
-            return (transition, ActionOutcome.Refused(Refusal(ahead.Failed, route.Explain is { } permission && await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(RecordAccess.KindOf(type), type.Key, permission, invocation.Roles, ct))));
+        {
+            var explain = route.Explain is { } permission
+                && await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(RecordAccess.KindOf(type), type.Key, permission, invocation.Roles, ct);
+            return (transition, ActionOutcome.Refused(Refusal(ahead.Failed, explain)));
+        }
         if (ahead.Blocked is not { } reason) return (transition, null);
         if (flow.Transitions.FirstOrDefault(t => t.Slug == route.Otherwise) is not { } otherwise)
             return (transition, ActionOutcome.Refused(ModelFlowActors.NoOneCanTakeThisStep(reason)));
