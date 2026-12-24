@@ -1193,3 +1193,14 @@ A page of one module may need a few values of a model its user may not open. The
 - **`record-options` parameter `permission`** (`RecordOptionsProvider`, `RecordData.cs`): `"permission": "Module.Action"` reads the options under that permission, without the row access of the model (the same input as `permission` of the step `record.read`). Use it when a form of one module offers the rows of another module's model; never add the other module's permission to the model's `rowAccess`, because that opens the model's own pages too. In a record grid the same is said by `allRows` (a where with a request parameter) and by `everyRow` of a count. Used by: `work-request-failure-modes`.
 - **`"<lookup>.exists"` / `"<lookup>.notExists"` in a record `where`** (`RecordWhere.cs`): the existence is asked of the row the lookup points to; `match` names the fields of the lookup's target. The
   children of every record that shares a value with one record: `"order.exists": { "model": "shop.order", "match": { "group": "group" }, "where": { "id": "param:id" } }`.
+
+## Rule sets, changes and larger moves (SCRUM-1350, job e13 maintenance strategy, hamid; spec tests `PEMS.Tests/Definitions/RuleSetAndChangesTests.cs`; written, not built)
+
+- **A rule set** (`RecordRules.cs`): `"set": "content"` on a rule of a model, and `"rules": "content"` on `record.create`, `record.update` or `record.save`. A rule of a set is asked only by a write that names the
+  set, after the rules without a set. So the full check of a form, of a later step (submit) and of an import stands once in the model, while the other writers of the table keep their own checks. A set that no rule
+  has refuses the write. Used by `maintenance.strategy`.
+- **`changes` on `record.create` and `record.update`** (`RecordChanges.cs`): `{ "fields": { "<field>": "<label>" }, "empty": "null", "against": "<value with an id>" }` returns `step:{as}.changes`, one line
+  `label: old -> new` for each named field that differs, for the history row of the next step. `against` (create) compares the new row with another row of the model: the next version with the one it follows. Fields the
+  user may not read are left out.
+- **`maxRows` on `record.update-where`**: 1 to 5000, default 500: a move of every child row of a record. More rows still refuse the step.
+- **`values.compute` without `values`**: a step with `refuse` may only refuse.

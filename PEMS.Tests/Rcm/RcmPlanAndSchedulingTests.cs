@@ -25,11 +25,11 @@ public class RcmPlanAndSchedulingTests
         var input = RcmTestFactory.ValidInput(classId, modeId, type, consequence);
         input.OwnerDisciplineId = ownerDisciplineId;
         input.RequiredSkills = "Vibration analyst";
-        var created = await env.Commands.CreateAsync(input, RcmTestFactory.Actor(1));
-        Assert.True(created.Success, string.Join(",", created.Errors.Select(e => e.Code)));
-        await env.Commands.SubmitForReviewAsync(created.Id!.Value, RcmTestFactory.Actor(1));
-        await env.Commands.ReviewAsync(created.Id.Value, true, null, RcmTestFactory.Actor(2));
-        await env.Commands.ActivateAsync(created.Id.Value, true, RcmTestFactory.Actor(2));
+        var created = await env.CreateAsync(input, RcmTestFactory.Actor(1));
+        Assert.True(created.Success, created.Error);
+        Assert.Null(await env.SubmitAsync(created.Id!.Value, RcmTestFactory.Actor(1)));
+        Assert.Null(await env.ReviewAsync(created.Id.Value, true, null, RcmTestFactory.Actor(2)));
+        Assert.Null(await env.ActivateAsync(created.Id.Value, true, RcmTestFactory.Actor(2)));
 
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "80-P-101", classId);
         if (criticality != null) await RcmTestFactory.AddCriticalityAsync(env.Ctx, tag.EquipmentId, criticality);
@@ -144,10 +144,10 @@ public class RcmPlanAndSchedulingTests
         var input = RcmTestFactory.ValidInput(classId, modeId, "Preventive", "Safety");
         input.OwnerDisciplineId = discipline.DisciplineId;
         input.RequiredSkills = "Rotating equipment technician";
-        var id = (await env.Commands.CreateAsync(input, RcmTestFactory.Actor(1))).Id!.Value;
-        await env.Commands.SubmitForReviewAsync(id, RcmTestFactory.Actor(1));
-        await env.Commands.ReviewAsync(id, true, null, RcmTestFactory.Actor(2));
-        await env.Commands.ActivateAsync(id, true, RcmTestFactory.Actor(2));
+        var id = (await env.CreateAsync(input, RcmTestFactory.Actor(1))).Id!.Value;
+        Assert.Null(await env.SubmitAsync(id, RcmTestFactory.Actor(1)));
+        Assert.Null(await env.ReviewAsync(id, true, null, RcmTestFactory.Actor(2)));
+        Assert.Null(await env.ActivateAsync(id, true, RcmTestFactory.Actor(2)));
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "SAFE-1", classId);
         await RcmTestFactory.AddCriticalityAsync(env.Ctx, tag.EquipmentId, "A");
         await env.Assignments.AssignAsync(id, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));

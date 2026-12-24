@@ -183,34 +183,6 @@ public class RcmRealSqlTests
     }
 
     [Fact]
-    public async Task Concurrency_RealRowVersion_RejectsAStaleFormAfterAnotherUserSaved()
-    {
-        using var ctx = PemsDbContextFactory.CreateSqlServerOrThrow();
-        var (cls, mode, _, _) = await SeedBaseAsync(ctx);
-        var service = new MaintenanceStrategyCommandService(ctx, new FakeWorkflowRuntime());
-        async Task<StrategyInputDto> FormAsync(int strategyId) => MaintenanceStrategyCommandService.ToInput(await ctx.MaintenanceStrategies.AsNoTracking().SingleAsync(s => s.MaintenanceStrategyId == strategyId));
-        var input = RcmTestFactory.ValidInput(cls.EquipmentClassId, mode.FailureModeId);
-        var id = (await service.CreateAsync(input, RcmTestFactory.Actor(1))).Id!.Value;
-        ctx.ChangeTracker.Clear();
-
-        var formOfUserA = await FormAsync(id);
-        var formOfUserB = await FormAsync(id);
-        Assert.NotNull(formOfUserA.RowVersion);
-
-        formOfUserB.Justification = "User B documented a stronger justification with new evidence.";
-        Assert.True((await service.UpdateAsync(id, formOfUserB, RcmTestFactory.Actor(2))).Success);
-        ctx.ChangeTracker.Clear();
-
-        formOfUserA.Frequency = "Weekly";
-        var stale = await service.UpdateAsync(id, formOfUserA, RcmTestFactory.Actor(1));
-
-        Assert.Contains(stale.Errors, e => e.Code == "Rcm_Err_ConcurrencyConflict");
-        var final = await ctx.MaintenanceStrategies.AsNoTracking().SingleAsync(s => s.MaintenanceStrategyId == id);
-        Assert.Equal("Monthly", final.Frequency);
-        Assert.StartsWith("User B", final.Justification);
-    }
-
-    [Fact]
     public async Task ClassLevelBulkAssignment_OnRealSql_IsAtomic_AndHonorsTheUniqueIndex()
     {
         using var ctx = PemsDbContextFactory.CreateSqlServerOrThrow();

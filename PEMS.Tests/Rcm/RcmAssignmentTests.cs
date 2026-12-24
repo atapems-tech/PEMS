@@ -29,7 +29,7 @@ public class RcmAssignmentTests
     {
         var env = await Env(nameof(OnlyApprovedOrActiveStrategies_CanBeAssigned));
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
-        var draft = (await env.Commands.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), RcmTestFactory.Actor(1))).Id!.Value;
+        var draft = (await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), RcmTestFactory.Actor(1))).Id!.Value;
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "T-1", classId);
 
         var result = await env.Assignments.AssignAsync(draft, new[] { tag.EquipmentId }, RcmTestFactory.Actor(2));

@@ -13,43 +13,19 @@ using PEMS.Web.Services;
 namespace PEMS.Web.Functions.Maintenance;
 
 public sealed record StrategyAnswer(bool Success, string? Error, int NewId);
-public sealed record StrategyFormRow(int Id, string RowVersion, string Status, int Version, bool NewVersion, string? EquipmentClassId, string? Title, string? FailureModeId, string? FailureCauseId, string? FunctionalFailure, string? FailureEffect, string? ConsequenceCategory, string? IsHiddenFailure, string? StrategyType, string? Source, string? TaskType, string? OwnerDisciplineId, string? Frequency, string? DefaultIntervalDays, string? RecommendedTriggerType, string? RequiredSkills, string? EstimatedDurationHours, string? ReviewDate, string? CbmParameter, string? ThresholdUnit, string? AlarmThreshold, string? TripThreshold, string? PfIntervalDays, string? InspectionIntervalDays, string? StartDate, string? Justification, string? Description);
 public sealed record StrategyChoice(string Value, string Label);
 public sealed record StrategyCandidateRow(int Id, string Tag, string Name, string? Class, string? Area, string? Unit, string? Criticality, string Conflict, bool WillReceive);
 
 /// <summary>
-/// SCRUM-1319 (W1-M, G-NF): in the named-function home of the module maintenance: the strategy form reads and saves and the bulk assign (same operations, permissions and texts).
+/// SCRUM-1319 (W1-M, G-NF): in the named-function home of the module maintenance: the option lists and the bulk assign (same operations, permissions and texts).
 /// Was: SCRUM-829: the strategy forms and the bulk assignment as operations (see <see cref="IStrategyFormOperations"/>).
-/// Contract: SCRUM-829: the forms of the maintenance strategy (create, edit) and the bulk assignment (candidates, assign) as operations over the same services; the rules and the messages are the services'.
+/// Contract: SCRUM-829: the bulk assignment (candidates, assign) and its option lists as operations over the same services; the rules and the messages are the services'.
 /// </summary>
-public sealed class StrategyFormFunctions(PEMSDbContext context, IMaintenanceStrategyCommandService commands, IStrategyAssignmentService assignments,
-    IPermissionService permissions, ICurrentUserService currentUser, IStringLocalizer<SharedResource> l)
+public sealed class StrategyFormFunctions(PEMSDbContext context, IStrategyAssignmentService assignments,
+    ICurrentUserService currentUser, IStringLocalizer<SharedResource> l)
 {
 
     private static int? Int(string? s) => int.TryParse(s, out var v) ? v : null;
-    private static decimal? Dec(string? s) => decimal.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out var v) ? v : null;
-    private static DateTime? Date(string? s) => DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : null;
-    private static byte[]? Version(string? s) { try { return string.IsNullOrEmpty(s) ? null : Convert.FromBase64String(s); } catch (FormatException) { return null; } }
-
-    [PemsOperation("StrategyForm", "One", "MaintenanceStrategy.Edit")]
-    public async Task<List<StrategyFormRow>> OneAsync(int id)
-    {
-        var d = await context.MaintenanceStrategies.AsNoTracking().FirstOrDefaultAsync(x => x.MaintenanceStrategyId == id);
-        if (d == null) return [];
-        var i = MaintenanceStrategyCommandService.ToInput(d);
-        return [new StrategyFormRow(id, i.RowVersion is { Length: > 0 } ? Convert.ToBase64String(i.RowVersion) : "", d.Status, d.VersionNumber, d.Status is RcmCodes.Status.Approved or RcmCodes.Status.Active, i.EquipmentClassId?.ToString(CultureInfo.InvariantCulture), i.Title, i.FailureModeId?.ToString(CultureInfo.InvariantCulture), i.FailureCauseId?.ToString(CultureInfo.InvariantCulture), i.FunctionalFailure, i.FailureEffect, i.ConsequenceCategory, i.IsHiddenFailure.ToString().ToLowerInvariant(), i.StrategyType, i.Source, i.TaskType, i.OwnerDisciplineId?.ToString(CultureInfo.InvariantCulture), i.Frequency, i.DefaultIntervalDays?.ToString(CultureInfo.InvariantCulture), i.RecommendedTriggerType, i.RequiredSkills, i.EstimatedDurationHours?.ToString(CultureInfo.InvariantCulture), i.ReviewDate?.ToString("yyyy-MM-dd"), i.CbmParameter, i.ThresholdUnit, i.AlarmThreshold?.ToString(CultureInfo.InvariantCulture), i.TripThreshold?.ToString(CultureInfo.InvariantCulture), i.PfIntervalDays?.ToString(CultureInfo.InvariantCulture), i.InspectionIntervalDays?.ToString(CultureInfo.InvariantCulture), i.StartDate?.ToString("yyyy-MM-dd"), i.Justification, i.Description)];
-    }
-
-    [PemsOperation("StrategyForm", "Save")]
-    public async Task<StrategyAnswer> SaveAsync(int id, string? rowVersion, string? equipmentClassId, string? title, string? failureModeId, string? failureCauseId, string? functionalFailure, string? failureEffect, string? consequenceCategory, bool isHiddenFailure, string? strategyType, string? source, string? taskType, string? ownerDisciplineId, string? frequency, string? defaultIntervalDays, string? recommendedTriggerType, string? requiredSkills, string? estimatedDurationHours, string? reviewDate, string? cbmParameter, string? thresholdUnit, string? alarmThreshold, string? tripThreshold, string? pfIntervalDays, string? inspectionIntervalDays, string? startDate, string? justification, string? description)
-    {
-        if (!await permissions.HasPermissionAsync(currentUser.Roles, "MaintenanceStrategy", id == 0 ? "Create" : "Edit")) throw new UnauthorizedAccessException();
-        var input = new StrategyInputDto { RowVersion = Version(rowVersion), EquipmentClassId = Int(equipmentClassId), Title = title, FailureModeId = Int(failureModeId), FailureCauseId = Int(failureCauseId), FunctionalFailure = functionalFailure, FailureEffect = failureEffect, ConsequenceCategory = consequenceCategory, IsHiddenFailure = isHiddenFailure, StrategyType = strategyType, Source = source, TaskType = taskType, OwnerDisciplineId = Int(ownerDisciplineId), Frequency = frequency, DefaultIntervalDays = Int(defaultIntervalDays), RecommendedTriggerType = recommendedTriggerType, RequiredSkills = requiredSkills, EstimatedDurationHours = Dec(estimatedDurationHours), ReviewDate = Date(reviewDate), CbmParameter = cbmParameter, ThresholdUnit = thresholdUnit, AlarmThreshold = Dec(alarmThreshold), TripThreshold = Dec(tripThreshold), PfIntervalDays = Int(pfIntervalDays), InspectionIntervalDays = Int(inspectionIntervalDays), StartDate = Date(startDate), Justification = justification, Description = description };
-        var actor = await context.ResolveStrategyActorAsync(currentUser);
-        var result = id == 0 ? await commands.CreateAsync(input, actor) : await commands.UpdateAsync(id, input, actor);
-        return result.Success ? new(true, null, result.Id ?? id) : new(false, string.Join(" | ", l.TranslateAll(result.Errors)), 0);
-    }
-
     private static List<StrategyChoice> Pick<T>(IEnumerable<T> rows, Func<T, string> v, Func<T, string> t) => rows.Select(r => new StrategyChoice(v(r), t(r))).ToList();
 
     [PemsOperation("StrategyForm", "Strategies", "MaintenanceStrategy.Approve")]

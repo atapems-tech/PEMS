@@ -1788,6 +1788,41 @@
             }
           }
         }
+      },
+      "strategy-active-tags": {
+        "version": 1,
+        "title": {
+          "en": "Active tags of a strategy",
+          "fa": "تگ‌های فعال یک استراتژی"
+        },
+        "description": {
+          "en": "The active assignments of one strategy version with their tags, for the move to the next version",
+          "fa": "تخصیص‌های فعال یک نسخه‌ی استراتژی با تگ‌ها، برای انتقال به نسخه‌ی بعدی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "MaintenanceStrategy.Approve",
+          "parameters": {
+            "recordType": "maintenance.strategy-assignment",
+            "fields": [
+              "equipment"
+            ],
+            "where": {
+              "strategy": "param:id",
+              "is-active": true
+            },
+            "allRows": true,
+            "lookups": [
+              {
+                "name": "tag",
+                "field": "equipment",
+                "label": "TagNumber",
+                "labelAccess": "grid"
+              }
+            ]
+          }
+        }
       }
     },
     "actions": {
@@ -1803,14 +1838,230 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "MaintenanceStrategy.Approve",
           "parameters": {
-            "model": "MaintenanceStrategy",
-            "action": "Activate",
-            "args": {
-              "id": "field:id",
-              "moveAssignments": "field:moveAssignments"
-            }
+            "steps": [
+              {
+                "as": "s",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "maintenance.strategy",
+                  "permission": "MaintenanceStrategy.Approve",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The strategy was not found.",
+                    "fa": "استراتژی یافت نشد."
+                  }
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.status != 'Approved'",
+                      "message": {
+                        "en": "The transition from {status} to Active is not allowed.",
+                        "fa": "گذار از وضعیت {status} به Active مجاز نیست."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "move": "if(lower(coalesce(values.moveAssignments, '')) in ['true', 'on', '1'], 'true', 'false')"
+                  }
+                },
+                "values": {
+                  "status": "step:s.status"
+                }
+              },
+              {
+                "as": "p",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "maintenance.strategy",
+                  "permission": "MaintenanceStrategy.Approve",
+                  "match": {
+                    "id": "previous"
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "previous": "step:s.supersedes"
+                }
+              },
+              {
+                "as": "a",
+                "handler": "record.read",
+                "when": "steps.p.found == 'true' and steps.v.move == 'true' and steps.s['strategy-type'] in ['RunToFailure', 'Corrective']",
+                "parameters": {
+                  "recordType": "assets.equipment-criticality",
+                  "permission": "MaintenanceStrategy.Approve",
+                  "match": {
+                    "criticality-class": "critical"
+                  },
+                  "where": {
+                    "is-active": true,
+                    "exists": {
+                      "model": "maintenance.strategy-assignment",
+                      "match": {
+                        "equipment": "equipment"
+                      },
+                      "where": {
+                        "strategy": "param:previous",
+                        "is-active": true
+                      }
+                    }
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "previous": "step:p.id",
+                  "critical": "literal:A"
+                }
+              },
+              {
+                "as": "b",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.found == 'true'",
+                      "message": {
+                        "en": "Class A (critical) equipment cannot use a {type} strategy.",
+                        "fa": "تجهیز کلاس A (بحرانی) نمی‌تواند از استراتژی {type} استفاده کند."
+                      }
+                    }
+                  ]
+                },
+                "values": {
+                  "found": "step:a.found",
+                  "type": "step:s.strategy-type"
+                }
+              },
+              {
+                "as": "u",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "maintenance.strategy",
+                  "permission": "MaintenanceStrategy.Approve",
+                  "gate": "activate",
+                  "map": {
+                    "toStatus": "status"
+                  }
+                },
+                "values": {
+                  "toStatus": "literal:Active"
+                }
+              },
+              {
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "maintenance.strategy-history",
+                  "map": {
+                    "strategyKey": "strategy",
+                    "version": "version-number",
+                    "action": "action",
+                    "fromStatus": "from-status",
+                    "toStatus": "to-status"
+                  }
+                },
+                "values": {
+                  "strategyKey": "field:id",
+                  "version": "step:s.version-number",
+                  "action": "literal:Activated",
+                  "fromStatus": "literal:Approved",
+                  "toStatus": "literal:Active"
+                }
+              },
+              {
+                "as": "q",
+                "handler": "record.update",
+                "when": "steps.p.found == 'true'",
+                "parameters": {
+                  "recordType": "maintenance.strategy",
+                  "permission": "MaintenanceStrategy.Approve",
+                  "map": {
+                    "toStatus": "status"
+                  }
+                },
+                "values": {
+                  "id": "step:p.id",
+                  "toStatus": "literal:Superseded"
+                }
+              },
+              {
+                "handler": "record.create",
+                "when": "steps.p.found == 'true'",
+                "parameters": {
+                  "recordType": "maintenance.strategy-history",
+                  "map": {
+                    "strategyKey": "strategy",
+                    "version": "version-number",
+                    "action": "action",
+                    "fromStatus": "from-status",
+                    "toStatus": "to-status",
+                    "note": "comment"
+                  }
+                },
+                "values": {
+                  "strategyKey": "step:p.id",
+                  "version": "step:p.version-number",
+                  "action": "literal:Superseded",
+                  "fromStatus": "step:p.status",
+                  "toStatus": "literal:Superseded",
+                  "note": "text:-> v{s.version-number}"
+                }
+              },
+              {
+                "as": "h",
+                "handler": "record.create-rows",
+                "when": "steps.p.found == 'true' and steps.v.move == 'true'",
+                "parameters": {
+                  "recordType": "maintenance.strategy-history",
+                  "source": "strategy-active-tags",
+                  "args": {
+                    "id": "param:previous"
+                  },
+                  "maxRows": 2000,
+                  "values": {
+                    "strategy": "values.id",
+                    "version-number": "values.version",
+                    "action": "'Assigned'",
+                    "assignment": "row.id",
+                    "comment": "coalesce(row.tag, '') + ' (moved from v' + values.before + ')'"
+                  }
+                },
+                "values": {
+                  "previous": "step:p.id",
+                  "version": "step:s.version-number",
+                  "before": "step:p.version-number"
+                }
+              },
+              {
+                "as": "k",
+                "handler": "record.update-where",
+                "when": "steps.p.found == 'true' and steps.v.move == 'true'",
+                "parameters": {
+                  "recordType": "maintenance.strategy-assignment",
+                  "permission": "MaintenanceStrategy.Approve",
+                  "maxRows": 2000,
+                  "where": {
+                    "strategy": "param:previous",
+                    "is-active": true
+                  },
+                  "set": {
+                    "strategy": "values.id"
+                  }
+                },
+                "values": {
+                  "previous": "step:p.id"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The strategy was activated.",
@@ -2429,15 +2680,116 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "MaintenanceStrategy.Approve",
           "parameters": {
-            "model": "MaintenanceStrategy",
-            "action": "Review",
-            "args": {
-              "id": "field:id",
-              "approve": "literal:true",
-              "comment": "field:comment"
-            }
+            "steps": [
+              {
+                "as": "s",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "maintenance.strategy",
+                  "permission": "MaintenanceStrategy.Approve",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The strategy was not found.",
+                    "fa": "استراتژی یافت نشد."
+                  }
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.status != 'InReview'",
+                      "message": {
+                        "en": "The transition from {status} to Approved is not allowed.",
+                        "fa": "گذار از وضعیت {status} به Approved مجاز نیست."
+                      }
+                    },
+                    {
+                      "when": "(not isEmpty(values.employee) and (values.employee == values.author or values.employee == values.submitter)) or (isEmpty(values.employee) and not isEmpty(values.maker) and lower(values.maker) == lower(coalesce(user.name, '')))",
+                      "message": {
+                        "en": "Separation of duties: you cannot approve or reject your own work.",
+                        "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "now": "now()"
+                  }
+                },
+                "values": {
+                  "status": "step:s.status",
+                  "author": "step:s.author-employee",
+                  "submitter": "step:s.submitted-by-employee",
+                  "maker": "step:s.created-by",
+                  "employee": "context:employeeId"
+                }
+              },
+              {
+                "as": "w",
+                "handler": "workflow.execute",
+                "parameters": {
+                  "objectTypes": [
+                    "MaintenanceStrategy"
+                  ],
+                  "objectType": "MaintenanceStrategy"
+                },
+                "values": {
+                  "recordId": "field:id",
+                  "actionType": "literal:Approve",
+                  "comment": "field:comment"
+                }
+              },
+              {
+                "as": "u",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "maintenance.strategy",
+                  "permission": "MaintenanceStrategy.Approve",
+                  "gate": "review",
+                  "map": {
+                    "toStatus": "status",
+                    "by": "approved-by-employee",
+                    "byName": "approved-by",
+                    "at": "approved-at"
+                  }
+                },
+                "values": {
+                  "toStatus": "literal:Approved",
+                  "by": "context:employeeId",
+                  "byName": "context:userName",
+                  "at": "step:v.now"
+                }
+              },
+              {
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "maintenance.strategy-history",
+                  "map": {
+                    "strategyKey": "strategy",
+                    "version": "version-number",
+                    "action": "action",
+                    "fromStatus": "from-status",
+                    "toStatus": "to-status",
+                    "note": "comment"
+                  }
+                },
+                "values": {
+                  "strategyKey": "field:id",
+                  "version": "step:s.version-number",
+                  "action": "literal:Approved",
+                  "fromStatus": "literal:InReview",
+                  "toStatus": "literal:Approved",
+                  "note": "field:comment"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The review was recorded.",
@@ -2458,15 +2810,117 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "MaintenanceStrategy.Approve",
           "parameters": {
-            "model": "MaintenanceStrategy",
-            "action": "Review",
-            "args": {
-              "id": "field:id",
-              "approve": "literal:false",
-              "comment": "field:comment"
-            }
+            "steps": [
+              {
+                "as": "s",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "maintenance.strategy",
+                  "permission": "MaintenanceStrategy.Approve",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The strategy was not found.",
+                    "fa": "استراتژی یافت نشد."
+                  }
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.status != 'InReview'",
+                      "message": {
+                        "en": "The transition from {status} to Draft is not allowed.",
+                        "fa": "گذار از وضعیت {status} به Draft مجاز نیست."
+                      }
+                    },
+                    {
+                      "when": "(not isEmpty(values.employee) and (values.employee == values.author or values.employee == values.submitter)) or (isEmpty(values.employee) and not isEmpty(values.maker) and lower(values.maker) == lower(coalesce(user.name, '')))",
+                      "message": {
+                        "en": "Separation of duties: you cannot approve or reject your own work.",
+                        "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(values.comment)",
+                      "message": {
+                        "en": "A comment is required when rejecting.",
+                        "fa": "هنگام رد، نوشتن توضیح الزامی است."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "now": "now()"
+                  }
+                },
+                "values": {
+                  "status": "step:s.status",
+                  "author": "step:s.author-employee",
+                  "submitter": "step:s.submitted-by-employee",
+                  "maker": "step:s.created-by",
+                  "employee": "context:employeeId"
+                }
+              },
+              {
+                "as": "w",
+                "handler": "workflow.execute",
+                "parameters": {
+                  "objectTypes": [
+                    "MaintenanceStrategy"
+                  ],
+                  "objectType": "MaintenanceStrategy"
+                },
+                "values": {
+                  "recordId": "field:id",
+                  "actionType": "literal:Reject",
+                  "comment": "field:comment"
+                }
+              },
+              {
+                "as": "u",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "maintenance.strategy",
+                  "permission": "MaintenanceStrategy.Approve",
+                  "gate": "review",
+                  "map": {
+                    "toStatus": "status"
+                  }
+                },
+                "values": {
+                  "toStatus": "literal:Draft"
+                }
+              },
+              {
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "maintenance.strategy-history",
+                  "map": {
+                    "strategyKey": "strategy",
+                    "version": "version-number",
+                    "action": "action",
+                    "fromStatus": "from-status",
+                    "toStatus": "to-status",
+                    "note": "comment"
+                  }
+                },
+                "values": {
+                  "strategyKey": "field:id",
+                  "version": "step:s.version-number",
+                  "action": "literal:Rejected",
+                  "fromStatus": "literal:InReview",
+                  "toStatus": "literal:Draft",
+                  "note": "field:comment"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The review was recorded.",
@@ -2487,13 +2941,100 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "MaintenanceStrategy.Edit",
           "parameters": {
-            "model": "MaintenanceStrategy",
-            "action": "Submit",
-            "args": {
-              "id": "field:id"
-            }
+            "steps": [
+              {
+                "as": "s",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "maintenance.strategy",
+                  "permission": "MaintenanceStrategy.Edit",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The strategy was not found.",
+                    "fa": "استراتژی یافت نشد."
+                  }
+                }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.status != 'Draft'",
+                      "message": {
+                        "en": "The transition from {status} to InReview is not allowed.",
+                        "fa": "گذار از وضعیت {status} به InReview مجاز نیست."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "now": "now()"
+                  }
+                },
+                "values": {
+                  "status": "step:s.status"
+                }
+              },
+              {
+                "as": "u",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "maintenance.strategy",
+                  "permission": "MaintenanceStrategy.Edit",
+                  "gate": "submit",
+                  "rules": "content",
+                  "map": {
+                    "toStatus": "status",
+                    "by": "submitted-by-employee",
+                    "at": "submitted-at"
+                  }
+                },
+                "values": {
+                  "toStatus": "literal:InReview",
+                  "by": "context:employeeId",
+                  "at": "step:v.now"
+                }
+              },
+              {
+                "as": "w",
+                "handler": "workflow.start",
+                "parameters": {
+                  "workflow": "maintenance-strategy-approval",
+                  "recordType": "maintenance.strategy",
+                  "permission": "MaintenanceStrategy.Edit",
+                  "objectType": "MaintenanceStrategy"
+                },
+                "values": {
+                  "recordId": "field:id"
+                }
+              },
+              {
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "maintenance.strategy-history",
+                  "map": {
+                    "strategyKey": "strategy",
+                    "version": "version-number",
+                    "action": "action",
+                    "fromStatus": "from-status",
+                    "toStatus": "to-status"
+                  }
+                },
+                "values": {
+                  "strategyKey": "field:id",
+                  "version": "step:s.version-number",
+                  "action": "literal:Submitted",
+                  "fromStatus": "literal:Draft",
+                  "toStatus": "literal:InReview"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The strategy was submitted for review.",

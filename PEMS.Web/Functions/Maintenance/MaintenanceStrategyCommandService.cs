@@ -5,38 +5,24 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Common;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using PEMS.Persistence.Workflow;
-using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.Persistence.Services;
 
 namespace PEMS.Web.Functions.Maintenance;
 
 /// <summary>
-/// ==============================================================================
-/// دستورهای چرخه‌عمر استراتژی RCM (Draft → InReview → Approved → Active → Superseded/Retired).
-/// تمام قوانین JA1011 در StrategyRules (سمت سرور) اعمال می‌شود؛ تایید از موتور گردش‌کار مرکزی
-/// (IWorkflowRuntime) می‌گذرد و تفکیک وظایف اجباری است (نویسنده/ارسال‌کننده ≠ تاییدکننده).
-/// نسخه‌ی تاییدشده هرگز درجا ویرایش نمی‌شود: ویرایش = نسخه‌ی جدید Draft با حفظ نسخه‌ی قبل.
-/// هر رویداد در MaintenanceStrategyHistory (Append-only) و AuditLog سراسری ثبت می‌شود.
-/// ==============================================================================
+/// The check and the create of the strategy import (<see cref="StrategyImportService"/>): the rules of StrategyRules and the catalogue checks, a draft of version 1 and its history row.
+/// The strategy page itself runs on the model maintenance.strategy (SCRUM-1350): its rule set content holds the same rules.
 /// </summary>
 public class MaintenanceStrategyCommandService : IMaintenanceStrategyCommandService
 {
-    private static readonly string[] DiffExcluded = { "RowVersion" };
-
     private readonly PEMSDbContext _context;
-    private readonly IWorkflowRuntime _runtime;
 
-    public MaintenanceStrategyCommandService(PEMSDbContext context, IWorkflowRuntime runtime)
-    {
-        _context = context;
-        _runtime = runtime;
-    }
+    public MaintenanceStrategyCommandService(PEMSDbContext context) => _context = context;
 
     public async Task<List<RuleError>> ValidateAsync(StrategyInputDto input)
     {
         Normalize(input);
-        return await ValidateAsync(input, existing: null);
+        return await RulesAsync(input);
     }
 
     // ==================== Create ====================
@@ -44,7 +30,7 @@ public class MaintenanceStrategyCommandService : IMaintenanceStrategyCommandServ
     public async Task<OpResult> CreateAsync(StrategyInputDto input, StrategyActor actor)
     {
         Normalize(input);
-        var errors = await ValidateAsync(input, existing: null);
+        var errors = await RulesAsync(input);
         if (errors.Count > 0) return OpResult.Fail(errors);
 
         var mode = await _context.FailureModes.AsNoTracking().FirstAsync(x => x.FailureModeId == input.FailureModeId);
@@ -70,209 +56,9 @@ public class MaintenanceStrategyCommandService : IMaintenanceStrategyCommandServ
         return OpResult.Ok(strategy.MaintenanceStrategyId);
     }
 
-    // ==================== Update / New version ====================
-
-    public async Task<OpResult> UpdateAsync(int maintenanceStrategyId, StrategyInputDto input, StrategyActor actor)
-    {
-        var strategy = await _context.MaintenanceStrategies.FirstOrDefaultAsync(x => x.MaintenanceStrategyId == maintenanceStrategyId);
-        if (strategy == null) return OpResult.Fail(new RuleError("Rcm_Err_StrategyNotFound"));
-
-        if (strategy.Status is RcmCodes.Status.InReview)
-            return OpResult.Fail(new RuleError("Rcm_Err_LockedInReview"));
-        if (strategy.Status is RcmCodes.Status.Superseded or RcmCodes.Status.Retired || !strategy.IsActive)
-            return OpResult.Fail(new RuleError("Rcm_Err_NotEditableStatus", null, strategy.Status));
-
-        Normalize(input);
-        var errors = await ValidateAsync(input, strategy);
-        if (errors.Count > 0) return OpResult.Fail(errors);
-
-        var mode = await _context.FailureModes.AsNoTracking().FirstAsync(x => x.FailureModeId == input.FailureModeId);
-
-        if (strategy.Status == RcmCodes.Status.Draft)
-        {
-            // کنترل Concurrency: RowVersion فرم باید با ردیف فعلی یکی باشد
-            if (input.RowVersion != null && strategy.RowVersion != null && !input.RowVersion.SequenceEqual(strategy.RowVersion))
-                return OpResult.Fail(new RuleError("Rcm_Err_ConcurrencyConflict"));
-            if (input.RowVersion != null)
-                _context.Entry(strategy).Property(x => x.RowVersion).OriginalValue = input.RowVersion;
-
-            var changes = BuildDiff(strategy, input, mode);
-            Apply(strategy, input, mode);
-            strategy.MaintenanceStrategyTypeId = await ResolveTypeIdAsync(strategy.StrategyType);
-
-            AddHistory(strategy, RcmCodes.HistoryAction.Edited, strategy.Status, strategy.Status, changes, null, actor);
-            try { await _context.SaveChangesAsync(); }
-            catch (DbUpdateConcurrencyException)
-            {
-                _context.ChangeTracker.Clear();
-                return OpResult.Fail(new RuleError("Rcm_Err_ConcurrencyConflict"));
-            }
-            return OpResult.Ok(strategy.MaintenanceStrategyId);
-        }
-
-        // Approved / Active: نسخه‌ی جدید (نسخه‌ی تاییدشده درجا تغییر نمی‌کند)
-        var draftExists = await _context.MaintenanceStrategies.AnyAsync(x =>
-            x.FamilyId == strategy.FamilyId && x.IsActive && (x.Status == RcmCodes.Status.Draft || x.Status == RcmCodes.Status.InReview));
-        if (draftExists) return OpResult.Fail(new RuleError("Rcm_Err_DraftVersionExists"));
-
-        var maxVersion = await _context.MaintenanceStrategies.Where(x => x.FamilyId == strategy.FamilyId).MaxAsync(x => x.VersionNumber);
-        var diff = BuildDiff(strategy, input, mode);
-
-        var next = new MaintenanceStrategy
-        {
-            Status = RcmCodes.Status.Draft,
-            VersionNumber = maxVersion + 1,
-            FamilyId = strategy.FamilyId,
-            SupersedesStrategyId = strategy.MaintenanceStrategyId,
-            AuthorEmployeeId = actor.EmployeeId,
-            EquipmentId = strategy.EquipmentId,
-            IsActive = true,
-            CreatedDate = DateTime.Now
-        };
-        Apply(next, input, mode);
-        next.MaintenanceStrategyTypeId = await ResolveTypeIdAsync(next.StrategyType);
-
-        _context.MaintenanceStrategies.Add(next);
-        await _context.SaveChangesAsync();
-
-        AddHistory(next, RcmCodes.HistoryAction.NewVersion, null, next.Status, diff, $"v{strategy.VersionNumber} -> v{next.VersionNumber}", actor);
-        await _context.SaveChangesAsync();
-
-        return OpResult.Ok(next.MaintenanceStrategyId, "Rcm_Info_NewVersionCreated");
-    }
-
-    // ==================== Workflow ====================
-
-    public async Task<OpResult> SubmitForReviewAsync(int maintenanceStrategyId, StrategyActor actor)
-    {
-        var s = await _context.MaintenanceStrategies.FirstOrDefaultAsync(x => x.MaintenanceStrategyId == maintenanceStrategyId);
-        if (s == null) return OpResult.Fail(new RuleError("Rcm_Err_StrategyNotFound"));
-        if (s.Status != RcmCodes.Status.Draft)
-            return OpResult.Fail(new RuleError("Rcm_Err_InvalidTransition", null, s.Status, RcmCodes.Status.InReview));
-
-        // دوباره اعتبارسنجی کامل (Draft ممکن است قدیمی/ناقص باشد)
-        var errors = await ValidateAsync(Snapshot(s), s, skipStartDate: true);
-        if (errors.Count > 0) return OpResult.Fail(errors);
-
-        try
-        {
-            await _runtime.StartInstanceAsync(
-                MaintenanceStrategyFlow.Module, MaintenanceStrategyFlow.BusinessObjectType,
-                s.MaintenanceStrategyId, MaintenanceStrategyFlow.Category, null, actor.EmployeeId);
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException)
-        {
-            return OpResult.Fail(new RuleError("Rcm_Err_WorkflowUnavailable", null, ex.Message));
-        }
-
-        s.Status = RcmCodes.Status.InReview;
-        s.SubmittedByEmployeeId = actor.EmployeeId;
-        s.SubmittedAt = DateTime.Now;
-        AddHistory(s, RcmCodes.HistoryAction.Submitted, RcmCodes.Status.Draft, s.Status, null, null, actor);
-        await _context.SaveChangesAsync();
-        return OpResult.Ok(s.MaintenanceStrategyId);
-    }
-
-    public async Task<OpResult> ReviewAsync(int maintenanceStrategyId, bool approve, string? comment, StrategyActor actor)
-    {
-        var s = await _context.MaintenanceStrategies.FirstOrDefaultAsync(x => x.MaintenanceStrategyId == maintenanceStrategyId);
-        if (s == null) return OpResult.Fail(new RuleError("Rcm_Err_StrategyNotFound"));
-        if (s.Status != RcmCodes.Status.InReview)
-            return OpResult.Fail(new RuleError("Rcm_Err_InvalidTransition", null, s.Status, approve ? RcmCodes.Status.Approved : RcmCodes.Status.Draft));
-
-        // تفکیک وظایف: نویسنده یا ارسال‌کننده نمی‌تواند تاییدکننده/ردکننده‌ی خودش باشد
-        if (IsAuthorOrSubmitter(s, actor))
-            return OpResult.Fail(new RuleError("Rcm_Err_SeparationOfDuties"));
-
-        if (!approve && string.IsNullOrWhiteSpace(comment))
-            return OpResult.Fail(new RuleError("Rcm_Err_RejectCommentRequired", "comment"));
-
-        var instance = await _runtime.GetInstanceAsync(MaintenanceStrategyFlow.BusinessObjectType, s.MaintenanceStrategyId);
-        if (instance == null) return OpResult.Fail(new RuleError("Rcm_Err_WorkflowUnavailable"));
-
-        try
-        {
-            await _runtime.ExecuteActionAsync(instance.WorkflowInstanceId, approve ? "Approve" : "Reject",
-                actor.EmployeeId, actor.Roles, comment, null, null);
-        }
-        catch (Exception ex) when (ex is UnauthorizedAccessException or InvalidOperationException)
-        {
-            return OpResult.Fail(new RuleError("Rcm_Err_WorkflowActorNotAllowed", null, ex.Message));
-        }
-
-        var from = s.Status;
-        if (approve)
-        {
-            s.Status = RcmCodes.Status.Approved;
-            s.ApprovedByEmployeeId = actor.EmployeeId;
-            s.ApprovedBy = actor.UserName;
-            s.ApprovedAt = DateTime.Now;
-            AddHistory(s, RcmCodes.HistoryAction.Approved, from, s.Status, null, comment, actor);
-        }
-        else
-        {
-            s.Status = RcmCodes.Status.Draft;
-            AddHistory(s, RcmCodes.HistoryAction.Rejected, from, s.Status, null, comment, actor);
-        }
-
-        await _context.SaveChangesAsync();
-        return OpResult.Ok(s.MaintenanceStrategyId);
-    }
-
-    public async Task<OpResult> ActivateAsync(int maintenanceStrategyId, bool moveAssignmentsFromPreviousVersion, StrategyActor actor)
-    {
-        var s = await _context.MaintenanceStrategies.FirstOrDefaultAsync(x => x.MaintenanceStrategyId == maintenanceStrategyId);
-        if (s == null) return OpResult.Fail(new RuleError("Rcm_Err_StrategyNotFound"));
-        if (s.Status != RcmCodes.Status.Approved)
-            return OpResult.Fail(new RuleError("Rcm_Err_InvalidTransition", null, s.Status, RcmCodes.Status.Active));
-
-        var previous = s.SupersedesStrategyId.HasValue
-            ? await _context.MaintenanceStrategies.FirstOrDefaultAsync(x => x.MaintenanceStrategyId == s.SupersedesStrategyId.Value)
-            : null;
-
-        List<MaintenanceStrategyAssignment> toMove = new();
-        if (previous != null && moveAssignmentsFromPreviousVersion)
-        {
-            toMove = await _context.MaintenanceStrategyAssignments
-                .Include(a => a.Equipment)
-                .Where(a => a.MaintenanceStrategyId == previous.MaintenanceStrategyId && a.IsActive)
-                .ToListAsync();
-
-            // بحرانی‌بودن تگ باید نوع جدید را مجاز کند، وگرنه کل فعال‌سازی رد می‌شود
-            var tagIds = toMove.Select(a => a.EquipmentId).ToList();
-            var crit = await _context.EquipmentCriticalities.AsNoTracking()
-                .Where(c => c.IsActive && tagIds.Contains(c.EquipmentId))
-                .Select(c => new { c.EquipmentId, c.CriticalityClass }).ToListAsync();
-            var blocked = toMove
-                .Select(a => StrategyRules.CheckCriticalityAllowsType(crit.FirstOrDefault(c => c.EquipmentId == a.EquipmentId)?.CriticalityClass, s.StrategyType))
-                .Where(e => e != null).Select(e => e!).DistinctBy(e => e.Code).ToList();
-            if (blocked.Count > 0) return OpResult.Fail(blocked);
-        }
-
-        var from = s.Status;
-        s.Status = RcmCodes.Status.Active;
-        AddHistory(s, RcmCodes.HistoryAction.Activated, from, s.Status, null, null, actor);
-
-        if (previous != null)
-        {
-            var prevFrom = previous.Status;
-            previous.Status = RcmCodes.Status.Superseded;
-            AddHistory(previous, RcmCodes.HistoryAction.Superseded, prevFrom, previous.Status, null, $"-> v{s.VersionNumber}", actor);
-
-            foreach (var a in toMove)
-            {
-                a.MaintenanceStrategyId = s.MaintenanceStrategyId;
-                AddHistory(s, RcmCodes.HistoryAction.Assigned, null, null, null, $"{a.Equipment?.TagNumber} (moved from v{previous.VersionNumber})", actor, a.MaintenanceStrategyAssignmentId);
-            }
-        }
-
-        await _context.SaveChangesAsync();
-        return OpResult.Ok(s.MaintenanceStrategyId);
-    }
-
     // ==================== Validation ====================
 
-    private async Task<List<RuleError>> ValidateAsync(StrategyInputDto input, MaintenanceStrategy? existing, bool skipStartDate = false)
+    private async Task<List<RuleError>> RulesAsync(StrategyInputDto input)
     {
         var errors = StrategyRules.Validate(new StrategyRuleInput
         {
@@ -285,8 +71,7 @@ public class MaintenanceStrategyCommandService : IMaintenanceStrategyCommandServ
             Frequency = input.Frequency,
             DefaultIntervalDays = input.DefaultIntervalDays,
             RecommendedTriggerType = input.RecommendedTriggerType,
-            // تاریخ شروع فقط وقتی تغییر کرده/جدید است باید «گذشته» نباشد
-            StartDate = skipStartDate || (existing != null && existing.StartDate == input.StartDate) ? null : input.StartDate,
+            StartDate = input.StartDate,
             TaskType = input.TaskType,
             Source = input.Source,
             CbmParameter = input.CbmParameter,
@@ -298,9 +83,7 @@ public class MaintenanceStrategyCommandService : IMaintenanceStrategyCommandServ
 
         if (!input.EquipmentClassId.HasValue)
         {
-            // استراتژی قدیمی تک‌تگی بدون کلاس (طبقه‌بندی‌نشده) هنگام ویرایش معاف است
-            if (existing?.EquipmentId == null)
-                errors.Add(new RuleError("Rcm_Err_ClassRequired", "equipmentClassId"));
+            errors.Add(new RuleError("Rcm_Err_ClassRequired", "equipmentClassId"));
         }
         else if (!await _context.EquipmentClasses.AnyAsync(x => x.EquipmentClassId == input.EquipmentClassId && x.IsActive))
         {
@@ -330,13 +113,11 @@ public class MaintenanceStrategyCommandService : IMaintenanceStrategyCommandServ
         // تکراری: همان کلاس + همان حالت خرابی + همان نوع (فقط ردیف‌های زنده‌ی خانواده‌ی دیگر)
         if (errors.Count == 0 && input.FailureModeId.HasValue)
         {
-            var familyId = existing?.FamilyId;
             var duplicate = await _context.MaintenanceStrategies.AnyAsync(x =>
                 x.IsActive && RcmCodes.Status.Live.Contains(x.Status)
                 && x.EquipmentClassId == input.EquipmentClassId
                 && x.FailureModeId == input.FailureModeId
-                && x.StrategyType == input.StrategyType
-                && (familyId == null || x.FamilyId != familyId));
+                && x.StrategyType == input.StrategyType);
             if (duplicate) errors.Add(new RuleError("Rcm_Err_DuplicateStrategy", "failureModeId"));
         }
 
@@ -372,42 +153,6 @@ public class MaintenanceStrategyCommandService : IMaintenanceStrategyCommandServ
         if (!i.DefaultIntervalDays.HasValue) i.DefaultIntervalDays = RcmCodes.Frequency.ToDays(i.Frequency);
     }
 
-    private static StrategyInputDto Snapshot(MaintenanceStrategy s) => ToInput(s);
-
-    /// <summary>The input values of a stored strategy: what the edit form shows and what an edit is compared with.</summary>
-    public static StrategyInputDto ToInput(Domain.Entities.MaintenanceStrategy s) => new()
-    {
-        StrategyType = s.StrategyType,
-        ConsequenceCategory = s.ConsequenceCategory,
-        IsHiddenFailure = s.IsHiddenFailure,
-        EquipmentClassId = s.EquipmentClassId,
-        FailureModeId = s.FailureModeId,
-        FailureCauseId = s.FailureCauseId,
-        Title = s.Title,
-        FunctionalFailure = s.FunctionalFailure,
-        FailureEffect = s.FailureEffect,
-        Justification = s.Justification,
-        RecommendedTriggerType = s.RecommendedTriggerType,
-        Frequency = s.Frequency,
-        DefaultIntervalDays = s.DefaultIntervalDays,
-        Description = s.Description,
-        StartDate = s.StartDate,
-        TaskType = s.TaskType,
-        OwnerDisciplineId = s.OwnerDisciplineId,
-        RequiredSkills = s.RequiredSkills,
-        EstimatedDurationHours = s.EstimatedDurationHours,
-        CbmParameter = s.CbmParameter,
-        ThresholdUnit = s.ThresholdUnit,
-        AlarmThreshold = s.AlarmThreshold,
-        TripThreshold = s.TripThreshold,
-        PfIntervalDays = s.PfIntervalDays,
-        InspectionIntervalDays = s.InspectionIntervalDays,
-        Source = s.Source,
-        ReviewDate = s.ReviewDate,
-        ConditionMonitoringPointId = s.ConditionMonitoringPointId,
-        RowVersion = s.RowVersion
-    };
-
     private static void Apply(MaintenanceStrategy s, StrategyInputDto i, FailureMode mode)
     {
         s.StrategyType = i.StrategyType!;
@@ -441,22 +186,6 @@ public class MaintenanceStrategyCommandService : IMaintenanceStrategyCommandServ
         s.ConditionMonitoringPointId = i.ConditionMonitoringPointId;
     }
 
-    private static string? BuildDiff(MaintenanceStrategy current, StrategyInputDto input, FailureMode mode)
-    {
-        var before = ToInput(current);
-        // FailureModeCode همیشه از ردیف کاتالوگ می‌آید؛ در ورودی نیست و دیف جداگانه ندارد
-        var lines = new List<string>();
-        foreach (var p in typeof(StrategyInputDto).GetProperties())
-        {
-            if (DiffExcluded.Contains(p.Name)) continue;
-            var oldV = p.GetValue(before)?.ToString() ?? "";
-            var newV = p.GetValue(input)?.ToString() ?? "";
-            if (p.Name == nameof(StrategyInputDto.FailureModeId)) { newV = mode.FailureModeId.ToString(); }
-            if (oldV != newV) lines.Add($"{p.Name}: {(oldV.Length == 0 ? "null" : oldV)} -> {(newV.Length == 0 ? "null" : newV)}");
-        }
-        return lines.Count == 0 ? null : string.Join("\n", lines);
-    }
-
     private async Task<int?> ResolveTypeIdAsync(string strategyType)
     {
         var code = strategyType switch
@@ -471,15 +200,6 @@ public class MaintenanceStrategyCommandService : IMaintenanceStrategyCommandServ
         if (code == null) return null;
         return await _context.MaintenanceStrategyTypes.AsNoTracking()
             .Where(x => x.Code == code).Select(x => (int?)x.MaintenanceStrategyTypeId).FirstOrDefaultAsync();
-    }
-
-    private static bool IsAuthorOrSubmitter(MaintenanceStrategy s, StrategyActor actor)
-    {
-        if (actor.EmployeeId.HasValue && (actor.EmployeeId == s.AuthorEmployeeId || actor.EmployeeId == s.SubmittedByEmployeeId))
-            return true;
-        // اگر هویت کارمندی نیست، به نام کاربری سازنده‌ی رکورد (BaseEntity.CreatedBy) برمی‌گردیم
-        return !actor.EmployeeId.HasValue && !string.IsNullOrEmpty(actor.UserName)
-            && string.Equals(s.CreatedBy, actor.UserName, StringComparison.OrdinalIgnoreCase);
     }
 
     private void AddHistory(MaintenanceStrategy s, string action, string? from, string? to, string? changes,

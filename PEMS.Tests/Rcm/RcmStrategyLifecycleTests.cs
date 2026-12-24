@@ -7,14 +7,15 @@ using PEMS.Tests.TestSupport;
 namespace PEMS.Tests.Rcm;
 
 /// <summary>
-/// چرخه‌عمر استراتژی RCM روی سرویس واقعی (InMemory): قوانین سمت سرور، ورودی نامعتبر بدون استثنا (نه 500)،
+/// چرخه‌عمر استراتژی RCM روی گام‌های تعریف ارسالی (InMemory): قوانین سمت سرور، ورودی نامعتبر بدون استثنا (نه 500)،
 /// تکراری‌ها، ویرایش با کنترل RowVersion، نسخه‌بندی، تفکیک وظایف از طریق موتور گردش‌کار، و تاریخچه‌ی Append-only.
 /// </summary>
 public class RcmStrategyLifecycleTests
 {
     private static Task<RcmEnv> Env(string name) => RcmTestFactory.CreateEnvAsync($"Life_{name}");
 
-    private static bool Has(OpResult r, string code) => r.Errors.Any(e => e.Code == code);
+    private static bool Has(StrategySaved r, string text) => r.Refused(text);
+    private static bool Has(string? refused, string text) => refused?.Contains(text, StringComparison.Ordinal) == true;
 
     // ---------- A: server-side enforcement ----------
 
@@ -22,56 +23,85 @@ public class RcmStrategyLifecycleTests
     public async Task Create_ReportedDefect_RunToFailureSafetyWithoutModeOrJustification_IsRejected_AndNothingSaved()
     {
         var env = await Env(nameof(Create_ReportedDefect_RunToFailureSafetyWithoutModeOrJustification_IsRejected_AndNothingSaved));
-        var (classId, _) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
+        var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
+        var input = new StrategyPost { StrategyType = "RunToFailure", ConsequenceCategory = "Safety", Frequency = "Daily", EquipmentClassId = classId };
 
-        var result = await env.Commands.CreateAsync(new StrategyInputDto
+        // the first rule the values break is the answer; each one put right shows the next
+        Assert.True(Has(await env.CreateAsync(input, RcmTestFactory.Actor(1)), "A failure mode from the ISO 14224 catalogue is required"));
+        input.FailureModeId = modeId;
+        Assert.True(Has(await env.CreateAsync(input, RcmTestFactory.Actor(1)), "must be at least 20 characters"));
+        input.Justification = RcmTestFactory.GoodJustification;
+        Assert.True(Has(await env.CreateAsync(input, RcmTestFactory.Actor(1)), "Run-to-failure is not permitted when the consequence is Safety."));
+        Assert.Empty(env.Ctx.MaintenanceStrategies);
+    }
+
+    [Fact]
+    public async Task Create_BogusReferences_AreRefused_NotExceptions()
+    {
+        var env = await Env(nameof(Create_BogusReferences_AreRefused_NotExceptions));
+        var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
+        async Task Refused(string text, Action<StrategyPost> change)
         {
-            StrategyType = "RunToFailure", ConsequenceCategory = "Safety", Frequency = "Daily", EquipmentClassId = classId
-        }, RcmTestFactory.Actor(1));
+            var input = RcmTestFactory.ValidInput(classId, modeId);
+            change(input);
+            var result = await env.CreateAsync(input, RcmTestFactory.Actor(1));
+            Assert.True(Has(result, text), result.Error);
+        }
 
-        Assert.False(result.Success);
-        Assert.True(Has(result, "Rcm_Err_RtfNotAllowedForConsequence"));
-        Assert.True(Has(result, "Rcm_Err_FailureModeRequired"));
-        Assert.True(Has(result, "Rcm_Err_JustificationTooShort"));
+        await Refused("The equipment class was not found or is inactive.", i => i.EquipmentClassId = 999);
+        await Refused("The failure mode was not found in the catalogue or is inactive.", i => i.FailureModeId = 998);
+        await Refused("The discipline was not found or is inactive.", i => i.OwnerDisciplineId = 997);
+        await Refused("The failure cause was not found or is inactive.", i => i.FailureCauseId = 996);
+        await Refused("The equipment class is required.", i => i.EquipmentClassId = null);
+        Assert.Empty(env.Ctx.MaintenanceStrategies);
+    }
+
+    /// <summary>The rules of the set content over the values of the form, in the order of the old validation.</summary>
+    [Theory]
+    [InlineData("strategyType", "Nonsense", "The strategy type is not valid.")]
+    [InlineData("consequenceCategory", "Nonsense", "The consequence category is not valid.")]
+    [InlineData("frequency", "Nonsense", "The frequency is not valid.")]
+    [InlineData("recommendedTriggerType", "Nonsense", "The trigger type is not valid.")]
+    [InlineData("taskType", "Nonsense", "The task type is not valid.")]
+    [InlineData("source", "Nonsense", "The source is not valid.")]
+    [InlineData("startDate", "2020-01-01", "The start date cannot be in the past.")]
+    [InlineData("defaultIntervalDays", "0", "The interval must be greater than zero.")]
+    [InlineData("estimatedDurationHours", "-1", "The value cannot be negative.")]
+    [InlineData("pfIntervalDays", "0", "The interval must be greater than zero.")]
+    [InlineData("justification", "too short", "must be at least 20 characters")]
+    public async Task Create_WithAValueOutsideItsRule_IsRefused(string field, string value, string text)
+    {
+        var env = await Env(nameof(Create_WithAValueOutsideItsRule_IsRefused) + field);
+        var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
+        var values = RcmTestFactory.ValidInput(classId, modeId).Values().Where(v => v.Name != field).Append((field, value)).ToArray();
+
+        var refused = await env.RunAsync("strategy-create", RcmTestFactory.Actor(1), values);
+
+        Assert.Contains(text, refused);
         Assert.Empty(env.Ctx.MaintenanceStrategies);
     }
 
     [Fact]
-    public async Task Create_BogusReferences_ReturnErrorCodes_NotExceptions()
+    public async Task Create_ConditionBasedAndPreventive_NeedTheirParameterAndInterval()
     {
-        var env = await Env(nameof(Create_BogusReferences_ReturnErrorCodes_NotExceptions));
+        var env = await Env(nameof(Create_ConditionBasedAndPreventive_NeedTheirParameterAndInterval));
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
+        async Task<string?> Answer(string type, string consequence, Action<StrategyPost> change)
+        {
+            var input = RcmTestFactory.ValidInput(classId, modeId, type, consequence);
+            change(input);
+            return (await env.CreateAsync(input, RcmTestFactory.Actor(1))).Error;
+        }
 
-        var input = RcmTestFactory.ValidInput(999, 998);
-        input.OwnerDisciplineId = 997;
-        input.FailureCauseId = 996;
-        var result = await env.Commands.CreateAsync(input, RcmTestFactory.Actor(1));
-
-        Assert.True(Has(result, "Rcm_Err_ClassNotFound"));
-        Assert.True(Has(result, "Rcm_Err_FailureModeNotFound"));
-        Assert.True(Has(result, "Rcm_Err_DisciplineNotFound"));
-        Assert.True(Has(result, "Rcm_Err_FailureCauseNotFound"));
-        Assert.Empty(env.Ctx.MaintenanceStrategies);
-        _ = (classId, modeId);
-    }
-
-    [Fact]
-    public async Task Create_UnknownTypeConsequenceFrequencyAndPastStartDate_AreAllReported()
-    {
-        var env = await Env(nameof(Create_UnknownTypeConsequenceFrequencyAndPastStartDate_AreAllReported));
-        var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
-        var input = RcmTestFactory.ValidInput(classId, modeId);
-        input.StrategyType = "Nonsense";
-        input.ConsequenceCategory = "Nonsense";
-        input.Frequency = "Nonsense";
-        input.StartDate = DateTime.Today.AddDays(-5);
-
-        var result = await env.Commands.CreateAsync(input, RcmTestFactory.Actor(1));
-
-        Assert.True(Has(result, "Rcm_Err_UnknownStrategyType"));
-        Assert.True(Has(result, "Rcm_Err_UnknownConsequence"));
-        Assert.True(Has(result, "Rcm_Err_UnknownFrequency"));
-        Assert.True(Has(result, "Rcm_Err_StartDateInPast"));
+        Assert.Contains("A frequency or a default interval is required", await Answer("Preventive", "Operational", i => i.Frequency = null));
+        Assert.Contains("The measured parameter is required", await Answer("CBM", "Operational", i => i.CbmParameter = null));
+        Assert.Contains("An inspection interval (or frequency) is required", await Answer("Predictive", "Operational", i => { i.InspectionIntervalDays = null; i.Frequency = null; }));
+        Assert.Contains("cannot exceed the P-F interval", await Answer("CBM", "Operational", i => { i.PfIntervalDays = 10; i.InspectionIntervalDays = 20; }));
+        Assert.Contains("A corrective-only strategy is not permitted for a Environmental consequence", await Answer("Corrective", "Environmental", _ => { }));
+        Assert.Contains("Run-to-failure is not permitted", await Answer("RunToFailure", "Operational", i => i.IsHiddenFailure = true));
+        Assert.Null(await Answer("RunToFailure", "NonOperational", i => i.Frequency = null));
+        Assert.Null(await Answer("CBM", "Hidden", i => { i.Frequency = null; i.PfIntervalDays = 60; }));
+        Assert.True(env.Ctx.MaintenanceStrategies.AsNoTracking().Single(s => s.StrategyType == "CBM").IsHiddenFailure);   // the category Hidden is a hidden failure
     }
 
     [Fact]
@@ -84,30 +114,29 @@ public class RcmStrategyLifecycleTests
         env.Ctx.EquipmentClasses.Add(child);
         await env.Ctx.SaveChangesAsync();
 
-        var mismatch = await env.Commands.CreateAsync(RcmTestFactory.ValidInput(child.EquipmentClassId, otherMode), RcmTestFactory.Actor(1));
-        var inherited = await env.Commands.CreateAsync(RcmTestFactory.ValidInput(child.EquipmentClassId, parentMode), RcmTestFactory.Actor(1));
+        var mismatch = await env.CreateAsync(RcmTestFactory.ValidInput(child.EquipmentClassId, otherMode), RcmTestFactory.Actor(1));
+        var inherited = await env.CreateAsync(RcmTestFactory.ValidInput(child.EquipmentClassId, parentMode), RcmTestFactory.Actor(1));
 
-        Assert.True(Has(mismatch, "Rcm_Err_FailureModeClassMismatch"));
+        Assert.True(Has(mismatch, "does not belong to the selected equipment class"));
         Assert.True(inherited.Success);
         _ = otherClass;
     }
 
     [Fact]
-    public async Task Create_LegacyPersianLabels_AreAcceptedAndStoredAsStableCodes()
+    public async Task Create_StoresTheIntervalOfTheFrequency_TheCalendarTrigger_AndAFamilyOfItsOwn()
     {
-        var env = await Env(nameof(Create_LegacyPersianLabels_AreAcceptedAndStoredAsStableCodes));
+        var env = await Env(nameof(Create_StoresTheIntervalOfTheFrequency_TheCalendarTrigger_AndAFamilyOfItsOwn));
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var input = RcmTestFactory.ValidInput(classId, modeId);
-        input.StrategyType = "پیشگیرانه";
-        input.ConsequenceCategory = "عملیاتی";
-        input.Frequency = "ماهانه";
+        input.RecommendedTriggerType = null;
+        input.Title = "  Greasing  ";
 
-        var result = await env.Commands.CreateAsync(input, RcmTestFactory.Actor(1));
+        Assert.True((await env.CreateAsync(input, RcmTestFactory.Actor(7))).Success);
 
-        Assert.True(result.Success);
-        var s = env.Ctx.MaintenanceStrategies.Single();
-        Assert.Equal(("Preventive", "Operational", "Monthly"), (s.StrategyType, s.ConsequenceCategory, s.Frequency));
-        Assert.Equal(30, s.DefaultIntervalDays);
+        var s = env.Ctx.MaintenanceStrategies.AsNoTracking().Single();
+        Assert.Equal((30, "Calendar", "Greasing", "Draft", 1, 7), (s.DefaultIntervalDays, s.RecommendedTriggerType, s.Title, s.Status, s.VersionNumber, s.AuthorEmployeeId));
+        Assert.Equal("PUMP_T_LEAK", s.FailureModeCode);
+        Assert.False(string.IsNullOrEmpty(Convert.ToString(s.FamilyId)));
     }
 
     [Fact]
@@ -117,16 +146,16 @@ public class RcmStrategyLifecycleTests
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var actor = RcmTestFactory.Actor(1);
 
-        var first = await env.Commands.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), actor);
-        var second = await env.Commands.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), actor);
-        var differentType = await env.Commands.CreateAsync(RcmTestFactory.ValidInput(classId, modeId, "Predictive"), actor);
+        var first = await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), actor);
+        var second = await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), actor);
+        var differentType = await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId, "Predictive"), actor);
 
         Assert.True(first.Success);
-        Assert.True(Has(second, "Rcm_Err_DuplicateStrategy"));
+        Assert.True(Has(second, "with the same class, failure mode and type already exists"));
         Assert.True(differentType.Success);
 
         Assert.Null(await env.RetireAsync(first.Id!.Value, "obsolete", actor));
-        var again = await env.Commands.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), actor);
+        var again = await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), actor);
         Assert.True(again.Success);
     }
 
@@ -138,11 +167,11 @@ public class RcmStrategyLifecycleTests
         var env = await Env(nameof(EditDraft_UpdatesInPlace_AndRecordsBeforeAfterInHistory));
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var actor = RcmTestFactory.Actor(1, "alice");
-        var id = (await env.Commands.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), actor)).Id!.Value;
+        var id = (await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), actor)).Id!.Value;
 
         var edit = RcmTestFactory.ValidInput(classId, modeId);
         edit.Justification = "Updated after reviewing the vendor service bulletin 2026-04.";
-        var result = await env.Commands.UpdateAsync(id, edit, actor);
+        var result = await env.UpdateAsync(id, edit, actor);
 
         Assert.True(result.Success);
         Assert.Equal(id, result.Id);
@@ -161,7 +190,7 @@ public class RcmStrategyLifecycleTests
         var env = await Env(nameof(EditDraft_WithStaleRowVersion_ReturnsConcurrencyConflict_AndKeepsOtherUsersChange));
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var actor = RcmTestFactory.Actor(1);
-        var id = (await env.Commands.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), actor)).Id!.Value;
+        var id = (await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), actor)).Id!.Value;
 
         var row = env.Ctx.MaintenanceStrategies.Single();
         row.RowVersion = new byte[] { 0, 0, 0, 0, 0, 0, 0, 7 }; // نسخه‌ی فعلی ردیف (پس از تغییر کاربر دوم)
@@ -170,9 +199,9 @@ public class RcmStrategyLifecycleTests
         var stale = RcmTestFactory.ValidInput(classId, modeId);
         stale.Justification = "This edit was prepared from an outdated copy of the form.";
         stale.RowVersion = new byte[] { 0, 0, 0, 0, 0, 0, 0, 3 };
-        var result = await env.Commands.UpdateAsync(id, stale, actor);
+        var result = await env.UpdateAsync(id, stale, actor);
 
-        Assert.True(Has(result, "Rcm_Err_ConcurrencyConflict"));
+        Assert.True(Has(result, "was changed by another user"));
         Assert.Equal(RcmTestFactory.GoodJustification, env.Ctx.MaintenanceStrategies.AsNoTracking().Single().Justification);
     }
 
@@ -185,11 +214,10 @@ public class RcmStrategyLifecycleTests
 
         var edit = RcmTestFactory.ValidInput(classId, modeId);
         edit.Frequency = "Weekly";
-        var result = await env.Commands.UpdateAsync(v1, edit, RcmTestFactory.Actor(1));
+        var result = await env.UpdateAsync(v1, edit, RcmTestFactory.Actor(1));
 
         Assert.True(result.Success);
         Assert.NotEqual(v1, result.Id);
-        Assert.Equal("Rcm_Info_NewVersionCreated", result.InfoCode);
         var old = await env.Ctx.MaintenanceStrategies.AsNoTracking().SingleAsync(x => x.MaintenanceStrategyId == v1);
         var next = await env.Ctx.MaintenanceStrategies.AsNoTracking().SingleAsync(x => x.MaintenanceStrategyId == result.Id);
         Assert.Equal(("Active", "Monthly", 1), (old.Status, old.Frequency, old.VersionNumber));
@@ -197,8 +225,8 @@ public class RcmStrategyLifecycleTests
         Assert.Equal(old.FamilyId, next.FamilyId);
         Assert.Equal(v1, next.SupersedesStrategyId);
 
-        var again = await env.Commands.UpdateAsync(v1, edit, RcmTestFactory.Actor(1)); // دومین پیش‌نویس هم‌خانواده
-        Assert.True(Has(again, "Rcm_Err_DraftVersionExists"));
+        var again = await env.UpdateAsync(v1, edit, RcmTestFactory.Actor(1)); // دومین پیش‌نویس هم‌خانواده
+        Assert.True(Has(again, "draft or in-review version of this strategy already exists"));
     }
 
     [Fact]
@@ -207,22 +235,22 @@ public class RcmStrategyLifecycleTests
         var env = await Env(nameof(InReviewAndRetiredStrategies_CannotBeEdited));
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var actor = RcmTestFactory.Actor(1);
-        var id = (await env.Commands.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), actor)).Id!.Value;
-        await env.Commands.SubmitForReviewAsync(id, actor);
+        var id = (await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), actor)).Id!.Value;
+        await env.SubmitAsync(id, actor);
 
-        Assert.True(Has(await env.Commands.UpdateAsync(id, RcmTestFactory.ValidInput(classId, modeId), actor), "Rcm_Err_LockedInReview"));
+        Assert.True(Has(await env.UpdateAsync(id, RcmTestFactory.ValidInput(classId, modeId), actor), "is under review and cannot be edited"));
 
-        await env.Commands.ReviewAsync(id, false, "needs rework", RcmTestFactory.Actor(2));
+        await env.ReviewAsync(id, false, "needs rework", RcmTestFactory.Actor(2));
         Assert.Null(await env.RetireAsync(id, null, actor));
-        Assert.True(Has(await env.Commands.UpdateAsync(id, RcmTestFactory.ValidInput(classId, modeId), actor), "Rcm_Err_NotEditableStatus"));
+        Assert.True(Has(await env.UpdateAsync(id, RcmTestFactory.ValidInput(classId, modeId), actor), "A strategy with status Retired cannot be edited."));
     }
 
     [Fact]
     public async Task Update_OfUnknownStrategy_ReturnsNotFoundCode()
     {
         var env = await Env(nameof(Update_OfUnknownStrategy_ReturnsNotFoundCode));
-        var result = await env.Commands.UpdateAsync(424242, new StrategyInputDto(), RcmTestFactory.Actor(1));
-        Assert.True(Has(result, "Rcm_Err_StrategyNotFound"));
+        var result = await env.UpdateAsync(424242, new StrategyPost(), RcmTestFactory.Actor(1));
+        Assert.True(Has(result, "The strategy was not found."));
     }
 
     // ---------- C11: workflow + separation of duties ----------
@@ -250,14 +278,14 @@ public class RcmStrategyLifecycleTests
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var author = RcmTestFactory.Actor(1, "author");
         var submitter = RcmTestFactory.Actor(3, "submitter");
-        var id = (await env.Commands.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), author)).Id!.Value;
-        await env.Commands.SubmitForReviewAsync(id, submitter);
+        var id = (await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), author)).Id!.Value;
+        await env.SubmitAsync(id, submitter);
 
-        Assert.True(Has(await env.Commands.ReviewAsync(id, true, null, author), "Rcm_Err_SeparationOfDuties"));
-        Assert.True(Has(await env.Commands.ReviewAsync(id, true, null, submitter), "Rcm_Err_SeparationOfDuties"));
+        Assert.True(Has(await env.ReviewAsync(id, true, null, author), "Separation of duties"));
+        Assert.True(Has(await env.ReviewAsync(id, true, null, submitter), "Separation of duties"));
         Assert.Equal("InReview", env.Ctx.MaintenanceStrategies.AsNoTracking().Single().Status);
 
-        Assert.True((await env.Commands.ReviewAsync(id, true, null, RcmTestFactory.Actor(2, "reviewer"))).Success);
+        Assert.Null(await env.ReviewAsync(id, true, null, RcmTestFactory.Actor(2, "reviewer")));
     }
 
     [Fact]
@@ -266,13 +294,13 @@ public class RcmStrategyLifecycleTests
         var env = await Env(nameof(Reject_RequiresComment_AndReturnsStrategyToDraft));
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var author = RcmTestFactory.Actor(1);
-        var id = (await env.Commands.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), author)).Id!.Value;
-        await env.Commands.SubmitForReviewAsync(id, author);
+        var id = (await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), author)).Id!.Value;
+        await env.SubmitAsync(id, author);
 
-        Assert.True(Has(await env.Commands.ReviewAsync(id, false, "  ", RcmTestFactory.Actor(2)), "Rcm_Err_RejectCommentRequired"));
-        var rejected = await env.Commands.ReviewAsync(id, false, "Justification is not convincing.", RcmTestFactory.Actor(2));
+        Assert.True(Has(await env.ReviewAsync(id, false, "  ", RcmTestFactory.Actor(2)), "A comment is required when rejecting."));
+        var rejected = await env.ReviewAsync(id, false, "Justification is not convincing.", RcmTestFactory.Actor(2));
 
-        Assert.True(rejected.Success);
+        Assert.Null(rejected);
         Assert.Equal("Draft", env.Ctx.MaintenanceStrategies.AsNoTracking().Single().Status);
         Assert.Contains((await env.HistoryAsync(id)), h => h.Action == "Rejected" && h.Comment == "Justification is not convincing.");
     }
@@ -283,16 +311,16 @@ public class RcmStrategyLifecycleTests
         var env = await Env(nameof(WorkflowEngineRefusal_IsReportedAsError_AndStatusDoesNotAdvance));
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var author = RcmTestFactory.Actor(1);
-        var id = (await env.Commands.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), author)).Id!.Value;
+        var id = (await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), author)).Id!.Value;
 
         env.Runtime.ThrowOnStart = true;
-        Assert.True(Has(await env.Commands.SubmitForReviewAsync(id, author), "Rcm_Err_WorkflowUnavailable"));
+        Assert.True(Has(await env.SubmitAsync(id, author), "Workflow engine unavailable."));
         Assert.Equal("Draft", env.Ctx.MaintenanceStrategies.AsNoTracking().Single().Status);
 
         env.Runtime.ThrowOnStart = false;
-        await env.Commands.SubmitForReviewAsync(id, author);
+        await env.SubmitAsync(id, author);
         env.Runtime.ThrowOnExecute = true;
-        Assert.True(Has(await env.Commands.ReviewAsync(id, true, null, RcmTestFactory.Actor(2)), "Rcm_Err_WorkflowActorNotAllowed"));
+        Assert.True(Has(await env.ReviewAsync(id, true, null, RcmTestFactory.Actor(2)), "Actor role not permitted"));
         Assert.Equal("InReview", env.Ctx.MaintenanceStrategies.AsNoTracking().Single().Status);
     }
 
@@ -302,10 +330,10 @@ public class RcmStrategyLifecycleTests
         var env = await Env(nameof(InvalidTransitions_AreRejected));
         var (classId, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx);
         var author = RcmTestFactory.Actor(1);
-        var id = (await env.Commands.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), author)).Id!.Value;
+        var id = (await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), author)).Id!.Value;
 
-        Assert.True(Has(await env.Commands.ReviewAsync(id, true, null, RcmTestFactory.Actor(2)), "Rcm_Err_InvalidTransition")); // Draft → Approved
-        Assert.True(Has(await env.Commands.ActivateAsync(id, true, RcmTestFactory.Actor(2)), "Rcm_Err_InvalidTransition"));      // Draft → Active
+        Assert.True(Has(await env.ReviewAsync(id, true, null, RcmTestFactory.Actor(2)), "The transition from Draft to Approved is not allowed."));
+        Assert.True(Has(await env.ActivateAsync(id, true, RcmTestFactory.Actor(2)), "The transition from Draft to Active is not allowed."));
     }
 
     // ---------- C12: versioning ----------
@@ -324,12 +352,15 @@ public class RcmStrategyLifecycleTests
 
         var edit = RcmTestFactory.ValidInput(classId, modeId);
         edit.Frequency = "Weekly";
-        var v2 = (await env.Commands.UpdateAsync(v1, edit, RcmTestFactory.Actor(1))).Id!.Value;
-        await env.Commands.SubmitForReviewAsync(v2, RcmTestFactory.Actor(1));
-        await env.Commands.ReviewAsync(v2, true, null, RcmTestFactory.Actor(2));
-        var activated = await env.Commands.ActivateAsync(v2, moveAssignmentsFromPreviousVersion: true, RcmTestFactory.Actor(2));
+        var v2 = (await env.UpdateAsync(v1, edit, RcmTestFactory.Actor(1))).Id!.Value;
+        await env.SubmitAsync(v2, RcmTestFactory.Actor(1));
+        await env.ReviewAsync(v2, true, null, RcmTestFactory.Actor(2));
+        var activated = await env.ActivateAsync(v2, move: true, RcmTestFactory.Actor(2));
 
-        Assert.True(activated.Success);
+        Assert.Null(activated);
+        var moved = env.Ctx.MaintenanceStrategyHistories.AsNoTracking().Single(h => h.MaintenanceStrategyId == v2 && h.Action == "Assigned");
+        Assert.Equal(("P-1 (moved from v1)", (int?)assignmentId, 2), (moved.Comment, moved.MaintenanceStrategyAssignmentId, moved.VersionNumber));
+        Assert.Equal("-> v2", env.Ctx.MaintenanceStrategyHistories.AsNoTracking().Single(h => h.MaintenanceStrategyId == v1 && h.Action == "Superseded").Comment);
         Assert.Equal("Superseded", env.Ctx.MaintenanceStrategies.AsNoTracking().Single(x => x.MaintenanceStrategyId == v1).Status);
         Assert.Equal(v2, env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single().MaintenanceStrategyId);
 
@@ -352,13 +383,13 @@ public class RcmStrategyLifecycleTests
 
         var edit = RcmTestFactory.ValidInput(classId, modeId, "RunToFailure");
         edit.Frequency = null;
-        var v2 = (await env.Commands.UpdateAsync(v1, edit, RcmTestFactory.Actor(1))).Id!.Value;
-        await env.Commands.SubmitForReviewAsync(v2, RcmTestFactory.Actor(1));
-        await env.Commands.ReviewAsync(v2, true, null, RcmTestFactory.Actor(2));
+        var v2 = (await env.UpdateAsync(v1, edit, RcmTestFactory.Actor(1))).Id!.Value;
+        await env.SubmitAsync(v2, RcmTestFactory.Actor(1));
+        await env.ReviewAsync(v2, true, null, RcmTestFactory.Actor(2));
 
-        var activation = await env.Commands.ActivateAsync(v2, true, RcmTestFactory.Actor(2));
+        var activation = await env.ActivateAsync(v2, true, RcmTestFactory.Actor(2));
 
-        Assert.True(Has(activation, "Rcm_Err_CriticalityADisallowsReactive"));
+        Assert.True(Has(activation, "Class A (critical) equipment cannot use a RunToFailure strategy."));
         Assert.Equal("Active", env.Ctx.MaintenanceStrategies.AsNoTracking().Single(x => x.MaintenanceStrategyId == v1).Status);
     }
 

@@ -21,7 +21,7 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1350: texts (at most 20) are texts in two languages: each is returned in the language of the user who runs the action, as step:{as}.{name} (the wording of a message a later
 // step fills and stores; a refusal text kept on a row):
 //   "texts": { "subject": { "fa": "دعوت به {Number}", "en": "Invitation to {Number}" } }
-// With texts, values may be left out. The third root is site: the organisation that runs this installation (name, address, phone, website; the letterhead settings of the server), so a
+// With texts or refuse, values may be left out. The third root is site: the organisation that runs this installation (name, address, phone, website; the letterhead settings of the server), so a
 // text may carry its name: "values": { "company": "site.name" }. A setting that is not made reads as an empty text.
 
 public sealed class ValuesComputeStep(IConfiguration? configuration = null) : IActionHandler, IStepResultKeys
@@ -76,7 +76,8 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null) : IA
                 }
             }
         }
-        if (hasTexts && parameters?["values"] is null) { }
+        // SCRUM-1350: a step that only refuses (a check of what the earlier steps returned) needs no values either
+        if ((hasTexts || parameters?["refuse"] is JsonArray { Count: > 0 }) && parameters?["values"] is null) { }
         else if (parameters?["values"] is not JsonObject { Count: > 0 } values || values.Count > MaxValues)
             errors.Add(new("/values", "required", "Def_Err_Required", $"values is an object of 1 to {MaxValues} names, each with an expression over values."));
         else

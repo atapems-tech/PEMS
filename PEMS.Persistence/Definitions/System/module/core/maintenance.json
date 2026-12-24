@@ -1195,10 +1195,9 @@
                 "en": "Create",
                 "fa": "ایجاد"
               },
+              "actionKey": "strategy-create",
               "fields": {
-                "id": {
-                  "default": "0"
-                },
+                "id": null,
                 "rowVersion": null
               }
             },
@@ -1208,8 +1207,7 @@
                 "fa": "استراتژی نگهداری"
               },
               "load": {
-                "model": "StrategyForm",
-                "action": "One",
+                "source": "strategy-form-row",
                 "args": {
                   "id": "param:id"
                 }
@@ -1489,6 +1487,95 @@
           }
         }
       },
+      "strategy-form-row": {
+        "version": 1,
+        "title": {
+          "en": "Strategy",
+          "fa": "استراتژی"
+        },
+        "description": {
+          "en": "The saved values of one strategy for its edit form",
+          "fa": "مقادیر ذخیره‌شده‌ی یک استراتژی برای فرم ویرایش"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "MaintenanceStrategy.Edit",
+          "parameters": {
+            "recordType": "maintenance.strategy",
+            "fields": [
+              "equipment-class",
+              "title",
+              "failure-mode",
+              "failure-cause",
+              "functional-failure",
+              "failure-effect",
+              "consequence-category",
+              "is-hidden-failure",
+              "strategy-type",
+              "source",
+              "task-type",
+              "owner-discipline",
+              "frequency",
+              "default-interval-days",
+              "recommended-trigger-type",
+              "required-skills",
+              "estimated-duration-hours",
+              "review-date",
+              "cbm-parameter",
+              "threshold-unit",
+              "alarm-threshold",
+              "trip-threshold",
+              "pf-interval-days",
+              "inspection-interval-days",
+              "start-date",
+              "justification",
+              "description"
+            ],
+            "where": {
+              "id": "param:id"
+            },
+            "allRows": true,
+            "asStored": true,
+            "versionAs": "rowVersion",
+            "computed": [
+              {
+                "name": "reviewDate",
+                "expression": "isEmpty(row['review-date']) ? null : left(text(row['review-date']), 10)"
+              },
+              {
+                "name": "startDate",
+                "expression": "isEmpty(row['start-date']) ? null : left(text(row['start-date']), 10)"
+              },
+              {
+                "name": "isHiddenFailure",
+                "expression": "row['is-hidden-failure'] ? 'true' : 'false'"
+              }
+            ],
+            "as": {
+              "equipmentClassId": "equipment-class",
+              "failureModeId": "failure-mode",
+              "failureCauseId": "failure-cause",
+              "functionalFailure": "functional-failure",
+              "failureEffect": "failure-effect",
+              "consequenceCategory": "consequence-category",
+              "strategyType": "strategy-type",
+              "taskType": "task-type",
+              "ownerDisciplineId": "owner-discipline",
+              "defaultIntervalDays": "default-interval-days",
+              "recommendedTriggerType": "recommended-trigger-type",
+              "requiredSkills": "required-skills",
+              "estimatedDurationHours": "estimated-duration-hours",
+              "cbmParameter": "cbm-parameter",
+              "thresholdUnit": "threshold-unit",
+              "alarmThreshold": "alarm-threshold",
+              "tripThreshold": "trip-threshold",
+              "pfIntervalDays": "pf-interval-days",
+              "inspectionIntervalDays": "inspection-interval-days"
+            }
+          }
+        }
+      },
       "strategy-strategies-opts": {
         "version": 1,
         "title": {
@@ -1700,33 +1787,146 @@
           "redirect": "/p/strategy-details?id={strategyId}"
         }
       },
-      "strategy-review": {
+      "strategy-create": {
         "version": 1,
         "title": {
-          "en": "Approve or reject the strategy",
-          "fa": "تأیید یا رد استراتژی"
+          "en": "Create the strategy",
+          "fa": "ایجاد استراتژی"
         },
         "description": {
-          "en": "Approve or reject the strategy",
-          "fa": "تأیید یا رد استراتژی"
+          "en": "Create a strategy as a draft",
+          "fa": "ایجاد استراتژی به‌صورت پیش‌نویس"
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "MaintenanceStrategy.Create",
           "parameters": {
-            "model": "MaintenanceStrategy",
-            "action": "Review",
-            "args": {
-              "id": "field:id",
-              "approve": "field:approve",
-              "comment": "field:comment"
-            }
+            "steps": [
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "strategyType": "if(isEmpty(values.strategyType), '', trim(values.strategyType))",
+                    "consequenceCategory": "if(isEmpty(values.consequenceCategory), '', trim(values.consequenceCategory))",
+                    "isHiddenFailure": "if(lower(coalesce(values.isHiddenFailure, '')) in ['true', 'on', '1'] or values.consequenceCategory == 'Hidden', 'true', 'false')",
+                    "justification": "if(isEmpty(values.justification), '', trim(values.justification))",
+                    "title": "if(isEmpty(values.title), '', trim(values.title))",
+                    "description": "if(isEmpty(values.description), '', trim(values.description))",
+                    "recommendedTriggerType": "if(isEmpty(values.recommendedTriggerType), 'Calendar', trim(values.recommendedTriggerType))",
+                    "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), if(values.frequency == 'Daily', '1', if(values.frequency == 'Weekly', '7', if(values.frequency == 'Monthly', '30', if(values.frequency == 'Quarterly', '91', if(values.frequency == 'SemiAnnual', '182', if(values.frequency == 'Yearly', '365', '')))))), values.defaultIntervalDays)",
+                    "typeCode": "if(trim(coalesce(values.strategyType, '')) == 'Preventive', 'PM', if(trim(coalesce(values.strategyType, '')) == 'Predictive', 'PDM', if(trim(coalesce(values.strategyType, '')) == 'CBM', 'CBM', if(trim(coalesce(values.strategyType, '')) == 'Corrective', 'CM', if(trim(coalesce(values.strategyType, '')) == 'RunToFailure', 'RTF', '')))))"
+                  }
+                }
+              },
+              {
+                "as": "m",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "maintenance.failure-mode",
+                  "permission": "MaintenanceStrategy.Create",
+                  "match": {
+                    "id": "failureModeId"
+                  },
+                  "optional": true
+                }
+              },
+              {
+                "as": "t",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "maintenance.strategy-type",
+                  "permission": "MaintenanceStrategy.Create",
+                  "match": {
+                    "code": "typeCode"
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "typeCode": "step:c.typeCode"
+                }
+              },
+              {
+                "as": "n",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "maintenance.strategy",
+                  "gate": "create",
+                  "rules": "content",
+                  "map": {
+                    "equipmentClassId": "equipment-class",
+                    "title": "title",
+                    "failureModeId": "failure-mode",
+                    "failureCauseId": "failure-cause",
+                    "functionalFailure": "functional-failure",
+                    "failureEffect": "failure-effect",
+                    "consequenceCategory": "consequence-category",
+                    "isHiddenFailure": "is-hidden-failure",
+                    "strategyType": "strategy-type",
+                    "source": "source",
+                    "taskType": "task-type",
+                    "ownerDisciplineId": "owner-discipline",
+                    "frequency": "frequency",
+                    "defaultIntervalDays": "default-interval-days",
+                    "recommendedTriggerType": "recommended-trigger-type",
+                    "requiredSkills": "required-skills",
+                    "estimatedDurationHours": "estimated-duration-hours",
+                    "reviewDate": "review-date",
+                    "cbmParameter": "cbm-parameter",
+                    "thresholdUnit": "threshold-unit",
+                    "alarmThreshold": "alarm-threshold",
+                    "tripThreshold": "trip-threshold",
+                    "pfIntervalDays": "pf-interval-days",
+                    "inspectionIntervalDays": "inspection-interval-days",
+                    "startDate": "start-date",
+                    "justification": "justification",
+                    "description": "description",
+                    "modeCode": "failure-mode-code",
+                    "typeRef": "type-ref"
+                  },
+                  "defaults": {
+                    "author-employee": "$employee"
+                  }
+                },
+                "values": {
+                  "strategyType": "step:c.strategyType",
+                  "consequenceCategory": "step:c.consequenceCategory",
+                  "isHiddenFailure": "step:c.isHiddenFailure",
+                  "justification": "step:c.justification",
+                  "title": "step:c.title",
+                  "description": "step:c.description",
+                  "recommendedTriggerType": "step:c.recommendedTriggerType",
+                  "defaultIntervalDays": "step:c.defaultIntervalDays",
+                  "modeCode": "step:m.code",
+                  "typeRef": "step:t.id"
+                }
+              },
+              {
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "maintenance.strategy-history",
+                  "map": {
+                    "strategyKey": "strategy",
+                    "version": "version-number",
+                    "action": "action",
+                    "toStatus": "to-status"
+                  }
+                },
+                "values": {
+                  "strategyKey": "step:n.id",
+                  "version": "step:n.version-number",
+                  "action": "literal:Created",
+                  "toStatus": "step:n.status"
+                }
+              }
+            ]
           },
           "success": {
-            "en": "The review was recorded.",
-            "fa": "نتیجه‌ی بازبینی ثبت شد."
+            "en": "Strategy created as a draft.",
+            "fa": "استراتژی به‌صورت پیش‌نویس ایجاد شد."
           },
-          "redirect": "/p/strategy-details?id={id}"
+          "redirect": "/p/strategy-details?id={n.id}"
         }
       },
       "strategy-save": {
@@ -1736,52 +1936,403 @@
           "fa": "ذخیره استراتژی"
         },
         "description": {
-          "en": "Save the strategy",
-          "fa": "ذخیره استراتژی"
+          "en": "Save the changed strategy: a draft in place, an approved or active one as the next draft version",
+          "fa": "ذخیره‌ی استراتژی تغییرکرده: پیش‌نویس در همان ردیف، تأییدشده یا فعال به‌صورت نسخه‌ی پیش‌نویس بعدی"
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
+          "permission": "MaintenanceStrategy.Edit",
           "parameters": {
-            "model": "StrategyForm",
-            "action": "Save",
-            "args": {
-              "id": "field:id",
-              "rowVersion": "field:rowVersion",
-              "equipmentClassId": "field:equipmentClassId",
-              "title": "field:title",
-              "failureModeId": "field:failureModeId",
-              "failureCauseId": "field:failureCauseId",
-              "functionalFailure": "field:functionalFailure",
-              "failureEffect": "field:failureEffect",
-              "consequenceCategory": "field:consequenceCategory",
-              "isHiddenFailure": "field:isHiddenFailure",
-              "strategyType": "field:strategyType",
-              "source": "field:source",
-              "taskType": "field:taskType",
-              "ownerDisciplineId": "field:ownerDisciplineId",
-              "frequency": "field:frequency",
-              "defaultIntervalDays": "field:defaultIntervalDays",
-              "recommendedTriggerType": "field:recommendedTriggerType",
-              "requiredSkills": "field:requiredSkills",
-              "estimatedDurationHours": "field:estimatedDurationHours",
-              "reviewDate": "field:reviewDate",
-              "cbmParameter": "field:cbmParameter",
-              "thresholdUnit": "field:thresholdUnit",
-              "alarmThreshold": "field:alarmThreshold",
-              "tripThreshold": "field:tripThreshold",
-              "pfIntervalDays": "field:pfIntervalDays",
-              "inspectionIntervalDays": "field:inspectionIntervalDays",
-              "startDate": "field:startDate",
-              "justification": "field:justification",
-              "description": "field:description"
-            }
+            "steps": [
+              {
+                "as": "s",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "maintenance.strategy",
+                  "permission": "MaintenanceStrategy.Edit",
+                  "match": {
+                    "id": "id"
+                  },
+                  "missing": {
+                    "en": "The strategy was not found.",
+                    "fa": "استراتژی یافت نشد."
+                  }
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.status == 'InReview'",
+                      "message": {
+                        "en": "The strategy is under review and cannot be edited.",
+                        "fa": "استراتژی در حال بازبینی است و قابل ویرایش نیست."
+                      }
+                    },
+                    {
+                      "when": "not (values.status in ['Draft', 'Approved', 'Active']) or values.active != 'true'",
+                      "message": {
+                        "en": "A strategy with status {status} cannot be edited.",
+                        "fa": "استراتژی با وضعیت {status} قابل ویرایش نیست."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "strategyType": "if(isEmpty(values.strategyType), '', trim(values.strategyType))",
+                    "consequenceCategory": "if(isEmpty(values.consequenceCategory), '', trim(values.consequenceCategory))",
+                    "isHiddenFailure": "if(lower(coalesce(values.isHiddenFailure, '')) in ['true', 'on', '1'] or values.consequenceCategory == 'Hidden', 'true', 'false')",
+                    "justification": "if(isEmpty(values.justification), '', trim(values.justification))",
+                    "title": "if(isEmpty(values.title), '', trim(values.title))",
+                    "description": "if(isEmpty(values.description), '', trim(values.description))",
+                    "recommendedTriggerType": "if(isEmpty(values.recommendedTriggerType), 'Calendar', trim(values.recommendedTriggerType))",
+                    "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), if(values.frequency == 'Daily', '1', if(values.frequency == 'Weekly', '7', if(values.frequency == 'Monthly', '30', if(values.frequency == 'Quarterly', '91', if(values.frequency == 'SemiAnnual', '182', if(values.frequency == 'Yearly', '365', '')))))), values.defaultIntervalDays)",
+                    "typeCode": "if(trim(coalesce(values.strategyType, '')) == 'Preventive', 'PM', if(trim(coalesce(values.strategyType, '')) == 'Predictive', 'PDM', if(trim(coalesce(values.strategyType, '')) == 'CBM', 'CBM', if(trim(coalesce(values.strategyType, '')) == 'Corrective', 'CM', if(trim(coalesce(values.strategyType, '')) == 'RunToFailure', 'RTF', '')))))",
+                    "equipmentClassId": "if(isEmpty(values.equipmentClassId), values.heldclass, values.equipmentClassId)"
+                  }
+                },
+                "values": {
+                  "status": "step:s.status",
+                  "active": "step:s.is-active",
+                  "heldclass": "step:s.equipment-class"
+                }
+              },
+              {
+                "as": "m",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "maintenance.failure-mode",
+                  "permission": "MaintenanceStrategy.Edit",
+                  "match": {
+                    "id": "failureModeId"
+                  },
+                  "optional": true
+                }
+              },
+              {
+                "as": "t",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "maintenance.strategy-type",
+                  "permission": "MaintenanceStrategy.Edit",
+                  "match": {
+                    "code": "typeCode"
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "typeCode": "step:c.typeCode"
+                }
+              },
+              {
+                "as": "u",
+                "handler": "record.update",
+                "when": "steps.s.status == 'Draft'",
+                "parameters": {
+                  "recordType": "maintenance.strategy",
+                  "permission": "MaintenanceStrategy.Edit",
+                  "gate": "edit",
+                  "rules": "content",
+                  "map": {
+                    "equipmentClassId": "equipment-class",
+                    "title": "title",
+                    "failureModeId": "failure-mode",
+                    "failureCauseId": "failure-cause",
+                    "functionalFailure": "functional-failure",
+                    "failureEffect": "failure-effect",
+                    "consequenceCategory": "consequence-category",
+                    "isHiddenFailure": "is-hidden-failure",
+                    "strategyType": "strategy-type",
+                    "source": "source",
+                    "taskType": "task-type",
+                    "ownerDisciplineId": "owner-discipline",
+                    "frequency": "frequency",
+                    "defaultIntervalDays": "default-interval-days",
+                    "recommendedTriggerType": "recommended-trigger-type",
+                    "requiredSkills": "required-skills",
+                    "estimatedDurationHours": "estimated-duration-hours",
+                    "reviewDate": "review-date",
+                    "cbmParameter": "cbm-parameter",
+                    "thresholdUnit": "threshold-unit",
+                    "alarmThreshold": "alarm-threshold",
+                    "tripThreshold": "trip-threshold",
+                    "pfIntervalDays": "pf-interval-days",
+                    "inspectionIntervalDays": "inspection-interval-days",
+                    "startDate": "start-date",
+                    "justification": "justification",
+                    "description": "description",
+                    "modeCode": "failure-mode-code",
+                    "typeRef": "type-ref"
+                  },
+                  "version": "rowVersion",
+                  "stale": {
+                    "en": "The strategy was changed by another user. Reload the page and apply your changes again.",
+                    "fa": "استراتژی توسط کاربر دیگری تغییر کرده است. صفحه را دوباره بارگذاری و تغییرات را مجدداً اعمال کنید."
+                  },
+                  "changes": {
+                    "fields": {
+                      "strategy-type": "StrategyType",
+                      "consequence-category": "ConsequenceCategory",
+                      "is-hidden-failure": "IsHiddenFailure",
+                      "equipment-class": "EquipmentClassId",
+                      "failure-mode": "FailureModeId",
+                      "failure-cause": "FailureCauseId",
+                      "title": "Title",
+                      "functional-failure": "FunctionalFailure",
+                      "failure-effect": "FailureEffect",
+                      "justification": "Justification",
+                      "recommended-trigger-type": "RecommendedTriggerType",
+                      "frequency": "Frequency",
+                      "default-interval-days": "DefaultIntervalDays",
+                      "description": "Description",
+                      "start-date": "StartDate",
+                      "task-type": "TaskType",
+                      "owner-discipline": "OwnerDisciplineId",
+                      "required-skills": "RequiredSkills",
+                      "estimated-duration-hours": "EstimatedDurationHours",
+                      "cbm-parameter": "CbmParameter",
+                      "threshold-unit": "ThresholdUnit",
+                      "alarm-threshold": "AlarmThreshold",
+                      "trip-threshold": "TripThreshold",
+                      "pf-interval-days": "PfIntervalDays",
+                      "inspection-interval-days": "InspectionIntervalDays",
+                      "source": "Source",
+                      "review-date": "ReviewDate"
+                    },
+                    "empty": "null"
+                  }
+                },
+                "values": {
+                  "strategyType": "step:c.strategyType",
+                  "consequenceCategory": "step:c.consequenceCategory",
+                  "isHiddenFailure": "step:c.isHiddenFailure",
+                  "justification": "step:c.justification",
+                  "title": "step:c.title",
+                  "description": "step:c.description",
+                  "recommendedTriggerType": "step:c.recommendedTriggerType",
+                  "defaultIntervalDays": "step:c.defaultIntervalDays",
+                  "modeCode": "step:m.code",
+                  "typeRef": "step:t.id",
+                  "equipmentClassId": "step:c.equipmentClassId"
+                }
+              },
+              {
+                "handler": "record.create",
+                "when": "steps.s.status == 'Draft'",
+                "parameters": {
+                  "recordType": "maintenance.strategy-history",
+                  "map": {
+                    "strategyKey": "strategy",
+                    "version": "version-number",
+                    "action": "action",
+                    "fromStatus": "from-status",
+                    "toStatus": "to-status",
+                    "summary": "changes-summary"
+                  }
+                },
+                "values": {
+                  "strategyKey": "field:id",
+                  "version": "step:s.version-number",
+                  "action": "literal:Edited",
+                  "fromStatus": "literal:Draft",
+                  "toStatus": "literal:Draft",
+                  "summary": "step:u.changes"
+                }
+              },
+              {
+                "as": "v",
+                "handler": "record.read",
+                "when": "steps.s.status != 'Draft'",
+                "parameters": {
+                  "recordType": "maintenance.strategy",
+                  "permission": "MaintenanceStrategy.Edit",
+                  "match": {
+                    "family-id": "family"
+                  },
+                  "order": "version-number",
+                  "desc": true
+                },
+                "values": {
+                  "family": "step:s.family-id"
+                }
+              },
+              {
+                "as": "x",
+                "handler": "values.compute",
+                "when": "steps.s.status != 'Draft'",
+                "parameters": {
+                  "values": {
+                    "next": "number(values.last) + 1"
+                  }
+                },
+                "values": {
+                  "last": "step:v.version-number"
+                }
+              },
+              {
+                "as": "n",
+                "handler": "record.create",
+                "when": "steps.s.status != 'Draft'",
+                "parameters": {
+                  "recordType": "maintenance.strategy",
+                  "gate": "newVersion",
+                  "rules": "content",
+                  "map": {
+                    "equipmentClassId": "equipment-class",
+                    "title": "title",
+                    "failureModeId": "failure-mode",
+                    "failureCauseId": "failure-cause",
+                    "functionalFailure": "functional-failure",
+                    "failureEffect": "failure-effect",
+                    "consequenceCategory": "consequence-category",
+                    "isHiddenFailure": "is-hidden-failure",
+                    "strategyType": "strategy-type",
+                    "source": "source",
+                    "taskType": "task-type",
+                    "ownerDisciplineId": "owner-discipline",
+                    "frequency": "frequency",
+                    "defaultIntervalDays": "default-interval-days",
+                    "recommendedTriggerType": "recommended-trigger-type",
+                    "requiredSkills": "required-skills",
+                    "estimatedDurationHours": "estimated-duration-hours",
+                    "reviewDate": "review-date",
+                    "cbmParameter": "cbm-parameter",
+                    "thresholdUnit": "threshold-unit",
+                    "alarmThreshold": "alarm-threshold",
+                    "tripThreshold": "trip-threshold",
+                    "pfIntervalDays": "pf-interval-days",
+                    "inspectionIntervalDays": "inspection-interval-days",
+                    "startDate": "start-date",
+                    "justification": "justification",
+                    "description": "description",
+                    "modeCode": "failure-mode-code",
+                    "typeRef": "type-ref",
+                    "family": "family-id",
+                    "previous": "supersedes",
+                    "versionNumber": "version-number",
+                    "legacyTag": "equipment",
+                    "point": "condition-point"
+                  },
+                  "defaults": {
+                    "author-employee": "$employee"
+                  },
+                  "unique": [
+                    {
+                      "fields": [
+                        "family-id"
+                      ],
+                      "where": {
+                        "is-active": true,
+                        "status": {
+                          "in": [
+                            "Draft",
+                            "InReview"
+                          ]
+                        }
+                      },
+                      "message": {
+                        "en": "A draft or in-review version of this strategy already exists.",
+                        "fa": "نسخه‌ی پیش‌نویس یا در حال بازبینی این استراتژی از قبل وجود دارد."
+                      }
+                    }
+                  ],
+                  "changes": {
+                    "against": "previous",
+                    "fields": {
+                      "strategy-type": "StrategyType",
+                      "consequence-category": "ConsequenceCategory",
+                      "is-hidden-failure": "IsHiddenFailure",
+                      "equipment-class": "EquipmentClassId",
+                      "failure-mode": "FailureModeId",
+                      "failure-cause": "FailureCauseId",
+                      "title": "Title",
+                      "functional-failure": "FunctionalFailure",
+                      "failure-effect": "FailureEffect",
+                      "justification": "Justification",
+                      "recommended-trigger-type": "RecommendedTriggerType",
+                      "frequency": "Frequency",
+                      "default-interval-days": "DefaultIntervalDays",
+                      "description": "Description",
+                      "start-date": "StartDate",
+                      "task-type": "TaskType",
+                      "owner-discipline": "OwnerDisciplineId",
+                      "required-skills": "RequiredSkills",
+                      "estimated-duration-hours": "EstimatedDurationHours",
+                      "cbm-parameter": "CbmParameter",
+                      "threshold-unit": "ThresholdUnit",
+                      "alarm-threshold": "AlarmThreshold",
+                      "trip-threshold": "TripThreshold",
+                      "pf-interval-days": "PfIntervalDays",
+                      "inspection-interval-days": "InspectionIntervalDays",
+                      "source": "Source",
+                      "review-date": "ReviewDate"
+                    },
+                    "empty": "null"
+                  }
+                },
+                "values": {
+                  "strategyType": "step:c.strategyType",
+                  "consequenceCategory": "step:c.consequenceCategory",
+                  "isHiddenFailure": "step:c.isHiddenFailure",
+                  "justification": "step:c.justification",
+                  "title": "step:c.title",
+                  "description": "step:c.description",
+                  "recommendedTriggerType": "step:c.recommendedTriggerType",
+                  "defaultIntervalDays": "step:c.defaultIntervalDays",
+                  "modeCode": "step:m.code",
+                  "typeRef": "step:t.id",
+                  "equipmentClassId": "step:c.equipmentClassId",
+                  "family": "step:s.family-id",
+                  "previous": "step:s.id",
+                  "versionNumber": "step:x.next",
+                  "legacyTag": "step:s.equipment",
+                  "point": "step:s.condition-point"
+                }
+              },
+              {
+                "handler": "record.create",
+                "when": "steps.s.status != 'Draft'",
+                "parameters": {
+                  "recordType": "maintenance.strategy-history",
+                  "map": {
+                    "strategyKey": "strategy",
+                    "version": "version-number",
+                    "action": "action",
+                    "toStatus": "to-status",
+                    "summary": "changes-summary",
+                    "note": "comment"
+                  }
+                },
+                "values": {
+                  "strategyKey": "step:n.id",
+                  "version": "step:n.version-number",
+                  "action": "literal:NewVersion",
+                  "toStatus": "step:n.status",
+                  "summary": "step:n.changes",
+                  "note": "text:v{s.version-number} -> v{n.version-number}"
+                }
+              },
+              {
+                "as": "r",
+                "handler": "values.compute",
+                "parameters": {
+                  "values": {
+                    "id": "if(isEmpty(values.made), values.id, values.made)"
+                  }
+                },
+                "values": {
+                  "made": "step:n.id"
+                }
+              }
+            ]
           },
           "success": {
             "en": "Saved.",
             "fa": "ذخیره شد."
           },
-          "redirect": "/p/strategy-details?id={result}"
+          "redirect": "/p/strategy-details?id={r.id}"
         }
       }
     }
