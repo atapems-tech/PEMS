@@ -29,7 +29,7 @@ Open the baseline source in `../wt-old` (or `git show 1cb3670a:<path>`) beside t
 | GET list page (`Index` with filters and paging) | Page definition with a grid region over a data source (`entity` or `operation` provider), filters, row actions | `pems-list-page` skill | Row actions: `url`, `method`, `showWhen`, `confirm`, `tone`. |
 | GET details page | Page definition (record view, tabs, related grids) or a kept view while the page engine lacks the part (record the gap) | `PageRenderer`, record-view | |
 | Excel/PDF export (`File(bytes, ...)`) | Operation returning a result with `Bytes`, `FileName`, `ContentType` | `FileOf` in `OperationDefinitions.cs` | |
-| Background job enqueue | Inside the operation (unchanged service call) | `DocumentUploadOperations` | |
+| Background job enqueue | Step `action.queue` of an action: another action after the commit, in the background | `ActionQueueStep.cs` | Its failure runs the action named by `failed`; it is not tried again. |
 | Role gate that is not a module permission (`ImportCatalog.CanUse`) | Inside the operation with `List<string> userRoles` (`context:roles`) | | |
 
 ## 2. Screen side

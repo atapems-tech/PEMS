@@ -16,7 +16,7 @@ PEMS.Application/DTOs/EngineeringDocumentSummaryCountsDto.cs | clean | 5ca1209ee
 PEMS.Application/DTOs/EngineeringRevisionQualityDto.cs | clean | 3287099a1d |  | 
 PEMS.Application/DTOs/FunctionalLocationDto.cs | clean | a748f3dbaf |  | 
 PEMS.Application/DTOs/GlobalSearchDtos.cs | clean | b841b1891e |  | 
-PEMS.Application/DTOs/KnowledgeBaseDtos.cs | clean | 528260dc85 |  | 
+PEMS.Application/DTOs/KnowledgeBaseDtos.cs | ok | 40570658fd |  | SCRUM-1342
 PEMS.Application/DTOs/MaterialItemDtos.cs | clean | b075f8f2b0 |  | 
 PEMS.Application/DTOs/MyWorkDtos.cs | clean | 4e5cc2b3a6 |  | 
 PEMS.Application/DTOs/NavigationMenuDtos.cs | clean | d24a23418a |  | 
