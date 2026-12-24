@@ -395,16 +395,27 @@
                   "progress": "row.stock ? text(row.sourcedQuantity) + ' / ' + text(row.quantity) : '-'",
                   "intakeOpen": "sets.instances.first.status == 'Running'"
                 }
+              },
+              "open": {
+                "from": "lines",
+                "when": "row.unsourced > 0"
+              },
+              "answer": {
+                "from": "lines",
+                "add": {
+                  "refusal": "sets.orders.first.status != 'Assigned' and sets.orders.first.status != 'InProgress' and sets.orders.first.status != 'OnHold' ? 'Whi_Err_NotReleased' : row.intakeOpen ? 'Whi_Err_AlreadyRequested' : sets.open.size == 0 ? 'Whi_Err_NothingToRequest' : ''"
+                }
               }
             },
-            "rows": "lines",
+            "rows": "answer",
             "columns": [
               "workOrderMaterialId",
               "supply",
               "unsourced",
               "progress",
               "requisitionNumbers",
-              "intakeOpen"
+              "intakeOpen",
+              "refusal"
             ]
           },
           "permission": "WorkOrder.View"

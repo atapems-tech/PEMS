@@ -78,6 +78,24 @@ public sealed class WarehouseIntakeShippedTests
         Assert.False((bool)Assert.Single(await SourceAsync("warehouse-intake-header", "header", World(instance), "StoreRequisition.Create"))["noPermission"]!);
     }
 
+    [Theory]
+    [InlineData("Assigned", null, "")]
+    [InlineData("InProgress", "Completed", "")]
+    [InlineData("OnHold", "Running", "Whi_Err_AlreadyRequested")]
+    [InlineData("Open", null, "Whi_Err_NotReleased")]
+    [InlineData("Closed", "Running", "Whi_Err_NotReleased")]
+    public async Task The_work_order_page_learns_why_the_materials_cannot_be_requested(string status, string? instance, string refusal)
+        => Assert.All(await SourceAsync("work-order-intake-lines", "answer", World(instance, status)), l => Assert.Equal(refusal, l["refusal"]));
+
+    [Fact]
+    public async Task Nothing_is_requested_when_every_stock_line_is_supplied()
+    {
+        var world = World();
+        world["needs"] = [Need(1, 4, "Stock"), Need(3, 2, "DirectPurchase")];
+
+        Assert.Equal("Whi_Err_NothingToRequest|Whi_Err_NothingToRequest", Column(await SourceAsync("work-order-intake-lines", "answer", world), "refusal"));
+    }
+
     [Fact]
     public async Task Sourcing_everything_takes_what_is_left_of_the_stock_lines_and_finishes_the_intake()
         => Assert.Equal((null, "1x6,2x3", "yes"), await SourcingAsync("warehouse-intake-source-all", World(), Posted()));

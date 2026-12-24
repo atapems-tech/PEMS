@@ -124,11 +124,7 @@ public sealed class WorkOrderChildService(PEMSDbContext context, IRecordRows? ro
     public async Task<(bool Success, string? Error, string? Before)> RemoveRequiredMaterialAsync(int workOrderMaterialId, int workOrderId)
     {
         // SCRUM-472: a line a live store requisition already supplies cannot be removed (the requisition would lose its origin)
-        if (rows != null && await rows.CountAsync("warehouse.store-requisition-line", new JsonObject
-            {
-                ["work-order-material"] = workOrderMaterialId, ["is-active"] = true, ["store-requisition.is-active"] = true,
-                ["store-requisition.state"] = new JsonObject { ["notIn"] = new JsonArray("rejected", "cancelled") }
-            }) > 0)
+        if (rows != null && await rows.CountAsync("warehouse.store-requisition-line", JsonNode.Parse($$"""{ "work-order-material": {{workOrderMaterialId}}, "is-active": true, "store-requisition.is-active": true, "store-requisition.state": { "notIn": ["rejected", "cancelled"] } }""")!.AsObject()) > 0)
             return (false, L("یک درخواست انبار این ردیف را تأمین می‌کند. اول آن درخواست را لغو کنید.", "A store requisition already supplies this line. Cancel that requisition first."), null);
 
         // H27: رکورد باید به همین Work Order تعلق داشته باشد

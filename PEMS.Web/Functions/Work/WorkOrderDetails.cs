@@ -33,7 +33,7 @@ public sealed record WorkOrderTaskRow(int Id, int Number, string Title, string? 
 public sealed record WorkOrderSkillRow(int Id, string Skill, string? MinimumLevel, decimal? PlannedHours, bool CanRemove);
 public sealed record WorkOrderMaterialRow(int Id, string Material, decimal RequiredQuantity, string SupplyCode, string Sourced, string? Requisitions, bool CanSetSupply, bool CanRemove);
 /// <summary>A material line as the shipped source work-order-intake-lines gives it.</summary>
-public sealed record WorkOrderIntakeLine(int WorkOrderMaterialId, string Supply, decimal Unsourced, string Progress, string RequisitionNumbers, bool IntakeOpen);
+public sealed record WorkOrderIntakeLine(int WorkOrderMaterialId, string Supply, decimal Unsourced, string Progress, string RequisitionNumbers, bool IntakeOpen, string Refusal);
 public sealed record WorkOrderIntakeRow(int Id, string State, bool CanRequest, bool IsOpen);
 public sealed record WorkOrderCrewRow(int Id, string Code, string Name, string Members);
 public sealed record WorkOrderReviewRow(int Id, string Discipline, string Status, bool CanRespond);
@@ -215,10 +215,9 @@ public sealed class WorkOrderDetailsFunctions(PEMSDbContext context, ICurrentUse
     {
         var lines = await reads.RowsAsync<WorkOrderIntakeLine>("work-order-intake-lines", new { id });
         if (lines.Count == 0) return [];
-        var hasDirect = lines.Any(l => l.Supply == PEMS.Domain.Entities.WorkOrderMaterialSupplyCodes.DirectPurchase);
         var canEdit = await permissions.HasPermissionAsync(currentUser.Roles, "WorkOrder", "Edit");
         if (lines[0].IntakeOpen) return [new WorkOrderIntakeRow(id, T("Whi_State_Open"), false, true)];
-        if (!lines.Any(l => l.Unsourced > 0) && !hasDirect) return [new WorkOrderIntakeRow(id, T("Whi_State_Sourced"), false, false)];
+        if (!lines.Any(l => l.Unsourced > 0 || l.Supply == PEMS.Domain.Entities.WorkOrderMaterialSupplyCodes.DirectPurchase)) return [new WorkOrderIntakeRow(id, T("Whi_State_Sourced"), false, false)];
         return [new WorkOrderIntakeRow(id, T("Whi_State_NotRequested"), canEdit, false)];
     }
 

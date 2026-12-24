@@ -24,7 +24,7 @@ public class PreProcurementService : IPreProcurementService
     private const string MrApproved = "Approved";
     private const string MrDraft = "Draft";
     private const string RunningInstance = "Running";
-    internal static readonly string[] ReleasedWorkOrderStatuses = ["Assigned", "InProgress", "OnHold"];
+    private static readonly string[] ReleasedWorkOrderStatuses = ["Assigned", "InProgress", "OnHold"];
 
     private readonly PEMSDbContext _context;
     private readonly IWorkflowRuntime _runtime;
