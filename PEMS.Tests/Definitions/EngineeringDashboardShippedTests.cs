@@ -46,7 +46,7 @@ public sealed class EngineeringDashboardShippedTests
     [Fact]
     public void The_risk_of_a_discipline_is_worked_out_from_its_documents()
         // Mechanical: 1 of 2 rejected * 55 + 5 revisions / 2 * 10 = 52.5; a document without a discipline is in no line
-        => Assert.Equal(["Mechanical|2|3|2.5|53", "Electrical|1|0|0.0|0"], Rows().Read("eng-dash-discipline-risk").Select(r => Line(r, "discipline", "documents", "rejections", "averageRevisions", "riskScore")));
+        => Assert.Equal(["Mechanical|2|3|2.5|52", "Electrical|1|0|0.0|0"], Rows().Read("eng-dash-discipline-risk").Select(r => Line(r, "discipline", "documents", "rejections", "averageRevisions", "riskScore")));
 
     [Fact]
     public void The_lists_are_as_long_as_before()

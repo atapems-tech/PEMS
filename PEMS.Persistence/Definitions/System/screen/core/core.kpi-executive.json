@@ -3374,8 +3374,8 @@
                 },
                 "parameters": {
                   "values": {
-                    "target": "if(startsWith(replace(trim(coalesce(values.target, '')), ',', ''), '.'), '0' + replace(trim(coalesce(values.target, '')), ',', ''), replace(trim(coalesce(values.target, '')), ',', ''))",
-                    "warn": "if(startsWith(replace(trim(coalesce(values.warn, '')), ',', ''), '.'), '0' + replace(trim(coalesce(values.warn, '')), ',', ''), replace(trim(coalesce(values.warn, '')), ',', ''))"
+                    "target": "matches(replace(trim(coalesce(values.target, '')), ',', ''), '[+]?([0-9]+[.]?[0-9]*|[.][0-9]+)') ? '0' + replace(replace(trim(coalesce(values.target, '')), ',', ''), '+', '') + (contains(replace(trim(coalesce(values.target, '')), ',', ''), '.') ? '0' : '') : replace(trim(coalesce(values.target, '')), ',', '')",
+                    "warn": "matches(replace(trim(coalesce(values.warn, '')), ',', ''), '[+]?([0-9]+[.]?[0-9]*|[.][0-9]+)') ? '0' + replace(replace(trim(coalesce(values.warn, '')), ',', ''), '+', '') + (contains(replace(trim(coalesce(values.warn, '')), ',', ''), '.') ? '0' : '') : replace(trim(coalesce(values.warn, '')), ',', '')"
                   }
                 }
               },

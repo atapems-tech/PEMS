@@ -209,7 +209,8 @@ public sealed class LetterSideModelsShippedTests
         Assert.Equal("Choose a time in the future.", Of(Now.AddDays(-1), letter));
         Assert.Equal("Choose a time in the future.", Of(Now.AddMinutes(-5), letter));   // earlier the same day
         Assert.Null(Of(Now, letter));   // the minute picked may just have begun
-        Assert.Equal("A reminder can be at most two years ahead.", Of(Now.AddDays(731), letter));
+        Assert.Equal("A reminder can be at most two years ahead.", Of(Now.AddYears(2).AddMinutes(1), letter));
+        Assert.Null(Of(Now.AddYears(2), letter));   // SCRUM-1385: two calendar years, whatever their days
         Assert.Equal("The letter was not found or you may not view it.", Of(Now.AddMinutes(30), null));
         Assert.Equal("The letter was not found or you may not view it.", Of(Now.AddMinutes(30), Row(("is-active", false))));
         Assert.Equal("You can keep at most 200 open reminders.", Of(Now.AddMinutes(30), letter, "open", 200));

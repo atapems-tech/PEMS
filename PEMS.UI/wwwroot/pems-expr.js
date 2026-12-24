@@ -21,7 +21,7 @@
     var PUNCT = ['==', '!=', '<=', '>=', '&&', '||', '(', ')', '[', ']', ',', '.', '?', ':', '+', '-', '*', '/', '%', '!', '<', '>'];
     var ARITY = {
         isEmpty: [1, 1], len: [1, 1], contains: [2, 2], startsWith: [2, 2], endsWith: [2, 2], isLetter: [1, 1], lower: [1, 1], upper: [1, 1], trim: [1, 1], normalize: [1, 1],
-        number: [1, 1], text: [1, 1], round: [1, 2], abs: [1, 1], min: [1, Infinity], max: [1, Infinity], sum: [1, 1], coalesce: [1, Infinity], 'if': [3, 3],
+        number: [1, 1], text: [1, 1], round: [1, 2], roundEven: [1, 2], abs: [1, 1], min: [1, Infinity], max: [1, Infinity], sum: [1, 1], coalesce: [1, Infinity], 'if': [3, 3],
         today: [0, 0], year: [1, 1], month: [1, 1], day: [1, 1], addDays: [2, 2], diffDays: [2, 2], jalaliYear: [1, 1], jalaliMonth: [1, 1], jalaliDay: [1, 1],
         tokens: [1, Infinity], except: [2, 2],   // SCRUM-1145
         fillTokens: [3, Infinity], fillTokensHtml: [3, Infinity],   // SCRUM-1080
@@ -358,11 +358,12 @@
                     if (typeof a[0] === 'number') return numberText(a[0]);
                     if (typeof a[0] === 'string') return a[0];
                     throw ExprError('type', 'text cannot show ' + kind(a[0]) + '.');
-                case 'round': {
+                case 'round': case 'roundEven': {   // an exact half goes away from zero; roundEven: to the even neighbour
                     if (a[0] === null) return null;
-                    var digits = a.length > 1 ? Math.trunc(num(a[1], 'round')) : 0;
-                    if (digits < 0 || digits > 6) throw ExprError('type', 'round takes 0 to 6 digits.');
-                    var f = Math.pow(10, digits), x = num(a[0], 'round');
+                    var digits = a.length > 1 ? Math.trunc(num(a[1], n.name)) : 0;
+                    if (digits < 0 || digits > 6) throw ExprError('type', n.name + ' takes 0 to 6 digits.');
+                    var f = Math.pow(10, digits), x = num(a[0], n.name);
+                    if (n.name === 'roundEven') { var low = Math.floor(x * f), rest = x * f - low; return (rest > 0.5 || (rest === 0.5 && low % 2 !== 0) ? low + 1 : low) / f; }
                     return Math.sign(x) * Math.floor(Math.abs(x) * f + 0.5) / f;
                 }
                 case 'grouped': {   // SCRUM-1364: a number as a text with thousands commas

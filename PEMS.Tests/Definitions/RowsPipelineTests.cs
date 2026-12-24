@@ -214,6 +214,9 @@ public sealed class RowsPipelineTests
         var one = Assert.Single(In("en"));
         Assert.Equal<(object?, object?, object?, object?)>(("open", 4, 2026, "Open"), (one["state"], one["n"], one["year"], one["title"]));
         Assert.Equal("باز", Assert.Single(In("fa"))["title"]);
+        // SCRUM-1385: {column} in a text is that column of the row; a name that is no column stays as it is, and so does a value without a text
+        var counted = Run("""[ { "texts": { "advice": { "of": "state", "texts": { "many": { "en": "{n} of {all}", "fa": "{n}" } } } } } ]""", [Row(("state", "many"), ("n", 4)), Row(("state", "{n}"), ("n", 5))]);
+        Assert.Equal(["4 of {all}", "{n}"], counted.Select(r => (string?)r["advice"]));
     }
 
     [Fact]

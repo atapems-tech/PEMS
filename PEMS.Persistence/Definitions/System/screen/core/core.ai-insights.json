@@ -779,8 +779,8 @@
                         "fa": "یک MOC باز از قبل برای این تجهیز وجود دارد - این الگو رو در نظر بگیر."
                       },
                       "propose": {
-                        "en": "Repeated NCRs in the last 180 days: register an MOC for a root cause review of this equipment.",
-                        "fa": "تکرار NCR در ۱۸۰ روز اخیر - پیشنهاد می‌شود یک MOC برای بررسی ریشه‌ای این تجهیز ثبت شود."
+                        "en": "{ncrCount} NCRs in the last 180 days: register an MOC for a root cause review of this equipment.",
+                        "fa": "{ncrCount} بار NCR در ۱۸۰ روز اخیر - پیشنهاد می‌شود یک MOC برای بررسی ریشه‌ای این تجهیز ثبت شود."
                       }
                     }
                   }

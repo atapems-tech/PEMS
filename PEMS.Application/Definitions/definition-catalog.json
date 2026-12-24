@@ -759,6 +759,7 @@
       "sanitize": { "type": "string", "description": { "en": "Server-side cleaning of the text on every write, for example rich-text.", "fa": "پاک‌سازی سمت سرور روی متن در هر نوشتن، مانند rich-text." } },
       "codec": { "type": "string", "description": { "en": "A named codec: the stored form differs from the edited text.", "fa": "کدک نام‌دار: شکل ذخیره‌شده با متن ویرایش‌شده فرق دارد." } },
       "clampInsteadOfRefuse": { "type": "boolean", "description": { "en": "A value outside min and max is moved to the limit instead of refused.", "fa": "مقدار بیرون از min و max به‌جای ردشدن به حد نزدیک برده می‌شود." } },
+      "defaultInsteadOfRefuse": { "type": "boolean", "description": { "en": "A posted value that does not fit (no choice of the field, outside min and max) is stored as the default instead of refused.", "fa": "مقدار ارسالیِ نامناسب (خارج از گزینه‌های فیلد یا بیرون از min و max) به‌جای رد شدن، با مقدار پیش‌فرض ذخیره می‌شود." } },
       "mustExist": { "type": "boolean", "description": { "en": "An entity lookup is refused when the target row does not exist.", "fa": "جست‌وجوی موجودیت وقتی ردیف مقصد وجود ندارد رد می‌شود." } },
       "labelWith": { "type": "string", "description": { "en": "model: the target's label is read with the model's read right.", "fa": "model: برچسب مقصد با حق خواندن خود مدل خوانده می‌شود." } },
       "numberingScheme": { "$ref": "#/inputs/model.field.numberingScheme", "description": { "en": "The number comes from an admin numbering scheme of a document type; without an active scheme numbering (when the field has it) gives the number.", "fa": "شماره از طرح شماره‌گذاری مدیر برای یک نوع سند می‌آید؛ بدون طرح فعال، numbering (اگر فیلد آن را دارد) شماره را می‌دهد." } },
@@ -2431,7 +2432,7 @@
     } },
     "pipeline.texts": { "type": "object", "description": { "en": "The inputs of a column of pipeline.texts.", "fa": "ورودی‌های یک ستون pipeline.texts." }, "properties": {
       "of": { "type": "string", "description": { "en": "The column whose value is named.", "fa": "ستونی که مقدارش نام داده می‌شود." } },
-      "texts": { "type": "object", "description": { "en": "A value to its text in fa and en.", "fa": "مقدار به متن آن به فارسی و انگلیسی." } }
+      "texts": { "type": "object", "description": { "en": "A value to its text in fa and en; {column} in a text is that column of the row.", "fa": "مقدار به متن آن به فارسی و انگلیسی؛ {ستون} در متن مقدار همان ستون ردیف است." } }
     } },
     "action:record.measure": { "type": "object", "description": { "en": "The parameters of the action handler record.measure.", "fa": "پارامترهای هندلر کنش record.measure." }, "properties": {
       "measures": { "type": "array", "description": { "en": "The aggregates computed.", "fa": "تجمیع‌هایی که حساب می‌شوند." } }

@@ -169,7 +169,7 @@
         "default": 50,
         "min": 20,
         "max": 100,
-        "clampInsteadOfRefuse": true
+        "defaultInsteadOfRefuse": true
       }
     ],
     "access": {

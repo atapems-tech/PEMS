@@ -1255,7 +1255,10 @@
               "area",
               "comment-status",
               "frozen",
-              "revision-no",
+              {
+                "name": "revision-no",
+                "hidden": true
+              },
               "created-at",
               {
                 "name": "project",
@@ -1355,6 +1358,10 @@
             ],
             "computed": [
               {
+                "name": "revision",
+                "expression": "coalesce(row['revision-no'], '00')"
+              },
+              {
                 "name": "statusText",
                 "expression": "coalesce(row['status'], 'Draft')",
                 "texts": {
@@ -1428,8 +1435,7 @@
               "documentNo": "document-no",
               "documentType": "document-type",
               "commentStatus": "comment-status",
-              "created": "created-at",
-              "revision": "revision-no"
+              "created": "created-at"
             }
           }
         }
@@ -1460,7 +1466,10 @@
               "comment-status",
               "frozen",
               "issue-purpose",
-              "revision-no",
+              {
+                "name": "revision-no",
+                "hidden": true
+              },
               "created-at",
               {
                 "name": "project",
@@ -1552,6 +1561,10 @@
             ],
             "computed": [
               {
+                "name": "revision",
+                "expression": "coalesce(row['revision-no'], '00')"
+              },
+              {
                 "name": "statusText",
                 "expression": "coalesce(row['status'], 'Draft')",
                 "texts": {
@@ -1621,8 +1634,7 @@
               "documentNo": "document-no",
               "documentType": "document-type",
               "commentStatus": "comment-status",
-              "created": "created-at",
-              "revision": "revision-no"
+              "created": "created-at"
             }
           }
         }
@@ -1653,7 +1665,10 @@
               "comment-status",
               "frozen",
               "issue-purpose",
-              "revision-no",
+              {
+                "name": "revision-no",
+                "hidden": true
+              },
               "created-at",
               {
                 "name": "project",
@@ -1730,6 +1745,10 @@
             ],
             "computed": [
               {
+                "name": "revision",
+                "expression": "coalesce(row['revision-no'], '00')"
+              },
+              {
                 "name": "statusText",
                 "expression": "coalesce(row['status'], 'Draft')",
                 "texts": {
@@ -1794,8 +1813,7 @@
               "documentNo": "document-no",
               "documentType": "document-type",
               "commentStatus": "comment-status",
-              "created": "created-at",
-              "revision": "revision-no"
+              "created": "created-at"
             }
           }
         }
@@ -2328,7 +2346,10 @@
               "issue-purpose",
               "prepared-by-name",
               "comment-status",
-              "revision-no",
+              {
+                "name": "revision-no",
+                "hidden": true
+              },
               "frozen",
               "on-hold",
               "status",
@@ -2492,6 +2513,10 @@
             ],
             "computed": [
               {
+                "name": "revision",
+                "expression": "coalesce(row['revision-no'], '00')"
+              },
+              {
                 "name": "statusText",
                 "expression": "coalesce(row.status, 'Draft')",
                 "texts": {
@@ -2645,7 +2670,6 @@
               "issuePurpose": "issue-purpose",
               "preparedBy": "prepared-by-name",
               "commentStatus": "comment-status",
-              "revision": "revision-no",
               "onHold": "on-hold",
               "clientStatus": "client-status",
               "equipmentId": "equipment",

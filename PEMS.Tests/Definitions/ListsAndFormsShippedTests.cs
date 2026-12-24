@@ -65,6 +65,28 @@ public sealed class ListsAndFormsShippedTests
         Assert.Equal((string)At("model", "quality.itp", "forms/qc-itp-create/payload")["permission"]!, (string)plan["permission"]!);
     }
 
+    // ---------------------------------------------------------------- values as they were kept and shown
+
+    [Theory]
+    [InlineData("tag", "color", "purple", "secondary")]
+    [InlineData("tag", "color", "danger", "danger")]
+    [InlineData("cartable-setting", "page-size", "500", "50")]
+    [InlineData("cartable-setting", "page-size", "20", "20")]
+    [InlineData("cartable-setting", "frozen-columns", "9", "3")]   // this one goes to the nearest limit, as before
+    public void A_value_that_does_not_fit_becomes_the_default_of_its_field(string model, string field, string posted, string kept)
+    {
+        var target = ModelRecords.Parse("correspondence", model, ShippedDefinitions.Payload("model", "correspondence." + model).ToJsonString()).Field(field)!;
+        Assert.Equal(kept, Convert.ToString(RecordValues.OrDefault(target, RecordValues.Convert(target, posted, null), null)));
+    }
+
+    [Fact]
+    public void A_blank_revision_is_shown_as_00_and_the_advice_names_the_number()
+    {
+        foreach (var source in new[] { "eng-docs-list", "document-register-list", "document-register-selected", "eng-doc-head" })
+            Assert.Contains("'00'", (string)Named(ShippedDefinitions.Payload("data-source", source)["parameters"]!["computed"]!, "revision", "name")["expression"]!, StringComparison.Ordinal);
+        Assert.StartsWith("{ncrCount} NCRs", (string)Objects(ShippedDefinitions.Payload("data-source", "ai-insights-ncr")).Single(o => o["propose"] is not null)["propose"]!["en"]!, StringComparison.Ordinal);
+    }
+
     // ---------------------------------------------------------------- names a reader knows
 
     [Theory]

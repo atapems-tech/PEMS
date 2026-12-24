@@ -374,6 +374,14 @@
    "expect": 3.14
   },
   {
+   "expr": "roundEven(52.5) + roundEven(53.5) + roundEven(-2.5)",
+   "expect": 104
+  },
+  {
+   "expr": "roundEven(3.14159, 2)",
+   "expect": 3.14
+  },
+  {
    "expr": "round(values.nothing)",
    "expect": null
   },
