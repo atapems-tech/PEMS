@@ -990,6 +990,7 @@ Fixed with it: `workflow.start` and the source of `record.createFrom` asked row 
 *Writing*
 - **`action.run`** - `{ "action": "<other action>" }` as a step: a shared part of several actions; its answers are read as `step:as.inner.key` (in `when`: `steps.as['inner.key']`).
 - **`values.ids`** - the chosen ids of posted lists, checked to be active rows of a table: `from`, `typed` (names in a file), `except` (ids left out), `notIn` + `repeated` (refused when also in another list), `max`; gives `ids count first names`.
+- **`image.save` `inline`** (`FileActions.cs`) - `true`, without `row`: a picture inside a text is stored and its address returned; no row is written.
 - **`record.attach`** - `role`, `official`, `hash` (SHA-256), `maxFiles`, `multiple`, `optional`.
 - **`storage.adopt` link lists** - `where`: fixed values of the join rows of this list, when several lists share one join table.
 - **`storage.follows`** - `{ "entity": "Vendor", "field": "vendor", "values": { "name": "{Name}" } }`: at the start of the application every active row of that platform table without a row of the model gets one, through the model's own create. It only adds.

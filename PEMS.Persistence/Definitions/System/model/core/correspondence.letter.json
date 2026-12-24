@@ -5490,6 +5490,7 @@
             "field": "file",
             "source": "file",
             "folder": "letter-images",
+            "inline": true,
             "maxFileMb": 10
           },
           "success": {

@@ -122,6 +122,18 @@ public sealed class CorrespondenceEnginePartsTests
     [InlineData("""{ "entity": "Vendor", "field": "vendor" }""", "/follows/values")]
     public void A_wrong_follows_is_named(string follows, string pointer) => Assert.Contains(Follow(follows), e => e.Pointer == pointer);
 
+    // ---------------------------------------------------------------- a picture inside a text
+    [Theory]
+    [InlineData(""", "inline": true""", null)]
+    [InlineData("", "/row")]                                   // without inline a row is asked, whatever the folder is
+    [InlineData(""", "inline": false""", "/inline")]
+    [InlineData(""", "inline": true, "row": { "entity": "Employee" }""", "/inline")]
+    public void A_picture_inside_a_text_is_stored_without_a_row_only_when_the_definition_says_so(string more, string? pointer)
+    {
+        var errors = new ImageSaveAction(null!, null!, EntityCatalog.Default()).ValidateParameters(JsonNode.Parse("""{ "field": "file", "folder": "letter-images" """ + more + " }")!.AsObject());
+        if (pointer is null) Assert.Empty(errors); else Assert.Contains(errors, e => e.Pointer == pointer);
+    }
+
     // ---------------------------------------------------------------- values worked out for a text
     [Fact]
     public void A_refusal_names_what_the_rule_found()

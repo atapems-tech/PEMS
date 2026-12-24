@@ -377,6 +377,7 @@
       "field": { "type": "string", "description": { "en": "The field this part reads or writes.", "fa": "فیلدی که این بخش می‌خواند یا می‌نویسد." } },
       "source": { "type": "string", "description": { "en": "Where the value or the rows come from.", "fa": "جایی که مقدار یا ردیف‌ها از آن می‌آید." } },
       "folder": { "type": "string", "description": { "en": "The logical folder files are kept in.", "fa": "پوشه منطقی که فایل‌ها در آن نگه داشته می‌شوند." } },
+      "inline": { "type": "boolean", "description": { "en": "A picture inside a text: it is stored and written to no row.", "fa": "تصویر درون یک متن: ذخیره می‌شود و در هیچ ردیفی نوشته نمی‌شود." } },
       "row": { "type": "object", "description": { "en": "The row this part reads or writes.", "fa": "ردیفی که این بخش می‌خواند یا می‌نویسد." } },
       "maxFileMb": { "type": "number", "description": { "en": "The largest file, in megabytes.", "fa": "بیشترین اندازه فایل به مگابایت." } },
       "noRow": { "type": "object", "description": { "en": "The text shown when the user has no row.", "fa": "متنی که وقتی کاربر ردیفی ندارد نشان داده می‌شود." } }

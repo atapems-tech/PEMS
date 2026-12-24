@@ -126,7 +126,8 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
 /// <item><c>folder</c>: a protected folder (profile-photos, signatures, letter-images);</item>
 /// <item><c>row</c>: <c>{ "entity": "Employee", "property": "PhotoPath", "owner": "EmployeeId", "user": "employee" }</c>. The row is the one whose <c>owner</c> equals the
 /// signed-in user's employee id (or user id), never an id from the input. Only the stored URL is written, to a text property that is not the key or the owner;</item>
-/// <item><c>maxFileMb</c> (1-50, default 10); <c>noRow</c>: the fa/en message when the user has no such row.</item>
+/// <item><c>maxFileMb</c> (1-50, default 10); <c>noRow</c>: the fa/en message when the user has no such row;</item>
+/// <item><c>inline</c>: true for a picture inside a text: it is stored and written to no row, so <c>row</c> is left out.</item>
 /// </list>
 /// Returns <c>url</c>.
 /// </summary>
@@ -152,7 +153,12 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         if (EntityJson.Str(parameters?["folder"]) is not { } folder || !Folders.Contains(folder)) errors.Add(new("/folder", "invalid-folder", "Def_Err_Type", $"folder is one of: {string.Join(", ", Folders)}."));
         if (parameters?["maxFileMb"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= 50)) errors.Add(new("/maxFileMb", "range", "Def_Err_Range", "maxFileMb is a whole number from 1 to 50."));
         if (parameters?["noRow"] is { } noRow) DataSourceDefinitionKind.CheckLabel(noRow, "/noRow", errors);
-        if (parameters?["row"] is null && EntityJson.Str(parameters?["folder"]) == ProtectedImageStore.LetterImages && parameters?["noRow"] is null) return errors;   // SCRUM-1080: a picture inside a text belongs to no row: it is only stored
+        if (parameters?["inline"] is { } inline)   // SCRUM-1080: a picture inside a text belongs to no row: it is only stored and its address is given
+        {
+            if (!(inline is JsonValue iv && iv.TryGetValue<bool>(out var only) && only) || parameters["row"] is not null || parameters["noRow"] is not null)
+                errors.Add(new("/inline", "overlap", "Def_Err_Overlap", "inline is true, on a step without row and noRow: the picture is stored and its address returned."));
+            return errors;
+        }
         if (parameters?["row"] is not JsonObject row) { errors.Add(new("/row", "required", "Def_Err_Required", "row is { entity, property, owner, user }: the user's own row and the property the URL is written to.")); return errors; }
         var entity = catalog.Get(EntityJson.Str(row["entity"]));
         if (entity is null) { errors.Add(new("/row/entity", "unknown-entity", "Def_Err_UnknownEntity", "The entity is not registered.")); return errors; }
