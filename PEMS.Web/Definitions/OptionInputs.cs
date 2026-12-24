@@ -18,8 +18,26 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public static class OptionInputs
 {
-    /// <summary>SCRUM-1069: the field an <c>order</c> names: <c>"-field"</c> puts the largest first.</summary>
-    public static string? OrderField(string? order) => order is { Length: > 1 } && order[0] == '-' ? order[1..] : order;
+    /// <summary>The most fields an <c>order</c> names.</summary>
+    public const int MaxOrder = 3;
+
+    /// <summary>
+    /// The fields an <c>order</c> names: one field, or (SCRUM-1385) a list of them, the next one deciding between equal values. SCRUM-1069: <c>"-field"</c> puts the largest first.
+    /// </summary>
+    public static IReadOnlyList<(string Field, bool Descending)> Order(JsonNode? order)
+        => (EntityJson.Str(order) is { } one ? [one] : EntityJson.Names(order)).Select(n => n.StartsWith('-') ? (n[1..], true) : (n, false)).ToList();
+
+    /// <summary><see cref="Order(JsonNode?)"/> of a parameter as a request carries it: a list as its JSON text.</summary>
+    public static IReadOnlyList<(string Field, bool Descending)> Order(string? order)
+        => Order(order?.StartsWith('[') == true ? JsonNode.Parse(order) : order is null ? null : JsonValue.Create(order));
+
+    /// <summary>The definition check of <c>order</c>.</summary>
+    public static void CheckOrder(JsonObject? parameters, List<DefinitionFieldError> errors)
+    {
+        if (parameters?["order"] is not { } node) return;
+        if (Order(node) is not { Count: > 0 and <= MaxOrder } fields || fields.Any(f => !RecordSql.IsName(f.Field)))
+            errors.Add(new("/order", "invalid-name", "Def_Err_Key", $"parameters.order is a field name, with - in front for the largest first, or a list of 1 to {MaxOrder} of them."));
+    }
 
     public const int MaxFirst = 5;
 

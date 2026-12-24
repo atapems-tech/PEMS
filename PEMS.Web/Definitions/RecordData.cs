@@ -621,7 +621,8 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         }
 
         var sorts = request.Grid.Sort.Count > 0 ? request.Grid.Sort : Names("sort").Select(s => new GridSort(s.TrimStart('-'), s.StartsWith('-'))).ToList();
-        var order = request.Grid.Sort.Count > 0 ? [] : RecordOrderBy.Sql(type, request.Parameters.GetValueOrDefault(RecordOrderBy.Parameter), hidden);   // SCRUM-1069: the default order by an expression comes first
+        var defaultOrder = RecordOrderBy.Sql(type, request.Parameters.GetValueOrDefault(RecordOrderBy.Parameter), hidden);
+        var order = request.Grid.Sort.Count > 0 ? [] : defaultOrder.ToList();   // SCRUM-1069: the default order by an expression comes first
         foreach (var s in sorts.Take(5))
         {
             if (request.Grid.Sort.Count == 0 && LabelSort(s.Field) is { } label)   // SCRUM-1250 (wave 2): only a default sort names a field of a looked-up record
@@ -648,8 +649,8 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         order = WithId(order, RecordSql.Sys(type, "id"));   // deterministic paging: a page never repeats a row
 
         var from = cap is { } capRows
-            ? RecordReadColumns.CappedFrom(type, capRows, fixedSql, string.Join(", ", WithId(Names("sort").Where(s => !hidden.Contains(s.TrimStart('-')) && fields.Contains(s.TrimStart('-')))
-                .Select(s => RecordFields.Shown(type, s.TrimStart('-'), shownIn) + (s.StartsWith('-') ? " DESC" : " ASC")), RecordSql.Sys(type, "id"))), filter.Sql)
+            ? RecordReadColumns.CappedFrom(type, capRows, fixedSql, string.Join(", ", WithId(defaultOrder.Concat(Names("sort").Where(s => !hidden.Contains(s.TrimStart('-')) && fields.Contains(s.TrimStart('-')))
+                .Select(s => RecordFields.Shown(type, s.TrimStart('-'), shownIn) + (s.StartsWith('-') ? " DESC" : " ASC"))), RecordSql.Sys(type, "id"))), filter.Sql)
             : $" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}";
         var total = Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT COUNT(*)" + from + ";", parameters, ct), CultureInfo.InvariantCulture);
         List<Dictionary<string, object?>> rows;
@@ -776,10 +777,11 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
     {
         var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
-        foreach (var k in new[] { "value", "label", "order" })   // SCRUM-1009: order, the field that orders the options (for example sortOrder)
-            if (parameters?[k] is { } n && !RecordSql.IsName(k == "order" ? OptionInputs.OrderField(EntityJson.Str(n)) : EntityJson.Str(n))
-                && !(k != "order" && EntityLabel.IsTemplate(EntityJson.Str(n)) && RecordLookups.IsLabel(EntityJson.Str(n)) && RecordLookups.Names(EntityJson.Str(n)!).All(RecordSql.IsName)))   // SCRUM-1250 (wave 2, P7)
-                errors.Add(new("/" + k, "invalid-name", "Def_Err_Key", k == "order" ? "parameters.order is a field name, with - in front for the largest first." : $"parameters.{k} is a field name, or a template of field names such as \"{{name}} ({{state}})\"."));
+        OptionInputs.CheckOrder(parameters, errors);   // SCRUM-1009: order, the field that orders the options (for example sortOrder)
+        foreach (var k in new[] { "value", "label" })
+            if (parameters?[k] is { } n && !RecordSql.IsName(EntityJson.Str(n))
+                && !(EntityLabel.IsTemplate(EntityJson.Str(n)) && RecordLookups.IsLabel(EntityJson.Str(n)) && RecordLookups.Names(EntityJson.Str(n)!).All(RecordSql.IsName)))   // SCRUM-1250 (wave 2, P7)
+                errors.Add(new("/" + k, "invalid-name", "Def_Err_Key", $"parameters.{k} is a field name, or a template of field names such as \"{{name}} ({{state}})\"."));
         if (parameters?["activeOnly"] is { } a && !(a is JsonValue av && av.TryGetValue<bool>(out _))) errors.Add(new("/activeOnly", "wrong-type", "Def_Err_Type", "activeOnly is true or false."));
         if (parameters?["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
         else if (parameters?["where"] is JsonObject whereShape && !RecordFilter.IsWhere(whereShape)) errors.Add(new("/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape));
@@ -814,14 +816,12 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
     /// rows of <paramref name="filterSql"/>, in the order field's order, then the label's, then the id's; <paramref name="distinct"/> reads each set of values once (its order is then
     /// the order field when the options read it, and the columns).
     /// </summary>
-    public static string OptionsSql(RecordType type, IReadOnlyList<string> columns, string filterSql, string? orderColumn, IReadOnlyList<string> labelColumns, bool distinct, int limit = MaxOptions, bool descending = false)
+    public static string OptionsSql(RecordType type, IReadOnlyList<string> columns, string filterSql, IReadOnlyList<(string Column, bool Descending)> order, IReadOnlyList<string> labelColumns, bool distinct, int limit = MaxOptions)
     {
-        var direction = descending ? " DESC" : "";
-        if (!distinct)
-            return $"SELECT TOP ({limit}) {string.Join(", ", columns)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY {string.Join(", ", new[] { orderColumn }.OfType<string>().Select(c => c + direction).Concat(labelColumns).Append(RecordSql.Sys(type, "id")))};";
-        // a distinct read orders by what it selects only
-        var ordered = orderColumn is not null && columns.Contains(orderColumn, StringComparer.Ordinal) ? new[] { orderColumn }.Concat(labelColumns) : labelColumns;
-        return $"SELECT DISTINCT TOP ({limit}) {string.Join(", ", columns)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY {string.Join(", ", ordered.Concat(columns).Where(c => c != "NULL").Distinct(StringComparer.Ordinal).Select(c => c == orderColumn ? c + direction : c))};";
+        // the database takes a column once in an order; a distinct read orders by what it selects only
+        var ordered = order.Where(o => !distinct || columns.Contains(o.Column, StringComparer.Ordinal)).Concat(labelColumns.Concat(distinct ? columns : [RecordSql.Sys(type, "id")]).Select(c => (Column: c, Descending: false)))
+            .Where(o => o.Column != "NULL").DistinctBy(o => o.Column, StringComparer.Ordinal).Select(o => o.Column + (o.Descending ? " DESC" : ""));
+        return $"SELECT {(distinct ? "DISTINCT " : "")}TOP ({limit}) {string.Join(", ", columns)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY {string.Join(", ", ordered)};";
     }
 
     /// <summary>SCRUM-1250 (wave 2, P7): one option of a read row: a template label drops its empty parts (as a lookup label), a template value keeps every part where it stands (a composite key).</summary>
@@ -840,15 +840,14 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         if (!may) return [];
         var value = request.Parameters.GetValueOrDefault("value") ?? "id";
         var label = request.Parameters.GetValueOrDefault("label") ?? type.TitleField ?? "id";
-        var order = OptionInputs.OrderField(request.Parameters.GetValueOrDefault("order"));
-        var descending = request.Parameters.GetValueOrDefault("order")?.StartsWith('-') == true;
+        var order = OptionInputs.Order(request.Parameters.GetValueOrDefault("order"));
         var limit = int.TryParse(request.Parameters.GetValueOrDefault("limit"), out var most) ? Math.Clamp(most, 1, MaxOptions) : RecordOptionRows.Of(request.Parameters);
-        if (RecordFields.Unknown(type, Reads(value).Concat(Reads(label)).Concat(order is null ? [] : [order])) is { } unknown) throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");
+        if (RecordFields.Unknown(type, Reads(value).Concat(Reads(label)).Concat(order.Select(o => o.Field))) is { } unknown) throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");
         // SCRUM-1263: a value field the reader may not read gives no options; a hidden label or order falls back to the id
         var hidden = type.HiddenFrom(request.Roles);
         if (Reads(value).Any(hidden.Contains)) return [];
         if (hidden.Contains(label)) label = "id";
-        if (order is not null && hidden.Contains(order)) order = null;
+        var orderColumns = order.Where(o => !hidden.Contains(o.Field)).Select(o => (RecordSql.Column(type, o.Field), o.Descending)).ToList();
         var first = request.Parameters.GetValueOrDefault("first");
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
@@ -866,11 +865,11 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
             // SCRUM-1250 (wave 2, P7): every field the value and the label read, once; the label's fields as a Persian reader sees them, a hidden one empty
             var names = Reads(value).Concat(Reads(label)).Distinct(StringComparer.Ordinal).ToList();
             string Read(string n) => hidden.Contains(n) ? "NULL" : Reads(value).Contains(n) ? RecordSql.Column(type, n) : RecordFields.Shown(type, n, request.Culture);
-            var wide = OptionsSql(type, names.Select(Read).ToList(), filter.Sql, order is null ? null : RecordSql.Column(type, order), Reads(label).Where(n => !hidden.Contains(n)).Select(Read).ToList(), distinct, limit, descending);
+            var wide = OptionsSql(type, names.Select(Read).ToList(), filter.Sql, orderColumns, Reads(label).Where(n => !hidden.Contains(n)).Select(Read).ToList(), distinct, limit);
             return OptionInputs.WithFirst(first, (await RecordDb.RowsAsync(db, wide, parameters, names, ct)).Select(r => Option(value, label, r)).ToList());
         }
         var shown = RecordFields.Shown(type, label, request.Culture);   // SCRUM-1003: the Persian twin of the label for a Persian reader
-        var sql = $"SELECT TOP ({limit}) {RecordSql.Column(type, value)}, {shown} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {(order is null ? "" : RecordSql.Column(type, order) + (descending ? " DESC, " : ", "))}{shown}, {RecordSql.Sys(type, "id")};";
+        var sql = OptionsSql(type, [RecordSql.Column(type, value), shown], filter.Sql, orderColumns, [shown], distinct: false, limit);
         var rows = await RecordDb.RowsAsync(db, sql, parameters, ["value", "label"], ct);
         return OptionInputs.WithFirst(first, rows.Select(r => new FieldOption { Value = EntityJson.Show(r["value"]), Label = TranslatableText.Literal(EntityJson.Show(r["label"])) }).ToList());
     }
@@ -1333,7 +1332,8 @@ public static class RecordSchemaApplier
         names.AddRange(EntityJson.Names(parameters["search"]).Select(n => RecordGridProvider.LabelSort(n)?.Lookup ?? n));   // SCRUM-1250 (G5): lookup.property names the lookup
         names.AddRange(EntityJson.Names(parameters["required"]));
         if (parameters["rowsFrom"] is JsonObject rowsFrom) names.AddRange(EntityJson.Names(rowsFrom["columns"]));   // SCRUM-1250 (G7)
-        foreach (var k in new[] { "value", "label", "field", "order" }) if (EntityJson.Str(parameters[k]) is { } n) names.AddRange(k is "value" or "label" ? RecordLookups.Names(n) : [n]);   // SCRUM-1250 (wave 2, P7): a template names its fields
+        foreach (var k in new[] { "value", "label", "field" }) if (EntityJson.Str(parameters[k]) is { } n) names.AddRange(k is "value" or "label" ? RecordLookups.Names(n) : [n]);   // SCRUM-1250 (wave 2, P7): a template names its fields
+        names.AddRange(OptionInputs.Order(parameters["order"]).Select(o => o.Field));
         if (parameters["exclude"] is JsonObject excluded) names.AddRange(RecordWhere.FieldNames(new JsonObject { [RecordWhere.NotExists] = excluded.DeepClone() }));
         names.AddRange(RecordAggregateProvider.GroupNames(parameters["groupBy"]));   // SCRUM-1009: one or two group fields
         names.AddRange(EntityJson.Names(parameters["filterable"]));   // SCRUM-1204
