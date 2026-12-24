@@ -33,21 +33,23 @@ public sealed record OptionSearch(string? Text, int Page = 1, IReadOnlyCollectio
     public IReadOnlyList<FieldOption> Of(IReadOnlyList<FieldOption> all)
         => all.Where(o => Values?.Contains(o.Value) ?? Words.All(w => o.Label.Resolve(CultureInfo.CurrentUICulture).Contains(w, StringComparison.CurrentCultureIgnoreCase))).Skip(Skip).Take(Rows - Skip).ToList();
 
-    /// <summary>The search as conditions on the rows of a model: every word in one of the <paramref name="label"/> columns, or the value one of the asked.</summary>
-    public void Narrow(RecordFilter filter, RecordType type, string value, IReadOnlyList<string> label)
+    /// <summary>The search as conditions on the rows of a model: every word in one of the <paramref name="label"/> columns, or the value one of the asked. Returns the rows to read.</summary>
+    public int Narrow(RecordFilter filter, RecordType type, string value, IReadOnlyList<string> label)
     {
         if (Values is not null)
         {
             var field = RecordFields.Of(type, value)!;
-            var asked = Values.Select(v => field.IsText ? v : RecordValues.Convert(field, v, null)).Where(v => v is not (null or EntityJson.NotConvertible)).Select(filter.Param).ToList();
-            filter.Add(asked.Count == 0 ? "1 = 0" : $"{RecordSql.Column(type, value)} IN ({string.Join(", ", asked)})");
-            return;
+            var asked = Values.Select(v => field.IsText ? v : RecordValues.Convert(field, v, null)).Where(v => v is not (null or EntityJson.NotConvertible)).ToList();
+            if (asked.Count == 0) filter.Add("1 = 0");
+            else filter.Among(RecordSql.Column(type, value), asked);
+            return Rows;
         }
         foreach (var word in Words)
         {
             var like = filter.Param(RecordSql.Like(word, true, true));
             filter.Add(label.Count == 0 ? "1 = 0" : "(" + string.Join(" OR ", label.Select(c => $"CAST({c} AS nvarchar(4000)) LIKE {like} ESCAPE '\\'")) + ")");
         }
+        return Rows;
     }
 
     /// <summary>The same over the rows of an entity; <paramref name="shown"/> are the related properties the label reads.</summary>

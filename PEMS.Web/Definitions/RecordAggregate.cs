@@ -125,32 +125,8 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         }
         foreach (var d in derived)
         {
-            if (d.Function == "expr")   // SCRUM-1209: an expression over the group's values, the measures before it and a settings row
-            {
-                IReadOnlyDictionary<string, object?>? settingsRow = null;
-                var missing = d.Settings is { } settingsKey && (settings is null || !settings.TryGetValue(settingsKey, out settingsRow));
-                var compiled = !missing && ExpressionCompiler.TryCompile(d.Expr ?? "", out var c, out _, ExprRoots) ? c : null;
-                var shownSettings = settingsRow is null ? new Dictionary<string, object?>() : RecordRules.Shown(settingsRow);
-                foreach (var r in result)
-                {
-                    object? value = null;
-                    if (compiled is not null)
-                        try
-                        {
-                            value = compiled.Evaluate(new ExpressionContext(new Dictionary<string, object?>
-                                { ["measures"] = new Dictionary<string, object?>(r, StringComparer.Ordinal), ["settings"] = shownSettings }, DateTime.Today)) switch
-                            {
-                                double n when double.IsFinite(n) => Math.Round((decimal)n, 6),
-                                bool b => b,
-                                string t => t,
-                                _ => null,
-                            };
-                        }
-                        catch (ExpressionException) { value = null; }
-                        catch (OverflowException) { value = null; }
-                    r[d.Name] = value;
-                }
-            }
+            if (d.Function == "expr")
+                AddExpression(result, d, settings);
             else if (d.Function == "share")
             {
                 var total = result.Sum(r => Num(r.GetValueOrDefault(d.Of)) ?? 0m);
@@ -161,6 +137,26 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
                     r[d.Name] = Num(r.GetValueOrDefault(d.Of)) is { } top && Num(r.GetValueOrDefault(d.By!)) is { } bottom && bottom != 0m ? (object?)Math.Round(top / bottom, 6) : null;
         }
         return result;
+    }
+
+    // SCRUM-1209: an expression over the group's values, the measures before it and a settings row; empty when it does not work out or the settings row is missing
+    private static void AddExpression(List<Dictionary<string, object?>> rows, DerivedMeasure measure, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? settings)
+    {
+        IReadOnlyDictionary<string, object?>? settingsRow = null;
+        var missing = measure.Settings is { } key && (settings is null || !settings.TryGetValue(key, out settingsRow));
+        var compiled = !missing && ExpressionCompiler.TryCompile(measure.Expr ?? "", out var c, out _, ExprRoots) ? c : null;
+        var shown = settingsRow is null ? new Dictionary<string, object?>() : RecordRules.Shown(settingsRow);
+        foreach (var row in rows) row[measure.Name] = compiled is null ? null : Worked(compiled, new(row, StringComparer.Ordinal), shown);
+    }
+
+    private static object? Worked(CompiledExpression expression, Dictionary<string, object?> measures, IReadOnlyDictionary<string, object?> settings)
+    {
+        try
+        {
+            var value = expression.Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["measures"] = measures, ["settings"] = settings }, DateTime.Today));
+            return value is double n ? double.IsFinite(n) ? Math.Round((decimal)n, 6) : null : value is bool or string ? value : null;
+        }
+        catch (Exception ex) when (ex is ExpressionException or OverflowException) { return null; }
     }
 
     private static decimal? Num(object? v) => v switch
@@ -191,7 +187,8 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
             errors.Add(new("/emptyMonths", "wrong-type", "Def_Err_Type", "emptyMonths is true or false, with bucket \"month\" and without months: a month without rows between the first and the last one counts 0."));
         if (parameters?["months"] is { } monthsNode && (parameters["bucket"] is null || !(monthsNode is JsonValue mo && mo.TryGetValue<int>(out var months) && months is >= 1 and <= EntityAggregateProvider.MaxMonths)))
             errors.Add(new("/months", "range", "Def_Err_Range", $"months is a whole number from 1 to {EntityAggregateProvider.MaxMonths}, with bucket \"month\": the last months up to the current one, a month without rows counting 0."));
-        if (parameters?["maxRows"] is { } mr && !(mr is JsonValue mv && mv.TryGetValue<int>(out var max) && max is >= 1 and <= EntityAggregateProvider.AbsoluteMaxRows)) errors.Add(new("/maxRows", "range", "Def_Err_Range", $"maxRows is a whole number from 1 to {EntityAggregateProvider.AbsoluteMaxRows}."));
+        if (parameters?["maxRows"] is { } mr && !(mr is JsonValue mv && mv.TryGetValue<int>(out var max) && max is >= 1 and <= EntityAggregateProvider.AbsoluteMaxRows))
+            errors.Add(new("/maxRows", "range", "Def_Err_Range", $"maxRows is a whole number from 1 to {EntityAggregateProvider.AbsoluteMaxRows}."));
         if (parameters?["measures"] is not JsonArray measures || measures.Count is 0 or > MaxMeasures) { errors.Add(new("/measures", "required", "Def_Err_Required", $"measures is a list of 1 to {MaxMeasures} aggregates.")); return errors; }
         var names = new HashSet<string>(groups, StringComparer.Ordinal);
         var measured = new HashSet<string>(StringComparer.Ordinal);   // the plain measures a share or ratio may name
@@ -230,8 +227,10 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         }
         if (parameters["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
         foreach (var problem in RecordChildPick.Check(parameters["with"])) errors.Add(new("/with", "wrong-type", "Def_Err_Type", problem));   // SCRUM-1250 (wave 2c)
-        if (parameters["limit"] is { } lim && !(lim is JsonValue lv && lv.TryGetValue<int>(out var limit) && limit is >= 1 and <= 1000)) errors.Add(new("/limit", "range", "Def_Err_Range", "limit is a whole number from 1 to 1000: the groups kept after the sort."));
-        if (parameters["sort"] is { } srt && (srt is not JsonArray sa || sa.Count is 0 or > 3 || EntityJson.Names(sa).Any(n => !RecordSql.IsName(n.TrimStart('-'))))) errors.Add(new("/sort", "invalid-name", "Def_Err_Key", "sort is a list of up to 3 group or measure names, a leading - for descending: the order when the request asks for none."));
+        if (parameters["limit"] is { } lim && !(lim is JsonValue lv && lv.TryGetValue<int>(out var limit) && limit is >= 1 and <= 1000))
+            errors.Add(new("/limit", "range", "Def_Err_Range", "limit is a whole number from 1 to 1000: the groups kept after the sort."));
+        if (parameters["sort"] is { } srt && (srt is not JsonArray sa || sa.Count is 0 or > 3 || EntityJson.Names(sa).Any(n => !RecordSql.IsName(n.TrimStart('-')))))
+            errors.Add(new("/sort", "invalid-name", "Def_Err_Key", "sort is a list of up to 3 group or measure names, a leading - for descending: the order when the request asks for none."));
         if (parameters["filterable"] is { } fl && (fl is not JsonArray || EntityJson.Names(fl).Any(n => !RecordSql.IsName(n))))   // SCRUM-1204
             errors.Add(new("/filterable", "invalid-name", "Def_Err_Key", "filterable is a list of the field names a page may filter (f.{field})."));
         RecordLookups.Check(parameters, groups, "groupBy fields", errors);   // SCRUM-1028: the label of a lookup group
@@ -248,7 +247,8 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         var (groups, allNodes, valueFields, filterable) = reads;
         if (groups.Count > 2) throw new GridQueryException("groupBy names at most two fields");
         var measureNodes = allNodes.Where(m => !Derived.Contains(EntityJson.Str(m["fn"]) ?? "")).ToList();
-        var derived = allNodes.Where(m => Derived.Contains(EntityJson.Str(m["fn"]) ?? "")).Select(m => new DerivedMeasure(EntityJson.Str(m["name"])!, EntityJson.Str(m["fn"])!, EntityJson.Str(m["of"]) ?? "", EntityJson.Str(m["by"]), EntityJson.Str(m["expr"]), EntityJson.Str(m["settings"]))).ToList();
+        var derived = allNodes.Where(m => Derived.Contains(EntityJson.Str(m["fn"]) ?? ""))
+            .Select(m => new DerivedMeasure(EntityJson.Str(m["name"])!, EntityJson.Str(m["fn"])!, EntityJson.Str(m["of"]) ?? "", EntityJson.Str(m["by"]), EntityJson.Str(m["expr"]), EntityJson.Str(m["settings"]))).ToList();
         if (RecordFields.Unknown(type, groups.Concat(valueFields)) is { } unknown) throw new GridQueryException($"'{unknown}' is not a field of {type.Key}.");
         var bucket = BucketOf(request.Parameters);   // SCRUM-1250 (E6)
         if (bucket is not null && groups.Count == 1 && RecordFields.Of(type, groups[0]) is not { Type: "date" or "datetime" }) throw new GridQueryException($"'{groups[0]}' is not a date field of {type.Key}: a month bucket groups a date.");

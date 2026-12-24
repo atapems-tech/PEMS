@@ -154,6 +154,13 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
 
     public void Add(string condition) => _conditions.Add(condition);
 
+    /// <summary>SCRUM-1384: the column holds one of the values, any number of them: a list longer than the parameters of a statement is one parameter, read by the database.</summary>
+    public void Among(string column, IReadOnlyCollection<object?> values)
+    {
+        string AsOne() => $"SELECT [value] FROM OPENJSON({Param(new JsonArray(values.Select(v => (JsonNode?)RowsPipelineStages.Text(v)).ToArray()).ToJsonString())})";
+        Add($"{column} IN ({(values.Count <= MaxListed ? string.Join(", ", values.Select(Param)) : AsOne())})");
+    }
+
     /// <summary>SCRUM-1250 (P8): the target model of each lookup a path of the where goes through (<see cref="RecordWhere.PrepareAsync"/>); null for a where without paths.</summary>
     public IReadOnlyDictionary<string, RecordType>? Targets { get; set; }
 
@@ -259,9 +266,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
             case "in":
                 var items = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
                 if (items.Length == 0) throw new GridQueryException("in takes at least one value.");
-                var listed = items.Select(i => field.IsText ? i : Value(i));
-                // SCRUM-1384: a list longer than the parameters of a statement is one parameter, read by the database
-                Add($"{column} IN ({(items.Length <= MaxListed ? string.Join(", ", listed.Select(Param)) : $"SELECT [value] FROM OPENJSON({Param(new JsonArray(listed.Select(i => (JsonNode?)RowsPipelineStages.Text(i)).ToArray()).ToJsonString())})")})"); break;
+                Among(column, items.Select(i => field.IsText ? i : Value(i)).ToList()); break;
             case "range":
                 var parts = f.Value.Split("..");
                 if (parts.Length != 2) throw new GridQueryException("range is from..to.");
@@ -584,12 +589,10 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         Task<RecordShownColumns.Column?> CountedAsync(string name)
             => RecordShownColumns.OfAsync(scope.ServiceProvider, type, counted, labelled, name, open, request.Roles, request.UserName, request.Culture, n => Asked(request, n), parameters, ct);
         // SCRUM-1384: or a computed column or a composed label the database can work out
-        JsonArray? List(string key) => JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]") as JsonArray;
         async Task<(string Sql, SqlKind Kind)?> GivenAsync(string name)
             => fields.Contains(name) ? (labelled ?? []).Concat(counted ?? []).Any(o => EntityJson.Str((o as JsonObject)?["name"]) == name) ? null : hidden.Contains(name) ? ("NULL", SqlKind.Nothing) : RecordComputedSql.Field(RecordFields.Of(type, name)!, Read(name))
                 : await LabelSqlAsync(name) is { } text ? (text, SqlKind.Text) : await CountedAsync(name) is { } number ? RecordComputedSql.Field(number.Field, number.Sql) : null;
-        var reckoned = new RecordComputedSql(List("labels"), List("computed"), CultureInfo.CurrentUICulture.Name, GivenAsync,
-            () => RecordComputedSql.ContextAsync(scope.ServiceProvider, db, (List("computed") ?? []).OfType<JsonObject>(), request.Roles, request.UserName, ct));
+        var reckoned = new RecordComputedSql(request.Parameters, CultureInfo.CurrentUICulture.Name, GivenAsync, columns => RecordComputedSql.ContextAsync(scope.ServiceProvider, db, columns, request.Roles, request.UserName, ct));
         async Task<RecordShownColumns.Column?> ShownAsync(string name) => cap is not null || fields.Contains(Source(name), StringComparer.OrdinalIgnoreCase) ? null
             : await CountedAsync(Source(name)) ?? await reckoned.OfAsync(Source(name));
         // SCRUM-1086 (ERP finish B3): else a column worked out after the read: the list is then narrowed and ordered in memory (RecordWholeList)
@@ -869,8 +872,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         var distinct = request.Parameters.GetValueOrDefault("distinct") is "true";
         if (request.Search is { } search)   // SCRUM-1384
         {
-            search.Narrow(filter, type, value, Reads(label).Where(n => !hidden.Contains(n)).Select(n => RecordFields.Shown(type, n, request.Culture)).ToList());
-            limit = search.Rows;
+            limit = search.Narrow(filter, type, value, Reads(label).Where(n => !hidden.Contains(n)).Select(n => RecordFields.Shown(type, n, request.Culture)).ToList());
             if (JsonNode.Parse(request.Parameters.GetValueOrDefault(RecordLookupPaths.Property) ?? "null") is { } asPath && RecordLookupPaths.IsPath(asPath) && RecordLookupPaths.ParentOf(type) is not null)
                 return await RecordLookupPaths.FoundAsync(scope.ServiceProvider, db, type, asPath, value, label, filter.Sql, parameters, request, limit, ct);
         }

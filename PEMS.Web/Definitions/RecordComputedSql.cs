@@ -10,12 +10,17 @@ namespace PEMS.Web.Definitions;
 /// column shows: what its expression gives over the fields, lookups and counts of the row and the columns before it, then its <c>texts</c>. A column the database cannot work out (a gate, a function
 /// without a SQL form) is null here, and the list is narrowed after it is read (<see cref="RecordWholeList"/>).
 /// </summary>
+/// <param name="parameters">The parameters of the grid: its <c>computed</c> columns and its <c>labels</c>.</param>
 /// <param name="given">The value of a field, a lookup or a count of the row, or null when the row has no such name that the database knows.</param>
 /// <param name="contextAsync">The user, the site, the clock and the permissions the expressions ask (<see cref="ContextAsync"/>), read once and only when a computed column is asked.</param>
-public sealed class RecordComputedSql(JsonArray? labels, JsonArray? computed, string? culture, Func<string, Task<(string Sql, SqlKind Kind)?>> given, Func<Task<ExpressionContext>> contextAsync)
+public sealed class RecordComputedSql(IReadOnlyDictionary<string, string?> parameters, string? culture, Func<string, Task<(string Sql, SqlKind Kind)?>> given,
+    Func<IEnumerable<JsonObject>, Task<ExpressionContext>> contextAsync)
 {
-    private readonly List<JsonObject> _computed = (computed ?? []).OfType<JsonObject>().ToList();
+    private readonly List<JsonObject> _computed = List(parameters, "computed"), _labels = List(parameters, "labels");
     private ExpressionContext? _context;
+
+    private static List<JsonObject> List(IReadOnlyDictionary<string, string?> parameters, string key)
+        => (JsonNode.Parse(parameters.GetValueOrDefault(key) ?? "[]") as JsonArray ?? []).OfType<JsonObject>().ToList();
 
     /// <summary>The column of that name as a filter and a sort compare it; null when it has no value in the database.</summary>
     public async Task<RecordShownColumns.Column?> OfAsync(string name)
@@ -32,7 +37,7 @@ public sealed class RecordComputedSql(JsonArray? labels, JsonArray? computed, st
         var at = before - 1;
         while (at >= 0 && !Named(_computed[at])) at--;
         if (at >= 0) return await ComputedAsync(_computed[at], at);
-        if ((labels ?? []).OfType<JsonObject>().LastOrDefault(Named) is { } label) return await LabelAsync(EntityJson.Str(label["template"]) ?? "");
+        if (_labels.LastOrDefault(Named) is { } label) return await LabelAsync(EntityJson.Str(label["template"]) ?? "");
         return added ? null : await given(name);
     }
 
@@ -43,7 +48,7 @@ public sealed class RecordComputedSql(JsonArray? labels, JsonArray? computed, st
         foreach (var name in expression!.Reads("row", out _)) values[name] = await ValueAsync(name, at);
         try
         {
-            var value = expression.ToSqlValue(name => values.GetValueOrDefault(name), _context ??= await contextAsync());
+            var value = expression.ToSqlValue(name => values.GetValueOrDefault(name), _context ??= await contextAsync(_computed));
             return (Shown(column, value.Sql, value.Kind), column["texts"] is null ? value.Kind : SqlKind.Text);
         }
         catch (ExpressionException) { return null; }

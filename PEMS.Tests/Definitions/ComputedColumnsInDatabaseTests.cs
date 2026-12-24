@@ -64,11 +64,11 @@ public sealed class ComputedColumnsInDatabaseTests
     public async Task The_status_the_delay_and_the_discipline_of_the_document_lists_are_compared_in_the_database(string source, string[] names)
     {
         var parameters = ShippedDefinitions.Load("data-source", source)["payload"]!["parameters"]!;
-        var columns = new RecordComputedSql(null, parameters["computed"] as JsonArray, "fa", name => Task.FromResult<(string, SqlKind)?>(name switch
+        var columns = new RecordComputedSql(new Dictionary<string, string?> { ["computed"] = parameters["computed"]!.ToJsonString() }, "fa", name => Task.FromResult<(string, SqlKind)?>(name switch
         {
             "planned-date" or "actual-date" => RecordComputedSql.Field(new RecordField(name, "date", null, false, 18, 2, false, false, null, null, null, null, null, null), "[" + name + "]"),
             "frozen" => ("[frozen]", SqlKind.YesNo), "status" or "disciplineName" => ("[" + name + "]", SqlKind.Text), _ => null,
-        }), () => Task.FromResult(new ExpressionContext(new Dictionary<string, object?>(), Now)));
+        }), _ => Task.FromResult(new ExpressionContext(new Dictionary<string, object?>(), Now)));
         foreach (var name in names) Assert.NotNull(await columns.OfAsync(name));
         Assert.Equal("decimal", (await columns.OfAsync("delayDays"))!.Field.Type);
     }
