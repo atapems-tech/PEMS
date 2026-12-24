@@ -446,6 +446,16 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             ? LabelOrderSql(type, lookup, viaTarget, field, null) : null;
     }
 
+    /// <summary>SCRUM-1080: the order with the id last, once: SQL Server refuses a column that stands twice in an ORDER BY (error 169), so a sort that names the id keeps its own place and direction. Pure.</summary>
+    public static List<string> WithId(IEnumerable<string> order, string idColumn)
+    {
+        var list = order.ToList();
+        var first = list.FindIndex(o => o.StartsWith(idColumn + " ", StringComparison.OrdinalIgnoreCase));
+        if (first < 0) list.Add(idColumn + " ASC");
+        else for (var i = list.Count - 1; i > first; i--) if (list[i].StartsWith(idColumn + " ", StringComparison.OrdinalIgnoreCase)) list.RemoveAt(i);
+        return list;
+    }
+
     /// <summary>The field a sort names: the field its second name ("as") stands for, else the field of that very name (the second name stands for a looked-up label), else none.</summary>
     public static string? SortField(IReadOnlyList<string> fields, string source, string asked)
         => fields.FirstOrDefault(n => string.Equals(n, source, StringComparison.OrdinalIgnoreCase)) ?? fields.FirstOrDefault(n => string.Equals(n, asked, StringComparison.OrdinalIgnoreCase));
@@ -537,11 +547,11 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             if (hidden.Contains(name)) continue;   // SCRUM-1263: the order of a hidden field would show its values
             order.Add(RecordFields.Shown(type, name, shownIn) + (s.Descending ? " DESC" : " ASC"));
         }
-        order.Add(RecordSql.Sys(type, "id") + " ASC");   // deterministic paging: a page never repeats a row
+        order = WithId(order, RecordSql.Sys(type, "id"));   // deterministic paging: a page never repeats a row
 
         var from = cap is { } capRows
-            ? RecordReadColumns.CappedFrom(type, capRows, fixedSql, string.Join(", ", Names("sort").Where(s => !hidden.Contains(s.TrimStart('-')) && fields.Contains(s.TrimStart('-')))
-                .Select(s => RecordFields.Shown(type, s.TrimStart('-'), shownIn) + (s.StartsWith('-') ? " DESC" : " ASC")).Append(RecordSql.Sys(type, "id") + " ASC")), filter.Sql)
+            ? RecordReadColumns.CappedFrom(type, capRows, fixedSql, string.Join(", ", WithId(Names("sort").Where(s => !hidden.Contains(s.TrimStart('-')) && fields.Contains(s.TrimStart('-')))
+                .Select(s => RecordFields.Shown(type, s.TrimStart('-'), shownIn) + (s.StartsWith('-') ? " DESC" : " ASC")), RecordSql.Sys(type, "id"))), filter.Sql)
             : $" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}";
         var total = Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT COUNT(*)" + from + ";", parameters, ct), CultureInfo.InvariantCulture);
         List<Dictionary<string, object?>> rows;
