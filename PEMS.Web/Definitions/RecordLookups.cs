@@ -102,9 +102,9 @@ public static class RecordLookups
                 // SCRUM-1250 (ERP round 1): a chained lookup, and the right a label is read with
                 if (l["from"] is { } fromNode)
                 {
-                    var given = lookups.Take(i).OfType<JsonObject>().SelectMany(e => ((e["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? []).Append(EntityJson.Str(e["name"])));
+                    var given = lookups.Take(i).OfType<JsonObject>().SelectMany(e => ((e["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? []).Append(EntityJson.Str(e["name"]))).Append("id");   // SCRUM-1120: or the id of the row itself (another model or entity over the same table)
                     if (l["field"] is not null || EntityJson.Str(fromNode) is not { } from || !given.Contains(from, StringComparer.Ordinal))
-                        errors.Add(new($"/lookups/{i}/from", "unknown-field", "Def_Err_UnknownField", "from names an earlier lookup of this list, or one of its columns, whose value is the id of the row to label; it is given in place of field."));
+                        errors.Add(new($"/lookups/{i}/from", "unknown-field", "Def_Err_UnknownField", "from names an earlier lookup of this list, one of its columns, or id (the row itself), whose value is the id of the row to label; it is given in place of field."));
                     if (l["label"] is null) errors.Add(new($"/lookups/{i}/label", "required", "Def_Err_Required", "A lookup with from names its label."));
                 }
                 if (l["from"] is null ? l["target"] is not null : EntityJson.Str(l["target"]) is not { } target || !(RecordEntityLookups.EntityTarget.IsMatch(target) || RecordSql.IsTypeKey(target)))

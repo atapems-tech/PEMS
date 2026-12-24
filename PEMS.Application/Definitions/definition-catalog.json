@@ -1960,6 +1960,7 @@
       "advisory": { "description": { "en": "true: the check is shown but never fails the record.", "fa": "true: بررسی نشان داده می‌شود ولی رکورد را رد نمی‌کند." } }
     } },
     "record-checks.summary": { "type": "object", "description": { "en": "The one row of a summary.", "fa": "تنها ردیف یک خلاصه." }, "properties": {
+      "check": { "description": { "en": "The text of a failing check with {name} and {detail}; the detail alone when left out.", "fa": "متن یک بررسی ردشده با {name} و {detail}؛ بدون آن فقط جزئیات." } },
       "line": { "description": { "en": "The line of a case with {case} and {details}.", "fa": "خط یک حالت با {case} و {details}." } },
       "join": { "description": { "en": "The text between the details of a line.", "fa": "متن میان جزئیات یک خط." } },
       "lines": { "description": { "en": "The text between the lines.", "fa": "متن میان خط‌ها." } }

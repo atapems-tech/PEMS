@@ -54,7 +54,8 @@ public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : IGridDat
         if (request.Parameters.GetValueOrDefault("rows") == Tasks)
         {
             var employee = await db.Users.AsNoTracking().Where(u => u.UserName == request.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
-            var waiting = (await runtime.GetPendingTasksAsync(employee ?? 0, request.Roles.ToList())).Where(t => t.BusinessObjectType == kind).GroupBy(t => t.BusinessObjectId).Select(g => g.First());
+            if (employee is null) return ([], 0);   // a task is an employee's
+            var waiting = (await runtime.GetPendingTasksAsync(employee.Value, request.Roles.ToList())).Where(t => t.BusinessObjectType == kind).GroupBy(t => t.BusinessObjectId).Select(g => g.First());
             return Page(waiting.OrderBy(t => t.AssignedDate).ThenBy(t => t.BusinessObjectId).Select(t => new Dictionary<string, object?>(StringComparer.Ordinal) { ["id"] = t.BusinessObjectId, ["stage"] = t.StageName, ["since"] = t.AssignedDate }));
         }
 

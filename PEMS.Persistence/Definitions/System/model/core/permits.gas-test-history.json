@@ -27,7 +27,10 @@
         "write": true,
         "columns": {
           "gas-test": "GasTestId",
-          "from-status": "FromStatus",
+          "from-status": {
+            "column": "FromStatus",
+            "empty": ""
+          },
           "to-status": "ToStatus",
           "changed-by": "ChangedById",
           "changed-date": "ChangedDate",

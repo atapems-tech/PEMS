@@ -25,8 +25,10 @@ namespace PEMS.Web.Definitions;
 // Facts run in order; the where of one may hold param:id, param:record.<field>, param:user.employee, param:case.<name> and param:facts.<name>.<field> of an earlier fact (a value that is not there finds no
 // row). A fact is read whoever the reader is: the right to the record and the permission of the source decide. failed may be a list of { when, text }: the first that holds is the text.
 // It fails closed: a condition that cannot be worked out counts as asked, a check that cannot be worked out as failed.
-// A request may name a case (filter case): only that one is asked, also when its own "when" does not hold, and a record that is not there is refused, never passed.
-// "list" names another record-checks source whose record, facts, cases and checks this one uses. "summary": { "line": "{case}: {details}", "join": "; ", "lines": "\n" } answers one row
+// Only the facts that a check, a condition or another asked fact names are read.
+// A request may name a case (filter case): only that one is asked, also when its own "when" does not hold, and a record that is not there is refused, never passed. The record is then read under the
+// permission of the case (when the source names none), so who may do the action is told by the checks without the right to list the records.
+// "list" names another record-checks source whose record, facts, cases and checks this one uses. "summary": { "check": "{name}: {detail}", "line": "{case}: {details}", "join": "; ", "lines": "\n" } answers one row
 // instead: id (the record), passed, failed (how many) and text (one line per case with failing checks; a check with "advisory": true never fails the record).
 public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
 {
@@ -144,7 +146,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
         var failed = answers.Where(a => !a.Passed && !a.Advisory).ToList();
         string Part(string name, string otherwise) => EntityJson.Str(shape[name]) ?? otherwise;
         var lines = failed.GroupBy(a => a.Case).Select(g => Part("line", "{details}").Replace("{case}", g.First().CaseTitle ?? g.Key, StringComparison.Ordinal)
-            .Replace("{details}", string.Join(Part("join", "; "), g.Select(a => a.Detail)), StringComparison.Ordinal));
+            .Replace("{details}", string.Join(Part("join", "; "), g.Select(a => Part("check", "{detail}").Replace("{name}", a.Name, StringComparison.Ordinal).Replace("{detail}", a.Detail, StringComparison.Ordinal))), StringComparison.Ordinal));
         return new(StringComparer.Ordinal) { ["id"] = id, ["passed"] = failed.Count == 0, ["failed"] = failed.Count, ["text"] = string.Join(Part("lines", "\n"), lines) };
     }
 
@@ -160,14 +162,38 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
         return own;
     }
 
-    private static async Task<RecordType?> ReaderAsync(IServiceProvider services, JsonObject? shape, IReadOnlyCollection<string> roles, CancellationToken ct)
+    private static string? Asked(GridDataRequest request, string name)
+        => request.Grid.Filters.FirstOrDefault(f => string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value?.Trim() is { Length: > 0 } value ? value : null;
+
+    /// <summary>The permission the record is read under: the one of the source, else the one of the case the request names. Pure.</summary>
+    public static string? ReadUnder(JsonObject? shape, string? named)
+        => EntityJson.Str(shape?[RecordAccess.Permission]) ?? (named is null ? null
+            : EntityJson.Str((shape?["cases"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(c => EntityJson.Str(c["key"]) == named)?[RecordAccess.Permission]));
+
+    /// <summary>The names of the facts something asks for: a check, the condition of the list or of a case, or a fact that is asked for itself. Pure.</summary>
+    public static IReadOnlySet<string> Needed(IReadOnlyList<JsonObject> facts, params JsonNode?[] askers)
+    {
+        var needed = new HashSet<string>(StringComparer.Ordinal);
+        var texts = string.Concat(askers.Select(a => a?.ToJsonString(Plain)));
+        foreach (var fact in facts.Reverse())   // a fact names only facts before it
+        {
+            if (EntityJson.Str(fact["as"]) is not { } name || !Regex.IsMatch(texts, $@"\bfacts\.{name}\b")) continue;
+            needed.Add(name);
+            texts += fact.ToJsonString(Plain);
+        }
+        return needed;
+    }
+
+    private static readonly JsonSerializerOptions Plain = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    private static async Task<RecordType?> ReaderAsync(IServiceProvider services, JsonObject? shape, GridDataRequest request, CancellationToken ct)
         => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(shape?["recordType"]), ct) is { } type
-            ? await RecordAccess.ReaderAsync(services, type, EntityJson.Str(shape![RecordAccess.Permission]), roles, ct) : null;
+            ? await RecordAccess.ReaderAsync(services, type, ReadUnder(shape, Asked(request, "case")), request.Roles, ct) : null;
 
     public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        return await ReaderAsync(scope.ServiceProvider, await ShapeAsync(scope.ServiceProvider, request.Parameters, ct), request.Roles, ct) is not null;
+        return await ReaderAsync(scope.ServiceProvider, await ShapeAsync(scope.ServiceProvider, request.Parameters, ct), request, ct) is not null;
     }
 
     /// <summary>A row as the expressions read it: a date with its time as text, and a status or choice of an adopted table also as the table keeps it.</summary>
@@ -220,14 +246,13 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
 
     private async Task<(IReadOnlyList<object> Items, int Total)> RowsAsync(GridDataRequest request, CancellationToken ct)
     {
-        string? Filter(string name) => request.Grid.Filters.FirstOrDefault(f => string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value?.Trim();
-        var named = Filter("case") is { Length: > 0 } key ? key : null;
+        var named = Asked(request, "case");
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var shape = await ShapeAsync(services, request.Parameters, ct) ?? throw new GridQueryException("The list of checks is not set up.");
-        var type = await ReaderAsync(services, shape, request.Roles, ct) ?? throw new UnauthorizedAccessException();
+        var type = await ReaderAsync(services, shape, request, ct) ?? throw new UnauthorizedAccessException();
         var db = services.GetRequiredService<PEMSDbContext>();
-        if (!int.TryParse(Filter("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct) || await RecordFields.RowAsync(db, type, id, ct) is not { } row)
+        if (!int.TryParse(Asked(request, "id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct) || await RecordFields.RowAsync(db, type, id, ct) is not { } row)
             return named is null ? ([], 0) : throw new GridQueryException("The record the checks are about no longer exists.");
 
         var user = await db.Users.AsNoTracking().Where(u => u.UserName == request.UserName).Select(u => new { u.EmployeeId, u.IsActive }).FirstOrDefaultAsync(ct);
@@ -238,6 +263,8 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
         };
         // a fact that reads the case is read for every case, the others once
         var (facts, checks, cases) = ((shape["facts"] as JsonArray ?? []).OfType<JsonObject>().ToList(), shape["checks"] as JsonArray, (shape["cases"] as JsonArray ?? []).OfType<JsonObject>().ToList());
+        var needed = Needed(facts, checks, named is null ? shape["when"] : null, named is null ? shape["cases"] : null);
+        facts.RemoveAll(f => !needed.Contains(EntityJson.Str(f["as"])!));
         var ofCase = new HashSet<string>(StringComparer.Ordinal);
         foreach (var fact in facts)
             if (fact.ToJsonString() is var text && (text.Contains("param:case.", StringComparison.Ordinal) || ofCase.Any(f => text.Contains($"param:facts.{f}.", StringComparison.Ordinal)))) ofCase.Add(EntityJson.Str(fact["as"])!);

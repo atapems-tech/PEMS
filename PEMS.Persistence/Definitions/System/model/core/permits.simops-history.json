@@ -27,7 +27,10 @@
         "write": true,
         "columns": {
           "simops-conflict": "SimopsConflictId",
-          "from-status": "FromStatus",
+          "from-status": {
+            "column": "FromStatus",
+            "empty": ""
+          },
           "to-status": "ToStatus",
           "changed-by": "ChangedById",
           "changed-date": "ChangedDate",
@@ -101,7 +104,10 @@
     ],
     "access": {
       "everyone": [
-        "read"
+        "read",
+        "create",
+        "edit",
+        "steps"
       ],
       "derivedOff": [
         "create",
@@ -118,6 +124,11 @@
             "permission": "Permit.View"
           }
         ]
+      },
+      "gates": {
+        "create": {
+          "permission": "Simops.Create"
+        }
       }
     }
   }
