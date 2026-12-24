@@ -170,9 +170,7 @@
                         "en": "Requested by",
                         "fa": "درخواست‌دهنده"
                       },
-                      "width": 180,
-                      "sortable": false,
-                      "filterable": false
+                      "width": 180
                     },
                     {
                       "key": "requestedDate",

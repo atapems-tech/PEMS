@@ -246,9 +246,7 @@
                       "header": {
                         "en": "Employee",
                         "fa": "کارمند"
-                      },
-                      "sortable": false,
-                      "filterable": false
+                      }
                     },
                     {
                       "key": "assignedTo",

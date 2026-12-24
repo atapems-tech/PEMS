@@ -1207,3 +1207,6 @@ A page of one module may need a few values of a model its user may not open. The
 - **`over: "all"` of an entity grid overlap column** (`EntityGridOverlaps.cs`; test `MaintenanceCalendarShippedTests.cs`): the row is compared with every row the list holds (its where, parameters, filters and row
   scope), not only with the rows of the page; the others are read once more, without paging, only when the page does not hold the whole list. An unknown property of an overlap column is now refused at load. Used by
   `maintenance-calendar-items` and `calendar-my-work`.
+- **Sort and filter by a lookup column** (`RecordLabelColumns.cs`, `RecordLabelTemplates.cs`; test `RecordLabelTemplatesTests.cs`): the user's sort or filter of a record grid may name a lookup of the grid; the value
+  compared is the text the column shows, one plain label or a template (`"{FirstName} {LastName}"`, every part a text). It is refused when the reader may not see the label. So leave `sortable` and `filterable`
+  of such a column out. Used by `core.work-orders`, `core.work-orders-mine` and `core.work-requests`.

@@ -385,7 +385,7 @@ public static class RecordLookups
         return [.. found.Select(f => (int)f["id"]!)];
     }
 
-    private static async Task<Dictionary<int, object?>> LabelsAsync(PEMSDbContext db, RecordType target, string label, IReadOnlyList<int> ids, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
+    internal static async Task<Dictionary<int, object?>> LabelsAsync(PEMSDbContext db, RecordType target, string label, IReadOnlyList<int> ids, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
         var labels = new Dictionary<int, object?>();
         if (ids.Count == 0) return labels;
