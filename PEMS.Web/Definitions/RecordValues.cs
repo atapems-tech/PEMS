@@ -166,13 +166,7 @@ public static class RecordNumbering
     /// </summary>
     public static string ScopeWhere(RecordType type, RecordField field, IReadOnlyDictionary<string, object?> row, List<object?> parameters)
     {
-        if (field.NumberingScope is not { Count: > 0 } scope) return "";
-        return string.Concat(scope.Select(s =>
-        {
-            if (row.GetValueOrDefault(s) is null or "") return $" AND {RecordSql.Column(type, s)} IS NULL";
-            parameters.Add(row[s]);
-            return $" AND {RecordSql.Column(type, s)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}";
-        }));
+        return string.Concat((field.NumberingScope ?? []).Select(s => " AND " + RecordSql.Column(type, s) + (row.GetValueOrDefault(s) is null or "" ? " IS NULL" : " = " + RecordDb.Param(parameters, row[s]))));
     }
 
     /// <summary>The least number of digits of the sequence.</summary>

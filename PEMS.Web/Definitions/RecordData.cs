@@ -96,6 +96,13 @@ public static class RecordAccess
 /// <summary>Plain ADO.NET on the connection (and the running transaction) of the context, so a record write takes part in an <c>action.steps</c> transaction like an entity write.</summary>
 internal static class RecordDb
 {
+    /// <summary>Adds a value to the parameters of a statement; its name in the SQL.</summary>
+    public static string Param(List<object?> parameters, object? value)
+    {
+        parameters.Add(value);
+        return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture);
+    }
+
     public static async Task<T> RunAsync<T>(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, Func<DbCommand, Task<T>> body, CancellationToken ct)
     {
         if (!db.Database.IsSqlServer()) throw new GridQueryException("Record types need SQL Server.");
@@ -145,7 +152,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
 {
     private readonly List<string> _conditions = [];
 
-    public string Param(object? value) { parameters.Add(value); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+    public string Param(object? value) => RecordDb.Param(parameters, value);
 
     public string Sql => _conditions.Count == 0 ? "" : " WHERE " + string.Join(" AND ", _conditions);
 
