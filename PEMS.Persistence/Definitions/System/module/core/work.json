@@ -928,16 +928,42 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
           "parameters": {
-            "model": "WorkOrderDetail",
-            "action": "FailureModeOptions",
-            "value": "value",
-            "label": "label",
-            "args": {
-              "id": "param:id"
-            }
-          }
+            "recordType": "maintenance.failure-mode",
+            "value": "code",
+            "label": "{code} - {name}",
+            "order": "display-order",
+            "where": {
+              "is-active": true,
+              "equipment-class": {
+                "inTree": {
+                  "entity": "EquipmentClass",
+                  "parent": "ParentEquipmentClassId",
+                  "of": {
+                    "recordType": "assets.equipment",
+                    "field": "equipment-class",
+                    "where": {
+                      "exists": {
+                        "model": "work.work-order",
+                        "match": {
+                          "equipment": "id"
+                        },
+                        "where": {
+                          "id": "param:id"
+                        }
+                      }
+                    },
+                    "optional": true
+                  },
+                  "side": "up",
+                  "orEmpty": true
+                }
+              }
+            },
+            "permission": "WorkOrder.View"
+          },
+          "permission": "WorkOrder.View"
         }
       },
       "work-request-disciplines": {

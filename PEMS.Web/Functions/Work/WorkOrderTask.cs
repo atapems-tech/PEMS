@@ -10,24 +10,12 @@ using PEMS.Web.Resources;
 namespace PEMS.Web.Functions.Work;
 
 /// <summary>
-/// SCRUM-1334 (W4-M): in the named-function home of the module work: the labor entry, supply code and warehouse request operations of the work order; SCRUM-1250: the task check-off is steps of the details page (entity.update behind the phase steps). Was moved without change (same model, action, permission, parameters and texts).
+/// SCRUM-1334 (W4-M): in the named-function home of the module work: the supply code and warehouse request operations of the work order; SCRUM-1250: the task check-off and the labor entry are steps of the details page. Was moved without change (same model, action, permission, parameters and texts).
 /// Was: SCRUM-764: the task check-off, labor entry, supply code and warehouse request of WorkOrderController (same rules and messages); the phase access of the work order is the phaseGuard of the action definition.
 /// Contract: SCRUM-764: the task check-off, the labor entry and the warehouse and supply commands of WorkOrderController as operations. The phase access of the work order (part x phase x permission, with the denial record and the change log) is the <c>phaseGuard</c> of each action definition; the module permission floor (WorkOrder.Edit) is the one of the operation. The details page, the status steps, create and the discipline review stay on the controller.
 /// </summary>
-public sealed class WorkOrderTaskFunctions(PEMSDbContext context, IWorkOrderLaborService labor, IWarehouseIntakeService warehouseIntake, IStringLocalizer<SharedResource> localizer, IPreProcurementService? preProcurement = null)
+public sealed class WorkOrderTaskFunctions(PEMSDbContext context, IWarehouseIntakeService warehouseIntake, IStringLocalizer<SharedResource> localizer, IPreProcurementService? preProcurement = null)
 {
-
-    [PEMS.Application.Common.PemsOperation("WorkOrderLabor", "AddEntry", "WorkOrder.Edit")]
-    public async Task<(bool Success, string? Error)> AddLaborEntryAsync(int workOrderId, int employeeId, int? teamId, DateTime workDate, decimal regularHours, decimal overtimeHours, string? notes, int? actorEmployeeId, List<string> userRoles)
-    {
-        try
-        {
-            await labor.AddLaborEntryAsync(workOrderId, employeeId, teamId, workDate, regularHours, overtimeHours, notes, new WorkOrderActor(actorEmployeeId, userRoles), isCorrection: true);
-            return (true, null);
-        }
-        catch (LaborRateMissingException ex) { return (false, ex.Message); }
-        catch (Exception ex) { return (false, ex.Message); }
-    }
 
     private string Text(string key) => localizer[key].Value;
 

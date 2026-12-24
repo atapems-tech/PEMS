@@ -2580,14 +2580,38 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "record",
           "parameters": {
-            "model": "WorkOrderDetail",
-            "action": "Crews",
-            "args": {
-              "id": "param:id"
-            }
-          }
+            "recordType": "organization.crew",
+            "permission": "WorkOrder.View",
+            "fields": [
+              "code",
+              "name"
+            ],
+            "where": {
+              "is-active": true,
+              "work-order": "param:id"
+            },
+            "sort": [
+              "id"
+            ],
+            "limit": 5000,
+            "counts": [
+              {
+                "name": "members",
+                "recordType": "organization.crew-member",
+                "permission": "WorkOrder.View",
+                "parent": "crew",
+                "measure": "list",
+                "text": "{employee.FirstName} {employee.LastName}",
+                "separator": ", ",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ]
+          },
+          "permission": "WorkOrder.View"
         }
       },
       "work-order-employee-options-opts": {
@@ -2602,16 +2626,40 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
           "parameters": {
-            "model": "WorkOrderDetail",
-            "action": "EmployeeOptions",
-            "value": "value",
-            "label": "label",
-            "args": {
-              "id": "param:id"
-            }
-          }
+            "recordType": "organization.employee",
+            "value": "id",
+            "label": "{first-name} {last-name}",
+            "where": {
+              "is-active": true,
+              "$or": [
+                {
+                  "exists": {
+                    "model": "work.work-order",
+                    "match": {
+                      "responsible-discipline": "discipline"
+                    },
+                    "where": {
+                      "id": "param:id"
+                    }
+                  }
+                },
+                {
+                  "exists": {
+                    "model": "work.work-order",
+                    "where": {
+                      "id": "param:id",
+                      "responsible-discipline": null
+                    }
+                  }
+                }
+              ]
+            },
+            "maxRows": 20000,
+            "permission": "WorkOrder.View"
+          },
+          "permission": "WorkOrder.View"
         }
       },
       "work-order-findings": {
@@ -3540,16 +3588,40 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "record-options",
           "parameters": {
-            "model": "WorkOrderDetail",
-            "action": "TeamOptions",
-            "value": "value",
-            "label": "label",
-            "args": {
-              "id": "param:id"
-            }
-          }
+            "recordType": "organization.team",
+            "value": "id",
+            "label": "name",
+            "where": {
+              "is-active": true,
+              "$or": [
+                {
+                  "maintenance-group.exists": {
+                    "model": "work.work-order",
+                    "match": {
+                      "responsible-discipline": "discipline"
+                    },
+                    "where": {
+                      "id": "param:id"
+                    }
+                  }
+                },
+                {
+                  "exists": {
+                    "model": "work.work-order",
+                    "where": {
+                      "id": "param:id",
+                      "responsible-discipline": null
+                    }
+                  }
+                }
+              ]
+            },
+            "maxRows": 20000,
+            "permission": "WorkOrder.View"
+          },
+          "permission": "WorkOrder.View"
         }
       }
     },
@@ -3566,35 +3638,363 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "action.steps",
           "parameters": {
-            "model": "WorkOrderLabor",
-            "action": "AddEntry",
-            "args": {
-              "workOrderId": "field:workOrderId",
-              "employeeId": "field:employeeId",
-              "teamId": "field:teamId",
-              "workDate": "field:workDate",
-              "regularHours": "field:regularHours",
-              "overtimeHours": "field:overtimeHours",
-              "notes": "field:notes",
-              "actorEmployeeId": "context:employeeId",
-              "userRoles": "context:roles"
-            },
-            "phaseGuard": {
-              "recordType": "work.work-order",
-              "part": "Labor",
-              "action": "Add",
-              "recordId": "field:workOrderId",
-              "reason": "field:correctionReason",
-              "audit": "EmployeeId={employeeId}; TeamId={teamId}; WorkDate={workDate}; RegularHours={regularHours}; OvertimeHours={overtimeHours}"
-            }
+            "steps": [
+              {
+                "handler": "phase.check",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "Labor",
+                  "action": "Add"
+                },
+                "values": {
+                  "recordId": "field:workOrderId",
+                  "reason": "field:correctionReason"
+                }
+              },
+              {
+                "as": "hours",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "coalesce(number(values.regularHours), 0) < 0 or coalesce(number(values.overtimeHours), 0) < 0",
+                      "message": {
+                        "en": "The hours cannot be negative.",
+                        "fa": "ساعت کار نمی‌تواند منفی باشد."
+                      }
+                    },
+                    {
+                      "when": "coalesce(number(values.regularHours), 0) == 0 and coalesce(number(values.overtimeHours), 0) == 0",
+                      "message": {
+                        "en": "The regular or the overtime hours must be greater than zero.",
+                        "fa": "حداقل یکی از ساعت عادی یا اضافه‌کاری باید بزرگ‌تر از صفر باشد."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "regular": "coalesce(number(values.regularHours), 0)",
+                    "overtime": "coalesce(number(values.overtimeHours), 0)"
+                  }
+                },
+                "values": {
+                  "regularHours": "field:regularHours",
+                  "overtimeHours": "field:overtimeHours"
+                }
+              },
+              {
+                "as": "order",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "permission": "WorkOrder.Edit",
+                  "missing": {
+                    "en": "The work order was not found.",
+                    "fa": "WorkOrder یافت نشد."
+                  }
+                },
+                "values": {
+                  "id": "field:workOrderId"
+                }
+              },
+              {
+                "as": "employee",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.employee",
+                  "permission": "WorkOrder.Edit",
+                  "match": {
+                    "id": "employeeId"
+                  },
+                  "where": {
+                    "is-active": true
+                  },
+                  "missing": {
+                    "en": "The employee was not found or is inactive.",
+                    "fa": "کارمند پیدا نشد یا غیرفعال است."
+                  }
+                },
+                "values": {
+                  "employeeId": "field:employeeId"
+                }
+              },
+              {
+                "as": "team",
+                "when": "not isEmpty(values.teamId)",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.team",
+                  "permission": "WorkOrder.Edit",
+                  "match": {
+                    "id": "teamId"
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "teamId": "field:teamId"
+                }
+              },
+              {
+                "as": "group",
+                "when": "not isEmpty(values.teamId)",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.maintenance-group",
+                  "permission": "WorkOrder.Edit",
+                  "match": {
+                    "id": "groupId"
+                  },
+                  "optional": true
+                },
+                "values": {
+                  "groupId": "step:team.maintenance-group"
+                }
+              },
+              {
+                "as": "actor",
+                "handler": "person.read",
+                "values": {
+                  "employee": "context:employeeId"
+                }
+              },
+              {
+                "as": "scope",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "values.status != 'InProgress' and values.status != 'Completed'",
+                      "message": {
+                        "en": "Actual labor can only be recorded during execution (or as an allowed correction before the final approval).",
+                        "fa": "ثبت ساعت کار واقعی فقط در مرحله‌ی «در حال اجرا» (یا اصلاح مجاز پیش از تصویب نهایی) مجاز است."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(values.responsible)",
+                      "message": {
+                        "en": "The responsible maintenance discipline of this Work Order has not been set.",
+                        "fa": "دیسیپلین مسئول نگهداری این WorkOrder هنوز تعیین نشده است."
+                      }
+                    },
+                    {
+                      "when": "values.employeeDiscipline != values.responsible",
+                      "message": {
+                        "en": "The employee must belong to the responsible maintenance discipline of this Work Order.",
+                        "fa": "کارمند باید عضو دیسیپلین مسئول نگهداری این WorkOrder باشد."
+                      }
+                    },
+                    {
+                      "when": "isEmpty(values.actor)",
+                      "message": {
+                        "en": "The employee of the current user is not known.",
+                        "fa": "کارمند مرتبط با کاربر جاری مشخص نیست."
+                      }
+                    },
+                    {
+                      "when": "values.actorDomain != 'Maintenance'",
+                      "message": {
+                        "en": "Actual labor is recorded by the Maintenance organization only.",
+                        "fa": "ثبت ساعت کار واقعی فقط برای سازمان نگهداری و تعمیرات مجاز است."
+                      }
+                    },
+                    {
+                      "when": "values.actorDiscipline != values.responsible",
+                      "message": {
+                        "en": "You are not a member of the responsible maintenance discipline of this Work Order.",
+                        "fa": "شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید."
+                      }
+                    },
+                    {
+                      "when": "not isEmpty(values.teamId) and values.teamDiscipline != values.responsible",
+                      "message": {
+                        "en": "The team must belong to the responsible maintenance discipline of this Work Order.",
+                        "fa": "گروه کاری باید متعلق به دیسیپلین مسئول نگهداری این WorkOrder باشد."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "responsible": "values.responsible"
+                  }
+                },
+                "values": {
+                  "status": "step:order.status",
+                  "responsible": "step:order.responsible-discipline",
+                  "employeeDiscipline": "step:employee.discipline",
+                  "actor": "context:employeeId",
+                  "actorDomain": "step:actor.domain",
+                  "actorDiscipline": "step:actor.discipline",
+                  "teamId": "field:teamId",
+                  "teamDiscipline": "step:group.discipline"
+                }
+              },
+              {
+                "as": "normal",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.employee-labor-rate",
+                  "permission": "WorkOrder.Edit",
+                  "match": {
+                    "employee": "employeeId"
+                  },
+                  "where": {
+                    "is-active": true,
+                    "rate-type": "Normal",
+                    "effective-from": {
+                      "lte": "param:workDate"
+                    },
+                    "$or": [
+                      {
+                        "effective-to": {
+                          "null": true
+                        }
+                      },
+                      {
+                        "effective-to": {
+                          "gte": "param:workDate"
+                        }
+                      }
+                    ]
+                  },
+                  "order": "effective-from",
+                  "desc": true,
+                  "optional": true
+                },
+                "values": {
+                  "employeeId": "field:employeeId",
+                  "workDate": "field:workDate"
+                }
+              },
+              {
+                "as": "extra",
+                "handler": "record.read",
+                "parameters": {
+                  "recordType": "organization.employee-labor-rate",
+                  "permission": "WorkOrder.Edit",
+                  "match": {
+                    "employee": "employeeId"
+                  },
+                  "where": {
+                    "is-active": true,
+                    "rate-type": "Overtime",
+                    "effective-from": {
+                      "lte": "param:workDate"
+                    },
+                    "$or": [
+                      {
+                        "effective-to": {
+                          "null": true
+                        }
+                      },
+                      {
+                        "effective-to": {
+                          "gte": "param:workDate"
+                        }
+                      }
+                    ]
+                  },
+                  "order": "effective-from",
+                  "desc": true,
+                  "optional": true
+                },
+                "values": {
+                  "employeeId": "field:employeeId",
+                  "workDate": "field:workDate"
+                }
+              },
+              {
+                "as": "cost",
+                "handler": "values.compute",
+                "parameters": {
+                  "refuse": [
+                    {
+                      "when": "number(values.regular) > 0 and coalesce(number(values.regularRate), 0) <= 0",
+                      "message": {
+                        "en": "No normal hourly rate is defined for employee {employeeId} on {workDate}; labor cannot be recorded at a zero rate. Set the rate in the employee profile first.",
+                        "fa": "برای کارمند (شناسه {employeeId}) در تاریخ {workDate} نرخ ساعتی عادی تعریف نشده است؛ ثبت ساعت‌کار با نرخ صفر مجاز نیست. ابتدا نرخ را در پروفایل کارمند تعریف کنید."
+                      }
+                    },
+                    {
+                      "when": "number(values.overtime) > 0 and coalesce(number(values.overtimeRate), 0) <= 0",
+                      "message": {
+                        "en": "No overtime hourly rate is defined for employee {employeeId} on {workDate}; labor cannot be recorded at a zero rate. Set the rate in the employee profile first.",
+                        "fa": "برای کارمند (شناسه {employeeId}) در تاریخ {workDate} نرخ ساعتی اضافه‌کاری تعریف نشده است؛ ثبت ساعت‌کار با نرخ صفر مجاز نیست. ابتدا نرخ را در پروفایل کارمند تعریف کنید."
+                      }
+                    }
+                  ],
+                  "values": {
+                    "rate": "coalesce(number(values.regularRate), 0)",
+                    "overtimeRate": "coalesce(number(values.overtimeRate), 0)",
+                    "total": "number(values.regular) * coalesce(number(values.regularRate), 0) + number(values.overtime) * coalesce(number(values.overtimeRate), 0)"
+                  }
+                },
+                "values": {
+                  "employeeId": "field:employeeId",
+                  "workDate": "field:workDate",
+                  "regular": "step:hours.regular",
+                  "overtime": "step:hours.overtime",
+                  "regularRate": "step:normal.rate",
+                  "overtimeRate": "step:extra.rate"
+                }
+              },
+              {
+                "as": "entry",
+                "handler": "record.create",
+                "parameters": {
+                  "recordType": "work.work-order-labor",
+                  "gate": "create",
+                  "map": {
+                    "workOrderId": "work-order",
+                    "employeeId": "employee",
+                    "teamId": "team",
+                    "workDate": "work-date",
+                    "regular": "regular-hours",
+                    "overtime": "overtime-hours",
+                    "rate": "rate",
+                    "overtimeRate": "overtime-rate",
+                    "total": "labor-cost",
+                    "notes": "notes"
+                  }
+                },
+                "values": {
+                  "workOrderId": "field:workOrderId",
+                  "employeeId": "field:employeeId",
+                  "teamId": "field:teamId",
+                  "workDate": "field:workDate",
+                  "regular": "step:hours.regular",
+                  "overtime": "step:hours.overtime",
+                  "rate": "step:cost.rate",
+                  "overtimeRate": "step:cost.overtimeRate",
+                  "total": "step:cost.total",
+                  "notes": "field:notes"
+                }
+              },
+              {
+                "handler": "phase.record",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "part": "Labor",
+                  "action": "Add",
+                  "audit": "EmployeeId={employeeId}; TeamId={teamId}; WorkDate={workDate}; RegularHours={regularHours}; OvertimeHours={overtimeHours}"
+                },
+                "values": {
+                  "recordId": "field:workOrderId",
+                  "reason": "field:correctionReason",
+                  "employeeId": "field:employeeId",
+                  "teamId": "field:teamId",
+                  "workDate": "field:workDate",
+                  "regularHours": "field:regularHours",
+                  "overtimeHours": "field:overtimeHours"
+                }
+              }
+            ]
           },
           "success": {
             "en": "The labor hours were recorded.",
             "fa": "ساعت کار ثبت شد."
           },
-          "redirect": "/WorkOrder/Details/{workOrderId}"
+          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "permission": "WorkOrder.Edit"
         }
       },
       "work-order-add-required-material": {
@@ -4035,29 +4435,35 @@
                 }
               },
               {
-                "handler": "entity.read",
+                "handler": "record.read",
                 "as": "team",
                 "when": "coalesce(values.teamId, '') != ''",
                 "parameters": {
-                  "entity": "Team",
+                  "recordType": "organization.team",
                   "permission": "WorkOrder.View",
+                  "match": {
+                    "id": "teamId"
+                  },
                   "optional": true
                 },
                 "values": {
-                  "id": "field:teamId"
+                  "teamId": "field:teamId"
                 }
               },
               {
-                "handler": "entity.read",
+                "handler": "record.read",
                 "as": "group",
                 "when": "coalesce(values.teamId, '') != ''",
                 "parameters": {
-                  "entity": "MaintenanceGroup",
+                  "recordType": "organization.maintenance-group",
                   "permission": "WorkOrder.View",
+                  "match": {
+                    "id": "groupId"
+                  },
                   "optional": true
                 },
                 "values": {
-                  "id": "step:team.MaintenanceGroupId"
+                  "groupId": "step:team.maintenance-group"
                 }
               },
               {
@@ -4147,7 +4553,7 @@
                   "teamId": "field:teamId",
                   "executorDomain": "step:executor.domain",
                   "executorDiscipline": "step:executor.discipline",
-                  "teamDiscipline": "step:group.DisciplineId",
+                  "teamDiscipline": "step:group.discipline",
                   "stage": "step:phase.stage"
                 }
               },
