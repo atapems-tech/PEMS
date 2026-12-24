@@ -1,7 +1,7 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
+PEMS.Persistence/Workflow/ActorResolutionWorkflowHook.cs | clean | 2a8eb768f1 |  | 
 PEMS.Persistence/Workflow/FlowKeys.cs | clean | b29f6314b0 |  | 
-PEMS.Persistence/Workflow/PartCatalogueWorkflow.cs | fix | 3a1f6ef1dd | module-code 90 | 
-PEMS.Persistence/Workflow/PemsWorkflowContracts.cs | clean | 10ac329648 |  | 
+PEMS.Persistence/Workflow/PemsWorkflowContracts.cs | clean | 7563a7b989 |  | 
 PEMS.Persistence/Workflow/ShippedWorkflowCatalog.cs | clean | 30aafd8196 |  | 
 PEMS.Persistence/Workflow/ShippedWorkflows.cs | clean | 0302a6971e |  | 
 PEMS.Persistence/Workflow/WorkOrderWorkflow.cs | fix | 830ea5c52b | module-code 197 | 

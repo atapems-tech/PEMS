@@ -2,10 +2,8 @@
 PEMS.Application/DTOs/AIReliabilityInsightDto.cs | fix | 2e3c80a445 | module-code 27 | 
 PEMS.Application/DTOs/AccessControlDtos.cs | clean | b621f5d1d8 |  | 
 PEMS.Application/DTOs/AdminResetDtos.cs | clean | f167d09c75 |  | 
-PEMS.Application/DTOs/AssetDto.cs | clean | 35eaf70a13 |  | 
 PEMS.Application/DTOs/BarcodeDtos.cs | fix | ed7878a7ee | module-code 38 | 
 PEMS.Application/DTOs/BreakGlassDtos.cs | clean | 791e9e653b |  | 
-PEMS.Application/DTOs/CartableDtos.cs | clean | dbfb5b5443 |  | 
 PEMS.Application/DTOs/ChatMessageDto.cs | clean | 7b6d312650 |  | 
 PEMS.Application/DTOs/ClassIntelligenceProfileDto.cs | clean | 5c3a89566f |  | 
 PEMS.Application/DTOs/CmmsOperationsDashboardDto.cs | fix | 344020aea7 | module-code 28 | 
@@ -29,33 +27,21 @@ PEMS.Application/DTOs/EngineeringDocumentSummaryCountsDto.cs | clean | 5ca1209ee
 PEMS.Application/DTOs/EngineeringReportDto.cs | clean | b42b6b42a8 |  | 
 PEMS.Application/DTOs/EngineeringRevisionQualityDto.cs | clean | 3287099a1d |  | 
 PEMS.Application/DTOs/EquipmentClassCoverageDto.cs | clean | d616086604 |  | 
-PEMS.Application/DTOs/EquipmentClassificationDto.cs | clean | 816ef3b87d |  | 
-PEMS.Application/DTOs/EquipmentDto.cs | clean | 0dc94e7c81 |  | 
-PEMS.Application/DTOs/EquipmentFunctionalLocationAssignmentDtos.cs | clean | 42415703ff |  | 
-PEMS.Application/DTOs/EquipmentImportDtos.cs | clean | 9b2317435d |  | 
+PEMS.Application/DTOs/EquipmentDto.cs | clean | c47f0ee051 |  | 
 PEMS.Application/DTOs/EquipmentIntelligenceProfileDto.cs | clean | 099bcd4257 |  | 
 PEMS.Application/DTOs/EquipmentMaintenanceIntelligenceDto.cs | clean | 4d43cd6431 |  | 
 PEMS.Application/DTOs/EquipmentReadinessDto.cs | clean | 7d0c2dd772 |  | 
 PEMS.Application/DTOs/ExecutionGateDto.cs | clean | 9168e15de5 |  | 
 PEMS.Application/DTOs/ExecutiveDashboardDtos.cs | clean | 16c823f2a5 |  | 
 PEMS.Application/DTOs/ExecutiveKpiDtos.cs | clean | 09ad2b799b |  | 
-PEMS.Application/DTOs/FunctionalLocationDto.cs | clean | e146780eb4 |  | 
-PEMS.Application/DTOs/FunctionalLocationImportDtos.cs | clean | 0a784def70 |  | 
+PEMS.Application/DTOs/FunctionalLocationDto.cs | clean | a748f3dbaf |  | 
 PEMS.Application/DTOs/GasTestDto.cs | fix | 769d858c88 | module-code 39 | 
 PEMS.Application/DTOs/GlobalSearchDtos.cs | clean | adf850c895 |  | 
-PEMS.Application/DTOs/IncomingCorrespondenceDtos.cs | clean | 6b67499cea |  | 
-PEMS.Application/DTOs/InspectionDto.cs | fix | a5aea79b34 | module-code 19 | 
-PEMS.Application/DTOs/InstrumentDto.cs | clean | a38b25aab1 |  | 
 PEMS.Application/DTOs/IntakeDtos.cs | clean | 8f5af78fb0 |  | 
 PEMS.Application/DTOs/IsolationDto.cs | clean | ec729fd2ef |  | 
 PEMS.Application/DTOs/JobPlanDto.cs | clean | d194cb55d3 |  | 
 PEMS.Application/DTOs/KnowledgeBaseDtos.cs | clean | 528260dc85 |  | 
 PEMS.Application/DTOs/KpiDto.cs | clean | ef8ffbb04f |  | 
-PEMS.Application/DTOs/LetterAccessDtos.cs | fix | 725f76246f | module-code 18 | 
-PEMS.Application/DTOs/LetterComposeDtos.cs | fix | 3fae9b333d | module-code 91 | 
-PEMS.Application/DTOs/LetterDtos.cs | fix | 15668c4373 | module-code 187 | 
-PEMS.Application/DTOs/LetterTimelineEventDto.cs | fix | 5a58193d90 | module-code 11 | 
-PEMS.Application/DTOs/LetterWorkspaceDtos.cs | fix | 2f7dbca5e6 | module-code 55 | 
 PEMS.Application/DTOs/MaintenanceBacklogItemDto.cs | fix | 500bb9affd | module-code 17 | 
 PEMS.Application/DTOs/MaintenanceCalendarDtos.cs | fix | e1044be0ea | module-code 43 | 
 PEMS.Application/DTOs/MaintenanceHistoryImportDtos.cs | fix | a8367c9bb3 | module-code 57 | 
@@ -64,16 +50,13 @@ PEMS.Application/DTOs/MaintenancePlanListDto.cs | fix | 8f621c76ee | module-code
 PEMS.Application/DTOs/MaintenanceStrategyListDto.cs | fix | 0397e76c2e | module-code 36 | 
 PEMS.Application/DTOs/MaterialItemDtos.cs | clean | b075f8f2b0 |  | 
 PEMS.Application/DTOs/MaterialRequisitionDto.cs | fix | f2999a28b3 | module-code 45 | 
-PEMS.Application/DTOs/MechanicalEquipmentDto.cs | clean | 8bc74c2146 |  | 
 PEMS.Application/DTOs/MyWorkDtos.cs | clean | 4e5cc2b3a6 |  | 
 PEMS.Application/DTOs/NavigationMenuDtos.cs | clean | d24a23418a |  | 
 PEMS.Application/DTOs/NavigationVisibilityDtos.cs | clean | 07bac735fc |  | 
+PEMS.Application/DTOs/NotificationDto.cs | clean | ff2a7780e3 |  | 
 PEMS.Application/DTOs/OperationsFoundationDtos.cs | clean | 336831e158 |  | 
-PEMS.Application/DTOs/OrganizationStructureDtos.cs | fix | dc4f47e008 | module-code 57 | 
 PEMS.Application/DTOs/PMGenerationDto.cs | clean | 536b949167 |  | 
 PEMS.Application/DTOs/PagedResult.cs | clean | 00de22fcfb |  | 
-PEMS.Application/DTOs/PartCatalogueDtos.cs | fix | 1aac2b623a | module-code 268 | 
-PEMS.Application/DTOs/PartCatalogueReportDtos.cs | fix | 2b25a03357 | module-code 185 | 
 PEMS.Application/DTOs/PermissionMatrixEditDtos.cs | clean | f3b5c7b82d |  | 
 PEMS.Application/DTOs/PermitDto.cs | fix | 9e32d44dee | module-code 53 | 
 PEMS.Application/DTOs/PredictiveMaintenanceDto.cs | clean | 4e9b6b7890 |  | 
@@ -99,7 +82,6 @@ PEMS.Application/DTOs/SimopsDto.cs | fix | 1b9aef0753 | module-code 55 |
 PEMS.Application/DTOs/SparePartListDto.cs | fix | 337edc4b3a | module-code 16 | 
 PEMS.Application/DTOs/StorageProviderDto.cs | clean | 694f323879 |  | 
 PEMS.Application/DTOs/TableExtractionImportDtos.cs | clean | f5a7e2c231 |  | 
-PEMS.Application/DTOs/TagDto.cs | clean | 0b285e9a10 |  | 
 PEMS.Application/DTOs/ThreadMessageDto.cs | clean | e8396be7b7 |  | 
 PEMS.Application/DTOs/TransmittalDto.cs | fix | 880c1bdf16 | module-code 8 | 
 PEMS.Application/DTOs/UserAuthorizationSummaryDtos.cs | clean | f379256d09 |  | 

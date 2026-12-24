@@ -1,5 +1,0 @@
-# path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
-PEMS.Application/PartCatalogue/PartCatalogueRoutingPlanner.cs | fix | e6af847179 | module-code 109 | 
-PEMS.Application/PartCatalogue/PartCatalogueRules.cs | fix | 3d9325411c | module-code 122 | 
-PEMS.Application/PartCatalogue/PartCatalogueValidator.cs | fix | b72b6cd570 | module-code 96 | 
-PEMS.Application/PartCatalogue/TechnicalClassMatcher.cs | fix | 26ef1b06b5 | module-code 121 | 
