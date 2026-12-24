@@ -1,14 +1,30 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Functions.Indicators;
 
+/// <summary>SCRUM-1090: the reliability figures of the whole fleet in one row, as the source the reliability module ships for <c>fleet-summary</c> gives them; the means are over the equipment with enough data.</summary>
+public sealed record FleetFigures(int EquipmentCount, int FailureCount, int MtbfCount, double? MtbfHours, int MttrCount, double? MttrHours, int AvailabilityCount, double? AvailabilityPercent)
+{
+    public static int? Count(IReadOnlyDictionary<string, object?>? row, string column) => row?.GetValueOrDefault(column) is { } value ? Convert.ToInt32(value, CultureInfo.InvariantCulture) : null;
+
+    private static double? Mean(IReadOnlyDictionary<string, object?> row, string column) => row.GetValueOrDefault(column) is { } value ? Convert.ToDouble(value, CultureInfo.InvariantCulture) : null;
+
+    /// <summary>The figures as the signed-in user may read them; null when the source gives nothing.</summary>
+    public static async Task<FleetFigures?> ReadAsync(IDefinedReads defined)
+        => (await defined.RowsOfRoleAsync("fleet-summary", null, 1)).FirstOrDefault() is not { } row ? null
+            : new(Count(row, "equipmentCount") ?? 0, Count(row, "failureCount") ?? 0, Count(row, "mtbfCount") ?? 0, Mean(row, "mtbfHours"), Count(row, "mttrCount") ?? 0, Mean(row, "mttrHours"),
+                Count(row, "availabilityCount") ?? 0, Mean(row, "availabilityPercent"));
+}
+
 /// <summary>
 /// داشبورد مدیریتی KPI. فقط شاخص‌های KpiCatalog را محاسبه می‌کند که داده‌ی واقعی در PEMS دارند؛ تا جای ممکن از سرویس‌های
-/// موجود (IKpiService, IReliabilityService, IReliabilityIntelligenceService) بازاستفاده می‌شود و فقط برای موجودی/تولید/مدارک/
+/// موجود (IKpiService و منابع ماژول قابلیت اطمینان از راه IDefinedReads) بازاستفاده می‌شود و فقط برای موجودی/تولید/مدارک/
 /// وضعیت تجهیز کوئری مستقیم دارد (سرویس مشابهی نبود). اگر داده‌ی کافی برای یک شاخص نیست، Value=null (NoData) می‌ماند -
 /// هرگز صفر یا عدد نمونه‌ی جعلی نمایش داده نمی‌شود.
 /// </summary>
@@ -25,17 +41,14 @@ public class ExecutiveKpiService : IExecutiveKpiService
 
     private readonly PEMSDbContext _ctx;
     private readonly IKpiService _kpi;
-    private readonly IReliabilityService _reliability;
-    private readonly IReliabilityIntelligenceService _intelligence;
+    private readonly IDefinedReads _defined;
     private readonly IKpiTargetService _targets;
 
-    public ExecutiveKpiService(PEMSDbContext ctx, IKpiService kpi, IReliabilityService reliability,
-        IReliabilityIntelligenceService intelligence, IKpiTargetService targets)
+    public ExecutiveKpiService(PEMSDbContext ctx, IKpiService kpi, IDefinedReads defined, IKpiTargetService targets)
     {
         _ctx = ctx;
         _kpi = kpi;
-        _reliability = reliability;
-        _intelligence = intelligence;
+        _defined = defined;
         _targets = targets;
     }
 
@@ -124,31 +137,29 @@ public class ExecutiveKpiService : IExecutiveKpiService
 
     private async Task AddReliabilityAsync(Action<string, decimal?, string?> add, DateTime start, DateTime end)
     {
-        var fleet = await _reliability.GetFleetReliabilityAsync();
+        var fleet = await FleetFigures.ReadAsync(_defined);
 
         // میانگین ساده‌ی تجهیزهایی که داده‌ی کافی دارند؛ n در توضیح می‌آید تا «میانگین کل ناوگان» برداشت نشود
-        (decimal? value, string? detail) Mean(Func<EquipmentReliabilityDto, double?> pick, int decimals)
-        {
-            var values = fleet.Select(pick).Where(v => v.HasValue).Select(v => v!.Value).ToList();
-            return values.Count == 0 ? (null, null)
-                : (Math.Round((decimal)values.Average(), decimals), $"n={values.Count} of {fleet.Count} equipment with enough data (all-time)");
-        }
+        (decimal? value, string? detail) Mean(int count, double? mean, int decimals)
+            => count == 0 || mean is null ? (null, null) : (Math.Round((decimal)mean.Value, decimals), $"n={count} of {fleet!.EquipmentCount} equipment with enough data (all-time)");
 
-        var (mtbf, mtbfDetail) = Mean(e => e.MTBFHours, 0);
-        var (mttr, mttrDetail) = Mean(e => e.MTTRHours, 1);
-        var (availability, availabilityDetail) = Mean(e => e.AvailabilityPercent, 1);
+        var (mtbf, mtbfDetail) = Mean(fleet?.MtbfCount ?? 0, fleet?.MtbfHours, 0);
+        var (mttr, mttrDetail) = Mean(fleet?.MttrCount ?? 0, fleet?.MttrHours, 1);
+        var (availability, availabilityDetail) = Mean(fleet?.AvailabilityCount ?? 0, fleet?.AvailabilityPercent, 1);
         add("fleet_mtbf", mtbf, mtbfDetail);
         add("fleet_mttr", mttr, mttrDetail);
         add("fleet_availability", availability, availabilityDetail);
-        add("failure_count", fleet.Count == 0 ? null : fleet.Sum(e => e.FailureCount), fleet.Count == 0 ? null : "all-time, active failure records");
+        var hasFailures = fleet is { EquipmentCount: > 0 };
+        add("failure_count", hasFailures ? fleet!.FailureCount : null, hasFailures ? "all-time, active failure records" : null);
 
-        var repeats = await _intelligence.GetRepeatFailuresAsync(start, end, 90);
-        add("repeat_failure_groups", repeats.Count, "90-day window");
+        // the last day counts whole, so the end is handed over with its time
+        string At(DateTime at) => at.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
+        var repeats = (await _defined.RowsOfRoleAsync("repeat-failure-summary", [new("f.from", At(start)), new("f.to", At(end))], 1)).FirstOrDefault();
+        add("repeat_failure_groups", FleetFigures.Count(repeats, "groupCount"), "90-day window");
 
-        var matrix = await _intelligence.GetCriticalityFailureMaintenanceMatrixAsync();
-        var classA = matrix.FirstOrDefault(r => r.CriticalityClass == "A");
-        add("uncovered_critical_equipment", classA == null ? null : classA.EquipmentCount - classA.StrategyCoveredEquipmentCount,
-            classA == null ? null : $"class A equipment without an active maintenance strategy ({classA.EquipmentCount} class A in total)");
+        var critical = (await _defined.RowsOfRoleAsync("critical-coverage", null, 1)).FirstOrDefault();
+        add("uncovered_critical_equipment", FleetFigures.Count(critical, "uncoveredCount"),
+            critical is null ? null : $"class A equipment without an active maintenance strategy ({FleetFigures.Count(critical, "equipmentCount")} class A in total)");
     }
 
     // ------------------------------------------------------------------ Equipment

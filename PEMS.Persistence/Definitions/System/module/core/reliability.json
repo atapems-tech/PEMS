@@ -261,6 +261,13 @@
           "redirect": "/Meeting/Details/{meeting}"
         }
       }
+    },
+    "settings": {
+      "roles": {
+        "fleet-summary": "rel-fleet-summary",
+        "repeat-failure-summary": "rel-repeat-summary",
+        "critical-coverage": "rel-critical-coverage"
+      }
     }
   }
 }
