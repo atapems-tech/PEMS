@@ -842,7 +842,7 @@ public static class EntityLabel
     }
 }
 
-internal static class EntityJson
+public static class EntityJson
 {
     public static string? Str(JsonNode? n) => n is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : null;
 

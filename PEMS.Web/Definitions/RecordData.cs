@@ -285,7 +285,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
 }
 
 /// <summary>The fields and system columns of a record type by name, as field descriptions.</summary>
-internal static class RecordFields
+public static class RecordFields
 {
     /// <summary>SCRUM-1003 (bilingual rule): the column of a field as a reader in <paramref name="culture"/> sees it: for a Persian reader the Persian twin (<c>{name}Fa</c>) when it is not empty, else the
     /// field itself. Used for what is shown and sorted, never for what is written or filtered.</summary>
