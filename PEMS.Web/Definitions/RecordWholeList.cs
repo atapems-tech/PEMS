@@ -3,7 +3,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1086 (ERP finish B3): the user's filter and sort of a record grid by a column the database cannot compare: a composed label, a computed column, a label two lookups away, a count of the
+// SCRUM-1086 (ERP finish B3): the user's filter and sort of a record grid by a column the database cannot compare: a computed column without a SQL form (RecordComputedSql), a label two lookups away, a count of the
 // rows of another source; no input to write. The rows the other conditions keep are read page by page, with every column worked out as always, then narrowed, ordered and cut to the page in
 // memory. So the values compared are the ones the reader sees. Only while such a filter or sort is on, and for at most MaxRows rows: above that the list asks for another filter first.
 public static class RecordWholeList

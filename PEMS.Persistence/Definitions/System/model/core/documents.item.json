@@ -1406,7 +1406,7 @@
               },
               {
                 "name": "delayDays",
-                "expression": "row['planned-date'] == null || (row['actual-date'] == null && row['planned-date'] >= now()) ? null : (diffDays(coalesce(row['actual-date'], now()), row['planned-date']) < 1 ? null : number(before(text(round(diffDays(coalesce(row['actual-date'], now()), row['planned-date']), 6)), '.')))"
+                "expression": "diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1 ? diffDays(coalesce(row['actual-date'], now()), row['planned-date']) : null"
               },
               {
                 "name": "frozenText",
@@ -1613,7 +1613,7 @@
               },
               {
                 "name": "delayDays",
-                "expression": "row['planned-date'] == null || (row['actual-date'] == null && row['planned-date'] >= now()) ? null : (diffDays(coalesce(row['actual-date'], now()), row['planned-date']) < 1 ? null : number(before(text(round(diffDays(coalesce(row['actual-date'], now()), row['planned-date']), 6)), '.')))"
+                "expression": "diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1 ? diffDays(coalesce(row['actual-date'], now()), row['planned-date']) : null"
               }
             ],
             "searchParam": "search",

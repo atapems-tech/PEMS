@@ -9,7 +9,7 @@ namespace PEMS.Web.Definitions;
 //   "lookups": [ { "name": "placePath", "field": "place", "label": "code", "path": true } ]              sort by placePath, filter placePath contains "North"
 // A lookup column of one plain label stays with RecordLabelColumns. The value compared is the one the column shows, under the same rights: the read right, the field right and the row access of
 // the counted rows, and those of every row of a path. A count that lists texts, a count over a tree
-// and a computed column have no such value: their filter and sort narrow the list after it is read (RecordWholeList).
+// have no such value: their filter and sort narrow the list after it is read (RecordWholeList). A computed column is RecordComputedSql's.
 public static class RecordShownColumns
 {
     /// <summary>What a column is worth in SQL for each row of the grid; <paramref name="Field"/> gives the type a filter value is read as.</summary>

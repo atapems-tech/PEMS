@@ -556,17 +556,14 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             if (!string.Equals(withInactive?.Trim(), "true", StringComparison.OrdinalIgnoreCase)) filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
         }
         if (request.Parameters.GetValueOrDefault("searchParam") is { Length: > 0 } searchName) consumed.Add(searchName);   // SCRUM-1250 (wave 2c): the url filter "f.name=text" of the search parameter is the search text, no column filter
-        var fixedWhere = await RecordWhere.PrepareAsync(scope.ServiceProvider, filter, type, JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, name =>
+        string? Consumed(string name)
         {
             consumed.Add(name);
             return request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name);
-        }, ct);
+        }
+        var fixedWhere = await RecordWhere.PrepareAsync(scope.ServiceProvider, filter, type, JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, Consumed, ct);
         filter.Fixed(fixedWhere, request.UserName);
-        RecordRootsOnly.Apply(filter, type, JsonNode.Parse(request.Parameters.GetValueOrDefault(RecordRootsOnly.Parameter) ?? "null") as JsonObject, name =>   // SCRUM-1082
-        {
-            consumed.Add(name);
-            return request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name);
-        });
+        RecordRootsOnly.Apply(filter, type, JsonNode.Parse(request.Parameters.GetValueOrDefault(RecordRootsOnly.Parameter) ?? "null") as JsonObject, Consumed);
         var pageFilters = consumed.Count == 0 ? request.Grid.Filters : request.Grid.Filters.Where(f => !(f.Op is "eq" or "" && consumed.Contains(f.Field))).ToList();
         // SCRUM-1250 (wave 2, P5): "limit" caps the rows under the fixed conditions; what the user adds (filters, search, a tree level) then filters within them
         var cap = RecordReadColumns.Limit(request.Parameters.GetValueOrDefault("limit"));
@@ -582,14 +579,23 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
               ?? await RecordLabelTemplates.SqlAsync(scope.ServiceProvider, type, labelled, name, open, request.Roles, request.Culture, ct);   // SCRUM-1350: or a template, "{FirstName} {LastName}"
         // SCRUM-1086 (ERP finish B3): or a count or a path: its filter and sort are by the value it shows (RecordShownColumns)
         var counted = JsonNode.Parse(request.Parameters.GetValueOrDefault("counts") ?? "[]") as JsonArray;
+        Task<RecordShownColumns.Column?> CountedAsync(string name)
+            => RecordShownColumns.OfAsync(scope.ServiceProvider, type, counted, labelled, name, open, request.Roles, request.UserName, request.Culture, n => Asked(request, n), parameters, ct);
+        // SCRUM-1384: or a computed column or a composed label the database can work out
+        JsonArray? List(string key) => JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]") as JsonArray;
+        async Task<(string Sql, SqlKind Kind)?> GivenAsync(string name)
+            => fields.Contains(name) ? (labelled ?? []).Concat(counted ?? []).Any(o => EntityJson.Str((o as JsonObject)?["name"]) == name) ? null : hidden.Contains(name) ? ("NULL", SqlKind.Nothing) : RecordComputedSql.Field(RecordFields.Of(type, name)!, Read(name))
+                : await LabelSqlAsync(name) is { } text ? (text, SqlKind.Text) : await CountedAsync(name) is { } number ? RecordComputedSql.Field(number.Field, number.Sql) : null;
+        var reckoned = new RecordComputedSql(List("labels"), List("computed"), CultureInfo.CurrentUICulture.Name, GivenAsync,
+            () => RecordComputedSql.ContextAsync(scope.ServiceProvider, db, (List("computed") ?? []).OfType<JsonObject>(), request.Roles, request.UserName, ct));
         async Task<RecordShownColumns.Column?> ShownAsync(string name) => cap is not null || fields.Contains(Source(name), StringComparer.OrdinalIgnoreCase) ? null
-            : await RecordShownColumns.OfAsync(scope.ServiceProvider, type, counted, labelled, Source(name), open, request.Roles, request.UserName, request.Culture, n => Asked(request, n), parameters, ct);
+            : await CountedAsync(Source(name)) ?? await reckoned.OfAsync(Source(name));
         // SCRUM-1086 (ERP finish B3): else a column worked out after the read: the list is then narrowed and ordered in memory (RecordWholeList)
         var added = RecordWholeList.Added(request.Parameters);
         var worked = new List<string>();
         foreach (var asked in request.Grid.Sort.Take(5).Select(s => s.Field).Concat(pageFilters.Select(f => f.Field)).Distinct(StringComparer.OrdinalIgnoreCase))
             if (!fields.Contains(Source(asked), StringComparer.OrdinalIgnoreCase) && added.FirstOrDefault(a => string.Equals(a, Source(asked), StringComparison.OrdinalIgnoreCase)) is not null
-                && (cap is not null || RecordShownColumns.Count(counted, Source(asked)) is null && RecordShownColumns.PathLookup(labelled, Source(asked)) is null && await LabelSqlAsync(asked) is null))
+                && (cap is not null || RecordShownColumns.Count(counted, Source(asked)) is null && RecordShownColumns.PathLookup(labelled, Source(asked)) is null && await LabelSqlAsync(asked) is null && await reckoned.OfAsync(Source(asked)) is null))
                 worked.Add(aliases.Select(a => a.Name).Concat(added).First(n => string.Equals(n, asked, StringComparison.OrdinalIgnoreCase)));
         if (worked.Count > 0)
         {
