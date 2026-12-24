@@ -3641,6 +3641,13 @@
                 "parameters": {
                   "refuse": [
                     {
+                      "when": "not hasPermission('WorkOrder.Execute')",
+                      "message": {
+                        "en": "You do not have Work Order execution authority.",
+                        "fa": "شما اختیار اجرای این Work Order را ندارید."
+                      }
+                    },
+                    {
                       "when": "coalesce(number(values.regularHours), 0) < 0 or coalesce(number(values.overtimeHours), 0) < 0",
                       "message": {
                         "en": "The hours cannot be negative.",
@@ -3689,12 +3696,9 @@
                   "match": {
                     "id": "employeeId"
                   },
-                  "where": {
-                    "is-active": true
-                  },
                   "missing": {
-                    "en": "The employee was not found or is inactive.",
-                    "fa": "کارمند پیدا نشد یا غیرفعال است."
+                    "en": "The employee was not found.",
+                    "fa": "کارمند یافت نشد."
                   }
                 },
                 "values": {
@@ -3753,6 +3757,13 @@
                       }
                     },
                     {
+                      "when": "values.active != 'true'",
+                      "message": {
+                        "en": "This employee is inactive.",
+                        "fa": "این کارمند غیرفعال است."
+                      }
+                    },
+                    {
                       "when": "isEmpty(values.responsible)",
                       "message": {
                         "en": "The responsible maintenance discipline of this Work Order has not been set.",
@@ -3807,7 +3818,8 @@
                   "actorDomain": "step:actor.domain",
                   "actorDiscipline": "step:actor.discipline",
                   "teamId": "field:teamId",
-                  "teamDiscipline": "step:group.discipline"
+                  "teamDiscipline": "step:group.discipline",
+                  "active": "step:employee.is-active"
                 }
               },
               {
@@ -4934,6 +4946,23 @@
                   },
                   "first": {
                     "refusal": "refusal"
+                  },
+                  "texts": {
+                    "stockLines": {
+                      "row": "• {material}: {progress}",
+                      "separator": "\n",
+                      "where": "row.supply == 'Stock'"
+                    },
+                    "purchaseLines": {
+                      "row": "• {material}",
+                      "separator": "\n",
+                      "where": "row.supply == 'DirectPurchase'"
+                    },
+                    "openLines": {
+                      "row": "{material} x {unsourced}",
+                      "separator": ", ",
+                      "where": "row.unsourced > 0"
+                    }
                   }
                 },
                 "values": {
@@ -4996,8 +5025,8 @@
                     {
                       "when": "number(values.raised) == 0 and (number(values.lines) == 0 or values.refusal == 'Whi_Err_NothingToRequest')",
                       "message": {
-                        "en": "There is no stock line left to request.",
-                        "fa": "ردیف انباریِ تأمین‌نشده‌ای باقی نمانده است."
+                        "en": "There is no stock line left to request.{= isEmpty(values.stockLines) ? '' : '\\nAlready supplied / required:\\n' + values.stockLines}{= isEmpty(values.purchaseLines) ? '' : '\\nDirect purchase, already sent to procurement or without a quantity:\\n' + values.purchaseLines}",
+                        "fa": "ردیف انباریِ تأمین‌نشده‌ای باقی نمانده است.{= isEmpty(values.stockLines) ? '' : '\\nتأمین‌شده / لازم:\\n' + values.stockLines}{= isEmpty(values.purchaseLines) ? '' : '\\nخرید مستقیم، قبلاً به تدارکات ارسال شده یا بدون مقدار:\\n' + values.purchaseLines}"
                       }
                     }
                   ]
@@ -5005,7 +5034,9 @@
                 "values": {
                   "raised": "step:purchase.count",
                   "refusal": "step:stock.refusal",
-                  "lines": "step:stock.count"
+                  "lines": "step:stock.count",
+                  "stockLines": "step:stock.stockLines",
+                  "purchaseLines": "step:stock.purchaseLines"
                 }
               },
               {
@@ -5019,6 +5050,19 @@
                 },
                 "values": {
                   "recordId": "field:workOrderId"
+                }
+              },
+              {
+                "handler": "record.note",
+                "when": "number(steps.stock.count) > 0 and coalesce(steps.stock.refusal, '') == ''",
+                "parameters": {
+                  "recordType": "work.work-order",
+                  "action": "RequestMaterials",
+                  "text": "Stock lines: {lines}"
+                },
+                "values": {
+                  "id": "field:workOrderId",
+                  "lines": "step:stock.openLines"
                 }
               }
             ]
@@ -5431,13 +5475,13 @@
                       "storage-location"
                     ],
                     "message": {
-                      "en": "The issues of this material for work order {workOrderId} came from several warehouses or locations and the usage is not linked to one of them; the return destination is not guessed. Record the return in the right warehouse by hand.",
-                      "fa": "مصرف‌های این متریال برای Work Order {workOrderId} از چند انبار/محل خارج شده‌اند و ثبت مصرف به یک تراکنش مشخص لینک نیست؛ مقصد برگشت حدس زده نمی‌شود. برگشت را دستی در انبار درست ثبت کنید."
+                      "en": "The issues of this material for work order {workOrderId} came from several warehouses or locations (warehouses {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '; locations ' + rows['storage-location']}) and the usage is not linked to one of them; the return destination is not guessed. Record the return in the right warehouse by hand.",
+                      "fa": "مصرف‌های این متریال برای Work Order {workOrderId} از چند انبار/محل خارج شده‌اند (انبارها {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '؛ محل‌ها ' + rows['storage-location']}) و ثبت مصرف به یک تراکنش مشخص لینک نیست؛ مقصد برگشت حدس زده نمی‌شود. برگشت را دستی در انبار درست ثبت کنید."
                     }
                   },
                   "missing": {
-                    "en": "No Issue transaction found for this usage, so the origin warehouse cannot be determined; return it manually from the stock page.",
-                    "fa": "تراکنش خروج (Issue) این مصرف پیدا نشد؛ انبار مبدأ مشخص نیست و برگشت خودکار انجام نمی‌شود. ورود دستی برگشت را از صفحه‌ی موجودی انجام دهید."
+                    "en": "No Issue transaction was found for this usage (work order {workOrderId}, material {material}), so the origin warehouse cannot be determined and nothing is returned automatically. Record the return by hand from the stock page.",
+                    "fa": "تراکنش خروج (Issue) این مصرف برای Work Order {workOrderId} و متریال {material} پیدا نشد؛ انبار مبدأ مشخص نیست و برگشت خودکار انجام نمی‌شود. ورود دستی برگشت را از صفحه‌ی موجودی انجام دهید."
                   }
                 },
                 "values": {

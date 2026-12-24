@@ -23,7 +23,7 @@ public sealed class RecordCreator(IServiceProvider services) : IRecordCreator
 
     private static string Text(ActionOutcome refused)
     {
-        var text = refused.FormError ?? refused.FieldErrors?.Values.FirstOrDefault() ?? refused.Message;
+        var text = refused.Reason ?? refused.Message;
         return text is null ? "The record was refused." : text.Resolve(System.Globalization.CultureInfo.CurrentUICulture);
     }
 }

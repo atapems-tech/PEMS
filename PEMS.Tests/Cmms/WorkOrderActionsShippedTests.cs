@@ -125,7 +125,8 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         var id = order.WorkOrderId;
 
         await Do(id, "legacy-assign", Executor);                       // the assignment is not held by the gate
-        Assert.Contains("no Active permit is linked", await Fail(id, "legacy-start", Executor));
+        Assert.Contains("Cannot release:\n• Permit is required", await Fail(id, "legacy-start", Executor));   // SCRUM-1383: each reason on its own line
+        Assert.Equal("Permission WorkOrder.Edit is required.", await Fail(id, "legacy-start", Ops));              // without the right only that is told
         Assert.Equal("Assigned", (await Wo(id)).Status);
         await PermitAsync(id);
         await Do(id, "legacy-start", Executor);

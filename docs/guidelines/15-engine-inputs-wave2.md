@@ -1270,7 +1270,6 @@ Use these instead of a new C# calculation over several models.
 - **`file.upload` answers `hash`** (`FileActions.cs`; SHA-256 of the stored file) and the expression function **`alphanumeric(text)`** (only the letters and digits of a text).
 - **`values.compute`** (`ValuesComputeStep.cs`) - `{name}` in a refusal message shows a value of the step.
 - **Menu and rights of a module that had its own flags**: the `menu` items use `RoleAction:Module.Action` atoms joined by `|`, and the default roles are `grants` of the module's permission set; no flag in the sidebar builder and no seed in C#.
-- **Rule input `together`** (save rules and flow guards): when the first rule that holds has it, the texts of every other rule with it that holds are shown in the same refusal, each once, joined by ` | `. Without it the first broken rule answers alone, as before. The `match` of a rule's count compares the value in the normalized form of the counted field. Used by the save rules of `part-catalogue.request` and the guards of its submit.
 - **`record.number` input `scheme`**: the document type of an administrator's numbering scheme. While one is active it gives the number (one already taken in the field is passed over), otherwise `pattern` does. Used by `pc-request-generate-number`.
 - **`permission` with several rights** (pages, forms, sources, actions): `A.View|A.Review`, any one is enough, as in a menu rule. Used by the report and the reads of a part catalogue request.
 - **`legacy.unstarted`** of an entity flow (`{ initiator, otherwise, set }`): a row on a status with a responsible that has no running instance enters that status at the cut-over as a move does; when nobody can take the step it gets the status `otherwise` and the values of `set`. Used by the flow `part-catalogue.request`.
@@ -1700,3 +1699,26 @@ Read by `MenuSection.cs`, `MenuDefinitions.cs`, `MenuVisibility.cs`; spec tests 
 - **Page filter `"searched": true`** (`bindings.filterOptions` of `page-filters`, `PageFilterChoices.cs`): the select of a filter whose `source` is a list of options asks it 20 at a time while the user types (`GET /p/{page}/options/{field}?q=&page=`, only for who may open the page and read the source); the page holds the chosen value only. Use it for every filter over a table that grows, and leave `maxRows` and `limit` out of the source. Not for a grid source: its rows are all read (it was cut after 200), so give the filter a list of options when the table grows. In a component definition used inside a page the list is read whole.
 - A reference sheet of an import template (`template.references`) holds every row of its source; one that does not fit on a sheet (1,048,575 rows) or cannot be read is refused with a text.
 - No `limit` on a `record` or `entity` source a grid shows: the grid pages in the database, and the number is taken before the reader's own filters, so a row beyond it can never be found. It stays for a list that says it is the latest few.
+
+## SCRUM-1383: a refusal says what is wrong, with the values, and all of it
+
+`RefusalTexts.cs` fills every refusal text of a definition the same way: rules, guards, `unique`, `deny`, `refuse` of postings, `values.compute`, `record.read` (`agree`) and staged imports. Tests: `RefusalTextsTests.cs`.
+
+```json
+{ "when": "counts.open > 0", "counts": { "open": { "recordType": "shop.line", "parent": "order", "where": { "done": false } },
+    "lines": { "recordType": "shop.line", "parent": "order", "where": { "done": false }, "measure": "list", "of": "line-no" } },
+  "message": { "en": "Order {number} is {status}: {counts.open} open line(s), numbers {counts.lines}.", "fa": "سفارش {number} در وضعیت {status} است: {counts.open} سطر باز، شماره‌های {counts.lines}." } }
+```
+
+- **`{name}`** a field of the record, **`{root.name}`** a value of a root the condition reads (`row`, `values`, `counts`, `lookups`, `user`, `line`, `balance`), **`{= expression}`** worked out over them. A status and a choice show their title in the language of the text. A wrong root or expression is refused when the definition is loaded.
+- **What the reader may not read is empty in the text**: a field of other roles, a model or a row they do not see. The condition still reads it. Without a known reader only fields without a read role are shown. So write the text so that it also reads well with an empty value.
+- **`measure: "list"`** of a count: the different values of a field (at most 20, then "..."), for the text only.
+- **Every broken rule is told**, each at its field; `together` is gone. `deny` and `refuse` stay a list where the first that holds stops: put the one that explains the others first.
+- The `match` of a rule's count compares the value in the normalized form of the counted field.
+- **`agree` of `record.read`**: `{rows.field}` in its message shows the different values of the rows found.
+- **`messages` of `find` in a staged import** may show the cells the ways ask for: `{column}`, or `{= matches(values['number'], '^[0-9]+$') ? '...' : '...'}`.
+- **`failure` of `action.steps`**, `{ fa, en }`: the refusal when the database could not save the steps; all of them are rolled back. Without it the error goes on as before.
+- A list in a text goes on lines of its own with `\n`: the form and the message of a page keep the line breaks. The lines come from `texts` of `rows.read`.
+- The right is asked first with `not hasPermission('A.B')` as the first `refuse` of the first `values.compute`, when later refusals would tell more than the user should see.
+- A page that has nothing to show says why: a `record-view` without fields whose `notices` have `when`, over a `user-row` or `steps-row` source.
+- Nothing to write for: a step that is not available (names the status and where the step is taken from), a record that is gone (names the model), an action without the right (names the right).

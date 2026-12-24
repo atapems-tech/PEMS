@@ -278,7 +278,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
                 var catalog = PEMS.Web.Definitions.EntityCatalog.Default();
                 return [new PEMS.Web.Definitions.EntityCreateAction(scopes, catalog), new PEMS.Web.Definitions.EntityUpdateAction(scopes, catalog), new PEMS.Web.Definitions.EntityDeleteAction(scopes, catalog),
                     new PEMS.Web.Definitions.EntityReadAction(scopes, catalog), new PEMS.Web.Definitions.PhaseCheckStep(scopes), new PEMS.Web.Definitions.PhaseRecordStep(scopes),
-                    new PEMS.Web.Definitions.ValuesComputeStep(), new PEMS.Web.Definitions.PersonReadStep(scopes),
+                    new PEMS.Web.Definitions.ValuesComputeStep(null, scopes), new PEMS.Web.Definitions.PersonReadStep(scopes),
                     // the real step on the real runtime, in place of the stand-in of the same key
                     new PEMS.Web.Definitions.WorkflowExecuteAction(scopes), .. PEMS.Tests.TestSupport.InMemoryRecordSteps.All(scopes).Where(h => h.Key != "workflow.execute")];
             })

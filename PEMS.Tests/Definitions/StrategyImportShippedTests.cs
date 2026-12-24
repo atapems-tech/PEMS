@@ -111,6 +111,7 @@ public sealed class StrategyImportShippedTests
     [Theory]
     [InlineData("11", null, null, null, "11", null)]
     [InlineData("99", "PUMP_T", "LEAK", "PM", null, "Only an approved or active strategy can be used.")]
+    [InlineData("P-9", null, null, null, null, "StrategyId is not a valid number.")]
     [InlineData(null, "PUMP_T", "LEAK", "پیشگیرانه", "11", null)]
     [InlineData(null, "PUMP_T", "WEAR", "PM", null, "Only an approved or active strategy can be used.")]
     [InlineData(null, "PUMP_T", "LEAK", "cbm", null, "More than one approved strategy matches; use StrategyId.")]

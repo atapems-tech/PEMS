@@ -330,15 +330,15 @@
                     {
                       "when": "values.status != 'Issued'",
                       "message": {
-                        "en": "The purchase order is not issued.",
-                        "fa": "سفارش خرید صادر نشده است."
+                        "en": "The purchase order is not issued (current status: {status}).",
+                        "fa": "سفارش خرید صادر نشده است (وضعیت فعلی: {status})."
                       }
                     },
                     {
                       "when": "!isEmpty(values.released)",
                       "message": {
-                        "en": "This line is already released for shipment.",
-                        "fa": "این ردیف قبلاً برای ارسال آزاد شده است."
+                        "en": "This line is already released for shipment (at {released}).",
+                        "fa": "این ردیف قبلاً برای ارسال آزاد شده است (در {released})."
                       }
                     }
                   ],

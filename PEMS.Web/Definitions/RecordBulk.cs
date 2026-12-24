@@ -166,7 +166,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         {
             using var scope = scopes.CreateScope();
             var answer = await scope.ServiceProvider.GetRequiredService<ActionExecutor>().RunAsync(actionKey, inner, "core", ct);
-            return (answer.Status == ActionStatus.Ok, answer.Outcome?.FormError ?? answer.Outcome?.FieldErrors?.Values.FirstOrDefault());
+            return (answer.Status == ActionStatus.Ok, answer.Outcome?.Reason);
         }
         catch (Exception e) when (e is not OperationCanceledException) { return (false, null); }
     }

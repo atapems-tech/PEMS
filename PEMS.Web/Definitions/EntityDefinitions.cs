@@ -918,10 +918,11 @@ public static class EntityJson
         }, DateTime.Today) { Permissions = user.Permissions };   // SCRUM-1080: hasPermission in a deny rule
 
     /// <summary>The <c>deny</c> rules of an action: <c>{ when: expression over row, values and user, message }</c>; the first that holds refuses.</summary>
-    public static IReadOnlyList<DefinitionFieldError> CheckDeny(JsonNode? deny, EntityRegistration e) => CheckDeny(deny);
+    public static IReadOnlyList<DefinitionFieldError> CheckDeny(JsonNode? deny, EntityRegistration e) => CheckDeny(deny, []);
 
-    /// <summary>The same check without an entity (the rules read <c>row</c>, <c>values</c> and <c>user</c> only): used by the record handlers too (SCRUM-34).</summary>
-    public static IReadOnlyList<DefinitionFieldError> CheckDeny(JsonNode? deny)
+    /// <summary>The same check without an entity (the rules read <c>row</c>, <c>values</c> and <c>user</c> only): used by the record handlers too (SCRUM-34).
+    /// SCRUM-1383: <paramref name="textRoots"/> are the roots its text may show (<see cref="RefusalTexts"/>): those of the rule, none for an entity (it does not say who reads which field).</summary>
+    public static IReadOnlyList<DefinitionFieldError> CheckDeny(JsonNode? deny, IReadOnlyCollection<string>? textRoots = null)
     {
         var errors = new List<DefinitionFieldError>();
         if (deny is null) return errors;
@@ -932,7 +933,7 @@ public static class EntityJson
             var when = Str(r["when"]);
             if (string.IsNullOrWhiteSpace(when)) errors.Add(new($"/deny/{i}/when", "required", "Def_Err_Required", "A deny rule needs a condition."));
             else if (!ExpressionCompiler.TryCompile(when, out _, out var ex, RuleRoots)) errors.Add(new($"/deny/{i}/when", ex!.Code, "Def_Err_Expression", ex.Message));
-            DataSourceDefinitionKind.CheckLabel(r["message"], $"/deny/{i}/message", errors);
+            RefusalTexts.Check(r["message"], $"/deny/{i}/message", textRoots ?? RuleRoots, errors);
         }
         return errors;
     }

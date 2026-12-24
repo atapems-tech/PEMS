@@ -17,7 +17,9 @@ public static class RecordTrees
     public const int MaxDepth = 50;
     public const int DefaultDepth = 10;
 
-    private static readonly TranslatableText Cycle = TranslatableText.Of(("en", "A record cannot sit under itself or under one of its children."), ("fa", "یک رکورد نمی‌تواند زیرِ خودش یا یکی از زیرمجموعه‌هایش قرار گیرد."));
+    private static readonly TranslatableText Cycle = TranslatableText.Of(("en", "This choice makes a loop: the chosen parent sits under this record."), ("fa", "این انتخاب باعث یک حلقه در ساختار درختی می‌شود: والد انتخاب‌شده زیرمجموعه‌ی همین رکورد است."));
+
+    private static readonly TranslatableText Itself = TranslatableText.Of(("en", "A record cannot be its own parent."), ("fa", "یک رکورد نمی‌تواند والد خودش باشد."));
 
     private static TranslatableText TooDeep(int depth)
         => TranslatableText.Of(("en", $"The tree may be at most {depth} levels deep."), ("fa", $"درخت حداکثر {depth} سطح عمق دارد."));
@@ -35,7 +37,7 @@ public static class RecordTrees
         var below = id is int self && newParent is not null ? await TreeRules.HeightAsync(self, level => ChildrenAsync(db, type, parent, level, ct), parent.TreeDepth!.Value) : 1;
         var problem = await TreeRules.WouldCycleAsync(id, newParent,
             async node => RecordLookups.Id((await RecordFields.RowAsync(db, type, node, ct))?.GetValueOrDefault(parent.Name)), parent.TreeDepth!.Value, below);
-        return problem is { } p ? Rule(parent, p) : null;
+        return problem is { } p ? Rule(parent, p, own: id is not null && id == newParent) : null;
     }
 
     /// <summary>SCRUM-1302 (A11): the ids of the rows whose <paramref name="parent"/> is one of <paramref name="level"/>, read in parts of <see cref="ChunkSize"/> ids.</summary>
@@ -55,6 +57,6 @@ public static class RecordTrees
     private const int ChunkSize = 1000;
 
     /// <summary>The refusal of a tree problem as a record rule on the parent field.</summary>
-    public static RecordRule Rule(RecordField parent, TreeProblem problem)
-        => new("tree", JsonSerializer.SerializeToNode(problem == TreeProblem.Cycle ? Cycle : TooDeep(parent.TreeDepth ?? DefaultDepth), PemsJson.Options), parent.Name, null, []);
+    public static RecordRule Rule(RecordField parent, TreeProblem problem, bool own = false)
+        => new("tree", JsonSerializer.SerializeToNode(own ? Itself : problem == TreeProblem.Cycle ? Cycle : TooDeep(parent.TreeDepth ?? DefaultDepth), PemsJson.Options), parent.Name, null, []);
 }

@@ -68,12 +68,12 @@ public sealed class ReceivingShippedTests
     [Fact]
     public void The_refusals_of_receiving_are_the_ones_the_service_gave()
     {
-        Assert.Equal(["Not found.", "Lines can only be added while the receipt is in Draft.", "This receipt is not linked to a purchase order.", "Enter a quantity for at least one line.", "Quantities cannot be negative.",
-            "Not found.", "The purchase order is not issued.", "The receipt vendor differs from the PO vendor.", "A line does not belong to the PO of this receipt.", "A non-catalogued PO line cannot be received into stock.",
+        Assert.Equal(["Not found.", "Lines can only be added while the receipt is in Draft (current status: {state}).", "This receipt is not linked to a purchase order.", "Enter a quantity for at least one line.", "Quantities cannot be negative.",
+            "Not found.", "The purchase order is not issued (current status: {status}).", "The receipt vendor differs from the PO vendor.", "A line does not belong to the PO of this receipt.", "A non-catalogued PO line cannot be received into stock.",
             "A non-catalogued PO line cannot be received into stock."], Refusals("warehouse.irn-line", "irn-receive-from-po"));
-        Assert.Equal(["Not found.", "Not found.", "Unknown decision.", "This receipt line is not linked to a PO line.", "The decision is possible after the disposition is approved.", "Nothing was rejected on this line."],
+        Assert.Equal(["Not found.", "Not found.", "Unknown decision.", "This receipt line is not linked to a PO line.", "The decision is possible after the disposition is approved (current status: {state}).", "Nothing was rejected on this line."],
             Refusals("warehouse.irn-line", "irn-decide-rejection"));
-        Assert.Equal(["Not found.", "Not found.", "The purchase order is not issued.", "This line is already released for shipment.", "The selected ITP was not found."], Refusals("core.po-line", "po-release-inspection"));
+        Assert.Equal(["Not found.", "Not found.", "The purchase order is not issued (current status: {status}).", "This line is already released for shipment (at {released}).", "The selected ITP was not found."], Refusals("core.po-line", "po-release-inspection"));
     }
 
     // ------------------------------------------------------------------ the quantities, against PoLineSupply

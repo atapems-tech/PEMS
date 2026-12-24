@@ -60,7 +60,7 @@ public sealed class WorkflowCancelAction(IServiceScopeFactory scopes) : IActionH
         var type = gated!;
         var db = services.GetRequiredService<PEMSDbContext>();
         if (!await RecordRowAccess.CanSeeAsync(db, await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct), recordId, invocation.Roles, invocation.UserName, ct))
-            return ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
+            return type.NotFound();
         var instance = await services.GetRequiredService<IWorkflowRuntime>().GetInstanceAsync(WorkflowStartAction.ObjectTypeOf(invocation.Parameters, type.Key), recordId);
         var cancelled = false;
         if (instance is { Status: "Running" })

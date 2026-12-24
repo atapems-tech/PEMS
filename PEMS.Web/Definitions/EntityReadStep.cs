@@ -95,7 +95,7 @@ public sealed class EntityReadAction(IServiceScopeFactory scopes, EntityCatalog 
             foreach (var part in new[] { "low", "high", "lowInclusive", "highInclusive", "by" })
                 if (EntityJson.Str(band[part]) is { } limit && !entity.Readable.Contains(limit)) errors.Add(new("/band/" + part, "not-readable", "Def_Err_UnknownField", $"'{limit}' is not a readable property of {entity.Name}."));
         }
-        errors.AddRange(EntityJson.CheckDeny(parameters["deny"]));
+        errors.AddRange(EntityJson.CheckDeny(parameters["deny"], []));
         if (parameters["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, "/missing", errors);
         if (parameters["permission"] is { } permission && !(EntityJson.Str(permission) is { } named && PermissionName.IsMatch(named))) errors.Add(new("/permission", "invalid-name", "Def_Err_Key", "permission is Module.Action."));
         return errors;

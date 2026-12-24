@@ -317,8 +317,8 @@
           {
             "when": "counts.unset > 0",
             "message": {
-              "fa": "باید برای همه‌ی خطوط این IRN، Disposition ثبت شود.",
-              "en": "A disposition must be recorded for every line of this IRN."
+              "fa": "باید برای همه‌ی خطوط این IRN، Disposition ثبت شود؛ {counts.unset} خط هنوز ندارد.",
+              "en": "A disposition must be recorded for every line of this IRN: {counts.unset} line(s) have none."
             },
             "counts": {
               "unset": {
@@ -673,8 +673,8 @@
                     {
                       "when": "coalesce(number(posted.accepted), 0) + coalesce(number(posted.rejected), 0) != line['hold-quantity']",
                       "message": {
-                        "fa": "جمع پذیرفته و ردشده باید برابر مقدار Hold باشد.",
-                        "en": "Accepted plus rejected must equal the Hold quantity."
+                        "fa": "جمع پذیرفته و ردشده ({= coalesce(number(posted.accepted), 0) + coalesce(number(posted.rejected), 0)}) باید برابر مقدار Hold ({line.hold-quantity}) باشد.",
+                        "en": "Accepted plus rejected ({= coalesce(number(posted.accepted), 0) + coalesce(number(posted.rejected), 0)}) must equal the Hold quantity ({line.hold-quantity})."
                       }
                     }
                   ],

@@ -667,7 +667,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         ActionOutcome? stopped = null;
         PhaseGuardPlan? plan = null;
         PhaseCaller? caller = null;
-        TranslatableText? Stop(ActionOutcome outcome) { stopped = outcome; return outcome.FormError ?? outcome.FieldErrors?.Values.FirstOrDefault() ?? Msg("The move was refused.", "جابه‌جایی پذیرفته نشد."); }
+        TranslatableText? Stop(ActionOutcome outcome) { stopped = outcome; return outcome.Reason ?? Msg("The move was refused.", "جابه‌جایی پذیرفته نشد."); }
 
         async Task<TranslatableText?> Step(string step)
         {
@@ -688,7 +688,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
                     return null;
                 case "row":
                     if (Id(invocation) is not { } rowId || await RecordFields.RowAsync(db, type, rowId, ct) is not { } current
-                        || !await RecordRowAccess.CanSeeAsync(db, type, rowId, invocation.Roles, invocation.UserName, ct)) return Stop(NotFound());
+                        || !await RecordRowAccess.CanSeeAsync(db, type, rowId, invocation.Roles, invocation.UserName, ct)) return Stop(type.NotFound());
                     (id, row) = (rowId, current);
                     return await RecordGates.RefusalAsync(services, db, type, p, rowId, invocation, ct) is { } gated ? Stop(gated) : null;   // SCRUM-1350: the named gate, as record.update asks it
                 case "duration":
@@ -701,10 +701,10 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
                             : ModelViews.SpanMove(ModelViews.Time(values.GetValueOrDefault("start")), ModelViews.Time(values.GetValueOrDefault("end")));
                     return moved.Refusal;
                 case "deny":
-                    return await FlowUser.DeniedAsync(db, p["deny"], Shown(row!), values, invocation.UserName, invocation.Roles, ct);   // SCRUM-1350: with the user's employee, discipline and domain
+                    return await RefusalTexts.DeniedAsync(services, db, type, p["deny"], row, invocation, ct);   // SCRUM-1350: with the user's employee, discipline and domain
                 case "guards":
                     if (RecordRules.Parse(p["guards"]) is not { Count: > 0 } guards) return null;
-                    return await RecordRules.CheckAsync(services, db, type with { Rules = guards }, row!, id, invocation.UserName, ct) is { } held ? RecordRules.MessageOf(held) : null;
+                    return RefusalTexts.Join((await RecordRules.CheckAsync(services, db, type with { Rules = guards }, row!, id, invocation.UserName, ct)).Select(RecordRules.MessageOf));
                 case "check":
                     if (EntityJson.Str(p["check"]) is not { } name) return null;
                     var status = ModelFlow.StatusField(type) is { } statusField ? row!.GetValueOrDefault(statusField.Name) as string : null;
@@ -813,7 +813,7 @@ public sealed class PreviewPinAction(IServiceScopeFactory scopes) : IActionHandl
         if (RecordLookups.Id(values.GetValueOrDefault("id")) is { } pinId)   // a pin moved or its note changed: only a pin of the same record
         {
             if (await RecordFields.RowAsync(db, pinType, pinId, ct) is not { } current || RecordLookups.Id(current.GetValueOrDefault(EntityJson.Str(pins["owner"]) ?? "")) != ownerId)
-                return ActionOutcome.Refused(TranslatableText.Of(("en", "The record no longer exists."), ("fa", "رکورد دیگر وجود ندارد.")));
+                return pinType.NotFound();
             return await RecordWrites.UpdateAsync(services, db, pinType, pinId, current, row, invocation.UserName, ct) ?? ActionOutcome.Done();
         }
         return await RecordWrites.CreateAsync(services, db, pinType, row, invocation.UserName, invocation.Roles, null, ct) ?? ActionOutcome.Done();

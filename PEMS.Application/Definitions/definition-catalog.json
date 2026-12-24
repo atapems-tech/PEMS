@@ -1517,14 +1517,13 @@
     "rule": { "type": "object", "description": { "en": "The inputs of rule.", "fa": "ورودی‌های rule." }, "properties": {
       "set": { "type": "string", "description": { "en": "The rule set the rule belongs to: it is asked only by a write that names the set in rules.", "fa": "مجموعه‌ای که قاعده به آن تعلق دارد: فقط نوشتنی آن را می‌پرسد که مجموعه را در rules نام ببرد." } },
       "when": { "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } },
-      "message": { "description": { "en": "The text shown to the user, in fa and en.", "fa": "متنی که به کاربر نشان داده می‌شود، به فارسی و انگلیسی." } },
+      "message": { "description": { "en": "The text shown to the user, in fa and en; {name} shows a field, {root.name} a value of a root, {= expression} a worked-out value, never what the reader may not read.", "fa": "متنی که به کاربر نشان داده می‌شود، به فارسی و انگلیسی؛ {name} یک فیلد، {root.name} مقداری از یک ریشه و {= expression} مقدار محاسبه‌شده را نشان می‌دهد و هرگز آنچه خواننده اجازه‌ی دیدنش را ندارد." } },
       "field": { "description": { "en": "The field this part reads or writes.", "fa": "فیلدی که این بخش می‌خواند یا می‌نویسد." } },
       "settings": { "description": { "en": "The settings of the part: values fixed by the definition.", "fa": "تنظیمات این بخش: مقدارهایی که تعریف ثابت می‌کند." } },
       "counts": { "description": { "en": "Named counts of child rows the part may use.", "fa": "شمارش‌های نام‌دار از ردیف‌های فرزند که این بخش به‌کار می‌برد." } },
       "lookups": { "description": { "en": "Lookups that add columns or values from related rows.", "fa": "جست‌وجوهایی که ستون یا مقدار از ردیف‌های مرتبط می‌افزایند." } },
       "on": { "description": { "en": "The field whose value the rows are matched on.", "fa": "فیلدی که ردیف‌ها بر پایه مقدار آن تطبیق می‌شوند." } },
       "missing": { "description": { "en": "What happens, or what is said, when the row or value is missing.", "fa": "آنچه هنگام نبودن ردیف یا مقدار رخ می‌دهد یا گفته می‌شود." } },
-      "together": { "type": "boolean", "description": { "en": "The messages of all the rules with it that hold are shown at once.", "fa": "پیام‌های همه قاعده‌های دارای این گزینه که برقرارند، یک‌جا نشان داده می‌شود." } },
       "holds": { "type": "object", "description": { "en": "Named role checks the condition reads: a name to a role field and a permission.", "fa": "بررسی‌های نام‌دار نقش که شرط آن‌ها را می‌خواند: نام به فیلد نقش و مجوز." } },
       "show": { "type": "object", "description": { "en": "Values worked out for the text: a name to an expression; {name} in the text shows it.", "fa": "مقدارهایی که برای متن حساب می‌شوند: نام به عبارت؛ {name} در متن آن را نشان می‌دهد." } }
     } },
@@ -1538,7 +1537,7 @@
       "parent": { "description": { "en": "The lookup field to the parent record.", "fa": "فیلد جست‌وجو به رکورد والد." } },
       "match": { "description": { "en": "Field to field (or value): which rows belong together.", "fa": "فیلد به فیلد (یا مقدار): کدام ردیف‌ها به هم مربوط‌اند." } },
       "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
-        "measure": {"type": "string", "description": {"en": "min or max: that value of a field instead of the number of rows.", "fa": "min یا max: آن مقدار از یک فیلد به جای تعداد ردیف‌ها."}},
+        "measure": {"type": "string", "description": {"en": "min or max: that value of a field instead of the number of rows; list: the different values of the field, for the message.", "fa": "min یا max: آن مقدار از یک فیلد به جای تعداد ردیف‌ها؛ list: مقدارهای متفاوت آن فیلد، برای متن پیام."}},
         "of": {"type": "string", "description": {"en": "The field the measure reads.", "fa": "فیلدی که اندازه از آن خوانده می‌شود."}},
         "holder": {"type": "object", "description": {"en": "{ user, permission }: 1 when the user in that field holds the permission, else 0.", "fa": "{ user, permission }: اگر کاربرِ آن فیلد مجوز را داشته باشد ۱، وگرنه ۰."}},
         "subordinate": {"description": {"en": "A field of this record that holds an employee: 1 when that employee is below the signed-in user in the organization chart, else 0.", "fa": "فیلدی از این رکورد که یک کارمند را نگه می‌دارد: ۱ اگر آن کارمند در چارت سازمانی زیردست کاربر باشد، وگرنه ۰."}}
@@ -1631,7 +1630,7 @@
     } },
     "action:record.read.agree": { "type": "object", "description": { "en": "The inputs of action:record.read.agree.", "fa": "ورودی‌های action:record.read.agree." }, "properties": {
       "fields": { "type": "array", "description": { "en": "The fields compared.", "fa": "فیلدهایی که مقایسه می‌شوند." } },
-      "message": { "type": "object", "description": { "en": "The text of the refusal when the rows differ.", "fa": "متن رد هنگامی که ردیف‌ها یکسان نیستند." } }
+      "message": { "type": "object", "description": { "en": "The text of the refusal when the rows differ; {rows.field} shows the different values of a field in them.", "fa": "متن رد هنگامی که ردیف‌ها یکسان نیستند؛ {rows.field} مقدارهای متفاوت یک فیلد را در آن‌ها نشان می‌دهد." } }
     } },
     "seed.row": { "type": "object", "description": { "en": "The inputs of seed.row.", "fa": "ورودی‌های seed.row." }, "properties": {
       "recordType": { "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
@@ -2125,7 +2124,8 @@
     "flow.stored.transition": { "type": "object", "description": { "en": "The inputs of flow.stored.transition.", "fa": "ورودی‌های flow.stored.transition." }, "include": ["flow.transition", "workflow.transition"] },
     "action:action.steps": { "type": "object", "description": { "en": "The parameters of the action handler action.steps.", "fa": "پارامترهای هندلر کنش action.steps." }, "properties": {
       "steps": { "type": "array", "items": { "$ref": "#/inputs/action:action.steps.step" }, "description": { "en": "The steps, run in order.", "fa": "گام‌ها، به ترتیب اجرا." } },
-      "transaction": { "type": "boolean", "description": { "en": "All steps run in one transaction.", "fa": "همه گام‌ها در یک تراکنش اجرا می‌شوند." } }
+      "transaction": { "type": "boolean", "description": { "en": "All steps run in one transaction.", "fa": "همه گام‌ها در یک تراکنش اجرا می‌شوند." } },
+      "failure": { "type": "object", "description": { "en": "The refusal when the database could not save the steps; all of them were rolled back.", "fa": "متن رد هنگامی که پایگاه داده نتوانست گام‌ها را ثبت کند؛ همه بازگردانده شده‌اند." } }
     } },
     "action:change-set.export": { "type": "object", "description": { "en": "The parameters of the action handler change-set.export.", "fa": "پارامترهای هندلر کنش change-set.export." } },
     "action:change-set.publish": { "type": "object", "description": { "en": "The parameters of the action handler change-set.publish.", "fa": "پارامترهای هندلر کنش change-set.publish." } },

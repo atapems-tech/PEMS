@@ -66,10 +66,11 @@ public class WorkOrderDisciplineScopeTests : WorkOrderGovernanceTestBase
         (await Ctx.Employees.SingleAsync(e => e.EmployeeId == gone.EmployeeId)).IsActive = false;
         await Ctx.SaveChangesAsync();
         await Refused("inactive", LaborAsync(id, Executor, gone.EmployeeId, 4));
+        await Refused("was not found", LaborAsync(id, Executor, 999999, 4));
         // who records them: a person of the discipline, in the Maintenance organization, with the right to execute (the right to edit is not enough)
         await Refused("You are not a member", LaborAsync(id, ElecExecutor, emp, 4));
         await Refused("Maintenance organization only", LaborAsync(id, WithRoles(EngVerifier, "MNT.Expert"), emp, 4));
-        Assert.False((await LaborAsync(id, Actor(DeptMaint, Mech, "MaintenanceEngineer"), emp, 4)).Success);
+        await Refused("execution authority", LaborAsync(id, Actor(DeptMaint, Mech, "MaintenanceEngineer"), 999999, 0));   // SCRUM-1383: the right is asked first
         // how many
         await Refused("cannot be negative", LaborAsync(id, Executor, emp, -1));
         await Refused("greater than zero", LaborAsync(id, Executor, emp, 0));

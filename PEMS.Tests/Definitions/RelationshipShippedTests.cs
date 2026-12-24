@@ -76,10 +76,23 @@ public sealed class RelationshipShippedTests
     [InlineData("1", true)]
     public async Task A_link_that_is_no_longer_suggested_is_refused(string found, bool ok)
     {
-        var step = ((JsonArray)ShippedDefinitions.Payload("action", "relationship-confirm-suggestion")["parameters"]!["steps"]!).OfType<JsonObject>().Single(s => (string?)s["handler"] == "values.compute");
+        var step = ((JsonArray)ShippedDefinitions.Payload("action", "relationship-confirm-suggestion")["parameters"]!["steps"]!).OfType<JsonObject>().Last(s => (string?)s["handler"] == "values.compute");
         var outcome = await new ValuesComputeStep().ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["found"] = found }, "en", [], "sara", (JsonObject)step["parameters"]!.DeepClone()), CancellationToken.None);
 
         Assert.Equal(ok, outcome.Ok);
+    }
+
+    [Theory]   // SCRUM-1383
+    [InlineData("false", "MR-9", "", "Equipment P-1 is already linked to MR «MR-9».")]
+    [InlineData("true", "", "VD-1", "The VDR item VD-1 is already linked to equipment «P-1».")]
+    [InlineData("true", "MR-9", "", "This link is no longer suggested")]
+    public async Task A_refused_link_names_what_is_linked_already(string document, string requisition, string number, string text)
+    {
+        var step = ((JsonArray)ShippedDefinitions.Payload("action", "relationship-confirm-suggestion")["parameters"]!["steps"]!).OfType<JsonObject>().Last(s => (string?)s["handler"] == "values.compute");
+        var values = new Dictionary<string, string?> { ["found"] = "0", ["tag"] = "P-1", ["document"] = document, ["requisition"] = requisition, ["number"] = number };
+        var outcome = await new ValuesComputeStep().ExecuteAsync(new ActionInvocation(values, "en", [], "sara", (JsonObject)step["parameters"]!.DeepClone()), CancellationToken.None);
+
+        Assert.StartsWith(text, outcome.FormError!.Texts["en"]);
     }
 
     [Fact]

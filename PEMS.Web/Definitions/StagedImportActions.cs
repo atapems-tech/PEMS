@@ -1097,7 +1097,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
 
         // SCRUM-1250 (ERP round 1): the posting of a committed line (profile post): record = the written or used record, posted = the staged values, the batch and the staged line
         async Task<TranslatableText?> PostAsync(JsonObject payload, int recordId, IReadOnlyDictionary<string, object?> record, int stagedId)
-            => postSpec is not null && await RecordPosting.RunAsync(services, db, postSpec, recordId, record, invocation with { Values = StagedImportUse.Posted(payload, batchId, stagedId) }, ct) is { } refused
+            => postSpec is not null && await RecordPosting.RunAsync(services, db, postSpec, target, recordId, record, invocation with { Values = StagedImportUse.Posted(payload, batchId, stagedId) }, ct) is { } refused
                 ? ReasonOf(refused) : null;
 
         Task MarkAsync(int stagedId, int targetId)

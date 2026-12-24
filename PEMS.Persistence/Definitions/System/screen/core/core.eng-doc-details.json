@@ -4067,22 +4067,22 @@
                     {
                       "when": "row.frozen == true",
                       "message": {
-                        "fa": "مدرک منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست.",
-                        "en": "The document is frozen: a hold on a frozen document means nothing."
+                        "fa": "مدرک {document-no} منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست.",
+                        "en": "The document {document-no} is frozen: a hold on a frozen document means nothing."
                       }
                     },
                     {
                       "when": "row.status == 'Issued'",
                       "message": {
-                        "fa": "مدرک صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold.",
-                        "en": "The document is issued: create a new revision to correct it, not a hold."
+                        "fa": "مدرک {document-no} صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold.",
+                        "en": "The document {document-no} is issued: create a new revision to correct it, not a hold."
                       }
                     },
                     {
                       "when": "row['on-hold'] == true",
                       "message": {
-                        "fa": "مدرک از قبل در وضعیت Hold است.",
-                        "en": "The document is already on hold."
+                        "fa": "مدرک {document-no} از قبل در وضعیت Hold است.",
+                        "en": "The document {document-no} is already on hold."
                       }
                     }
                   ]
@@ -4157,8 +4157,8 @@
                     {
                       "when": "row['on-hold'] != true",
                       "message": {
-                        "fa": "مدرک در وضعیت Hold نیست.",
-                        "en": "The document is not on hold."
+                        "fa": "مدرک {document-no} در وضعیت Hold نیست.",
+                        "en": "The document {document-no} is not on hold."
                       }
                     }
                   ]

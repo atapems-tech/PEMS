@@ -189,7 +189,7 @@ public static class StagedImportRelations
         {
             if (rules[i] is not JsonObject rule || EntityJson.Str(rule["when"]) is not { } when) { errors.Add(new($"{at}/{i}/when", "required", "Def_Err_Required", "A refusal needs a condition.")); continue; }
             if (!PEMS.Application.Expressions.ExpressionCompiler.TryCompile(when, out _, out var problem, roots)) errors.Add(new($"{at}/{i}/when", problem!.Code, "Def_Err_Expression", problem.Message));
-            DataSourceDefinitionKind.CheckLabel(rule["message"], $"{at}/{i}/message", errors);
+            RefusalTexts.Check(rule["message"], $"{at}/{i}/message", roots.Where(r => r != "existing").ToList(), errors);   // SCRUM-1383: a text shows no value of the saved row
         }
     }
 

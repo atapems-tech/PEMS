@@ -166,7 +166,7 @@ public static class RecordReminders
     {
         if (reminder.Show.Count == 0) return row;
         var shown = new Dictionary<string, object?>(row, StringComparer.Ordinal);
-        foreach (var (name, value) in MessageValues.Of(reminder.Show, Context(row, now), Roots)) shown[name] = value;
+        foreach (var (name, value) in MessageValues.Of(reminder.Show, Context(row, now).Roots, now)) shown[name] = value;
         return shown;
     }
 

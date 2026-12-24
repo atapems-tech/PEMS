@@ -78,6 +78,7 @@ public static class RecordWrites
     {
         if (ReadOnly(type) is { } readOnly) return readOnly;   // SCRUM-1302 (A7)
         IReadOnlyDictionary<string, string>? tokens = null;
+        ActionOutcome? broken = null;   // SCRUM-1383: what the save rules refuse, told with what the unique rules refuse
         foreach (var step in CreateSteps(type, flow is not null))
         {
             if (step == Numbering)   // SCRUM-1302 (A9)
@@ -87,6 +88,7 @@ public static class RecordWrites
                 tokens = tokenValues;
                 continue;
             }
+            if (step == Rules) broken = await RulesAsync(services, db, type, parameters, row, null, userName, ct);
             var refused = step switch
             {
                 Defaults => ApplyDefaults(type, parameters, row, userName, AsksEmployee(type, parameters) ? await ModelFlowActors.EmployeeOfAsync(db, userName, ct) : null,
@@ -102,8 +104,8 @@ public static class RecordWrites
                 Scheme => await RecordNumberScheme.ApplyAsync(services, type, row),
                 Gate => gate?.Invoke(),
                 LookupsExist => await LookupsExistAsync(services, db, type, parameters, row, null, ct),
-                Rules => await RulesAsync(services, db, type, parameters, row, null, userName, ct),
-                Unique => await CheckUniqueAsync(db, type, parameters, row, null, userName, ct),
+                Rules => null,
+                Unique => ActionOutcome.Both(broken, await CheckUniqueAsync(services, db, type, parameters, row, null, userName, ct)),
                 Insert => await LinkedAsync(type, row, () => InsertAsync(db, type, row, userName, ct, tokens)),
                 History => await HistoryAsync(services, db, flow!, type, row, userName, roles, ct),
                 Rollups => rollups ? await RollupsAsync(services, db, type, [row], userName, ct) : null,
@@ -141,6 +143,7 @@ public static class RecordWrites
     {
         if (ReadOnly(type) is { } readOnly) return readOnly;   // SCRUM-1302 (A7)
         var merged = new Dictionary<string, object?>(current, StringComparer.Ordinal);
+        ActionOutcome? broken = null;   // SCRUM-1383, as in a create
         foreach (var step in UpdateSteps(type))
         {
             ActionOutcome? refused;
@@ -171,24 +174,14 @@ public static class RecordWrites
                     if (refused is null) foreach (var f in type.Fields.Where(f => f.Compute is not null)) changes[f.Name] = merged[f.Name];
                     break;
                 case Rules:
-                    refused = await RulesAsync(services, db, type, parameters, merged, id, userName, ct, current);
+                    broken = await RulesAsync(services, db, type, parameters, merged, id, userName, ct, current);
+                    refused = null;
                     break;
                 case Unique:
-                    refused = await CheckUniqueAsync(db, type, parameters, merged, id, userName, ct);
+                    refused = ActionOutcome.Both(broken, await CheckUniqueAsync(services, db, type, parameters, merged, id, userName, ct));
                     break;
                 case Update:
-                    // SCRUM-1302 (A13): with an expected row version (hex text, as the board sends it) the row is written only while it still has that version
-                    var version = expectedVersion is null ? null : Version(expectedVersion);
-                    // SCRUM-1080: a link list the save did not change keeps its rows, with what they hold besides the linked id (the decision of an approval step)
-                    foreach (var (slug, links) in type.Adopt?.Links ?? new Dictionary<string, AdoptedLinks>())
-                        if (links.Text is null && changes.Count > 1 && changes.TryGetValue(slug, out var listed) && links.Ids(RecordValues.Shown(listed), id).SequenceEqual(links.Ids(RecordValues.Shown(current.GetValueOrDefault(slug)), id))) changes.Remove(slug);
-                    var written = 0;
-                    var stale = parameters?["stale"] is JsonObject staleText && staleText.Deserialize<TranslatableText>(PemsJson.Options) is { } own ? own : Stale;   // SCRUM-1250 (Tasks): the action's own refusal text
-                    refused = expectedVersion is not null && (version is null || ModelViews.VersionColumnOf(type) is null) ? ActionOutcome.Refused(stale)   // SCRUM-1311: no version column, nothing to check against
-                        : await LinkedAsync(type, changes, async () => { written = await UpdateRowAsync(db, type, id, changes, userName, ct, version); return null; }) is { } unlinked ? unlinked
-                        : written == 0
-                        ? ActionOutcome.Refused(expectedVersion is null ? Msg("The record no longer exists.", "رکورد دیگر وجود ندارد.") : stale)
-                        : null;
+                    refused = await WriteChangesAsync(db, type, id, current, changes, userName, parameters, expectedVersion, ct);
                     break;
                 case Rollups:
                     refused = await RollupsAsync(services, db, type, [current, merged], userName, ct);   // SCRUM-35: the parent before and after
@@ -202,6 +195,23 @@ public static class RecordWrites
             if (refused is not null) return refused;
         }
         return null;
+    }
+
+    /// <summary>The write of an update: only the changed fields, and with an expected version only while the row still has it.</summary>
+    private static async Task<ActionOutcome?> WriteChangesAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes, string? userName,
+        JsonObject? parameters, string? expectedVersion, CancellationToken ct)
+    {
+        // SCRUM-1302 (A13): with an expected row version (hex text, as the board sends it) the row is written only while it still has that version
+        var version = expectedVersion is null ? null : Version(expectedVersion);
+        // SCRUM-1080: a link list the save did not change keeps its rows, with what they hold besides the linked id (the decision of an approval step)
+        foreach (var (slug, links) in type.Adopt?.Links ?? new Dictionary<string, AdoptedLinks>())
+            if (links.Text is null && changes.Count > 1 && changes.TryGetValue(slug, out var listed)
+                && links.Ids(RecordValues.Shown(listed), id).SequenceEqual(links.Ids(RecordValues.Shown(current.GetValueOrDefault(slug)), id))) changes.Remove(slug);
+        var stale = parameters?["stale"] is JsonObject staleText && staleText.Deserialize<TranslatableText>(PemsJson.Options) is { } own ? own : Stale;   // SCRUM-1250 (Tasks): the action's own refusal text
+        if (expectedVersion is not null && (version is null || ModelViews.VersionColumnOf(type) is null)) return ActionOutcome.Refused(stale);   // SCRUM-1311: no version column, nothing to check against
+        var written = 0;
+        var unlinked = await LinkedAsync(type, changes, async () => { written = await UpdateRowAsync(db, type, id, changes, userName, ct, version); return null; });
+        return unlinked ?? (written != 0 ? null : expectedVersion is null ? type.NotFound() : ActionOutcome.Refused(stale));
     }
 
     /// <summary>
@@ -363,15 +373,16 @@ public static class RecordWrites
         // a numbered field is filled by the engine at insert (SCRUM-35), so it is not required of the form (SCRUM-1017: this comment once cut the statement off)
         var named = EntityJson.Names(parameters?["required"]).ToHashSet(StringComparer.Ordinal);
         var required = type.Fields.Where(f => f.Required && f.Numbering is null && f.Rollup is null).Select(f => f.Name).Concat(named).Distinct(StringComparer.Ordinal);
+        var missing = new List<(string? Field, TranslatableText Text)>();   // SCRUM-1383: every one of them
         foreach (var name in required)
         {
             // SCRUM-1250: an update checks the record's required fields only when it changes them, but a field the action itself names in "required" must be given, sent or not
             if (onlyMapped && !row.ContainsKey(name) && !named.Contains(name)) continue;
             if (row.GetValueOrDefault(name) is not (null or "")) continue;
             var formField = map.FirstOrDefault(m => EntityJson.Str(m.Value) == name).Key;
-            return formField is null ? ActionOutcome.Refused(Msg($"'{name}' is required.", $"«{name}» الزامی است.")) : ActionOutcome.Refused(formField, Msg("This field is required.", "این فیلد الزامی است."));
+            missing.Add((formField, formField is null ? Msg($"'{name}' is required.", $"«{name}» الزامی است.") : Msg("This field is required.", "این فیلد الزامی است.")));
         }
-        return null;
+        return ActionOutcome.RefusedAll(missing);
     }
 
     /// <summary>SCRUM-35: works out the computed fields into <paramref name="row"/>; a refusal when one does not fit its field (a definition error, reported on the form).</summary>
@@ -384,30 +395,16 @@ public static class RecordWrites
             : null;
     }
 
-    /// <summary>SCRUM-1007: the first broken save rule, refused on the form field that carries the rule's field when the action maps it.</summary>
+    /// <summary>SCRUM-1007, SCRUM-1383: every broken save rule, each refused on the form field that carries the rule's field when the action maps it.</summary>
     private static async Task<ActionOutcome?> RulesAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters, IReadOnlyDictionary<string, object?> row, int? id, string? userName, CancellationToken ct,
         IReadOnlyDictionary<string, object?>? stored = null)
-        => await RecordRules.CheckAsync(services, db, type, row, id, userName, ct, stored, set: EntityJson.Str(parameters?[RecordRules.SetParameter])) is { } broken ? Refusal(parameters, broken, row) : null;
+        => Refusal(parameters, await RecordRules.CheckAsync(services, db, type, row, id, userName, ct, stored, set: EntityJson.Str(parameters?[RecordRules.SetParameter])));
 
-    /// <summary>SCRUM-1007: the refusal of a broken record rule, on the form field that carries the rule's field when the form maps it.</summary>
-    internal static ActionOutcome Refusal(JsonObject? parameters, RecordRule rule, IReadOnlyDictionary<string, object?>? row = null)
+    /// <summary>SCRUM-1007: the refusal of the broken rules, each on the form field that carries the rule's field when the form maps it, else for the form; null for none.</summary>
+    internal static ActionOutcome? Refusal(JsonObject? parameters, IReadOnlyList<RecordRule> broken)
     {
-        var formField = rule.Field is null ? null : (parameters?["map"] as JsonObject ?? []).FirstOrDefault(m => EntityJson.Str(m.Value) == rule.Field).Key;
-        var message = Fill(RecordRules.MessageOf(rule), row);
-        return formField is null ? ActionOutcome.Refused(message) : ActionOutcome.Refused(formField, message);
-    }
-
-    private static readonly System.Text.RegularExpressions.Regex MessageSlot = new(@"\{([a-z][A-Za-z0-9-]{0,63})\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
-
-    /// <summary>
-    /// SCRUM-1250 (wave 2): the refusal text of a save rule or a unique rule may show a value of the record being saved: <c>{code}</c> is the value of the field <c>code</c> (as the
-    /// rows show it; an empty one shows nothing). A brace that names no field of the row stays as it is, so a text without such a slot reads as before.
-    /// </summary>
-    public static TranslatableText Fill(TranslatableText message, IReadOnlyDictionary<string, object?>? row)
-    {
-        if (row is null || !message.Texts.Any(t => t.Value.Contains('{'))) return message;
-        return TranslatableText.From(message.Texts.Select(t => KeyValuePair.Create(t.Key, (string?)MessageSlot.Replace(t.Value,
-            m => row.TryGetValue(m.Groups[1].Value, out var value) ? EntityJson.Show(RecordValues.Shown(value)) ?? "" : m.Value))));
+        var map = parameters?["map"] as JsonObject ?? [];
+        return ActionOutcome.RefusedAll(broken.Select(rule => (rule.Field is null ? null : (string?)map.FirstOrDefault(m => EntityJson.Str(m.Value) == rule.Field).Key, RecordRules.MessageOf(rule))));
     }
 
     /// <summary>SCRUM-1250 (wave 2, P22): the value orders a unique rule compares: the values, and for <c>"symmetric": true</c> over two fields also the two the other way round ((A, B) is (B, A)).</summary>
@@ -435,12 +432,14 @@ public static class RecordWrites
     }
 
     /// <summary>The unique fields of the record type, its unique rules and the action's: no other row may have the same values (text compared trimmed and without case).</summary>
-    internal static async Task<ActionOutcome?> CheckUniqueAsync(PEMSDbContext db, RecordType type, JsonObject? parameters, IReadOnlyDictionary<string, object?> row, int? self, string? userName, CancellationToken ct)
+    internal static async Task<ActionOutcome?> CheckUniqueAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters, IReadOnlyDictionary<string, object?> row,
+        int? self, string? userName, CancellationToken ct)
     {
         var map = parameters?["map"] as JsonObject ?? [];
         var rules = type.Fields.Where(f => f.Unique).Select(f => (Fields: (IReadOnlyList<string>)new[] { f.Name }, Rule: (JsonObject?)null)).ToList();
         if (type.UniqueRules is { } typeRules) rules.AddRange(typeRules.Select(u => (EntityJson.Names(u["fields"]), (JsonObject?)u)));   // SCRUM-1233: the record type's rules
         if (parameters?["unique"] is JsonArray unique) rules.AddRange(unique.OfType<JsonObject>().Select(u => (EntityJson.Names(u["fields"]), (JsonObject?)u)));
+        var taken = new List<(string? Field, TranslatableText Text)>();   // SCRUM-1383: every one of them
         foreach (var (fields, rule) in rules)
         {
             var values = fields.Select(f => row.GetValueOrDefault(f)).ToList();
@@ -454,11 +453,11 @@ public static class RecordWrites
                 if (exists) break;
             }
             if (!exists) continue;
-            var message = Fill(rule?["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This already exists.", "این مورد از قبل وجود دارد."), row);   // SCRUM-1250 (wave 2): {field}
-            var formField = map.FirstOrDefault(m => fields.Contains(EntityJson.Str(m.Value) ?? "")).Key;
-            return formField is null ? ActionOutcome.Refused(message) : ActionOutcome.Refused(formField, message);
+            var message = rule?["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This already exists.", "این مورد از قبل وجود دارد.");
+            taken.Add((map.FirstOrDefault(m => fields.Contains(EntityJson.Str(m.Value) ?? "")).Key,
+                await RefusalTexts.FillAsync(services, type, message, new Dictionary<string, object?>(StringComparer.Ordinal) { ["values"] = row }, "values", ct)));   // SCRUM-1250 (wave 2): {field}
         }
-        return null;
+        return ActionOutcome.RefusedAll(taken);
     }
 
     /// <summary>

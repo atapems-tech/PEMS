@@ -143,13 +143,13 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
         var result = await actions.RunAsync(actionKey, new ActionInvocation(values, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, Roles(), currentUser.UserName, null,
             HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString()), "core", ct);
         if (result.Status == ActionStatus.Ok && result.Outcome?.File is { } produced) return File(produced.Content, produced.ContentType, produced.FileName);
-        var text = (result.Status == ActionStatus.Ok ? result.Message : result.Outcome?.FormError ?? result.Outcome?.FieldErrors?.Values.FirstOrDefault())?.Resolve(CultureInfo.CurrentUICulture);
+        var text = (result.Status == ActionStatus.Ok ? result.Message : result.Outcome?.Reason)?.Resolve(CultureInfo.CurrentUICulture);
         return result.Status switch
         {
             ActionStatus.Ok => Json(new { ok = true, message = text, id = result.Outcome?.Returned?.GetValueOrDefault("id") }),
             ActionStatus.Refused => BadRequest(new { ok = false, error = text, errors = ErrorShape.FromOutcome(result.Outcome!, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) }),
             ActionStatus.StepUpRequired => StatusCode(428, new { ok = false, stepUp = true, options = result.StepUpOptionsJson, error = text }),
-            ActionStatus.Forbidden => StatusCode(403, new { ok = false }),
+            ActionStatus.Forbidden => StatusCode(403, new { ok = false, error = text }),
             _ => NotFound(new { ok = false }),
         };
     }

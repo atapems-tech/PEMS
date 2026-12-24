@@ -90,7 +90,7 @@ public sealed class RecordRows(IServiceProvider services) : IRecordRows
         if (await RecordFields.RowAsync(db, type, id, ct) is not { } current) return $"The row {id} of '{recordType}' does not exist.";
         var refused = await RecordWrites.UpdateAsync(services, db, type, id, current, new Dictionary<string, object?>(changes, StringComparer.Ordinal), userName, ct);
         if (refused is null) return null;
-        var text = refused.FormError ?? refused.FieldErrors?.Values.FirstOrDefault() ?? refused.Message;
+        var text = refused.Reason ?? refused.Message;
         return text is null ? "The record was refused." : text.Resolve(CultureInfo.CurrentUICulture);
     }
 }

@@ -119,8 +119,8 @@
             "is-active": true
           },
           "message": {
-            "en": "This code is already used.",
-            "fa": "این کد قبلاً استفاده شده است."
+            "en": "The code «{code}» is already used.",
+            "fa": "کد «{code}» قبلاً استفاده شده است."
           }
         }
       ],
@@ -133,8 +133,8 @@
           },
           "field": "parent",
           "message": {
-            "en": "The selected parent is invalid.",
-            "fa": "Parent انتخاب‌شده نامعتبره."
+            "en": "The selected parent was not found.",
+            "fa": "Parent انتخاب‌شده پیدا نشد."
           }
         },
         {
@@ -144,8 +144,8 @@
           },
           "field": "parent",
           "message": {
-            "en": "The selected parent is invalid.",
-            "fa": "Parent انتخاب‌شده نامعتبره."
+            "en": "The selected parent {= lookups.above.code} is inactive.",
+            "fa": "Parent انتخاب‌شده ({= lookups.above.code}) غیرفعال است."
           }
         }
       ]

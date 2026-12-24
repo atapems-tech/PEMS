@@ -58,6 +58,31 @@ public sealed record ActionOutcome(bool Ok, TranslatableText? Message = null, IR
     public static ActionOutcome Done(TranslatableText? message = null, string? redirect = null, IReadOnlyDictionary<string, string?>? returned = null) => new(true, message, null, null, redirect, returned);
     public static ActionOutcome Refused(TranslatableText formError) => new(false, null, null, formError);
     public static ActionOutcome Refused(string field, TranslatableText error) => new(false, null, new Dictionary<string, TranslatableText> { [field] = error });
+
+    /// <summary>SCRUM-1383: every refusal at once: the texts of one field together at the field, those without a field for the form; null when there is none.</summary>
+    public static ActionOutcome? RefusedAll(IEnumerable<(string? Field, TranslatableText Text)> refusals)
+    {
+        var told = refusals.ToList();
+        if (told.Count == 0) return null;
+        var fields = told.Where(r => r.Field is not null).GroupBy(r => r.Field!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => RefusalTexts.Join(g.Select(r => r.Text))!, StringComparer.Ordinal);
+        return new(false, null, fields.Count == 0 ? null : fields, RefusalTexts.Join(told.Where(r => r.Field is null).Select(r => r.Text)));
+    }
+
+    /// <summary>SCRUM-1383: two refusals as one; the other one when one is null.</summary>
+    public static ActionOutcome? Both(ActionOutcome? first, ActionOutcome? second)
+        => first is null || second is null ? first ?? second : RefusedAll(first.Refusals.Concat(second.Refusals));
+
+    private IEnumerable<(string? Field, TranslatableText Text)> Refusals
+    {
+        get
+        {
+            foreach (var (field, text) in FieldErrors ?? new Dictionary<string, TranslatableText>()) yield return (field, text);
+            if (FormError is not null) yield return (null, FormError);
+        }
+    }
+
+    /// <summary>SCRUM-1383: every text of a refusal as one, for a caller that shows no fields; null when there is none.</summary>
+    public TranslatableText? Reason => RefusalTexts.Join([FormError, .. FieldErrors?.Values ?? []]);
 }
 
 /// <summary>The rows a grid or a view asks of a data source (SCRUM-437): the standard grid query (paging, sorting, filters, quick search) already parsed, and who asks.
@@ -279,6 +304,12 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
             && DefinitionRoles.Allow(root, roles)
             && (handler.AllowedRoles is null || handler.AllowedRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)));
 
+    /// <summary>SCRUM-1383: the text of a forbidden action: the right the user lacks, when it is the definition's permission.</summary>
+    private async Task<TranslatableText> ForbiddenAsync(string key, JsonObject root, IReadOnlyCollection<string> roles, CancellationToken ct)
+        => DataSourceDefinitionKind.Str(root["permission"]) is { } permission && permission.LastIndexOf('.') is > 0 and var dot && !await access.CanOpenAsync("action", key, permission, roles, ct)
+            ? TranslatableText.Of(("en", $"Your role does not have the right «{permission[(dot + 1)..]}» of the module «{permission[..dot]}»."), ("fa", $"نقش کاربر اجازه‌ی «{permission[(dot + 1)..]}» روی ماژول «{permission[..dot]}» را ندارد."))
+            : TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید."));
+
     /// <summary>
     /// SCRUM-1283: whether <paramref name="invocation"/> may run the action, as <see cref="RunAsync"/> decides it before anything is written: not found, forbidden by the executor
     /// (<see cref="AllowedAsync"/>), refused by the handler's own gate (<see cref="IAccessGate{TRequest}"/>, the check its run makes first), else allowed (<see cref="ActionAccess.Allowed"/>; a step-up
@@ -300,7 +331,7 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
         var handlerKey = DataSourceDefinitionKind.Str(root["handler"]);
         if (handlerKey is null || !_handlers.TryGetValue(handlerKey, out var handler)) return new ActionResult(ActionStatus.NotFound, null, null, null);
 
-        if (!await AllowedAsync(key, root, handler, invocation.Roles, ct)) return new ActionResult(ActionStatus.Forbidden, null, null, null);
+        if (!await AllowedAsync(key, root, handler, invocation.Roles, ct)) return new ActionResult(ActionStatus.Forbidden, ActionOutcome.Refused(await ForbiddenAsync(key, root, invocation.Roles, ct)), null, null);
 
         if (root["stepUp"] is JsonObject su)
         {
@@ -382,7 +413,8 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
     /// SCRUM-1283: whether these roles may read the grid data source, as <see cref="QueryAsync"/> decides it before a row is read: not found (no grid, no provider), forbidden by the executor
     /// (<see cref="AllowedAsync"/>) or by the provider's gate (<see cref="IAccessGate{TRequest}"/>, the check its query makes first, which the executor answers as forbidden), else ok.
     /// </summary>
-    public async Task<DataStatus> AccessAsync(string key, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core", CancellationToken ct = default, string? under = null)
+    public async Task<DataStatus> AccessAsync(string key, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core",
+        CancellationToken ct = default, string? under = null)
     {
         var published = await store.GetPublishedAsync("data-source", key, appKey, ct);
         if (published is null || JsonNode.Parse(published.PayloadJson) is not JsonObject root || DataSourceDefinitionKind.Str(root["kind"]) != "grid") return DataStatus.NotFound;
@@ -396,7 +428,8 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         return DataStatus.Ok;
     }
 
-    public async Task<DataResult> QueryAsync(string key, IEnumerable<KeyValuePair<string, string?>> query, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core", CancellationToken ct = default, string? under = null)
+    public async Task<DataResult> QueryAsync(string key, IEnumerable<KeyValuePair<string, string?>> query, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core",
+        CancellationToken ct = default, string? under = null)
     {
         var published = await store.GetPublishedAsync("data-source", key, appKey, ct);
         if (published is null) return new DataResult(DataStatus.NotFound);

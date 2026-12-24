@@ -110,7 +110,7 @@ public sealed class PurchaseOrderShippedTests
             foreach (var (_, field) in (JsonObject)lines["map"]!) Assert.NotNull(type.Field((string)field!));
         }
         Assert.Contains("This MR cannot feed a purchase order", Refusals(Step("po-create-from-mr", "c"))[0]);
-        Assert.Equal(["Lines can be changed only while the PO is a draft.", "This MR cannot feed a purchase order: it must be issued to procurement (and accepted in the procurement cartable) or raised from the cartable.",
+        Assert.Equal(["Lines can be changed only while the PO is a draft (current status: {state}).", "This MR cannot feed a purchase order: it must be issued to procurement (and accepted in the procurement cartable) or raised from the cartable.",
             "The MR belongs to another project."], Refusals(Step("po-add-lines", "c")));
     }
 
@@ -118,17 +118,17 @@ public sealed class PurchaseOrderShippedTests
     public void A_line_changes_only_while_the_order_is_a_draft()
     {
         Assert.Equal(["record.read", "record.read", "values.compute", "entity.read", "record.update", "record.update"], Handlers("po-update-line"));
-        Assert.Equal(["Lines can be changed only while the PO is a draft.", "The quantity must be greater than zero.", "The unit price cannot be negative."], Refusals(Step("po-update-line", "c")));
+        Assert.Equal(["Lines can be changed only while the PO is a draft (current status: {state}).", "The quantity must be greater than zero.", "The unit price cannot be negative."], Refusals(Step("po-update-line", "c")));
         Assert.Equal("!isEmpty(values.warehouseId)", (string)Step("po-update-line", "place")["when"]!);   // an empty field keeps the warehouse
         Assert.Equal(["record.read", "record.read", "values.compute", "record.delete"], Handlers("po-remove-line"));
-        Assert.Equal(["Lines can be changed only while the PO is a draft."], Refusals(Step("po-remove-line", "c")));
+        Assert.Equal(["Lines can be changed only while the PO is a draft (current status: {state})."], Refusals(Step("po-remove-line", "c")));
     }
 
     [Fact]
     public void The_submit_checks_the_lines_totals_them_and_routes_by_the_lowest_fitting_authority_level()
     {
         Assert.Equal(["record.read", "record.measure", "values.compute", "record.update-where", "record.measure", "record.read", "workflow.transition", "workflow.start"], Handlers("po-submit"));
-        Assert.Equal(["Lines can be changed only while the PO is a draft.", "A purchase order needs at least one line.", "Enter the currency."], Refusals(Step("po-submit", "c")));
+        Assert.Equal(["Lines can be changed only while the PO is a draft (current status: {state}).", "A purchase order needs at least one line.", "Enter the currency."], Refusals(Step("po-submit", "c")));
         // SCRUM-547: a stock line of a catalogue request takes its material, or the submit stops with the line named
         var link = (JsonObject)Step("po-submit", "link")["parameters"]!;
         Assert.Equal("po-stock-material", (string)link["find"]!["source"]!);
@@ -148,9 +148,11 @@ public sealed class PurchaseOrderShippedTests
 
         var submit = Transition("submit");
         Assert.Equal(("edit", "submitted"), ((string)submit["gate"]!, (string)submit["to"]!));
-        Assert.Equal(["A purchase order needs at least one line.", "Enter the currency.", "The quantity must be greater than zero.", "The unit price cannot be negative.", "A stock line needs a delivery warehouse.",
-            "Only catalogued parts are allowed on purchase orders (setting Procurement__CatalogueOnlyLines).",
-            "A line that goes into stock must be a catalogued part; register the part or mark the line as direct use / service.", "A line that is not catalogued needs a commodity group and a reason."],
+        Assert.Equal(["A purchase order needs at least one line.", "Enter the currency.", "The quantity must be greater than zero: line {counts.rows}.", "The unit price cannot be negative: line {counts.rows}.",
+            "A stock line needs a delivery warehouse: line {counts.rows}.",
+            "Only catalogued parts are allowed on purchase orders (setting Procurement__CatalogueOnlyLines): line {counts.rows}.",
+            "A line that goes into stock must be a catalogued part; register the part or mark the line as direct use / service: line {counts.rows}.",
+            "A line that is not catalogued needs a commodity group: line {counts.rows}.", "A line that is not catalogued needs a reason: line {counts.rows}."],
             ((JsonArray)submit["guards"]!).Select(g => (string)g!["message"]!["en"]!).ToArray());
         Assert.Equal("core.procurement-settings", (string)submit["guards"]![5]!["settings"]!);
         Assert.True((bool)File("model", "core.procurement-settings")["model"]!["singleton"]!);
@@ -164,7 +166,7 @@ public sealed class PurchaseOrderShippedTests
         Assert.Equal(["record.read", "values.compute", "workflow.transition", "workflow.execute"], Handlers("po-approve"));
         var check = Step("po-approve", "c");
         Assert.Equal(4, Refusals(check).Length);
-        Assert.Equal("The PO is not waiting for approval.", Refusals(check)[0]);
+        Assert.Equal("The PO is not waiting for approval (current status: {state}).", Refusals(check)[0]);
         Assert.StartsWith("Responsible not set", Refusals(check)[1]);
         Assert.Equal("Only the approver role of this PO's authority level can decide it.", Refusals(check)[2]);
         Assert.Equal("The person who created or submitted the PO cannot approve it (segregation of duties).", Refusals(check)[3]);

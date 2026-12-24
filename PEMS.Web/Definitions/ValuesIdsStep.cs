@@ -82,7 +82,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes, EntityCatalog cat
     }
 
     private static ActionOutcome Refuse(JsonNode? message, IEnumerable<string> names, int count)
-        => ActionOutcome.Refused(RecordWrites.Fill(message?.Deserialize<TranslatableText>(PemsJson.Options) ?? Unknown, new Dictionary<string, object?>(StringComparer.Ordinal) { ["names"] = string.Join(", ", names.Take(Shown)), ["count"] = count }));
+        => ActionOutcome.Refused(RefusalTexts.Fill(message?.Deserialize<TranslatableText>(PemsJson.Options) ?? Unknown, new Dictionary<string, object?>(StringComparer.Ordinal) { ["names"] = string.Join(", ", names.Take(Shown)), ["count"] = count }));
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {

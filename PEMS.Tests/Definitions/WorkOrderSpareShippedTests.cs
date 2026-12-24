@@ -144,6 +144,7 @@ public class WorkOrderSpareShippedTests
 
         Assert.False(ok);
         Assert.Contains("several warehouses", err);
+        Assert.Contains($"(warehouses {e.WhA}, {e.WhB}; locations {e.Loc})", err);   // SCRUM-1383: the places are named
         Assert.Contains("چند انبار", errFa);
         e.Db.ChangeTracker.Clear();
         Assert.Equal(new[] { 10m, 10m }, (await e.Db.MaterialStocks.OrderBy(s => s.MaterialStockId).Select(s => s.OnHandQuantity).ToListAsync()).ToArray());

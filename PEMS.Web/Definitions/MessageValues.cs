@@ -29,19 +29,7 @@ public static class MessageValues
             else if (!ExpressionCompiler.TryCompile(text, out _, out var problem, roots)) errors.Add(new($"{at}/{Property}/{name}", problem!.Code, "Def_Err_Expression", problem.Message));
     }
 
-    /// <summary>The value of each name as text.</summary>
-    public static Dictionary<string, object?> Of(IReadOnlyDictionary<string, string> show, ExpressionContext context, IReadOnlyCollection<string> roots)
-        => show.ToDictionary(s => s.Key, s =>
-        {
-            try
-            {
-                return (object?)(ExpressionCompiler.Compile(s.Value, roots).Evaluate(context) switch
-                {
-                    string text => text,
-                    System.Collections.IEnumerable list => string.Join(", ", list.Cast<object?>().Select(EntityJson.Show)),
-                    var value => EntityJson.Show(value) ?? "",
-                });
-            }
-            catch (ExpressionException) { return ""; }
-        }, StringComparer.Ordinal);
+    /// <summary>The value of each name as text, nothing for one that reads what <paramref name="hidden"/> names (<see cref="RefusalTexts.Worked"/>).</summary>
+    public static Dictionary<string, object?> Of(IReadOnlyDictionary<string, string> show, IReadOnlyDictionary<string, object?> roots, DateTime now, IReadOnlyDictionary<string, IReadOnlySet<string>>? hidden = null)
+        => show.ToDictionary(s => s.Key, s => (object?)RefusalTexts.Worked(s.Value, roots, now, hidden), StringComparer.Ordinal);
 }

@@ -1693,6 +1693,20 @@
                       }
                     },
                     {
+                      "when": "values.action == 'issue' and not hasPermission('WorkOrder.Issue')",
+                      "message": {
+                        "en": "Permission WorkOrder.Issue is required.",
+                        "fa": "مجوز WorkOrder.Issue لازم است."
+                      }
+                    },
+                    {
+                      "when": "startsWith(values.action, 'legacy-') and not hasPermission('WorkOrder.Edit')",
+                      "message": {
+                        "en": "Permission WorkOrder.Edit is required.",
+                        "fa": "مجوز WorkOrder.Edit لازم است."
+                      }
+                    },
+                    {
                       "when": "startsWith(values.action, 'legacy-') and not isEmpty(values.since) and values.since != '0'",
                       "message": {
                         "en": "This Work Order must be governed by the central workflow but has no instance; it cannot advance through the legacy path.",
@@ -1817,8 +1831,8 @@
                 "handler": "values.compute",
                 "parameters": {
                   "values": {
-                    "en": "(values.permitneeded == 'true' and values.status != 'Active' ? ' • Permit is required for this Job Plan but no Active permit is linked to this Work Order.' : '') + (values.lotoneeded == 'true' and isEmpty(values.permit) ? ' • LOTO (Isolation) is required for this Job Plan but no permit is linked to this Work Order.' : '') + (values.lotoneeded == 'true' and values.points == '0' ? ' • LOTO (Isolation) is required but no Isolation Point on the linked permit has been Verified.' : '') + (values.lotoneeded == 'true' and not isEmpty(values.points) and values.points != '0' and values.points != values.verified ? ' • LOTO (Isolation) is required but not all Isolation Points are Verified (' + values.verified + '/' + values.points + ').' : '') + ((values.permitneeded == 'true' or values.lotoneeded == 'true') and not isEmpty(values.rules) and values.rules != '0' and values.gas == '0' ? ' • A valid (Passed, not expired) Gas Test is required for this permit type but none exists.' : '')",
-                    "fa": "(values.permitneeded == 'true' and values.status != 'Active' ? ' • این دستورالعمل کار پرمیت لازم دارد ولی پرمیت فعالی به این Work Order متصل نیست.' : '') + (values.lotoneeded == 'true' and isEmpty(values.permit) ? ' • این دستورالعمل کار ایزولاسیون (LOTO) لازم دارد ولی پرمیتی به این Work Order متصل نیست.' : '') + (values.lotoneeded == 'true' and values.points == '0' ? ' • ایزولاسیون (LOTO) لازم است ولی هیچ نقطه‌ی ایزوله‌ای روی پرمیت متصل تأیید نشده است.' : '') + (values.lotoneeded == 'true' and not isEmpty(values.points) and values.points != '0' and values.points != values.verified ? ' • ایزولاسیون (LOTO) لازم است ولی همه‌ی نقاط ایزوله تأیید نشده‌اند (' + values.verified + '/' + values.points + ').' : '') + ((values.permitneeded == 'true' or values.lotoneeded == 'true') and not isEmpty(values.rules) and values.rules != '0' and values.gas == '0' ? ' • این نوع پرمیت تست گاز معتبر (قبول و منقضی‌نشده) لازم دارد ولی چنین تستی ثبت نشده است.' : '')"
+                    "en": "(values.permitneeded == 'true' and values.status != 'Active' ? '\\n• Permit is required for this Job Plan but no Active permit is linked to this Work Order.' : '') + (values.lotoneeded == 'true' and isEmpty(values.permit) ? '\\n• LOTO (Isolation) is required for this Job Plan but no permit is linked to this Work Order.' : '') + (values.lotoneeded == 'true' and values.points == '0' ? '\\n• LOTO (Isolation) is required but no Isolation Point on the linked permit has been Verified.' : '') + (values.lotoneeded == 'true' and not isEmpty(values.points) and values.points != '0' and values.points != values.verified ? '\\n• LOTO (Isolation) is required but not all Isolation Points are Verified (' + values.verified + '/' + values.points + ').' : '') + ((values.permitneeded == 'true' or values.lotoneeded == 'true') and not isEmpty(values.rules) and values.rules != '0' and values.gas == '0' ? '\\n• A valid (Passed, not expired) Gas Test is required for this permit type but none exists.' : '')",
+                    "fa": "(values.permitneeded == 'true' and values.status != 'Active' ? '\\n• این دستورالعمل کار پرمیت لازم دارد ولی پرمیت فعالی به این Work Order متصل نیست.' : '') + (values.lotoneeded == 'true' and isEmpty(values.permit) ? '\\n• این دستورالعمل کار ایزولاسیون (LOTO) لازم دارد ولی پرمیتی به این Work Order متصل نیست.' : '') + (values.lotoneeded == 'true' and values.points == '0' ? '\\n• ایزولاسیون (LOTO) لازم است ولی هیچ نقطه‌ی ایزوله‌ای روی پرمیت متصل تأیید نشده است.' : '') + (values.lotoneeded == 'true' and not isEmpty(values.points) and values.points != '0' and values.points != values.verified ? '\\n• ایزولاسیون (LOTO) لازم است ولی همه‌ی نقاط ایزوله تأیید نشده‌اند (' + values.verified + '/' + values.points + ').' : '') + ((values.permitneeded == 'true' or values.lotoneeded == 'true') and not isEmpty(values.rules) and values.rules != '0' and values.gas == '0' ? '\\n• این نوع پرمیت تست گاز معتبر (قبول و منقضی‌نشده) لازم دارد ولی چنین تستی ثبت نشده است.' : '')"
                   }
                 },
                 "values": {
@@ -1954,6 +1968,20 @@
                       "message": {
                         "en": "This form records the completion only.",
                         "fa": "این فرم فقط برای ثبت تکمیل است."
+                      }
+                    },
+                    {
+                      "when": "values.action == 'record-completion' and not hasPermission('WorkOrder.Execute')",
+                      "message": {
+                        "en": "Permission WorkOrder.Execute is required.",
+                        "fa": "مجوز WorkOrder.Execute لازم است."
+                      }
+                    },
+                    {
+                      "when": "startsWith(values.action, 'legacy-') and not hasPermission('WorkOrder.Edit')",
+                      "message": {
+                        "en": "Permission WorkOrder.Edit is required.",
+                        "fa": "مجوز WorkOrder.Edit لازم است."
                       }
                     },
                     {
