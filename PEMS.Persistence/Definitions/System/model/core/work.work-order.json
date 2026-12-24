@@ -44,7 +44,33 @@
           "failure-effect": "FailureEffect",
           "downtime-hours": "DowntimeHours",
           "failure-mode": "FailureModeId",
-          "failure-mode-code": "FailureModeCode"
+          "failure-mode-code": "FailureModeCode",
+          "stage": {
+            "column": "Status",
+            "values": {
+              "created": "Open",
+              "planning": "Open",
+              "preparation": "Assigned",
+              "operations-issue": "Assigned",
+              "released": "Assigned",
+              "execution": "InProgress",
+              "on-hold": "OnHold",
+              "completion": "Completed",
+              "verification": "Completed",
+              "final-approval": "Completed",
+              "closed": "Closed",
+              "cancelled": "Cancelled",
+              "rejected": "Rejected"
+            }
+          },
+          "start-date": "StartDate",
+          "completion-date": "CompletionDate",
+          "contractor-cost": "ContractorCost",
+          "contractor-name": "ContractorName",
+          "failure-cause": "FailureCauseId",
+          "failure-cause-code": "FailureCauseCode",
+          "root-cause": "RootCause",
+          "maintenance-plan": "MaintenancePlanId"
         },
         "system": {
           "is-active": "IsActive",
@@ -99,8 +125,15 @@
         "title": {
           "fa": "وضعیت",
           "en": "Status"
-        },
-        "default": "Open"
+        }
+      },
+      {
+        "slug": "stage",
+        "type": "status",
+        "title": {
+          "en": "Stage",
+          "fa": "مرحله"
+        }
       },
       {
         "slug": "due-date",
@@ -271,13 +304,87 @@
           "en": "Failure mode code"
         },
         "maxLength": 50
+      },
+      {
+        "slug": "start-date",
+        "type": "datetime",
+        "title": {
+          "en": "Started on",
+          "fa": "تاریخ شروع"
+        }
+      },
+      {
+        "slug": "completion-date",
+        "type": "datetime",
+        "title": {
+          "en": "Completed on",
+          "fa": "تاریخ تکمیل"
+        }
+      },
+      {
+        "slug": "contractor-name",
+        "type": "text",
+        "title": {
+          "en": "Contractor",
+          "fa": "پیمانکار"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "contractor-cost",
+        "type": "decimal",
+        "title": {
+          "en": "Contractor cost",
+          "fa": "هزینه پیمانکار"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "failure-cause",
+        "type": "lookup",
+        "title": {
+          "en": "Failure cause",
+          "fa": "علت خرابی"
+        },
+        "target": "entity:FailureCause",
+        "targetLabel": "Name",
+        "labelWith": "model"
+      },
+      {
+        "slug": "failure-cause-code",
+        "type": "text",
+        "title": {
+          "en": "Failure cause code",
+          "fa": "کد علت خرابی"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "root-cause",
+        "type": "text",
+        "title": {
+          "en": "Root cause",
+          "fa": "ریشه‌ی مشکل"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "maintenance-plan",
+        "type": "lookup",
+        "title": {
+          "en": "Maintenance plan",
+          "fa": "برنامه‌ی نگهداری"
+        },
+        "target": "work.pm-plan"
       }
     ],
     "access": {
       "everyone": [
         "read",
         "create",
-        "edit"
+        "edit",
+        "steps"
       ],
       "derivedOff": [
         "create",
@@ -321,13 +428,101 @@
             "fa": "شما اختیار تخصیص مجری یا زمان‌بندی ندارید.",
             "en": "You do not have executor-assignment or scheduling authority."
           }
+        },
+        "prepare": {
+          "permission": "WorkOrder.Prepare",
+          "message": {
+            "en": "Permission WorkOrder.Prepare is required.",
+            "fa": "مجوز WorkOrder.Prepare لازم است."
+          }
+        },
+        "issue": {
+          "permission": "WorkOrder.Issue",
+          "message": {
+            "en": "Permission WorkOrder.Issue is required.",
+            "fa": "مجوز WorkOrder.Issue لازم است."
+          }
+        },
+        "start": {
+          "permission": "WorkOrder.Start",
+          "message": {
+            "en": "Permission WorkOrder.Start is required.",
+            "fa": "مجوز WorkOrder.Start لازم است."
+          }
+        },
+        "execute": {
+          "permission": "WorkOrder.Execute",
+          "message": {
+            "en": "Permission WorkOrder.Execute is required.",
+            "fa": "مجوز WorkOrder.Execute لازم است."
+          }
+        },
+        "hold": {
+          "permission": "WorkOrder.Hold",
+          "message": {
+            "en": "Permission WorkOrder.Hold is required.",
+            "fa": "مجوز WorkOrder.Hold لازم است."
+          }
+        },
+        "reject": {
+          "permission": "WorkOrder.Reject",
+          "message": {
+            "en": "Permission WorkOrder.Reject is required.",
+            "fa": "مجوز WorkOrder.Reject لازم است."
+          }
+        },
+        "cancel": {
+          "permission": "WorkOrder.CancelPreIssue",
+          "message": {
+            "en": "Permission WorkOrder.CancelPreIssue is required.",
+            "fa": "مجوز WorkOrder.CancelPreIssue لازم است."
+          }
+        },
+        "cancel-work": {
+          "permission": "WorkOrder.CancelExecution",
+          "message": {
+            "en": "Permission WorkOrder.CancelExecution is required.",
+            "fa": "مجوز WorkOrder.CancelExecution لازم است."
+          }
+        },
+        "verify": {
+          "permission": "WorkOrder.Verify",
+          "message": {
+            "en": "Permission WorkOrder.Verify is required.",
+            "fa": "مجوز WorkOrder.Verify لازم است."
+          }
+        },
+        "final-approve": {
+          "permission": "WorkOrder.FinalApprove",
+          "message": {
+            "en": "Permission WorkOrder.FinalApprove is required.",
+            "fa": "مجوز WorkOrder.FinalApprove لازم است."
+          }
+        },
+        "reopen": {
+          "permission": "WorkOrder.Reopen",
+          "message": {
+            "en": "Permission WorkOrder.Reopen is required.",
+            "fa": "مجوز WorkOrder.Reopen لازم است."
+          }
+        },
+        "change": {
+          "permission": "WorkOrder.Edit",
+          "message": {
+            "en": "Permission WorkOrder.Edit is required.",
+            "fa": "مجوز WorkOrder.Edit لازم است."
+          }
+        },
+        "approve": {
+          "permission": "WorkOrder.Approve",
+          "message": {
+            "en": "Permission WorkOrder.Approve is required.",
+            "fa": "مجوز WorkOrder.Approve لازم است."
+          }
         }
       },
       "phaseAccess": {
-        "status": "status",
-        "stage": {
-          "instanceKey": "WorkOrder|WorkOrderLifecycle|{id}"
-        },
+        "status": "stage",
         "phases": [
           {
             "key": "Created",
@@ -335,8 +530,7 @@
               "fa": "ایجاد‌شده",
               "en": "Created"
             },
-            "stage": "Created",
-            "status": "Open",
+            "status": "created",
             "default": true
           },
           {
@@ -345,7 +539,7 @@
               "fa": "برنامه‌ریزی نگهداری",
               "en": "Maintenance Planning"
             },
-            "stage": "Maintenance Planning"
+            "status": "planning"
           },
           {
             "key": "Preparation",
@@ -353,8 +547,7 @@
               "fa": "آماده‌سازی / تخصیص",
               "en": "Preparation / Assignment"
             },
-            "stage": "Preparation / Assignment",
-            "status": "Assigned"
+            "status": "preparation"
           },
           {
             "key": "OperationsIssue",
@@ -362,7 +555,7 @@
               "fa": "صدور توسط عملیات",
               "en": "Operations Issue"
             },
-            "stage": "Operations Issue / Release"
+            "status": "operations-issue"
           },
           {
             "key": "Released",
@@ -370,7 +563,7 @@
               "fa": "آزادشده",
               "en": "Released"
             },
-            "stageStartsWith": "Released"
+            "status": "released"
           },
           {
             "key": "Execution",
@@ -378,8 +571,7 @@
               "fa": "در حال اجرا",
               "en": "In Execution"
             },
-            "stage": "In Execution",
-            "status": "InProgress"
+            "status": "execution"
           },
           {
             "key": "OnHold",
@@ -387,8 +579,7 @@
               "fa": "متوقف",
               "en": "On Hold"
             },
-            "stage": "On Hold",
-            "status": "OnHold"
+            "status": "on-hold"
           },
           {
             "key": "Completion",
@@ -396,8 +587,7 @@
               "fa": "تکمیل",
               "en": "Completion"
             },
-            "stage": "Completion",
-            "status": "Completed"
+            "status": "completion"
           },
           {
             "key": "Verification",
@@ -405,7 +595,7 @@
               "fa": "تأیید",
               "en": "Verification"
             },
-            "stage": "Originating-Discipline Verification"
+            "status": "verification"
           },
           {
             "key": "FinalApproval",
@@ -413,7 +603,7 @@
               "fa": "تصویب نهایی",
               "en": "Final Approval"
             },
-            "stage": "Final Approval"
+            "status": "final-approval"
           },
           {
             "key": "Closed",
@@ -421,7 +611,7 @@
               "fa": "بسته‌شده",
               "en": "Closed"
             },
-            "status": "Closed",
+            "status": "closed",
             "final": true
           },
           {
@@ -430,7 +620,7 @@
               "fa": "لغوشده",
               "en": "Cancelled"
             },
-            "status": "Cancelled",
+            "status": "cancelled",
             "final": true
           },
           {
@@ -439,7 +629,7 @@
               "fa": "ردشده",
               "en": "Rejected"
             },
-            "status": "Rejected",
+            "status": "rejected",
             "final": true
           }
         ],
@@ -584,6 +774,17 @@
             "default": "read",
             "access": {
               "Execution": "edit"
+            }
+          },
+          "WorkOrder": {
+            "title": {
+              "en": "Reopening",
+              "fa": "بازگشایی"
+            },
+            "permission": "WorkOrder.Reopen",
+            "default": "read",
+            "access": {
+              "Closed": "edit"
             }
           }
         },

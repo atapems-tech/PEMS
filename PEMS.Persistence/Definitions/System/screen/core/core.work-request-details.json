@@ -243,6 +243,61 @@
                 }
               },
               {
+                "id": "workflow",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "workflow",
+                  "url": "/d/work.work-request.workflow?f.id={{params.id|url}}&f.part=instance",
+                  "idField": "instanceId",
+                  "columns": [
+                    {
+                      "key": "stage",
+                      "header": {
+                        "en": "Current stage",
+                        "fa": "مرحله‌ی جاری"
+                      },
+                      "width": 240,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "waitingFor",
+                      "header": {
+                        "en": "Waiting for",
+                        "fa": "در انتظار"
+                      },
+                      "width": 260,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "workflow",
+                      "header": {
+                        "en": "Workflow",
+                        "fa": "گردش‌کار"
+                      },
+                      "width": 240,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "version",
+                      "header": {
+                        "en": "Version",
+                        "fa": "نسخه"
+                      },
+                      "width": 90,
+                      "sortable": false,
+                      "filterable": false
+                    }
+                  ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
+                }
+              },
+              {
                 "id": "stages",
                 "component": "data-grid",
                 "inputs": {
@@ -1182,9 +1237,6 @@
                     "discipline": "originating-discipline",
                     "requestedBy": "originating-requested-by"
                   },
-                  "defaults": {
-                    "status": "Open"
-                  },
                   "deny": [
                     {
                       "when": "values.type != 'Preventive' and values.type != 'Corrective' and values.type != 'Emergency' and values.type != 'Predictive'",
@@ -1221,18 +1273,6 @@
                 }
               },
               {
-                "handler": "workflow.start",
-                "parameters": {
-                  "recordType": "work.work-order",
-                  "module": "WorkOrder",
-                  "objectType": "WorkOrderLifecycle",
-                  "context": "Standard"
-                },
-                "values": {
-                  "recordId": "step:order.id"
-                }
-              },
-              {
                 "handler": "record.create",
                 "parameters": {
                   "recordType": "work.work-order-status",
@@ -1247,7 +1287,7 @@
                 "values": {
                   "order": "step:order.id",
                   "from": "literal:",
-                  "to": "step:order.status",
+                  "to": "literal:Open",
                   "reason": "step:asked.reason"
                 }
               },

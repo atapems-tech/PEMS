@@ -40,6 +40,9 @@ public sealed record FlowStatus(string Slug, string? En, string? Fa, bool Initia
     /// <summary>SCRUM-1304 (E1-B3): the role told when the SLA is passed, data for the inbox only (the old engine never executed escalation).</summary>
     public string? EscalationRole { get; init; }
 
+    /// <summary>SCRUM-1350: a status beside the main line (<c>"aside": true</c>, such as a cancellation): among the stages of a record only when the record is or was in it.</summary>
+    public bool Aside { get; init; }
+
     public string Title(string? culture) => (culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? Fa ?? En : En ?? Fa) ?? Slug;
 }
 
@@ -245,6 +248,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
                 Responsible = s["responsible"] is JsonObject or JsonArray,
                 SlaHours = s["slaHours"] is JsonValue sla && sla.TryGetValue<int>(out var hours) && hours > 0 ? (int?)hours : null,
                 EscalationRole = KindChecks.Str(s["escalationRole"]),
+                Aside = Flag(s["aside"]),   // SCRUM-1350
                 Vote = s["vote"] is JsonObject voting && KindChecks.Str(voting["approve"]) is { } approve && KindChecks.Str(voting["reject"]) is { } reject
                     ? new FlowVote(KindChecks.Str(voting["strategy"]) ?? "all", voting["minimum"] is JsonValue least && least.TryGetValue<int>(out var minimum) ? (int?)minimum : null, approve, reject,
                         Names(voting["participants"]?["roles"]), KindChecks.Str(voting["participants"]?["field"]), KindChecks.Str(voting["participants"]?["function"]))
@@ -342,6 +346,15 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
     /// <summary>The transitions that can leave <paramref name="current"/>: not retired, leaving that status, reaching a live status.</summary>
     public IReadOnlyList<FlowTransition> Leaving(string? current)
         => current is null ? [] : Transitions.Where(t => !t.Retired && t.From.Contains(current, StringComparer.Ordinal) && Status(t.To) is { Retired: false }).ToList();
+
+    /// <summary>SCRUM-1350: the statuses of one lifecycle: the initial one and every end of the live transitions a record that started in the flow (or one that never did) may take.</summary>
+    public IReadOnlySet<string> StatusesOf(bool started)
+    {
+        var other = started ? "legacy" : "flow";
+        var found = Transitions.Where(t => !t.Retired && t.Lifecycle != other).SelectMany(t => t.From.Append(t.To)).ToHashSet(StringComparer.Ordinal);
+        if (Initial is { } initial) found.Add(initial.Slug);
+        return found;
+    }
 
     /// <summary>The transition <paramref name="slug"/> when it can leave <paramref name="current"/>; null otherwise.</summary>
     public FlowTransition? Leaving(string? current, string? slug) => Leaving(current).FirstOrDefault(t => t.Slug == slug);
@@ -1297,22 +1310,38 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
         // SCRUM-1304 (E1-B3): the entries of the open tasks of the current status, for its SLA
         var current = flow.Status(flow.Current(storedStatus));
         var entries = part is null or "stages" && current?.SlaHours is not null ? await ModelFlowActors.OpenEntriesAsync(db, type, id, current.Slug, ct) : [];
-        var rows = Rows(flow, id, storedStatus, request.Culture, part, checks, history, actors, entries);
+        // SCRUM-1350: a flow with two lifecycles shows the statuses of the record's own; the current stage names the permissions its forward steps wait for, the instance the name and version of the flow
+        var shown = flow.Transitions.Any(t => t.Lifecycle is not null) && part is null or "stages" ? flow.StatusesOf(await ModelFlowActors.StartedAsync(db, flow, type, id, ct)) : null;
+        var published = part is null or "instance" ? await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.Key, "core", ct) : null;
+        var info = new FlowInfo(TextOf(published?.TitleJson, request.Culture), published?.VersionNumber, current is null ? [] : WaitingFor(type, flow, current.Slug), shown);
+        var rows = Rows(flow, id, storedStatus, request.Culture, part, checks, history, actors, entries, info: info);
         return (rows, rows.Count);
     }
+
+    /// <summary>SCRUM-1350: what the rows say beside the flow's own parts: its published name and version, whom the current stage waits for, and the statuses shown (null: all).</summary>
+    public sealed record FlowInfo(string? Name, int? Version, IReadOnlyList<string> WaitingFor, IReadOnlySet<string>? Shown);
+
+    private static string? TextOf(string? json, string culture)
+        => string.IsNullOrWhiteSpace(json) ? null : JsonNode.Parse(json)?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(CultureInfo.GetCultureInfo(culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? "fa" : "en"));
+
+    /// <summary>SCRUM-1350: the roles, else the permission of the gate, of the steps out of <paramref name="status"/> that make a row in the inbox (the forward steps), each once.</summary>
+    public static IReadOnlyList<string> WaitingFor(RecordType type, ModelFlow flow, string status)
+        => flow.Leaving(status).Where(t => t.Inbox).SelectMany(t => t.Roles.Count > 0 ? t.Roles : type.Gates?.Gates.GetValueOrDefault(t.Gate ?? "")?.Permission is { } p ? [p] : (IReadOnlyList<string>)[])
+            .Distinct(StringComparer.Ordinal).ToList();
 
     /// <summary>The rows of one record's workflow for one part (all parts when null). Pure, so it is tested without a database.</summary>
     /// <param name="openEntries">SCRUM-1304 (E1-B3): when the record entered its current status (the open tasks' entered-at, UTC), for the SLA of the current stage.</param>
     /// <param name="now">The time the SLA is judged at (UTC); now when not given.</param>
     public static List<object> Rows(ModelFlow flow, int id, object? stored, string culture, string? part, IReadOnlyList<(FlowTransition Transition, FlowCheck Check)> checks,
-        IReadOnlyList<Dictionary<string, object?>> history, IReadOnlyDictionary<string, string>? actors = null, IReadOnlyList<DateTime>? openEntries = null, DateTime? now = null)
+        IReadOnlyList<Dictionary<string, object?>> history, IReadOnlyDictionary<string, string>? actors = null, IReadOnlyList<DateTime>? openEntries = null, DateTime? now = null,
+        FlowInfo? info = null)
     {
         var fa = culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         var current = flow.Current(stored);
         string? TitleOf(object? slug) => slug is string s ? flow.Status(s)?.Title(culture) ?? s : null;
         var rows = new List<object>();
         if (part is null or "instance")
-            rows.Add(new Dictionary<string, object?> { ["part"] = "instance", ["instanceId"] = id, ["status"] = current, ["stage"] = TitleOf(current) });
+            rows.Add(new Dictionary<string, object?> { ["part"] = "instance", ["instanceId"] = id, ["status"] = current, ["stage"] = TitleOf(current), ["workflow"] = info?.Name, ["version"] = info?.Version, ["waitingFor"] = string.Join(", ", info?.WaitingFor ?? []) });
         if (part is null or "stages")
         {
             var visited = history.SelectMany(h => new[] { h.GetValueOrDefault("from-status") as string, h.GetValueOrDefault("to-status") as string }).OfType<string>().ToHashSet(StringComparer.Ordinal);
@@ -1320,7 +1349,8 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
             foreach (var s in flow.Statuses)
             {
                 order++;
-                if (s.Retired && s.Slug != current && !visited.Contains(s.Slug)) continue;
+                if ((s.Retired || s.Aside) && s.Slug != current && !visited.Contains(s.Slug)) continue;
+                if (info?.Shown is { } shown && s.Slug != current && !visited.Contains(s.Slug) && !shown.Contains(s.Slug)) continue;   // SCRUM-1350: a status of the other lifecycle
                 var state = s.Slug == current ? "current" : visited.Contains(s.Slug) ? "done" : "upcoming";
                 // SCRUM-1304 (E1-B3): the SLA of the stage, its due and overdue on the current one (the old WorkflowSlaView)
                 var due = s.Slug == current ? ModelFlow.Due(s, openEntries ?? []) : null;
@@ -1330,6 +1360,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
                     ["slaHours"] = s.SlaHours, ["escalationRole"] = s.EscalationRole,
                     ["due"] = due is { } d ? DateTime.SpecifyKind(d, DateTimeKind.Utc).ToString("o", CultureInfo.InvariantCulture) : null,
                     ["overdue"] = ModelFlow.Overdue(due, now ?? DateTime.UtcNow),
+                    ["waitingFor"] = s.Slug == current ? string.Join(", ", info?.WaitingFor ?? []) : "",   // SCRUM-1350
                 });
             }
         }
@@ -1339,7 +1370,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
                 {
                     ["part"] = "action", ["instanceId"] = id, ["actionType"] = t.Slug, ["label"] = t.Title(culture), ["tone"] = flow.Status(t.To) is { Final: true } ? "success" : "primary",
                     ["allowed"] = check.Allowed, ["deniedReason"] = check.Allowed ? null : check.Reason?.Resolve(CultureInfo.GetCultureInfo(fa ? "fa" : "en")), ["target"] = TitleOf(t.To),
-                    ["requireComment"] = false, ["confirm"] = null,
+                    ["requireComment"] = t.CommentRequired, ["confirm"] = null,   // SCRUM-1350: "comment": "required"
                 });
         if (part is null or "history")
             foreach (var h in history)

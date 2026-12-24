@@ -6,7 +6,6 @@ using PEMS.Domain.Common;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.WorkflowPlatform.Interfaces;
-using static PEMS.Persistence.Workflow.WorkOrderWorkflow;
 
 namespace PEMS.Web.Functions.Work;
 
@@ -66,13 +65,12 @@ public class WorkOrderLaborService : IWorkOrderLaborService
         // create Actual Labor»: این چک کاملاً مستقل از مجوز Edit سطح Controller است.
         if (!actor.EmployeeId.HasValue)
             throw new Exception("کارمند مرتبط با کاربر جاری مشخص نیست.");
-        var (actorOrg, actorDisc) = await ResolveEmployeeAsync(_context, actor.EmployeeId);
+        var (actorOrg, actorDisc) = await new PEMS.Persistence.Services.OrganizationResolver(_context).GetDomainAndDisciplineAsync(actor.EmployeeId);
         if (actorOrg != OrganizationDomains.Maintenance)
             throw new Exception("ثبت ساعت کار واقعی فقط برای سازمان نگهداری و تعمیرات مجاز است.");
         if (actorDisc != workOrder.ResponsibleDisciplineId)
             throw new Exception("شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید.");
-        var actorRoles = await ExpandRolesAsync(_access, actor.Roles);
-        if (!actorRoles.Contains(ParticipantPrefix + Perm.Execute))
+        if (!(await _access.AuthorizeForRolesAsync(actor.Roles, "WorkOrder", "Execute")).Allowed)
             throw new Exception("شما اختیار اجرای این Work Order را ندارید.");
 
         if (teamId.HasValue)

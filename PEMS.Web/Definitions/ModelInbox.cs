@@ -32,12 +32,14 @@ public static class ModelInbox
         WHERE c.[employee] = @p0 AND c.[selected] = 1 AND t.[closed-at] IS NULL;
         """;
 
-    /// <summary>The transitions of <paramref name="flow"/> the user passes the gate of (roles and permission, <see cref="ModelFlows.RefusalAsync"/>): one check per transition, never per row.</summary>
+    /// <summary>The transitions of <paramref name="flow"/> the user passes the gate of (roles and permission, <see cref="ModelFlows.RefusalAsync"/>, and the permission of its named gate): one check per transition, never per row.</summary>
     public static async Task<IReadOnlySet<string>> GateAsync(IServiceProvider services, RecordType type, ModelFlow flow, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         var open = new HashSet<string>(StringComparer.Ordinal);
+        // SCRUM-1350: a step with a named gate also needs the permission the gate names (its row conditions are asked by the move itself)
+        var bound = flow.Transitions.Any(t => !t.Retired && t.Gate is not null) ? await RecordRowAccess.BindAsync(services, type, roles, ct) : type;
         foreach (var t in flow.Transitions.Where(t => !t.Retired))
-            if (await ModelFlows.RefusalAsync(services, type, t, roles, ct) is null) open.Add(t.Slug);
+            if (await ModelFlows.RefusalAsync(services, type, t, roles, ct) is null && (t.Gate is not { } gate || RecordGates.Possible(bound, gate))) open.Add(t.Slug);
         return open;
     }
 

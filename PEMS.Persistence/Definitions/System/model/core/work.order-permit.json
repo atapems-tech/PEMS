@@ -1,0 +1,104 @@
+{
+  "kind": "model",
+  "key": "work.order-permit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Permit of a work order",
+    "fa": "پرمیت دستور کار"
+  },
+  "description": {
+    "en": "The permits linked to a work order, read by the release check.",
+    "fa": "پرمیت‌های متصل به یک دستور کار که کنترل آزادسازی می‌خواند."
+  },
+  "payload": {
+    "model": {
+      "module": "work",
+      "slug": "order-permit",
+      "titleField": "permit-number"
+    },
+    "storage": {
+      "adopt": {
+        "table": {
+          "name": "Permits",
+          "key": "PermitId"
+        },
+        "columns": {
+          "permit-number": "PermitNumber",
+          "work-order": "WorkOrderId",
+          "permit-type": "PermitType",
+          "status": "Status"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate",
+          "created-by": null,
+          "updated-at": null,
+          "updated-by": null
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "permit-number",
+        "type": "text",
+        "title": {
+          "en": "Permit number",
+          "fa": "شماره پرمیت"
+        }
+      },
+      {
+        "slug": "work-order",
+        "type": "lookup",
+        "title": {
+          "en": "Work order",
+          "fa": "دستور کار"
+        },
+        "target": "work.work-order"
+      },
+      {
+        "slug": "permit-type",
+        "type": "text",
+        "title": {
+          "en": "Permit type",
+          "fa": "نوع پرمیت"
+        }
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        }
+      }
+    ],
+    "access": {
+      "everyone": [
+        "read"
+      ],
+      "derivedOff": [
+        "create",
+        "edit",
+        "delete",
+        "export",
+        "toggle",
+        "transition"
+      ],
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "WorkOrder.View"
+          }
+        ]
+      }
+    }
+  }
+}

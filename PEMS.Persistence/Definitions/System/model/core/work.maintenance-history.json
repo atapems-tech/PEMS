@@ -152,7 +152,11 @@
             ]
           }
         ]
-      }
+      },
+      "everyone": [
+        "create",
+        "edit"
+      ]
     },
     "import": {
       "history-import": {
