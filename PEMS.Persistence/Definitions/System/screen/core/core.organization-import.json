@@ -388,6 +388,66 @@
                 }
               },
               {
+                "id": "t-holder-new",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "تخصیص جدید",
+                    "en": "New assignments"
+                  },
+                  "icon": "bi-person-plus"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/staged-import-group-counts?f.batchId=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "newRows"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-holder-changed",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "تخصیص تغییریافته",
+                    "en": "Changed assignments"
+                  },
+                  "icon": "bi-person-gear"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/staged-import-group-counts?f.batchId=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "changedRows"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-holder-same",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "تخصیص بدون تغییر",
+                    "en": "Unchanged assignments"
+                  },
+                  "icon": "bi-person-check"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/staged-import-group-counts?f.batchId=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "sameRows"
+                    }
+                  }
+                }
+              },
+              {
                 "id": "actions",
                 "component": "content-blocks",
                 "inputs": {

@@ -65,14 +65,18 @@ public static class RecordLookupPaths
         return string.Join(separator, parts);
     }
 
+    /// <summary>The model a path lookup reads: the grid's own for <c>id</c>, else the one the lookup field points to; null when it points to none.</summary>
+    internal static async Task<RecordType?> TargetAsync(IServiceProvider services, RecordType type, string? field, CancellationToken ct)
+        => field == "id" ? type
+            : type.Field(field) is { Type: "lookup" } source && RecordEntityLookups.EntityName(source.Target) is null ? await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct) : null;
+
     /// <summary>Fills the column of one path lookup on <paramref name="rows"/>.</summary>
     internal static async Task ApplyAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject lookup, string column, string label,
         IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
         var fieldName = EntityJson.Str(lookup["field"]);
         var source = type.Field(fieldName);
-        var target = fieldName == "id" ? type
-            : source is { Type: "lookup" } && RecordEntityLookups.EntityName(source.Target) is null ? await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct) : null;
+        var target = await TargetAsync(services, type, fieldName, ct);
         if (target is null || ParentOf(target) is not { } parent || label.Length == 0 || RecordFields.Of(target, label) is null) throw new GridQueryException($"The lookup '{column}' is not set up.");
         target = await RecordRowAccess.BindAsync(services, target, roles, ct);
         var key = fieldName == "id" ? "id" : source!.Name;

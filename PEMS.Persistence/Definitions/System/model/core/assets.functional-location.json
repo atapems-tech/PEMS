@@ -171,12 +171,8 @@
               "is-active": true
             },
             "sort": [
-              "code"
+              "path"
             ],
-            "tree": {
-              "parent": "parent",
-              "label": "code"
-            },
             "lookups": [
               {
                 "name": "parentCode",

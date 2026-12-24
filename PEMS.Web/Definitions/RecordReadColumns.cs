@@ -158,20 +158,21 @@ public static class RecordReadColumns
 
     /// <summary>
     /// The one read of a count for the parents <paramref name="ids"/>: a row per parent that has child rows (<c>k</c> the parent id, <c>v</c> the value), under the fixed where and the row access of the
-    /// child. The values go into <paramref name="parameters"/>.
+    /// child. The values go into <paramref name="parameters"/>. SCRUM-1086: without <paramref name="ids"/> it reads every parent, for a filter or a sort by the count (<see cref="RecordShownColumns"/>);
+    /// a count over a tree always names them.
     /// </summary>
-    public static string CountSql(RecordType child, JsonObject count, IReadOnlyCollection<int> ids, IReadOnlyCollection<string> roles, string? userName, List<object?> parameters,
+    public static string CountSql(RecordType child, JsonObject count, IReadOnlyCollection<int>? ids, IReadOnlyCollection<string> roles, string? userName, List<object?> parameters,
         IReadOnlyDictionary<string, RecordType>? targets = null, RecordType? between = null, RecordType? own = null)
     {
         var tree = own is null ? null : EntityJson.Str(count["tree"]);
-        var nodes = tree is null ? null : TreeSql(own!, tree, ids, roles, userName, parameters);   // SCRUM-1080: the rows below each row, first so its parameters come first
+        var nodes = tree is null ? null : TreeSql(own!, tree, ids ?? [], roles, userName, parameters);   // SCRUM-1080: the rows below each row, first so its parameters come first
         var filter = new RecordFilter(child, parameters) { Targets = targets };
         if (!EveryRow(count)) RecordRowAccess.Apply(filter, child, roles, userName);   // SCRUM-1250 (wave 2): a total of every child row shows a number, never a row
         filter.Fixed(count["where"] as JsonObject, userName);
         if (between is not null)   // SCRUM-1086 (ERP finish B3): the child rows name the record through another one
             return RecordCountThrough.Sql(child, between, EntityJson.Str(count["parent"])!, EntityJson.Str(count["measure"]) ?? "count", EntityJson.Str(count["field"]), filter.Sql, ids, filter.Param);
         var parent = RecordSql.Column(child, EntityJson.Str(count["parent"])!);
-        if (nodes is null) filter.Add($"{parent} IN ({string.Join(", ", ids.Select(id => filter.Param(id)))})");
+        if (nodes is null) filter.Add(ids is null ? $"{parent} IS NOT NULL" : $"{parent} IN ({string.Join(", ", ids.Select(id => filter.Param(id)))})");
         var column = EntityJson.Str(count["field"]) is { } field ? RecordSql.Column(child, field) : null;
         var measure = EntityJson.Str(count["measure"]) ?? "count";
         if (nodes is not null)   // SCRUM-1080
