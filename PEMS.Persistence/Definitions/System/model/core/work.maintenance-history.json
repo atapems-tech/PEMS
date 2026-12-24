@@ -156,9 +156,6 @@
           },
           {
             "permission": "MaintenanceHistoryImport.View"
-          },
-          {
-            "permission": "WorkOrder.View"
           }
         ]
       }

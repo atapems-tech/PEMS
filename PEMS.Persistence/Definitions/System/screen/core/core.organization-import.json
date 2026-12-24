@@ -729,7 +729,10 @@
             "where": {
               "profileKey": "organization-import-stage"
             }
-          }
+          },
+          "roles": [
+            "SystemAdmin"
+          ]
         }
       },
       "organization-import-departments": {

@@ -85,10 +85,9 @@ public sealed class AssetsLocationShippedTests
         var parameters = (JsonObject)ShippedDefinitions.Payload("action", key)["parameters"]!;
 
         Assert.Null(parameters["validate"]);
-        Assert.Equal("ParentId", parameters["tree"]!["parent"]!.GetValue<string>());
-        Assert.Equal("Code", parameters["unique"]![0]!["fields"]![0]!.GetValue<string>());
-        Assert.True(parameters["unique"]![0]!["where"]!["IsActive"]!.GetValue<bool>());
-        Assert.Equal("IsActive", parameters["exists"]![0]!["active"]!.GetValue<string>());
+        Assert.Equal("assets.functional-location", parameters["recordType"]!.GetValue<string>());   // the model holds the tree, the unique active code and the active parent
+        Assert.Equal("parent", parameters["map"]!["parentId"]!.GetValue<string>());
+        Assert.Equal(new[] { "code", "name" }, parameters["required"]!.AsArray().Select(r => r!.GetValue<string>()));
     }
 
     [Fact]
@@ -98,8 +97,30 @@ public sealed class AssetsLocationShippedTests
 
         Assert.Equal("parent", RecordLookupPaths.ParentOf(type)!.Name);
         Assert.Equal("code", Model("functional-location")["unique"]![0]!["fields"]![0]!.GetValue<string>());
+        Assert.True(Model("functional-location")["unique"]![0]!["where"]!["is-active"]!.GetValue<bool>());
         Assert.Equal("parent-equipment", RecordLookupPaths.ParentOf(ModelRecords.Parse("assets", "equipment", Model("equipment").ToJsonString()))!.Name);
         Assert.Null(RecordLookupPaths.ParentOf(ModelRecords.Parse("assets", "asset", Model("asset").ToJsonString())));
+    }
+
+    /// <summary>SCRUM-1086: one writer per table: the models write these four, the catalog only reads them, and the create and edit actions keep the permissions the catalog asked.</summary>
+    [Theory]
+    [InlineData("Equipment", "equipment-create", "Equipment.Create")]
+    [InlineData("FunctionalLocation", "functional-location-create", "FunctionalLocation.Create")]
+    [InlineData("FunctionalLocation", "functional-location-edit", "FunctionalLocation.Edit")]
+    [InlineData("Instrument", "instrument-create", null)]
+    [InlineData("Instrument", "instrument-edit", null)]
+    [InlineData("MechanicalEquipment", "mechanical-equipment-create", null)]
+    [InlineData("MechanicalEquipment", "mechanical-equipment-edit", null)]
+    public void The_model_writes_the_table_the_catalog_only_reads(string entity, string action, string? permission)
+    {
+        var registered = EntityCatalog.Default.Get(entity)!;
+        var payload = ShippedDefinitions.Payload("action", action);
+
+        Assert.Empty(registered.Writable);
+        Assert.Null(registered.CreatePermission);
+        Assert.Null(registered.EditPermission);
+        Assert.StartsWith("record.", payload["handler"]!.GetValue<string>());
+        Assert.Equal(permission, (string?)payload["permission"]);
     }
 
     // ---- the path of a tree model (engine input)

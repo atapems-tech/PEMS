@@ -85,7 +85,7 @@ public sealed class OrganizationCrewShippedTests
         Assert.Equal("CrewMembers", member["adopt"]!["table"]!["name"]!.GetValue<string>());
         Assert.True(crew["adopt"]!["write"]!.GetValue<bool>() && member["adopt"]!["write"]!.GetValue<bool>());
         Assert.Equal("none", crew["rowAccess"]!["default"]!.GetValue<string>());
-        Assert.Equal(new[] { "Crew.View", "Crew.Create", "Crew.Edit", "WorkOrder.Edit" }, crew["rowAccess"]!["rules"]!.AsArray().Select(r => r!["permission"]!.GetValue<string>()));
+        Assert.Equal(new[] { "Crew.View", "Crew.Create", "Crew.Edit" }, crew["rowAccess"]!["rules"]!.AsArray().Select(r => r!["permission"]!.GetValue<string>()));
         Assert.Equal(new[] { "Crew.View", "Crew.Edit" }, member["rowAccess"]!["rules"]!.AsArray().Select(r => r!["permission"]!.GetValue<string>()));
         Assert.Equal("organization.crew", member["fields"]!.AsArray().Single(f => f!["slug"]!.GetValue<string>() == "crew")!["target"]!.GetValue<string>());
         Assert.NotNull(ModelRecords.Parse("organization", "crew-member", member.ToJsonString()).Field("joined-date"));

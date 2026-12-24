@@ -103,9 +103,6 @@
           },
           {
             "permission": "Crew.Edit"
-          },
-          {
-            "permission": "WorkOrder.Edit"
           }
         ]
       }

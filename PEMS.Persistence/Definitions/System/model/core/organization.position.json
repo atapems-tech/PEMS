@@ -1160,7 +1160,7 @@
                 "fn": "count",
                 "where": {
                   "parent-position": {
-                    "isNull": false
+                    "null": false
                   }
                 }
               },
@@ -1512,7 +1512,7 @@
             ],
             "where": {
               "team": {
-                "isNull": false
+                "null": false
               }
             },
             "sort": [

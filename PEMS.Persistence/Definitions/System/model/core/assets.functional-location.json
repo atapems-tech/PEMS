@@ -123,6 +123,31 @@
             "fa": "این کد قبلاً استفاده شده است."
           }
         }
+      ],
+      "validation": [
+        {
+          "when": "true",
+          "missing": true,
+          "lookups": {
+            "above": "parent"
+          },
+          "field": "parent",
+          "message": {
+            "en": "The selected parent is invalid.",
+            "fa": "Parent انتخاب‌شده نامعتبره."
+          }
+        },
+        {
+          "when": "lookups.above['is-active'] != true",
+          "lookups": {
+            "above": "parent"
+          },
+          "field": "parent",
+          "message": {
+            "en": "The selected parent is invalid.",
+            "fa": "Parent انتخاب‌شده نامعتبره."
+          }
+        }
       ]
     },
     "access": {
