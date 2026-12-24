@@ -390,7 +390,7 @@ public static partial class ExpressionCompiler
             ["fillTokens"] = (3, int.MaxValue), ["fillTokensHtml"] = (3, int.MaxValue),   // SCRUM-1080
             // SCRUM-1250 (wave 2, P10)
             ["addWorkingDays"] = (2, 3), ["now"] = (0, 0), ["left"] = (2, 2), ["right"] = (2, 2), ["padLeft"] = (2, 3), ["digits"] = (1, 1), ["alphanumeric"] = (1, 1), ["collapse"] = (1, 1), ["plainText"] = (1, 1),
-            ["before"] = (2, 2), ["after"] = (2, 2), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1),
+            ["before"] = (2, 2), ["after"] = (2, 2), ["without"] = (3, 3), ["matches"] = (2, 2), ["isUrl"] = (1, 1), ["hasRole"] = (1, 1), ["hasPermission"] = (1, 1),
             ["diffHours"] = (2, 2),   // SCRUM-1373: the hours from the second date-time to the first
             ["addHours"] = (2, 2),   // SCRUM-1250 (wave 3): a date-time plus hours
             ["localTime"] = (1, 1),   // SCRUM-1133: a universal date-time in the time of the server
@@ -704,6 +704,20 @@ public static partial class ExpressionCompiler
                         : c.Name == "fillTokens" ? fill : fill.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;").Replace("'", "&#39;"));
                 }
                 case "plainText": return args[0] is null ? null : HtmlText(Str(args[0], "plainText"));   // SCRUM-1082: the words of a rich text, without its tags
+                case "without":   // SCRUM-1385: the text without every part from a start mark to its end mark (a part inside a part belongs to it), each replaced by a space
+                {
+                    if (args[0] is null) return null;
+                    var whole = Str(args[0], c.Name); var from = Str(args[1], c.Name); var to = Str(args[2], c.Name);
+                    if (from.Length == 0 || to.Length == 0) return whole;
+                    var kept = new System.Text.StringBuilder();
+                    for (int i = 0, depth = 0; i < whole.Length;)
+                    {
+                        if (string.CompareOrdinal(whole, i, from, 0, from.Length) == 0) { if (depth++ == 0) kept.Append(' '); i += from.Length; }
+                        else if (depth > 0 && string.CompareOrdinal(whole, i, to, 0, to.Length) == 0) { depth--; i += to.Length; }
+                        else { if (depth == 0) kept.Append(whole[i]); i++; }
+                    }
+                    return kept.ToString();
+                }
                 case "before" or "after":
                 {
                     // the text before, or after, the first separator; a text without it is all "before" and has no "after"

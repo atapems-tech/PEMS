@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using PEMS.Application.Expressions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
@@ -85,6 +86,16 @@ public sealed class ListsAndFormsShippedTests
         foreach (var source in new[] { "eng-docs-list", "document-register-list", "document-register-selected", "eng-doc-head" })
             Assert.Contains("'00'", (string)Named(ShippedDefinitions.Payload("data-source", source)["parameters"]!["computed"]!, "revision", "name")["expression"]!, StringComparison.Ordinal);
         Assert.StartsWith("{ncrCount} NCRs", (string)Objects(ShippedDefinitions.Payload("data-source", "ai-insights-ncr")).Single(o => o["propose"] is not null)["propose"]!["en"]!, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_instructions_of_a_referral_are_its_text_around_every_quoted_letter()
+    {
+        var given = Objects(ShippedDefinitions.ContainerPayload("flow", "correspondence.letter")).Select(o => o["instructions"]).OfType<JsonValue>().Select(v => (string)v!).Where(v => v.Contains("blockquote", StringComparison.Ordinal)).ToList();
+        Assert.Equal(2, given.Count);
+        const string body = "<p>Check it</p><blockquote class=\"q\"><p>one</p><blockquote><p>older</p></blockquote></blockquote><p>and answer</p><blockquote><p>two</p></blockquote><p>today</p>";
+        var record = new Dictionary<string, object?> { ["record"] = new Dictionary<string, object?> { ["body"] = body } };
+        Assert.All(given, e => Assert.Equal("Check it and answer today", ExpressionCompiler.Compile(e, ["record"]).Evaluate(new ExpressionContext(record, DateTime.Today))));
     }
 
     // ---------------------------------------------------------------- names a reader knows

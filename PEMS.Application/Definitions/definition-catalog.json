@@ -1428,6 +1428,7 @@
       "at": { "description": { "en": "The date-time field whose time sends the reminder once.", "fa": "فیلد تاریخ و ساعتی که رسیدنِ آن یادآور را یک‌بار می‌فرستد." } },
       "stamp": { "description": { "en": "The date-time field that keeps when the reminder was sent.", "fa": "فیلد تاریخ و ساعتی که زمانِ ارسالِ یادآور را نگه می‌دارد." } },
         "daily": {"description": {"en": "False: only reminders.run sends it. A text: the app setting that turns its daily run on.", "fa": "مقدار false: فقط reminders.run آن را می‌فرستد. متن: تنظیمی از برنامه که اجرای روزانه‌ی آن را روشن می‌کند."}},
+        "time": {"type": "string", "description": {"en": "The time of day (HH:mm) of its daily run; without it the time of the setting.", "fa": "ساعت اجرای روزانه‌ی آن (HH:mm)؛ بدون آن، ساعت تنظیم‌شده."}},
         "show": {"type": "object", "description": {"en": "Values worked out for the text: a name to an expression; {name} in the text shows it.", "fa": "مقدارهایی که برای متن حساب می‌شوند: نام به عبارت؛ {name} در متن آن را نشان می‌دهد."}}
       } },
     "resolve": { "type": "object", "description": { "en": "The inputs of resolve.", "fa": "ورودی‌های resolve." }, "properties": {
@@ -2344,7 +2345,7 @@
       "max": { "type": "integer", "description": { "en": "The most ids.", "fa": "بیشترین تعداد شناسه." } }
     } },
     "action:reminders.run": { "type": "object", "description": { "en": "The parameters of the action handler reminders.run.", "fa": "پارامترهای هندلر کنش reminders.run." }, "properties": {
-      "recordTypes": { "type": "array", "description": { "en": "The models whose reminders are sent now.", "fa": "مدل‌هایی که یادآورهایشان اکنون فرستاده می‌شود." } }
+      "recordTypes": { "type": ["array", "object"], "description": { "en": "The models whose reminders are sent now; as names, the message shows the number of each: {name}.", "fa": "مدل‌هایی که یادآورهایشان اکنون فرستاده می‌شود؛ اگر نام داشته باشند، پیام تعداد هرکدام را با {name} نشان می‌دهد." } }
     } },
     "source:semantic-search": { "type": "object", "description": { "en": "The parameters of the provider semantic-search: the records near in meaning to a text.", "fa": "پارامترهای تأمین‌کننده semantic-search: رکوردهایی که معنایشان به یک متن نزدیک است." }, "properties": {
       "text": { "type": "string", "description": { "en": "The filter of the request with the text; without it the search box of a grid.", "fa": "فیلتر درخواست که متن را دارد؛ بدون آن، کادر جستجوی جدول." } },

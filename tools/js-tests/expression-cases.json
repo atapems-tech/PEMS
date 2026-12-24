@@ -809,6 +809,14 @@
    "expect": null
   },
   {
+   "expr": "without('a<q>1</q>b<q>2<q>3</q>4</q>c', '<q>', '</q>')",
+   "expect": "a b c"
+  },
+  {
+   "expr": "without('plain', '<q>', '</q>') + coalesce(without(null, '<q>', '</q>'), '-')",
+   "expect": "plain-"
+  },
+  {
    "expr": "replace('Dear {Vendor}, {Vendor}!', '{Vendor}', 'Pump Co')",
    "expect": "Dear Pump Co, Pump Co!"
   },

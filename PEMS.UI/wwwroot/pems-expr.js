@@ -27,7 +27,7 @@
         fillTokens: [3, Infinity], fillTokensHtml: [3, Infinity],   // SCRUM-1080
         // SCRUM-1250 (wave 2, P10)
         addWorkingDays: [2, 3], now: [0, 0], left: [2, 2], right: [2, 2], padLeft: [2, 3], digits: [1, 1], collapse: [1, 1], plainText: [1, 1],
-        before: [2, 2], after: [2, 2], matches: [2, 2], isUrl: [1, 1], hasRole: [1, 1], hasPermission: [1, 1],
+        before: [2, 2], after: [2, 2], without: [3, 3], matches: [2, 2], isUrl: [1, 1], hasRole: [1, 1], hasPermission: [1, 1],
         diffHours: [2, 2],   // SCRUM-1373
         addHours: [2, 2],   // SCRUM-1250 (wave 3)
         localTime: [1, 1],   // SCRUM-1133
@@ -458,6 +458,17 @@
                         .split(/\s+/).filter(function (x) { return x.length > 0; }).join(' ');
                 }
                 case 'collapse': return a[0] === null ? null : str(a[0], 'collapse').split(/\s+/).filter(function (x) { return x.length > 0; }).join(' ');
+                case 'without': {   // the text without every part from a start mark to its end mark (a part inside a part belongs to it), each replaced by a space
+                    if (a[0] === null) return null;
+                    var whole = str(a[0], n.name), from = str(a[1], n.name), to = str(a[2], n.name), kept = '', depth = 0, at = 0;
+                    if (!from || !to) return whole;
+                    while (at < whole.length) {
+                        if (whole.startsWith(from, at)) { if (depth++ === 0) kept += ' '; at += from.length; }
+                        else if (depth > 0 && whole.startsWith(to, at)) { depth--; at += to.length; }
+                        else { if (depth === 0) kept += whole[at]; at++; }
+                    }
+                    return kept;
+                }
                 case 'before': case 'after': {
                     if (a[0] === null) return null;
                     var s1 = str(a[0], n.name), sep = str(a[1], n.name), at = sep.length === 0 ? -1 : s1.indexOf(sep);
