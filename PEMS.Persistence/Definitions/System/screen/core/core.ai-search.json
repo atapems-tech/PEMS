@@ -503,7 +503,8 @@
           "provider": "record",
           "permission": "EngineeringDocuments.View",
           "parameters": {
-            "recordType": "documents.attachment",
+            "recordType": "ai.file",
+            "permission": "EngineeringDocuments.View",
             "fields": [
               "id",
               "document",
