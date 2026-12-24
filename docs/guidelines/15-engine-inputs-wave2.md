@@ -1600,3 +1600,9 @@ Used by the assistant, the insights, the semantic search page and the links prop
 ## Transmittals: typed lines as rows, and a snapshot of what was chosen (SCRUM-1119, batch B8b, hamid; spec tests `RowStepsTests.cs`, `TransmittalShippedTests.cs`; written, waits for the train)
 - **`lines` of `rows.read`, with `separator` and `cells`** (`RowsOfLines.cs`, shared with `record.create-rows`): the lines of a step value are the rows, in place of `source`. `"lines": { "of": "recipients", "limit": 1000, "separator": "|", "cells": ["name", "type", "organization", "answer"] }` gives a row of trimmed cells and `index`; a line with only empty cells is left out. Without `cells` a row is `text` and `index`, as before. Used by: action `transmittal-create`, which joins the names before the record is written (`texts` with `where`) and writes the same lines as child records after it.
 - Pattern "keep what was chosen as it is now": a `rows-pipeline` over `"id": { "in": "param:ids" }` joins the newest matching row of two more sources (the join takes the first row, so the `sort` of the joined source decides which one), and `record.create-rows` writes one child per row. Every source names the permission of the action. No other input.
+
+## Outcomes of the approvals of every record (SCRUM-1250, engineering dashboard)
+
+Used by `core.engineering-dashboard` (source `eng-dash-outcomes`); spec test `WorkflowRowsTests.cs`.
+
+- **`rows: "outcomes"` of `workflow-rows`** (`WorkflowRows.cs`): one row per record of the `objectType`: `id` (the record), `runs`, `rejected` (its decisions Reject over all runs), `firstStatus` (the status of its earliest run). It reads over every record, so it must name `permission`; join it to a source that keeps the row rules of the page.
